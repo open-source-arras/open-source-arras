@@ -3862,16 +3862,12 @@ const SIDE_BORDER = 0.5;
         if (!cmd || !cmd.getInputs) return;
         let inputs = cmd.getInputs();
 
-        let gap = alcoveSize * 0.03;
-        let keySize = (alcoveSize * 0.84 - gap * 2) / 3;
+        let keySize = 37;
+        let gap = 7;
         let width = keySize * 3 + gap * 2;
-        let mapHeight = (alcoveSize / global.gameWidth) * global.gameHeight;
-        let x = global.screenWidth - spacing - alcoveSize - width - 17;
+        let x = global.screenWidth - spacing - alcoveSize - width - 28;
         let y = global.screenHeight - spacing - width - 5;
-        if (x < 5) {
-            x = global.screenWidth - spacing - width - 5;
-            y = global.screenHeight - spacing - mapHeight - width - 17;
-        }
+        if (x < 5) x = 5;
 
         let keys = [
             [1, 0, "↑", inputs.up],
@@ -3896,9 +3892,9 @@ const SIDE_BORDER = 0.5;
             drawGuiRect(kx, ky, keySize, keySize);
             ctx[2].globalAlpha = 1;
             ctx[2].strokeStyle = color.black;
-            ctx[2].lineWidth = Math.max(2, keySize * 0.055);
+            ctx[2].lineWidth = 2;
             drawGuiRect(kx, ky, keySize, keySize, true);
-            drawText(label, kx + keySize / 2, ky + keySize / 2, keySize * 0.5, color.guiwhite, "center", true, 1, 9);
+            drawText(label, kx + keySize / 2, ky + keySize / 2, label.length === 1 ? 19 : 13.5, color.guiwhite, "center", true, 1, 9);
         }
     }
     function drawMinimapAndDebug(spacing, alcoveSize, GRAPHDATA) {
