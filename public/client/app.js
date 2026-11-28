@@ -874,6 +874,7 @@ const SIDE_BORDER = 0.5;
         const neon = data.charCodeAt(off) === 1;
         if (!table.length) return null;
         const content = { paletteSize: table.length, border, neon };
+        if (special.length) content.borderColor = "#" + (special[0] & 0xffffff).toString(16).padStart(6, "0");
         THEME_PALETTE_KEYS.forEach((key, i) => {
             if (i < table.length) content[key] = "#" + (table[i] & 0xffffff).toString(16).padStart(6, "0");
         });
@@ -5114,7 +5115,7 @@ const SIDE_BORDER = 0.5;
             const v = parseInt((palette[k] || "#000000").slice(1), 16);
             bytes.push((v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff);
         }
-        const special = [palette.black || "#484848"];
+        const special = [palette.borderColor || palette.black || "#484848"];
         bytes.push(special.length);
         for (const hex of special) {
             const v = parseInt(hex.slice(1), 16);
@@ -5258,14 +5259,13 @@ const SIDE_BORDER = 0.5;
             refreshThemeCode();
         });
         borderColor.addEventListener("input", (e) => {
-            if (gameDraw.color) { gameDraw.color.black = e.target.value; gameDraw.colorCache = {}; }
+            if (gameDraw.color) { gameDraw.color.borderColor = e.target.value; gameDraw.colorCache = {}; }
             markThemeCustom();
             refreshThemeCode();
         });
         swatches.forEach((inp) => {
             inp.addEventListener("input", () => {
                 if (gameDraw.color) { gameDraw.color[inp.dataset.key] = inp.value; gameDraw.colorCache = {}; }
-                if (inp.dataset.key === "black") wrap._ov.borderColor.value = inp.value;
                 markThemeCustom();
                 refreshThemeCode();
             });
@@ -5443,7 +5443,8 @@ const SIDE_BORDER = 0.5;
             const v = c[inp.dataset.key];
             if (typeof v === "string" && /^#/.test(v) && inp.value.toLowerCase() !== v.toLowerCase()) inp.value = v;
         });
-        if (typeof c.black === "string" && /^#/.test(c.black)) o.borderColor.value = c.black;
+        const borderColor = c.borderColor || c.black;
+        if (typeof borderColor === "string" && /^#/.test(borderColor)) o.borderColor.value = borderColor;
         if (name === undefined) {
             const theme = selectedTheme();
             name = theme ? theme.name : o.name.value;

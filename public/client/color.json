@@ -89,7 +89,11 @@
         "guiblack": "#ffffff",
         "paletteSize": 20,
         "border": 0.15,
-        "neon": false
+        "neon": false,
+        "mustard": "#c49608",
+        "tangerine": "#ec7b0f",
+        "brown": "#895918",
+        "cyan": "#13808e"
     },
     "classic": {
         "name": "Classic",
@@ -121,7 +125,8 @@
         "black": "#444444",
         "guiblack": "#000000",
         "border": 0.25098039215686274,
-        "neon": false
+        "neon": false,
+        "borderColor": "#000000"
     },
     "natural": {
         "name": "Natural",
@@ -152,7 +157,8 @@
         "grey": "#998f8f",
         "black": "#373834",
         "guiblack": "#000000",
-        "border": 0.2980392156862745
+        "border": 0.2980392156862745,
+        "borderColor": "#000000"
     },
     "discord": {
         "name": "Discord",
@@ -472,7 +478,8 @@
         "black": "#56372b",
         "guiblack": "#000000",
         "border": 0.6470588235294118,
-        "neon": false
+        "neon": false,
+        "borderColor": "#403630"
     },
     "lyric": {
         "name": "Lyric",

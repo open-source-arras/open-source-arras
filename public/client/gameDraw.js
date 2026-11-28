@@ -382,7 +382,7 @@ var gameDraw = {
         }
     },
     getColorDark: (givenColor) => {
-        let dark = config.graphical.neon ? gameDraw.color.white : gameDraw.color.black;
+        let dark = config.graphical.neon ? gameDraw.color.white : (gameDraw.color.borderColor ?? gameDraw.color.black);
         if (config.graphical.darkBorders) return dark;
         // Ensure givenColor is a valid hex string
         if (typeof givenColor !== "string" || !givenColor.startsWith("#") || givenColor.length !== 7) {
