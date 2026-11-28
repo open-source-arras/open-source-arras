@@ -3892,7 +3892,7 @@ const SIDE_BORDER = 0.5;
             drawGuiRect(kx, ky, keySize, keySize);
             ctx[2].globalAlpha = 1;
             ctx[2].strokeStyle = color.black;
-            ctx[2].lineWidth = 2;
+            ctx[2].lineWidth = 3;
             drawGuiRect(kx, ky, keySize, keySize, true);
             drawText(label, kx + keySize / 2, ky + keySize / 2, label.length === 1 ? 19 : 13.5, color.guiwhite, "center", true, 1, 9);
         }
