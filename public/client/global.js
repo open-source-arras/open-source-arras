@@ -424,6 +424,7 @@ handleOperatorKeyDown: function (key) {
         }
     },
     statHover: false,
+    skillClickLevel: 0,
     upgradeHover: false,
     statMaxing: false,
     skillSavePressed: false,

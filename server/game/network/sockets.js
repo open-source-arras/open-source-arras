@@ -609,40 +609,37 @@ class socketManager {
                 }
             } break;
             case "x": {
-                // skill upgrade request
+                // ["x", slot, value]: -1 spends a point, 255 maxes, n sets the stat.
                 if (m.length !== 2) {
                     socket.kick("Ill-sized skill request.");
                     return 1;
                 }
                 let number = m[0],
-                    max = m[1],
+                    value = m[1],
                     stat = ["atk", "hlt", "spd", "str", "pen", "dam", "rld", "mob", "rgn", "shi"][number];
-    
+
                 if (typeof number != "number") {
                     socket.kick("Weird stat upgrade request number.");
                     return 1;
                 }
-                if (typeof max != "number") {
-                    socket.kick("Weird stat upgrade request max boolean.");
+                if (typeof value != "number") {
+                    socket.kick("Weird stat upgrade request value.");
                     return 1;
                 }
-                if (max !== 0 && 1 !== max) {
-                    socket.kick("invalid upgrade request max boolean.");
-                    return 1;
-                }
-    
                 if (!stat) {
                     socket.kick("Unknown stat upgrade request.");
                     return 1;
                 }
-    
+
                 if (player.body != null) {
-                    let limit = 256;
+                    let skill = player.body.skill,
+                        cap = skill.cap(stat),
+                        target = value === -1 ? skill.amount(stat) + 1 : value === 255 ? cap : Math.min(value, cap),
+                        limit = 256;
                     do {
                         player.body.skillUp(stat);
-                    } while (limit-- && max && player.body.skill.points && player.body.skill.amount(stat) < player.body.skill.cap(stat));
+                    } while (limit-- && skill.amount(stat) < target && skill.points);
                 }
-                
             } break;
             case "L": {
                 // level up cheat

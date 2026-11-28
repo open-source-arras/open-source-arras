@@ -10,6 +10,18 @@ function getSkillSaves() {
     try { return JSON.parse(localStorage.getItem(skillSavesKey)) || []; }
     catch { return []; }
 }
+function parseSkillSave(save) {
+    const values = typeof save === "string" ? save.split("/").map(Number) : [];
+    return values.length === 10 && values.every(Number.isInteger) ? values : null;
+}
+function pointsNeeded(saved) {
+    let points = 0;
+    for (let i = 0; i < 10; i++) {
+        const stat = gui.skills[9 - i], target = Math.min(saved[i], stat.softcap), missing = (target - stat.amount) & 255;
+        if (missing <= target) points += missing;
+    }
+    return points;
+}
 
 class Canvas {
     constructor() {
@@ -400,21 +412,25 @@ class Canvas {
                 if (!event.repeat) {
                     const saves = getSkillSaves();
                     if (global.skillSavePressed) {
-                        saves[skill] = gui.skills.map(s => s.amount);
+                        saves[skill] = gui.skills.map(s => s.amount).reverse().join("/");
                         localStorage.setItem(skillSavesKey, JSON.stringify(saves));
-                    } else if (saves[skill]) {
-                        let points = gui.points;
-                        for (let i = 9; i >= 0 && points > 0; i--) {
-                            const stat = gui.skills[i];
-                            const target = Math.min(saves[skill][i] || 0, stat.cap);
-                            const missing = Math.min(Math.max(0, target - stat.amount), points);
-                            for (let j = 0; j < missing; j++) this.socket.talk("x", 9 - i, 0);
-                            points -= missing;
-                        }
+                    } else {
+                        const saved = parseSkillSave(saves[skill]);
+                        if (saved && pointsNeeded(saved) <= gui.points) {
+                            let applied = false;
+                            for (let i = 0; i < 10; i++) {
+                                const target = Math.min(saved[i], gui.skills[9 - i].softcap);
+                                if (target > gui.skills[9 - i].amount) {
+                                    this.socket.talk("x", i, target);
+                                    applied = true;
+                                }
+                            }
+                            global.createMessage(applied ? "The saved skill and class upgrades have been applied." : "The saved upgrades are already applied!", 10_000_000);
+                        } else if (saved) global.createMessage("No saved upgrades can be applied right now!", 10_000_000);
                     }
                 }
             } else if (global.canSkill && skill >= 0 && !global.upgradingClass) {
-                this.socket.talk("x", skill, 1 * global.statMaxing);
+                this.socket.talk("x", skill, global.statMaxing ? 255 : -1);
             }
             // todo: map below to require a KEY_UPGRADE_CLASS press
             const upgradeMap = {
@@ -595,7 +611,7 @@ class Canvas {
                     }
                 }
                 if (statIndex !== -1) {
-                    this.socket.talk("x", statIndex, 0);
+                    for (let i = 0; i < global.skillClickLevel; i++) this.socket.talk("x", statIndex, -1);
                 } else if (
                     !global.dailyTankAd.renderUI &&
                     global.clickables.optionsMenu.toggleBoxes.check(mpos) == -1 && 
@@ -1036,7 +1052,7 @@ class Canvas {
                         if (global.disconnected) global.reconnect();
                     } else if (exitGame !== -1) {
                         if (global.disconnected || global.died) global.exit();
-                    } else if (statIndex !== -1) this.socket.talk("x", statIndex, 0);
+                    } else if (statIndex !== -1) this.socket.talk("x", statIndex, -1);
                     else if (global.clickables.skipUpgrades.check(mpos) !== -1)
                         global.clearUpgrades();
                     else {

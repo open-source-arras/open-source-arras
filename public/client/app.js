@@ -1413,6 +1413,7 @@ const SIDE_BORDER = 0.5;
         skas.push((i - 2) * 0.01 + Math.log(4 * (i / 9) + 1) / 1.513);
     }
     const ska = (x) => skas[x];
+    const skaLevel = (fraction) => Math.max(0, skas.findIndex((value) => value > fraction));
 
     function truncateKeybind(key) {
         if (key.startsWith("Alt")) return "⎇";
@@ -3719,6 +3720,8 @@ const SIDE_BORDER = 0.5;
         // Draw skill bars
         if (global.mobile) return drawMobileSkillUpgrades(spacing, alcoveSize);
         statMenu.set(0 + (global.died || global.statHover || (global.canSkill && !gui.skills.every(skill => skill.cap === skill.amount))));
+        const hovered = global.clickables.stat.check(global.mouse);
+        global.skillClickLevel = 0;
         global.clickables.stat.hide();
 
         let vspacing = 5;
@@ -3757,11 +3760,22 @@ const SIDE_BORDER = 0.5;
                 max = cap;
             }
 
+            const hoverX = (global.mouse.x / clickableRatio - x - height / 2 + gap) / save;
+            const preview = hovered === ticker - 1 && global.canSkill && !global.upgradingClass && gui.points && level < cap
+                ? Math.max(level + 1, Math.min(skaLevel(hoverX), cap, level + gui.points))
+                : 0;
+            if (preview > level) global.skillClickLevel = preview - level;
+
             //bar fills
             drawBar(x + height / 2, x - height / 2 + len * ska(cap) - 14, y + height / 2, height - 2.8 + config.graphical.barChunk, color.black);
             drawBar(x + height / 2, x + height / 2 + len * ska(cap) - gap, y + height / 2, height - 3, color.grey);
             drawBar(x + height / 2, x + height / 2 + len * ska(level) - gap, y + height / 2, height - 5.5 + config.graphical.barChunk, color.black);
             drawBar(x + height / 2, x + height / 2 + len * ska(level) - gap, y + height / 2, height - 3.5, col);
+            if (preview > level) {
+                ctx[2].globalAlpha = 0.5;
+                drawBar(x + height / 2 + len * ska(level) - gap, x + height / 2 + len * ska(preview) - gap, y + height / 2, height - 3.5, col);
+                ctx[2].globalAlpha = 1;
+            }
 
             // Blocked-off area
             if (blocking) {
@@ -3775,7 +3789,7 @@ const SIDE_BORDER = 0.5;
             // Vertical dividers
             ctx[2].strokeStyle = color.black;
             ctx[2].lineWidth = 1;
-            for (let j = 1; j < level + 1; j++) {
+            for (let j = 1; j < Math.max(level, preview) + 1; j++) {
                 drawGuiLine(x + len * ska(j) - gap, y + 1.5, x + len * ska(j) - gap, y - 3 + height);
             }
 
@@ -3792,8 +3806,8 @@ const SIDE_BORDER = 0.5;
             }
 
             // Skill value
-            if (level) {
-                drawText("+" + level, Math.round(x + len + 4) - 5.5, y + height / 2, height - 5, col, "left", true);
+            if (preview || level) {
+                drawText("+" + (preview || level), Math.round(x + len + 4) - 5.5, y + height / 2, height - 5, preview ? color.guiwhite : col, "left", true);
             }
 
             // Move on
