@@ -2,7 +2,7 @@ import { util } from "./util.js";
 import { global } from "./global.js";
 import { config } from "./config.js";
 import { Canvas } from "./canvas.js";
-import { color as colors } from "./color.js";
+import colors from "./color.json" with { type: "json" };
 import { gameDraw } from "./gameDraw.js";
 import { keybinderHandler } from "./keybindsHandler.js";
 import { skinShape } from "./skins.js";
@@ -5057,35 +5057,18 @@ const SIDE_BORDER = 0.5;
     };
     const isSecretSection = (section) => section === "secret" || section === "beta" || section === "legacy";
 
-    const LEGACY_THEMES = [
-        ["bleach", "Bleach", "definitelynot."],
-        ["nebula", "Nebula", "Unknown"],
-        ["forest", "Forest", "Sterlon"],
-        ["pastel", "Pastel", "Damocles"],
-        ["descent", "Descent", "Rog456"],
-        ["badlands", "Badlands", "Incognious"],
-        ["pumpkinSkeleton", "Pumpkin Skeleton", "Road"],
-        ["blindness", "Blindness", "Damocles"],
-    ];
-
     let _themeList = null;
     function loadThemes() {
         if (!_themeList) {
-            _themeList = fetch("themes.json")
-                .then((r) => r.json())
-                .then((list) => list.concat(LEGACY_THEMES.map(([key, name, author]) => {
-                    const theme = colors[key];
-                    return {
-                        name,
-                        author,
-                        content: theme,
-                        paletteSize: theme.paletteSize,
-                        border: theme.border,
-                        neon: theme.neon,
-                        legacy: true,
-                    };
-                })))
-                .catch(() => []);
+            _themeList = Promise.resolve(Object.values(colors).map((theme) => ({
+                name: theme.name,
+                author: theme.author,
+                content: theme,
+                paletteSize: theme.paletteSize,
+                border: theme.border,
+                neon: theme.neon,
+                legacy: !!theme.legacy,
+            })));
         }
         return _themeList;
     }
