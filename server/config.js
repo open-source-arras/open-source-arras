@@ -1,8 +1,5 @@
 module.exports = {
     /** PUBLIC **/
-    // Where the main menu is located (in the /public folder).
-    index: "index.html",
-
     // Web server domain.
     host: "localhost:8080",
 

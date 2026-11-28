@@ -241,7 +241,7 @@ server = http.createServer((req, res) => {
             // If the requested file doesn't exist or isn't a file, default to the index file
             if (!fileToGet.startsWith(publicRoot) || !fs.existsSync(fileToGet) || !fs.lstatSync(fileToGet).isFile()) {
                 httpCode = 404;
-                fileToGet = path.join(publicRoot, Config.index);
+                fileToGet = path.join(publicRoot, "index.html");
             }
 
             // Determine the file's MIME type based on its extension and serve the file stream
