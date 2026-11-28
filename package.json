@@ -3,7 +3,7 @@
   "version": "3.0.0",
   "main": "server/server.js",
   "scripts": {
-    "start": "node server/server.js",
+    "start": "npm install && node server/server.js",
     "make-skin": "node tools/make-skin.js"
   },
   "dependencies": {
