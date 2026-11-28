@@ -3894,7 +3894,7 @@ const SIDE_BORDER = 0.5;
             ctx[2].strokeStyle = color.black;
             ctx[2].lineWidth = 3;
             drawGuiRect(kx, ky, keySize, keySize, true);
-            drawText(label, kx + keySize / 2, ky + keySize / 2, label.length === 1 ? 19 : 13.5, color.guiwhite, "center", true, 1, 9);
+            drawText(label, kx + keySize / 2, ky + keySize / 2, label.length === 1 ? 22 : 13, color.guiwhite, "center", true, 1, 9);
         }
     }
     function drawMinimapAndDebug(spacing, alcoveSize, GRAPHDATA) {
