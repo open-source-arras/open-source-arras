@@ -1149,6 +1149,8 @@ const SIDE_BORDER = 0.5;
         config.graphical.wireframes = localStorage.getItem("optWireframesChecked") === "true";
         config.graphical.alphaLarge = localStorage.getItem("optFadeLargeEntitiesChecked") === "true";
         config.graphical.debugHitboxes = localStorage.getItem("optDebugHitboxesChecked") === "true";
+        config.graphical.backgroundImage = localStorage.getItem("optBackgroundImageChecked") === "true";
+        config.graphical.backgroundImageUrl = localStorage.getItem("backgroundImageUrl") || "";
         // Game
         config.game.incognitoMode = document.getElementById("optIncognitoMode").checked;
         switch (document.getElementById("optBorders").value) {
@@ -2818,6 +2820,23 @@ const SIDE_BORDER = 0.5;
         ctx[0].lineTo(x + size * HEXAGON[4][0], y + size * HEXAGON[4][1]);
         ctx[0].lineTo(x + size * HEXAGON[5][0], y + size * HEXAGON[5][1]);
     }
+    const bgImage = { url: "", image: null };
+    function drawBackgroundImage(x, y, w, h) {
+        if (!config.graphical.backgroundImage) return;
+        const url = config.graphical.backgroundImageUrl.trim();
+        if (!url) return;
+        if (url !== bgImage.url) {
+            bgImage.url = url;
+            bgImage.image = new Image();
+            bgImage.image.crossOrigin = "anonymous";
+            bgImage.image.src = url;
+        }
+        const img = bgImage.image;
+        if (img.complete && img.naturalWidth && img.naturalHeight) {
+            try { ctx[0].drawImage(img, x, y, w, h); } catch { /* tainted */ }
+        }
+    }
+
     function drawFloor(px, py, ratio, tick) {
         // Clear the background + draw grid
         clearScreen(color.white, 1, ctx[0]);
@@ -2847,6 +2866,7 @@ const SIDE_BORDER = 0.5;
             ctx[0].clip();
         }
         ctx[0].fillRect(roomX, roomY, roomWidth, roomHeight);
+        drawBackgroundImage(roomX, roomY, roomWidth, roomHeight);
         if (config.graphical.renderOldNest) {
             ctx[0].fillStyle = gameDraw.getColor("purple");
             ctx[0].globalAlpha = 0.25;
@@ -5061,6 +5081,9 @@ const SIDE_BORDER = 0.5;
     const THEME_PANEL_H = 608;
     const KB_ROW_TOP = 47, KB_ROW_PITCH = 39;
     const SECRET_PANEL_H = global.optionsMenu_Anim.tabs[3][1];
+    const BG_IMAGE_SECTION_H = 2 * 40;
+    const secretPanelHeight = () => SECRET_PANEL_H + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
+    global.secretPanelHeight = secretPanelHeight;
     const SECRET_SECTION_LAYOUT = {
         secret: { title: "Secret Options",       titleY: 30  },
         beta:   { title: "Beta Options",         titleY: 390 },
@@ -5646,6 +5669,22 @@ const SIDE_BORDER = 0.5;
     };
     global.applyCrosshairCursor();
 
+    function backgroundImageInput() {
+        if (global.backgroundImageInput) return global.backgroundImageInput;
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = "Image URL (site must allow cross-origin embedding)";
+        input.style.cssText = OV_INPUT + ";position:fixed;display:none;z-index:20;border-radius:0";
+        input.value = localStorage.getItem("backgroundImageUrl") || "";
+        input.addEventListener("input", () => {
+            config.graphical.backgroundImageUrl = input.value;
+            localStorage.setItem("backgroundImageUrl", input.value);
+        });
+        document.body.appendChild(input);
+        global.backgroundImageInput = input;
+        return input;
+    }
+
     function drawSecretTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio, mpos, fadeSecret) {
         if (global.themeOverlay) global.themeOverlay.style.display = "none";
         global.ingameThemeSlider = null;
@@ -5653,8 +5692,9 @@ const SIDE_BORDER = 0.5;
         global.ingameKeybindRects = null;
         global.clickables.optionsMenu.toggleBoxes.hide();
         global.clickables.optionsMenu.HoverBoxes.hide();
-        for (const layout of Object.values(SECRET_SECTION_LAYOUT)) {
-            drawText(layout.title, PANEL_X + PANEL_WIDTH / 2, PANEL_Y + layout.titleY, 15.5, color.guiwhite, "center");
+        for (const [section, layout] of Object.entries(SECRET_SECTION_LAYOUT)) {
+            const titleY = section === "legacy" && config.graphical.backgroundImage ? layout.titleY + BG_IMAGE_SECTION_H : layout.titleY;
+            drawText(layout.title, PANEL_X + PANEL_WIDTH / 2, PANEL_Y + titleY, 15.5, color.guiwhite, "center");
         }
         if (!global.optionsSecretCheckboxes) {
             global.optionsSecretCheckboxes = [
@@ -5689,7 +5729,7 @@ const SIDE_BORDER = 0.5;
                     }
                 },
                 { type: "checkbox", id: "optDebugHitboxes",       label: "Debug Hitboxes",          column: 0, row: 5, section: "secret", tooltip: "Show hitboxes." },
-                { type: "checkbox", id: "optBackgroundImage",     label: "Background Image",        column: 1, row: 5, section: "secret", placeholder: true, tooltip: "[WIP] Display the configured custom background image.\nNote: The site hosting the image must allow cross-origin embedding, such as Discord or Imgur.", },
+                { type: "checkbox", id: "optBackgroundImage",     label: "Background Image",        column: 1, row: 5, section: "secret", tooltip: "Display the configured custom background image.\nNote: The site hosting the image must allow cross-origin embedding, such as Discord or Imgur." },
                 { type: "checkbox", id: "optHealthPercent",       label: "Health Percentages",      column: 0, row: 6, section: "secret", tooltip: "Show the health percentages on health bars.", },
                 { type: "checkbox", id: "optKeyboardDisplay",     label: "Keyboard Display",        column: 1, row: 6, section: "secret", tooltip: "Display movement and mouse control inputs beside the minimap.", },
                 { type: "checkbox", id: "optDirectNetwork",       label: "Direct Network",          column: 0, row: 7, section: "secret", placeholder: true, tooltip: "[WIP] Connect to game servers directly.\nNote: This option may cause connections to fail depending on server firewall settings.", },
@@ -5747,6 +5787,21 @@ const SIDE_BORDER = 0.5;
         const BOX_SIZE = 25;
         const LINE_HEIGHT = 40;
         optionsMenu_drawOptions(global.optionsSecretCheckboxes, PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, 0, BOX_SIZE, LINE_HEIGHT, clickableRatio, fadeSecret, mpos); // Draw everything
+
+        const input = backgroundImageInput();
+        if (config.graphical.backgroundImage) {
+            const r = clickableRatio;
+            const titleY = SECRET_SECTION_LAYOUT.legacy.titleY;
+            const ix = PANEL_X + 20, iy = PANEL_Y - scrollY + titleY + 15;
+            drawText("Background Image", PANEL_X + PANEL_WIDTH / 2, PANEL_Y + titleY, 15.5, color.guiwhite, "center");
+            input.style.display = "block";
+            input.style.left = ix * r + "px";
+            input.style.top = iy * r + "px";
+            input.style.width = (PANEL_WIDTH - 40) * r + "px";
+            input.style.height = 25 * r + "px";
+            input.style.borderWidth = 3 * r + "px";
+            input.style.opacity = fadeSecret;
+        } else input.style.display = "none";
     }
 
     function optionsMenu_drawOptions(theArray, PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, PANEL_HEIGHT, BOX_SIZE, LINE_HEIGHT, clickableRatio, fadeOptions, mpos) {
@@ -5758,7 +5813,7 @@ const SIDE_BORDER = 0.5;
             if (cb.section === "extra") baseY = PANEL_Y + 525;
             if (cb.section === "perf")  baseY = PANEL_Y + 725;
             if (cb.section === "beta")  baseY = PANEL_Y + 405;
-            if (cb.section === "legacy")  baseY = PANEL_Y + 525;
+            if (cb.section === "legacy")  baseY = PANEL_Y + 525 + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
 
             const baseXLeft  = PANEL_X + 20;
             const baseXRight = PANEL_X + PANEL_WIDTH / 2 + 7.5;
@@ -5890,6 +5945,8 @@ const SIDE_BORDER = 0.5;
                 if (!cb.placeholder && cb.lastValue !== cb.value) {
                     cb.lastValue = cb.value;
                     loadSettings();
+                    if (cb.id === "optBackgroundImage" && global.optionsMenu_Anim.activeTab === 3)
+                        global.optionsMenu_Anim.mainMenuHeight.set(secretPanelHeight());
                     if (cb.id === "optLowResolution") resizeEvent();
                 }
 
@@ -6123,6 +6180,7 @@ const SIDE_BORDER = 0.5;
         const mainMenuAnim = global.optionsMenu_Anim.mainMenu.get();
         if (mainMenuAnim < -470) { // fully hidden
             if (global.themeOverlay && global.themeOverlay.style.display !== "none") global.themeOverlay.style.display = "none";
+            if (global.backgroundImageInput && global.backgroundImageInput.style.display !== "none") global.backgroundImageInput.style.display = "none";
             return;
         }
         const extraLeftX = config.graphical.oldUIStyle ? 5 : 0;
@@ -6140,7 +6198,7 @@ const SIDE_BORDER = 0.5;
             global.optionsMenu_Anim.tabs[0][1],
             global.optionsMenu_Anim.tabs[1][1],
             keybindsPanelHeight(),
-            SECRET_PANEL_H
+            secretPanelHeight()
         ];
         const secretBox = (global.optionsCheckboxes || []).find(cb => cb.id === "optSecretOptions");
         const secretUnlocked = secretBox ? !!secretBox.value : localStorage.getItem("optSecretOptionsChecked") === "true";
@@ -6436,6 +6494,8 @@ const SIDE_BORDER = 0.5;
         ctx[2].translate(0, -scrollY);
         if (fadeSecret > 0.01 && secretUnlocked) {
             drawSecretTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio, mpos, fadeSecret);
+        } else if (global.backgroundImageInput) {
+            global.backgroundImageInput.style.display = "none";
         }
         ctx[2].restore();
         ctx[2].restore();

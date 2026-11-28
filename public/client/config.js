@@ -31,6 +31,8 @@ const config = {
         wireframes: false,
         alphaLarge: false,
         debugHitboxes: false,
+        backgroundImage: false,
+        backgroundImageUrl: "",
         coloredHealthbars: false,
         separatedHealthbars: false,
         shakeProperties: {

@@ -681,7 +681,7 @@ class Canvas {
                 if (optionsMenu_tabClick !== -1) {
                     global.optionsMenu_Anim.activeTab = optionsMenu_tabClick;
                     global.optionsMenu_Anim.tabOffset.set(optionsMenu_tabClick);
-                    global.optionsMenu_Anim.mainMenuHeight.set(global.optionsMenu_Anim.tabs[optionsMenu_tabClick][1]);
+                    global.optionsMenu_Anim.mainMenuHeight.set(optionsMenu_tabClick === 3 ? global.secretPanelHeight() : global.optionsMenu_Anim.tabs[optionsMenu_tabClick][1]);
                     if (optionsMenu_tabClick !== 2) global.ingameKeybindRects = null;
                     if (global.optionsMenu_Anim.currentOptionMenu) {
                         global.optionsMenu_Anim.currentOptionMenu.optionService.opened = false;
