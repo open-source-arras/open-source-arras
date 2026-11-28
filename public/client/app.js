@@ -3878,9 +3878,9 @@ const SIDE_BORDER = 0.5;
             [0, 1, "A", inputs.left],
             [1, 1, "S", inputs.down],
             [2, 1, "D", inputs.right],
-            [0, 2, "␣", inputs.lmb],
-            [1, 2, "X", inputs.mmb],
-            [2, 2, "↑", inputs.rmb]
+            [0, 2, "LMB", inputs.lmb],
+            [1, 2, "MMB", inputs.mmb],
+            [2, 2, "RMB", inputs.rmb]
         ];
 
         for (let i = 0; i < keys.length; i++) {
