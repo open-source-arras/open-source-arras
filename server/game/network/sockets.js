@@ -1347,12 +1347,12 @@ class socketManager {
             switch (Config.mode) {
                 case "tdm": {
                     body.team = player.team;
-                    body.color.base = global.getTeamColor(player.body.team);
+                    body.color.base = getTeamColor(player.body.team);
                     socket.rememberedTeam = body.team;
                 } break;
                 case "tag": {
                     body.team = player.team;
-                    body.color.base = global.getTeamColor(player.body.team);
+                    body.color.base = getTeamColor(player.body.team);
                     socket.rememberedTeam = body.team;
                     Config.tag_data.addPlayer(body);
                 } break;
@@ -1376,8 +1376,7 @@ class socketManager {
                 default: {
                     let team = filter.length ? player.team : getRandomTeam();
                     body.team = team;
-                    body.color.base = Config.random_body_colors ? 
-                        ran.choose([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) : getTeamColor(TEAM_RED);
+                    body.color.base = Config.random_body_colors ? ran.choose(["teal", "lime", "orange", "yellow", "lavender", "aqua", "pink", "veryLightGrey", "lightGrey", "pureWhite", "black", "blue", "green", "red", "gold", "purple", "magenta", "grey", "darkGrey"]) : getTeamColor(TEAM_RED);
                     let loop = setInterval(() => {
                         for (let e of entities.values()) {
                             if (body.team !== e.team || body.team !== -101 || body.team !== -1 || body.team !== -2 || body.team !== -3 || body.team !== -4) {

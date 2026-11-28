@@ -478,7 +478,7 @@ class gameHandler {
         o.name = botName;
         o.invuln = true;
         o.leftoverUpgrades = ran.chooseChance(...Config.bot_class_upgrade_chances);
-        let color = Config.random_body_colors ? Math.floor(Math.random() * 20) : team ? getTeamColor(team) : "red";
+        let color = team ? getTeamColor(team) : Config.random_body_colors ? ran.choose(["teal", "lime", "orange", "yellow", "lavender", "aqua", "pink", "veryLightGrey", "lightGrey", "pureWhite", "black", "blue", "green", "red", "gold", "purple", "magenta", "grey", "darkGrey"]) : "red";
         o.color.base = color;
         o.leaderboardColor = color;
         o.minimapColor = color;

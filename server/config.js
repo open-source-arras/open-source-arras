@@ -481,7 +481,7 @@ module.exports = {
     // Disabled by default for epilepsy concerns.
     brain_damage: false,
 
-    // Gives all players and bots random colours.
+    // Gives all players and bots random colours in non-team gamemodes.
     random_body_colors: false,
 
 
