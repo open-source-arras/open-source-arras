@@ -82,8 +82,7 @@ module.exports = {
                 daily_tank: {
                     tank: "desmos",
                     tier: 3,
-                    ads: true,
-                    ad_sources: [
+                    ads: [
                         {
                             file: "example_video_ad.mp4",
                             use_regular_ad_size: true
