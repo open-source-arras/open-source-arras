@@ -3760,7 +3760,7 @@ const SIDE_BORDER = 0.5;
                 max = cap;
             }
 
-            const hoverX = (global.mouse.x / clickableRatio - x - height / 2 + gap) / save;
+            const hoverX = (global.mouse.x / (clickableRatio * global.ratio) - x - height / 2 + gap) / save;
             const preview = hovered === ticker - 1 && global.canSkill && !global.upgradingClass && gui.points && level < cap
                 ? Math.max(level + 1, Math.min(skaLevel(hoverX), cap, level + gui.points))
                 : 0;
