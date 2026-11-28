@@ -1117,6 +1117,7 @@ const SIDE_BORDER = 0.5;
         config.game.centeredMinimap = localStorage.getItem("optSelfCenteredMinimapChecked") === "true";
         config.game.dmcaMode = localStorage.getItem("optDmcaModeChecked") === "true";
         config.game.keyboardDisplay = localStorage.getItem("optKeyboardDisplayChecked") === "true";
+        config.game.healthPercentages = localStorage.getItem("optHealthPercentChecked") === "true";
         config.lag.unresponsive = document.getElementById("optPredictive").checked;
         config.graphical.sharpEdges = document.getElementById("optSharpEdges").checked;
         config.graphical.renderSkins = document.getElementById("optTankSkins").checked;
@@ -3653,6 +3654,19 @@ const SIDE_BORDER = 0.5;
                         drawBar(x - size, x - size + 2 * size * shield, seperated ? yy - barWidth * 1.45 : yy, barWidth + barChunk * 0.35, config.graphical.coloredHealthbars ? gameDraw.mixColors(col, color.guiblack, 0.25) : color.teal, ctx[1])
                     }
                     if (gui.showhealthtext) drawText(Math.round(instance.healthN) + "/" + Math.round(instance.maxHealthN), x, yy + barWidth * 2 + barWidth * config.graphical.separatedHealthbars * 2 + 10, 12 * ratio, color.guiwhite, "center");
+                    if (config.game.healthPercentages && global.GUIStatus.renderhealth) {
+                        const percent = Math.max(0, Math.min(100, Math.round(health * 100)));
+                        const label = percent + "%";
+                        ctx[1].globalAlpha = alpha * alpha * fade;
+                        ctx[1].font = "bold " + 7 * ratio + "px Ubuntu";
+                        ctx[1].textAlign = "center";
+                        ctx[1].textBaseline = "middle";
+                        ctx[1].lineWidth = 2 * ratio;
+                        ctx[1].strokeStyle = color.black;
+                        ctx[1].fillStyle = color.guiwhite;
+                        ctx[1].strokeText(label, x, yy);
+                        ctx[1].fillText(label, x, yy);
+                    }
                     ctx[1].globalAlpha = alpha;
                 }
             }
@@ -5680,7 +5694,7 @@ const SIDE_BORDER = 0.5;
                 },
                 { type: "checkbox", id: "optDebugHitboxes",       label: "Debug Hitboxes",          column: 0, row: 5, section: "secret", tooltip: "Show hitboxes." },
                 { type: "checkbox", id: "optBackgroundImage",     label: "Background Image",        column: 1, row: 5, section: "secret", placeholder: true, tooltip: "[WIP] Display the configured custom background image.\nNote: The site hosting the image must allow cross-origin embedding, such as Discord or Imgur.", },
-                { type: "checkbox", id: "optHealthPercent",       label: "Health Percentages",      column: 0, row: 6, section: "secret", placeholder: true, tooltip: "[WIP] Show the health percentages on health bars.", },
+                { type: "checkbox", id: "optHealthPercent",       label: "Health Percentages",      column: 0, row: 6, section: "secret", tooltip: "Show the health percentages on health bars.", },
                 { type: "checkbox", id: "optKeyboardDisplay",     label: "Keyboard Display",        column: 1, row: 6, section: "secret", tooltip: "Display movement and mouse control inputs beside the minimap.", },
                 { type: "checkbox", id: "optDirectNetwork",       label: "Direct Network",          column: 0, row: 7, section: "secret", placeholder: true, tooltip: "[WIP] Connect to game servers directly.\nNote: This option may cause connections to fail depending on server firewall settings.", },
                 { type: "checkbox", id: "optMovementTimeout",     label: "Movement Timeout",        column: 1, row: 7, section: "secret", placeholder: true, tooltip: "[WIP] Stop moving when you're lagging instead of continuing to move in the same direction.", },

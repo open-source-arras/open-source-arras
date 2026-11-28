@@ -62,6 +62,7 @@ const config = {
         rainbowTeamColors: false,
         dmcaMode: false,
         keyboardDisplay: false,
+        healthPercentages: false,
     }
 };
 export { config }
