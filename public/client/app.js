@@ -3874,10 +3874,10 @@ const SIDE_BORDER = 0.5;
         }
 
         let keys = [
-            [1, 0, "W", inputs.up],
-            [0, 1, "A", inputs.left],
-            [1, 1, "S", inputs.down],
-            [2, 1, "D", inputs.right],
+            [1, 0, "↑", inputs.up],
+            [0, 1, "←", inputs.left],
+            [1, 1, "↓", inputs.down],
+            [2, 1, "→", inputs.right],
             [0, 2, "LMB", inputs.lmb],
             [1, 2, "MMB", inputs.mmb],
             [2, 2, "RMB", inputs.rmb]
