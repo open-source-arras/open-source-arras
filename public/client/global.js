@@ -1,4 +1,5 @@
 import { util } from "./util.js";
+import { missingTextureSrc } from "./missingTexture.js";
 
 const missingno = {
     index: -1,
@@ -16,7 +17,7 @@ const missingno = {
     },
     borderless: false,
     drawFill: true,
-    shape: "image=/img/missingno.png",
+    shape: `image=${missingTextureSrc}`,
     imageInterpolation: "bilinear",
     size: 12,
     realSize: 12,

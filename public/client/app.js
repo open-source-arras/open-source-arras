@@ -6,6 +6,7 @@ import colors from "./color.json" with { type: "json" };
 import { gameDraw } from "./gameDraw.js";
 import { keybinderHandler } from "./keybindsHandler.js";
 import { skinShape } from "./skins.js";
+import { missingTextureSrc } from "./missingTexture.js";
 import { censorChat } from "./chatFilter.js";
 import { censorText } from "./dmca.js";
 import * as socketStuff from "./socketinit.js";
@@ -1954,9 +1955,9 @@ const SIDE_BORDER = 0.5;
                                 `${sides.slice(6)}` :
                                 clientRootDirectory || onlineDirectory ?
                                 `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
-                                "img/missingno.png";
+                                missingTextureSrc;
                                 img.onerror = function() {
-                                    this.src = "img/missingno.png";
+                                    this.src = missingTextureSrc;
                                 }
                             }
 
@@ -2892,7 +2893,7 @@ const SIDE_BORDER = 0.5;
                             tile.renderImage.src = `img/${tile.image}`;
                             tile.renderImage.onerror = () => {
                                 console.warn(`Failed to get ${tile.image}, using fallback texture.`)
-                                tile.renderImage.src = "img/missingno.png";
+                                tile.renderImage.src = missingTextureSrc;
                             }
                         };
                         ctx[0].drawImage(tile.renderImage, top, bottom, left - top, right - bottom);
