@@ -1,29 +1,29 @@
-# Announcement [2036-08-12]
+# Announcement [2027-01-01]
 - Change 1
 - Change 2
 - Change 3 - <b><font color="#ff0000">Special Change</font></b>
 
-# Balance [2026-10-27]
+# Balance [2027-01-01]
 - Change 1
 - Change 2
 - Change 3 - <b><font color="#11e9a1">Special Change</font></b>
 
-# Balance Update [2026-10-27]
+# Balance Update [2027-01-01]
 - Change 1
 - Change 2
 - Change 3 - <b><font color="#11e9a1">Special Change</font></b>
 
-# Balance Update Details [2026-01-02]
+# Balance Update Details [2026-01-01]
 - Change 1
 - Change 2
 - Change 3 - <b><font color="#11e9a1">Special Change</font></b>
 
-# Event [2026-01-02]
+# Event [2026-01-01]
 - Change 1
 - Change 2
 - Change 3 - <b><font color="#171cb0">Special Change</font></b>
 
-# Patch [2026-01-02]
+# Patch [2026-01-01]
 - Change 1
 - Change 2
 - Change 3 - <b><font color="#000000">Special Change</font></b>
