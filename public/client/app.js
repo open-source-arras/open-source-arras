@@ -763,6 +763,7 @@ const SIDE_BORDER = 0.5;
             },
         };
     };
+    global.Smoothbar = Smoothbar;
 
     function AdvancedSmoothBar(a, b, d = 3) {
         let value = a;
@@ -4966,21 +4967,21 @@ const SIDE_BORDER = 0.5;
         global.metrics.lastrender = getNow();
     }
 
-    function optionsMenu_drawRoundedRect(x, y, w, h, r) {
-        ctx[2].beginPath();
-        ctx[2].moveTo(x+r, y);
-        ctx[2].lineTo(x+w-r, y);
-        ctx[2].quadraticCurveTo(x+w, y, x+w, y+r);
-        ctx[2].lineTo(x+w, y+h-r);
-        ctx[2].quadraticCurveTo(x+w, y+h, x+w-r, y+h);
-        ctx[2].lineTo(x+r, y+h);
-        ctx[2].quadraticCurveTo(x, y+h, x, y+h-r);
-        ctx[2].lineTo(x, y+r);
-        ctx[2].quadraticCurveTo(x, y, x+r, y);
-        ctx[2].closePath();
+    function optionsMenu_drawRoundedRect(x, y, w, h, r, context = ctx[2]) {
+        context.beginPath();
+        context.moveTo(x+r, y);
+        context.lineTo(x+w-r, y);
+        context.quadraticCurveTo(x+w, y, x+w, y+r);
+        context.lineTo(x+w, y+h-r);
+        context.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+        context.lineTo(x+r, y+h);
+        context.quadraticCurveTo(x, y+h, x, y+h-r);
+        context.lineTo(x, y+r);
+        context.quadraticCurveTo(x, y, x+r, y);
+        context.closePath();
     }
 
-    function drawToolip(cb) {
+    function drawToolip(cb, context = ctx[2], ratio = null) {
         // Draw tooltip
 
         // Set fade animation
@@ -4990,11 +4991,11 @@ const SIDE_BORDER = 0.5;
         const anim = cb.tooltipService.alpha.get();
 
         // And dont forget the ratio
-        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        const clickableRatio = ratio ?? global.canvas.height / global.screenHeight / global.ratio;
         // invisible → skip
         if (anim > 0.001) {
-            ctx[2].save();
-            ctx[2].globalAlpha = anim;
+            context.save();
+            context.globalAlpha = anim;
 
             const paddingX = 9;
             const paddingY = 6;
@@ -5017,22 +5018,23 @@ const SIDE_BORDER = 0.5;
             const by = tipY;
             let textY = by;
             // background
-            ctx[2].fillStyle = "rgba(30, 30, 30, 0.40)";
-            optionsMenu_drawRoundedRect(bx, by, boxW, splitTooltip.length === 1 ? boxH : boxH + 15, 8);
-            ctx[2].fill();
-            ctx[2].globalAlpha = anim;
+            context.fillStyle = "rgba(30, 30, 30, 0.40)";
+            optionsMenu_drawRoundedRect(bx, by, boxW, splitTooltip.length === 1 ? boxH : boxH + 15, 8, context);
+            context.fill();
+            context.globalAlpha = anim;
 
             // Text
             for (let i = 0; i < splitTooltip.length; i++) {
                 let text = splitTooltip[i];
                 let increaseLength = splitTooltip.length === 1 ? 22 : 17.6;
                 textY += increaseLength;
-                drawText(text, bx + paddingX, splitTooltip.length === 1 ? textY : textY + 3, 13.5, color.guiwhite);
+                drawText(text, bx + paddingX, splitTooltip.length === 1 ? textY : textY + 3, 13.5, color.guiwhite, "left", false, 1, true, context);
             }
 
-            ctx[2].restore();
+            context.restore();
         }
     }
+    global.drawToolip = drawToolip;
 
     function optionsMenu_getPointer(pointer = global.mouse) {
         const canvasWidth = global.canvas.width || global.screenWidth;

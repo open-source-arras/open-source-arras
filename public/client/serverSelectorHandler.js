@@ -11,7 +11,27 @@ serversDocs;
 
 let availableServers = [];
 
+const serverTooltip = document.createElement("canvas");
+serverTooltip.className = "serverTooltip";
+document.body.appendChild(serverTooltip);
+const tooltipCtx = serverTooltip.getContext("2d");
+const resizeTooltip = () => {
+    serverTooltip.width = window.innerWidth * window.devicePixelRatio;
+    serverTooltip.height = window.innerHeight * window.devicePixelRatio;
+};
+resizeTooltip();
+window.addEventListener("resize", resizeTooltip);
+
+const tooltips = [];
+const drawTooltips = () => {
+    tooltipCtx.clearRect(0, 0, serverTooltip.width, serverTooltip.height);
+    for (const cb of tooltips) global.drawToolip(cb, tooltipCtx, 1);
+    requestAnimationFrame(drawTooltips);
+};
+requestAnimationFrame(drawTooltips);
+
 global.loadServerSelector = (serverData, text) => {
+    tooltips.length = 0;
     if (!serverData.length) {
         if (text) loadEmptyServerSelector(text)
         return;
@@ -53,10 +73,24 @@ global.loadServerSelector = (serverData, text) => {
             tr.appendChild(td1);
             tr.appendChild(td2);
             tr.appendChild(td3);
-            tr.title = `${server.location} - #${server.id} (${td2.textContent})`;
-            if (server.uptime && localStorage.getItem("optServerUptimeChecked") === "true") {
-                tr.title += ` - up ${server.uptime}`;
-            }
+            const tooltipText = `${server.location} - #${server.id} (${td2.textContent})`
+                + (server.uptime && localStorage.getItem("optServerUptimeChecked") === "true" ? ` - up ${server.uptime}` : "");
+            const tooltip = {
+                tooltipService: {
+                    text: tooltipText, x: 0, y: 0, targetAlpha: 0,
+                    alpha: global.Smoothbar(0, 2, 3, 0.06, 0.025, true),
+                },
+            };
+            tooltips.push(tooltip);
+            const service = tooltip.tooltipService;
+            tr.addEventListener("mouseenter", () => {
+                const rect = tr.getBoundingClientRect();
+                const scale = window.devicePixelRatio;
+                service.x = rect.left * scale;
+                service.y = (rect.bottom + 10) * scale;
+                service.targetAlpha = 1;
+            });
+            tr.addEventListener("mouseleave", () => service.targetAlpha = 0);
             server.featured && tr.classList.add("featured");
             if (server.hidden && localStorage.getItem("optListAllServersChecked") !== "true") tr.style.display = "none";
             tr.onclick = () => {
