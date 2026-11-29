@@ -257,7 +257,7 @@ const util = (function() {
                 rerootUpgradeTree = [],
                 allRoots = [],
                 trueColor = mainMockup.color;
-                if (trueColor == "16 0 1 0 false" && color) trueColor = color;
+                if (trueColor == "grey 0 1 0 false" && color) trueColor = color;
             
             for (let i of index.split("-")) {
                 let mockup = global.mockups[parseInt(i)];
@@ -473,7 +473,7 @@ const util = (function() {
                 middle: {x, y},
             };
         },
-        requestEntityImage: (data, color = "16 0 1 0 false") => {
+        requestEntityImage: (data, color = "grey 0 1 0 false") => {
             if (!global.cached.imageEntities) global.cached.imageEntities = [];
             if (!global.cached.indexes) global.cached.indexes = [];
             if (!data) throw new Error("undefined detected!");

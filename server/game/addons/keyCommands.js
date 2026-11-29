@@ -307,7 +307,7 @@ function init() {
                 let target = targetEntities(player);
                 if (target.length) {
                     let o = target[0];
-                    const color = typeof o.color.base === "number" ? colors[o.color.base + 1] : colors[colors.indexOf(o.color.base) + 1];
+                    const color = colors[colors.indexOf(o.color.base) + 1];
                     if (!color) return o.color.base = colors[0];
                     o.color.base = color;
                 }

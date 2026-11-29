@@ -16,7 +16,7 @@ Class.genericEntity = {
     SHAPE: 0,
     SIZE: 10,
     COLOR: {
-        BASE: 16, // ID
+        BASE: "grey", // ID
         HUE_SHIFT: 0, // Additive, degrees
         SATURATION_SHIFT: 1, // Multiplicative
         BRIGHTNESS_SHIFT: 0, // Additive, ranges from -100 to 100

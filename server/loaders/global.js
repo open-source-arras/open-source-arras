@@ -71,7 +71,7 @@ global.teamColors = [
 ];
 global.getTeamName = team => [...global.teamNames, , "DREADNOUGHT"][-team - 1] ?? "NEUTRAL";
 global.getTeamColor = (team, fixMode = false) => {
-    let color = ([...global.teamColors, , "aqua"][-team - 1] ?? 3);
+    let color = ([...global.teamColors, , "aqua"][-team - 1] ?? "yellow");
     if (fixMode) color = color + " 0 1 0 false";
     return color;
 };
