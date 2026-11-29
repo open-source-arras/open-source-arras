@@ -516,7 +516,9 @@ function menuSettingsHandler() {
     const menu_uncap_lessHeightReach = 750;
 
     const menu_uncapClick = () => {
-        const setHeight = (doc, x) => doc.style.maxHeight = doc.style.height = x;
+        function setHeight(doc, x) {
+            doc.style.maxHeight = doc.style.height = x;
+        }
         if (menu_uncapbutton.checked) {
             document.getElementById("startMenuSlidingTrigger").style.display = "none";
             // Thanks to Taureon's "Arras.io - Start Menu Modifier" Greasyfork script. (Modified by AE)
