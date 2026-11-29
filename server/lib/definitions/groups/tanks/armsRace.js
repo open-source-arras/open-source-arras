@@ -1,4 +1,4 @@
-const { combineStats, removeUpgrades, makeAuto, makeBattle, makeBird, makeCap, makeDrive, makeFlank, makeFore, makeGuard, makeGunner, makeMenu, makeOver, makeRadialAuto, makeStorm, makeVortex, weaponArray, weaponMirror, weaponStack } = require("../../facilitators.js");
+const { combineStats, dereference, removeUpgrades, makeAuto, makeBattle, makeBird, makeCap, makeDope, makeDrive, makeFlank, makeFore, makeGuard, makeGunner, makeMenu, makeOver, makeRadialAuto, makeStorm, makeVortex, weaponArray, weaponMirror, weaponStack } = require("../../facilitators.js");
 const { base, statnames } = require("../../constants.js");
 const g = require("../../gunvals.js");
 const preset = require("../../presets.js");
@@ -8,7 +8,7 @@ const free_tier_4 = true;
 
 // Set the below variable to true to enable tanks that would otherwise be inaccessible in Arms Race.
 // This will also enable the Better Arms Race addon if it is present.
-const enable_missing_tanks = false;
+const enable_missing_tanks = true;
 
 // Set the below variable to true to fix naming errors.
 const fix_names = true;
@@ -5610,6 +5610,362 @@ Class.wrench = {
     ]
 };
 
+
+const makeBomber = (baseTank, newName, options = {}) => {
+    let output = dereference(ensureIsClass(baseTank));
+
+    let bomberGuns = [
+        ...weaponMirror({
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ANGLE: 130,
+                DELAY: 0.1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
+                TYPE: "bullet",
+                LABEL: "Wing"
+            }
+        }),
+    ];
+
+    if (options.addFront) {
+        bomberGuns.push({
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
+                TYPE: "bullet",
+                LABEL: "Front"
+            }
+        });
+    }
+
+    let baseGuns = options.reverse
+        ? output.GUNS.map(gun => ({
+            ...gun,
+            POSITION: {
+                ...gun.POSITION,
+                ANGLE: ((gun.POSITION.ANGLE || 0) + 180) % 360
+            }
+        }))
+        : output.GUNS;
+
+    output.GUNS = options.renderBehind
+        ? [...bomberGuns, ...baseGuns]
+        : [...baseGuns, ...bomberGuns];
+
+    output.LABEL = newName;
+
+    return output;
+};
+Class.blockbuster = makeBomber('builder', "Blockbuster", { reverse: true, addFront: true, renderBehind: true });
+Class.nuker = makeBomber('pen', "Nuker", { reverse: true, addFront: true, renderBehind: true });
+Class.bolter = makeBomber('mech', "Bolter", { reverse: true, addFront: true });
+Class.shiver = makeBomber('machineTrapper', "Shiver", { reverse: true, addFront: true, renderBehind: true });
+Class.raider = makeBomber('bushwhacker', "Raider", { renderBehind: true });
+Class.dh98 = makeBomber('gunnerTrapper', "DH.98");
+Class.whizzer = makeBomber('peashooter', "Whizzer");
+
+Class.kite = makeBird('assassin', "Kite", { bomber: true });
+Class.bateleur = makeBird('eagle', "Bateleur", { bomber: true });
+Class.marabou = makeBird({
+	PARENT: "genericTank",
+    DANGER: 8,
+    BODY: Class.marksman.BODY,
+	GUNS: [
+        {
+            POSITION: {
+                LENGTH: 22,
+                WIDTH: 7,
+                ASPECT: -1.5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
+                TYPE: "bullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 7.5,
+                ASPECT: -1.5,
+                DELAY: 1 / 3
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 7.5}]),
+                TYPE: "bullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ASPECT: -1.5,
+                DELAY: 2 / 3
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 8}]),
+                TYPE: "bullet"
+            }
+        }
+    ]	
+}, "Marabou", { bomber: true });
+Class.katala = makeBird('pen', "Katala", { bomber: true });
+Class.lapse = makeBird('tripleShot', "Lapse", { bomber: true });
+Class.yatagarasu = makeBird('sprayer', "Yatagarasu", { bomber: true });
+
+// B 17 is tri trap guard bomber
+// Fleeter is quad angle bomber
+// Underminer is doper hybrid bomber
+Class.assaulter = {
+    PARENT: 'genericTank',
+    LABEL: "Assaulter",
+    DANGER: 8,
+    BODY: {
+        HEALTH: base.HEALTH * 0.4,
+        SHIELD: base.SHIELD * 0.4,
+        DENSITY: base.DENSITY * 0.3
+    },
+    GUNS: [
+        ...weaponMirror([
+			{
+				POSITION: {
+					LENGTH: 15,
+					WIDTH: 8,
+					ANGLE: 115,
+					DELAY: 0.6
+				},
+				PROPERTIES: {
+					SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
+					TYPE: 'bullet',
+					LABEL: "Wing"
+				}
+			},
+		]),   
+		...Class.bomber.GUNS
+    ]
+};
+Class.blitz = {
+    PARENT: 'genericTank',
+    LABEL: "Blitz",
+    DANGER: 8,
+    BODY: {
+        DENSITY: base.DENSITY * 0.6
+    },
+    GUNS: [
+		...weaponMirror([
+            {
+                POSITION: {
+                    LENGTH: 16,
+                    WIDTH: 8,
+                    Y: -1,
+                    ANGLE: 90
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
+                    TYPE: 'bullet',
+                    LABEL: "Side"
+                }
+            }
+		]),
+        ...Class.bomber.GUNS,
+    ]
+};
+Class.rider = {
+    PARENT: 'genericTank',
+    LABEL: "Rider",
+    DANGER: 8,
+    BODY: {
+        DENSITY: base.DENSITY * 0.6
+    },
+    GUNS: [
+		...weaponMirror([{
+            POSITION: {
+                LENGTH: 7,
+                WIDTH: 7.5,
+                ASPECT: 0.6,
+                X: 7,
+                Y: 1,
+                ANGLE: -90
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.swarm]),
+                TYPE: 'autoswarm',
+                STAT_CALCULATOR: 'swarm'
+            }
+        }]),
+        ...Class.bomber.GUNS,
+    ]
+};
+
+Class.b17 = {
+    PARENT: 'genericTank',
+    LABEL: "B-17",
+    DANGER: 7,
+    BODY: {
+        DENSITY: base.DENSITY * 0.6
+    },
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
+                TYPE: 'bullet',
+                LABEL: "Front"
+            }
+        },
+        ...weaponMirror([{
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ANGLE: 130,
+                DELAY: 0.1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
+                TYPE: 'bullet',
+                LABEL: "Wing"
+            }
+        },
+		{
+            POSITION: {
+                LENGTH: 13,
+                WIDTH: 8,
+                ANGLE: 130
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 8,
+                ASPECT: 1.7,
+                X: 11,
+                ANGLE: 130,
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap]),
+                TYPE: 'trap',
+                STAT_CALCULATOR: 'trap'
+            }
+        }]),
+        {
+            POSITION: {
+                LENGTH: 13,
+                WIDTH: 8,
+                ANGLE: 180
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 8,
+                ASPECT: 1.7,
+                X: 13,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap]),
+                TYPE: 'trap',
+                STAT_CALCULATOR: 'trap'
+            }
+        }
+    ]
+};
+Class.fleeter = {
+    PARENT: 'genericTank',
+    LABEL: "Fleeter",
+    DANGER: 7,
+    BODY: {
+        DENSITY: base.DENSITY * 0.6
+    },
+	TURRETS: [
+        {
+            POSITION: {
+                SIZE: 9,
+                X: 8,
+                ANGLE: 45,
+                ARC: 190
+            },
+            TYPE: "autoTankGun"
+        },
+        {
+            POSITION: {
+                SIZE: 9,
+                X: 8,
+                ANGLE: -45,
+                ARC: 190
+            },
+            TYPE: "autoTankGun"
+        }
+    ],
+    GUNS: [
+        ...weaponMirror({
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ANGLE: 130,
+                DELAY: 0.1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
+                TYPE: 'bullet',
+                LABEL: "Wing"
+            }
+        }),
+        {
+            POSITION: {
+                LENGTH: 13,
+                WIDTH: 8,
+                ANGLE: 180
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 8,
+                ASPECT: 1.7,
+                X: 13,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap]),
+                TYPE: 'trap',
+                STAT_CALCULATOR: 'trap'
+            }
+        }
+    ]
+};
+Class.underminer = makeDope('bomber', "Underminer", preset.hybrid);
+
+Class.autoBomber = makeAuto('bomber');
+Class.striker = {
+    PARENT: 'genericTank',
+    LABEL: "Striker",
+    STAT_NAMES: statnames.mixed,
+    DANGER: 7,
+    GUNS: [
+		...weaponMirror({
+			POSITION: {
+				Y: 4,
+				ANGLE: -140,
+		},
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
+                TYPE: 'bullet',
+                LABEL: "Wing"
+            }
+        }),
+			...Class.bulwark.GUNS,
+	]
+};
+
 // Existing Upgrade Management
 if (!Config.arms_race) return;
 removeUpgrades("twin", 3, ["bulwark"]);
@@ -5657,6 +6013,7 @@ Class.battleship.UPGRADES_TIER_4 = ["autoBattleship"];
 Class.bentDouble.UPGRADES_TIER_4 = ["bentTriple", "flexedDouble", "autoBentDouble", "doubleTriplet", "cleft", "doubleSpreadshot", "bentFlankDouble", "bentDoubleGunner", "bentDoubleMinigun", "splitDouble", "waarrkwaarrk"];
 Class.bentHybrid.UPGRADES_TIER_4 = ["flexedHybrid", "smearer"/*, "splitHybrid"*/, "autoBentHybrid"/*, "spambrid", "junker"*/, "triprid"/*, "bentCatcher"*/];
 Class.bigCheese.UPGRADES_TIER_4 = ["autoBigCheese"];
+Class.bomber.UPGRADES_TIER_4 = ['blockbuster', 'shiver', 'striker', 'dh98', 'raider', 'blitz', 'assaulter', 'autoBomber', 'rider','whizzer', 'nuker', 'bolter', 'b17', 'fleeter', 'underminer','kite', 'bateleur', 'marabou', 'katala', 'lapse', 'yatagarasu'];
 Class.builder.UPGRADES_TIER_4 = [/*"blockade"*/];
 Class.bushwhacker.UPGRADES_TIER_4 = ["autoBushwhacker"];
 Class.buttbuttin.UPGRADES_TIER_4 = [/*"baton", */"marine", "harpy", "tailer"/*, "fang", "barber"*/, "mercenary", "autoButtbuttin"/*, "armament", "sifter"*/];
@@ -5680,7 +6037,7 @@ Class.fortress.UPGRADES_TIER_4 = ["autoFortress"];
 Class.fork.UPGRADES_TIER_4 = [];
 Class.gunner.UPGRADES_TIER_4 = ["dam"];
 Class.healer.UPGRADES_TIER_4 = [/*"renovater", */"physician"];
-Class.hewnDouble.UPGRADES_TIER_4 = ["hewnTriple", "autoHewnDouble", "cleft", "skewnDouble", "hewnFlankDouble", "hewnGunner", "warkwawarkrk"];
+Class.hewnDouble.UPGRADES_TIER_4 = ["hewnTriple", "autoHewnDouble", "cleft", "skewnDouble", "hewnFlankDouble", "hewnGunner", "warkwawarkrk", "striker"];
 Class.hexaTank.UPGRADES_TIER_4 = ["tripleFlankTwin", "canvasser"];
 Class.hexaTrapper.UPGRADES_TIER_4 = ["megaHexaTrapper", "tripleHexaTrapper", "hexaMachine", "octoTrapper", "designer", "cozen", "refuge", "coop", "hexaMech", "hexaTrapGuard", "oasis"];
 Class.hunter.UPGRADES_TIER_4 = [/*"butcher", "reverberator"*/];
