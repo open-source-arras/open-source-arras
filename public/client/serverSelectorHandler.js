@@ -220,7 +220,7 @@ let initializeFilter = () => {
         let r = l.length;
         l.push(data[0].filter);
         let e = document.getElementsByClassName("serverSelector");
-        global.mobile ? global.fixedServerSelectorHeight = "85px" : global.fixedServerSelectorHeight = "125px"
+        global.mobile ? global.fixedServerSelectorHeight = "85px" : global.fixedServerSelectorHeight = "128px"
         if (!global.uncappedMenu) e[0].style.height = global.fixedServerSelectorHeight;
         let v = null;
         let spans = [];
