@@ -18,6 +18,7 @@ const tooltipCtx = serverTooltip.getContext("2d");
 const resizeTooltip = () => {
     serverTooltip.width = window.innerWidth * window.devicePixelRatio;
     serverTooltip.height = window.innerHeight * window.devicePixelRatio;
+    tooltipCtx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
 };
 resizeTooltip();
 window.addEventListener("resize", resizeTooltip);
@@ -85,9 +86,8 @@ global.loadServerSelector = (serverData, text) => {
             const service = tooltip.tooltipService;
             tr.addEventListener("mouseenter", () => {
                 const rect = tr.getBoundingClientRect();
-                const scale = window.devicePixelRatio;
-                service.x = rect.left * scale;
-                service.y = (rect.bottom + 10) * scale;
+                service.x = rect.left;
+                service.y = rect.bottom + 10;
                 service.targetAlpha = 1;
             });
             tr.addEventListener("mouseleave", () => service.targetAlpha = 0);
