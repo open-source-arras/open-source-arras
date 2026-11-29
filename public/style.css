@@ -1,14 +1,5 @@
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 0;
-}
-::-webkit-scrollbar-track {
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.15);
-}
-::-webkit-scrollbar-thumb {
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.3);
+  width: 0;
 }
 
 *:focus {
@@ -55,6 +46,7 @@ body.crosshair-cursor canvas {
   display: flex;
   justify-content: center;
   padding: 4px 0 0 0;
+  margin-bottom: 8px;
 }
 .icon {
   width: 60px;
@@ -137,7 +129,7 @@ h3 {
 }
 
 .serverSelector {
-	height: 128px;
+	height: 124px;
 	text-align: center;
 	font-size: 13px;
 	font-weight: bold;
@@ -184,21 +176,6 @@ body.mobile .serverSelector {
 	z-index: 6;
 }
 
-.shadowScroll {
-	overflow-y: scroll;
-	overflow-x: hidden;
-	background:
-		/* Shadow covers */
-		linear-gradient(#dde6eb 30%, rgba(255, 255, 255, 0)),
-		linear-gradient(rgba(255, 255, 255, 0), #dde6eb 70%) 0 100%,
-		/* Shadows */
-		radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0)),
-		radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0)) 0 100%;
-	background-repeat: no-repeat;
-	background-color: #dde6eb;
-	background-size: 100% 40px, 100% 40px, 100% 14px, 100% 14px;
-	background-attachment: local, local, scroll, scroll;
-}
 a:link, a:visited {
 	color: #484848;
 }
@@ -226,28 +203,22 @@ input {
 input:disabled {
 	background: #eee;
 }
+input::placeholder {
+	color: #ccc;
+}
 
 #optName {
 	padding: 10px;
 	font-size: larger;
 	color: black;
 }
-#optName::placeholder {
-	color: #ccc;
-}
 #playerKeyInput {
 	padding: 1.6px;
 	width: 340px;
 	color: black;
 }
-#playerKeyInput::placeholder {
-	color: #ccc;
-}
 #optCustom {
 	color: black;
-}
-#optCustom::placeholder {
-	color: #ccc;
 }
 
 input:focus {
@@ -370,7 +341,7 @@ body.mobile .startMenuHolder { height: 300px; }
 	flex-shrink: 0;
 }
 .startMenuHolder.changelogHolder {
-	width: calc(100% - 780px);
+	width: calc(100% - 760px);
 	display: flex;
 	flex-direction: column;
 }
@@ -522,49 +493,11 @@ body.mobile #optBorders {
 	display: inline-block;
 }
 
-body.not-mobile .mobileRow {
-	display: none;
-}
-
-.slider {
-	position: relative;
-	top: 0px;
-	opacity: 1;
-	width: 100%;
-	transition: all 500ms, opacity 500ms;
-}
-.slided .slider {
-	top: -280px;
-}
-.slided2 .slider {
-	top: calc(-100% + 20px);
-}
-body.mobile .slided .slider {
-	top: -220px;
-}
-.startMenuSlidingContent {
-	height: 270px;
-}
-body.mobile .startMenuSlidingContent {
-	height: 220px;
-}
-
-#startMenuSlidingTrigger {
-	cursor: pointer;
-	height: 25px;
-}
-
 #patchNotes {
   max-width: 330px;
   flex: 1 1 0;
   padding: 5px 10px 10px;
   overflow: hidden auto;
-}
-@supports not selector(::-webkit-scrollbar) {
-  #patchNotes {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0, 0, 0, 0.3) rgba(0, 0, 0, 0.15);
-  }
 }
 
 #patchNotes ul {
@@ -572,7 +505,6 @@ body.mobile .startMenuSlidingContent {
   margin-left: 10px;
 }
 #patchNotes div {
-  transition: max-height 500ms, opacity 500ms, line-height 500ms;
   max-height: 1500px;
   opacity: 1;
   margin-bottom: 0;
@@ -581,9 +513,8 @@ body.mobile .startMenuSlidingContent {
 #patchNotes div:nth-last-child(n+2)::after {
   content: '';
   display: block;
-  border: 0.5px solid rgba(0, 0, 0, 0.15);
+  border: 1.5px solid rgba(0, 0, 0, 0.15);
   margin: 18px 0;
-  transition: margin 500ms;
 }
 #patchNotes.default div.balance,
 #patchNotes.default div.patch,
