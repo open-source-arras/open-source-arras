@@ -2178,3 +2178,55 @@ exports.makeDope = (type, name = -1, options = {}) => {
 
     return output;
 };
+
+exports.makeBomber = (baseTank, newName, options = {}) => {
+    let output = exports.dereference(ensureIsClass(baseTank));
+
+    let bomberGuns = [
+        ...exports.weaponMirror({
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ANGLE: 130,
+                DELAY: 0.1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: exports.combineStats([g.basic, g.flankGuard, g.triAngle]),
+                TYPE: "bullet",
+                LABEL: "Wing"
+            }
+        }),
+    ];
+
+    if (options.addFront) {
+        bomberGuns.push({
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: exports.combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
+                TYPE: "bullet",
+                LABEL: "Front"
+            }
+        });
+    }
+
+    let baseGuns = options.reverse
+        ? output.GUNS.map(gun => ({
+            ...gun,
+            POSITION: {
+                ...gun.POSITION,
+                ANGLE: ((gun.POSITION.ANGLE || 0) + 180) % 360
+            }
+        }))
+        : output.GUNS;
+
+    output.GUNS = options.renderBehind
+        ? [...bomberGuns, ...baseGuns]
+        : [...baseGuns, ...bomberGuns];
+
+    output.LABEL = newName;
+
+    return output;
+};
