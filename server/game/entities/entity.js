@@ -908,19 +908,19 @@ export class Entity extends EventEmitter {
         }
         this.health.set(
             ((this.settings.healthWithLevel ? 2 * level : 0) + this.HEALTH) *
-                this.skill.hlt *
-                1
+            this.skill.hlt *
+            1
         );
         this.health.resist = 1 - 1 / Math.max(1, this.RESIST + this.skill.brst);
         this.shield.set(
             ((this.settings.healthWithLevel ? 0.6 * level : 0) + this.SHIELD) *
-                this.skill.shi,
+            this.skill.shi,
             Math.max(
                 0,
                 ((this.settings.healthWithLevel ? 0.006 * level : 0) + 1) *
-                    this.REGEN *
-                    this.skill.rgn *
-                    1
+                this.REGEN *
+                this.skill.rgn *
+                1
             )
         );
         this.damage = this.DAMAGE * this.skill.atk;
@@ -1060,7 +1060,7 @@ export class Entity extends EventEmitter {
 
         // Calculate type value more efficiently
         const typeValue = (this.settings.drawHealth ? 0x02 : 0) +
-                          (((this.type === "tank" || this.type === "miniboss") && this.displayName) ? 0x04 : 0);
+            (((this.type === "tank" || this.type === "miniboss") && this.displayName) ? 0x04 : 0);
 
         // Determine layer value more efficiently
         const layerValue = this.layerID || (this.bond != null ? this.bound.layer :
@@ -1101,8 +1101,8 @@ export class Entity extends EventEmitter {
         cameraInfo.facing = this.facing;
         cameraInfo.vfacing = this.vfacing;
         cameraInfo.twiggle = forceTwiggle.includes(this.facingType) || this.eastereggs.braindamage ||
-                    this.settings.connectChildrenOnCamera || (this.facingType === "locksFacing" && this.control.alt) ||
-                    this.syncWithTank;
+            this.settings.connectChildrenOnCamera || (this.facingType === "locksFacing" && this.control.alt) ||
+            this.syncWithTank;
         cameraInfo.layer = layerValue;
         cameraInfo.color = this.color.compiled;
         cameraInfo.borderless = this.borderless;

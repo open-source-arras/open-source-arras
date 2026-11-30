@@ -129,9 +129,9 @@ Class.taureonBoss = {
     SIZE: 50,
     FACING_TYPE: "smoothToTarget",
     UPGRADE_TOOLTIP: "With a powerful Gatling Gun on the front, Rocket Launchers as wings, movable Thrusters on the back, " +
-                    "and equipped with Railgun Turrets, it perfectly excells at terminating those who feel its Wrath.\n" +
-                    "An octahedral carbon robot, exclusively designed to eradicate opponents with sheer brutality alone.\n" +
-                    "\"NOW YOU FACE MY ULTIMATE CREATION.\"",
+        "and equipped with Railgun Turrets, it perfectly excells at terminating those who feel its Wrath.\n" +
+        "An octahedral carbon robot, exclusively designed to eradicate opponents with sheer brutality alone.\n" +
+        "\"NOW YOU FACE MY ULTIMATE CREATION.\"",
     VALUE: 9e6,
     BODY: {
         FOV: 1,
@@ -678,16 +678,16 @@ Class.trplnrBoss = {
     ...trplnrBossDecor,
     NO_SIZE_ANIMATION: true,
     UPGRADE_TOOLTIP: "\"Heck, even The Guardians are afraid of him, \n" +
-                     "They usually call him the The Light, Victory, Death and Ruler of the Pentagon Race a.k.a Lvndr. \n" +
-                     "We don't know where his teleportation powers came from, \n" +
-                     "He was secretive of it. \n" +
-                     "Though some say there was an old script found at the Neutrality Point \n" +
-                     "at the middle of the nest when it still existed, It had some \n" +
-                     "sort of drawing of a tank going through walls, and this thing that said '6@D M0|)3 \n" +
-                     "Nest Reseachers still haven't been able to decipher it though. \n" +
-                     "One day, The Neutrality Point left and on that same day, \n" +
-                     "A sentry's child went missing, \n" +
-                     "Coincidence? I think not.\"",
+        "They usually call him the The Light, Victory, Death and Ruler of the Pentagon Race a.k.a Lvndr. \n" +
+        "We don't know where his teleportation powers came from, \n" +
+        "He was secretive of it. \n" +
+        "Though some say there was an old script found at the Neutrality Point \n" +
+        "at the middle of the nest when it still existed, It had some \n" +
+        "sort of drawing of a tank going through walls, and this thing that said '6@D M0|)3 \n" +
+        "Nest Reseachers still haven't been able to decipher it though. \n" +
+        "One day, The Neutrality Point left and on that same day, \n" +
+        "A sentry's child went missing, \n" +
+        "Coincidence? I think not.\"",
     BODY: {
         HEALTH: 500
     },
@@ -1177,8 +1177,8 @@ Class.frostBoss = {
     DANGER: 12,
     VALUE: 888888,
     UPGRADE_TOOLTIP: "\"When the golden rays of sun shine through this world's\n" +
-                    "darkened skies and looming clouds, the legend of the warrior\n" +
-                    "and his eternal blade will finally come to fruition.\"",
+        "darkened skies and looming clouds, the legend of the warrior\n" +
+        "and his eternal blade will finally come to fruition.\"",
     BODY: {
         SPEED: base.SPEED * 0.6,
         HEALTH: base.HEALTH * 11,

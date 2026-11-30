@@ -225,9 +225,9 @@ const initializeFilter = () => {
             type.style.display = "";
             Q.addEventListener("click", () => {
                 Q !== v &&
-                  (v.classList.remove("active"),
-                  (v = Q),
-                  v.classList.add("active"));
+                (v.classList.remove("active"),
+                (v = Q),
+                v.classList.add("active"));
                 l[r] = y;
                 let X = true;
                 for (const C of availableServers) {

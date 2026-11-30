@@ -153,9 +153,9 @@ function getWeakestTeam() {
     for (const o of global.entities.values()) {
         if (
             (o.isBot || o.isPlayer) &&
-      o.team in teamCounts &&
-      o.team < 0 &&
-      isPlayerTeam(o.team)
+            o.team in teamCounts &&
+            o.team < 0 &&
+            isPlayerTeam(o.team)
         ) {
             if (!(o.team in teamCounts)) {
                 teamCounts[o.team] = 0;
@@ -328,8 +328,8 @@ function bringToLife(my) {
             my.upgradePending = undefined;
         } else if (
             !my.inBase() &&
-      now - (my.upgradePending.lastReminder ?? 0) >=
-        Config.upgrade_delay_reminder
+            now - (my.upgradePending.lastReminder ?? 0) >=
+            Config.upgrade_delay_reminder
         ) {
             my.upgradePending.lastReminder = now;
             my.sendMessage(
@@ -393,8 +393,8 @@ function runMove(my, now = Date.now()) {
                 const desiredyspeed = (my.topSpeed * g.y) / l;
                 const turning = Math.sqrt(
                     (my.topSpeed *
-                            Math.max(1, my.motionTypeArgs.turnVelocity ?? my.range) +
-                            1
+                        Math.max(1, my.motionTypeArgs.turnVelocity ?? my.range) +
+                        1
                     ) / a
                 );
                 engine = {
@@ -506,7 +506,7 @@ function runFace(my) {
         case "turnWithSpeed":
             my.facing +=
                 (((my.velocity.length / 90) * Math.PI) / global.gameManager.roomSpeed) *
-        (my.facingTypeArgs.multiplier ?? 1);
+                (my.facingTypeArgs.multiplier ?? 1);
             break;
         case "withMotion":
             my.facing = my.velocity.direction;

@@ -686,15 +686,15 @@ export class Canvas {
                 this.socket.talk("x", statIndex, 0);
             } else if (
                 !global.dailyTankAd.renderUI &&
-                    global.clickables.optionsMenu.toggleBoxes.check(mpos) == -1 &&
-                    global.clickables.optionsMenu.switchButton.check(mpos) == -1 &&
-                    global.optionsMenu_Anim.tabClickables.check(mpos) == -1 &&
-                    global.clickables.skipUpgrades.check(mpos) == -1 &&
-                    global.clickables.dailyTankUpgrade.check(mpos) == false &&
-                    global.clickables.dailyTankAd.check(mpos) === false &&
-                    global.clickables.optionsMenu.mainMenuIdle.check(mpos) === false &&
-                    upgradeCheck == -1 &&
-                    !global.died
+                global.clickables.optionsMenu.toggleBoxes.check(mpos) == -1 &&
+                global.clickables.optionsMenu.switchButton.check(mpos) == -1 &&
+                global.optionsMenu_Anim.tabClickables.check(mpos) == -1 &&
+                global.clickables.skipUpgrades.check(mpos) == -1 &&
+                global.clickables.dailyTankUpgrade.check(mpos) == false &&
+                global.clickables.dailyTankAd.check(mpos) === false &&
+                global.clickables.optionsMenu.mainMenuIdle.check(mpos) === false &&
+                upgradeCheck == -1 &&
+                !global.died
             ) {
                 this.socket.cmd.set(primaryFire, true);
             }

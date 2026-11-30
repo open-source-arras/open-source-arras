@@ -20,10 +20,10 @@ function init() {
         const array = [];
         for (const o of entities.values()) {
             if (o !== player.body && test(o) &&
-            getDistance(o, {
-                x: player.target.x + player.body.x,
-                y: player.target.y + player.body.y
-            }) < o.size) {
+                getDistance(o, {
+                    x: player.target.x + player.body.x,
+                    y: player.target.y + player.body.y
+                }) < o.size) {
                 array.push(o);
             }
         };
@@ -257,7 +257,7 @@ function init() {
                         if (
                             !(e.type === "mazeWall" && e.shape === 4) &&
                             (e.x - tx) * (e.x - tx) + (e.y - ty) * (e.y - ty) <
-                            e.size * e.size * 1
+                                e.size * e.size * 1
                         ) {
                             dragged.push({ e, dx: e.x - tx, dy: e.y - ty });
                         }

@@ -190,7 +190,7 @@ const util = {
         let S = display;
         const set = (a) => {
             value !== a &&
-                ((S = get()), (value = a), (time = Date.now()));
+            ((S = get()), (value = a), (time = Date.now()));
         };
         const get = () => {
             const a = (Date.now() - time) / 1e3;

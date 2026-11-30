@@ -19,8 +19,8 @@ const protocol = {
             } else if (typeof block === "number") {
                 if (
                     !Number.isInteger(block) ||
-                block < -0x100000000 ||
-                block >= 0x100000000
+                    block < -0x100000000 ||
+                    block >= 0x100000000
                 ) {
                     typeCode = 0b1000;
                     contentSize += 4;

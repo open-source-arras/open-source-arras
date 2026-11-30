@@ -24,12 +24,12 @@ fetch("CHANGELOG.md", { cache: "no-cache" }).then((response) => response.text())
     var c = [];
     for (const d of response.split("\n")) {
         0 !== d.length &&
-            ((response = d.charAt(0)),
-            "#" === response
-                ? (b.push(c), (c = [d.slice(1).trim()]))
-                : "-" === response
-                    ? c.push(d.slice(1).trim())
-                    : (c[c.length - 1] += ` ${d.trim()}`));
+        ((response = d.charAt(0)),
+        "#" === response
+            ? (b.push(c), (c = [d.slice(1).trim()]))
+            : "-" === response
+                ? c.push(d.slice(1).trim())
+                : (c[c.length - 1] += ` ${d.trim()}`));
     }
     b.push(c);
     for (c = 0; c < b.length;) {
@@ -383,11 +383,11 @@ function tabOptionsMenuSwitcher() {
     for (let g = 0; g < buttonTabs.children.length; g++) {
         buttonTabs.children[g].addEventListener("click", () => {
             e !== g &&
-                    (buttonTabs.children[e].classList.remove("active"), // Remove the active class
-                    buttonTabs.children[g].classList.add("active"), // Add the clicked active class
-                    (tabOptions[e].style.display = "none"), // Dont display the old menu.
-                    (tabOptions[g].style.display = "block"), // Display the menu.
-                    (e = g));
+            (buttonTabs.children[e].classList.remove("active"), // Remove the active class
+            buttonTabs.children[g].classList.add("active"), // Add the clicked active class
+            (tabOptions[e].style.display = "none"), // Dont display the old menu.
+            (tabOptions[g].style.display = "block"), // Display the menu.
+            (e = g));
         });
     }
 }
@@ -404,11 +404,11 @@ function tabControlsMenuSwitcher() {
     for (let g = 0; g < buttonTabs.children.length; g++) {
         buttonTabs.children[g].addEventListener("click", () => {
             e !== g &&
-                    (buttonTabs.children[e].classList.remove("active"), // Remove the active class
-                    buttonTabs.children[g].classList.add("active"), // Add the clicked active class
-                    (tabOptions[e].style.display = "none"), // Dont display the old menu.
-                    (tabOptions[g].style.display = "block"), // Display the menu.
-                    (e = g));
+            (buttonTabs.children[e].classList.remove("active"), // Remove the active class
+            buttonTabs.children[g].classList.add("active"), // Add the clicked active class
+            (tabOptions[e].style.display = "none"), // Dont display the old menu.
+            (tabOptions[g].style.display = "block"), // Display the menu.
+            (e = g));
         });
     }
 }
@@ -426,11 +426,11 @@ function tabSandboxControlsMenuSwitcher() {
     for (let g = 0; g < buttonTabs.children.length; g++) {
         buttonTabs.children[g].addEventListener("click", () => {
             e !== g &&
-                    (buttonTabs.children[e].classList.remove("active"), // Remove the active class
-                    buttonTabs.children[g].classList.add("active"), // Add the clicked active class
-                    (tabOptions[e].style.display = "none"), // Dont display the old menu.
-                    (tabOptions[g].style.display = "block"), // Display the menu.
-                    (e = g));
+            (buttonTabs.children[e].classList.remove("active"), // Remove the active class
+            buttonTabs.children[g].classList.add("active"), // Add the clicked active class
+            (tabOptions[e].style.display = "none"), // Dont display the old menu.
+            (tabOptions[g].style.display = "block"), // Display the menu.
+            (e = g));
         });
     }
 }
@@ -694,10 +694,10 @@ function snowAndFireworkEffects() {
         : Math.max(
             0,
             1 -
-                Math.abs(
-                    currentDate.getTime() -
-                    new Date(currentDate.getFullYear() - (6 > currentDate.getMonth() ? 1 : 0), 11, 25)
-                ) / 20736e5
+            Math.abs(
+                currentDate.getTime() -
+                new Date(currentDate.getFullYear() - (6 > currentDate.getMonth() ? 1 : 0), 11, 25)
+            ) / 20736e5
         );
     if (snowAmount) {
         const snowCanvas = document.createElement("canvas");
@@ -723,11 +723,11 @@ function snowAndFireworkEffects() {
                     : (snow.vanished = true);
             }
             0.001 * snowCanvas.width * snowAmount > Math.random() &&
-                snows.push({
-                    x: snowCanvas.width * (1.5 * Math.random() - 0.5),
-                    y: -50 - 100 * Math.random(),
-                    speed: 2 + Math.random() * Math.random() * 7
-                });
+            snows.push({
+                x: snowCanvas.width * (1.5 * Math.random() - 0.5),
+                y: -50 - 100 * Math.random(),
+                speed: 2 + Math.random() * Math.random() * 7
+            });
             if (global.gameStart) {
                 snowCanvas.remove();
             } else {
@@ -744,7 +744,7 @@ function snowAndFireworkEffects() {
     const Hd = 6 === currentDate.getMonth() && 4 === currentDate.getDate();
     const Id =
         (11 === currentDate.getMonth() && 31 === currentDate.getDate()) ||
-            (0 === currentDate.getMonth() && 3 >= currentDate.getDate());
+        (0 === currentDate.getMonth() && 3 >= currentDate.getDate());
     if (!global.mobile && ((Hd && Gd) || Id)) {
         const fireworkCanvas = document.createElement("canvas");
         fireworkCanvas.style.position = "absolute";
@@ -817,21 +817,21 @@ function snowAndFireworkEffects() {
                 }
             }
             3e-5 * fireworkCanvas.width > Math.random() &&
-                ((firework = fireworkCanvas.width * Math.random()),
-                (l = fireworkCanvas.height - 10),
-                (t = 4 * Math.random() - 2),
-                (f = 5 * Math.random() - 15),
-                (h = 30 + 10 * Math.random()),
-                fireworks.push({
-                    color: d(),
-                    x: firework,
-                    y: l,
-                    M: t,
-                    H: f,
-                    time: h,
-                    Oa: true,
-                    vanished: false
-                }));
+            ((firework = fireworkCanvas.width * Math.random()),
+            (l = fireworkCanvas.height - 10),
+            (t = 4 * Math.random() - 2),
+            (f = 5 * Math.random() - 15),
+            (h = 30 + 10 * Math.random()),
+            fireworks.push({
+                color: d(),
+                x: firework,
+                y: l,
+                M: t,
+                H: f,
+                time: h,
+                Oa: true,
+                vanished: false
+            }));
             if (global.gameStart) {
                 // a.remove();
             } else {
@@ -916,7 +916,7 @@ function AdvancedSmoothBar(a, b, d = 3) {
     let S = display;
     const set = (a) => {
         value !== a &&
-                ((S = get()), (value = a), (time = Date.now()));
+        ((S = get()), (value = a), (time = Date.now()));
     };
     const get = () => {
         const a = (Date.now() - time) / 1e3;
@@ -957,7 +957,7 @@ const handleScreenDistance = (alpha, instance, fade = true) => {
     switch (fade) {
         case true:
             GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
-                    (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
+            (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
             (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
             break;
         case false:
@@ -976,9 +976,9 @@ const GetScreenDistance = (a, b, d) => {
     const e = 2 * CalcScreenSize();
     return (
         (a + d) * e > -global.vscreenSize &&
-                (a - d) * e < global.vscreenSize &&
-                (b + d) * e > -global.vscreenSizey &&
-                (b - d) * e < global.vscreenSizey
+        (a - d) * e < global.vscreenSize &&
+        (b + d) * e > -global.vscreenSizey &&
+        (b - d) * e < global.vscreenSizey
     );
 };
 const GetScreenDistanceF = (a, b) => {
@@ -2160,7 +2160,7 @@ const drawEntity = (() => {
         bDist /= b.length * b.length;
         return (
             ((bAvgW - aAvgW) * 1e3 + (bDist - aDist)) * 1e3 +
-                sortSides3d(arr, a, b)
+            sortSides3d(arr, a, b)
         );
     };
     const DEAIC = (assignedContext, Alpha, shape, glow, gunLength, turretsLength) => { // AKA: Draw entity as image check
@@ -2874,8 +2874,8 @@ function colorBlend(color1, color2, d = 0.5) {
         `#${
             (
                 (((color1 & 16711680) * e + (color2 & 16711680) * d) & 16711680) |
-          (((color1 & 65280) * e + (color2 & 65280) * d) & 65280) |
-          (((color1 & 255) * e + (color2 & 255) * d) & 255)
+                (((color1 & 65280) * e + (color2 & 65280) * d) & 65280) |
+                (((color1 & 255) * e + (color2 & 255) * d) & 255)
             )
                 .toString(16)
                 .padStart(6, "0")}`
@@ -3111,10 +3111,10 @@ function drawEntities(px, py, ratio, tick) {
             instance.render.faceAnim.get(tick, 1 !== rst);
 
         instance.id === gui.playerid &&
-                !global.autoSpin &&
-                !global.syncingWithTank &&
-                !instance.twiggle &&
-                !global.died ?
+        !global.autoSpin &&
+        !global.syncingWithTank &&
+        !instance.twiggle &&
+        !global.died ?
             instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank) : 0;
 
         let x = ratio * instance.render.x - px;
@@ -3436,7 +3436,7 @@ function drawUpgradeTree(spacing, alcoveSize) {
 
             // Culling check with margin
             if (ex < -CULL_MARGIN || sx > global.screenWidth + CULL_MARGIN ||
-                    ey < -CULL_MARGIN || sy > global.screenHeight + CULL_MARGIN) {
+                ey < -CULL_MARGIN || sy > global.screenHeight + CULL_MARGIN) {
                 continue;
             }
 
@@ -3455,7 +3455,7 @@ function drawUpgradeTree(spacing, alcoveSize) {
 
             // Culling check with margin
             if (ax < -scaledTileSize - CULL_MARGIN || ax > global.screenWidth + CULL_MARGIN ||
-                    ay < -scaledTileSize - CULL_MARGIN || ay > global.screenHeight + CULL_MARGIN) {
+                ay < -scaledTileSize - CULL_MARGIN || ay > global.screenHeight + CULL_MARGIN) {
                 continue;
             }
 
@@ -5447,8 +5447,8 @@ function ensureThemeOverlay() {
     const st = document.createElement("style");
     st.textContent =
         "#ingameThemeOverlay input[type=color]::-webkit-color-swatch-wrapper{padding:0}" +
-            "#ingameThemeOverlay input[type=color]::-webkit-color-swatch{border:none}" +
-            "#ingameThemeOverlay input[type=text]::placeholder{color:#8f8f8f}";
+        "#ingameThemeOverlay input[type=color]::-webkit-color-swatch{border:none}" +
+        "#ingameThemeOverlay input[type=text]::placeholder{color:#8f8f8f}";
     document.head.appendChild(st);
 
     const mk = (tag, css, id) => {
@@ -7002,8 +7002,8 @@ const drawErrorScreen = () => {
 
 const animationFrame =
     (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&
-      window.requestAnimationFrame) ||
-    ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
+        window.requestAnimationFrame) ||
+        ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
 function isUncappedFrameRateEnabled() {
     const cb = global.optionsCheckboxes?.find((cb) => cb.id === "optUncappedFrameRate");
     if (cb) {

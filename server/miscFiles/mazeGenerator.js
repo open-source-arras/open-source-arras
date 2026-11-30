@@ -101,7 +101,7 @@ const MazeZone = class {
                 loop: while (x + size < width && y + size < height) {
                     for (let i = 0; i <= size; i++) {
                         if (!this.array[x + size][y + i]
-               || !this.array[x + i][y + size]) {
+                            || !this.array[x + i][y + size]) {
                             break loop;
                         }
                     }
@@ -124,7 +124,7 @@ const MazeZone = class {
         }
         const square = { x: best.x + this.offset.x, y: best.y + this.offset.y, size: maxSize };
         if (best.x === 0 || best.x + maxSize === width
-       || best.y === 0 || best.y + maxSize === height) {
+            || best.y === 0 || best.y + maxSize === height) {
             this.normalize();
         }
         return square;
