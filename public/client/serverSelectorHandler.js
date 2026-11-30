@@ -74,7 +74,7 @@ global.loadServerSelector = (serverData, text) => {
             tr.appendChild(td1);
             tr.appendChild(td2);
             tr.appendChild(td3);
-            const tooltipText = `${server.location} - #${server.id} (${td2.textContent})`
+            const tooltipText = `${server.location} - #${server.id}`
                 + (server.uptime && localStorage.getItem("optServerUptimeChecked") === "true" ? ` - up ${server.uptime}` : "");
             const tooltip = {
                 tooltipService: {
@@ -220,7 +220,7 @@ let initializeFilter = () => {
         let r = l.length;
         l.push(data[0].filter);
         let e = document.getElementsByClassName("serverSelector");
-        global.mobile ? global.fixedServerSelectorHeight = "85px" : global.fixedServerSelectorHeight = "125px"
+        if (global.mobile) global.fixedServerSelectorHeight = "85px";
         if (!global.uncappedMenu) e[0].style.height = global.fixedServerSelectorHeight;
         let v = null;
         let spans = [];

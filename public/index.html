@@ -71,11 +71,9 @@
                                 <a href="/" class="icon" tabindex="-1"><img src="/favicon/base.svg" alt="arras.io icon"></a>
                                 <h1>arras.io</h1>
                             </div>
-                            <div>
-                                <div class="horizontalSelector" id="serverFilterRegion"></div>
-                                <div class="horizontalSelector" id="serverFilterMode"></div>
-                            </div>
-                            <div class="serverSelector shadowScroll">
+                            <div class="horizontalSelector" id="serverFilterRegion"></div>
+                            <div class="horizontalSelector" id="serverFilterMode"></div>
+                            <div class="serverSelector">
                                 <table>
                                     <noscript><div class="serverSelectorError">Failed to fetch the server list!<br/>This is likely happening either because your game is very outdated, or because something is blocking the connection. Please try clearing your cache and disabling any extensions that may be interfering with the game.</div></noscript>
                                     <tbody id="serverSelector"/>
@@ -93,7 +91,7 @@
                                 <span>Links</span>
                                 <span style="display: none;">Addons</span>
                             </div>
-                            <div id="tabOptions" class="shadowScroll" style="height: 88.5%;">
+                            <div id="tabOptions" style="height: 88.5%;">
                                 <div class="optionsHeader">(this options menu will be removed soon, don't worry about the ugliness)</div>
                                 <input type="password" class="conceal" tabindex="3" placeholder="Insert token here" id="playerKeyInput" maxlength="64" />
                                 <div class="optionsHeader">Game Appearance</div>
@@ -312,7 +310,7 @@
                                     <span class="active">Gameplay</span>
                                     <span>Sandbox</span>
                                 </div>
-                                <div id="controlSettingsScollbar" class="shadowScroll" style="height: 214px;">
+                                <div id="controlSettingsScollbar" style="height: 214px;">
                                     <div id="tabGameplay">
                                         <div class="controlTable optionsHeader" style="margin: 0px 0 3px;"> All Controls <i id="resetControls" class="reset resetControls" title="Reset controls"></i>
                                         </div>
@@ -692,7 +690,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div id="tabAbout" class="shadowScroll" style="height: 88.5%;">
+                            <div id="tabAbout" style="height: 88.5%;">
                                 <div class="optionsHeader">Original Game</div>
                                 <div class="moreLinks">
                                     <a tabindex="-1" href="https://arras.io">arras.io</a><br/>
@@ -706,7 +704,7 @@
                                 </div>
                                 <div class="optionsHeader">Open Source Arras is not affiliated with any of the linked external websites.</div>
                             </div>
-                            <div id="tabAddons" class="shadowScroll" style="height: 88.5%;">
+                            <div id="tabAddons" style="height: 88.5%;">
                                 <div class="optionsHeader">There are no loaded addons.</div>
                             </div>
                         </div>
@@ -717,12 +715,9 @@
                 </div>
                 <div class="startMenuHolder changelogHolder">
                     <div class="horizontalSelector" id="changelogTabs">
-                        <span class="active" title="Updates, events, polls, and announcements" data-type="default">Bulletin&nbsp;Board</span>
-                        <span title="All major updates" data-type="updates">Updates</span>
-                        <span title="Every balance update, major or minor" data-type="balance">Balance</span>
-                        <span title="Every single update" data-type="changelog">Changelog</span>
+                        <span class="active" title="Updates, events, polls, and announcements" data-type="default">Bulletin&nbsp;Board</span><span title="All major updates" data-type="updates">Updates</span><span title="Every balance update, major or minor" data-type="balance">Balance</span><span title="Every single update" data-type="changelog">Changelog</span>
                     </div>
-                    <div id="patchNotes" class="shadowScroll default" />
+                    <div id="patchNotes" class="default" />
                 </div>
             </div>
         </div>
