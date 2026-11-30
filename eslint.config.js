@@ -49,6 +49,7 @@ export default defineConfig([{
         }],
         "@stylistic/comma-style": ["error", "last"],
         "@stylistic/indent": ["error", 4],
+        "@stylistic/indent-binary-ops": ["error", 4],
         "@stylistic/linebreak-style": ["error", "unix"],
         "@stylistic/lines-between-class-members": ["error", {
             enforce: [{
