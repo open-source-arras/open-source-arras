@@ -1,4 +1,4 @@
-const { combineStats, dereference, removeUpgrades, makeAuto, makeBattle, makeBird, makeCap, makeDope, makeDrive, makeFlank, makeFore, makeGuard, makeGunner, makeMenu, makeOver, makeRadialAuto, makeStorm, makeVortex, weaponArray, weaponMirror, weaponStack } = require("../../facilitators.js");
+const { combineStats, removeUpgrades, makeAuto, makeBattle, makeBird, makeBomber, makeCap, makeDope, makeDrive, makeFlank, makeFore, makeGuard, makeGunner, makeMenu, makeOver, makeRadialAuto, makeStorm, makeVortex, weaponArray, weaponMirror, weaponStack } = require("../../facilitators.js");
 const { base, statnames } = require("../../constants.js");
 const g = require("../../gunvals.js");
 const preset = require("../../presets.js");
@@ -1160,7 +1160,6 @@ Class.hutch = {
         }
     ], {delayIncrement: 0.5})
 };
-Class.integrator = makeOver("triAngle", "Integrator", { ...preset.hybrid, renderBehind: true });
 Class.issuer = {
     PARENT: "genericTank",
     LABEL: "Issuer",
@@ -2010,6 +2009,9 @@ Class.zipper = {
     UPGRADES_TIER_4: ["autoZipper"]
 };
 
+Class.integrator = makeDope("triAngle", "Integrator", { ...preset.hybrid, renderBehind: true });
+
+
 // Tier 4 (Level 60)
 const autoTanksT4 = [
     "atomizer",
@@ -2046,6 +2048,7 @@ const autoTanksT4 = [
     "hangar",
     "hewnDouble",
     "infestor",
+	"integrator",
     "issuer",
     "jalopy",
     "junkie",
@@ -2895,6 +2898,147 @@ Class.consolidation = {
             ARC: 190
         }
     }, 4)
+};
+Class.integratordrive = makeDrive("integrator");
+Class.autoIntegrator = makeAuto("integrator");
+Class.overangle = makeDope("triAngle", "Overangle", { angle: 90 });
+Class.pug = makeDope("fighter", "Pug", { ...preset.hybrid, renderBehind: true });
+Class.skater = makeDope("surfer", "Skater", { ...preset.hybrid, renderBehind: true });
+Class.conformer = makeDope("quadAngle", "Conformer", { ...preset.hybrid, renderBehind: true });
+Class.assimilator = {
+    PARENT: "genericTank",
+    LABEL: "Assimilator",
+    DANGER: 7,
+    STAT_NAMES: statnames.drone,
+    BODY: Class.triAngle.BODY,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 4.5,
+                WIDTH: 10,
+                X: 10.5,
+				ANGLE: 180
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 1,
+                WIDTH: 12,
+                X: 15,
+				ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.minion, g.spawner, g.doper]),
+                TYPE: ["minion", {INDEPENDENT: true}],
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                WAIT_TO_CYCLE: true,
+                MAX_CHILDREN: 3
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 11.5,
+                WIDTH: 12,
+				ANGLE: 180
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 6,
+                WIDTH: 1,
+                ASPECT: -5,
+                X: 8,
+				ANGLE: 180
+            }
+        },
+		...Class.triAngle.GUNS
+    ],
+};
+Class.consolidator = {
+    PARENT: "genericTank",
+    LABEL: "Consolidator",
+    DANGER: 7,
+    STAT_NAMES: statnames.drone,
+    BODY: Class.triAngle.BODY,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 11,
+                WIDTH: 14,
+                ASPECT: 1.3,
+                X: 2,
+				ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.honcho, g.doper]),
+				TYPE: ["drone", {INDEPENDENT: true}],
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                MAX_CHILDREN: 2,
+                WAIT_TO_CYCLE: true
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 6,
+                WIDTH: 1,
+                ASPECT: -5,
+                X: 8,
+				ANGLE: 180
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 6,
+                WIDTH: 1,
+                ASPECT: -5,
+                X: 8,
+				ANGLE: 180
+            }
+        },
+		...Class.triAngle.GUNS
+    ],
+};
+Class.hightailer = {
+    PARENT: "genericTank",
+    LABEL: "Hightailer",
+    DANGER: 7,
+    STAT_NAMES: statnames.drone,
+    BODY: Class.booster.BODY,
+    GUNS: [
+		{
+            POSITION: {
+                LENGTH: 5,
+                WIDTH: 11,
+                ASPECT: 1.3,
+                X: 8,
+				ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.doper, g.doper]),
+                TYPE: ["drone", {INDEPENDENT: true}],
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                MAX_CHILDREN: 2,
+                WAIT_TO_CYCLE: true
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 7,
+                WIDTH: 0.5,
+                ASPECT: -5,
+                X: 8,
+				ANGLE: 180
+            }
+        },
+
+		...Class.booster.GUNS
+    ],
 };
 Class.controller = {
     PARENT: "genericTank",
@@ -5610,58 +5754,6 @@ Class.wrench = {
     ]
 };
 
-
-const makeBomber = (baseTank, newName, options = {}) => {
-    let output = dereference(ensureIsClass(baseTank));
-
-    let bomberGuns = [
-        ...weaponMirror({
-            POSITION: {
-                LENGTH: 18,
-                WIDTH: 8,
-                ANGLE: 130,
-                DELAY: 0.1
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
-                TYPE: "bullet",
-                LABEL: "Wing"
-            }
-        }),
-    ];
-
-    if (options.addFront) {
-        bomberGuns.push({
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 8
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
-                TYPE: "bullet",
-                LABEL: "Front"
-            }
-        });
-    }
-
-    let baseGuns = options.reverse
-        ? output.GUNS.map(gun => ({
-            ...gun,
-            POSITION: {
-                ...gun.POSITION,
-                ANGLE: ((gun.POSITION.ANGLE || 0) + 180) % 360
-            }
-        }))
-        : output.GUNS;
-
-    output.GUNS = options.renderBehind
-        ? [...bomberGuns, ...baseGuns]
-        : [...baseGuns, ...bomberGuns];
-
-    output.LABEL = newName;
-
-    return output;
-};
 Class.blockbuster = makeBomber('builder', "Blockbuster", { reverse: true, addFront: true, renderBehind: true });
 Class.nuker = makeBomber('pen', "Nuker", { reverse: true, addFront: true, renderBehind: true });
 Class.bolter = makeBomber('mech', "Bolter", { reverse: true, addFront: true });
@@ -5998,7 +6090,7 @@ Class.sniper.UPGRADES_TIER_3.push("railgun");
 Class.spawner.UPGRADES_TIER_3.push("megaSpawner", "productionist", "spawnerdrive", "captain", "hangar", "laborer", "foundry", "issuer");
 Class.sprayer.UPGRADES_TIER_3.push("frother", "foamer", "shower", "autoSprayer");
 Class.trapGuard.UPGRADES_TIER_3.push("peashooter"/*, "incarcerator", "mechGuard"*/, "autoTrapGuard"/*, "machineGuard", "triTrapGuard"*/);
-Class.triAngle.UPGRADES_TIER_3.push(/*"taser", "cockatiel", */"integrator", "defect", "quadAngle");
+Class.triAngle.UPGRADES_TIER_3.push(/*"cockatiel",*/"integrator", "defect", "quadAngle");
 Class.triTrapper.UPGRADES_TIER_3.push(/*"triPen", "triMech", "triMachine", "triTrapGuard"*/);
 Class.tripleShot.UPGRADES_TIER_3.push("splitShot", "autoTripleShot", "bentGunner", "bentMinigun", "defect", "waarrk");
 Class.underseer.UPGRADES_TIER_3.push("autoUnderseer", "underdrive", "pentaseer", "prodigy", "overdose");
@@ -6042,6 +6134,7 @@ Class.hexaTank.UPGRADES_TIER_4 = ["tripleFlankTwin", "canvasser"];
 Class.hexaTrapper.UPGRADES_TIER_4 = ["megaHexaTrapper", "tripleHexaTrapper", "hexaMachine", "octoTrapper", "designer", "cozen", "refuge", "coop", "hexaMech", "hexaTrapGuard", "oasis"];
 Class.hunter.UPGRADES_TIER_4 = [/*"butcher", "reverberator"*/];
 Class.infestor.UPGRADES_TIER_4 = ["autoInfestor"];
+Class.integrator.UPGRADES_TIER_4 = ["overangle", "assimilator", "integratordrive", "consolidator", "pug", "hightailer", "autoIntegrator", "skater", "conformer", "underminer"];
 Class.launcher.UPGRADES_TIER_4 = [/*"seriemas", "supplant", "pumper"*/];
 Class.machineGun.UPGRADES_TIER_4 = ["gadgetGun"];
 Class.maleficitor.UPGRADES_TIER_4 = ["autoMaleficitor"];
