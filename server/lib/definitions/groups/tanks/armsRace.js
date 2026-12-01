@@ -8,7 +8,7 @@ const free_tier_4 = true;
 
 // Set the below variable to true to enable tanks that would otherwise be inaccessible in Arms Race.
 // This will also enable the Better Arms Race addon if it is present.
-const enable_missing_tanks = true;
+const enable_missing_tanks = false;
 
 // Set the below variable to true to fix naming errors.
 const fix_names = true;
@@ -203,7 +203,7 @@ Class.pen = {
             }
         }
     ],
-    UPGRADES_TIER_3: [/*"stall", "triPen", "encircler", "incarcerator", "operator", "cockatiel", */"hutch", "interner", "autoPen"],
+    UPGRADES_TIER_3: [/*"stall", "triPen", "encircler", "incarcerator", "operator",*/ "cockatiel", "hutch", "interner", "autoPen"],
     UPGRADES_TIER_4: [/*"fortifier", "sty"*/]
 };
 Class.wark = {
@@ -350,6 +350,77 @@ for (let i = 0; i < hybridTanksT3.length; i++) {
     } else {
         Class[typeDirector].UPGRADES_TIER_4 = [];
     };
+};
+
+const birdTanksT3 = [
+//   Base Tank      Bird        Fighter     Booster      Bomber        Surfer
+    ["assassin",   "Falcon",    "Sparrow",  "Merlin",    "Kite",       "Caracara"],
+    ["pounder",    "Eagle",     "Griffin",  "Raptor",    "Bateleur",   "Condor"],
+	["pen",        "Cockatiel", "Cockatoo", "Galah",     "Katala",     "Parrot"],
+	["tripleShot", "Defect",    "Mangle",   "Loon",      "Lapse",      "Klutz"],
+	["sprayer",    "Phoenix",   "Garuda",   "Vermilion", "Yatagarasu", "Valravn"],
+    [{
+		PARENT: "genericTank",
+		DANGER: 6,
+		BODY: Class.minigun.BODY,
+		GUNS: [
+			{
+				POSITION: {
+					LENGTH: 22,
+					WIDTH: 7,
+					ASPECT: -1.5
+				},
+				PROPERTIES: {
+					SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
+					TYPE: "bullet"
+				}
+			},
+			{
+				POSITION: {
+					LENGTH: 20,
+					WIDTH: 7.5,
+					ASPECT: -1.5,
+					DELAY: 1 / 3
+				},
+				PROPERTIES: {
+					SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 7.5}]),
+					TYPE: "bullet"
+				}
+			},
+			{
+				POSITION: {
+					LENGTH: 18,
+					WIDTH: 8,
+					ASPECT: -1.5,
+					DELAY: 2 / 3
+				},
+				PROPERTIES: {
+					SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 8}]),
+					TYPE: "bullet"
+				}
+			}
+		]
+	}, "Vulture", "Himalayan", "Ruppel", "Marabou", "Shikra"], // NOTE: SHIKRA IS NOT ADDED IN CLASS TREE DW :P
+	
+
+];
+for (let i = 0; i < birdTanksT3.length; i++) {
+    const [type, bird, fighter, booster, bomber, surfer] = birdTanksT3[i];
+
+    const typeBird    = typeify(bird);
+    const typeFighter = typeify(fighter);
+    const typeBooster = typeify(booster);
+    const typeBomber  = typeify(bomber);
+    const typeSurfer  = typeify(surfer);
+
+    const birdAlreadyDefined = !!Class[typeBird];
+
+    if (!Class[typeBird])    Class[typeBird]    = makeBird(type, bird);
+    if (!Class[typeFighter]) Class[typeFighter] = makeBird(type, fighter, { fighter: true }); 
+    if (!Class[typeBooster]) Class[typeBooster] = makeBird(type, booster, { super:   true }); 
+    if (!Class[typeBomber])  Class[typeBomber]  = makeBird(type, bomber,  { bomber:  true }); 
+    if (!Class[typeSurfer])  Class[typeSurfer]  = makeBird(type, surfer,  { surfer:  true }); 
+
 };
 
 Class.autoAuto3.UPGRADES_TIER_4.push(...["Auto5", "Mega3", "Auto4", "Banshee", "Sniper3", "Crowbar", "Combo"].map(x => `auto${x}`));
@@ -1160,6 +1231,7 @@ Class.hutch = {
         }
     ], {delayIncrement: 0.5})
 };
+Class.integrator = makeDope("triAngle", "Integrator", { ...preset.hybrid, renderBehind: true });
 Class.issuer = {
     PARENT: "genericTank",
     LABEL: "Issuer",
@@ -1616,8 +1688,7 @@ Class.prodigy = {
                 STAT_CALCULATOR: "trap"
             }
         }], 3)
-    ],
-    UPGRADES_TIER_4: ["autoProdigy"]
+    ]
 };
 Class.productionist = {
     PARENT: "genericTank",
@@ -2009,9 +2080,6 @@ Class.zipper = {
     UPGRADES_TIER_4: ["autoZipper"]
 };
 
-Class.integrator = makeDope("triAngle", "Integrator", { ...preset.hybrid, renderBehind: true });
-
-
 // Tier 4 (Level 60)
 const autoTanksT4 = [
     "atomizer",
@@ -2029,6 +2097,7 @@ const autoTanksT4 = [
     "buttbuttin",
     "captain",
     "carrier",
+	"cockatiel",
     "combo",
     "commander",
     "corvette",
@@ -2069,7 +2138,6 @@ const autoTanksT4 = [
     "overtrapper",
     "pentaseer",
     "phoenix",
-    "prodigy",
     "productionist",
     "quadAngle",
     "redistributor",
@@ -2133,6 +2201,7 @@ const driveTanksT4 = [
     ["overlord", "drone", "Tyrant"],
     "overtrapper",
     ["pentaseer", "pentachip", "Pentadrive"],
+    ["prodigy", "sunchip", "Polymath"],
     ["productionist", "tinyMinion", "Productiondrive"],
     ["zipper", "swarm", "Colonizer"]
 ];
@@ -2360,16 +2429,173 @@ Class.alloy = {
         }
     }, 3)
 };
+Class.assaulter = {
+    PARENT: 'genericTank',
+    LABEL: "Assaulter",
+    DANGER: 8,
+    BODY: {
+        HEALTH: base.HEALTH * 0.4,
+        SHIELD: base.SHIELD * 0.4,
+        DENSITY: base.DENSITY * 0.3
+    },
+    GUNS: [
+        ...weaponMirror([
+			{
+				POSITION: {
+					LENGTH: 15,
+					WIDTH: 8,
+					ANGLE: 115,
+					DELAY: 0.6
+				},
+				PROPERTIES: {
+					SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
+					TYPE: 'bullet',
+					LABEL: "Wing"
+				}
+			},
+		]),   
+		...Class.bomber.GUNS
+    ]
+};
+Class.assimilator = {
+    PARENT: "genericTank",
+    LABEL: "Assimilator",
+    DANGER: 7,
+    STAT_NAMES: statnames.drone,
+    BODY: Class.triAngle.BODY,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 4.5,
+                WIDTH: 10,
+                X: 10.5,
+				ANGLE: 180
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 1,
+                WIDTH: 12,
+                X: 15,
+				ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.minion, g.spawner, g.doper]),
+                TYPE: ["minion", {INDEPENDENT: true}],
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                WAIT_TO_CYCLE: true,
+                MAX_CHILDREN: 3
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 11.5,
+                WIDTH: 12,
+				ANGLE: 180
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 6,
+                WIDTH: 1,
+                ASPECT: -5,
+                X: 8,
+				ANGLE: 180
+            }
+        },
+		...Class.triAngle.GUNS
+    ],
+};
+Class.autoBomber = makeAuto('bomber');
 Class.autoCruiserdrive = makeAuto("cruiserdrive", "Auto-Cruiserdrive", preset.makeAuto.swarmdrive);
 Class.autoDirectorstorm = makeAuto("directorstorm", "Auto-Directorstorm", preset.makeAuto.storm);
 Class.autoDoperdrive = makeAuto("doperdrive", "Auto-Doperdrive", preset.makeAuto.drive);
 Class.autoDoubleFlank = makeAuto("doubleFlankTwin", "Auto-Double Flank");
 Class.autoHonchodrive = makeAuto("honchodrive", "Auto-Honchodrive", preset.makeAuto.drive);
+Class.autoIntegrator = makeAuto("integrator");
 Class.autoOverdrive = makeAuto("overdrive", "Auto-Overdrive", preset.makeAuto.drive);
 Class.autoSpawnerdrive = makeAuto("spawnerdrive", "Auto-Spawnerdrive", preset.makeAuto.drive);
 Class.autoTriple = makeAuto("tripleTwin", "Auto-Triple");
 Class.autoUnderdrive = makeAuto("underdrive", "Auto-Underdrive", preset.makeAuto.drive);
 Class.avian = makeBird("single", "Avian");
+Class.b17 = {
+    PARENT: 'genericTank',
+    LABEL: "B-17",
+    DANGER: 7,
+    BODY: {
+        DENSITY: base.DENSITY * 0.6
+    },
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
+                TYPE: 'bullet',
+                LABEL: "Front"
+            }
+        },
+        ...weaponMirror([{
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ANGLE: 130,
+                DELAY: 0.1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
+                TYPE: 'bullet',
+                LABEL: "Wing"
+            }
+        },
+		{
+            POSITION: {
+                LENGTH: 13,
+                WIDTH: 8,
+                ANGLE: 130
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 8,
+                ASPECT: 1.7,
+                X: 11,
+                ANGLE: 130,
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap]),
+                TYPE: 'trap',
+                STAT_CALCULATOR: 'trap'
+            }
+        }]),
+        {
+            POSITION: {
+                LENGTH: 13,
+                WIDTH: 8,
+                ANGLE: 180
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 8,
+                ASPECT: 1.7,
+                X: 13,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap]),
+                TYPE: 'trap',
+                STAT_CALCULATOR: 'trap'
+            }
+        }
+    ]
+};
 Class.battletrapper = makeBattle({
     PARENT: "genericTank",
     LABEL: "Trapper",
@@ -2466,6 +2692,34 @@ Class.bentFlankDouble = makeFlank({
     ]
 }, 2, "Bent Flank Double", { extraStats: [g.doubleTwin] });
 Class.bentTriple = makeFlank("tripleShot", 3, "Bent Triple", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
+Class.blitz = {
+    PARENT: 'genericTank',
+    LABEL: "Blitz",
+    DANGER: 8,
+    BODY: {
+        DENSITY: base.DENSITY * 0.6
+    },
+    GUNS: [
+		...weaponMirror([
+            {
+                POSITION: {
+                    LENGTH: 16,
+                    WIDTH: 8,
+                    Y: -1,
+                    ANGLE: 90
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
+                    TYPE: 'bullet',
+                    LABEL: "Side"
+                }
+            }
+		]),
+        ...Class.bomber.GUNS,
+    ]
+};
+Class.blockbuster = makeBomber('builder', "Blockbuster", { reverse: true, addFront: true, renderBehind: true });
+Class.bolter = makeBomber('mech', "Bolter", { reverse: true, addFront: true });
 Class.bracer = {
     PARENT: "genericTank",
     LABEL: "Bracer",
@@ -2519,6 +2773,35 @@ Class.bracer = {
             }
         }
     ]
+};
+Class.brainiac = {
+    PARENT: "genericTank",
+    LABEL: "Brainiac",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: weaponArray({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, 3, {delayIncrement: 1 / 3}),
+	TURRETS: Class.architect.TURRETS,
 };
 Class.briskseer = {
     PARENT: "genericTank",
@@ -2782,38 +3065,6 @@ Class.cleft_old = {
         }
     ]
 };
-Class.coordinator = {
-    PARENT: "genericTank",
-    LABEL: "Coordinator",
-    STAT_NAMES: statnames.drone,
-    BODY: Class.director.BODY,
-    GUNS: [
-        {
-            POSITION: {
-                LENGTH: 7,
-                WIDTH: 12,
-                ASPECT: 1.2,
-                X: 8
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.single]),
-                TYPE: "drone",
-                AUTOFIRE: true,
-                SYNCS_SKILLS: true,
-                STAT_CALCULATOR: "drone",
-                MAX_CHILDREN: 6,
-                WAIT_TO_CYCLE: true
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 12,
-                WIDTH: 13.5,
-                ASPECT: -1.45
-            }
-        }
-    ]
-};
 Class.conductor = {
     PARENT: "genericTank",
     LABEL: "Conductor",
@@ -2844,6 +3095,7 @@ Class.conductor = {
         }
     }, 2)
 };
+Class.conformer = makeDope("quadAngle", "Conformer", { ...preset.hybrid, renderBehind: true });
 Class.conjurer = {
     PARENT: "genericTank",
     LABEL: "Conjurer",
@@ -2899,63 +3151,6 @@ Class.consolidation = {
         }
     }, 4)
 };
-Class.integratordrive = makeDrive("integrator");
-Class.autoIntegrator = makeAuto("integrator");
-Class.overangle = makeDope("triAngle", "Overangle", { angle: 90 });
-Class.pug = makeDope("fighter", "Pug", { ...preset.hybrid, renderBehind: true });
-Class.skater = makeDope("surfer", "Skater", { ...preset.hybrid, renderBehind: true });
-Class.conformer = makeDope("quadAngle", "Conformer", { ...preset.hybrid, renderBehind: true });
-Class.assimilator = {
-    PARENT: "genericTank",
-    LABEL: "Assimilator",
-    DANGER: 7,
-    STAT_NAMES: statnames.drone,
-    BODY: Class.triAngle.BODY,
-    GUNS: [
-        {
-            POSITION: {
-                LENGTH: 4.5,
-                WIDTH: 10,
-                X: 10.5,
-				ANGLE: 180
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 1,
-                WIDTH: 12,
-                X: 15,
-				ANGLE: 180
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.minion, g.spawner, g.doper]),
-                TYPE: ["minion", {INDEPENDENT: true}],
-                AUTOFIRE: true,
-                SYNCS_SKILLS: true,
-                STAT_CALCULATOR: "drone",
-                WAIT_TO_CYCLE: true,
-                MAX_CHILDREN: 3
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 11.5,
-                WIDTH: 12,
-				ANGLE: 180
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 6,
-                WIDTH: 1,
-                ASPECT: -5,
-                X: 8,
-				ANGLE: 180
-            }
-        },
-		...Class.triAngle.GUNS
-    ],
-};
 Class.consolidator = {
     PARENT: "genericTank",
     LABEL: "Consolidator",
@@ -3000,44 +3195,6 @@ Class.consolidator = {
             }
         },
 		...Class.triAngle.GUNS
-    ],
-};
-Class.hightailer = {
-    PARENT: "genericTank",
-    LABEL: "Hightailer",
-    DANGER: 7,
-    STAT_NAMES: statnames.drone,
-    BODY: Class.booster.BODY,
-    GUNS: [
-		{
-            POSITION: {
-                LENGTH: 5,
-                WIDTH: 11,
-                ASPECT: 1.3,
-                X: 8,
-				ANGLE: 180
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.doper, g.doper]),
-                TYPE: ["drone", {INDEPENDENT: true}],
-                AUTOFIRE: true,
-                SYNCS_SKILLS: true,
-                STAT_CALCULATOR: "drone",
-                MAX_CHILDREN: 2,
-                WAIT_TO_CYCLE: true
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 7,
-                WIDTH: 0.5,
-                ASPECT: -5,
-                X: 8,
-				ANGLE: 180
-            }
-        },
-
-		...Class.booster.GUNS
     ],
 };
 Class.controller = {
@@ -3129,6 +3286,38 @@ Class.coop = makeAuto({
         }
     ], 3)
 }, "Coop");
+Class.coordinator = {
+    PARENT: "genericTank",
+    LABEL: "Coordinator",
+    STAT_NAMES: statnames.drone,
+    BODY: Class.director.BODY,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 7,
+                WIDTH: 12,
+                ASPECT: 1.2,
+                X: 8
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.single]),
+                TYPE: "drone",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                MAX_CHILDREN: 6,
+                WAIT_TO_CYCLE: true
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 12,
+                WIDTH: 13.5,
+                ASPECT: -1.45
+            }
+        }
+    ]
+};
 Class.cozen = makeAuto(makeFlank({
     PARENT: "genericTank",
     STAT_NAMES: statnames.mixed,
@@ -3334,6 +3523,7 @@ Class.designer = makeAuto({
         }
     ], 3)
 }, "Designer");
+Class.dh98 = makeBomber('gunnerTrapper', "DH.98");
 Class.doctor = {
     PARENT: "genericHealer",
     LABEL: "Doctor",
@@ -3640,6 +3830,109 @@ Class.dustStorm = {
         }
     ], 3, {delayIncrement: 0.5})
 };
+Class.einstein = {
+    PARENT: "genericTank",
+    LABEL: "Einstein",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+		...weaponArray({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, 3, {delayIncrement: 1 / 3}),
+		...weaponArray([{
+			POSITION: {
+				LENGTH: 15
+			}
+		},
+		{
+			POSITION: {
+				LENGTH: 12,
+				WIDTH: 11,
+			}
+		},
+		{
+			POSITION: {
+				LENGTH: 3,
+				ASPECT: 1.7,
+				X: 15
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap, g.flankGuard]),
+                TYPE: "autoTrap",
+                STAT_CALCULATOR: "trap"
+            }
+		}], 3)
+	]
+};
+
+Class.enigma = {
+    PARENT: "genericTank",
+    LABEL: "Engima",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+		...weaponMirror({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 9,
+                ASPECT: 1.2,
+                ANGLE: 60,
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, g.maleficitor, {reload: 0.5, size: 14/9, damage: 0.95}]),
+                TYPE: ["sunchip", {INVISIBLE: [0.06, 0.03]}],
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, {delayIncrement: 0.5}),
+        ...weaponArray([{
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 9
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 9,
+                ASPECT: 1.5,
+                X: 14
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
+            }
+        }], 3)
+    ],
+};
 Class.ethereal = {
     PARENT: "genericTank",
     LABEL: "Ethereal",
@@ -3679,7 +3972,148 @@ Class.ethereal = {
         }
     ]
 };
+Class.exemplar = {
+    PARENT: "genericTank",
+    LABEL: "Exemplar",
+    DANGER: 8,
+    NECRO: [0],
+    SIZE: 11.5,
+    STAT_NAMES: statnames.necro,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponArray([{
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 9
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 9,
+                ASPECT: 1.5,
+                X: 14
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
+            }
+        }], 3),
+		...weaponArray(
+			weaponArray({
+				POSITION: {
+					LENGTH: 10,
+					WIDTH: 6,
+					ASPECT: 1.2,
+					X: 3
+				},
+				PROPERTIES: {
+					SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5}]),
+					TYPE: "eggchip",
+					AUTOFIRE: true,
+					SYNCS_SKILLS: true,
+					STAT_CALCULATOR: "necro",
+					WAIT_TO_CYCLE: true,
+					DELAY_SPAWN: false,
+					MAX_CHILDREN: 8
+				}
+			}, 3, {delayIncrement: 1 / 3}),
+		2, {delayIncrement: 1 / 2}),
+    ]
+};
 Class.fenghuang = makeBird("focal", "Fenghuang");
+Class.flakturme = {
+    PARENT: "genericTank",
+    LABEL: "Flakturme",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+		...Class.prodigy.GUNS,
+		...weaponArray({
+            POSITION: {
+                LENGTH: 9,
+                WIDTH: 8.2,
+                ASPECT: 0.6,
+                X: 5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.swarm]),
+                TYPE: "swarm",
+                STAT_CALCULATOR: "swarm"
+            }
+        }, 3, {delayIncrement: 1 / 3}),
+	]
+};
+
+Class.fleeter = {
+    PARENT: 'genericTank',
+    LABEL: "Fleeter",
+    DANGER: 7,
+    BODY: {
+        DENSITY: base.DENSITY * 0.6
+    },
+	TURRETS: [
+        {
+            POSITION: {
+                SIZE: 9,
+                X: 8,
+                ANGLE: 45,
+                ARC: 190
+            },
+            TYPE: "autoTankGun"
+        },
+        {
+            POSITION: {
+                SIZE: 9,
+                X: 8,
+                ANGLE: -45,
+                ARC: 190
+            },
+            TYPE: "autoTankGun"
+        }
+    ],
+    GUNS: [
+        ...weaponMirror({
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ANGLE: 130,
+                DELAY: 0.1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
+                TYPE: 'bullet',
+                LABEL: "Wing"
+            }
+        }),
+        {
+            POSITION: {
+                LENGTH: 13,
+                WIDTH: 8,
+                ANGLE: 180
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 8,
+                ASPECT: 1.7,
+                X: 13,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap]),
+                TYPE: 'trap',
+                STAT_CALCULATOR: 'trap'
+            }
+        }
+    ]
+};
 Class.flexedDouble = makeFlank("pentaShot", 2, "Flexed Double", { extraStats: [g.doubleTwin] });
 Class.foretrapper = makeFore({
     PARENT: "genericTank",
@@ -4260,6 +4694,44 @@ Class.hexaTrapGuard = makeAuto({
         ], {delayOverflow: true})
     ]
 }, "Hexa-Trap Guard");
+Class.hightailer = {
+    PARENT: "genericTank",
+    LABEL: "Hightailer",
+    DANGER: 7,
+    STAT_NAMES: statnames.drone,
+    BODY: Class.booster.BODY,
+    GUNS: [
+		{
+            POSITION: {
+                LENGTH: 5,
+                WIDTH: 11,
+                ASPECT: 1.3,
+                X: 8,
+				ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.doper, g.doper]),
+                TYPE: ["drone", {INDEPENDENT: true}],
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                MAX_CHILDREN: 2,
+                WAIT_TO_CYCLE: true
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 7,
+                WIDTH: 0.5,
+                ASPECT: -5,
+                X: 8,
+				ANGLE: 180
+            }
+        },
+
+		...Class.booster.GUNS
+    ],
+};
 Class.hipwatch = {
     PARENT: "genericTank",
     LABEL: "Hipwatch",
@@ -4346,6 +4818,7 @@ Class.inspector = {
         }
     })
 };
+Class.integratordrive = makeDrive("integrator");
 Class.intern = {
     PARENT: "genericHealer",
     LABEL: "Intern",
@@ -4399,7 +4872,110 @@ Class.leader = {
         }
     ]
 };
+Class.maestro = {
+    PARENT: "genericTank",
+    LABEL: "Maestro",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+		...weaponArray({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, 3, {delayIncrement: 1 / 3}),
+		...weaponArray([{
+            POSITION: {
+                LENGTH: 15,
+                WIDTH: 9,
+                ASPECT: 1.4
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 3,
+                WIDTH: 13,
+                ASPECT: 1.3,
+                X: 15
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trapSpray, g.machineGun, { size: 2 / 3, spray: 5 }]),
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
+            }
+        }], 3)
+	]
+};
 Class.marine = makeGunner("ranger", "Marine");
+Class.maven = {
+    PARENT: "genericTank",
+    LABEL: "Maven",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+		...weaponArray({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, 3, {delayIncrement: 1 / 3}),
+		...weaponArray([{
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.pen]),
+                TYPE: "bullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 8,
+                ASPECT: 1.7,
+                X: 13
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap]),
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
+            }
+        }], 3)
+	]
+};
 Class.megaAutoDirectordrive = makeAuto("directordrive", "Mega Auto-Directordrive", preset.makeAuto.driveMega);
 Class.megaAutoDouble = makeAuto("doubleTwin", "Mega Auto-Double", preset.makeAuto.mega);
 Class.megaHexaTrapper = makeAuto(makeFlank("trapper", 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Mega Auto-Hexa-Trapper", preset.makeAuto.mega);
@@ -4461,6 +5037,7 @@ Class.mono = {
         }
     ]
 };
+Class.nuker = makeBomber('pen', "Nuker", { reverse: true, addFront: true, renderBehind: true });
 Class.oasis = makeAuto({
     PARENT: "genericTank",
     LABEL: "Prodigy",
@@ -4573,6 +5150,7 @@ Class.orbitalStrike = {
         }
     ], 3)
 };
+Class.overangle = makeDope("triAngle", "Overangle", { angle: 90 });
 Class.overdoubleGunner = makeOver({
     PARENT: "genericTank",
     DANGER: 7,
@@ -4705,6 +5283,7 @@ Class.protector = {
         }
     ]
 };
+Class.pug = makeDope("fighter", "Pug", { ...preset.hybrid, renderBehind: true });
 Class.quadTwin = makeFlank("twin", 4, "Quad Twin", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
 Class.quintuplet = {
     PARENT: "genericTank",
@@ -4747,6 +5326,7 @@ Class.quintuplet = {
         }
     ]
 };
+Class.raider = makeBomber('bushwhacker', "Raider", { renderBehind: true });
 Class.ransacker = makeGuard("rifle", "Ransacker");
 Class.refuge = makeAuto({
     PARENT: "genericTank",
@@ -4791,6 +5371,32 @@ Class.refuge = makeAuto({
         }, 3, {delayIncrement: 1 / 3})
     ]
 }, "Refuge");
+Class.rider = {
+    PARENT: 'genericTank',
+    LABEL: "Rider",
+    DANGER: 8,
+    BODY: {
+        DENSITY: base.DENSITY * 0.6
+    },
+    GUNS: [
+		...weaponMirror([{
+            POSITION: {
+                LENGTH: 7,
+                WIDTH: 7.5,
+                ASPECT: 0.6,
+                X: 7,
+                Y: 1,
+                ANGLE: -90
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.swarm]),
+                TYPE: 'autoswarm',
+                STAT_CALCULATOR: 'swarm'
+            }
+        }]),
+        ...Class.bomber.GUNS,
+    ]
+};
 Class.ruination = {
     PARENT: "genericTank",
     LABEL: "Ruination",
@@ -4881,6 +5487,100 @@ Class.scatterer = {
                 TYPE: "bullet"
             }
         }
+    ]
+};
+Class.scholar = {
+    PARENT: "genericTank",
+    LABEL: "Scholar",
+    DANGER: 8,
+    NECRO: [5],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 7.5,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+		{
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 9
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 9,
+                ASPECT: 1.5,
+                X: 14
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
+            }
+        },
+		
+        ...weaponMirror([{
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 9,
+				ANGLE: 360 / (7/2)
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 9,
+                ASPECT: 1.5,
+                X: 14,
+				ANGLE: 360 / (7/2)
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
+            }
+        }]),
+		
+        ...weaponMirror([{
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 360 / 7,
+				DELAY: 1 / 7
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, { reload: 0.8, size: 2, health: 2 }]),
+                TYPE: "pentachip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        },
+		{
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 360 / (7/3),
+				DELAY: 3 / 7
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, { reload: 0.8, size: 2, health: 2 }]),
+                TYPE: "pentachip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }], {delayIncrement: 1 / 7}),
+		
+
     ]
 };
 Class.scrimmer = {
@@ -4992,6 +5692,8 @@ Class.sharpshooter = {
         }
     ]
 };
+Class.shiver = makeBomber('machineTrapper', "Shiver", { reverse: true, addFront: true, renderBehind: true });
+Class.skater = makeDope("surfer", "Skater", { ...preset.hybrid, renderBehind: true });
 Class.skewnDouble = {
     PARENT: "genericTank",
     LABEL: "Skewn Double",
@@ -5038,6 +5740,26 @@ Class.skewnDouble = {
 };
 Class.spawnerstorm = makeStorm("spawner", "Spawnerstorm", "minion");
 Class.splitDouble = makeFlank("splitShot", 2, "Split Double", { extraStats: [g.doubleTwin] });
+Class.striker = {
+    PARENT: 'genericTank',
+    LABEL: "Striker",
+    STAT_NAMES: statnames.mixed,
+    DANGER: 7,
+    GUNS: [
+		...weaponMirror({
+			POSITION: {
+				Y: 4,
+				ANGLE: -140,
+		},
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
+                TYPE: 'bullet',
+                LABEL: "Wing"
+            }
+        }),
+			...Class.bulwark.GUNS,
+	]
+};
 Class.superintendent = {
     PARENT: "genericTank",
     LABEL: "Superintendent",
@@ -5355,6 +6077,7 @@ Class.trove = {
         }
     }, 4)
 };
+Class.underminer = makeDope('bomber', "Underminer", preset.hybrid);
 Class.unity = {
     PARENT: "genericTank",
     LABEL: "Unity",
@@ -5701,6 +6424,97 @@ Class.whirlwind_AR = /*makeAuto(*/{
         }
     ], 3)
 };//, "Whirlwind");
+Class.whizzer = makeBomber('peashooter', "Whizzer");
+Class.wizard = {
+    PARENT: "genericTank",
+    LABEL: "Wizard",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+		...weaponMirror([
+		{
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+				X: 5,
+                ANGLE: 60,
+				DELAY: 1 / 5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        },
+		{
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 60,
+				DELAY: 2 / 5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }], {delayIncrement: 2 / 5}),
+        {
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 180,
+				DELAY: 1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        },
+        ...weaponArray([{
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 9
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 9,
+                ASPECT: 1.5,
+                X: 14
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
+            }
+        }], 3)
+    ],
+};
 Class.wrench = {
     PARENT: "genericTank",
     LABEL: "Wrench",
@@ -5754,313 +6568,10 @@ Class.wrench = {
     ]
 };
 
-Class.blockbuster = makeBomber('builder', "Blockbuster", { reverse: true, addFront: true, renderBehind: true });
-Class.nuker = makeBomber('pen', "Nuker", { reverse: true, addFront: true, renderBehind: true });
-Class.bolter = makeBomber('mech', "Bolter", { reverse: true, addFront: true });
-Class.shiver = makeBomber('machineTrapper', "Shiver", { reverse: true, addFront: true, renderBehind: true });
-Class.raider = makeBomber('bushwhacker', "Raider", { renderBehind: true });
-Class.dh98 = makeBomber('gunnerTrapper', "DH.98");
-Class.whizzer = makeBomber('peashooter', "Whizzer");
-
-Class.kite = makeBird('assassin', "Kite", { bomber: true });
-Class.bateleur = makeBird('eagle', "Bateleur", { bomber: true });
-Class.marabou = makeBird({
-	PARENT: "genericTank",
-    DANGER: 8,
-    BODY: Class.marksman.BODY,
-	GUNS: [
-        {
-            POSITION: {
-                LENGTH: 22,
-                WIDTH: 7,
-                ASPECT: -1.5
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
-                TYPE: "bullet"
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 7.5,
-                ASPECT: -1.5,
-                DELAY: 1 / 3
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 7.5}]),
-                TYPE: "bullet"
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 18,
-                WIDTH: 8,
-                ASPECT: -1.5,
-                DELAY: 2 / 3
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 8}]),
-                TYPE: "bullet"
-            }
-        }
-    ]	
-}, "Marabou", { bomber: true });
-Class.katala = makeBird('pen', "Katala", { bomber: true });
-Class.lapse = makeBird('tripleShot', "Lapse", { bomber: true });
-Class.yatagarasu = makeBird('sprayer', "Yatagarasu", { bomber: true });
-
-// B 17 is tri trap guard bomber
-// Fleeter is quad angle bomber
-// Underminer is doper hybrid bomber
-Class.assaulter = {
-    PARENT: 'genericTank',
-    LABEL: "Assaulter",
-    DANGER: 8,
-    BODY: {
-        HEALTH: base.HEALTH * 0.4,
-        SHIELD: base.SHIELD * 0.4,
-        DENSITY: base.DENSITY * 0.3
-    },
-    GUNS: [
-        ...weaponMirror([
-			{
-				POSITION: {
-					LENGTH: 15,
-					WIDTH: 8,
-					ANGLE: 115,
-					DELAY: 0.6
-				},
-				PROPERTIES: {
-					SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
-					TYPE: 'bullet',
-					LABEL: "Wing"
-				}
-			},
-		]),   
-		...Class.bomber.GUNS
-    ]
-};
-Class.blitz = {
-    PARENT: 'genericTank',
-    LABEL: "Blitz",
-    DANGER: 8,
-    BODY: {
-        DENSITY: base.DENSITY * 0.6
-    },
-    GUNS: [
-		...weaponMirror([
-            {
-                POSITION: {
-                    LENGTH: 16,
-                    WIDTH: 8,
-                    Y: -1,
-                    ANGLE: 90
-                },
-                PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
-                    TYPE: 'bullet',
-                    LABEL: "Side"
-                }
-            }
-		]),
-        ...Class.bomber.GUNS,
-    ]
-};
-Class.rider = {
-    PARENT: 'genericTank',
-    LABEL: "Rider",
-    DANGER: 8,
-    BODY: {
-        DENSITY: base.DENSITY * 0.6
-    },
-    GUNS: [
-		...weaponMirror([{
-            POSITION: {
-                LENGTH: 7,
-                WIDTH: 7.5,
-                ASPECT: 0.6,
-                X: 7,
-                Y: 1,
-                ANGLE: -90
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm]),
-                TYPE: 'autoswarm',
-                STAT_CALCULATOR: 'swarm'
-            }
-        }]),
-        ...Class.bomber.GUNS,
-    ]
-};
-
-Class.b17 = {
-    PARENT: 'genericTank',
-    LABEL: "B-17",
-    DANGER: 7,
-    BODY: {
-        DENSITY: base.DENSITY * 0.6
-    },
-    GUNS: [
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 8
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
-                TYPE: 'bullet',
-                LABEL: "Front"
-            }
-        },
-        ...weaponMirror([{
-            POSITION: {
-                LENGTH: 18,
-                WIDTH: 8,
-                ANGLE: 130,
-                DELAY: 0.1
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
-                TYPE: 'bullet',
-                LABEL: "Wing"
-            }
-        },
-		{
-            POSITION: {
-                LENGTH: 13,
-                WIDTH: 8,
-                ANGLE: 130
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 4,
-                WIDTH: 8,
-                ASPECT: 1.7,
-                X: 11,
-                ANGLE: 130,
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap]),
-                TYPE: 'trap',
-                STAT_CALCULATOR: 'trap'
-            }
-        }]),
-        {
-            POSITION: {
-                LENGTH: 13,
-                WIDTH: 8,
-                ANGLE: 180
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 4,
-                WIDTH: 8,
-                ASPECT: 1.7,
-                X: 13,
-                ANGLE: 180
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap]),
-                TYPE: 'trap',
-                STAT_CALCULATOR: 'trap'
-            }
-        }
-    ]
-};
-Class.fleeter = {
-    PARENT: 'genericTank',
-    LABEL: "Fleeter",
-    DANGER: 7,
-    BODY: {
-        DENSITY: base.DENSITY * 0.6
-    },
-	TURRETS: [
-        {
-            POSITION: {
-                SIZE: 9,
-                X: 8,
-                ANGLE: 45,
-                ARC: 190
-            },
-            TYPE: "autoTankGun"
-        },
-        {
-            POSITION: {
-                SIZE: 9,
-                X: 8,
-                ANGLE: -45,
-                ARC: 190
-            },
-            TYPE: "autoTankGun"
-        }
-    ],
-    GUNS: [
-        ...weaponMirror({
-            POSITION: {
-                LENGTH: 18,
-                WIDTH: 8,
-                ANGLE: 130,
-                DELAY: 0.1
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
-                TYPE: 'bullet',
-                LABEL: "Wing"
-            }
-        }),
-        {
-            POSITION: {
-                LENGTH: 13,
-                WIDTH: 8,
-                ANGLE: 180
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 4,
-                WIDTH: 8,
-                ASPECT: 1.7,
-                X: 13,
-                ANGLE: 180
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap]),
-                TYPE: 'trap',
-                STAT_CALCULATOR: 'trap'
-            }
-        }
-    ]
-};
-Class.underminer = makeDope('bomber', "Underminer", preset.hybrid);
-
-Class.autoBomber = makeAuto('bomber');
-Class.striker = {
-    PARENT: 'genericTank',
-    LABEL: "Striker",
-    STAT_NAMES: statnames.mixed,
-    DANGER: 7,
-    GUNS: [
-		...weaponMirror({
-			POSITION: {
-				Y: 4,
-				ANGLE: -140,
-		},
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
-                TYPE: 'bullet',
-                LABEL: "Wing"
-            }
-        }),
-			...Class.bulwark.GUNS,
-	]
-};
-
 // Existing Upgrade Management
 if (!Config.arms_race) return;
 removeUpgrades("twin", 3, ["bulwark"]);
+removeUpgrades("trapper", 3, ["barricade"]);
 
 Class.director.UPGRADES_TIER_2.push("directordrive", "honcho", "doper");
 Class.machineGun.UPGRADES_TIER_2.push("diesel", "machineTrapper");
@@ -6090,10 +6601,10 @@ Class.sniper.UPGRADES_TIER_3.push("railgun");
 Class.spawner.UPGRADES_TIER_3.push("megaSpawner", "productionist", "spawnerdrive", "captain", "hangar", "laborer", "foundry", "issuer");
 Class.sprayer.UPGRADES_TIER_3.push("frother", "foamer", "shower", "autoSprayer");
 Class.trapGuard.UPGRADES_TIER_3.push("peashooter"/*, "incarcerator", "mechGuard"*/, "autoTrapGuard"/*, "machineGuard", "triTrapGuard"*/);
-Class.triAngle.UPGRADES_TIER_3.push(/*"cockatiel",*/"integrator", "defect", "quadAngle");
+Class.triAngle.UPGRADES_TIER_3.push("cockatiel", "integrator", "defect", "quadAngle");
 Class.triTrapper.UPGRADES_TIER_3.push(/*"triPen", "triMech", "triMachine", "triTrapGuard"*/);
 Class.tripleShot.UPGRADES_TIER_3.push("splitShot", "autoTripleShot", "bentGunner", "bentMinigun", "defect", "waarrk");
-Class.underseer.UPGRADES_TIER_3.push("autoUnderseer", "underdrive", "pentaseer", "prodigy", "overdose");
+Class.underseer.UPGRADES_TIER_3.push("autoUnderseer", "underdrive", "pentaseer", "prodigy", "overdose", "conjurer");
 
 Class.artillery.UPGRADES_TIER_4 = [/*"blare", "erne"*/];
 Class.assassin.UPGRADES_TIER_4 = [/*"executor", "finger"*/];
@@ -6152,6 +6663,7 @@ Class.overlord.UPGRADES_TIER_4 = ["autoOverlord"];
 Class.overseer.UPGRADES_TIER_4 = ["inspector"];
 Class.overtrapper.UPGRADES_TIER_4 = ["battletrapper", "captrapper", "foretrapper"];
 Class.pounder.UPGRADES_TIER_4 = ["bruiser"];
+Class.prodigy.UPGRADES_TIER_4 = ["wizard", "enigma", "virtuoso", "brainiac", "polymath", "einstein", "maestro", "oasis", "scholar", "exemplar", "maven", "flakturme"];
 Class.revolver.UPGRADES_TIER_4 = [];
 Class.rifle.UPGRADES_TIER_4 = ["ransacker"/*, "thunderclap"*/];
 Class.single.UPGRADES_TIER_4 = ["duo", "sharpshooter", "gadgetGun", "ternion", "coordinator", "bruiser", "tricker", "mono", "avian", "custodian", "assistant", "autoSingle"];
@@ -6162,11 +6674,11 @@ Class.stalker.UPGRADES_TIER_4 = ["autoStalker"];
 Class.streamliner.UPGRADES_TIER_4 = ["autoStreamliner"];
 Class.trapGuard.UPGRADES_TIER_4 = [/*"garrison", "maw", "overtrapGuard", */"custodian"];
 Class.trapper.UPGRADES_TIER_4 = ["megaTrapper"/*, "sawedOff"*/, "tricker"];
-Class.triAngle.UPGRADES_TIER_4 = ["avian"/*, "raven"*/, "phoenix"/*, "shoebill"*/];
+Class.triAngle.UPGRADES_TIER_4 = ["avian"/*, "raven", "shoebill"*/];
 Class.triTrapper.UPGRADES_TIER_4 = [/*"triBarricade", "triMegaTrapper", "warkwarkwark"*/];
 Class.tripleTwin.UPGRADES_TIER_4 = ["quadTwin", "autoTriple", "bentTriple", "hewnTriple", "tripleFlankTwin", "tripleGunner", "warkwarkwark"];
 Class.twin.UPGRADES_TIER_4 = ["duo"];
-Class.underseer.UPGRADES_TIER_4 = ["conductor", "conjurer"];
+Class.underseer.UPGRADES_TIER_4 = ["conductor"];
 
 const better_retrograde = require("../../groups/tanks/retrograde.js");
 if (better_retrograde && Config.retrograde) {
@@ -6222,3 +6734,4 @@ Object.keys(Class).forEach(type => {
         Class[type].UPGRADES_TIER_4 = [];
     }
 });
+
