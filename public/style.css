@@ -95,12 +95,6 @@ h3 {
   padding: 0;
   margin: 9px 0 0;
 }
-#startMenuSlidingTrigger:hover>h3 {
-  color: #323232;
-}
-#startMenuSlidingTrigger:hover>h3>i.arrow {
-  border-color: #323232;
-}
 
 .horizontalSelector {
   min-height: 13px;
@@ -517,7 +511,7 @@ body.mobile #optBorders {
 #patchNotes div:nth-last-child(n+2)::after {
   content: '';
   display: block;
-  border: 1.5px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.15);
   margin: 18px 0;
 }
 #patchNotes.default div.balance,

@@ -269,91 +269,7 @@ const SIDE_BORDER = 0.5;
         resizeEvent();
     };
 
-    // Sliding between options menu.
-    function toggleOptionsMenu() {
-        let clicked = false,
-            a = document.getElementById("startMenuSlidingTrigger"), // Trigger ID
-            c = document.getElementById("optionArrow"), // Arrow
-            h = document.getElementById("viewOptionText"), // Text (view options)
-            u = document.getElementsByClassName("sliderHolder")[0], // Sliding.
-            y = document.getElementsByClassName("slider"), // For animations things.
-            toggle = () => {
-                c.style.transform = c.style.webkitTransform = clicked // Rotate the arrow.
-                    ? "translate(2px, -2px) rotate(45deg)"
-                    : "rotate(-45deg)";
-                h.innerText = clicked ? "close options (deprecated!)" : "view options (deprecated!)"; // Change the text.
-                clicked ? u.classList.add(global.uncappedMenu ? "slided2" : "slided") : u.classList.remove(global.uncappedMenu ? "slided2" : "slided"); // Slide it up.
-                y[0].style.opacity = clicked ? 0 : 1; // Fade it away.
-                y[2].style.opacity = clicked ? 1 : 0; // same for this.
-            };
-        a.onclick = () => { // When the button is triggered, This code runs.
-            clicked = !clicked;
-            global.optionsMenuToggle = clicked;
-            toggle();
-        };
-        return () => {
-            clicked || ((clicked = true), toggle());
-        };
-    };
-
     // Tab options
-    function tabOptionsMenuSwitcher() {
-        let buttonTabs = document.getElementById("optionMenuTabs"),
-            tabOptions = [
-                document.getElementById("tabOptions"),
-                document.getElementById("tabControls"),
-                document.getElementById("tabAbout"),
-                document.getElementById("tabAddons"),
-            ];
-        for (let g = 1; g < tabOptions.length; g++) tabOptions[g].style.display = "none";
-        let e = 0;
-        for (let g = 0; g < buttonTabs.children.length; g++)
-            buttonTabs.children[g].addEventListener("click", () => {
-                e !== g &&
-                    (buttonTabs.children[e].classList.remove("active"), // Remove the active class
-                        buttonTabs.children[g].classList.add("active"), // Add the clicked active class
-                        (tabOptions[e].style.display = "none"), // Dont display the old menu.
-                        (tabOptions[g].style.display = "block"), // Display the menu.
-                        (e = g))
-            });
-    }
-    function tabControlsMenuSwitcher() {
-        let buttonTabs = document.getElementById("controlsMenuTabs"),
-            tabOptions = [
-                document.getElementById("tabGameplay"),
-                document.getElementById("tabSandbox"),
-            ];
-        for (let g = 1; g < tabOptions.length; g++) tabOptions[g].style.display = "none";
-        let e = 0;
-        for (let g = 0; g < buttonTabs.children.length; g++)
-            buttonTabs.children[g].addEventListener("click", () => {
-                e !== g &&
-                    (buttonTabs.children[e].classList.remove("active"), // Remove the active class
-                        buttonTabs.children[g].classList.add("active"), // Add the clicked active class
-                        (tabOptions[e].style.display = "none"), // Dont display the old menu.
-                        (tabOptions[g].style.display = "block"), // Display the menu.
-                        (e = g))
-            });
-    }
-    function tabSandboxControlsMenuSwitcher() {
-        let buttonTabs = document.getElementById("sandboxControlsMenuTabs"),
-            tabOptions = [
-                document.getElementById("tabSandboxMain"),
-                document.getElementById("tabSandboxSkill"),
-                document.getElementById("tabSandboxAttribute"),
-            ];
-        for (let g = 1; g < tabOptions.length; g++) tabOptions[g].style.display = "none";
-        let e = 0;
-        for (let g = 0; g < buttonTabs.children.length; g++)
-            buttonTabs.children[g].addEventListener("click", () => {
-                e !== g &&
-                    (buttonTabs.children[e].classList.remove("active"), // Remove the active class
-                        buttonTabs.children[g].classList.add("active"), // Add the clicked active class
-                        (tabOptions[e].style.display = "none"), // Dont display the old menu.
-                        (tabOptions[g].style.display = "block"), // Display the menu.
-                        (e = g))
-            });
-    }
     function initalizeAddonAuthors(data) {
         let mainDoc = document.getElementById("tabAddons");
         mainDoc.innerHTML = "";
@@ -706,10 +622,6 @@ const SIDE_BORDER = 0.5;
     }
 
     // Important functions
-    toggleOptionsMenu();
-    tabOptionsMenuSwitcher();
-    tabControlsMenuSwitcher();
-    tabSandboxControlsMenuSwitcher();
     customThemeDisplayHandler();
     snowAndFireworkEffects();
     menuSettingsHandler();
