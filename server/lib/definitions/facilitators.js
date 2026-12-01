@@ -2082,3 +2082,151 @@ class LayeredBoss {
     }
 }
 exports.LayeredBoss = LayeredBoss;
+
+
+exports.makeDope = (type, name = -1, options = {}) => {
+    type = ensureIsClass(type);
+    let output = exports.dereference(type);
+
+    let widthOffset = options.widthOffset ?? 0;
+    let angle = 180 - (options.angle ?? 125);
+
+    let count = options.count ?? 2;
+    let independent = options.independent ?? false;
+    let cycle = options.cycle ?? true;
+    let maxChildren = options.maxDrones ?? 3;
+    let stats = options.extraStats ?? [];
+
+    options.renderBehind ??= false;
+
+    let spawners = [];
+    let spawnerProperties = {
+        SHOOT_SETTINGS: exports.combineStats([g.drone, g.doper]),
+        TYPE: ["drone", {INDEPENDENT: independent}],
+        STAT_CALCULATOR: "drone",
+        AUTOFIRE: true,
+        SYNCS_SKILLS: true,
+        MAX_CHILDREN: maxChildren,
+        WAIT_TO_CYCLE: true
+    };
+
+    if (count % 2 == 1) {
+        spawners.push(
+            {
+                POSITION: {
+                    LENGTH: 5,
+                    WIDTH: 11,
+                    ASPECT: 1.3,
+                    X: 8,
+                    ANGLE: 180
+                },
+                PROPERTIES: spawnerProperties
+            },
+            {
+                POSITION: {
+                    LENGTH: 6,
+                    WIDTH: 1,
+                    ASPECT: -5,
+                    X: 8,
+                    ANGLE: 180
+                }
+            }
+        );
+    }
+
+    for (let i = 2; i <= (count - count % 2); i += 2) {
+        spawners.push(...exports.weaponMirror([
+            {
+                POSITION: {
+                    LENGTH: 5,
+                    WIDTH: 11,
+                    ASPECT: 1.3,
+                    X: 8,
+                    ANGLE: 180 - angle * i / 2
+                },
+                PROPERTIES: spawnerProperties
+            },
+            {
+                POSITION: {
+                    LENGTH: 6,
+                    WIDTH: 1,
+                    ASPECT: -5,
+                    X: 8,
+                    ANGLE: 180 - angle * i / 2
+                }
+            }
+        ]));
+    }
+
+    if (options.renderBehind) {
+        output.GUNS = type.GUNS == null
+            ? spawners
+            : spawners.concat(type.GUNS);
+    } else {
+        output.GUNS = type.GUNS == null
+            ? spawners
+            : type.GUNS.concat(spawners);
+    }
+
+    output.LABEL = name == -1
+        ? "Dope" + type.LABEL.toLowerCase()
+        : name;
+
+    if (type.UPGRADE_LABEL !== undefined) {
+        output.UPGRADE_LABEL = output.LABEL;
+    }
+
+    return output;
+};
+
+exports.makeBomber = (baseTank, newName, options = {}) => {
+    let output = exports.dereference(ensureIsClass(baseTank));
+
+    let bomberGuns = [
+        ...exports.weaponMirror({
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ANGLE: 130,
+                DELAY: 0.1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: exports.combineStats([g.basic, g.flankGuard, g.triAngle]),
+                TYPE: "bullet",
+                LABEL: "Wing"
+            }
+        }),
+    ];
+
+    if (options.addFront) {
+        bomberGuns.push({
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: exports.combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
+                TYPE: "bullet",
+                LABEL: "Front"
+            }
+        });
+    }
+
+    let baseGuns = options.reverse
+        ? output.GUNS.map(gun => ({
+            ...gun,
+            POSITION: {
+                ...gun.POSITION,
+                ANGLE: ((gun.POSITION.ANGLE || 0) + 180) % 360
+            }
+        }))
+        : output.GUNS;
+
+    output.GUNS = options.renderBehind
+        ? [...bomberGuns, ...baseGuns]
+        : [...baseGuns, ...bomberGuns];
+
+    output.LABEL = newName;
+
+    return output;
+};
