@@ -2134,8 +2134,8 @@ const SIDE_BORDER = 0.5;
                 for (const [px, py] of sides) push(px * cosA - py * sinA, py * cosA + px * sinA);
                 return n;
             }
-            if (!sides) { // circle: fewer segments when it is small
-                const steps = radius > 30 ? 24 : radius > 14 ? 16 : 10;
+            if (!sides) { // circle: match the smooth body arc
+                const steps = Math.min(128, Math.max(24, Math.ceil(radius)));
                 for (let i = 0; i < steps; i++) {
                     const t = (i / steps) * Math.PI * 2;
                     push(Math.cos(t), Math.sin(t));
