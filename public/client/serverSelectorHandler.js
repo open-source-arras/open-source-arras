@@ -159,15 +159,6 @@ let initializeFilter = () => {
             sandbox: []
         }
     }
-    let nvmText = document.createElement("td");
-    nvmText.textContent = "No Server Matches";
-    nvmText.classList.add("tdCenter");
-    let noServerMatches = document.createElement("tr");
-    noServerMatches.classList.add("message");
-    noServerMatches.appendChild(nvmText);
-    noServerMatches.style.display = "none";
-    noServerMatches.style.width = "325px";
-    tbody.appendChild(noServerMatches);
 
     for (let s of servers) {
 
@@ -220,7 +211,7 @@ let initializeFilter = () => {
         let r = l.length;
         l.push(data[0].filter);
         let e = document.getElementsByClassName("serverSelector");
-        if (global.mobile) global.fixedServerSelectorHeight = "85px";
+        global.fixedServerSelectorHeight = global.mobile ? "85px" : "132px";
         if (!global.uncappedMenu) e[0].style.height = global.fixedServerSelectorHeight;
         let v = null;
         let spans = [];

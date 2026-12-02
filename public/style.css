@@ -126,13 +126,14 @@ h3 {
 }
 
 .serverSelector {
-  height: 130px;
+  height: 132px;
   text-align: center;
   font-size: 13px;
   font-weight: bold;
   line-height: 10px;
   padding: 0 6px;
   scroll-behavior: smooth;
+  overflow-y: scroll;
 }
 body.mobile .serverSelector {
   height: 68px;
@@ -207,7 +208,7 @@ input::placeholder {
 #optName {
   padding: 10px;
   height: 40px;
-  font-size: larger;
+  font-size: 16px;
   color: black;
 }
 #playerKeyInput {
@@ -337,6 +338,8 @@ body.mobile .startMenuHolder { height: 300px; }
 
 .startMenuHolder.mainHolder {
   flex-shrink: 0;
+  width: 345px;
+  margin: 10px 12.5px;
 }
 .startMenuHolder.changelogHolder {
   width: calc(100% - 760px);
@@ -374,8 +377,6 @@ body.mobile .startMenuHolder.changelogHolder {
 
 .sliderHolder {
   transition: all 0.5s;
-  width: 350px;
-  height: 295px;
   overflow: hidden;
 }
 body.mobile .sliderHolder {
@@ -547,7 +548,7 @@ body.mobile #optBorders {
 }
 
 .startButtonHolder {
-  margin-top: 10px;
+  margin-top: 3px;
 }
 
 #startButton {
