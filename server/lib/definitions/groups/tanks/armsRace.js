@@ -352,6 +352,76 @@ for (let i = 0; i < hybridTanksT3.length; i++) {
     };
 };
 
+const birdTanksT3 = [
+//   Base Tank      Bird        Fighter     Booster      Bomber        Surfer
+    ["assassin",   "Falcon",    "Sparrow",  "Merlin",    "Kite",       "Caracara"],
+    ["pounder",    "Eagle",     "Griffin",  "Raptor",    "Bateleur",   "Condor"],
+	["pen",        "Cockatiel", "Cockatoo", "Galah",     "Katala",     "Parrot"],
+	["tripleShot", "Defect",    "Mangle",   "Loon",      "Lapse",      "Klutz"],
+	["sprayer",    "Phoenix",   "Garuda",   "Vermilion", "Yatagarasu", "Valravn"],
+    [{
+		PARENT: "genericTank",
+		DANGER: 6,
+		BODY: Class.minigun.BODY,
+		GUNS: [
+			{
+				POSITION: {
+					LENGTH: 22,
+					WIDTH: 7,
+					ASPECT: -1.5
+				},
+				PROPERTIES: {
+					SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
+					TYPE: "bullet"
+				}
+			},
+			{
+				POSITION: {
+					LENGTH: 20,
+					WIDTH: 7.5,
+					ASPECT: -1.5,
+					DELAY: 1 / 3
+				},
+				PROPERTIES: {
+					SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 7.5}]),
+					TYPE: "bullet"
+				}
+			},
+			{
+				POSITION: {
+					LENGTH: 18,
+					WIDTH: 8,
+					ASPECT: -1.5,
+					DELAY: 2 / 3
+				},
+				PROPERTIES: {
+					SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 8}]),
+					TYPE: "bullet"
+				}
+			}
+		]
+	}, "Vulture", "Himalayan", "Ruppel", "Marabou", "Shikra"], // NOTE: SHIKRA IS NOT ADDED IN CLASS TREE DW :P
+	
+
+];
+for (let i = 0; i < birdTanksT3.length; i++) {
+    const [type, bird, fighter, booster, bomber, surfer] = birdTanksT3[i];
+
+    const typeBird    = typeify(bird);
+    const typeFighter = typeify(fighter);
+    const typeBooster = typeify(booster);
+    const typeBomber  = typeify(bomber);
+    const typeSurfer  = typeify(surfer);
+
+    const birdAlreadyDefined = !!Class[typeBird];
+
+    if (!Class[typeBird])    Class[typeBird]    = makeBird(type, bird);
+    if (!Class[typeFighter]) Class[typeFighter] = makeBird(type, fighter, { fighter: true }); 
+    if (!Class[typeBooster]) Class[typeBooster] = makeBird(type, booster, { super:   true }); 
+    if (!Class[typeBomber])  Class[typeBomber]  = makeBird(type, bomber,  { bomber:  true }); 
+    if (!Class[typeSurfer])  Class[typeSurfer]  = makeBird(type, surfer,  { surfer:  true }); 
+
+};
 Class.autoAuto3.UPGRADES_TIER_4.push(...["Auto5", "Mega3", "Auto4", "Banshee", "Sniper3", "Crowbar", "Combo"].map(x => `auto${x}`));
 Class.autoDirectordrive = makeAuto("directordrive", "Auto-Directordrive", preset.makeAuto.drive);
 Class.autoDirectordrive.UPGRADES_TIER_4 = [...["mega", "triple"].map(x => `${x}AutoDirectordrive`), ...["Directorstorm", "Overdrive", "Cruiserdrive", "Underdrive", "Spawnerdrive", "Honchodrive", "Doperdrive"].map(x => `auto${x}`)];
