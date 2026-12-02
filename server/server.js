@@ -395,7 +395,7 @@ async function startEmbeddedControl() {
         });
         if (Config.startup_logs) {
             let panel = resolvePanelKey() ? ", key gate on" : ", open";
-            console.log(`Control ready on this port. Panel: http://127.0.0.1:${Config.port}/ext/admin/ (loopback${panel})`);
+            console.log(`Control ready on this port. Panel: http://127.0.0.1:${webPort}/ext/admin/ (loopback${panel})`);
             console.log("Mint an $auth code from the panel (Code button), then type $auth CODE in game. Discord bot is optional.");
         }
     } catch(err) {
