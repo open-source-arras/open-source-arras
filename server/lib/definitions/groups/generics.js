@@ -785,7 +785,10 @@ Class.hp = { // HP for mothership or your custom gamemodes
     LABEL: "##% HP"
 };
 Class.selectionOrb = {
-    COLOR: "white"
+    COLOR: "pureWhite",
+    NO_COLLISIONS: true,
+    INTANGIBLE: true,
+    LAYER: 100
 };
 Class.tagMode = {
     SHAPE: "",
