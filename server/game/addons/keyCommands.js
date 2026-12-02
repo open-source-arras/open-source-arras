@@ -67,7 +67,7 @@ function init() {
             choices: COLOR_CHOICES,
             startAngle: -Math.PI / 2,
             currentChoice: selection.color,
-            target: ({ pivot }) => nearest(entities, pivot, o => o !== body && o.master !== body.master),
+            target: ({ pivot }) => nearest(entities, pivot, o => o === body || o.master !== body.master),
             onChoose: (color) => {
                 selection.color = color;
                 if (!handle.target || applied === color) return;
