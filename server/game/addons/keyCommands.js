@@ -122,6 +122,57 @@ function init() {
         const choice = WALL_CHOICES.find((c) => c.class === socket.selection?.wallType);
         if (choice && choice.class !== "wall") defineWall(wall, choice);
     }
+    const FOOD_CLASSES = Object.keys(Class).filter((name) => /^laby_\d+_\d+_\d+_0$/.test(name));
+    const foodAxis = (index) => [...new Set(FOOD_CLASSES.map((name) => Number(name.split("_")[index])))].sort((a, b) => a - b);
+    const FOOD_SHAPES = foodAxis(1), FOOD_TIERS = foodAxis(2), FOOD_RARITIES = foodAxis(3);
+    function foodClass({ shape, tier, rarity }) {
+        return `laby_${shape}_${tier}_${rarity}_0`;
+    }
+    function foodChoices(current) {
+        const { shape, tier, rarity } = current;
+        const vary = (values, value) => values.filter((option) => option !== value);
+        return [
+            current,
+            ...vary(FOOD_RARITIES, rarity).map((option) => ({ shape, tier, rarity: option })),
+            ...vary(FOOD_TIERS, tier).map((option) => ({ shape, tier: option, rarity })),
+            ...vary(FOOD_SHAPES, shape).map((option) => ({ shape: option, tier, rarity }))
+        ].filter((choice) => foodClass(choice) in Class);
+    }
+    function foodContext(entity) {
+        const match = /^laby_(\d+)_(\d+)_(\d+)_\d+$/.exec(classMap.get(parseInt(entity.index)) ?? "");
+        return match ? { shape: +match[1], tier: +match[2], rarity: +match[3] } : null;
+    }
+    function startFoodSelector(player, socket, target) {
+        const body = player.body;
+        if (body.store.wallSelector) return;
+        const selection = (socket.selection ??= { color: COLOR_CHOICES[0] });
+        selection.food ??= { shape: 0, tier: 0, rarity: 0 };
+        // Build from the food we're pointing at
+        const current = foodContext(target) ?? selection.food;
+        const choices = foodChoices(current).map((choice) => ({ ...choice, type: foodClass(choice) }));
+        let applied = foodClass(current);
+        const handle = createRadialSelector(player, {
+            choices,
+            startAngle: -Math.PI / 2,
+            currentChoice: choices[0],
+            target,
+            onChoose: (choice) => {
+                if (applied === choice.type) return;
+                applied = choice.type;
+                selection.food = { shape: choice.shape, tier: choice.tier, rarity: choice.rarity };
+                target.define(choice.type);
+                refreshEntity(target);
+            },
+            onRelease: () => delete body.store.wallSelector
+        });
+        if (handle) body.store.wallSelector = handle;
+    }
+    function startTypeSelector(player, socket) {
+        const body = player.body;
+        const target = nearest(entities, { x: body.x + player.target.x, y: body.y + player.target.y }, (o) => o !== body && o.master !== body.master);
+        if (target?.type === "food") return startFoodSelector(player, socket, target);
+        startWallSelector(player, socket);
+    }
     function makeHelpList(command, showPrefix = true) {
         let name = command.name;
         let keyStr, defaultChar;
@@ -445,7 +496,7 @@ function init() {
             name: "Wall Type",
             keys: [[["KEY_SPECIAL_WALL_TYPE", "Z"]]],
             permissionLevel: 1,
-            run: ({ player, socket }) => startWallSelector(player, socket)
+            run: ({ player, socket }) => startTypeSelector(player, socket)
         },
         {
             name: "Wall Type",
@@ -468,9 +519,9 @@ function init() {
             name: "Polygon (WIP)",
             keys: [[["KEY_SPECIAL_POLYGON", "F"]]],
             permissionLevel: 1,
-            run: ({ player }) => {
+            run: ({ player, socket }) => {
                 let o = new Entity(target(player));
-                o.define("egg");
+                o.define(foodClass(socket.selection?.food ?? { shape: 0, tier: 0, rarity: 0 }));
                 o.team = TEAM_ENEMIES;
             }
         },
