@@ -1,4 +1,4 @@
-const { combineStats, skillSet, makePolyhedron } = require("../facilitators.js");
+const { combineStats, skillSet, makePolyhedron, makeRogueEgg } = require("../facilitators.js");
 const { base, dfltskl, smshskl, statnames } = require("../constants.js");
 const g = require("../gunvals.js");
 
