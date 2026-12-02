@@ -79,6 +79,49 @@ function init() {
         });
         if (handle) body.store.colorSelector = handle;
     }
+    // +Z wall type wheel
+    const WALL_ORDER = [
+        "wall", "deadlyWall", "healingWall", "bouncyWall", "breakerWall",
+        "opticalWall", "oneWayWallUp", "oneWayWallDown", "oneWayWallLeft", "oneWayWallRight" // other wall types are WIP
+    ];
+    const WALL_CHOICES = WALL_ORDER
+        .map((name) => ({ class: name, walltype: global.wallTypes.findIndex((wall) => wall.class === name) + 1 }));
+    function defineWall(wall, choice) {
+        const size = wall.SIZE;
+        wall.define(choice.class);
+        wall.walltype = choice.walltype;
+        wall.SIZE = wall.coreSize = size;
+        refreshEntity(wall);
+    }
+    function startWallSelector(player, socket) {
+        const body = player.body;
+        if (body.store.wallSelector) return;
+        const selection = (socket.selection ??= { color: COLOR_CHOICES[0] });
+        let applied;
+        const handle = createRadialSelector(player, {
+            choices: WALL_CHOICES,
+            startAngle: -Math.PI / 2,
+            currentChoice: WALL_CHOICES.find((choice) => choice.class === selection.wallType),
+            target: ({ pivot }) => nearest(entities, pivot, o => o !== body && o.master !== body.master),
+            onChoose: (choice) => {
+                selection.wallType = choice.class;
+                if (!handle.target || applied === choice) return;
+                applied = choice;
+                defineWall(handle.target, choice);
+            },
+            onRelease: () => delete body.store.wallSelector
+        });
+        if (!handle) return;
+        body.store.wallSelector = handle;
+        if (handle.target && handle.target.type !== "wall") {
+            socket.talk("m", 3_000, "Entity cannot be changed!");
+            handle.close();
+        }
+    }
+    function applyRememberedWall(socket, wall) {
+        const choice = WALL_CHOICES.find((c) => c.class === socket.selection?.wallType);
+        if (choice && choice.class !== "wall") defineWall(wall, choice);
+    }
     function makeHelpList(command, showPrefix = true) {
         let name = command.name;
         let keyStr, defaultChar;
@@ -352,6 +395,7 @@ function init() {
                         let o = new Entity(pos);
                         o.define("wall");
                         o.SIZE = gameManager.room.wallGrid.width / gameManager.room.wallGrid.xgrid / 2 / lazyRealSizes[4] * Math.SQRT2 - 2;
+                        applyRememberedWall(socket, o);
                         o.team = -101;
                         o.isWallSpawn = true;
                         let pt = target(player);
@@ -398,29 +442,17 @@ function init() {
             }
         },
         {
-            name: "Wall Type", 
+            name: "Wall Type",
             keys: [[["KEY_SPECIAL_WALL_TYPE", "Z"]]],
             permissionLevel: 1,
-            run: ({ player }) => {
-                let walling = targetEntities(player, o => o.type === "wall");
-                if (walling.length) {
-                    let o = walling[0];
-                    for (let tur of o.turrets.values()) tur.destroy();
-                    o.turrets.clear();
-                    if (o.walltype === global.wallTypes.length) o.walltype = 0;
-                    o.walltype = o.walltype + 1;
-                    let wallsettings = global.wallTypes[o.walltype - 1];
-                    let newWalltype = o.walltype;
-                    let wallSize = o.SIZE;
-                    o.define(Class[wallsettings.class]);
-                    o.walltype = newWalltype;
-                    o.SIZE = wallSize;
-                    o.coreSize = o.SIZE;
-                    o.color.base = wallsettings.color; 
-                    o.label = wallsettings.label;
-                    o.alpha = wallsettings.alpha;
-                }
-            }
+            run: ({ player, socket }) => startWallSelector(player, socket)
+        },
+        {
+            name: "Wall Type",
+            keys: [[["-KEY_SPECIAL_WALL_TYPE", "Z"]]],
+            permissionLevel: 1,
+            hidden: true,
+            run: ({ player }) => player.body.store.wallSelector?.close()
         },
         {
             name: "Wall",
