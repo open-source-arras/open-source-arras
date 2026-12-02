@@ -350,10 +350,6 @@ class socketManager {
             if (socket.status.keyQueue.length > 50) socket.kick("Key flood.");
             return 1;
         }
-        // Handle the request
-        if (socket.resolveResponse(m[0], m)) {
-            return;
-        }
         switch (m.shift()) {
             case "k": { // key verification
                 if (m.length > 1) {
