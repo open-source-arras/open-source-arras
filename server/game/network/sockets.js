@@ -2,11 +2,9 @@ import {
     clamp,
     error,
     log,
-    remove,
-    serverStartTime,
-    time,
+    remove, time,
     warn
-} from "../../lib/util.js";
+} from "../../lib/js";
 
 import * as crypto from "crypto";
 import * as net from "net";
@@ -45,6 +43,7 @@ import {
 import { travellingPlayers, viewGrid } from "../../loaders/global.js";
 import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
 import { speedcheckloop } from "../debug/speedLoop.js";
+import { serverStartTime } from "../../lib/util.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
@@ -792,6 +791,63 @@ export class SocketManager {
 
         fs.writeFileSync(PERMABAN_FILE, JSON.stringify(permBans, null, 2));
     }
+    // Ask control to resolve an unknown key. False when there is no link,
+    // caller falls back to level 0 right away.
+    resolveKeyWithControl(socket, key) {
+        const nodeClient = gameManager.nodeClient;
+        if (!nodeClient || !nodeClient.connected) {
+            return false;
+        }
+        socket.key = key;
+        socket.status.awaitingKey = true;
+        socket.status.keyQueue = [];
+        socket.status.keyTimer = setTimeout(() => this.applyControlIdentity(socket, null), 1000);
+        nodeClient.resolveKey(key).then(
+            (identity) => this.applyControlIdentity(socket, identity),
+            () => this.applyControlIdentity(socket, null)
+        );
+        return true;
+    }
+    // Apply a resolved identity, then replay what the socket sent while
+    // waiting so spawn order stays correct.
+    applyControlIdentity(socket, identity) {
+        if (!socket.status.awaitingKey) {
+            return;
+        }
+        if (this.clients.indexOf(socket) === -1) {
+            return;
+        }
+        clearTimeout(socket.status.keyTimer);
+        socket.status.awaitingKey = false;
+        this.applyControlIdentityNow(socket, identity);
+        socket.status.verified = true;
+        const queue = socket.status.keyQueue || [];
+        socket.status.keyQueue = [];
+        for (const raw of queue) {
+            this.incoming(raw, socket);
+        }
+    }
+    // Same permissions without the queue, for $auth linking mid-game.
+    applyControlIdentityNow(socket, identity) {
+        if (this.clients.indexOf(socket) === -1) {
+            return;
+        }
+        if (identity) {
+            socket.permissions = {
+                permissionLevel: identity.rank ?? 0,
+                class: identity.class,
+                nameColor: identity.nameColor,
+                spawnAs: identity.spawnAs
+            };
+            socket.discordId = identity.discordId;
+            socket.typeName = identity.typeName || identity.type;
+            setPermissionLevel(socket, identity.rank ?? 0);
+            log("[INFO]: A socket was verified through control.");
+        } else {
+            socket.permissions = undefined;
+            setPermissionLevel(socket, 0);
+        }
+    }
     chatLoop() {
     // clean up expired messages
         const now = Date.now();
@@ -907,6 +963,13 @@ export class SocketManager {
         } else {
             log("[INFO]: A player disconnected before entering the game!");
         }
+        if (socket.status.announced) {
+            socket.status.announced = false;
+            const nodeClient = gameManager.nodeClient;
+            if (nodeClient) {
+                nodeClient.playerLeave(socket.id);
+            }
+        }
         // Free the view
         remove(
             gameManager.views,
@@ -953,881 +1016,693 @@ export class SocketManager {
         }
         const packetType = m.shift();
         switch (packetType) {
-            case "k":
-                {
-                    // key verification
-                    if (m.length > 2) {
-                        socket.kick("Ill-sized key request.");
-                        return;
-                    }
-                    if (socket.status.verified) {
-                        socket.kick("Duplicate player spawn attempt.");
-                        return;
-                    }
-                    socket.talk("w", true);
-                    if (m.length >= 1) {
-                        const key = m[0].toString().trim();
-                        socket.permissions = Object.prototype.hasOwnProperty.call(
-                            this.permissionsDict,
-                            key
-                        )
-                            ? this.permissionsDict[key]
-                            : undefined;
-                        if (socket.permissions) {
-                            log(`[INFO]: A socket was verified with the token: ${key}`);
-                            if (socket.permissions.level >= 1) {
-                                socket.status.hasOperator = true;
-                            }
-                        } else {
-                            log(
-                                `[WARNING]: A socket failed to verify with the token: ${key}`
-                            );
-                        }
-                        socket.key = key;
-                        setPermissionLevel(
-                            socket,
-                            socket.permissions?.permissionLevel ?? 0
-                        );
-                    }
-                    socket.status.verified = true;
-                    if (this.clients.length == 1) {
-                        log(`[INFO]: ${this.clients.length} client connected`);
-                    } else {
-                        log(`[INFO]: ${this.clients.length} clients connected`);
-                    }
+            case "k": { // key verification
+                if (m.length > 2) {
+                    socket.kick("Ill-sized key request.");
+                    return;
                 }
-                break;
-            case "s":
-                {
-                    // spawn request
-                    if (socket.status.spawning || !socket.status.deceased) {
-                        socket.kick("Trying to spawn while already alive.");
-                        return;
-                    }
-                    socket.status.spawning = true;
-                    if (gameManager.private && !socket.permissions) {
-                        socket.talk("message", "This server seems to be private."),
-                        socket.kick("Tried to join private server without valid token.");
-                        return;
-                    }
-                    if (
-                        !gameManager.webProperties.maxPlayers < 1 &&
-                        this.clients.length > gameManager.webProperties.maxPlayers
-                    ) {
-                        socket.talk("message", "This server is full, please rejoin later.");
-                        socket.kick("Server full.");
-                        return;
-                    }
-                    const b = bans.find((ban) => ban.ip === socket.ip);
-                    if (b) {
-                        socket.talk(
-                            b.reason === "Ban Hammer" ? "tempModBan" : "temporaryBan"
-                        );
-                        socket.kick("Temporarily banned player detected!");
-                        return;
-                    }
-                    const permB = permBans.find((bannedIP) => bannedIP.ip === socket.ip);
-                    if (permB) {
-                        socket.talk("permanentBan");
-                        socket.permaban("Permanently banned player detected!");
-                        return;
-                    }
-                    // Get data
-                    if (m.length < 4) {
-                        socket.kick("Ill-sized spawn request.");
-                        return;
-                    }
-                    let name = m[0];
-                    const needsRoom = m[1];
-                    const autoLVLup = m[2];
-                    let transferbodyID = m[3];
-                    const incognitoMode = m[4];
-                    if (incognitoMode) {
-                        socket.status.incognito = true;
-                    } else {
-                        socket.status.incognito = false;
-                    }
-                    if (gameManager.arenaClosed) {
-                        if (needsRoom) {
-                            socket.talk(
-                                "message",
-                                "Arena closed. Wait a minute or try another server."
-                            );
-                            socket.terminate("Bad spawn while arena closed.");
-                        } else {
-                            socket.talk("m", 5_000, "Arena Closed.");
+                if (socket.status.verified) {
+                    socket.kick("Duplicate player spawn attempt.");
+                    return;
+                }
+                // Optional capability flags: bit 0 = understands delta entity packets.
+                socket.status.deltaEntities = Config.delta_entities && ((m[1] || 0) & 1) === 1;
+                socket.talk("w", true, socket.status.deltaEntities ? 1 : 0);
+                if (m.length >= 1) {
+                    const key = m[0].toString().trim();
+                    socket.permissions = Object.prototype.hasOwnProperty.call(this.permissionsDict, key) ? this.permissionsDict[key] : undefined;
+                    if (socket.permissions) {
+                        log(`[INFO]: A socket was verified with the token: ${key}`);
+                        if (socket.permissions.level >= 1) {
+                            socket.status.hasOperator = true;
                         }
-                        return;
+                    } else {
+                        log(`[WARNING]: A socket failed to verify with the token: ${key}`);
                     }
-                    // Verify it
-                    if (typeof name != "string") {
-                        socket.kick("Bad spawn request. (name)");
-                        return;
-                    }
-                    if (encodeURI(name).split(/%..|./).length > 48) {
-                        socket.kick("Shorten your name!");
-                        return;
-                    }
-                    if (typeof m[1] !== "number") {
-                        socket.kick("Bad spawn request. (needsRoom)");
-                        return;
-                    }
-                    if (typeof autoLVLup !== "number") {
-                        socket.kick("Bad spawn request. (autoLVLup)");
-                        return;
-                    }
-                    if (typeof incognitoMode !== "number") {
-                        socket.kick("Bad spawn request. (incognito)");
-                        return;
-                    }
-                    if (transferbodyID && typeof transferbodyID != "string") {
-                        socket.kick("Bad body transfer. (transferbodyID)");
-                        return;
-                    }
-                    if (transferbodyID) {
-                        transferbodyID = transferbodyID.replace(name, "");
-                    }
-
-                    // Get rid of the banned characters
-                    name = name.replace(Config.banned_characters, "");
-
-                    // Give it the room state and move the camera.
+                    socket.key = key;
+                    setPermissionLevel(socket, socket.permissions?.permissionLevel ?? 0);
+                }
+                if (!socket.status.deltaEntities) {
+                    warn("Client without delta entity support connected (deprecated).");
+                }
+                socket.status.verified = true;
+                if (this.clients.length == 1) {
+                    log(`[INFO]: ${this.clients.length} client connected`);
+                } else {
+                    log(`[INFO]: ${this.clients.length} clients connected`);
+                }
+            } break;
+            case "s": { // spawn request
+                if (socket.status.spawning || !socket.status.deceased) {
+                    socket.kick("Trying to spawn while already alive.");
+                    return;
+                }
+                socket.status.spawning = true;
+                if (gameManager.private && !socket.permissions) {
+                    socket.talk("message", "This server seems to be private.");
+                    socket.kick("Tried to join private server without valid token.");
+                    return;
+                }
+                if (!gameManager.webProperties.maxPlayers < 1 && this.clients.length > gameManager.webProperties.maxPlayers) {
+                    socket.talk("message", "This server is full, please rejoin later.");
+                    socket.kick("Server full.");
+                    return;
+                }
+                const b = bans.find((ban) => ban.ip === socket.ip);
+                if (b) {
+                    socket.talk(b.reason === "Ban Hammer" ? "tempModBan" : "temporaryBan");
+                    socket.kick("Temporarily banned player detected!");
+                    return;
+                }
+                const permB = permBans.find(
+                    (bannedIP) => bannedIP.ip === socket.ip
+                );
+                if (permB) {
+                    socket.talk("permanentBan");
+                    socket.permaban("Permanently banned player detected!");
+                    return;
+                }
+                // Get data
+                if (m.length < 4) {
+                    socket.kick("Ill-sized spawn request.");
+                    return;
+                }
+                let name = m[0];
+                const needsRoom = m[1];
+                const autoLVLup = m[2];
+                let transferbodyID = m[3];
+                const incognitoMode = m[4];
+                if (incognitoMode) {
+                    socket.status.incognito = true;
+                } else {
+                    socket.status.incognito = false;
+                }
+                if (gameManager.arenaClosed) {
                     if (needsRoom) {
+                        socket.talk("message", "Arena closed. Wait a minute or try another server.");
+                        socket.terminate("Bad spawn while arena closed.");
+                    } else {
+                        socket.talk("m", 5_000, "Arena Closed.");
+                    }
+                    return;
+                };
+                // Verify it
+                if (typeof name != "string") {
+                    socket.kick("Bad spawn request. (name)");
+                    return;
+                }
+                if (encodeURI(name).split(/%..|./).length > 48) {
+                    socket.kick("Shorten your name!");
+                    return;
+                }
+                if (typeof m[1] !== "number") {
+                    socket.kick("Bad spawn request. (needsRoom)");
+                    return;
+                }
+                if (typeof autoLVLup !== "number") {
+                    socket.kick("Bad spawn request. (autoLVLup)");
+                    return;
+                }
+                if (typeof incognitoMode !== "number") {
+                    socket.kick("Bad spawn request. (incognito)");
+                    return;
+                }
+                if (transferbodyID && typeof transferbodyID != "string") {
+                    socket.kick("Bad body transfer. (transferbodyID)");
+                    return;
+                }
+                if (transferbodyID) {
+                    transferbodyID = transferbodyID.replace(name, "");
+                }
+
+                // Get rid of the banned characters
+                name = name.replace(Config.banned_characters, "");
+
+                // Give it the room state and move the camera.
+                if (needsRoom) {
+                    socket.status.spawning = false;
+                    if (Config.hidden) {
+                        socket.close();
+                        return;
+                    } // If the server is hidden then just kick the client.
+                    this.newPlayer(socket);
+                    socket.talk(
+                        "R",
+                        gameManager.room.width,
+                        gameManager.room.height,
+                        encodeRoom(gameManager.room.setup, true),
+                        JSON.stringify(serverStartTime),
+                        gameManager.roomSpeed,
+                        JSON.stringify({
+                            active: Config.blackout,
+                            color: Config.blackout_fog
+                        }),
+                        Config.round_arena,
+                        Config.instant_respawn
+                    );
+                    return;
+                }
+                const loop = setInterval(() => {
+                    // You can put your code here to prevent players from spawning.
+                    if (!gameManager.cannotRespawn && !gameManager.arenaClosed && socket.status.readyToSpawn && !socket.closed) {
+                        clearInterval(loop);
+                        const epackage = {};
+                        epackage.name = name;
+                        epackage.autoLVLup = autoLVLup;
+                        epackage.transferbodyID = transferbodyID;
+                        // Easter eggs
+                        epackage.braindamagemode = false;
+                        if (Config.brain_damage && name.toLowerCase().includes("brain damage")) {
+                            epackage.braindamagemode = true;
+                        }
+                        this.initalizePlayer(epackage, socket);
                         socket.status.spawning = false;
-                        if (Config.hidden) {
-                            socket.close();
-                            return;
-                        } // If the server is hidden then just kick the client.
-                        this.newPlayer(socket);
-                        socket.talk(
-                            "R",
-                            gameManager.room.width,
-                            gameManager.room.height,
-                            encodeRoom(gameManager.room.setup, true),
-                            JSON.stringify(serverStartTime),
-                            gameManager.roomSpeed,
-                            JSON.stringify({
-                                active: Config.blackout,
-                                color: Config.blackout_fog
-                            }),
-                            (Config.round_arena ??= false),
-                            Config.instant_respawn
-                        );
+                    }
+                }, 20);
+            } break;
+            case "S": { // clock syncing
+                if (m.length !== 1) {
+                    socket.kick("Ill-sized sync packet.");
+                    return;
+                }
+                // Get data
+                const synctick = m[0];
+                // Verify it
+                if (typeof synctick !== "number") {
+                    socket.kick("Weird sync packet.");
+                    return;
+                }
+                // Bounce it back
+                socket.talk("S", synctick, time());
+            } break;
+            case "p": { // ping
+                if (m.length !== 1) {
+                    socket.kick("Ill-sized ping.");
+                    return;
+                }
+                // Get data
+                const ping = m[0];
+                // Verify it
+                if (typeof ping !== "number") {
+                    socket.kick("Weird ping.");
+                    return;
+                }
+                // Pong
+                socket.talk("p", ping.toFixed(1)); // Just pong it right back
+                socket.status.lastHeartbeat = time();
+            } break;
+            case "d": {
+                // downlink
+                if (m.length !== 1) {
+                    socket.kick("Ill-sized downlink.");
+                    return;
+                }
+                // Get data
+                const time = m[0];
+                // Verify data
+                if (typeof time !== "number") {
+                    socket.kick("Bad downlink.");
+                    return;
+                }
+                // The downlink indicates that the client has received an update and is now ready to receive more.
+                socket.status.receiving = 0;
+                socket.camera.ping = time() - time;
+                socket.camera.lastDowndate = time();
+            } break;
+            case "C": {
+                // command packet
+                if (m.length !== 4) {
+                    socket.kick("Ill-sized command packet.");
+                    return;
+                }
+                // Get data
+                const target = {
+                    x: m[0],
+                    y: m[1]
+                };
+                let reverseTank = m[2];
+                const commands = m[3];
+                // Verify data
+                if (
+                    typeof target.x !== "number" ||
+                    typeof target.y !== "number" ||
+                    typeof commands !== "number"
+                ) {
+                    socket.kick("Weird downlink.");
+                    return;
+                }
+                if (commands > 255) {
+                    socket.kick("Malformed command packet.");
+                    return;
+                }
+                if (player.body == null) {
+                    return;
+                }
+                // Put the new target in
+                if (!socket.player.body.eastereggs.braindamage) {
+                    player.target = target;
+                }
+                // Reverse the tank's facing if we want.
+                if (Config.reverse_tank_cooldown && reverseTank !== player.body.reverseTank && reverseTank !== socket.status.lastReverseTank) {
+                    socket.status.reverseSpam = (socket.status.reverseSpam || 0) + 1;
+                    setTimeout(() => socket.status.reverseSpam--, 10_000);
+                    if (socket.status.reverseSpam >= 7) {
+                        player.body.sendMessage("Please slow down!");
+                        reverseTank = player.body.reverseTank;
+                    }
+                }
+                socket.status.lastReverseTank = m[2];
+                player.body.reverseTank = reverseTank;
+                // Process the commands
+                if (player.command != null) {
+                    player.command.up = commands & 1;
+                    player.command.down = (commands & 2) >> 1;
+                    player.command.left = (commands & 4) >> 2;
+                    player.command.right = (commands & 8) >> 3;
+                    player.command.lmb = (commands & 16) >> 4;
+                    player.command.mmb = (commands & 32) >> 5;
+                    player.command.rmb = (commands & 64) >> 6;
+                    if (socket.status.isAFK) {
+                        // AFK players may rotate but cannot move or shoot themselves.
+                        player.command.up = player.command.down = player.command.left = player.command.right = 0;
+                        player.command.lmb = player.command.mmb = player.command.rmb = 0;
+                    }
+                }
+            } break;
+            case "#": {
+                // AFK players cannot use operator actions
+                if (!Config.afk_key_commands && socket.status.isAFK && player.body != null) {
+                    player.body.sendMessage("Exit AFK mode before using operator actions.");
+                    return;
+                }
+                try {
+                    runKeyCommand(socket, m);
+                } catch (e) {
+                    console.error(e);
+                }
+            } break;
+            case "t": {
+                // player toggle
+                if (m.length !== 2) {
+                    socket.kick("Ill-sized toggle.");
+                    return;
+                }
+                // Get data
+                const tog = m[0];
+                // Verify request
+                if (typeof tog !== "number") {
+                    socket.kick("Weird toggle.");
+                    return;
+                }
+                const sendMessage = m[1];
+                // ...what are we supposed to do?
+                const given = [
+                    "autospin",
+                    "autofire",
+                    "override",
+                    "autoalt"
+                ][tog];
+
+                // Kick if it sent us shit.
+                if (!given) {
+                    socket.kick("Bad toggle.");
+                    return;
+                }
+                // AFK players may only toggle autospin.
+                if (socket.status.isAFK && given !== "autospin") {
+                    return;
+                }
+                // Apply a good request.
+                if (player.command != null && player.body != null) {
+                    player.command[given] = !player.command[given];
+                    // Send a message.
+                    if (sendMessage) {
+                        player.body.sendMessage(given.charAt(0).toUpperCase() + given.slice(1) + (player.command[given] ? " enabled." : " disabled."));
+                    }
+                }
+            } break;
+            case "U": {
+                // upgrade request
+                if (m.length !== 2) {
+                    socket.kick("Ill-sized upgrade request.");
+                    return;
+                }
+                // Get data
+                const upgrade = m[0];
+                const branchId = m[1];
+                if (player.body == null) {
+                    return;
+                }
+                if (upgrade === 0 && branchId === -1) { // If client sends an daily tank request then we execute that
+                    if (!Config.daily_tank) {
+                        socket.kick("Bad daily tank upgrade request (there is no daily tanks set up)");
                         return;
                     }
-                    const loop = setInterval(() => {
-                        // You can put your code here to prevent players from spawning.
-                        if (
-                            !gameManager.cannotRespawn &&
-                            !gameManager.arenaClosed &&
-                            socket.status.readyToSpawn &&
-                            !socket.closed
-                        ) {
-                            clearInterval(loop);
-                            const epackage = {};
-                            epackage.name = name;
-                            epackage.autoLVLup = autoLVLup;
-                            epackage.transferbodyID = transferbodyID;
-                            // Easter eggs
-                            epackage.braindamagemode = false;
-                            if (
-                                Config.brain_damage &&
-                                name.toLowerCase().includes("brain damage")
-                            ) {
-                                epackage.braindamagemode = true;
-                            }
-                            this.initalizePlayer(epackage, socket);
-                            socket.status.spawning = false;
+                    player.body.upgrade(upgrade, branchId, false, true); // Ask to upgrade (daily tank request)
+                    return;
+                }
+                // Verify the request
+                if (typeof upgrade != "number" || !isFinite(upgrade) || upgrade < 0 || upgrade >= player.body.upgrades.length || typeof branchId != "number" || !isFinite(branchId) || branchId < 0) {
+                    socket.kick("Bad upgrade request.");
+                    return;
+                }
+                // Upgrade it
+                if (player.body != null) {
+                    player.body.upgrade(upgrade, branchId); // Ask to upgrade
+                }
+            } break;
+            case "x": {
+                // skill upgrade request
+                if (m.length !== 2) {
+                    socket.kick("Ill-sized skill request.");
+                    return;
+                }
+                const number = m[0];
+                const max = m[1];
+                const stat = ["atk", "hlt", "spd", "str", "pen", "dam", "rld", "mob", "rgn", "shi"][number];
+
+                if (typeof number != "number") {
+                    socket.kick("Weird stat upgrade request number.");
+                    return;
+                }
+                if (typeof max != "number") {
+                    socket.kick("Weird stat upgrade request max boolean.");
+                    return;
+                }
+                if (max !== 0 && 1 !== max) {
+                    socket.kick("invalid upgrade request max boolean.");
+                    return;
+                }
+
+                if (!stat) {
+                    socket.kick("Unknown stat upgrade request.");
+                    return;
+                }
+
+                if (player.body != null) {
+                    let limit = 256;
+                    do {
+                        player.body.skillUp(stat);
+                    } while (limit-- && max && player.body.skill.points && player.body.skill.amount(stat) < player.body.skill.cap(stat));
+                }
+
+            } break;
+            case "L": {
+                // level up cheat
+                if (m.length !== 0) {
+                    socket.kick("Ill-sized level-up request.");
+                    return;
+                }
+                // cheatingbois
+                if (player.body == null || player.body.underControl) {
+                    return;
+                }
+                if (player.body.skill.level < Config.level_cap_cheat || (socket.permissions && socket.permissions.infiniteLevelUp)) {
+                    player.body.skill.score += player.body.skill.levelScore;
+                    player.body.skill.maintain();
+                    player.body.refreshBodyAttributes();
+                }
+            } break;
+            case "1": {
+                //suicide squad
+                if (player.body != null && !player.body.underControl && player.body.invuln) {
+                    for (const instance of entities.values()) {
+                        if (instance.settings.clearOnMasterUpgrade && instance.master.id === player.body.id) {
+                            instance.kill();
                         }
-                    }, 20);
+                    }
+                    player.body.sendMessage("You have self-destructed.");
+                    player.body.destroy();
+                    if (Config.tag) {
+                        Config.tag_data.removeFromTeam(-player.body.team);
+                    }
                 }
-                break;
-            case "S":
-                {
-                    // clock syncing
-                    if (m.length !== 1) {
-                        socket.kick("Ill-sized sync packet.");
-                        return;
-                    }
-                    // Get data
-                    const synctick = m[0];
-                    // Verify it
-                    if (typeof synctick !== "number") {
-                        socket.kick("Weird sync packet.");
-                        return;
-                    }
-                    // Bounce it back
-                    socket.talk("S", synctick, time());
+            } break;
+            case "H": {
+                if (player.body == null) {
+                    return;
                 }
-                break;
-            case "p":
-                {
-                    // ping
-                    if (m.length !== 1) {
-                        socket.kick("Ill-sized ping.");
-                        return;
+                const ent = [];
+                const body = player.body;
+                for (const e of entities.values()) {
+                    if (e.isDominator || e.isMothership || e.isBoss) {
+                        ent.push(e);
                     }
-                    // Get data
-                    const ping = m[0];
-                    // Verify it
-                    if (typeof ping !== "number") {
-                        socket.kick("Weird ping.");
-                        return;
-                    }
-                    // Pong
-                    socket.talk("p", ping.toFixed(1)); // Just pong it right back
-                    socket.status.lastHeartbeat = time();
                 }
-                break;
-            case "d":
-                {
-                    // downlink
-                    if (m.length !== 1) {
-                        socket.kick("Ill-sized downlink.");
-                        return;
-                    }
-                    // Get data
-                    const time = m[0];
-                    // Verify data
-                    if (typeof time !== "number") {
-                        socket.kick("Bad downlink.");
-                        return;
-                    }
-                    // The downlink indicates that the client has received an update and is now ready to receive more.
-                    socket.status.receiving = 0;
-                    socket.camera.ping = time() - time;
-                    socket.camera.lastDowndate = time();
+                body.emit("control", { body });
+                if (body.underControl) {
+                    const relinquishedControlMessage =
+                        body.isDominator ? "dominator" :
+                            body.isMothership ? "mothership" :
+                                body.isBoss ? "visitor" :
+                                    "special tank";
+                    player.body.sendMessage(`You have relinquished control of the ${relinquishedControlMessage}.`);
+                    body.giveUp(player, body.isDominator ? "" : undefined);
+                    return;
                 }
-                break;
-            case "C":
-                {
-                    // command packet
-                    if (m.length !== 4) {
-                        socket.kick("Ill-sized command packet.");
+                if (Config.mothership) {
+                    const motherships = ent.map((entry) => {
+                        if (entry.isMothership && entry.team === player.body.team && !entry.underControl) {
+                            return entry;
+                        }
+                        return null;
+                    }).filter((instance) => instance);
+                    if (!motherships.length) {
+                        player.body.sendMessage("There are no motherships available that are on your team or not already controlled by a player.");
                         return;
-                    }
-                    // Get data
-                    let reverseTank = m[2];
-                    const target = {
-                        x: m[0],
-                        y: m[1]
                     };
-                    const commands = m[3];
-                    // Verify data
-                    if (
-                        typeof target.x !== "number" ||
-                        typeof target.y !== "number" ||
-                        typeof commands !== "number"
-                    ) {
-                        socket.kick("Weird downlink.");
-                        return;
+                    const mothership = motherships.shift();
+                    mothership.controllers = [];
+                    mothership.underControl = true;
+                    player.body = mothership;
+                    player.body.become(player);
+                    body.kill();
+                    if (!player.body.dontIncreaseFov) {
+                        player.body.FOV += 0.5;
                     }
-                    if (commands > 255) {
-                        socket.kick("Malformed command packet.");
-                        return;
-                    }
-                    if (player.body == null) {
-                        return;
-                    }
-                    // Put the new target in
-                    if (!socket.player.body.eastereggs.braindamage) {
-                        player.target = target;
-                    }
-                    // Reverse the tank's facing if we want.
-                    if (
-                        Config.reverse_tank_cooldown &&
-                        reverseTank !== player.body.reverseTank &&
-                        reverseTank !== socket.status.lastReverseTank
-                    ) {
-                        socket.status.reverseSpam = (socket.status.reverseSpam || 0) + 1;
-                        setTimeout(() => socket.status.reverseSpam--, 10_000);
-                        if (socket.status.reverseSpam >= 7) {
-                            player.body.sendMessage("Please slow down!");
-                            reverseTank = player.body.reverseTank;
-                        }
-                    }
-                    socket.status.lastReverseTank = m[2];
-                    player.body.reverseTank = reverseTank;
-                    // Process the commands
-                    if (player.command != null) {
-                        player.command.up = commands & 1;
-                        player.command.down = (commands & 2) >> 1;
-                        player.command.left = (commands & 4) >> 2;
-                        player.command.right = (commands & 8) >> 3;
-                        player.command.lmb = (commands & 16) >> 4;
-                        player.command.mmb = (commands & 32) >> 5;
-                        player.command.rmb = (commands & 64) >> 6;
-                        if (socket.status.isAFK) {
-                            // AFK players may rotate but cannot move or shoot themselves.
-                            player.command.up =
-                                player.command.down =
-                                    player.command.left =
-                                        player.command.right =
-                                            0;
-                            player.command.lmb = player.command.mmb = player.command.rmb = 0;
-                        }
-                    }
-                }
-                break;
-            case "#":
-                {
-                    // AFK players cannot use operator actions
-                    if (
-                        !Config.afk_key_commands &&
-                        socket.status.isAFK &&
-                        player.body != null
-                    ) {
-                        player.body.sendMessage(
-                            "Exit AFK mode before using operator actions."
-                        );
-                        return;
-                    }
-                    try {
-                        runKeyCommand(socket, m);
-                    } catch (e) {
-                        console.error(e);
-                    }
-                }
-                break;
-            case "t":
-                {
-                    // player toggle
-                    if (m.length !== 2) {
-                        socket.kick("Ill-sized toggle.");
-                        return;
-                    }
-                    // Get data
-                    const tog = m[0];
-                    // Verify request
-                    if (typeof tog !== "number") {
-                        socket.kick("Weird toggle.");
-                        return;
-                    }
-                    const sendMessage = m[1];
-                    // ...what are we supposed to do?
-                    const given = ["autospin", "autofire", "override", "autoalt"][tog];
-
-                    // Kick if it sent us shit.
-                    if (!given) {
-                        socket.kick("Bad toggle.");
-                        return;
-                    }
-                    // AFK players may only toggle autospin.
-                    if (socket.status.isAFK && given !== "autospin") {
-                        return;
-                    }
-                    // Apply a good request.
-                    if (player.command != null && player.body != null) {
-                        player.command[given] = !player.command[given];
-                        // Send a message.
-                        if (sendMessage) {
-                            player.body.sendMessage(
-                                given.charAt(0).toUpperCase() +
-                                given.slice(1) +
-                                (player.command[given] ? " enabled." : " disabled.")
-                            );
-                        }
-                    }
-                }
-                break;
-            case "U":
-                {
-                    // upgrade request
-                    if (m.length !== 2) {
-                        socket.kick("Ill-sized upgrade request.");
-                        return;
-                    }
-                    // Get data
-                    const upgrade = m[0];
-                    const branchId = m[1];
-                    if (player.body == null) {
-                        return;
-                    }
-                    if (upgrade === 0 && branchId === -1) {
-                        // If client sends an daily tank request then we execute that
-                        if (!Config.daily_tank) {
-                            socket.kick("Bad daily tank upgrade request (there is no daily tanks set up)");
-                            return;
-                        }
-                        player.body.upgrade(upgrade, branchId, false, true); // Ask to upgrade (daily tank request)
-                        return;
-                    }
-                    // Verify the request
-                    if (
-                        typeof upgrade != "number" ||
-                        !isFinite(upgrade) ||
-                        upgrade < 0 ||
-                        typeof branchId != "number" ||
-                        !isFinite(branchId) ||
-                        branchId < 0
-                    ) {
-                        socket.kick("Bad upgrade request.");
-                        return;
-                    }
-                    if (upgrade >= player.body.upgrades.length) {
-                        return;
-                    }
-                    // Upgrade it
-                    if (player.body != null) {
-                        player.body.upgrade(upgrade, branchId); // Ask to upgrade
-                    }
-                }
-                break;
-            case "x":
-                {
-                    // skill upgrade request
-                    if (m.length !== 2) {
-                        socket.kick("Ill-sized skill request.");
-                        return;
-                    }
-                    const number = m[0];
-                    const max = m[1];
-                    const stat = [
-                        "atk",
-                        "hlt",
-                        "spd",
-                        "str",
-                        "pen",
-                        "dam",
-                        "rld",
-                        "mob",
-                        "rgn",
-                        "shi"
-                    ][number];
-
-                    if (typeof number != "number") {
-                        socket.kick("Weird stat upgrade request number.");
-                        return;
-                    }
-                    if (typeof max != "number") {
-                        socket.kick("Weird stat upgrade request max boolean.");
-                        return;
-                    }
-                    if (max !== 0 && 1 !== max) {
-                        socket.kick("invalid upgrade request max boolean.");
-                        return;
-                    }
-
-                    if (!stat) {
-                        socket.kick("Unknown stat upgrade request.");
-                        return;
-                    }
-
-                    if (player.body != null) {
-                        let limit = 256;
-                        do {
-                            player.body.skillUp(stat);
-                        } while (
-                            limit-- &&
-                            max &&
-                            player.body.skill.points &&
-                            player.body.skill.amount(stat) < player.body.skill.cap(stat)
-                        );
-                    }
-                }
-                break;
-            case "L":
-                {
-                    // level up cheat
-                    if (m.length !== 0) {
-                        socket.kick("Ill-sized level-up request.");
-                        return;
-                    }
-                    // cheatingbois
-                    if (player.body == null || player.body.underControl) {
-                        return;
-                    }
-                    if (
-                        player.body.skill.level < Config.level_cap_cheat ||
-                        (socket.permissions && socket.permissions.infiniteLevelUp)
-                    ) {
-                        player.body.skill.score += player.body.skill.levelScore;
-                        player.body.skill.maintain();
-                        player.body.refreshBodyAttributes();
-                    }
-                }
-                break;
-            case "1":
-                {
-                    //suicide squad
-                    if (
-                        player.body != null &&
-                        !player.body.underControl &&
-                        player.body.invuln
-                    ) {
-                        for (const instance of entities.values()) {
-                            if (
-                                instance.settings.clearOnMasterUpgrade &&
-                                instance.master.id === player.body.id
-                            ) {
-                                instance.kill();
+                    player.body.dontIncreaseFov = true;
+                    player.body.skill.points = 0;
+                    player.body.refreshBodyAttributes();
+                    player.body.name = body.name;
+                    player.body.sendMessage("You are now controlling the mothership.");
+                    player.body.sendMessage(`Press ${key("ability")} to relinquish control of the mothership.`);
+                    if (Config.mothership_time_limit != 0) {
+                        if (Config.mothership_time_limit <= 10_000) {
+                            if (player.body == null) {
+                                return;
                             }
-                        }
-                        player.body.sendMessage("You have self-destructed.");
-                        player.body.destroy();
-                        if (Config.tag) {
-                            Config.tag_data.removeFromTeam(-player.body.team);
-                        }
-                    }
-                }
-                break;
-            case "H":
-                {
-                    if (player.body == null) {
-                        return;
-                    }
-                    const ent = [];
-                    const body = player.body;
-                    for (const e of entities.values()) {
-                        if (e.isDominator || e.isMothership || e.isBoss) {
-                            ent.push(e);
-                        }
-                    }
-                    body.emit("control", { body });
-                    if (body.underControl) {
-                        let relinquishedControlMessage = "special tank";
-                        if (body.isDominator) {
-                            relinquishedControlMessage = "dominator";
-                        }
-                        if (body.isMothership) {
-                            relinquishedControlMessage = "mothership";
-                        }
-                        if (body.isBoss) {
-                            relinquishedControlMessage = "visitor";
-                        }
-                        player.body.sendMessage(
-                            `You have relinquished control of the ${relinquishedControlMessage}.`
-                        );
-                        body.giveUp(player);
-                        return;
-                    }
-                    if (Config.mothership) {
-                        const motherships = ent
-                            .map((entry) => {
-                                if (
-                                    entry.isMothership &&
-                                    entry.team === player.body.team &&
-                                    !entry.underControl
-                                ) {
-                                    return entry;
-                                }
-
-                                return null;
-                            })
-                            .filter((instance) => instance);
-                        if (!motherships.length) {
-                            player.body.sendMessage(
-                                "There are no motherships available that are on your team or not already controlled by a player."
-                            );
-                            return;
-                        }
-                        const mothership = motherships.shift();
-                        mothership.controllers = [];
-                        mothership.underControl = true;
-                        player.body = mothership;
-                        player.body.become(player);
-                        body.kill();
-                        if (!player.body.dontIncreaseFov) {
-                            player.body.FOV += 0.5;
-                        }
-                        player.body.dontIncreaseFov = true;
-                        player.body.skill.points = 0;
-                        player.body.refreshBodyAttributes();
-                        player.body.name = body.name;
-                        player.body.sendMessage("You are now controlling the mothership.");
-                        player.body.sendMessage(
-                            `Press ${key("ability")} to relinquish control of the mothership.`
-                        );
-                        if (Config.mothership_time_limit != 0) {
-                            if (Config.mothership_time_limit <= 10_000) {
+                            player.body.sendMessage(`You only have ${Math.floor(Config.mothership_time_limit / 1000)} second${Math.floor(Config.mothership_time_limit / 1000) == 1 ? "" : "s"} in control of the mothership!`);
+                            setTimeout(function() {
                                 if (player.body == null) {
                                     return;
                                 }
-                                player.body.sendMessage(
-                                    `You only have ${Math.floor(Config.mothership_time_limit / 1000)} second${Math.floor(Config.mothership_time_limit / 1000) == 1 ? "" : "s"} in control of the mothership!`
-                                );
+                                player.body.sendMessage("You have lost control of the mothership.");
+                                body.giveUp(player, body.isDominator ? "" : undefined);
+                            }, Config.mothership_time_limit);
+                        } else {
+                            setTimeout(function() {
+                                if (player.body == null) {
+                                    return;
+                                }
+                                player.body.sendMessage("You only have 10 seconds left in control of the mothership!");
                                 setTimeout(function() {
                                     if (player.body == null) {
                                         return;
                                     }
-                                    player.body.sendMessage(
-                                        "You have lost control of the mothership."
-                                    );
+                                    player.body.sendMessage("You have lost control of the mothership.");
                                     body.giveUp(player, body.isDominator ? "" : undefined);
-                                }, Config.mothership_time_limit);
-                            } else {
-                                setTimeout(function() {
-                                    if (player.body == null) {
-                                        return;
-                                    }
-                                    player.body.sendMessage(
-                                        "You only have 10 seconds left in control of the mothership!"
-                                    );
-                                    setTimeout(function() {
-                                        if (player.body == null) {
-                                            return;
-                                        }
-                                        player.body.sendMessage(
-                                            "You have lost control of the mothership."
-                                        );
-                                        body.giveUp(player, body.isDominator ? "" : undefined);
-                                    }, 10_000);
-                                }, Config.mothership_time_limit - 10_000);
-                            }
+                                }, 10_000);
+                            }, Config.mothership_time_limit - 10_000);
                         }
-                    } else if (Config.domination) {
-                        const dominators = ent
-                            .map((entry) => {
-                                if (
-                                    entry.isDominator &&
-                                    entry.team === player.body.team &&
-                                    !entry.underControl
-                                ) {
-                                    return entry;
-                                }
-
-                                return null;
-                            })
-                            .filter((x) => x);
-                        if (!dominators.length) {
-                            player.body.sendMessage(
-                                "There are no dominators available that are on your team or not already controlled by a player."
-                            );
-                            return;
+                    }
+                } else if (Config.domination) {
+                    const dominators = ent.map((entry) => {
+                        if (entry.isDominator && entry.team === player.body.team && !entry.underControl) {
+                            return entry;
                         }
-                        const dominator = dominators.shift();
-                        dominator.controllers = [];
-                        dominator.underControl = true;
-                        player.body = dominator;
-                        player.body.become(player, true);
-                        body.dontSendDeathMessage = true;
-                        body.kill();
-                        if (!player.body.dontIncreaseFov) {
-                            player.body.FOV += 0.5;
+                        return null;
+                    }).filter((x) => x);
+                    if (!dominators.length) {
+                        player.body.sendMessage("There are no dominators available that are on your team or not already controlled by a player.");
+                        return;
+                    };
+                    const dominator = dominators.shift();
+                    dominator.controllers = [];
+                    dominator.underControl = true;
+                    player.body = dominator;
+                    player.body.become(player, true);
+                    body.dontSendDeathMessage = true;
+                    body.kill();
+                    if (!player.body.dontIncreaseFov) {
+                        player.body.FOV += 0.5;
+                    }
+                    player.body.dontIncreaseFov = true;
+                    player.body.skill.points = 0;
+                    player.body.refreshBodyAttributes();
+                    player.body.name = body.name;
+                    player.body.sendMessage("You are now controlling the dominator.");
+                    player.body.sendMessage(`Press ${key("ability")} to relinquish control of the dominator.`);
+                } else if (Config.boss_control) {
+                    const bosses = ent.map((entry) => {
+                        if (entry.isBoss && !entry.underControl) {
+                            return entry;
                         }
-                        player.body.dontIncreaseFov = true;
-                        player.body.skill.points = 0;
-                        player.body.refreshBodyAttributes();
-                        player.body.name = body.name;
-                        player.body.sendMessage("You are now controlling the dominator.");
-                        player.body.sendMessage(
-                            `Press ${key("ability")} to relinquish control of the dominator.`
-                        );
-                    } else if (Config.boss_control) {
-                        const bosses = ent
-                            .map((entry) => {
-                                if (entry.isBoss && !entry.underControl) {
-                                    return entry;
-                                }
-
-                                return null;
-                            })
-                            .filter((instance) => instance);
-                        if (!bosses.length) {
-                            player.body.sendMessage(
-                                "There are no visitors available that are not already controlled by a player."
-                            );
-                            return;
-                        }
-                        const boss = bosses.shift();
-                        boss.controllers = [];
-                        boss.underControl = true;
-                        player.body = boss;
-                        player.body.become(player);
-                        body.kill();
-                        if (!player.body.dontIncreaseFov) {
-                            player.body.FOV += 0.5;
-                        }
-                        player.body.dontIncreaseFov = true;
-                        player.body.skill.points = 0;
-                        player.body.refreshBodyAttributes();
-                        player.body.name = body.name;
-                        player.body.sendMessage("You are now controlling the visitor.");
-                        player.body.sendMessage(
-                            `Press ${key("ability")} to relinquish control of the visitor.`
-                        );
-                    } /* else {
+                        return null;
+                    }).filter((instance) => instance);
+                    if (!bosses.length) {
+                        player.body.sendMessage("There are no visitors available that are not already controlled by a player.");
+                        return;
+                    };
+                    const boss = bosses.shift();
+                    boss.controllers = [];
+                    boss.underControl = true;
+                    player.body = boss;
+                    player.body.become(player);
+                    body.kill();
+                    if (!player.body.dontIncreaseFov) {
+                        player.body.FOV += 0.5;
+                    }
+                    player.body.dontIncreaseFov = true;
+                    player.body.skill.points = 0;
+                    player.body.refreshBodyAttributes();
+                    player.body.name = body.name;
+                    player.body.sendMessage("You are now controlling the visitor.");
+                    player.body.sendMessage(`Press ${key("ability")} to relinquish control of the visitor.`);
+                }/* else {
                     player.body.sendMessage("There are no special tanks in this mode that you can control.");
                 }*/
+            } break;
+            case "M": {
+                if (player.body == null) {
+                    return;
                 }
-                break;
-            case "M":
-                {
-                    if (player.body == null) {
-                        return;
-                    }
-                    let abort;
-                    let message = m[0];
-                    let original = m[0];
+                let abort;
+                let message = m[0];
+                let original = m[0];
 
-                    if ("string" !== typeof message) {
-                        socket.kick("Non-string chat message.");
-                        return;
-                    }
-
-                    log(`${player.body.name}: ${original}`);
-
-                    if (Config.sanitize_chat_input) {
-                        // I thought it should be "§§" but it only works if you do "§§§§"?
-                        message = message.replace(/§/g, "§§§§");
-                        original = original.replace(/§/g, "§§§§");
-                    }
-
-                    if (handleChatCommand(socket, message)) {
-                        break;
-                    }
-
-                    Events.emit("chatMessage", {
-                        gameManager: gameManager,
-                        message: original,
-                        socket,
-                        preventDefault: () => (abort = true),
-                        setMessage: (str) => (message = str)
-                    });
-
-                    // we are not anti-choice here.
-                    if (abort) {
-                        break;
-                    }
-
-                    if (message !== original) {
-                        log(`Filtered message "${original}" changed to "${message}"`);
-                    }
-
-                    const id = player.body.id;
-                    if (!chats[id]) {
-                        chats[id] = {};
-                        chats[id].messages = [];
-                    }
-
-                    chats[id].messages.unshift({
-                        message,
-                        channel: socket.status.selectedChannel ?? "global",
-                        team: player.body.team,
-                        expires: Date.now() + Config.chat_message_duration,
-                        id: Entity.chatId++
-                    });
-
-                    // do one tick of the chat loop so they don't need to wait 100ms to receive it.
-                    this.chatLoop();
+                if ("string" !== typeof message) {
+                    socket.kick("Non-string chat message.");
+                    return;
                 }
-                break;
-            case "T":
-                {
-                    // Send the class tree mockups
-                    if (player.body && socket.status.lastTank != player.body.index) {
-                        socket.status.lastTank = player.body.index;
-                        this.sendMockup(player.body.index, socket);
-                        const allRoots = [];
-                        const rerootUpgradeTree = [];
-                        for (const i of player.body.index.split("-")) {
-                            const mockup = mockupData.find((o) => o.index === `${i}`);
-                            if (mockup.rerootUpgradeTree) {
-                                allRoots.push(...mockup.rerootUpgradeTree.split("\\/"));
-                            }
-                        }
-                        for (const root of allRoots) {
-                            if (!rerootUpgradeTree.includes(root)) {
-                                rerootUpgradeTree.push(root);
-                            }
-                        }
-                        for (const i of rerootUpgradeTree) {
-                            const ind = Class[i].index;
-                            this.sendMockupUpgrades(ind, socket);
+
+                log(`${player.body.name}: ${original}`);
+
+                if (Config.sanitize_chat_input) {
+                    // I thought it should be "§§" but it only works if you do "§§§§"?
+                    message = message.replace(/§/g, "§§§§");
+                    original = original.replace(/§/g, "§§§§");
+                }
+
+                if (handleChatCommand(socket, message)) {
+                    break;
+                }
+
+                Events.emit("chatMessage", { gameManager: gameManager, message: original, socket, preventDefault: () => {
+                    abort = true;
+                }, setMessage: (str) => {
+                    message = str;
+                } });
+
+                // we are not anti-choice here.
+                if (abort) {
+                    break;
+                }
+
+                if (message !== original) {
+                    log(`Filtered message "${original}" changed to "${message}"`);
+                }
+
+                const id = player.body.id;
+                if (!chats[id]) {
+                    chats[id] = {};
+                    chats[id].messages = [];
+                }
+
+                chats[id].messages.unshift({ message, channel: socket.status.selectedChannel ?? "global", team: player.body.team, expires: Date.now() + Config.chat_message_duration, id: Entity.chatId++ });
+
+                // do one tick of the chat loop so they don't need to wait 100ms to receive it.
+                this.chatLoop();
+            } break;
+            case "T": {
+                // Send the class tree mockups
+                if (player.body && socket.status.lastTank != player.body.index) {
+                    socket.status.lastTank = player.body.index;
+                    this.sendMockup(player.body.index, socket);
+                    const allRoots = [];
+                    const rerootUpgradeTree = [];
+                    for (const i of player.body.index.split("-")) {
+                        const mockup = mockupData.find((o) => o.index === `${i}`);
+                        if (mockup.rerootUpgradeTree) {
+                            allRoots.push(...mockup.rerootUpgradeTree.split("\\/"));
                         }
                     }
-                    socket.talk("T");
-                }
-                break;
-            case "DTA":
-                {
-                    if (!Config.daily_tank) {
-                        socket.kick("Bad daily tank ad request");
-                        return;
-                    }
-                    if (
-                        player.body &&
-                        player.body.skill.level >=
-                        Config.tier_multiplier * Config.daily_tank.tier &&
-                        Config.daily_tank.ads &&
-                        !socket.status.daily_tank_watched_ad
-                    ) {
-                        const chosenAd = choose(Config.daily_tank.ad_sources);
-                        const isImage =
-                            chosenAd.file.endsWith(".png") ||
-                            chosenAd.file.endsWith(".jpg") ||
-                            chosenAd.file.endsWith(".jpeg");
-                        socket.talk(
-                            "DTA",
-                            JSON.stringify({
-                                src: chosenAd.file,
-                                normalAdSize: chosenAd.use_regular_ad_size ?? true,
-                                waitTime: isImage ? chosenAd.image_wait_time : "isVideo"
-                            })
-                        );
-                        if (isImage) {
-                            setTimeout(() => {
-                                setTimeout(
-                                    () => {
-                                        socket.status.daily_tank_watched_ad_client = true;
-                                    },
-                                    `${chosenAd.image_wait_time ?? "3"}000`
-                                );
-                            }, socket.camera.ping); // make the counter accurate sycned as possible with the client.
+                    for (const root of allRoots) {
+                        if (!rerootUpgradeTree.includes(root)) {
+                            rerootUpgradeTree.push(root);
                         }
                     }
-                }
-                break;
-            case "DTAD":
-                {
-                    if (!Config.daily_tank) {
-                        socket.kick("Bad daily tank ad request");
-                        return;
-                    }
-                    if (socket.status.daily_tank_watched_ad_client) {
-                        socket.status.daily_tank_watched_ad = true;
-                        socket.talk("DTAD");
+                    for (const i of rerootUpgradeTree) {
+                        const ind = Class[i].index;
+                        this.sendMockupUpgrades(ind, socket);
                     }
                 }
-                break;
-            case "DTAST":
-                {
-                    if (!Config.daily_tank) {
-                        socket.kick("Bad daily tank ad request");
-                        return;
-                    }
-                    const time = String(m[0]).split(".")[0];
-                    socket.talk("DTAST");
-                    setTimeout(() => {
+                socket.talk("T");
+            } break;
+            case "DTA": {
+                if (!Config.daily_tank) {
+                    socket.kick("Bad daily tank ad request");
+                    return;
+                }
+                if (player.body && player.body.skill.level >= Config.tier_multiplier * Config.daily_tank.tier && Config.daily_tank.ads && !socket.status.daily_tank_watched_ad) {
+                    const chosenAd = choose(Config.daily_tank.ad_sources);
+                    const isImage = chosenAd.file.endsWith(".png") || chosenAd.file.endsWith(".jpg") || chosenAd.file.endsWith(".jpeg");
+                    socket.talk("DTA", JSON.stringify({src: chosenAd.file, normalAdSize: chosenAd.use_regular_ad_size ?? true, waitTime: isImage ? chosenAd.image_wait_time : "isVideo"}));
+                    if (isImage) {
                         setTimeout(() => {
-                            socket.status.daily_tank_watched_ad_client = true;
-                        }, `${time}000`);
-                    }, socket.camera.ping);
-                    socket.status.forceNewBroadcast = true;
+                            setTimeout(() => {
+                                socket.status.daily_tank_watched_ad_client = true;
+                            }, `${chosenAd.image_wait_time ?? "3"}000`);
+                        }, socket.camera.ping); // make the counter accurate sycned as possible with the client.
+                    }
                 }
+            } break;
+            case "DTAD": {
+                if (!Config.daily_tank) {
+                    socket.kick("Bad daily tank ad request");
+                    return;
+                }
+                if (socket.status.daily_tank_watched_ad_client) {
+                    socket.status.daily_tank_watched_ad = true;
+                    socket.talk("DTAD");
+                }
+            } break;
+            case "DTAST": {
+                if (!Config.daily_tank) {
+                    socket.kick("Bad daily tank ad request");
+                    return;
+                }
+                const time = String(m[0]).split(".")[0];
+                socket.talk("DTAST");
+                setTimeout(() => {
+                    setTimeout(() => {
+                        socket.status.daily_tank_watched_ad_client = true;
+                    }, `${time}000`);
+                }, socket.camera.ping);
+                socket.status.forceNewBroadcast = true;
                 break;
+            }
             case "NWB":
-                {
-                    socket.status.forceNewBroadcast = true;
-                }
+                socket.status.forceNewBroadcast = true;
                 break;
-            case "G":
-                {
-                    // TODO: Actually make this do something
-                    socket.talk(
-                        "m",
-                        Config.popup_message_duration,
-                        "Score saving is WIP."
-                    );
-                }
-                break;
-            default:
-                {
-                    console.log(`Unknown packet type: ${packetType}`);
-                }
-                break;
+            case "G": {
+                // TODO: Actually make this do something
+                socket.talk("m", Config.popup_message_duration, "Score saving is WIP.");
+            } break;
+            default: {
+                console.log(`Unknown packet type: ${packetType}`);
+            } break;
         }
-    }
+    };
     spectateEntity(possible, socket) {
         const entries = [];
         for (const entry of entities.values()) {
@@ -2294,9 +2169,15 @@ export class SocketManager {
             }
         }
         // Log it
-        log(
-            `[INFO]: ${name == "" ? "An unnamed player" : name} has spawned into the game on team ${socket.player.body.team}! Players: ${this.players.length}`
-        );
+        log(`[INFO]: ${name == "" ? "An unnamed player" : name} has spawned into the game on team ${socket.player.body.team}! Players: ${this.players.length}`);
+        // Announce once per connection, not on respawn.
+        if (!socket.status.announced && socket.player && socket.player.body) {
+            socket.status.announced = true;
+            const nodeClient = gameManager.nodeClient;
+            if (nodeClient) {
+                nodeClient.playerJoin(socket);
+            }
+        }
         // Stop the timeout
         socket.timeout.stop();
     }
@@ -2388,68 +2269,45 @@ export class SocketManager {
         socket.status.daily_tank_watched_ad_client = false;
         // Decide how to color and team the body
         if (!filter.length) {
+
             switch (Config.mode) {
-                case "tdm":
-                    {
-                        body.team = player.team;
-                        body.color.base = getTeamColor(player.body.team);
-                        socket.rememberedTeam = body.team;
-                    }
-                    break;
-                case "tag":
-                    {
-                        body.team = player.team;
-                        body.color.base = getTeamColor(player.body.team);
-                        socket.rememberedTeam = body.team;
-                        Config.tag_data.addPlayer(body);
-                    }
-                    break;
-                case "clan":
-                    {
-                        body.team = player.team;
-                        body.originalName = body.name;
-                        body.clan = player.clan;
-                        body.color.base = getTeamColor(TEAM_RED);
-                        socket.rememberedTeam = body.team;
-                        Config.clan_wars_ft.add(name, body);
-                        if (!body.clan) {
-                            const loop = setInterval(() => {
-                                for (const e of Config.clan_wars_ft.getClans()) {
-                                    if (
-                                        body.team !== e.team ||
-                                        body.team !== -101 ||
-                                        body.team !== -1 ||
-                                        body.team !== -2 ||
-                                        body.team !== -3 ||
-                                        body.team !== -4
-                                    ) {
-                                        clearInterval(loop);
-                                    } else {
-                                        body.team = getRandomTeam();
-                                    }
+                case "tdm": {
+                    body.team = player.team;
+                    body.color.base = getTeamColor(player.body.team);
+                    socket.rememberedTeam = body.team;
+                } break;
+                case "tag": {
+                    body.team = player.team;
+                    body.color.base = getTeamColor(player.body.team);
+                    socket.rememberedTeam = body.team;
+                    Config.tag_data.addPlayer(body);
+                } break;
+                case "clan": {
+                    body.team = player.team;
+                    body.originalName = body.name;
+                    body.clan = player.clan;
+                    body.color.base = getTeamColor(TEAM_RED);
+                    socket.rememberedTeam = body.team;
+                    Config.clan_wars_ft.add(name, body);
+                    if (!body.clan) {
+                        const loop = setInterval(() => {
+                            for (const e of Config.clan_wars_ft.getClans()) {
+                                if (body.team !== e.team || body.team !== -101 || body.team !== -1 || body.team !== -2 || body.team !== -3 || body.team !== -4) {
+                                    clearInterval(loop);
+                                } else {
+                                    body.team = getRandomTeam();
                                 }
-                            });
-                        }
+                            }
+                        });
                     }
-                    break;
+                } break;
                 default: {
                     const team = filter.length ? player.team : getRandomTeam();
                     body.team = team;
-                    body.color.base = Config.random_body_colors
-                        ? choose([
-                            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
-                        ])
-                        : getTeamColor(TEAM_RED);
+                    body.color.base = Config.random_body_colors ? choose([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) : getTeamColor(TEAM_RED);
                     const loop = setInterval(() => {
                         for (const e of entities.values()) {
-                            if (
-                                body.team !== e.team ||
-                                body.team !== -101 ||
-                                body.team !== -1 ||
-                                body.team !== -2 ||
-                                body.team !== -3 ||
-                                body.team !== -4
-                            ) {
+                            if (body.team !== e.team || body.team !== -101 || body.team !== -1 || body.team !== -2 || body.team !== -3 || body.team !== -4) {
                                 clearInterval(loop);
                             } else {
                                 body.team = team;

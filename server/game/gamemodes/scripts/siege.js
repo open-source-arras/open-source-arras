@@ -1,7 +1,7 @@
 import { gameManager } from "../../../game";
 import { randomAngle, chooseN, choose } from "../../../lib/random";
 import { remove, log } from "../../../lib/util";
-import { Config, makeHitbox, walls, TEAM_BLUE, TEAM_ENEMIES, getTeamColor, getTeamName } from "../../../loaders/global";
+import { Config, makeHitbox, walls, TEAM_BLUE, TEAM_ENEMIES, getTeamColor, getTeamName, entities } from "../../../loaders/global";
 import { ioTypes } from "../../../miscFiles/controllers";
 import { Entity } from "../../entities/entity";
 import { getRealSizeLazy } from "../../entities/subFunctions";
@@ -130,7 +130,13 @@ export class Siege {
             [100, "odin"],
             [100, "amun"]
         ];
-        this.friendlyBossChoices = ["roguePalisade", "rogueArmada", "julius", "genghis", "napoleon"];
+        this.friendlyBossChoices = [
+            ["roguePalisade", 15, "rogueEgg6"],
+            ["rogueArmada", 15, "rogueEgg7"],
+            ["julius", 2, "rogueEgg9"],
+            ["genghis", 2, "rogueEgg9"],
+            ["napoleon", 2, "rogueEgg9"]
+        ];
         this.bigFodderChoices = ["sentryGun", "sentrySwarm", "sentryTrap"];
         this.smallFodderChoices = ["crasher"];
         this.sentinelChoices = ["sentinelMinigun", "sentinelLauncher", "sentinelCrossbow"];
@@ -358,6 +364,34 @@ export class Siege {
         this.room = theshit.room;
         this.defineProperties();
     }
+    spawnRogue(loc) {
+        this.successfulRogueChoices = [];
+        if (this.waveId % 12 == 0 && this.waveId > 0) {
+            for (let i = 0; i < this.friendlyBossChoices.length; i++) {
+                const random = Math.random() * 100;
+                if (random < this.friendlyBossChoices[i][1] && this.successfulRogueChoices.length <= 2) {
+                    this.successfulRogueChoices.push(this.friendlyBossChoices[i]);
+                }
+            }
+            for (let i = 0; i < this.successfulRogueChoices.length; i++) {
+                const o = new Entity(loc);
+                o.define(this.successfulRogueChoices[i][2]);
+                o.team = TEAM_BLUE;
+                o.isUnhatchedRogueEgg = true;
+                o.whatItGrowsUpToBe = this.successfulRogueChoices[i][0];
+                gameManager.socketManager.broadcast("A Mysterious egg has spawned.");
+            }
+        }
+    }
+    hatchRogues() {
+        for (const entity of entities.values()) {
+            if (entity.isUnhatchedRogueEgg && !entity.isDead()) {
+                entity.define(entity.whatItGrowsUpToBe);
+                gameManager.socketManager.broadcast(`A ${entity.label} has hatched!`);
+                entity.isUnhatchedRogueEgg = false;
+            }
+        }
+    }
     // runs every second
     loop() {
     // If the game isnt active, then dont run the rest of the code.
@@ -370,6 +404,8 @@ export class Siege {
         //the timer has ran out? reset timer and spawn the next wave
         if (this.timer <= 0) {
             this.timer = 3; // 5 seconds
+            this.hatchRogues();
+            this.spawnRogue(choose(gameManager.room.spawnable[TEAM_BLUE]).randomInside());
             this.waveId++;
             if (this.waves[this.waveId]) {
                 this.spawnWave(this.waveId);

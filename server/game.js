@@ -5,7 +5,7 @@ import { workerData } from "worker_threads";
 
 import http from "http";
 import { WebSocketServer } from "ws";
-import path, { dirname } from "path";
+import { dirname, join } from "path";
 
 import { SocketManager } from "./game/network/sockets.js";
 import { Editor } from "./game/network/editor.js";
@@ -19,6 +19,7 @@ import { irandom, pointInUnitCircle } from "./lib/random.js";
 import { TileEntity } from "./miscFiles/tileEntity.js";
 import { Entity } from "./game/entities/entity.js";
 import { loadRooms } from "./loaders/loader.js";
+import { NodeClient } from "./game/nodeClient.js";
 
 // Gamemode names
 const getName = (name, data) => {
@@ -125,12 +126,11 @@ export class GameServer {
         this.hidden = isHidden;
         this.private = isPrivate;
         this.parentPort = parentPort;
-        this.definitionsCombiner = new DefinitionCombiner(
-            {
-                groups: path.join(dirname(), "./lib/definitions/groups"),
-                addonsFolder: path.join(dirname(), "./lib/definitions/entityAddons")
-            }
-        );
+        this.startedAt = Date.now();
+        this.definitionsCombiner = new DefinitionCombiner({
+            groups: join(dirname(), "./lib/definitions/groups"),
+            addonsFolder: join(dirname(), "./lib/definitions/entityAddons")
+        });
         if (!Number.isInteger(this.port)) {
             throw Error(`One of your servers (#${this.webProperties.id} at ${this.host}) does not have a valid port set!`);
         };
@@ -165,6 +165,15 @@ export class GameServer {
 
         // Don't forget to bind our manager!
         this.gamemodeManager = new gamemodeManager(this);
+
+        // Link up to control. Game runs fine without it.
+        this.nodeClient = null;
+        try {
+            this.nodeClient = new NodeClient(this);
+            this.nodeClient.connect();
+        } catch (err) {
+            console.warn(`Control link failed, continuing standalone: ${err && err.message}`);
+        }
 
         // Start the party
         this.startServer();
@@ -296,7 +305,13 @@ export class GameServer {
     }
     // Start our game
     async start(softStart = false) {
-    // Are we starting for the first time?
+        // Uptime counts from the last (re)start, arena closes reset it too.
+        this.startedAt = Date.now();
+        // Fresh arena, fresh identities: drop whatever the last one cached.
+        if (this.nodeClient) {
+            this.nodeClient.refreshPerms();
+        }
+        // Are we starting for the first time?
         if (!softStart) {
             let overrideRoom = true;
             // Get gamemode
@@ -582,7 +597,6 @@ export class GameServer {
     }
     // Arena closers here we come
     closeArena() {
-    // Check if the arena is closed
         if (this.arenaClosed) {
             return;
         }
@@ -592,7 +606,17 @@ export class GameServer {
         // And broadcast it
         this.socketManager.broadcast("Arena closed: No players may join!");
         this.arenaClosed = true;
-        // Wait 5 seconds first, then we actually spawn arena closers
+        // Closing arena drops temp bans and cached permissions with it.
+        if (this.nodeClient) {
+            this.nodeClient.clearTempBans();
+            this.nodeClient.refreshPerms();
+        }
+        // Nobody online, nothing to clear.
+        if (this.socketManager.clients.length === 0) {
+            this.close();
+            return;
+        }
+        // Wait half a second, then spawn arena closers
         const spawnTimeout = setTimeout(() => {
             for (let i = 0; i < 15; i++) {
                 // Decide where we are facing
@@ -631,9 +655,14 @@ export class GameServer {
         let ticks = 0;
         const loop = setInterval(() => {
             ticks++;
+            // If they fail, we close anyway
             if (ticks >= 50) {
-                clearInterval(loop);
-                this.close(spawnTimeout);
+                clearInterval(loop), this.close(spawnTimeout);
+                return;
+            }
+            // Last client left, closers have nobody left to clear
+            if (this.socketManager.clients.length === 0) {
+                clearInterval(loop), this.close(spawnTimeout);
                 return;
             }
 

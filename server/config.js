@@ -1,11 +1,12 @@
 export const index = "index.html";
-export const host = "localhost:8080";
-export const allow_ACAO = false;
+export const host = "localhost:3000";
+export const port = 3000;
 export const broadcast_divisor = 1;
-export const entity_sleep = true;
+export const enable_entity_sleep = true;
 export const load_all_mockups = false;
 export const verbose_logs = false;
 export const visible_list_interval = 250;
+export const delta_entities = true;
 export const per_message_deflate = {
     threshold: 1024, // Don't bother compressing messages smaller than this.
     concurrencyLimit: 10, // How many messages can be compressed at once.
@@ -19,12 +20,13 @@ export const view_extra_margin = 150;
 export const editor = true;
 export const servers = [
     {
-        host: "localhost:8080",
-
+        share_client_server: false,
+        host: "localhost:3001",
+        port: 3001,
         id: "la",
+
         region: "Local",
         location: "Localhost",
-
         gamemode: ["ffa"],
         player_cap: 80,
 
@@ -53,31 +55,13 @@ export const servers = [
         }
     },
     {
-        host: "localhost:3001",
-
-        id: "lb",
-        region: "Local",
-        location: "Localhost",
-
-        gamemode: ["tdm"],
-        player_cap: 80,
-
-        featured: false,
-        hidden: false,
-        private: false,
-
-        properties: {
-            teams: 2,
-            bot_cap: 20
-        }
-    },
-    {
+        share_client_server: false,
         host: "localhost:3002",
+        port: 3002,
+        id: "lb",
 
-        id: "lc",
         region: "Local",
         location: "Localhost",
-
         gamemode: ["space", "open_tdm"],
         player_cap: 80,
 
@@ -87,30 +71,18 @@ export const servers = [
 
         properties: {
             round_arena: true,
-            teams: 3,
-            server_travel_properties: {
-                loop_interval: 10000, // how often the portal loop executes in milliseconds
-                portals: 1 // amount of portals to spawn
-            },
-            server_travel: [
-                {
-                    ip: "localhost:3000", // destination server host
-                    portal_properties: {
-                        spawn_chance: 3, // chance for a portal to spawn somewhere in the map each loop iteration (higher = lower chances, lower = higher chance)
-                        color: "blue"
-                    }
-                }
-            ]
+            teams: 3
         }
     },
     {
+        share_client_server: false,
         host: "localhost:3003",
+        port: 3003,
+        id: "lc",
 
-        id: "ld",
         region: "Local",
         location: "Localhost",
-
-        gamemode: ["domination"],
+        gamemode: ["tdm"],
         player_cap: 80,
 
         featured: false,
@@ -118,17 +90,31 @@ export const servers = [
         private: false,
 
         properties: {
-            teams: 4,
-            bot_cap: 20
+            teams: 2,
+            bot_cap: 20,
+            server_travel_properties: {
+                loop_interval: 10000, // how often the portal loop executes in seconds
+                portals: 1 // amount of portals to spawn
+            },
+            server_travel: [
+                {
+                    ip: "localhost:3001", // destination server host, don't add "https://" or any slashes to it
+                    portal_properties: {
+                        spawn_chance: 3, // chance for a portal to spawn somewhere in the map each loop iteration (higher = lower chances, lower = higher chance)
+                        color: "blue" // portal color
+                    }
+                }
+            ]
         }
     },
     {
+        share_client_server: false,
         host: "localhost:3004",
+        port: 3004,
+        id: "ld",
 
-        id: "le",
         region: "Local",
         location: "Localhost",
-
         gamemode: ["mothership"],
         player_cap: 80,
 
@@ -143,12 +129,13 @@ export const servers = [
         }
     },
     {
+        share_client_server: false,
         host: "localhost:3101",
-
+        port: 3101,
         id: "lpa",
+
         region: "Local",
         location: "Localhost",
-
         gamemode: ["sandbox"],
         player_cap: 80,
 
@@ -161,9 +148,11 @@ export const servers = [
         }
     }
 ];
+export const allow_ACAO = false;
 export const map_tile_width = 420;
 export const map_tile_height = 420;
-export const spawn_message = true;
+export const spawn_message = "You have spawned! Welcome to the game.\n"
+    + "You will be invulnerable until you move or shoot.";
 export const chat_message_duration = 15000;
 export const popup_message_duration = 10000;
 export const sanitize_chat_input = true;
@@ -263,18 +252,18 @@ export const food_types_nest = Array(2).fill().map((_, i, a) => [
 export const classic_food = false;
 export const classic_food_types = [
     [1, [
-        [65, "egg"], [64, "square"], [45, "triangle"], [7, "pentagon"]
+        [65, "egg"], [64, "triangle"], [45, "square"], [7, "pentagon"] //, [1, "hexagon"]
     ]],
     [1 / 50000, [
-        [625, "gem"], [125, "shinySquare"], [25, "shinyTriangle"], [5, "shinyPentagon"]
+        [625, "gem"], [125, "shinyTriangle"], [25, "shinySquare"], [5, "shinyPentagon"] //, [1, "shinyHexagon"]
     ]],
     [1 / 1000000, [
-        [1296, "jewel"], [216, "legendarySquare"], [36, "legendaryTriangle"], [6, "legendaryPentagon"]
+        [1296, "jewel"], [216, "legendaryTriangle"], [36, "legendarySquare"], [6, "legendaryPentagon"] //, [1, "legendaryHexagon"]
     ]]
 ];
 export const classic_food_types_nest = [
     [1, [
-        [16, "pentagon"], [4, "betaPentagon"], [1, "alphaPentagon"]
+        [16, "pentagon"], [4, "betaPentagon"], [1, "alphaPentagon"] /*, [16, "presentRY"], [16, "presentRP"], [16, "presentRW"], [16, "presentGY"], [16, "presentGP"], [16, "presentGW"], [16, "presentBY"], [16, "presentBP"], [16, "presentBW"],*/
     ]]
 ];
 export const classic_enemy_types_nest = [
@@ -318,6 +307,8 @@ export const boss_types = [
 export const team_weights = {};
 export const brain_damage = false;
 export const random_body_colors = false;
-export const room_setup = ["default"];
+export const room_setup = ["room_default"];
+export const round_arena = false;
 export const mode = "ffa";
-export const dev_build = true;
+export const dev_build = false // Whether this version is unstable and should be clearly marked as such.
+    ;

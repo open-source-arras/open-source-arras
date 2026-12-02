@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<menu name="Players" show_ingame="true" hidden="true">
+    <tab name="Players">
+        <playerlist/><!-- Blank until ingame, pmuch a placeholder rn -->
+    </tab>
+</menu>

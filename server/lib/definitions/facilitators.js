@@ -3,7 +3,7 @@ import { Entity } from "../../game/entities/entity.js";
 import { ensureIsClass, Class } from "../../loaders/global.js";
 import { getReversedJackpot } from "../util.js";
 import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./constants.js";
-import { swarm, battleship, basic, flankGuard, triAngle, thruster, trap, triAngleFront, minion, spawner, drone, honcho, pelleter, power, twin, overseer, satellite, autoTurret, aura } from "./gunvals.js";
+import { swarm, battleship, basic, flankGuard, triAngle, thruster, trap, triAngleFront, minion, spawner, drone, honcho, pelleter, power, twin, overseer, satellite, autoTurret, aura, doper } from "./gunvals.js";
 const skcnv = {
     atk: 6,
     spd: 4,
@@ -2055,7 +2055,7 @@ export function makePolychoron(info) {
 }
 
 // Boss Generators
-class LayeredBoss {
+export class LayeredBoss {
     constructor(identifier, NAME, PARENT = "celestial", SHAPE = 9, COLOR = 0, trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
         this.identifier = identifier ?? NAME.charAt(0).toLowerCase() + NAME.slice(1);
         this.layerID = 0;
@@ -2121,5 +2121,171 @@ class LayeredBoss {
         });
     }
 }
-const _LayeredBoss = LayeredBoss;
-export { _LayeredBoss as LayeredBoss };
+
+export function makeDope(type, name = -1, options = {}) {
+    type = ensureIsClass(type);
+    const output = dereference(type);
+
+    // const widthOffset = options.widthOffset ?? 0;
+    const angle = 180 - (options.angle ?? 125);
+
+    const count = options.count ?? 2;
+    const independent = options.independent ?? false;
+    // const cycle = options.cycle ?? true;
+    const maxChildren = options.maxDrones ?? 3;
+    // const stats = options.extraStats ?? [];
+
+    options.renderBehind ??= false;
+
+    const spawners = [];
+    const spawnerProperties = {
+        SHOOT_SETTINGS: combineStats([drone, doper]),
+        TYPE: ["drone", {INDEPENDENT: independent}],
+        STAT_CALCULATOR: "drone",
+        AUTOFIRE: true,
+        SYNCS_SKILLS: true,
+        MAX_CHILDREN: maxChildren,
+        WAIT_TO_CYCLE: true
+    };
+
+    if (count % 2 == 1) {
+        spawners.push(
+            {
+                POSITION: {
+                    LENGTH: 5,
+                    WIDTH: 11,
+                    ASPECT: 1.3,
+                    X: 8,
+                    ANGLE: 180
+                },
+                PROPERTIES: spawnerProperties
+            },
+            {
+                POSITION: {
+                    LENGTH: 6,
+                    WIDTH: 1,
+                    ASPECT: -5,
+                    X: 8,
+                    ANGLE: 180
+                }
+            }
+        );
+    }
+
+    for (let i = 2; i <= (count - count % 2); i += 2) {
+        spawners.push(...weaponMirror([
+            {
+                POSITION: {
+                    LENGTH: 5,
+                    WIDTH: 11,
+                    ASPECT: 1.3,
+                    X: 8,
+                    ANGLE: 180 - angle * i / 2
+                },
+                PROPERTIES: spawnerProperties
+            },
+            {
+                POSITION: {
+                    LENGTH: 6,
+                    WIDTH: 1,
+                    ASPECT: -5,
+                    X: 8,
+                    ANGLE: 180 - angle * i / 2
+                }
+            }
+        ]));
+    }
+
+    if (options.renderBehind) {
+        output.GUNS = type.GUNS == null
+            ? spawners
+            : spawners.concat(type.GUNS);
+    } else {
+        output.GUNS = type.GUNS == null
+            ? spawners
+            : type.GUNS.concat(spawners);
+    }
+
+    output.LABEL = name == -1
+        ? `Dope${type.LABEL.toLowerCase()}`
+        : name;
+
+    if (type.UPGRADE_LABEL !== undefined) {
+        output.UPGRADE_LABEL = output.LABEL;
+    }
+
+    return output;
+};
+
+export function makeBomber(baseTank, newName, options = {}) {
+    const output = dereference(ensureIsClass(baseTank));
+
+    const bomberGuns = [
+        ...weaponMirror({
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ANGLE: 130,
+                DELAY: 0.1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle]),
+                TYPE: "bullet",
+                LABEL: "Wing"
+            }
+        })
+    ];
+
+    if (options.addFront) {
+        bomberGuns.push({
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, triAngleFront]),
+                TYPE: "bullet",
+                LABEL: "Front"
+            }
+        });
+    }
+
+    const baseGuns = options.reverse
+        ? output.GUNS.map((gun) => ({
+            ...gun,
+            POSITION: {
+                ...gun.POSITION,
+                ANGLE: ((gun.POSITION.ANGLE || 0) + 180) % 360
+            }
+        }))
+        : output.GUNS;
+
+    output.GUNS = options.renderBehind
+        ? [...bomberGuns, ...baseGuns]
+        : [...baseGuns, ...bomberGuns];
+
+    output.LABEL = newName;
+
+    return output;
+};
+export function makeRogueEgg(sides = 6) {
+    return {
+        PARENT: "miniboss",
+        LABEL: "Rogue Egg",
+        DISPLAY_NAME: false,
+        COLOR: "darkGrey",
+        UPGRADE_COLOR: "darkGrey",
+        SHAPE: sides,
+        SIZE: 28,
+        VALUE: 5e5,
+        SKILL: [2, 6, 6, 6, 2, 0, 0, 9, 0, 0],
+        BODY: {
+            FOV: 1.3,
+            SPEED: 5.5 * 0.1,
+            HEALTH: 20 * 16,
+            SHIELD: 5.75 * 3,
+            REGEN: 0.01,
+            DAMAGE: 3 * 3
+        }
+    };
+};

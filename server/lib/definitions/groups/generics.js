@@ -1,4 +1,4 @@
-import { combineStats, skillSet, makePolyhedron } from "../facilitators.js";
+import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "../facilitators.js";
 import { base, dfltskl, smshskl, statnames } from "../constants.js";
 import { basic } from "../gunvals.js";
 import { clamp } from "../../util.js";
@@ -782,6 +782,11 @@ for (let i = 0; i < 2; i++) {
     });
 };
 
+Class.rogueEgg6 = makeRogueEgg(6);
+Class.rogueEgg7 = makeRogueEgg(7);
+Class.rogueEgg9 = makeRogueEgg(9);
+Class.rogueEgg11 = makeRogueEgg(11); // Troll
+
 // Technical
 Class.bot = {
     FACING_TYPE: "looseToTarget",
@@ -800,7 +805,10 @@ Class.hp = { // HP for mothership or your custom gamemodes
     LABEL: "##% HP"
 };
 Class.selectionOrb = {
-    COLOR: "white"
+    COLOR: "pureWhite",
+    NO_COLLISIONS: true,
+    INTANGIBLE: true,
+    LAYER: 100
 };
 Class.tagMode = {
     SHAPE: "",

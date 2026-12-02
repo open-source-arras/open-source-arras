@@ -549,7 +549,7 @@ export class gameHandler {
         o.name = botName;
         o.invuln = true;
         o.leftoverUpgrades = chooseChance(...Config.bot_class_upgrade_chances);
-        const color = Config.random_body_colors ? Math.floor(Math.random() * 20) : team ? getTeamColor(team) : "red";
+        const color = team ? getTeamColor(team) : Config.random_body_colors ? choose(["teal", "lime", "orange", "yellow", "lavender", "aqua", "pink", "veryLightGrey", "lightGrey", "pureWhite", "black", "blue", "green", "red", "gold", "purple", "magenta", "grey", "darkGrey"]) : "red";
         o.color.base = color;
         o.leaderboardColor = color;
         o.minimapColor = color;
@@ -624,20 +624,23 @@ export class gameHandler {
                 clearInterval(gameLoop);
                 return;
             }
-            if (this.checkUsers()) {
-                try {
+            try {
+                // Empty room skips physics, but tick callbacks still fire so
+                // deferred commands do not hang after the last client leaves.
+                // Arena close keeps simulating so closers can finish the map.
+                if (this.checkUsers() || gameManager.arenaClosed) {
                     this.gameloop();
-                    syncedDelaysLoop();
                     if (Config.enable_food) {
                         this.foodloop();
                     }
                     gameManager.roomLoop();
                     gameManager.gamemodeManager.request("quickloop");
-                } catch (e) {
-                    gameManager.gameSpeedCheckHandler.onError(e);
-                    this.stop();
-                };
-            }
+                }
+                syncedDelaysLoop();
+            } catch (e) {
+                gameManager.gameSpeedCheckHandler.onError(e);
+                this.stop();
+            };
         }, gameManager.room.cycleSpeed);
         const maintainloop = setInterval(() => {
             if (!this.active) {

@@ -16,14 +16,19 @@ import { Worker } from "worker_threads";
 // Increase the stack trace limit for better debugging
 Error.stackTraceLimit = Infinity;
 
-// Load environment variables from .env using a custom dotenv loader
-import dotenv from "./lib/dotenv.js";
-const envContent = readFileSync(join(dirname(), "./.env")).toString();
-const environment = dotenv(envContent);
-
-// Set each environment variable in process.env
-for (const key in environment) {
-    process.env[key] = environment[key];
+// Optional .env. Missing file is fine, defaults and generated keys cover it.
+import { dotenv } from "./lib/dotenv.js";
+try {
+    const envContent = readFileSync(join(dirname(), "./.env")).toString();
+    const environment = dotenv(envContent);
+    // Exported env vars win over the file.
+    for (const key in environment) {
+        if (process.env[key] === undefined) {
+            process.env[key] = environment[key];
+        }
+    }
+} catch (err) {
+    console.log(`No server/.env, using defaults. (${err.message})`);
 }
 
 // Load all necessary modules and files via the loader
@@ -63,6 +68,7 @@ const mimeSet = {
 };
 
 const wsServer = WebSocketServer;
+let controlHandle = null; // Embedded control server, if it booted
 
 const formatUptime = (ms) => {
     const seconds = Math.floor(ms / 1000);
@@ -86,7 +92,7 @@ if (process.env.API_KEY === "ChangeAPIKeyNow!") {
 let launchedOnMainServer = false;
 
 // Create an HTTP server to handle both API and static file requests
-const server = createServer((req, res) => {
+const server = createServer(async (req, res) => {
     const query = {};
     let pathname = req.url.split("?")[0];
     // Decode percent-escapes (skin filenames contain spaces / non-ASCII).
@@ -104,10 +110,29 @@ const server = createServer((req, res) => {
     let ok = true; // Flag to indicate whether we use default API response
     const serversIP = [];
     const clientHeaders = [
+        "/ext/admin/",
         "/ext/custom-shape",
         "/ext/editor"
     ];
     let selectedHeader = null;
+
+    // Panel page needs the trailing slash or relative assets resolve wrong.
+    if (pathname === "/ext/admin") {
+        res.writeHead(302, { Location: "/ext/admin/" });
+        res.end();
+        return;
+    }
+
+    // Permission panel api, loopback only (enforced per request).
+    if (pathname.startsWith("/panel/")) {
+        if (!controlHandle) {
+            res.writeHead(503);
+            res.end("Control not ready");
+            return;
+        }
+        controlHandle.panelHandler(req, res);
+        return;
+    }
 
     // Set CORS headers if enabled in the configuration or allow only the children servers.
     for (const server of servers) {
@@ -152,9 +177,13 @@ const server = createServer((req, res) => {
         } break;
         case "/getTotalPlayers": {
             let countPlayers = 0;
-            servers.forEach((s) => {
-                countPlayers += s.players;
-            });
+            if (controlHandle) {
+                countPlayers = await import("./control/serverList.js").totalPlayers(controlHandle.registry.snapshot());
+            } else {
+                servers.forEach((s) => {
+                    countPlayers += s.players;
+                });
+            }
             readString = JSON.stringify(countPlayers);
         } break;
         case "/version": {
@@ -251,7 +280,7 @@ const server = createServer((req, res) => {
             // If the requested file doesn't exist or isn't a file, default to the index file
             if (!fileToGet.startsWith(publicRoot) || !existsSync(fileToGet) || !lstatSync(fileToGet).isFile()) {
                 httpCode = 404;
-                fileToGet = join(publicRoot, Config.index);
+                fileToGet = join(publicRoot, "index.html");
             }
 
             // Determine the file's MIME type based on its extension and serve the file stream
@@ -347,8 +376,9 @@ export default {onServerLoaded};
 
 // Start the HTTP Server & Load Game Servers
 server.listen(webPort, () => {
+    startEmbeddedControl();
     Config.servers.forEach((server) => {
-    // Load all of the servers.
+        // Load all of the servers.
         loadGameServer(
             server.host,
             server.gamemode,
@@ -362,9 +392,37 @@ server.listen(webPort, () => {
         );
     });
 });
+// Idle listener does not pin the process, live connections still do.
+server.unref();
+
+// Boot control in this process. Shares the web server: /control upgrades
+// go to the hub, /panel/* and /ext/admin serve the permission panel.
+async function startEmbeddedControl() {
+    try {
+        const { startControl, resolveKeysFromEnv, resolvePanelKey } = await import("./control/index.js");
+        controlHandle = await startControl({
+            server,
+            panel: false,
+            dataDir: process.env.CONTROL_DATA_DIR || join(dirname(), "control/data"),
+            keys: resolveKeysFromEnv(),
+            panelKey: resolvePanelKey()
+        });
+        if (Config.startup_logs) {
+            const panel = resolvePanelKey() ? ", key gate on" : ", open";
+            console.log(`Control ready on this port. Panel: http://127.0.0.1:${webPort}/ext/admin/ (loopback${panel})`);
+            console.log("Mint an $auth code from the panel (Code button), then type $auth CODE in game. Discord bot is optional.");
+        }
+    } catch (err) {
+        controlHandle = null;
+        console.warn(`Control failed to start, continuing without it: ${err && err.message}`);
+    }
+}
 
 // Upgrade HTTP connections to WebSocket connections if applicable
 server.on("upgrade", (req, socket, head) => {
+    if ((req.url || "").split("?")[0] === "/control") {
+        return;
+    } // Hub handles this path
     wsServer.handleUpgrade(req, socket, head, (ws) => {
         if (launchedOnMainServer) {
             for (let i = 0; i < servers.length; i++) {
