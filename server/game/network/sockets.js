@@ -21,7 +21,6 @@ import {
     gameManager,
     Config,
     entities,
-    mockupData,
     ensureIsClass,
     servers,
     protocol,
@@ -38,9 +37,11 @@ import {
     TEAM_RED,
     classMap,
     mockupMap,
-    becomeBulletChildren
-} from "../../game.js";
-import { travellingPlayers, viewGrid } from "../../loaders/global.js";
+    becomeBulletChildren,
+    mockupData,
+    travellingPlayers,
+    viewGrid
+} from "../../loaders/global.js";
 import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
 import { speedcheckloop } from "../debug/speedLoop.js";
 import { serverStartTime } from "../../lib/util.js";
@@ -2941,10 +2942,10 @@ export class SocketManager {
             } // Do NOT continue if we have the mockup already.
             this.sendMockup(index, socket);
             const parsedindex = parseInt(splittedIndex);
-            let mockup = mockupData.find((o) => o.index === `${parsedindex}`);
+            let mockup = mockupData.values().find((o) => o.index === `${parsedindex}`);
             if (!mockup) {
                 const e = this.generateMockup(parsedindex);
-                mockup = mockupData.find((o) => o.index === `${e.index}`);
+                mockup = mockupData.values().find((o) => o.index === `${e.index}`);
             }
             socket.status.mockupData.receivedUpgradePackMockups.push(mockup);
             socket.status.mockupData.receivedUpgradePackIndexes.push(splittedIndex);
