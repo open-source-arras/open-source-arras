@@ -48,6 +48,37 @@ function init() {
         }
         return closest;
     }
+    // +C color wheel
+    const COLOR_CHOICES = [
+        "guiblack", "blue", "green", "red", "magenta", "yellow",
+        "darkGrey", "white", "gold", "orange", "purple", "aqua",
+        "pink", "lime", "teal", "lightGrey", "grey", "pureWhite"
+    ];
+    function refreshEntity(entity) {
+        if (entity.sleeping) entity.wake();
+        entity.takeSelfie();
+    }
+    function startColorSelector(player, socket) {
+        const body = player.body;
+        if (body.store.colorSelector) return;
+        const selection = (socket.selection ??= { color: COLOR_CHOICES[0] });
+        let applied;
+        const handle = createRadialSelector(player, {
+            choices: COLOR_CHOICES,
+            startAngle: -Math.PI / 2,
+            currentChoice: selection.color,
+            target: ({ pivot }) => nearest(entities, pivot, o => o !== body && o.master !== body.master),
+            onChoose: (color) => {
+                selection.color = color;
+                if (!handle.target || applied === color) return;
+                applied = color;
+                handle.target.color.base = color;
+                refreshEntity(handle.target);
+            },
+            onRelease: () => delete body.store.colorSelector
+        });
+        if (handle) body.store.colorSelector = handle;
+    }
     function makeHelpList(command, showPrefix = true) {
         let name = command.name;
         let keyStr, defaultChar;
@@ -289,29 +320,14 @@ function init() {
             name: "Color",
             keys: [[["KEY_SPECIAL_COLOR", "C"]]],
             permissionLevel: 1,
-            run: ({ player }) => {
-                const colors = [
-                    "teal", "lime", "orange",
-                    "yellow", "aqua", "pink",
-                    "veryLightGrey", "lightGrey", 
-                    "pureWhite", "black", "blue",
-                    "green", "red", "gold",
-                    "purple", "magenta", "grey",
-                    "darkGrey", "white", "pureBlack",
-                    "flashBlueRed", "flashBlueGrey",
-                    "flashGreyBlue", "flashRedGrey",
-                    "flashGreyRed", "mustard",
-                    "tangerine", "brown", "cyan", 
-                    "rainbow", "trans"
-                ];
-                let target = targetEntities(player);
-                if (target.length) {
-                    let o = target[0];
-                    const color = typeof o.color.base === "number" ? colors[o.color.base + 1] : colors[colors.indexOf(o.color.base) + 1];
-                    if (!color) return o.color.base = colors[0];
-                    o.color.base = color;
-                }
-            }
+            run: ({ player, socket }) => startColorSelector(player, socket)
+        },
+        {
+            name: "Color",
+            keys: [[["-KEY_SPECIAL_COLOR", "C"]]],
+            permissionLevel: 1,
+            hidden: true,
+            run: ({ player }) => player.body.store.colorSelector?.close()
         },
         {
             name: "Wall",
