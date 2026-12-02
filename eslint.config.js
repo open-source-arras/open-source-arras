@@ -6,6 +6,14 @@ import { defineConfig } from "eslint/config";
 const IDENTIFIER_IGNORE_PATTERN = "^_+$";
 
 export default defineConfig([{
+    files: ["server/**/*.{js,mjs,ts}"],
+    rules: {
+        "no-restricted-syntax": ["error", {
+            selector: "Identifier[name='global']", // https://astexplorer.net/
+            message: "Do not use the global object, use ES6 imports/exports."
+        }]
+    }
+}, {
     files: ["**/*.{js,mjs,ts}"],
     plugins: {
         js,
@@ -19,7 +27,11 @@ export default defineConfig([{
         }
     },
     rules: {
+        "consistent-return": "error",
         "curly": "error",
+        // "id-length": ["error", {
+        //     properties: "never"
+        // }],
         "no-fallthrough": ["error", {
             allowEmptyCase: true
         }],

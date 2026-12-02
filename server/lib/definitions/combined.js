@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from "fs";
-import { join } from "path";
+import { dirname, join } from "path";
 import { Config } from "../../config";
-import { Class, classMap, Events, loadedAddons } from "../../loaders/global";
+import { addonAuthorInfos, Class, classMap, Events, loadedAddons } from "../../loaders/global";
 import { rounder } from "../util";
 
 export class DefinitionCombiner {
@@ -42,7 +42,7 @@ export class DefinitionCombiner {
             console.log("Loading game addons...");
         }
         if (includeGameAddons) {
-            await this.loadAddons(join(__dirname, "../../game/addons"), log, "game addon");
+            await this.loadAddons(join(dirname(), "../../game/addons"), log, "game addon");
         }
 
         const gameaddonsLoadEnd = performance.now();
@@ -125,7 +125,7 @@ export class DefinitionCombiner {
             }
             // If we found a addon folder with an info, push it. (Can be better descripted)
             if (filename.startsWith("addon") && filename.endsWith(".json")) {
-                global.addonAuthorInfos.push(await import(filepath));
+                addonAuthorInfos.push(await import(filepath));
             };
             // Now we don't want any html files in!
             if (!filename.endsWith(".js")) {
@@ -140,7 +140,7 @@ export class DefinitionCombiner {
                     result({ Class, Config, Events });
                 }
             });
-            global.loadedAddons.push(filename.slice(0, -3));
+            loadedAddons.push(filename.slice(0, -3));
         }
     }
 };

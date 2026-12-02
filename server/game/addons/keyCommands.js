@@ -49,7 +49,8 @@ function init() {
     }
     function makeHelpList(command, showPrefix = true) {
         const name = command.name;
-        let keyStr; let defaultChar;
+        let keyStr;
+        let defaultChar;
         if (command.displayKey) {
             keyStr = command.displayKey;
             defaultChar = command.displayKey;
@@ -324,10 +325,7 @@ function init() {
                 if (target.length) {
                     const o = target[0];
                     const color = typeof o.color.base === "number" ? colors[o.color.base + 1] : colors[colors.indexOf(o.color.base) + 1];
-                    if (!color) {
-                        return o.color.base = colors[0];
-                    }
-                    o.color.base = color;
+                    o.color.base = color ? color : colors[0];
                 }
             }
         },
@@ -345,7 +343,8 @@ function init() {
                     };
                     const gridCell = gameManager.room.wallGrid.getGrid(targetPos);
                     if (!gridCell) {
-                        return socket.talk("m", 3_000, "No valid grid.");
+                        socket.talk("m", 3_000, "No valid grid.");
+                        return;
                     }
                     const pos = { x: gridCell.x, y: gridCell.y };
                     const checkWall = targetEntities(player, (o) => o.type === "wall");
@@ -374,7 +373,8 @@ function init() {
                     };
                     const gridCell = gameManager.room.wallGrid.getGrid(targetPos);
                     if (!gridCell) {
-                        return socket.talk("m", 3_000, "No valid grid.");
+                        socket.talk("m", 3_000, "No valid grid.");
+                        return;
                     }
                     const pos = { x: gridCell.x, y: gridCell.y };
                     const gridSize = gameManager.room.wallGrid.width / gameManager.room.wallGrid.xgrid / 2;
@@ -948,7 +948,8 @@ function init() {
             run: ({ player, socket }) => {
                 const role = socket.status.permissionLevel;
                 if (role < 2) {
-                    return player.body.sendMessage("You do not have access to this command.");
+                    player.body.sendMessage("You do not have access to this command.");
+                    return;
                 }
                 selectedEntities(player, (o) => {
                     if (!o.isPlayer || !o.socket || o.socket === socket) {
@@ -956,7 +957,8 @@ function init() {
                     }
                     const target = o.socket.status.permissionLevel;
                     if (target >= 3 || (role === 2 && target !== 0)) {
-                        return player.body.sendMessage("You do not have sufficient permission to promote this player!");
+                        player.body.sendMessage("You do not have sufficient permission to promote this player!");
+                        return;
                     }
                     setPermissionLevel(o.socket, target + 1);
                     o.socket.talk("m", 8_000, `You have been promoted to ${permissionLevelNames[target + 1]}!`);
@@ -971,7 +973,8 @@ function init() {
             run: ({ player, socket }) => {
                 const role = socket.status.permissionLevel;
                 if (role < 2) {
-                    return player.body.sendMessage("You do not have access to this command.");
+                    player.body.sendMessage("You do not have access to this command.");
+                    return;
                 }
                 selectedEntities(player, (o) => {
                     if (!o.isPlayer || !o.socket || o.socket === socket) {
@@ -979,7 +982,8 @@ function init() {
                     }
                     const target = o.socket.status.permissionLevel;
                     if (!target || (target > 3 && target >= role) || (role === 2 && target !== 1)) {
-                        return player.body.sendMessage("You do not have sufficient permission to demote this player!");
+                        player.body.sendMessage("You do not have sufficient permission to demote this player!");
+                        return;
                     }
                     setPermissionLevel(o.socket, target - 1);
                     o.socket.talk("m", 8_000, `You have been demoted to ${permissionLevelNames[target - 1]}!`);

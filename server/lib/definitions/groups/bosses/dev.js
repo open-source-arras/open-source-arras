@@ -3,6 +3,7 @@ import { base, smshskl } from "../../constants.js";
 import { basic, sniper, destroyer, machineGun, thruster, shotgun, twin, hunter, sidewinder, drone, summoner, pounder, assassin, minigun, skimmer, lowPower, noSpread, gunner, cyclone, annihilator, fake, aura, minionGun, turret, power, autoTurret, predator, trap, setTrap, hexaTrapper, minion, swarm, battleship, carrier, overseer, mothership, single, op } from "../../gunvals.js";
 import { Entity } from "../../../../game/entities/entity.js";
 import { Class } from "../../../../loaders/global.js";
+import { gameManager } from "../../../../game.js";
 
 // Taureon
 Class.taureonCoreBase = {
@@ -705,8 +706,8 @@ Class.trplnrBoss = {
                     "This thing is really gonna annoy you HAHA!",
                     "I don't know what to say uhhh, die i guess."
                 ];
-                global.gameManager.socketManager.broadcast(messages[Math.floor(Math.random() * messages.length)]);
-                global.gameManager.socketManager.broadcast("Lavender will turn into `BULL3T HELL F0rM`, Run!");
+                gameManager.socketManager.broadcast(messages[Math.floor(Math.random() * messages.length)]);
+                gameManager.socketManager.broadcast("Lavender will turn into `BULL3T HELL F0rM`, Run!");
                 for (let i = 0; i < 24; i++) {
                     i < 12 ?
                         setTimeout(() => {
@@ -844,8 +845,8 @@ Class.trplnrBossBulletHellForm = {
                         "Bruh my keyboard isn't working",
                         "Omg bruh I chose the wrong form"
                     ];
-                    global.gameManager.socketManager.broadcast(messages[Math.floor(Math.random() * messages.length)]);
-                    global.gameManager.socketManager.broadcast("Lavender is in its `VULN3RABLE F0RM`, Attack!");
+                    gameManager.socketManager.broadcast(messages[Math.floor(Math.random() * messages.length)]);
+                    gameManager.socketManager.broadcast("Lavender is in its `VULN3RABLE F0RM`, Attack!");
                 }
             }
         }
@@ -927,9 +928,9 @@ Class.trplnrBossVulnerableForm = {
                 }
                 setTimeout(() => {
                     body.define("trplnrBoss");
-                    global.gameManager.socketManager.broadcast("im awake");
+                    gameManager.socketManager.broadcast("im awake");
                 }, 15000);
-                setTimeout(() => global.gameManager.socketManager.broadcast("Lavender will activate in 10 seconds and turn into S4nctuary F0rM"), 5000);
+                setTimeout(() => gameManager.socketManager.broadcast("Lavender will activate in 10 seconds and turn into S4nctuary F0rM"), 5000);
             }
         }
     ],

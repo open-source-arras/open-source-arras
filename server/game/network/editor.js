@@ -1,6 +1,6 @@
 import { inspect } from "util";
 import { runInNewContext } from "vm";
-import { entities, Config, classMap, Class, mockupData, mockupMap } from "../../loaders/global";
+import { entities, Config, classMap, Class, mockupData, mockupMap, loadAllMockups } from "../../loaders/global";
 import { gameManager } from "../../game";
 
 function isLegalName(str) {
@@ -48,6 +48,8 @@ function stringify(obj) {
                 .map((line) => " ".repeat(4) + line)
                 .join("\n")}\n}`;
     }
+
+    throw new Error(`Unreachable: 'typeof obj' is ${typeof obj}`);
 }
 
 class Editor {
@@ -63,8 +65,9 @@ class Editor {
         ws.on("message", (message) => this.incoming(ws, message));
     }
     async incoming(ws, message) {
+        let request;
         try {
-            var request = JSON.parse(message.toString());
+            request = JSON.parse(message.toString());
         } catch {
             ws.close();
             return;
@@ -156,11 +159,11 @@ class Editor {
                             response.ok = false;
                         }
 
-                        mockupData = [];
-                        mockupMap = {};
+                        mockupData.clear();
+                        mockupMap.clear();
 
                         if (Config.load_all_mockups) {
-                            global.loadAllMockups(false);
+                            loadAllMockups(false);
                         }
 
                         await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -173,8 +176,8 @@ class Editor {
                                 socket.status.entitySent?.clear();
                                 socket.talk("RE");
                                 if (Config.load_all_mockups) {
-                                    for (let i = 0; i < mockupData.length; i++) {
-                                        socket.talk("M", mockupData[i].index, JSON.stringify(mockupData[i]));
+                                    for (const mockup of mockupData.values()) {
+                                        socket.talk("M", mockup.index, JSON.stringify(mockup));
                                     }
                                 }
                                 socket.status.selectedLeaderboard = socket.status.selectedLeaderboard2;

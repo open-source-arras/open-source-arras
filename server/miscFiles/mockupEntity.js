@@ -433,7 +433,6 @@ export class MockupEntity {
                         const e = ensureIsClass(k);
                         index += `${e.index}-`;
                     }
-                    const i = parseInt(prop.split("_")[2]);
                     this.upgrades.push({
                         class: trueUpgrades,
                         level: Config.tier_multiplier * i,

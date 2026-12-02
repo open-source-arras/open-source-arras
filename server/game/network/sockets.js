@@ -42,9 +42,12 @@ import {
     mockupMap,
     becomeBulletChildren
 } from "../../game.js";
+import { travellingPlayers, viewGrid } from "../../loaders/global.js";
+import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
+import { speedcheckloop } from "../debug/speedLoop.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
-const bans = global.bans || (global.bans = []);
-let permBans = global.permBans || (global.permBans = []);
+export const bans = [];
+export let permBans = [];
 const GUN_PHOTO_FIELDS = 15;
 const numIndex = (index) =>
     typeof index === "string" && /^\d+$/.test(index) && index.length < 10
@@ -595,7 +598,8 @@ const bossLeaderboard = new Delta(7, (_) => {
 const subscribers = [];
 setInterval(() => {
     minimap.set();
-    let leaderboardUpdate; let minimapTeamUpdates;
+    let leaderboardUpdate;
+    let minimapTeamUpdates;
     const minimapUpdate = minimapAll.update();
     const minimapAllTeamsUpdate = minimapAllTeams.update();
     for (const socket of subscribers) {
@@ -716,12 +720,12 @@ export class SocketManager {
         }
     }
     broadcastRoom() {
-        const data = encodeRoom(global.gameManager.room.setup, false);
+        const data = encodeRoom(gameManager.room.setup, false);
         for (let i = 0; i < this.clients.length; i++) {
             this.clients[i].talk(
                 "r",
-                global.gameManager.room.width,
-                global.gameManager.room.height,
+                gameManager.room.width,
+                gameManager.room.height,
                 data
             );
         }
@@ -905,8 +909,8 @@ export class SocketManager {
         }
         // Free the view
         remove(
-            global.gameManager.views,
-            global.gameManager.views.indexOf(socket.view)
+            gameManager.views,
+            gameManager.views.indexOf(socket.view)
         );
         // Remove the socket
         remove(this.clients, this.clients.indexOf(socket));
@@ -922,18 +926,18 @@ export class SocketManager {
                 `You have inherited the sandbox. Press ${key("sandbox")} + ¹ or ${key("sandbox")} + ${key("help")} for help.`
             );
         }
-        if (!global.gameManager.parentPort) {
-            for (let i = 0; i < global.servers.length; i++) {
-                const server = global.servers[i];
+        if (!gameManager.parentPort) {
+            for (let i = 0; i < servers.length; i++) {
+                const server = servers[i];
                 if (server.gameManager) {
                     server.players--;
                 }
             }
         } else {
-            global.gameManager.parentPort.postMessage([true, this.clients.length]);
+            gameManager.parentPort.postMessage([true, this.clients.length]);
         }
         log(
-            `[INFO]: The connection has closed. Views: ${global.gameManager.views.length}. Clients: ${this.clients.length}.`
+            `[INFO]: The connection has closed. Views: ${gameManager.views.length}. Clients: ${this.clients.length}.`
         );
     }
     incoming(message, socket) {
@@ -945,7 +949,7 @@ export class SocketManager {
         // Make sure it looks legit
         if (m === null) {
             socket.kick("Malformed packet.");
-            return 1;
+            return;
         }
         const packetType = m.shift();
         switch (packetType) {
@@ -954,11 +958,11 @@ export class SocketManager {
                     // key verification
                     if (m.length > 2) {
                         socket.kick("Ill-sized key request.");
-                        return 1;
+                        return;
                     }
                     if (socket.status.verified) {
                         socket.kick("Duplicate player spawn attempt.");
-                        return 1;
+                        return;
                     }
                     socket.talk("w", true);
                     if (m.length >= 1) {
@@ -998,26 +1002,21 @@ export class SocketManager {
                     // spawn request
                     if (socket.status.spawning || !socket.status.deceased) {
                         socket.kick("Trying to spawn while already alive.");
-                        return 1;
+                        return;
                     }
                     socket.status.spawning = true;
-                    if (global.gameManager.private && !socket.permissions) {
-                        return (
-                            socket.talk("message", "This server seems to be private."),
-                            socket.kick("Tried to join private server without valid token.")
-                        );
+                    if (gameManager.private && !socket.permissions) {
+                        socket.talk("message", "This server seems to be private."),
+                        socket.kick("Tried to join private server without valid token.");
+                        return;
                     }
                     if (
-                        !global.gameManager.webProperties.maxPlayers < 1 &&
-                        this.clients.length > global.gameManager.webProperties.maxPlayers
+                        !gameManager.webProperties.maxPlayers < 1 &&
+                        this.clients.length > gameManager.webProperties.maxPlayers
                     ) {
-                        return (
-                            socket.talk(
-                                "message",
-                                "This server is full, please rejoin later."
-                            ),
-                            socket.kick("Server full.")
-                        );
+                        socket.talk("message", "This server is full, please rejoin later.");
+                        socket.kick("Server full.");
+                        return;
                     }
                     const b = bans.find((ban) => ban.ip === socket.ip);
                     if (b) {
@@ -1025,18 +1024,18 @@ export class SocketManager {
                             b.reason === "Ban Hammer" ? "tempModBan" : "temporaryBan"
                         );
                         socket.kick("Temporarily banned player detected!");
-                        return 1;
+                        return;
                     }
                     const permB = permBans.find((bannedIP) => bannedIP.ip === socket.ip);
                     if (permB) {
                         socket.talk("permanentBan");
                         socket.permaban("Permanently banned player detected!");
-                        return 1;
+                        return;
                     }
                     // Get data
                     if (m.length < 4) {
                         socket.kick("Ill-sized spawn request.");
-                        return 1;
+                        return;
                     }
                     let name = m[0];
                     const needsRoom = m[1];
@@ -1048,7 +1047,7 @@ export class SocketManager {
                     } else {
                         socket.status.incognito = false;
                     }
-                    if (global.gameManager.arenaClosed) {
+                    if (gameManager.arenaClosed) {
                         if (needsRoom) {
                             socket.talk(
                                 "message",
@@ -1063,27 +1062,27 @@ export class SocketManager {
                     // Verify it
                     if (typeof name != "string") {
                         socket.kick("Bad spawn request. (name)");
-                        return 1;
+                        return;
                     }
                     if (encodeURI(name).split(/%..|./).length > 48) {
                         socket.kick("Shorten your name!");
-                        return 1;
+                        return;
                     }
                     if (typeof m[1] !== "number") {
                         socket.kick("Bad spawn request. (needsRoom)");
-                        return 1;
+                        return;
                     }
                     if (typeof autoLVLup !== "number") {
                         socket.kick("Bad spawn request. (autoLVLup)");
-                        return 1;
+                        return;
                     }
                     if (typeof incognitoMode !== "number") {
                         socket.kick("Bad spawn request. (incognito)");
-                        return 1;
+                        return;
                     }
                     if (transferbodyID && typeof transferbodyID != "string") {
                         socket.kick("Bad body transfer. (transferbodyID)");
-                        return 1;
+                        return;
                     }
                     if (transferbodyID) {
                         transferbodyID = transferbodyID.replace(name, "");
@@ -1096,16 +1095,17 @@ export class SocketManager {
                     if (needsRoom) {
                         socket.status.spawning = false;
                         if (Config.hidden) {
-                            return socket.close();
+                            socket.close();
+                            return;
                         } // If the server is hidden then just kick the client.
                         this.newPlayer(socket);
                         socket.talk(
                             "R",
-                            global.gameManager.room.width,
-                            global.gameManager.room.height,
-                            encodeRoom(global.gameManager.room.setup, true),
+                            gameManager.room.width,
+                            gameManager.room.height,
+                            encodeRoom(gameManager.room.setup, true),
                             JSON.stringify(serverStartTime),
-                            global.gameManager.roomSpeed,
+                            gameManager.roomSpeed,
                             JSON.stringify({
                                 active: Config.blackout,
                                 color: Config.blackout_fog
@@ -1118,8 +1118,8 @@ export class SocketManager {
                     const loop = setInterval(() => {
                         // You can put your code here to prevent players from spawning.
                         if (
-                            !global.cannotRespawn &&
-                            !global.gameManager.arenaClosed &&
+                            !gameManager.cannotRespawn &&
+                            !gameManager.arenaClosed &&
                             socket.status.readyToSpawn &&
                             !socket.closed
                         ) {
@@ -1147,14 +1147,14 @@ export class SocketManager {
                     // clock syncing
                     if (m.length !== 1) {
                         socket.kick("Ill-sized sync packet.");
-                        return 1;
+                        return;
                     }
                     // Get data
                     const synctick = m[0];
                     // Verify it
                     if (typeof synctick !== "number") {
                         socket.kick("Weird sync packet.");
-                        return 1;
+                        return;
                     }
                     // Bounce it back
                     socket.talk("S", synctick, time());
@@ -1165,14 +1165,14 @@ export class SocketManager {
                     // ping
                     if (m.length !== 1) {
                         socket.kick("Ill-sized ping.");
-                        return 1;
+                        return;
                     }
                     // Get data
                     const ping = m[0];
                     // Verify it
                     if (typeof ping !== "number") {
                         socket.kick("Weird ping.");
-                        return 1;
+                        return;
                     }
                     // Pong
                     socket.talk("p", ping.toFixed(1)); // Just pong it right back
@@ -1184,14 +1184,14 @@ export class SocketManager {
                     // downlink
                     if (m.length !== 1) {
                         socket.kick("Ill-sized downlink.");
-                        return 1;
+                        return;
                     }
                     // Get data
                     const time = m[0];
                     // Verify data
                     if (typeof time !== "number") {
                         socket.kick("Bad downlink.");
-                        return 1;
+                        return;
                     }
                     // The downlink indicates that the client has received an update and is now ready to receive more.
                     socket.status.receiving = 0;
@@ -1204,7 +1204,7 @@ export class SocketManager {
                     // command packet
                     if (m.length !== 4) {
                         socket.kick("Ill-sized command packet.");
-                        return 1;
+                        return;
                     }
                     // Get data
                     let reverseTank = m[2];
@@ -1220,11 +1220,11 @@ export class SocketManager {
                         typeof commands !== "number"
                     ) {
                         socket.kick("Weird downlink.");
-                        return 1;
+                        return;
                     }
                     if (commands > 255) {
                         socket.kick("Malformed command packet.");
-                        return 1;
+                        return;
                     }
                     if (player.body == null) {
                         return;
@@ -1294,14 +1294,14 @@ export class SocketManager {
                     // player toggle
                     if (m.length !== 2) {
                         socket.kick("Ill-sized toggle.");
-                        return 1;
+                        return;
                     }
                     // Get data
                     const tog = m[0];
                     // Verify request
                     if (typeof tog !== "number") {
                         socket.kick("Weird toggle.");
-                        return 1;
+                        return;
                     }
                     const sendMessage = m[1];
                     // ...what are we supposed to do?
@@ -1310,7 +1310,7 @@ export class SocketManager {
                     // Kick if it sent us shit.
                     if (!given) {
                         socket.kick("Bad toggle.");
-                        return 1;
+                        return;
                     }
                     // AFK players may only toggle autospin.
                     if (socket.status.isAFK && given !== "autospin") {
@@ -1335,7 +1335,7 @@ export class SocketManager {
                     // upgrade request
                     if (m.length !== 2) {
                         socket.kick("Ill-sized upgrade request.");
-                        return 1;
+                        return;
                     }
                     // Get data
                     const upgrade = m[0];
@@ -1346,9 +1346,8 @@ export class SocketManager {
                     if (upgrade === 0 && branchId === -1) {
                         // If client sends an daily tank request then we execute that
                         if (!Config.daily_tank) {
-                            return socket.kick(
-                                "Bad daily tank upgrade request (there is no daily tanks set up)"
-                            );
+                            socket.kick("Bad daily tank upgrade request (there is no daily tanks set up)");
+                            return;
                         }
                         player.body.upgrade(upgrade, branchId, false, true); // Ask to upgrade (daily tank request)
                         return;
@@ -1363,7 +1362,7 @@ export class SocketManager {
                         branchId < 0
                     ) {
                         socket.kick("Bad upgrade request.");
-                        return 1;
+                        return;
                     }
                     if (upgrade >= player.body.upgrades.length) {
                         return;
@@ -1379,7 +1378,7 @@ export class SocketManager {
                     // skill upgrade request
                     if (m.length !== 2) {
                         socket.kick("Ill-sized skill request.");
-                        return 1;
+                        return;
                     }
                     const number = m[0];
                     const max = m[1];
@@ -1398,20 +1397,20 @@ export class SocketManager {
 
                     if (typeof number != "number") {
                         socket.kick("Weird stat upgrade request number.");
-                        return 1;
+                        return;
                     }
                     if (typeof max != "number") {
                         socket.kick("Weird stat upgrade request max boolean.");
-                        return 1;
+                        return;
                     }
                     if (max !== 0 && 1 !== max) {
                         socket.kick("invalid upgrade request max boolean.");
-                        return 1;
+                        return;
                     }
 
                     if (!stat) {
                         socket.kick("Unknown stat upgrade request.");
-                        return 1;
+                        return;
                     }
 
                     if (player.body != null) {
@@ -1432,7 +1431,7 @@ export class SocketManager {
                     // level up cheat
                     if (m.length !== 0) {
                         socket.kick("Ill-sized level-up request.");
-                        return 1;
+                        return;
                     }
                     // cheatingbois
                     if (player.body == null || player.body.underControl) {
@@ -1475,7 +1474,7 @@ export class SocketManager {
             case "H":
                 {
                     if (player.body == null) {
-                        return 1;
+                        return;
                     }
                     const ent = [];
                     const body = player.body;
@@ -1500,7 +1499,7 @@ export class SocketManager {
                             `You have relinquished control of the ${relinquishedControlMessage}.`
                         );
                         body.giveUp(player);
-                        return 1;
+                        return;
                     }
                     if (Config.mothership) {
                         const motherships = ent
@@ -1512,13 +1511,15 @@ export class SocketManager {
                                 ) {
                                     return entry;
                                 }
+
+                                return null;
                             })
                             .filter((instance) => instance);
                         if (!motherships.length) {
                             player.body.sendMessage(
                                 "There are no motherships available that are on your team or not already controlled by a player."
                             );
-                            return 1;
+                            return;
                         }
                         const mothership = motherships.shift();
                         mothership.controllers = [];
@@ -1584,13 +1585,15 @@ export class SocketManager {
                                 ) {
                                     return entry;
                                 }
+
+                                return null;
                             })
                             .filter((x) => x);
                         if (!dominators.length) {
                             player.body.sendMessage(
                                 "There are no dominators available that are on your team or not already controlled by a player."
                             );
-                            return 1;
+                            return;
                         }
                         const dominator = dominators.shift();
                         dominator.controllers = [];
@@ -1616,13 +1619,15 @@ export class SocketManager {
                                 if (entry.isBoss && !entry.underControl) {
                                     return entry;
                                 }
+
+                                return null;
                             })
                             .filter((instance) => instance);
                         if (!bosses.length) {
                             player.body.sendMessage(
                                 "There are no visitors available that are not already controlled by a player."
                             );
-                            return 1;
+                            return;
                         }
                         const boss = bosses.shift();
                         boss.controllers = [];
@@ -1649,7 +1654,7 @@ export class SocketManager {
             case "M":
                 {
                     if (player.body == null) {
-                        return 1;
+                        return;
                     }
                     let abort;
                     let message = m[0];
@@ -1657,7 +1662,7 @@ export class SocketManager {
 
                     if ("string" !== typeof message) {
                         socket.kick("Non-string chat message.");
-                        return 1;
+                        return;
                     }
 
                     log(`${player.body.name}: ${original}`);
@@ -1737,7 +1742,8 @@ export class SocketManager {
             case "DTA":
                 {
                     if (!Config.daily_tank) {
-                        return socket.kick("Bad daily tank ad request");
+                        socket.kick("Bad daily tank ad request");
+                        return;
                     }
                     if (
                         player.body &&
@@ -1775,7 +1781,8 @@ export class SocketManager {
             case "DTAD":
                 {
                     if (!Config.daily_tank) {
-                        return socket.kick("Bad daily tank ad request");
+                        socket.kick("Bad daily tank ad request");
+                        return;
                     }
                     if (socket.status.daily_tank_watched_ad_client) {
                         socket.status.daily_tank_watched_ad = true;
@@ -1786,7 +1793,8 @@ export class SocketManager {
             case "DTAST":
                 {
                     if (!Config.daily_tank) {
-                        return socket.kick("Bad daily tank ad request");
+                        socket.kick("Bad daily tank ad request");
+                        return;
                     }
                     const time = String(m[0]).split(".")[0];
                     socket.talk("DTAST");
@@ -1834,7 +1842,7 @@ export class SocketManager {
             }
         }
         if (!entries.length) {
-            return 1;
+            return;
         }
         let entity;
         do {
@@ -1852,7 +1860,7 @@ export class SocketManager {
                 Config.max_heartbeat_interval
             ) {
                 socket.kick("Heartbeat lost.");
-                return 0;
+                return;
             }
             // Add a strike if there's more than 50 requests in a second
             if (socket.status.requests > 50) {
@@ -1863,7 +1871,7 @@ export class SocketManager {
             // Kick if we've had 3 violations in a row
             if (strikes > 3) {
                 socket.kick("Socket traffic volume violation!");
-                return 0;
+                return;
             }
             // Reset the requests
             socket.status.requests = 0;
@@ -1921,6 +1929,8 @@ export class SocketManager {
                     flagged = false;
                     return value;
                 }
+
+                return null;
             }
         };
     }
@@ -1958,11 +1968,11 @@ export class SocketManager {
                     vars[i++].update(skills.cap(a, true));
                 }
                 /* This is a for and not a find because we need
-         * each floppy cyles or if there's multiple changes
-         * (there will be), we'll end up pushing a bunch of
-         * excessive updates long after the first and only
-         * needed one as it slowly hits each updated value
-         */
+                * each floppy cyles or if there's multiple changes
+                * (there will be), we'll end up pushing a bunch of
+                * excessive updates long after the first and only
+                * needed one as it slowly hits each updated value
+                */
                 for (let j = 0; j < vars.length; j++) {
                     if (vars[j].publish() != null) {
                         needsupdate = true;
@@ -1979,19 +1989,21 @@ export class SocketManager {
                 }
             },
             /* The reason these are separate is that if we
-       * can only update when the body exists, we might have
-       * a situation where we update, and it's non-trivial
-       * so we need to publish but then the body dies and so
-       * we're forever sending repeated data when we don't
-       * need to. This way we can flag it as already sent
-       * regardless of if we had an update cycle.
-       */
+             * can only update when the body exists, we might have
+             * a situation where we update, and it's non-trivial
+             * so we need to publish but then the body dies and so
+             * we're forever sending repeated data when we don't
+             * need to. This way we can flag it as already sent
+             * regardless of if we had an update cycle.
+             */
             publish: () => {
                 if (out.length) {
-                    const o = out.splice(0, out.length);
+                    const o = out;
                     out = [];
                     return o;
                 }
+
+                return null;
             }
         };
     }
@@ -2014,13 +2026,13 @@ export class SocketManager {
         const b = gui.master.body;
         // We can't run if we don't have a body to look at
         if (!b) {
-            return 0;
+            return;
         }
         gui.bodyid = b.id;
         let dailyTank = null;
         // Update most things
         gui.fps.update(
-            Math.min(1, (global.fps / global.gameManager.roomSpeed / 1000) * 30)
+            Math.min(1, (speedcheckloop.fps / gameManager.roomSpeed / 1000) * 30)
         );
         gui.color.update(gui.master.teamColor);
         gui.label.update(b.index);
@@ -2218,10 +2230,10 @@ export class SocketManager {
             remove(this.players, this.players.indexOf(socket.player));
         }
         // Free the old view
-        if (global.gameManager.views.indexOf(socket.view) != -1) {
+        if (gameManager.views.indexOf(socket.view) != -1) {
             remove(
-                global.gameManager.views,
-                global.gameManager.views.indexOf(socket.view)
+                gameManager.views,
+                gameManager.views.indexOf(socket.view)
             );
             socket.makeView();
         }
@@ -2229,7 +2241,7 @@ export class SocketManager {
         let spawn = true;
 
         if (transferbodyID) {
-            const bodyInfo = global.travellingPlayers.find(
+            const bodyInfo = travellingPlayers.find(
                 (i) => i.id === transferbodyID
             );
             if (bodyInfo) {
@@ -2237,8 +2249,8 @@ export class SocketManager {
                 socket.player = socket.spawn(name);
                 socket.player.body.importBody(bodyInfo);
                 remove(
-                    global.travellingPlayers,
-                    global.travellingPlayers.indexOf(bodyInfo)
+                    travellingPlayers,
+                    travellingPlayers.indexOf(bodyInfo)
                 );
             }
         }
@@ -2255,7 +2267,8 @@ export class SocketManager {
                     socket.player.body.eastereggs.braindamage = true;
                     const braindamageloop = setInterval(() => {
                         if (socket.player.body == null) {
-                            return clearInterval(braindamageloop);
+                            clearInterval(braindamageloop);
+                            return;
                         }
                         socket.player.body.facing = randomAngle();
                         const stressFov = 0.5 + Math.floor(Math.random() * 2);
@@ -2301,7 +2314,7 @@ export class SocketManager {
     }
     getSpawnLocation(rememberedTeam, name) {
         const player = {};
-        let loc = global.spawnPoint;
+        let loc = gameManager.spawnPoint;
         player.team = rememberedTeam;
         if (Config.clan_wars && name) {
             Config.clan_wars_ft.add(name);
@@ -2311,17 +2324,17 @@ export class SocketManager {
             };
         }
         if (Config.mode == "tdm" || Config.tag) {
-            const team = getWeakestTeam(global.gameManager);
+            const team = getWeakestTeam(gameManager);
             // Choose from one of the least ones
             if (
                 player.team == null ||
-                (player.team !== team && global.defeatedTeams.includes(player.team))
+                (player.team !== team && defeatedTeams.includes(player.team))
             ) {
                 player.team = team;
             }
         }
-        if (!global.spawnPoint) {
-            loc = getSpawnableArea(player.team, global.gameManager);
+        if (!gameManager.spawnPoint) {
+            loc = getSpawnableArea(player.team, gameManager);
         }
         return { player, loc };
     }
@@ -2329,7 +2342,7 @@ export class SocketManager {
         const spawnLocation = this.getSpawnLocation(socket.rememberedTeam, name);
         const player = spawnLocation.player;
         let loc = spawnLocation.loc;
-        if (socket.player.loc && !global.spawnPoint && !Config.clan_wars) {
+        if (socket.player.loc && !gameManager.spawnPoint && !Config.clan_wars) {
             loc = socket.player.loc;
         }
         // Create and bind a body for the player host
@@ -2379,14 +2392,14 @@ export class SocketManager {
                 case "tdm":
                     {
                         body.team = player.team;
-                        body.color.base = global.getTeamColor(player.body.team);
+                        body.color.base = getTeamColor(player.body.team);
                         socket.rememberedTeam = body.team;
                     }
                     break;
                 case "tag":
                     {
                         body.team = player.team;
-                        body.color.base = global.getTeamColor(player.body.team);
+                        body.color.base = getTeamColor(player.body.team);
                         socket.rememberedTeam = body.team;
                         Config.tag_data.addPlayer(body);
                     }
@@ -2458,7 +2471,7 @@ export class SocketManager {
                 Config.mode == "ffa" ||
                 (Config.mode == "clan" && !Config.tag))
                 ? 10
-                : global.getTeamColor(body.team)
+                : getTeamColor(body.team)
         ).compiled; // blue
         // Set up the targeting structure
         player.target = { x: 0, y: 0 };
@@ -2960,7 +2973,7 @@ export class SocketManager {
                         Config.mode == "ffa" ||
                         (Config.mode == "clan" && !Config.tag))
                         ? 10
-                        : global.getTeamColor(player.body.team)
+                        : getTeamColor(player.body.team)
                 ).compiled; // blue
                 // And make it force to our mouse if it ought to
                 if (player.command.autospin) {
@@ -3014,9 +3027,9 @@ export class SocketManager {
         const find = classMap.get(index);
         if (find) {
             // This function generates the mockup.
-            buildMockup(find, global.gameManager);
+            buildMockup(find, gameManager);
             // Okay now we are able to find it without any problems.
-            mock = mockupData[mockupMap[index]];
+            mock = mockupData.get(mockupMap.get(index));
         } else {
             mock = null;
         }
@@ -3031,7 +3044,7 @@ export class SocketManager {
 
             const index = parseInt(splittedIndex); // Parse it, without this wont work for some reason.
             // Now we need to find the mockup.
-            let mockup = mockupData[mockupMap[index]];
+            let mockup = mockupData.get(mockupMap.get(index));
             if (!mockup) {
                 // If not, then make one.
                 mockup = this.generateMockup(index);
@@ -3088,7 +3101,7 @@ export class SocketManager {
         const check = (camera, obj) => {
             const fov =
                 Math.min(camera.fov, Config.max_fov) *
-                (global.gameManager.arenaClosed ? 1.6 : 1);
+                (gameManager.arenaClosed ? 1.6 : 1);
             return (
                 Math.abs(obj.x - camera.x) <
                     fov / 2 + Config.view_extra_margin + 1.5 * obj.size &&
@@ -3121,7 +3134,7 @@ export class SocketManager {
             gazeUpon: (updateCam = false) => {
                 network.set();
                 // If nothing has changed since the last update, wait (approximately) until then to update
-                const lastCycle = global.gameManager.room.lastCycle;
+                const lastCycle = gameManager.room.lastCycle;
                 // else update it.
                 socket.camera.lastUpdate = lastCycle;
                 // Receive it!
@@ -3232,11 +3245,11 @@ export class SocketManager {
                     nearby.clear();
                     const camFovBroad =
                         Math.min(camera.fov, Config.max_fov) *
-                        (global.gameManager.arenaClosed ? 1.6 : 1);
+                        (gameManager.arenaClosed ? 1.6 : 1);
                     const camXBound = camFovBroad / 2 + Config.view_extra_margin + 250;
                     const camYBound =
                         (camFovBroad * 9) / 32 + Config.view_extra_margin + 250;
-                    for (const entity of global.viewGrid.query(
+                    for (const entity of viewGrid.query(
                         camera.x - camXBound,
                         camera.y - camYBound,
                         camera.x + camXBound,
@@ -3329,7 +3342,7 @@ export class SocketManager {
                 network.mark();
             }
         };
-        global.gameManager.views.push(o);
+        gameManager.views.push(o);
         return o;
     }
 
@@ -3532,7 +3545,8 @@ export class SocketManager {
         const ips = store.split(",");
 
         if (!ips) {
-            return socket.kick(`Missing IP: ${store}`);
+            socket.kick(`Missing IP: ${store}`);
+            return;
         }
 
         for (let i = 0; i < ips.length; i++) {
@@ -3542,7 +3556,8 @@ export class SocketManager {
                 ips[i] = ips[i].split(":")[0].trim();
             }
             if (!net.isIP(ips[i])) {
-                return socket.kick(`Invalid IP(s): ${store}`);
+                socket.kick(`Invalid IP(s): ${store}`);
+                return;
             }
         }
 
@@ -3577,8 +3592,8 @@ export class SocketManager {
         log("[INFO]: Client has been welcomed!");
 
         if (Config.load_all_mockups) {
-            for (let i = 0; i < mockupData.length; i++) {
-                socket.talk("M", mockupData[i].index, encodeMockup(mockupData[i]));
+            for (const mockup of mockupData.values()) {
+                socket.talk("M", mockup.index, encodeMockup(mockup));
             }
         }
 

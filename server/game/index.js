@@ -7,6 +7,7 @@ import { activation, collide, entities, life, loops, master, physics, selfie } f
 import { Entity } from "./entities/entity";
 import { dirtyCheck } from "./entities/subFunctions";
 import { Vector } from "./entities/vector";
+import { Tag } from "./gamemodes/scripts/tag";
 
 export class gameHandler {
     constructor() {
@@ -28,7 +29,7 @@ export class gameHandler {
 
         // Fast exit for noclip or ghosts
         if (instance.noclip || other.noclip) {
-            return 0;
+            return;
         }
 
         // Emit collision events
@@ -47,7 +48,7 @@ export class gameHandler {
             other.settings.no_collisions ||
             other.master.master.settings.no_collisions
         )  {
-            return 0;
+            return;
         }
 
         // Ghost checks (merged for less code repetition)
@@ -56,7 +57,7 @@ export class gameHandler {
                 if (obj.isInGrid) {
                     obj.destroy();
                 }
-                return 0;
+                return;
             }
         }
 
@@ -65,7 +66,7 @@ export class gameHandler {
             (instance.isPlayer || instance.isBot) &&
             (other.isPlayer || other.isBot)
         ) {
-            return 0;
+            return;
         }
 
         // Fast exit for inactive or invisible entities
@@ -73,7 +74,7 @@ export class gameHandler {
             (instance.isArenaCloser && !instance.alpha) ||
             (other.isArenaCloser && !other.alpha)
         ) {
-            return 0;
+            return;
         }
 
         // Fast exit for wall-vs-wall with never-collide
@@ -526,7 +527,7 @@ export class gameHandler {
             }
         }
         // Add new bots if arena is open
-        if (!gameManager.arenaClosed && !global.cannotRespawn && this.bots.length < Config.bot_cap) {
+        if (!gameManager.arenaClosed && !gameManager.cannotRespawn && this.bots.length < Config.bot_cap) {
             const team = Config.mode === "tdm" || Config.mode === "tag" ? getWeakestTeam(gameManager) : undefined;
             let limit = 20; // give up after 20 attempts and just pick whatever is currently chosen
             let loc;
@@ -568,7 +569,7 @@ export class gameHandler {
         this.bots.push(o);
         if (Config.tag) {
             Config.tag_data.addBot(o);
-            global.nextTagBotTeam = null;
+            Tag.nextTagBotTeam = null;
         }
         setTimeout(() => {
             // allow them to move
@@ -608,9 +609,9 @@ export class gameHandler {
         }, 3000 + Math.floor(Math.random() * 7000));
         o.on("dead", () => {
             setTimeout(() => {
-                if (global.nextTagBotTeam) {
-                    const loc = getSpawnableArea(global.nextTagBotTeam, gameManager);
-                    this.spawnBots(loc, global.nextTagBotTeam);
+                if (Tag.nextTagBotTeam) {
+                    const loc = getSpawnableArea(Tag.nextTagBotTeam, gameManager);
+                    this.spawnBots(loc, Tag.nextTagBotTeam);
                 }
             }, 10);
             remove(this.bots, this.bots.indexOf(o));
@@ -620,7 +621,8 @@ export class gameHandler {
         this.active = true;
         const gameLoop = setInterval(() => {
             if (!this.active) {
-                return clearInterval(gameLoop);
+                clearInterval(gameLoop);
+                return;
             }
             if (this.checkUsers()) {
                 try {
@@ -639,7 +641,8 @@ export class gameHandler {
         }, gameManager.room.cycleSpeed);
         const maintainloop = setInterval(() => {
             if (!this.active) {
-                return clearInterval(maintainloop);
+                clearInterval(maintainloop);
+                return;
             }
             gameManager.gameSpeedCheckHandler.update();
             gameManager.gamemodeManager.request("loop");
@@ -647,14 +650,16 @@ export class gameHandler {
         }, 1000);
         const otherloop = setInterval(() => {
             if (!this.active) {
-                return clearInterval(otherloop);
+                clearInterval(otherloop);
+                return;
             }
             this.quickMaintainLoop();
             gameManager.socketManager.chatLoop();
         }, 200);
         const healingLoop = setInterval(() => {
             if (!this.active) {
-                return clearInterval(healingLoop);
+                clearInterval(healingLoop);
+                return;
             }
             this.regenHealthAndShield();
         }, Config.regenerate_tick);

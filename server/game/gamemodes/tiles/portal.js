@@ -57,7 +57,9 @@ tileClass.portal = new Tile({
             setTimeout(() => {
                 entity.velocity.x = ax * force;
                 entity.velocity.y = ay * force;
-                setTimeout(() => entity.cannotTeleport = false, 200);
+                setTimeout(() => {
+                    entity.cannotTeleport = false;
+                }, 200);
             }, 100);
             entity.protect();
 

@@ -334,22 +334,21 @@ function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, va
     return config;
 };
 // GENERATOR UPGRADES
-function generatorMatrix(matrix, previous, next) {
+function generatorMatrix(matrix/*, previous, next*/) {
     const height = matrix.length;
 
     for (let y = 0; y < height; y++) {
-
         for (let x = 0; x < matrix[y].length; x++) {
-            let top = (y + height - 1) % height;
-            let bottom = (y + height + 1) % height;
-            let left = (x + matrix[y].length - 1) % matrix[y].length;
-            let right = (x + matrix[y].length + 1) % matrix[y].length;
+            const topY = (y + height - 1) % height;
+            const bottomY = (y + height + 1) % height;
+            const leftX = (x + matrix[y].length - 1) % matrix[y].length;
+            const rightX = (x + matrix[y].length + 1) % matrix[y].length;
 
-            center = matrix[y][x];
-            top = matrix[top][x];
-            bottom = matrix[bottom][x];
-            left = matrix[y][left];
-            right = matrix[y][right];
+            const center = matrix[y][x];
+            let top = matrix[topY][x];
+            let bottom = matrix[bottomY][x];
+            let left = matrix[y][leftX];
+            let right = matrix[y][rightX];
 
             for (let i = 0; i < height; i++) {
                 if (Class[bottom]) {

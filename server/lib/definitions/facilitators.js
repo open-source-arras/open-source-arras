@@ -151,15 +151,19 @@ export function skillSet(args) {
 // Upgrade Modifiers
 export function addUpgrades(type, tier, upgrades = [], options = {}) {
     const name = ensureIsClass(type);
-    const upgradeList = upgrades.map((x) => x + (options.suffix ??= ""));
+    const upgradeList = upgrades.map((x) => x + (options.suffix ?? ""));
     const index = options.index ?? -1;
 
     if (name[`UPGRADES_TIER_${tier}`] == undefined) {
-        return name[`UPGRADES_TIER_${tier}`] = upgradeList;
+        name[`UPGRADES_TIER_${tier}`] = upgradeList;
+        return;
     };
+
     if (index !== -1) {
-        return name[`UPGRADES_TIER_${tier}`].splice(index, 0, ...upgradeList);
+        name[`UPGRADES_TIER_${tier}`].splice(index, 0, ...upgradeList);
+        return;
     };
+
     name[`UPGRADES_TIER_${tier}`].push(...upgradeList);
 }
 export function removeUpgrades(type, tier, upgrades = []) {
@@ -442,7 +446,7 @@ export function makeBattle(type, name = -1, options = {}) {
 
     const count = options.count ?? 2;
     const independent = options.independent ?? false;
-    const maxChildren = options.maxDrones ?? 3;
+    // const maxChildren = options.maxDrones ?? 3;
     const stats = options.extraStats ?? [];
 
     options.renderBehind ??= false;
@@ -659,9 +663,9 @@ export function makeCap(type, name = -1, options = {}) {
 
     const count = options.count ?? 2;
     const independent = options.independent ?? false;
-    const cycle = options.cycle ?? true;
+    // const cycle = options.cycle ?? true;
     const maxChildren = options.maxDrones ?? 3;
-    const stats = options.extraStats ?? [];
+    // const stats = options.extraStats ?? [];
 
     options.renderBehind ??= false;
 
@@ -1133,7 +1137,7 @@ export function makeSnake(type, count = 2, name = -1, options = {}) {
     ];
     return output;
 }
-export function makeStorm(type, name = -1, projectile = "drone", options = {}) {
+export function makeStorm(type, name = -1, projectile = "drone") {
     type = ensureIsClass(type);
     const output = dereference(type);
 
@@ -1191,7 +1195,7 @@ export function makeStorm(type, name = -1, projectile = "drone", options = {}) {
     output.DANGER = type.DANGER ? type.DANGER + 2 : undefined;
     return output;
 }
-export function makeVortex(type, name = -1, projectile = "drone", options = {}) {
+export function makeVortex(type, name = -1, projectile = "drone") {
     type = ensureIsClass(type);
     const output = dereference(type);
 
@@ -1333,11 +1337,11 @@ export function makeMenu(name = -1, options = {}) {
         UPGRADE_COLOR: options.boxColor,
         UPGRADE_LABEL: options.boxLabel,
         UPGRADE_TOOLTIP: options.tooltip,
-        SHAPE: options.shape ??= 0,
+        SHAPE: options.shape ?? 0,
         IGNORED_BY_AI: true,
         SKILL_CAP: Array(10).fill(dfltskl),
         RESET_CHILDREN: true,
-        GUNS: options.guns ??= [
+        GUNS: options.guns ?? [
             {
                 POSITION: {
                     LENGTH: 18,
@@ -1350,9 +1354,9 @@ export function makeMenu(name = -1, options = {}) {
                 }
             }
         ],
-        PROPS: options.props ??= [],
-        TURRETS: options.turrets ??= [],
-        UPGRADES_TIER_0: options.upgrades ??= []
+        PROPS: options.props ?? [],
+        TURRETS: options.turrets ?? [],
+        UPGRADES_TIER_0: options.upgrades ?? []
     };
 }
 export function makeRadialAuto(type, options = {}) {
@@ -1442,32 +1446,30 @@ export function makeRadialAuto(type, options = {}) {
 export function setTurretProjectileRecoil(type, recoilFactor) {
     type = dereference(type);
 
-    if (!type.GUNS) {
-        return;
-    }
+    if (type.GUNS) {
+        // Sets the recoil of each of the turret's guns to the desired value.
+        for (const gun of type.GUNS) {
+            if (!gun.PROPERTIES) {
+                continue;
+            }
 
-    // Sets the recoil of each of the turret's guns to the desired value.
-    for (const gun of type.GUNS) {
-        if (!gun.PROPERTIES) {
-            continue;
-        }
+            // Set gun type to account for recoil factor
+            let finalType = gun.PROPERTIES.TYPE;
+            if (!Array.isArray(finalType)) {
+                finalType = [finalType, {}];
+            }
+            if (typeof finalType[1] != "object") {
+                finalType[1] = {};
+            }
+            // Set via BODY.RECOIL_FACTOR
+            if (!finalType[1].BODY) {
+                finalType[1].BODY = {};
+            }
+            finalType[1].BODY.RECOIL_MULTIPLIER = recoilFactor;
 
-        // Set gun type to account for recoil factor
-        let finalType = gun.PROPERTIES.TYPE;
-        if (!Array.isArray(finalType)) {
-            finalType = [finalType, {}];
+            // Save changes
+            gun.PROPERTIES.TYPE = finalType;
         }
-        if (typeof finalType[1] != "object") {
-            finalType[1] = {};
-        }
-        // Set via BODY.RECOIL_FACTOR
-        if (!finalType[1].BODY) {
-            finalType[1].BODY = {};
-        }
-        finalType[1].BODY.RECOIL_MULTIPLIER = recoilFactor;
-
-        // Save changes
-        gun.PROPERTIES.TYPE = finalType;
     }
 
     return type;
@@ -1521,9 +1523,9 @@ export function makeHat(shape = 0, options = {}) {
         LABEL: "",
         FACING_TYPE: spinProperties,
         SHAPE: shape,
-        COLOR: options.color ??= "mirror",
+        COLOR: options.color ?? "mirror",
         INDEPENDENT: true,
-        MIRROR_MASTER_ANGLE: options.mirror_angle ??= false
+        MIRROR_MASTER_ANGLE: options.mirror_angle ?? false
     };
 }
 export function makeTurret(type, options = {}) {
@@ -1944,7 +1946,8 @@ export function makePolygon(options = {}) {
  * @returns {`3d=${string}`}
  */
 export function makePolyhedron(info) {
-    let vertexes; let faces;
+    let vertexes;
+    let faces;
 
     if (info.VERTEXES) {
         vertexes = info.VERTEXES;
@@ -2001,7 +2004,8 @@ export function makePolyhedron(info) {
  * @returns {`4d=${string}`}
  */
 export function makePolychoron(info) {
-    let vertexes; let faces;
+    let vertexes;
+    let faces;
 
     if (info.VERTEXES) {
         vertexes = info.VERTEXES;

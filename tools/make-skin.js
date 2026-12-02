@@ -1,10 +1,10 @@
 "use strict";
 
 import { statSync, readdirSync, mkdirSync, promises } from "fs";
-import { join, parse } from "path";
+import { dirname, join, parse } from "path";
 import sharp from "sharp";
 
-const SKINS = join(__dirname, "..", "public", "img", "skins");
+const SKINS = join(dirname(), "..", "public", "img", "skins");
 const SIZE = 250;
 const ALPHA = 128;
 const MASK = Buffer.from(`<svg width="${SIZE}" height="${SIZE}"><circle cx="${SIZE / 2}" cy="${SIZE / 2}" r="${SIZE / 2}"/></svg>`);

@@ -1,3 +1,4 @@
+import { gameManager } from "../../../game";
 import { randomAngle, chooseN, choose } from "../../../lib/random";
 import { remove, log } from "../../../lib/util";
 import { Config, makeHitbox, walls, TEAM_BLUE, TEAM_ENEMIES, getTeamColor, getTeamName } from "../../../loaders/global";
@@ -22,7 +23,7 @@ const oldGroups = {
 
 export class Siege {
     constructor() {
-        this.room = global.gameManager.room;
+        this.room = gameManager.room;
         this.waveCodes = [
             chooseN(oldGroups.elites, 1),
             chooseN(oldGroups.elites, 2),
@@ -179,10 +180,10 @@ export class Siege {
                 this.spawnSanctuary(tile, TEAM_BLUE, `sanctuaryTier${this.sanctuaryTier}`);
                 tile.color = "blue";
                 if (this.leftSanctuaries == 0) {
-                    global.gameManager.socketManager.broadcast("You can now respawn.");
+                    gameManager.socketManager.broadcast("You can now respawn.");
                 }
                 this.leftSanctuaries++;
-                global.gameManager.socketManager.broadcast("A sanctuary has been restored!");
+                gameManager.socketManager.broadcast("A sanctuary has been restored!");
             } else {
                 // Don't allow players to spawn at the destroyed sanctuary so we remove it from spawnable location.
                 if (this.gameActive) {
@@ -193,14 +194,14 @@ export class Siege {
                 this.spawnSanctuary(tile, newTeam, "dominator", false);
                 tile.color = "yellow";
                 this.leftSanctuaries--;
-                global.gameManager.socketManager.broadcast("A sanctuary has been destroyed!");
+                gameManager.socketManager.broadcast("A sanctuary has been destroyed!");
                 if (this.leftSanctuaries == 0) {
-                    global.cannotRespawn = true;
+                    gameManager.cannotRespawn = true;
                     let timeRemaining = 61; // 1 minute
-                    global.gameManager.socketManager.broadcast("All of the sanctuaries are destroyed. You cannot respawn.");
+                    gameManager.socketManager.broadcast("All of the sanctuaries are destroyed. You cannot respawn.");
                     const loop = setInterval(() => {
                         if (this.leftSanctuaries !== 0) {
-                            global.cannotRespawn = false, clearInterval(loop);
+                            gameManager.cannotRespawn = false, clearInterval(loop);
                         }
                         timeRemaining--;
                         if (timeRemaining == 0) {
@@ -213,14 +214,14 @@ export class Siege {
                             timeRemaining == 2 ||
                             timeRemaining == 1
                         ) {
-                            global.gameManager.socketManager.broadcast(
+                            gameManager.socketManager.broadcast(
                                 `Your team will lose in ${timeRemaining} Secon${timeRemaining == 1 ? "d" : "ds"}.`
                             );
                         }
                     }, 1000); // 1 Second.
                 }
             }
-            global.gameManager.socketManager.broadcastRoomUpdate(tile.gridLoc.x, tile.gridLoc.y, tile.color);
+            gameManager.socketManager.broadcastRoomUpdate(tile.gridLoc.x, tile.gridLoc.y, tile.color);
         });
     }
     defineSanctuary(entity, type, customName = false) {
@@ -237,22 +238,22 @@ export class Siege {
     playerWin() {
         if (this.gameActive) {
             this.gameActive = false;
-            global.gameManager.socketManager.broadcast("Your team has won the game!");
+            gameManager.socketManager.broadcast("Your team has won the game!");
             setTimeout(() => {
-                global.gameManager.closeArena();
+                gameManager.closeArena();
             }, 1500);
         }
     }
     bossWin() {
-        global.gameManager.socketManager.broadcast("Team boss has won the game!");
+        gameManager.socketManager.broadcast("Team boss has won the game!");
         setTimeout(() => {
-            global.gameManager.closeArena();
+            gameManager.closeArena();
         }, 1500);
     }
     playerLose() {
         if (this.gameActive) {
             this.gameActive = false;
-            global.gameManager.socketManager.broadcast("Your team has lost the game.");
+            gameManager.socketManager.broadcast("Your team has lost the game.");
             setTimeout(() => {
                 this.bossWin();
             }, 3000);
@@ -267,7 +268,7 @@ export class Siege {
         enemy.refreshBodyAttributes();
         enemy.isBoss = true;
         if (Config.fortress || Config.citadel) {
-            enemy.controllers.push(new ioTypes.siegeAI(enemy, {}, global.gameManager));
+            enemy.controllers.push(new ioTypes.siegeAI(enemy, {}, gameManager));
         }
         this.remainingEnemies++;
         enemy.on("dead", () => {
@@ -277,20 +278,20 @@ export class Siege {
                 return;
             }
             if (!--this.remainingEnemies) {
-                global.gameManager.socketManager.broadcast(`Wave ${this.waveId + 1} has been defeated!`);
-                global.gameManager.socketManager.broadcast("The next wave will start shortly.");
+                gameManager.socketManager.broadcast(`Wave ${this.waveId + 1} has been defeated!`);
+                gameManager.socketManager.broadcast("The next wave will start shortly.");
             }
         });
         return enemy;
     }
     spawnWave(waveId) {
     //yell at everyone
-        global.gameManager.socketManager.broadcast(`Wave ${waveId + 1} has started!`);
+        gameManager.socketManager.broadcast(`Wave ${waveId + 1} has started!`);
         log(`Wave ${waveId + 1} has started!`);
 
         //spawn bosses
         for (const boss of this.waves[waveId]) {
-            const spot = choose(global.gameManager.room.spawnable["bossSpawnTile"]).randomInside();
+            const spot = choose(gameManager.room.spawnable["bossSpawnTile"]).randomInside();
 
             const enemy = this.spawnEnemyWrapper(spot, boss);
             enemy.define({ DANGER: 25 + enemy.SIZE / 5 });
@@ -299,10 +300,10 @@ export class Siege {
         if (!Config.use_limited_waves) {
             //spawn fodder enemies
             for (let i = 0; i < this.waveId / 5; i++) {
-                this.spawnEnemyWrapper(choose(global.gameManager.room.spawnable["bossSpawnTile"]).randomInside(), choose(this.sentinelChoices));
+                this.spawnEnemyWrapper(choose(gameManager.room.spawnable["bossSpawnTile"]).randomInside(), choose(this.sentinelChoices));
             }
             for (let i = 0; i < this.waveId / 2; i++) {
-                this.spawnEnemyWrapper(choose(global.gameManager.room.spawnable["bossSpawnTile"]).randomInside(), choose(this.smallFodderChoices));
+                this.spawnEnemyWrapper(choose(gameManager.room.spawnable["bossSpawnTile"]).randomInside(), choose(this.smallFodderChoices));
             }
         }
 
@@ -312,7 +313,7 @@ export class Siege {
             for (const sanc of this.sanctuaries) {
                 this.defineSanctuary(sanc, `sanctuaryTier${newSancTier}`);
             }
-            global.gameManager.socketManager.broadcast(`The sanctuaries have been upgraded to Tier ${newSancTier}`);
+            gameManager.socketManager.broadcast(`The sanctuaries have been upgraded to Tier ${newSancTier}`);
             this.sanctuaryTier = newSancTier;
         }
     }
@@ -326,15 +327,15 @@ export class Siege {
         }
         // Spawn maze if we want to.
         if (mazeType) {
-            const MazeGenerator = new global.MazeGenerator.MazeGenerator(mazeType);
+            const MazeGenerator = new MazeGenerator.MazeGenerator(mazeType);
             const { squares, width, height } = MazeGenerator.placeMinimal();
             squares.forEach((element) => {
                 const wall = new Entity({
-                    x: global.gameManager.room.width / width * element.x - global.gameManager.room.width / 2 + global.gameManager.room.width / width / 2 * element.size,
-                    y: global.gameManager.room.height / height * element.y - global.gameManager.room.height / 2 + global.gameManager.room.height / height / 2 * element.size
+                    x: gameManager.room.width / width * element.x - gameManager.room.width / 2 + gameManager.room.width / width / 2 * element.size,
+                    y: gameManager.room.height / height * element.y - gameManager.room.height / 2 + gameManager.room.height / height / 2 * element.size
                 });
                 wall.define("wall");
-                wall.SIZE = global.gameManager.room.width / width / 2 * element.size / getRealSizeLazy(4) * Math.SQRT2 - 2;
+                wall.SIZE = gameManager.room.width / width / 2 * element.size / getRealSizeLazy(4) * Math.SQRT2 - 2;
                 wall.life();
                 wall.protect();
                 makeHitbox(wall);
@@ -360,7 +361,7 @@ export class Siege {
     // runs every second
     loop() {
     // If the game isnt active, then dont run the rest of the code.
-        if (global.gameManager.arenaClosed) {
+        if (gameManager.arenaClosed) {
             this.gameActive = false;
         }
         if (!this.gameActive) {

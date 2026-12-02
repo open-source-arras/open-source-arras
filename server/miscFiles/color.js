@@ -1,3 +1,5 @@
+import { gameManager } from "../game";
+
 export class Color {
     #base = -1;
     #hueShift = 0;
@@ -87,7 +89,7 @@ export class Color {
         const oldColor = this.compiled;
         this.compiled = `${this.#base} ${this.#hueShift} ${this.#saturationShift} ${this.#brightnessShift} ${this.#allowBrightnessInvert}`;
         if (this.isTile && this.compiled != oldColor) {
-            room.sendColorsToClient = true;
+            gameManager.sendTileColorsToClient = true;
         }
         return this.compiled;
     }

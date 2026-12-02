@@ -11,21 +11,22 @@ import { Outbreak } from "./scripts/outbreak.js";
 import { ClanWars } from "./scripts/clan_wars.js";
 import { GroupHandler } from "./scripts/groups.js";
 import { Config } from "../../loaders/global.js";
+import { gameManager } from "../../game.js";
 
 class gamemodeManager {
     constructor() {
-        this.gameSiege = new Siege(global.gameManager);
-        this.gameAssault = new Assault(global.gameManager);
-        this.gameTag = new Tag(global.gameManager);
-        this.gameDomination = new Domination(global.gameManager);
-        this.gameMothership = new Mothership(global.gameManager);
-        this.gameSandbox = new Sandbox(global.gameManager);
-        this.gameMaze = new Maze(global.gameManager, null);
-        this.gameLabyrinth = new Labyrinth(global.gameManager, null);
+        this.gameSiege = new Siege(gameManager);
+        this.gameAssault = new Assault(gameManager);
+        this.gameTag = new Tag(gameManager);
+        this.gameDomination = new Domination(gameManager);
+        this.gameMothership = new Mothership(gameManager);
+        this.gameSandbox = new Sandbox(gameManager);
+        this.gameMaze = new Maze(gameManager, null);
+        this.gameLabyrinth = new Labyrinth(gameManager, null);
         this.gameTrain = new Train();
-        this.gameOutbreak = new Outbreak(global.gameManager);
-        this.gameClanwars = new ClanWars(global.gameManager);
-        this.gameGroups = new GroupHandler(global.gameManager);
+        this.gameOutbreak = new Outbreak(gameManager);
+        this.gameClanwars = new ClanWars(gameManager);
+        this.gameGroups = new GroupHandler(gameManager);
     }
     request(type) {
         if (type == "start") {
@@ -55,19 +56,19 @@ class gamemodeManager {
             }
         }
         if (type == "loop") {
-            global.gameManager.lagLogger.set();
+            gameManager.lagLogger.set();
             if (Config.siege) {
                 this.gameSiege.loop();
             }
             if (Config.mothership) {
                 this.gameMothership.loop();
             }
-            global.gameManager.lagLogger.mark();
-            if (global.gameManager.lagLogger.totalTime > 100) {
+            gameManager.lagLogger.mark();
+            if (gameManager.lagLogger.totalTime > 100) {
                 console.log("Gamemode loop is taking a long time!");
-                console.log(`Gamemode loop took ${global.gameManager.lagLogger.totalTime}ms to complete!`);
-                console.log(`Gamemode loop log history: (Last ${global.gameManager.lagLogger.sum.length} entries)`);
-                console.log(global.gameManager.lagLogger.sum.map((entry) => `Run at: ${entry.at}. Time: ${entry.time}.`).join("\n"));
+                console.log(`Gamemode loop took ${gameManager.lagLogger.totalTime}ms to complete!`);
+                console.log(`Gamemode loop log history: (Last ${gameManager.lagLogger.sum.length} entries)`);
+                console.log(gameManager.lagLogger.sum.map((entry) => `Run at: ${entry.at}. Time: ${entry.time}.`).join("\n"));
             }
         }
         if (type == "quickloop") { // Mainly for sandbox and trainwars only, but you can also put your own gamemode loop here incase the regular loop doesnt fit.

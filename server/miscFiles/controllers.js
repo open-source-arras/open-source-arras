@@ -127,6 +127,8 @@ class io_siegeAI extends IO {
                 goal: this.goalDefault
             };
         }
+
+        return null;
     }
 }
 class io_doNothing extends IO {
@@ -165,7 +167,7 @@ class io_moveInCircles extends IO {
                 y: this.body.y + 10 * Math.sin(this.pathAngle)
             };
             // turnWithSpeed turn speed (but condensed over 5 ticks)
-            this.pathAngle -= ((this.body.velocity.length / 90) * Math.PI) / global.gameManager.runSpeed * 5;
+            this.pathAngle -= ((this.body.velocity.length / 90) * Math.PI) / gameManager.runSpeed * 5;
         }
         return {
             goal: this.goal,
@@ -245,6 +247,8 @@ class io_mapTargetToGoal extends IO {
                 power: 1
             };
         }
+
+        return null;
     }
 }
 class io_boomerang extends IO {
@@ -323,6 +327,8 @@ class io_goToMasterTarget extends IO {
                 }
             };
         }
+
+        return null;
     }
 }
 class io_canRepel extends IO {
@@ -342,6 +348,8 @@ class io_canRepel extends IO {
                 main: true
             };
         }
+
+        return null;
     }
 }
 class io_alwaysFire extends IO {
@@ -378,6 +386,8 @@ class io_mapAltToFire extends IO {
                 fire: true
             };
         }
+
+        return null;
     }
 }
 class io_mapFireToAlt extends IO {
@@ -386,13 +396,17 @@ class io_mapFireToAlt extends IO {
         this.onlyIfHasAltFireGun = opts.onlyIfHasAltFireGun;
     }
     think(input) {
-        if (input.fire && this.body.gunsArrayed) {
-            for (let i = 0; i < this.body.gunsArrayed.length; i++) {
-                if (!this.onlyIfHasAltFireGun || this.body.gunsArrayed[i].altFire) {
-                    return { alt: true };
-                }
+        if (!input.fire || !this.body.gunsArrayed) {
+            return null;
+        }
+
+        for (let i = 0; i < this.body.gunsArrayed.length; i++) {
+            if (!this.onlyIfHasAltFireGun || this.body.gunsArrayed[i].altFire) {
+                return { alt: true };
             }
         }
+
+        return null;
     }
 }
 class io_onlyAcceptInArc extends IO {
@@ -400,15 +414,17 @@ class io_onlyAcceptInArc extends IO {
         super(body);
     }
     think(input) {
-        if (input.target && this.body.firingArc != null) {
-            if (Math.abs(angleDifference(Math.atan2(input.target.y, input.target.x), this.body.firingArc[0])) >= this.body.firingArc[1]) {
-                return {
-                    fire: false,
-                    alt: false,
-                    main: false
-                };
-            }
+        if (input.target && this.body.firingArc != null
+            && Math.abs(angleDifference(Math.atan2(input.target.y, input.target.x), this.body.firingArc[0])) >= this.body.firingArc[1]
+        ) {
+            return {
+                fire: false,
+                alt: false,
+                main: false
+            };
         }
+
+        return null;
     }
 }
 class io_stackGuns extends IO {
@@ -420,7 +436,7 @@ class io_stackGuns extends IO {
 
         //why even bother?
         if (!target) {
-            return;
+            return null;
         }
 
         //find gun that is about to shoot
@@ -441,7 +457,7 @@ class io_stackGuns extends IO {
 
         //if we aren't ready, don't spin yet
         if (!readiestGun || (this.timeUntilFire && this.timeUntilFire > lowestReadiness)) {
-            return;
+            return null;
         }
 
         //rotate the target vector based on the gun
@@ -563,8 +579,9 @@ class io_nearestDifferentMaster extends IO {
     think(input) {
         if (input.main || input.alt || this.body.master.autoOverride) {
             this.targetLock = undefined;
-            return {};
+            return null;
         }
+
         let tracking = this.body.topSpeed;
         let range = this.body.fov;
         // Use whether we have functional guns to decide
@@ -638,7 +655,8 @@ class io_nearestDifferentMaster extends IO {
                 main: true
             };
         }
-        return {};
+
+        return null;
     }
 }
 class io_healTeamMasters extends IO {
@@ -730,8 +748,9 @@ class io_healTeamMasters extends IO {
     think(input) {
         if (input.main || input.alt || this.body.master.autoOverride) {
             this.targetLock = undefined;
-            return {};
+            return null;
         }
+
         // let tracking = this.body.topSpeed;
         let range = this.body.fov;
         // Use whether we have functional guns to decide
@@ -798,7 +817,8 @@ class io_healTeamMasters extends IO {
                 main: true
             };
         }
-        return {};
+
+        return null;
     }
 }
 class io_avoid extends IO {
@@ -833,6 +853,8 @@ class io_avoid extends IO {
                 return goal;
             }
         }
+
+        return null;
     }
 }
 class io_minion extends IO {
@@ -842,9 +864,10 @@ class io_minion extends IO {
         this.opts = opts;
     }
     think(input) {
-        if (this.body.aiSettings.reverseDirection && chance(0.005)) {
+        if (this.body.aiSettings.reverseDirection) {
             this.turnwise = -1 * this.turnwise;
         }
+
         if (input.target != null && (input.alt || input.main)) {
             const sizeFactor = Math.sqrt(this.body.master.size / this.body.master.SIZE);
             const leash = 82 * sizeFactor;
@@ -890,6 +913,8 @@ class io_minion extends IO {
                 power: power
             };
         }
+
+        return null;
     }
 }
 class io_hangOutNearMaster extends IO {
@@ -905,8 +930,9 @@ class io_hangOutNearMaster extends IO {
     }
     think(_) {
         if (this.body.invisible[1]) {
-            return {};
+            return null;
         }
+
         if (this.body.source !== this.body) {
             const bound1 = this.orbit * 0.8 + this.body.source.size + this.body.size;
             const bound2 = this.orbit * 1.5 + this.body.source.size + this.body.size;
@@ -936,6 +962,8 @@ class io_hangOutNearMaster extends IO {
             }
             return output;
         }
+
+        return null;
     }
 }
 class io_spin extends IO {
@@ -1006,6 +1034,8 @@ class io_fleeAtLowHealth extends IO {
                 }
             };
         }
+
+        return null;
     }
 }
 
@@ -1034,7 +1064,7 @@ class io_wanderAroundMap extends IO {
         super(body);
         this.lookAtGoal = opts.lookAtGoal;
         this.replicatePlayerMovement = opts.replicatePlayerMovement;
-        this.spot = choose(global.gameManager.room.spawnableDefault).randomInside();
+        this.spot = choose(gameManager.room.spawnableDefault).randomInside();
 
         this.bossWander = opts.diepBossWander;
         this.howFarAwayFromEdgeOfMap = 15;
@@ -1079,17 +1109,17 @@ class io_wanderAroundMap extends IO {
         if (this.enabled) {
             if (this.bossWander) {
                 const points = [{
-                    x: global.gameManager.room.width / this.howFarAwayFromEdgeOfMap, // top left
-                    y: global.gameManager.room.height / this.howFarAwayFromEdgeOfMap
+                    x: gameManager.room.width / this.howFarAwayFromEdgeOfMap, // top left
+                    y: gameManager.room.height / this.howFarAwayFromEdgeOfMap
                 }, {
-                    x: global.gameManager.room.width - (global.gameManager.room.width / this.howFarAwayFromEdgeOfMap), // top right
-                    y: global.gameManager.room.height / this.howFarAwayFromEdgeOfMap
+                    x: gameManager.room.width - (gameManager.room.width / this.howFarAwayFromEdgeOfMap), // top right
+                    y: gameManager.room.height / this.howFarAwayFromEdgeOfMap
                 }, {
-                    x: global.gameManager.room.width - (global.gameManager.room.width / this.howFarAwayFromEdgeOfMap), // bottom right
-                    y: global.gameManager.room.height - (global.gameManager.room.height / this.howFarAwayFromEdgeOfMap)
+                    x: gameManager.room.width - (gameManager.room.width / this.howFarAwayFromEdgeOfMap), // bottom right
+                    y: gameManager.room.height - (gameManager.room.height / this.howFarAwayFromEdgeOfMap)
                 }, {
-                    x: global.gameManager.room.width / this.howFarAwayFromEdgeOfMap, // bottom left
-                    y: global.gameManager.room.height - (global.gameManager.room.height / this.howFarAwayFromEdgeOfMap)
+                    x: gameManager.room.width / this.howFarAwayFromEdgeOfMap, // bottom left
+                    y: gameManager.room.height - (gameManager.room.height / this.howFarAwayFromEdgeOfMap)
                 }];
                 this.tick++;
                 this.currentGoal = points[this.i];
@@ -1115,7 +1145,7 @@ class io_wanderAroundMap extends IO {
                 };
             }
             if (new Vector(this.body.x - this.spot.x, this.body.y - this.spot.y).isShorterThan(50) || wouldHitWall(this.body, this.spot, true)) {
-                this.spot = choose(global.gameManager.room.spawnableDefault).randomInside();
+                this.spot = choose(gameManager.room.spawnableDefault).randomInside();
             }
             if (input.goal == null && !this.body.autoOverride) {
                 let goal = this.spot;
@@ -1131,6 +1161,8 @@ class io_wanderAroundMap extends IO {
                 };
             }
         }
+
+        return null;
     }
 }
 // returns deviation from origin angle in radians
@@ -1154,7 +1186,7 @@ class io_formulaTarget extends IO {
         //     this.originAngle = this.masterAngle ? b.master.facing : getTheGunThatSpawnedMe("how do i do that????").angle;
         // }
 
-        const angle = this.originAngle + this.formula(this.frame += 1 / global.gameManager.runSpeed, this.body);
+        const angle = this.originAngle + this.formula(this.frame += 1 / gameManager.runSpeed, this.body);
         return {
             goal: {
                 x: this.body.x + Math.sin(angle),
@@ -1312,7 +1344,7 @@ class io_snake extends IO {
         this.body.x = lerp(this.body.x, this.startX + trueWaveX, this.velocityMagnitude);
         this.body.y = lerp(this.body.y, this.startY + trueWaveY, this.velocityMagnitude);
         // Accelerate after spawning
-        this.velocityMagnitude = Math.min(0.1, this.velocityMagnitude + 0.01 / global.gameManager.runSpeed);
+        this.velocityMagnitude = Math.min(0.1, this.velocityMagnitude + 0.01 / gameManager.runSpeed);
     }
 }
 
@@ -1399,7 +1431,7 @@ class io_snakeTillNot extends IO {
             this.body.x = lerp(this.body.x, this.startX + trueWaveX, this.velocityMagnitude);
             this.body.y = lerp(this.body.y, this.startY + trueWaveY, this.velocityMagnitude);
             // Accelerate after spawning
-            this.velocityMagnitude = Math.min(0.1, this.velocityMagnitude + 0.01 / global.gameManager.runSpeed);
+            this.velocityMagnitude = Math.min(0.1, this.velocityMagnitude + 0.01 / gameManager.runSpeed);
         }
     }
 }
@@ -1448,6 +1480,8 @@ class io_oroboros extends IO {
                 }
             };
         }
+
+        return null;
     }
 }
 class io_rcs extends IO {

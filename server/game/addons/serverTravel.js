@@ -7,13 +7,13 @@ async function getServer(server) {
     try {
         let data = await fetch(`${server.ip.startsWith("localhost") ? "http" : "https"}://${server.ip}/portalPermission`).then((r) => r.json()).catch(() => false);
         if (!data) {
-            return false;
+            return null;
         }
         if (Array.isArray(data)) {
             data = data.find((d) => d && d.ip === server.ip) ?? data[0];
         }
         if (!data) {
-            return false;
+            return null;
         }
         const id = data.id ?? server.id ?? null;
         const gameMode = (data.gameMode ?? "Unknown").trim();
@@ -26,6 +26,7 @@ async function getServer(server) {
         };
     } catch (e) {
         console.log(e);
+        return null;
     }
 }
 

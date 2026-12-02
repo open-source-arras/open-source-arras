@@ -100,7 +100,8 @@ function firmcollidehard(my, n, buffer = 0) {
     let dist = getDistance(item1, item2);
     const s1 = Math.max(my.velocity.length, my.topSpeed);
     const s2 = Math.max(n.velocity.length, n.topSpeed);
-    let strike1; let strike2;
+    let strike1;
+    let strike2;
     if (buffer > 0 && dist <= my.realSize + n.realSize + buffer) {
         const repel = (my.acceleration + n.acceleration) * (my.realSize + n.realSize + buffer - dist) / buffer / Config.runSpeed;
         my.accel.x += repel * (item1.x - item2.x) / dist;
@@ -452,10 +453,10 @@ function mazewallcollide(wall, bounce) {
         bounce.x - bounce.size > wall.x + trueWallSize ||
         bounce.y + bounce.size < wall.y - trueWallSize ||
         bounce.y - bounce.size > wall.y + trueWallSize) {
-        return 0;
+        return;
     }
     if (wall.intangibility) {
-        return 0;
+        return;
     }
 
     const collisionFaces = [
@@ -485,7 +486,7 @@ function mazewallcollide(wall, bounce) {
             bounce[axis] = wallPushPositions[i][axis];
             bounce.velocity[axis] = 0;
             bounce.justHittedAWall = true;
-            return true;
+            return;
         }
     }
     const cornerPositions = [
@@ -511,7 +512,7 @@ function mazewallcollide(wall, bounce) {
         bounce.x = cornerX + bounce.size * Math.cos(angleFromCornerToBounce);
         bounce.y = cornerY + bounce.size * Math.sin(angleFromCornerToBounce);
         bounce.justHittedAWall = true;
-        return true;
+        return;
     }
 }
 const bounceFactor = 18.5;
@@ -622,7 +623,7 @@ function mazewallcustomcollide(wall, bounce) {
             if (wall.walltype !== 2 && wall.walltype !== 4 && wall.walltype !== 8) {
                 bounce.velocity[axis] = 0;
             }
-            return true;
+            return;
         }
     }
     const cornerPositions = [
@@ -700,7 +701,7 @@ function mazewallcustomcollide(wall, bounce) {
             bounce.x = cornerX + bounce.size * Math.cos(angleFromCornerToBounce);
             bounce.y = cornerY + bounce.size * Math.sin(angleFromCornerToBounce);
         }
-        return true;
+        return;
     }
 }
 export {

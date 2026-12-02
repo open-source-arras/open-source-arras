@@ -1,3 +1,4 @@
+import { gameManager } from "../../../game";
 import { choose } from "../../../lib/random";
 import { getTeamColor, Config, getTeamName, getWeakestTeam, entities } from "../../../loaders/global";
 import { ioTypes } from "../../../miscFiles/controllers";
@@ -5,6 +6,8 @@ import { Entity } from "../../entities/entity";
 
 const today = new Date();
 const thanksgiving = (today.getMonth() === 10 && today.getDay() === 4 && today.getDate() >= 22 && today.getDate() <= 28) || Config.force_thanksgiving;
+
+export let defeatedTeams = [];
 
 export class Mothership {
     constructor() {
@@ -24,36 +27,36 @@ export class Mothership {
         this.motherships = [];
         this.globalMotherships = [];
         this.teamWon = false;
-        global.defeatedTeams = [];
+        defeatedTeams = [];
     };
     start() {
         this.spawn();
     }
     spawn() {
         const locs = [{
-            x: global.gameManager.room.width * 0.1 - global.gameManager.room.width / 2,
-            y: global.gameManager.room.height * 0.1 - global.gameManager.room.height / 2
+            x: gameManager.room.width * 0.1 - gameManager.room.width / 2,
+            y: gameManager.room.height * 0.1 - gameManager.room.height / 2
         }, {
-            x: global.gameManager.room.width * 0.9 - global.gameManager.room.width / 2,
-            y: global.gameManager.room.height * 0.9 - global.gameManager.room.height / 2
+            x: gameManager.room.width * 0.9 - gameManager.room.width / 2,
+            y: gameManager.room.height * 0.9 - gameManager.room.height / 2
         }, {
-            x: global.gameManager.room.width * 0.9 - global.gameManager.room.width / 2,
-            y: global.gameManager.room.height * 0.1 - global.gameManager.room.height / 2
+            x: gameManager.room.width * 0.9 - gameManager.room.width / 2,
+            y: gameManager.room.height * 0.1 - gameManager.room.height / 2
         }, {
-            x: global.gameManager.room.width * 0.1 - global.gameManager.room.width / 2,
-            y: global.gameManager.room.height * 0.9 - global.gameManager.room.height / 2
+            x: gameManager.room.width * 0.1 - gameManager.room.width / 2,
+            y: gameManager.room.height * 0.9 - gameManager.room.height / 2
         }, {
-            x: global.gameManager.room.width * 0.9 - global.gameManager.room.width / 2,
-            y: global.gameManager.room.height * 0.5 - global.gameManager.room.height / 2
+            x: gameManager.room.width * 0.9 - gameManager.room.width / 2,
+            y: gameManager.room.height * 0.5 - gameManager.room.height / 2
         }, {
-            x: global.gameManager.room.width * 0.1 - global.gameManager.room.width / 2,
-            y: global.gameManager.room.height * 0.5 - global.gameManager.room.height / 2
+            x: gameManager.room.width * 0.1 - gameManager.room.width / 2,
+            y: gameManager.room.height * 0.5 - gameManager.room.height / 2
         }, {
-            x: global.gameManager.room.width * 0.5 - global.gameManager.room.width / 2,
-            y: global.gameManager.room.height * 0.9 - global.gameManager.room.height / 2
+            x: gameManager.room.width * 0.5 - gameManager.room.width / 2,
+            y: gameManager.room.height * 0.9 - gameManager.room.height / 2
         }, {
-            x: global.gameManager.room.width * 0.5 - global.gameManager.room.width / 2,
-            y: global.gameManager.room.height * 0.1 - global.gameManager.room.height / 2
+            x: gameManager.room.width * 0.5 - gameManager.room.width / 2,
+            y: gameManager.room.height * 0.1 - gameManager.room.height / 2
         }].sort(() => 0.5 - Math.random());
         for (let i = 0; i < Config.teams; i++) {
             const o = new Entity(locs[i]);
@@ -70,7 +73,7 @@ export class Mothership {
                 o.name = "Mothership";
             }
             o.isMothership = true;
-            o.controllers.push(new ioTypes.nearestDifferentMaster(o, {}, global.gameManager), new ioTypes.mapTargetToGoal(o));
+            o.controllers.push(new ioTypes.nearestDifferentMaster(o, {}, gameManager), new ioTypes.mapTargetToGoal(o));
             o.refreshBodyAttributes();
             this.motherships.push([o.id, team]);
             this.globalMotherships.push(o);
@@ -80,12 +83,12 @@ export class Mothership {
         }
     };
     death(entity, team) {
-        global.gameManager.socketManager.broadcast(`${getTeamName(team)}'s mothership has been killed!`);
-        if (global.gameManager.arenaClosed) {
+        gameManager.socketManager.broadcast(`${getTeamName(team)}'s mothership has been killed!`);
+        if (gameManager.arenaClosed) {
             return;
         }
-        global.defeatedTeams.push(team);
-        const newTeam = getWeakestTeam(global.gameManager);
+        defeatedTeams.push(team);
+        const newTeam = getWeakestTeam(gameManager);
         for (const e of entities.values()) {
             if (e.team == team && e.isPlayer) {
                 e.sendMessage("Your team has been eliminated.");
@@ -98,9 +101,9 @@ export class Mothership {
         }
     };
     winner(teamId) {
-        global.gameManager.socketManager.broadcast(`${getTeamName(teamId)} has won the game!`);
+        gameManager.socketManager.broadcast(`${getTeamName(teamId)} has won the game!`);
         setTimeout(() => {
-            global.gameManager.closeArena();
+            gameManager.closeArena();
         }, 3000);
     };
     loop() {

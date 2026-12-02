@@ -44,7 +44,7 @@ const averageArray = (arr) => {
     if (!arr.length) {
         return 0;
     }
-    var sum = arr.reduce((a, b) => {
+    const sum = arr.reduce((a, b) => {
         return a + b;
     });
     return sum / arr.length;

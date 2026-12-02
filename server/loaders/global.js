@@ -12,6 +12,8 @@ import { TurretEntity } from "../game/entities/turretEntity.js";
 import { Prop } from "../game/entities/propEntity.js";
 import { ioTypes } from "../miscFiles/controllers.js";
 import { buildMockup } from "../miscFiles/mockups.js";
+import { gameManager } from "../game.js";
+import { defeatedTeams } from "../game/gamemodes/scripts/mothership.js";
 
 const Events = new EventEmitter();
 
@@ -50,8 +52,8 @@ function chooseUpgradeFromBranch(remaining, my) {
 const grid = new HashGrid(7);
 const viewGrid = new HashGrid(10, false);
 const cannotRespawn = false;
-const mockupData = [];
-const mockupMap = {};
+const mockupData = new Map();
+const mockupMap = new Map();
 const entities = new Map();
 const targetableEntities = new Map();
 const unspawnableTeam = [];
@@ -60,7 +62,6 @@ const entitiesToAvoid = [];
 const servers = [];
 const chats = {};
 const travellingPlayers = [];
-const fps = "Unknown";
 const key = (name) => `\x01${name}\x01`;
 const loadedAddons = [];
 const addonAuthorInfos = [];
@@ -143,14 +144,14 @@ function permissionLevelValue(level) {
 function getWeakestTeam() {
     let teamCounts = {};
     for (let i = -Config.teams; i < 0; i++) {
-        if (global.defeatedTeams.includes(i)) {
+        if (defeatedTeams.includes(i)) {
             continue;
         }
         teamCounts[i] = 0;
     }
 
     // Tell us how many players and bots there are.
-    for (const o of global.entities.values()) {
+    for (const o of entities.values()) {
         if (
             (o.isBot || o.isPlayer) &&
             o.team in teamCounts &&
@@ -197,9 +198,13 @@ function getWeakestTeam() {
 };
 
 const getRandomTeam = () => -Math.floor(Math.random() * 3000) + 1;
-const Class = {};
+let Class = {};
 const tileClass = {};
 const classMap = new Map();
+function clearClasses() {
+    Class = {};
+    classMap.clear();
+}
 function ensureIsClass(str) {
     if ("object" == typeof str) {
         return str;
@@ -360,7 +365,7 @@ function runMove(my, now = Date.now()) {
     let engine = { x: 0, y: 0 };
     const g = { x: my.control.goal.x - my.x, y: my.control.goal.y - my.y };
     const gactive = g.x !== 0 || g.y !== 0;
-    const a = my.acceleration / global.gameManager.roomSpeed;
+    const a = my.acceleration / gameManager.roomSpeed;
     if (gactive && my.lastMovementTime) {
         my.lastMovementTime = now;
     }
@@ -487,25 +492,25 @@ function runFace(my) {
         my.facing += loopSmooth(
             my.facing,
             givenangle,
-            (my.facingTypeArgs.smoothness ?? 4) / global.gameManager.runSpeed
+            (my.facingTypeArgs.smoothness ?? 4) / gameManager.runSpeed
         );
     };
     switch (my.facingType) {
         case "spin":
             my.facing +=
-                (my.facingTypeArgs.speed ?? 0.05) / global.gameManager.runSpeed;
+                (my.facingTypeArgs.speed ?? 0.05) / gameManager.runSpeed;
             break;
         case "spinWhenIdle":
             if (t && my.control.fire) {
                 my.facing = Math.atan2(t.y, t.x);
             } else {
                 my.facing +=
-                    (my.facingTypeArgs.speed ?? 0.05) / global.gameManager.runSpeed;
+                    (my.facingTypeArgs.speed ?? 0.05) / gameManager.runSpeed;
             }
             break;
         case "turnWithSpeed":
             my.facing +=
-                (((my.velocity.length / 90) * Math.PI) / global.gameManager.roomSpeed) *
+                (((my.velocity.length / 90) * Math.PI) / gameManager.roomSpeed) *
                 (my.facingTypeArgs.multiplier ?? 1);
             break;
         case "withMotion":
@@ -516,7 +521,7 @@ function runFace(my) {
             my.facing += loopSmooth(
                 my.facing,
                 my.velocity.direction,
-                (my.facingTypeArgs.smoothness ?? 4) / global.gameManager.roomSpeed
+                (my.facingTypeArgs.smoothness ?? 4) / gameManager.roomSpeed
             );
             break;
         case "withTarget":
@@ -542,7 +547,7 @@ function runFace(my) {
             my.facing += loopSmooth(
                 my.facing,
                 Math.atan2(t.y, t.x),
-                (my.facingTypeArgs.smoothness ?? 4) / global.gameManager.roomSpeed
+                (my.facingTypeArgs.smoothness ?? 4) / gameManager.roomSpeed
             );
             break;
         case "noFacing":
@@ -559,7 +564,7 @@ function runFace(my) {
                 my.facing += loopSmooth(
                     my.facing,
                     (my.facing += 1),
-                    (my.facingTypeArgs.smoothness ?? 4) / global.gameManager.runSpeed
+                    (my.facingTypeArgs.smoothness ?? 4) / gameManager.runSpeed
                 );
             } else {
                 defaultBound();
@@ -574,7 +579,7 @@ function runFace(my) {
     // Loop
     const TAU = 2 * Math.PI;
     my.facing = ((my.facing % TAU) + TAU) % TAU;
-    my.vfacing = angleDifference(oldFacing, my.facing) * global.gameManager.roomSpeed;
+    my.vfacing = angleDifference(oldFacing, my.facing) * gameManager.roomSpeed;
 };
 
 function defineSplit(defs, branch, set, my) {
@@ -927,7 +932,7 @@ function loadAllMockups(logText = true) {
     }
     const mockupsLoadEndTime = performance.now();
     if (logText) {
-        console.log(`Loaded ${mockupData.length} MockupEntities.`);
+        console.log(`Loaded ${mockupData.size} MockupEntities.`);
     }
     if (logText) {
         console.log(
@@ -936,4 +941,4 @@ function loadAllMockups(logText = true) {
     }
 };
 
-export { Events, Config, ran, util, protocol, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, fps, key, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, Class, tileClass, classMap, ensureIsClass, ensureIsManager, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, convertExportsToClass, makeHitbox, wallTypes, becomeBulletChildren, loadAllMockups};
+export { Events, Config, ran, util, protocol, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, key, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, Class, tileClass, classMap, ensureIsClass, ensureIsManager, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, convertExportsToClass, makeHitbox, wallTypes, becomeBulletChildren, loadAllMockups, clearClasses };

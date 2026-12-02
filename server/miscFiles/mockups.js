@@ -89,8 +89,9 @@ export function buildMockup(className, Manager) {
             position: getDimensions(mockup)
         };
         // Add the new data to the thing.
-        mockupMap[mockup.index] = mockupData.length;
-        mockupData.push(getMockup(mockup, type.mockup.position));
+        // TODO: Why nested reference?
+        mockupMap.set(mockup.index, mockupData.size);
+        mockupData.set(mockupData.size, getMockup(mockup, type.mockup.position));
     } catch (error) {
         error("[WARNING]: An error has occured during mockup loading:");
         error(`When attempting to generate mockup "${className}":`);

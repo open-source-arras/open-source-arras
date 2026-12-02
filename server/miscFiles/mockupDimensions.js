@@ -1,8 +1,8 @@
 import { getRealSizeLazy } from "../game/entities/subFunctions";
 import { rounder } from "../lib/util";
 
+let endPoints;
 function getDimensionsForTurrets(Dentity) { // This is specialy made for turrets, the current dimensions handler does not like turrets
-    let endPoints;
     function getFurthestFrom(x, y) {
         let furthestDistance = 0;
         let furthestPoint = [x, y];

@@ -1,3 +1,4 @@
+
 // Seed math
 export function random(x) {
     return x * Math.random();
@@ -80,7 +81,7 @@ export function chooseN(arr, num) {
     while (extendedArr.length < num) {
         extendedArr.push(...shuffle(arr));
     }
-    for (var i = 0; i < num; i++) {
+    for (let i = 0; i < num; i++) {
         result.push(extendedArr[i]);
     }
     return result;
@@ -108,6 +109,8 @@ export function chooseChance(...arg) {
         }
         answer -= arg[i];
     }
+
+    throw new Error("Unreachable reached");
 }
 
 export const nameLists = {

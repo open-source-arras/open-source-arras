@@ -59,35 +59,35 @@ export class Domination {
                 newTeam = killer.team;
                 newColor = getTeamColor(newTeam);
 
-                for (const player of global.gameManager.socketManager.players) {
+                for (const player of gameManager.socketManager.players) {
                     if (player.body && player.body.team === newTeam) {
                         player.body.sendMessage(`Press ${key("ability")} to take control of the dominator.`);
                     }
                 }
 
                 const teamName = newTeam > 0 ? killer.name : getTeamName(newTeam);
-                global.gameManager.socketManager.broadcast(`A dominator is now controlled by ${teamName}!`);
+                gameManager.socketManager.broadcast(`A dominator is now controlled by ${teamName}!`);
                 if (newTeam !== TEAM_ENEMIES && this.teamcounts[newTeam] >= this.neededToWin && !this.gameWon) {
                     this.gameWon = true;
                     setTimeout(() => {
-                        global.gameManager.socketManager.broadcast(`${teamName} has won the game!`);
+                        gameManager.socketManager.broadcast(`${teamName} has won the game!`);
                     }, 1500);
                     setTimeout(() => {
-                        global.gameManager.closeArena();
+                        gameManager.closeArena();
                     }, 4500);
                 }
 
             } else {
-                global.gameManager.socketManager.broadcast("A dominator is being contested!");
+                gameManager.socketManager.broadcast("A dominator is being contested!");
             }
 
             this.spawnDominators(tile, newTeam, newColor, type, true);
-            global.gameManager.socketManager.broadcastRoomUpdate(tile.gridLoc.x, tile.gridLoc.y, tile.color);
+            gameManager.socketManager.broadcastRoomUpdate(tile.gridLoc.x, tile.gridLoc.y, tile.color);
         });
     }
     start() {
         this.gameActive = true;
-        for (const tile of global.gameManager.room.spawnable["Dominators"]) {
+        for (const tile of gameManager.room.spawnable["Dominators"]) {
             this.spawnDominators(tile, TEAM_ENEMIES, tile.bluePrint.COLOR);
         }
     }

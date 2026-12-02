@@ -9,7 +9,9 @@ tileClass.nexus = new Tile({
             if (entity.skill.level < 90) {
                 !entity.nexus_alerted && entity.sendMessage("You need to be level 90 to enter this room!");
                 entity.nexus_alerted = true;
-                setTimeout(() => entity.nexus_alerted = false, 50);
+                setTimeout(() => {
+                    entity.nexus_alerted = false;
+                }, 50);
                 const dx = entity.x - tile.loc.x;
                 const dy = entity.y - tile.loc.y;
                 const dist2 = dx ** 2 + dy ** 2;

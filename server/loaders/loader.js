@@ -1,8 +1,8 @@
 import { readdirSync } from "fs";
-import { resolve } from "path";
+import { dirname, resolve } from "path";
 import { Config } from "./global";
 
-const groups = readdirSync(resolve(__dirname, "../game/gamemodes/tiles/"));
+const groups = readdirSync(resolve(dirname(), "../game/gamemodes/tiles/"));
 const loadRooms = (log = false) => {
     if (Config.verbose_logs && log) {
         console.log("Importing tile definitions...");

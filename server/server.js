@@ -1,4 +1,4 @@
-import { log, saveToLog, time, warn } from "./lib/util.js";
+import { log, rounder, saveToLog, time, warn } from "./lib/util.js";
 import { addonAuthorInfos, loadAllMockups, servers, travellingPlayers } from "./loaders/global.js";
 import { DefinitionCombiner } from "./lib/definitions/combined.js";
 
@@ -6,7 +6,7 @@ import { DefinitionCombiner } from "./lib/definitions/combined.js";
 console.log("Starting up...");
 console.log("Importing modules...\n");
 
-import { join } from "path";
+import { dirname, join } from "path";
 import { readFileSync, readdirSync, existsSync, lstatSync, createReadStream } from "fs";
 import { createServer } from "http";
 import { version } from "../package.json";
@@ -18,7 +18,7 @@ Error.stackTraceLimit = Infinity;
 
 // Load environment variables from .env using a custom dotenv loader
 import dotenv from "./lib/dotenv.js";
-const envContent = readFileSync(join(__dirname, "./.env")).toString();
+const envContent = readFileSync(join(dirname(), "./.env")).toString();
 const environment = dotenv(envContent);
 
 // Set each environment variable in process.env
@@ -35,8 +35,8 @@ import { WebSocketServer } from "ws";
 // Load definitions and tile definitions
 new DefinitionCombiner(
     {
-        groups: join(__dirname, "./lib/definitions/groups"),
-        addonsFolder: join(__dirname, "./lib/definitions/entityAddons")
+        groups: join(dirname(), "./lib/definitions/groups"),
+        addonsFolder: join(dirname(), "./lib/definitions/entityAddons")
     }
 ).loadDefinitions();
 loadRooms(true);
@@ -51,7 +51,7 @@ console.log("Successfully loaded all files.");
 console.log(`Created on date ${creationDate} at timestamp ${creationTime}`);
 
 // Define the public directory for static files
-const publicRoot = join(__dirname, "../public/");
+const publicRoot = join(dirname(), "../public/");
 const mimeSet = {
     js: "application/javascript",
     json: "application/json",
@@ -82,6 +82,8 @@ if (Config.allow_ACAO) {
 if (process.env.API_KEY === "ChangeAPIKeyNow!") {
     warn("You are using the default API key, which lets anyone submit server-travel players to this server. Set a unique API_KEY in server/.env.");
 }
+
+let launchedOnMainServer = false;
 
 // Create an HTTP server to handle both API and static file requests
 const server = createServer((req, res) => {
@@ -176,7 +178,9 @@ const server = createServer((req, res) => {
                 return;
             }
             let body = "";
-            req.on("data", (c) => body += c);
+            req.on("data", (c) => {
+                body += c;
+            });
             req.on("end", () => {
                 try {
                     const json = JSON.parse(body);
@@ -200,7 +204,7 @@ const server = createServer((req, res) => {
         case "/portalPermission": {
             ok = false;
             const sserver = [];
-            if (Config.allow_server_travel && global.launchedOnMainServer) {
+            if (Config.allow_server_travel && launchedOnMainServer) {
                 for (let i = 0; i < servers.length; i++) {
                     const server = servers[i];
                     if (server.gameManager) {
@@ -308,12 +312,12 @@ function loadGameServer(host, gamemode, region, location, webProperties, propert
     } else {
         servers.push({ loadedViaMainServer: true });
         setTimeout(() => { // Space it a little out.
-            if (global.launchedOnMainServer) {
+            if (launchedOnMainServer) {
                 console.warn("Only one server can be loaded via through the main server!\nProcess terminated.");
                 process.exit(1);
             }
-            global.launchedOnMainServer = true;
-            new GameServer(Config.host, gamemode, region, location, webProperties, properties, isFeatured, isHidden, isPrivate, false);
+            launchedOnMainServer = true;
+            new GameServer(Config.host, gamemode, region, location, webProperties, properties, isFeatured, isHidden, isPrivate, false, launchedOnMainServer);
         }, 10);
     }
 }
@@ -334,7 +338,7 @@ function onServerLoaded() {
             console.log("\n");
         }
         const serverStartEndTime = performance.now();
-        console.log(`Server loaded in ${util.rounder(serverStartEndTime, 4)} milliseconds.`);
+        console.log(`Server loaded in ${rounder(serverStartEndTime, 4)} milliseconds.`);
         console.log(`[WS] Listening on port ${webPort}`);
     }
 };
@@ -362,7 +366,7 @@ server.listen(webPort, () => {
 // Upgrade HTTP connections to WebSocket connections if applicable
 server.on("upgrade", (req, socket, head) => {
     wsServer.handleUpgrade(req, socket, head, (ws) => {
-        if (global.launchedOnMainServer) {
+        if (launchedOnMainServer) {
             for (let i = 0; i < servers.length; i++) {
                 const server = servers[i];
                 if (server.gameManager) {

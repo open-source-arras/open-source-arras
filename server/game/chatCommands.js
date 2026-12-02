@@ -1,7 +1,7 @@
 import { Config } from "../config";
 import { gameManager } from "../game";
 import { time, warn, log } from "../lib/util";
-import { classMap, setPermissionLevel, mockupData, getTeamColor, entities, permissionLevelValue, loadAllMockups, Class, mockupMap } from "../loaders/global";
+import { setPermissionLevel, mockupData, getTeamColor, entities, permissionLevelValue, loadAllMockups, mockupMap, clearClasses } from "../loaders/global";
 
 const prefix = "$";
 
@@ -12,6 +12,8 @@ function formatCommandArguments(argumentSpec) {
     const alternatives = argumentSpec.map((argument) => Array.isArray(argument) ? argument.map((parameter) => `<${parameter}>`).join(" ") : argument);
     return alternatives.length === 1 ? alternatives[0] : `<${alternatives.join("|")}>`;
 }
+
+let lastDefinitionsReloadTime = 0;
 
 const commands = [
     {
@@ -278,12 +280,14 @@ const commands = [
                     case "size":
                         if (args[1] === "dynamic") {
                             if (!Config.sandbox) {
-                                return socket.talk("m", 3_000, "This command is only available on sandbox.");
+                                socket.talk("m", 3_000, "This command is only available on sandbox.");
+                                return;
                             }
                             gameManager.room.settings.sandbox.do_not_change_arena_size = false;
                         } else {
                             if (!args[1] || !args[2]) {
-                                return socket.talk("m", 3_000, "Invalid arguments.");
+                                socket.talk("m", 3_000, "Invalid arguments.");
+                                return;
                             }
                             if (args[1] % 2 === 0 && args[2] % 2 === 0) {
                                 if (Config.sandbox) {
@@ -297,7 +301,8 @@ const commands = [
                         break;
                     case "team":
                         if (!args[1]) {
-                            return socket.talk("m", 3_000, "Invalid argument.");
+                            socket.talk("m", 3_000, "Invalid argument.");
+                            return;
                         }
                         if (args[1] === "0") {
                             Config.mode = "ffa";
@@ -312,21 +317,22 @@ const commands = [
                     case "spawnpoint":
                         switch (args[1]) {
                             case "set":
-                                global.spawnPoint = {
+                                gameManager.spawnPoint = {
                                     x: socket.player.body.x,
                                     y: socket.player.body.y
                                 };
                                 socket.talk("m", 4_000, "Spawnpoint set.");
                                 break;
                             case "clear":
-                                global.spawnPoint = undefined;
+                                gameManager.spawnPoint = undefined;
                                 socket.talk("m", 4_000, "Spawnpoint removed.");
                                 break;
                             default:
                                 if (!args[2]) {
-                                    return socket.talk("m", 3_000, "Invalid arguments.");
+                                    socket.talk("m", 3_000, "Invalid arguments.");
+                                    return;
                                 }
-                                global.spawnPoint = {
+                                gameManager.spawnPoint = {
                                     x: parseInt(args[1] * 30),
                                     y: parseInt(args[2] * 30)
                                 };
@@ -335,7 +341,8 @@ const commands = [
                         break;
                     case "discoverable": // WIP
                         if (args[1] !== "true" && args[1] !== "false") {
-                            return socket.talk("m", 3_000, "Invalid arguments.");
+                            socket.talk("m", 3_000, "Invalid arguments.");
+                            return;
                         }
                         socket.talk("This is WIP lol.");
                         break;
@@ -460,19 +467,14 @@ const commands = [
                     socket.player.body.define(args[1]);
                 }
             } else if (command === "reload" || command === "reloaddefs" || command === "redefs" || command === "r") {
-                if (!global.reloadDefinitionsInfo) {
-                    global.reloadDefinitionsInfo = {
-                        lastReloadTime: 1
-                    };
-                }
                 // Rate limiter for anti-lag
                 const time = performance.now();
-                const sinceLastReload = time - global.reloadDefinitionsInfo.lastReloadTime;
+                const sinceLastReload = time - lastDefinitionsReloadTime;
                 if (sinceLastReload < 5000) {
                     socket.talk("m", Config.popup_message_duration, `Wait ${Math.floor((5000 - sinceLastReload) / 100) / 10} seconds and try again.`);
                     return;
                 }
-                global.reloadDefinitionsInfo.lastReloadTime = time;
+                lastDefinitionsReloadTime = time;
 
                 // Remove function so all for(let x in arr) loops work
                 delete Array.prototype.remove;
@@ -481,19 +483,10 @@ const commands = [
                 gameManager.gameHandler.stop();
 
                 // Now we can purge Class
-                Class = {};
-                classMap.clear();
+                clearClasses();
 
                 // Log it.
                 warn("Reloading all definitions");
-
-                // Purge all cache entries of every file in definitions
-                for (const file in require.cache) {
-                    if (!file.includes("definitions") || file.includes(__filename)) {
-                        continue;
-                    }
-                    delete require.cache[file];
-                }
 
                 // Load all definitions
                 gameManager.reloadDefinitions();
@@ -544,8 +537,8 @@ const commands = [
 
 
                 // Erase mockups so it can rebuild.
-                mockupData = [];
-                mockupMap = {};
+                mockupData.clear();
+                mockupMap.clear();
 
                 // Load all mockups if enabled in configuration
                 if (Config.load_all_mockups) {
@@ -561,8 +554,8 @@ const commands = [
                         socket.status.entitySent?.clear();
                         socket.talk("RE"); // Also reset the entities in the client so it can refresh.
                         if (Config.load_all_mockups) {
-                            for (let i = 0; i < mockupData.length; i++) {
-                                socket.talk("M", mockupData[i].index, JSON.stringify(mockupData[i]));
+                            for (const mockup of mockupData.values()) {
+                                socket.talk("M", mockup.index, JSON.stringify(mockup));
                             }
                         }
                         socket.status.selectedLeaderboard = socket.status.selectedLeaderboard2;

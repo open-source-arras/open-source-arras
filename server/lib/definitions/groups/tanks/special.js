@@ -4,6 +4,7 @@ import { satellite, drone, overseer, trap, setTrap, bigBalls, basic, twin, gunne
 import { shape, makeAuto as _makeAuto } from "../../presets.js";
 import { key, entities } from "../../../../loaders/global.js";
 import { Class } from "../../../../loaders/global.js";
+import { gameManager } from "../../../../game.js";
 
 // Admin Tanks
 Class.aeolus = {
@@ -1936,10 +1937,10 @@ Class.banHammer = {
                 }
                 const type = body.store.banCommandType ?? 1;
                 if (type === 1) {
-                    global.gameManager.socketManager.ban(selected.socket, "Ban Hammer");
+                    gameManager.socketManager.ban(selected.socket, "Ban Hammer");
                     body.sendMessage("Banned the selected player.");
                 } else {
-                    global.gameManager.socketManager.permaban(selected.socket, "Ban Hammer");
+                    gameManager.socketManager.permaban(selected.socket, "Ban Hammer");
                     body.sendMessage("Permanently banned the selected player.");
                 }
             }

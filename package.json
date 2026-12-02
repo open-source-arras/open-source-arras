@@ -17,6 +17,7 @@
   "devDependencies": {
     "@eslint/js": "latest",
     "@stylistic/eslint-plugin": "latest",
+    "@types/ws": "^8.18.2",
     "eslint": "latest",
     "globals": "latest",
     "sharp": "latest"

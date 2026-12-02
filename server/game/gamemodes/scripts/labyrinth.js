@@ -1,6 +1,6 @@
 import { randomAngle } from "../../../lib/random";
 import { remove } from "../../../lib/util";
-import { Config, entities, getRealSizeLazy, makeHitbox, walls } from "../../../loaders/global";
+import { Config, entities, getRealSizeLazy, makeHitbox, MazeGenerator, walls } from "../../../loaders/global";
 import { Entity } from "../../entities/entity";
 
 export class Labyrinth {
@@ -15,8 +15,8 @@ export class Labyrinth {
                 o.destroy();
             }
         }
-        const MazeGenerator = new global.MazeGenerator.MazeGenerator(this.type);
-        const { squares, width, height } = MazeGenerator.placeMinimal();
+        const mazeGenerator = new MazeGenerator.MazeGenerator(this.type);
+        const { squares, width, height } = mazeGenerator.placeMinimal();
         for (const instance of entities) {
             if (instance.type == "wall") {
                 instance.kill();

@@ -6,8 +6,9 @@ import { Color } from "../../miscFiles/color.js";
 import { Skill } from "./skills.js";
 import { Entity } from "./entity.js";
 import { remove } from "../../lib/util.js";
-import { bringToLife, ensureIsClass, entities, targetableEntities } from "../../loaders/global.js";
+import { bringToLife, ensureIsClass, entities, runFace, targetableEntities } from "../../loaders/global.js";
 import { ioTypes } from "../../miscFiles/controllers.js";
+import { gameManager } from "../../game.js";
 
 
 export class TurretEntity extends EventEmitter {
@@ -190,7 +191,7 @@ export class TurretEntity extends EventEmitter {
                     if ("string" == typeof io) {
                         io = [io];
                     }
-                    toAdd.push(new ioTypes[io[0]](this, io[1], global.gameManager));
+                    toAdd.push(new ioTypes[io[0]](this, io[1], gameManager));
                     addedSuccess = true;
                 }
                 this.addController(toAdd);
@@ -355,7 +356,7 @@ export class TurretEntity extends EventEmitter {
         this.blend = ref.blend;
     };
     face() {
-        global.runFace(this);
+        runFace(this);
     };
     syncTurrets() {
         for (const gun of this.guns.values()) {

@@ -106,8 +106,8 @@ export class Entity extends EventEmitter {
         };
         // Objects
         this.skill = new Skill();
-        this.health = new HealthType(1, "static", 0);
-        this.shield = new HealthType(0, "dynamic");
+        this.health = new HealthType(1, false);
+        this.shield = new HealthType(0, true);
         this.guns = new Map();
         this.gunsArrayed = [];
         this.turrets = new Map();
@@ -1366,16 +1366,16 @@ export class Entity extends EventEmitter {
         this.accel.null();
         // Apply motion
         this.stepRemaining = 1;
-        this.x += this.stepRemaining * this.velocity.x / global.gameManager.roomSpeed;
-        this.y += this.stepRemaining * this.velocity.y / global.gameManager.roomSpeed;
+        this.x += this.stepRemaining * this.velocity.x / gameManager.roomSpeed;
+        this.y += this.stepRemaining * this.velocity.y / gameManager.roomSpeed;
     }
     friction() {
-        var motion = this.velocity.length;
-        var excess = motion - this.maxSpeed;
+        const motion = this.velocity.length;
+        const excess = motion - this.maxSpeed;
         if (excess > 0 && this.damp) {
-            var k = this.damp / global.gameManager.roomSpeed;
-            var drag = excess / (k + 1);
-            var finalvelocity = this.maxSpeed + drag;
+            const k = this.damp / gameManager.roomSpeed;
+            const drag = excess / (k + 1);
+            const finalvelocity = this.maxSpeed + drag;
             this.velocity.x = finalvelocity * this.velocity.x / motion;
             this.velocity.y = finalvelocity * this.velocity.y / motion;
         }
@@ -1388,25 +1388,25 @@ export class Entity extends EventEmitter {
             error(this);
             this.accel.null();
             this.velocity.null();
-            return 0;
+            return;
         }
         if (!this.settings.canGoOutsideRoom) {
             if (Config.round_arena) {
                 const centerPoint = {
-                    x: global.gameManager.room.width - global.gameManager.room.width,
-                    y: global.gameManager.room.height - global.gameManager.room.height
+                    x: gameManager.room.width - gameManager.room.width,
+                    y: gameManager.room.height - gameManager.room.height
                 };
                 const dist = getDistance(this, centerPoint);
-                if (dist > global.gameManager.room.width - global.gameManager.room.width / 2) {
-                    const strength = (dist - global.gameManager.room.width / 2) * Config.room_bound_force / (Config.run_speed * 350);
+                if (dist > gameManager.room.width - gameManager.room.width / 2) {
+                    const strength = (dist - gameManager.room.width / 2) * Config.room_bound_force / (Config.run_speed * 350);
                     this.x = lerp(this.x, centerPoint.x, strength);
                     this.y = lerp(this.y, centerPoint.y, strength);
                 }
             } else {
-                this.accel.x -= Math.min(this.x - this.realSize + global.gameManager.room.width / 2 + 50, 0) * Config.room_bound_force / global.gameManager.roomSpeed;
-                this.accel.x -= Math.max(this.x + this.realSize - global.gameManager.room.width / 2 - 50, 0) * Config.room_bound_force / global.gameManager.roomSpeed;
-                this.accel.y -= Math.min(this.y - this.realSize + global.gameManager.room.height / 2 + 50, 0) * Config.room_bound_force / global.gameManager.roomSpeed;
-                this.accel.y -= Math.max(this.y + this.realSize - global.gameManager.room.height / 2 - 50, 0) * Config.room_bound_force / global.gameManager.roomSpeed;
+                this.accel.x -= Math.min(this.x - this.realSize + gameManager.room.width / 2 + 50, 0) * Config.room_bound_force / gameManager.roomSpeed;
+                this.accel.x -= Math.max(this.x + this.realSize - gameManager.room.width / 2 - 50, 0) * Config.room_bound_force / gameManager.roomSpeed;
+                this.accel.y -= Math.min(this.y - this.realSize + gameManager.room.height / 2 + 50, 0) * Config.room_bound_force / gameManager.roomSpeed;
+                this.accel.y -= Math.max(this.y + this.realSize - gameManager.room.height / 2 - 50, 0) * Config.room_bound_force / gameManager.roomSpeed;
             }
         }
         this.pushAfkIntoBase();
@@ -1418,7 +1418,7 @@ export class Entity extends EventEmitter {
         if (!(this.socket && this.socket.status && this.socket.status.isAFK)) {
             return;
         }
-        const room = global.gameManager.room;
+        const room = gameManager.room;
         if (!room.spawnable) {
             return;
         }
@@ -1462,8 +1462,8 @@ export class Entity extends EventEmitter {
             if (!len) {
                 return;
             }
-            this.accel.x += nx / len * this.acceleration / global.gameManager.roomSpeed;
-            this.accel.y += ny / len * this.acceleration / global.gameManager.roomSpeed;
+            this.accel.x += nx / len * this.acceleration / gameManager.roomSpeed;
+            this.accel.y += ny / len * this.acceleration / gameManager.roomSpeed;
             return;
         }
         // Outside: head for the closest point of the base border, not a tile's center.
@@ -1489,8 +1489,8 @@ export class Entity extends EventEmitter {
         if (!len) {
             return;
         }
-        this.accel.x += (cx - this.x) / len * this.acceleration / global.gameManager.roomSpeed;
-        this.accel.y += (cy - this.y) / len * this.acceleration / global.gameManager.roomSpeed;
+        this.accel.x += (cx - this.x) / len * this.acceleration / gameManager.roomSpeed;
+        this.accel.y += (cy - this.y) / len * this.acceleration / gameManager.roomSpeed;
     }
     contemplationOfMortality() {
         if (this.invuln || this.godmode) {
@@ -1513,13 +1513,13 @@ export class Entity extends EventEmitter {
         }
         // Life-limiting effects
         if (this.settings.diesAtRange) {
-            this.range -= 1 / global.gameManager.roomSpeed;
+            this.range -= 1 / gameManager.roomSpeed;
             if (this.range < 0) {
                 this.kill();
             }
         }
         if (this.settings.diesAtLowSpeed && !this.collisionArray.length && this.velocity.length < this.topSpeed / 2) {
-            this.health.amount -= this.health.getDamage(1 / global.gameManager.roomSpeed);
+            this.health.amount -= this.health.getDamage(1 / gameManager.roomSpeed);
         }
         // Shield regen and damage
         if (this.shield.max) {
@@ -1735,14 +1735,14 @@ export class Entity extends EventEmitter {
             remove(entitiesToAvoid, entitiesToAvoid.indexOf(this));
         }
         // Remove from minimap
-        const i = global.gameManager.minimap.findIndex((entry) => {
+        const i = gameManager.minimap.findIndex((entry) => {
             return entry[0] === this.id;
         });
         if (i != -1) {
-            remove(global.gameManager.minimap, i);
+            remove(gameManager.minimap, i);
         }
         // Remove this from views
-        global.gameManager.views.forEach((v) => v.remove(this));
+        gameManager.views.forEach((v) => v.remove(this));
         // Remove from bullet lists if needed
         if (this.bulletparent != null) {
             remove(this.bulletparent.bulletchildren, this.bulletparent.bulletchildren.indexOf(this)); // the only reason this exists is for bacteria.

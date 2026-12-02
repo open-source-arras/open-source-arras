@@ -1,6 +1,8 @@
+import { gameManager } from "../../../game";
 import { Config } from "../../../loaders/global";
 
 export class Tag {
+    static nextTagBotTeam;
     constructor() {
         this.won = false;
         this.canStart = false;
@@ -44,14 +46,14 @@ export class Tag {
                     Config.tag_data.removeFromTeam(team);
                     const killer = killers.filter((entity) => entity.isPlayer || entity.isBot);
                     if (killer.length) {
-                        global.nextTagBotTeam = killer[0].team;
+                        Tag.nextTagBotTeam = killer[0].team;
                     }
                 });
             }
         };
     }
     checkWin() {
-        if (this.won || !this.canStart || !global.gameManager.clients.length) {
+        if (this.won || !this.canStart || !gameManager.clients.length) {
             return;
         }
         let bestTeam = -1;
@@ -64,7 +66,7 @@ export class Tag {
             return;
         }
         this.won = true;
-        global.gameManager.socketManager.broadcast(
+        gameManager.socketManager.broadcast(
             `${
                 ["BLUE", "GREEN", "RED", "PURPLE", "YELLOW", "ORANGE", "BROWN", "CYAN"][
                     bestTeam
@@ -72,7 +74,7 @@ export class Tag {
             } has won the game!`
         );
         setTimeout(() => {
-            global.gameManager.closeArena();
+            gameManager.closeArena();
         }, 3e3);
     }
     redefine() {

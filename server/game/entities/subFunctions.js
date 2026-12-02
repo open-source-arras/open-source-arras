@@ -1,3 +1,4 @@
+import { gameManager } from "../../game";
 import { entitiesToAvoid } from "../../loaders/global";
 
 export class Activation {
@@ -8,18 +9,20 @@ export class Activation {
     }
     update() {
         if (this.body.skipLife) {
-            return this.active = false;
+            this.active = false;
+            return;
         }
         if (this.body.alwaysActive) {
-            return this.active = true;
+            this.active = true;
+            return;
         }
         if (this.body.isDead()) {
-            return 0;
+            return;
         }
         if (this.active) {
             this.body.addToGrid();
             this.timer = 15;
-            this.active = this.body.isPlayer || this.body.isBot || global.gameManager.views.some((v) => v.check(this.body, 0.6));
+            this.active = this.body.isPlayer || this.body.isBot || gameManager.views.some((v) => v.check(this.body, 0.6));
             return;
         }
 
@@ -27,7 +30,7 @@ export class Activation {
         if (this.body.settings.diesAtRange) {
             this.body.kill();
         }
-        if (!(this.timer--)) {
+        if (this.timer-- > 0) {
             this.active = true;
         }
     }
@@ -63,7 +66,7 @@ const realSizesCache = new Map([
     [2, 1]
 ]);
 
-for (var i = 3; i < 17; i++) {
+for (let i = 3; i < 17; i++) {
     const circum = (2 * Math.PI) / i;
     realSizesCache.set(i, Math.sqrt(circum * (1 / Math.sin(circum))));
 }

@@ -47,8 +47,8 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         this.controllers = [];
         // Initalize
         this.skill = new Skill();
-        this.health = new HealthType(1, "static", 0);
-        this.shield = new HealthType(0, "dynamic");
+        this.health = new HealthType(1, false);
+        this.shield = new HealthType(0, true);
         this.blend = { amount: 0 };
         this.x = position.x;
         this.y = position.y;
@@ -125,7 +125,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         }
         this.controllers = this.controllers.concat(newIO);
     }
-    define(defs, emitEvent = true, overwriteindex = true) {
+    define(defs, _, overwriteindex = true) {
         if (!Array.isArray(defs)) {
             defs = [defs];
         }
@@ -570,12 +570,12 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         this.y += this.stepRemaining * this.velocity.y / gameManager.roomSpeed;
     };
     friction() {
-        var motion = this.velocity.length;
-        var excess = motion - this.maxSpeed;
+        const motion = this.velocity.length;
+        const excess = motion - this.maxSpeed;
         if (excess > 0 && this.damp) {
-            var k = this.damp / gameManager.roomSpeed;
-            var drag = excess / (k + 1);
-            var finalvelocity = this.maxSpeed + drag;
+            const k = this.damp / gameManager.roomSpeed;
+            const drag = excess / (k + 1);
+            const finalvelocity = this.maxSpeed + drag;
             this.velocity.x = finalvelocity * this.velocity.x / motion;
             this.velocity.y = finalvelocity * this.velocity.y / motion;
         }
@@ -588,7 +588,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
             error(this);
             this.accel.null();
             this.velocity.null();
-            return 0;
+            return;
         }
         if (!this.settings.canGoOutsideRoom) {
             if (Config.round_arena) {

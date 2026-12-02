@@ -4,8 +4,8 @@ import { onServerLoaded } from "./server.js";
 import { workerData } from "worker_threads";
 
 import http from "http";
-import ws from "ws";
-import path from "path";
+import { WebSocketServer } from "ws";
+import path, { dirname } from "path";
 
 import { SocketManager } from "./game/network/sockets.js";
 import { Editor } from "./game/network/editor.js";
@@ -13,11 +13,12 @@ import { LagLogger } from "./game/debug/lagLogger.js";
 import { speedcheckloop } from "./game/debug/speedLoop.js";
 import { gameHandler } from "./game/index.js";
 import { gamemodeManager } from "./game/gamemodes/manager.js";
-import { Config, entities, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES, travellingPlayers } from "./loaders/global.js";
+import { Config, entities, grid, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES, travellingPlayers } from "./loaders/global.js";
 import { log, saveToLog } from "./lib/util.js";
 import { irandom, pointInUnitCircle } from "./lib/random.js";
 import { TileEntity } from "./miscFiles/tileEntity.js";
 import { Entity } from "./game/entities/entity.js";
+import { loadRooms } from "./loaders/loader.js";
 
 // Gamemode names
 const getName = (name, data) => {
@@ -105,7 +106,7 @@ const getName = (name, data) => {
 
 // Here is our actual game server
 export class GameServer {
-    constructor(host, gamemode, region, location, webProperties, serverProperties, isfeatured, isHidden, isPrivate, parentPort, loaderGlobal) {
+    constructor(host, gamemode, region, location, webProperties, serverProperties, isfeatured, isHidden, isPrivate, parentPort, launchedOnMainServer) {
         // Override the default settings in Config.js.
         Object.keys(serverProperties).forEach((key) => {
             Config[key] = serverProperties[key];
@@ -126,16 +127,18 @@ export class GameServer {
         this.parentPort = parentPort;
         this.definitionsCombiner = new DefinitionCombiner(
             {
-                groups: path.join(__dirname, "./lib/definitions/groups"),
-                addonsFolder: path.join(__dirname, "./lib/definitions/entityAddons")
+                groups: path.join(dirname(), "./lib/definitions/groups"),
+                addonsFolder: path.join(dirname(), "./lib/definitions/entityAddons")
             }
         );
-        this.loaderGlobal = loaderGlobal;
         if (!Number.isInteger(this.port)) {
             throw Error(`One of your servers (#${this.webProperties.id} at ${this.host}) does not have a valid port set!`);
         };
 
         // Initalize.
+        this.sendTileColorsToClient = false;
+        this.spawnPoint = undefined;
+        this.cannotRespawn = false;
         this.roomSpeed = Config.game_speed;
         this.runSpeed = Config.run_speed;
         this.clients = [];
@@ -155,7 +158,7 @@ export class GameServer {
         this.gameSpeedCheckHandler = new speedcheckloop(this);
 
         // Modify the console log with an instance index on it.
-        if (!global.launchedOnMainServer) {
+        if (!launchedOnMainServer) {
             console._log = console.log;
             console.log = (...args) => this.showConsoleLoggings && console._log(`[I${workerData.index}]`, ...args);
         }
@@ -186,7 +189,7 @@ export class GameServer {
     // Create a new web server class to handle incoming requests
     startWebServer(socketManager) {
     // Create the socket
-        this.wsServer = new ws.WebSocketServer({ noServer: true, perMessageDeflate: Config.per_message_deflate });
+        this.wsServer = new WebSocketServer({ noServer: true, perMessageDeflate: Config.per_message_deflate });
         // Create the http server
         this.httpServer = http.createServer((req, res) => {
             res.setHeader("Access-Control-Allow-Origin", "*");
@@ -201,7 +204,9 @@ export class GameServer {
                         return;
                     }
                     let body = "";
-                    req.on("data", (c) => body += c);
+                    req.on("data", (c) => {
+                        body += c;
+                    });
                     req.on("end", () => {
                         try {
                             const json = JSON.parse(body);
@@ -325,7 +330,7 @@ export class GameServer {
 
             // Get the tile definitions
             if (this.parentPort) {
-                this.loaderGlobal.loadRooms(false);
+                loadRooms(false);
             }
 
             // Also load all mockups if needed.
@@ -373,7 +378,7 @@ export class GameServer {
         if (softStart) {
             // Reset 2 stats so we can respawn.
             this.arenaClosed = false;
-            global.cannotRespawn = false;
+            this.cannotRespawn = false;
             // Redefine the room
             this.defineRoom();
             // Log that we are running again
@@ -570,8 +575,8 @@ export class GameServer {
 
         // If a client doesn't yet know what are we doing, broadcast it to him.
         // But only once
-        if (this.room.sendColorsToClient) {
-            this.room.sendColorsToClient = false;
+        if (this.sendTileColorsToClient) {
+            this.sendTileColorsToClient = false;
             this.socketManager.broadcastRoom();
         }
     }
@@ -626,15 +631,17 @@ export class GameServer {
         let ticks = 0;
         const loop = setInterval(() => {
             ticks++;
-            // If they fail, we close anyway
             if (ticks >= 50) {
-                return clearInterval(loop), this.close(spawnTimeout);
+                clearInterval(loop);
+                this.close(spawnTimeout);
+                return;
             }
 
             let alive = false;
             for (const instance of entities.values()) {
                 if (
-                    (instance.isPlayer && !instance.invuln && !instance.godmode) || instance.isMothership ||
+                    (instance.isPlayer && !instance.invuln && !instance.godmode) ||
+                    instance.isMothership ||
                     instance.isBot ||
                     (instance.isDominator && instance.team !== TEAM_ENEMIES)
                 ) {
@@ -644,7 +651,8 @@ export class GameServer {
 
             // Can we close?
             if (!alive) {
-                clearInterval(loop), this.close(spawnTimeout);
+                clearInterval(loop);
+                this.close(spawnTimeout);
             }
         }, 1000);
     }
@@ -693,8 +701,8 @@ export class GameServer {
                 this.gameHandler.bots = [];
                 this.gameHandler.foods = [];
                 this.gameHandler.nestFoods = [];
-                global.grid.clear();
-                global.spawnPoint = undefined;
+                grid.clear();
+                this.spawnPoint = undefined;
                 this.onEnd();
             }, 1000);
         }, 1000);

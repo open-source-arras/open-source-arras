@@ -7,6 +7,7 @@ import { Class, Config, ensureIsClass } from "../../loaders/global.js";
 import { flattenDefinition, getDistance, time } from "../../lib/util.js";
 import { gauss } from "../../lib/random.js";
 import { BulletEntity } from "./bulletEntity.js";
+import { gameManager } from "../../game.js";
 
 export class Gun extends EventEmitter {
     constructor(body, info) {
@@ -138,7 +139,7 @@ export class Gun extends EventEmitter {
     recoil() {
         if (this.motion || this.position) {
             // Simulate recoil
-            this.motion -= (0.25 * this.position) / global.gameManager.roomSpeed;
+            this.motion -= (0.25 * this.position) / gameManager.roomSpeed;
             this.position += this.motion;
             if (this.position < 0) {
                 // Bouncing off the back
@@ -152,7 +153,7 @@ export class Gun extends EventEmitter {
         if (this.canShoot && !this.body.settings.hasNoRecoil) {
             // Apply recoil to motion
             if (this.motion > 0 || this.body.settings.hasNoReloadDelay) {
-                const recoilForce = (-this.position * this.trueRecoil * this.body.recoilMultiplier * 1.08 / this.body.size) / global.gameManager.roomSpeed;
+                const recoilForce = (-this.position * this.trueRecoil * this.body.recoilMultiplier * 1.08 / this.body.size) / gameManager.roomSpeed;
                 this.body.accel.x += recoilForce * Math.cos(this.recoilDir);
                 this.body.accel.y += recoilForce * Math.sin(this.recoilDir);
             }
@@ -247,7 +248,7 @@ export class Gun extends EventEmitter {
         }
         // Cycle up if we should
         if (shootPermission || !this.waitToCycle) {
-            const speed = this.fixedReload ? global.gameManager.roomSpeed : global.gameManager.runSpeed;
+            const speed = this.fixedReload ? gameManager.roomSpeed : gameManager.runSpeed;
             if (this.cycleTimer < 1) {
                 this.cycleTimer += 1 / (this.settings.reload * speed * (this.calculator == "necro" || this.calculator == "fixed reload" ? 1 : sk.rld));
             }
@@ -262,10 +263,9 @@ export class Gun extends EventEmitter {
         // Firing routines
         if (this.autofire || currentlyPressed) {
             if (this.body.settings.hasNoReloadDelay && shootPermission) {
-                return (
-                    this.shoot(),
-                    this.cycleTimer = this.maxCycleTimer
-                );
+                this.shoot();
+                this.cycleTimer = this.maxCycleTimer;
+                return;
             }
             while (shootPermission && this.cycleTimer >= 1) {
                 this.shoot();
@@ -344,7 +344,7 @@ export class Gun extends EventEmitter {
         }
         spread *= Math.PI / 180;
         // Find speed
-        const vecLength = (this.negRecoil ? -1 : 1) * this.settings.speed * global.gameManager.runSpeed * sk.spd * (1 + shudder);
+        const vecLength = (this.negRecoil ? -1 : 1) * this.settings.speed * gameManager.runSpeed * sk.spd * (1 + shudder);
         const vecAngle = this.angle + this.body.facing + spread;
         const s = new Vector(
             vecLength * Math.cos(vecAngle),
@@ -652,7 +652,7 @@ export class Gun extends EventEmitter {
     }
     getTracking() {
         return {
-            speed: global.gameManager.runSpeed * ((this.bulletStats == "master") ? this.body.skill.spd : this.bulletStats.spd) *
+            speed: gameManager.runSpeed * ((this.bulletStats == "master") ? this.body.skill.spd : this.bulletStats.spd) *
                 this.settings.maxSpeed *
                 this.bulletBodyStats.SPEED,
             range:  Math.sqrt((this.bulletStats == "master") ? this.body.skill.spd : this.bulletStats.spd) *
@@ -685,7 +685,7 @@ export class Gun extends EventEmitter {
     interpret() {
     // Skip if unable to shoot or if we shouldn't care about body stats
         if (!this.canShoot) {
-            return;
+            return null;
         }
 
         const sizeFactor = this.master.size / this.master.SIZE;
@@ -744,7 +744,7 @@ export class Gun extends EventEmitter {
                 break;
         }
         if (this.independentChildren) {
-            return;
+            return null;
         }
         // Go through and make sure we respect its natural properties
         for (const property in out) {

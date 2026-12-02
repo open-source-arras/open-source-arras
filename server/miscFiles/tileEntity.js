@@ -32,8 +32,8 @@ export class TileEntity {
     }
     randomInside() { // What this does is it spawns an entity in a random location inside that tile.
         return {
-            x: global.gameManager.room.tileWidth * (this.gridLoc.x + Math.random()) - global.gameManager.room.width / 2,
-            y: global.gameManager.room.tileHeight * (this.gridLoc.y + Math.random()) - global.gameManager.room.height / 2
+            x: gameManager.room.tileWidth * (this.gridLoc.x + Math.random()) - gameManager.room.width / 2,
+            y: gameManager.room.tileHeight * (this.gridLoc.y + Math.random()) - gameManager.room.height / 2
         };
     }
 };
