@@ -106,7 +106,7 @@ server = http.createServer((req, res) => {
     let ok = true; // Flag to indicate whether we use default API response
     let serversIP = [];
     let clientHeaders = [
-        "/ext/admin",
+        "/ext/admin/",
         "/ext/custom-shape",
         "/ext/editor"
     ];
