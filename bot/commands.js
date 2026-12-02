@@ -127,7 +127,7 @@ async function handleCommand(input) {
             }
             return single(embeds.errorEmbed(authorName, text.controlErrorToReason(err.message, err.data && err.data.detail), "login"));
         }
-        return single(embeds.loginEmbed(authorName, minted.code, config.loginHost));
+        return single(embeds.loginEmbed(authorName, minted.code, config.serverBase));
     }
     if (first === "claim") {
         let inner = text.normalizeCode(tokens.slice(1).join(" "));

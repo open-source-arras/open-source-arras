@@ -91,10 +91,22 @@ function modesEmbed(requestedBy) {
         );
 }
 
-function loginEmbed(requestedBy, code, host) {
+function loginEmbed(requestedBy, code, origin) {
+    let host = origin.replace(/^https?:\/\//, "");
     return base(requestedBy)
         .setTitle("Login Command")
-        .setDescription(`||$ auth ${code}||\nEnter the command above into chat after joining a server at ${host}. Don't share the code with other people! The code will expire in 3 minutes.`);
+        .addFields(
+            {
+                name: `||\`$ auth ${code}\`||`,
+                value: `Enter the command above into chat after joining a server at [${host}](${origin}/). The code will expire in 3 minutes. Use the command \`$ auth clear\` in chat to log out.`,
+                inline: false
+            },
+            {
+                name: "Rules",
+                value: "1. Don't share this code with other people.\n2. Don't use any scripts in-game.\n3. Follow game rules.\nSharing your code or using a script may allow someone else to access your acount and do anything they want to it, including getting it banned. Securing your account is your own responsibility!",
+                inline: false
+            }
+        );
 }
 
 module.exports = { base, errorEmbed, helpEmbed, modesEmbed, loginEmbed };
