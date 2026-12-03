@@ -22,7 +22,8 @@ function shapeJsonType(row) {
         rank: Number(row.rank) || 0,
         class: row.class || null,
         nameColor: row.nameColor || null,
-        spawnAs: row.spawnAs || null
+        spawnAs: row.spawnAs || null,
+        allowEditor: !!row.allowEditor
     };
 }
 
@@ -138,7 +139,8 @@ function createPermissions(store, options = {}) {
             flags: user.flags,
             class: user.class || (type && type.class),
             nameColor: user.nameColor || (type && type.nameColor),
-            spawnAs: user.spawnAs || (type && type.spawnAs)
+            spawnAs: user.spawnAs || (type && type.spawnAs),
+            allowEditor: type ? !!type.allowEditor : false
         };
     }
 

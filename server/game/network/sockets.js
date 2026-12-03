@@ -82,19 +82,12 @@ const encodeRoom = (grid, blackout) => {
 
 class socketManager {
     constructor(parent) {
-        this.permissionsDict = Object.create(null);
         this.clients = parent.clients;
         this.gamemode = parent.gamemode;
         this.players = [];
         this.disconnections = [];
         this.playersReceived = [];
         this.bans = [];
-        // Import permissions
-        for (let entry of require("../../permissions.js")) {
-            if (entry.key != null) {
-                this.permissionsDict[entry.key] = entry;
-            }
-        }
     };
 
     broadcast(message) {
@@ -361,17 +354,13 @@ class socketManager {
                 socket.talk("w", true);
                 if (m.length >= 1) {
                     let key = m[0].toString().trim();
-                    socket.permissions = Object.prototype.hasOwnProperty.call(this.permissionsDict, key) ? this.permissionsDict[key] : undefined;
-                    if (socket.permissions) {
-                        util.log("[INFO]: A socket was verified with a local token.");
-                    } else if (this.resolveKeyWithControl(socket, key)) {
+                    if (this.resolveKeyWithControl(socket, key)) {
                         // Waiting on control; rest happens on arrival.
                         return 1;
-                    } else {
-                        util.log("[WARNING]: A socket failed to verify with a local token.");
                     }
+                    util.log("[WARNING]: A socket failed to verify.");
                     socket.key = key;
-                    setPermissionLevel(socket, socket.permissions?.permissionLevel ?? 0);
+                    setPermissionLevel(socket, 0);
                 }
                 socket.status.verified = true;
                 if (this.clients.length == 1) {
