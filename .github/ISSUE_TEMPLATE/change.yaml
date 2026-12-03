@@ -1,7 +1,7 @@
 name: Change
 description: Suggest something that should be changed or updated
-title: "[Change] "
-labels: ["enhancement"]
+title: "[Change]: "
+type: Feature
 assignees: []
 body:
   - type: markdown
