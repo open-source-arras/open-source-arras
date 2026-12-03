@@ -1,9 +1,8 @@
-import { Config } from "../config.js";
 import { gameManager } from "../game.js";
 import { nearest, timeOfImpact, Vector } from "../game/entities/vector.js";
 import { chance, choose, gauss, irandom, random, randomRange } from "../lib/random.js";
 import { angleDifference, clamp, getDirection, getDistance, getDistanceSquared, lerp } from "../lib/util.js";
-import { entities, targetableEntities, TEAM_ROOM, walls } from "../loaders/global.js";
+import { Config, entities, targetableEntities, TEAM_ROOM, walls } from "../loaders/global.js";
 
 const compressMovementOffsets = [
     { x: 1, y: 0},

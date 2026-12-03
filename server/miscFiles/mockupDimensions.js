@@ -279,12 +279,10 @@ function getDimensionsNormal(Dentity) {
     return getDimensions(Dentity);
 }
 
-function getDimensions(entity) {
+export function getDimensions(entity) {
     const turretsAndProps = entity.turrets.concat(entity.props);
     if (turretsAndProps.length !== 0) {
         return getDimensionsForTurrets(entity);
     }
     return getDimensionsNormal(entity);
 }
-
-export default { getDimensions };

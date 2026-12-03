@@ -1,8 +1,7 @@
 import { combineStats, weaponArray } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import { drone, summoner, machineGun, machineGunner, destroyer } from "../../gunvals.js";
-import { Config } from "../../../../config.js";
-import { Class } from "../../../../loaders/global.js";
+import { Class, Config } from "../../../../loaders/global.js";
 
 const mystical_gun_position = {
     LENGTH: 3.5,

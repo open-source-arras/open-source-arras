@@ -19,12 +19,10 @@ import { buildMockup } from "../../miscFiles/mockups.js";
 import { runKeyCommand } from "../addons/keyCommands.js";
 import { handleChatCommand } from "../chatCommands.js";
 import {
-    gameManager,
     Config,
     entities,
     ensureIsClass,
     servers,
-    protocol,
     Class,
     getTeamColor,
     teamNames,
@@ -44,8 +42,10 @@ import {
     viewGrid
 } from "../../loaders/global.js";
 import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
-import { speedcheckloop } from "../debug/speedLoop.js";
+import { Speedcheckloop } from "../debug/speedLoop.js";
 import { serverStartTime } from "../../lib/util.js";
+import { gameManager } from "../../game.js";
+import protocol from "../../control/protocol.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
@@ -1909,7 +1909,7 @@ export class SocketManager {
         let dailyTank = null;
         // Update most things
         gui.fps.update(
-            Math.min(1, (speedcheckloop.fps / gameManager.roomSpeed / 1000) * 30)
+            Math.min(1, (Speedcheckloop.fps / gameManager.roomSpeed / 1000) * 30)
         );
         gui.color.update(gui.master.teamColor);
         gui.label.update(b.index);

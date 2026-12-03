@@ -2,8 +2,7 @@ import { combineStats, removeUpgrades, attachTank, makeAuto, makeBird, makeDrive
 import { base, smshskl, statnames } from "../../constants.js";
 import { basic, drone, flankGuard, machineGun, pounder, sniper, trap, twin, pelleter, artillery, assassin, setTrap, swarm, destroyer, doubleTwin, gunner, healer, desmos, hunter, hunterSecondary, launcher, marksman, minigun, overseer, rifle, minion, spawner, lowPower, triAngle, triAngleFront, thruster, tripleShot, sunchip, annihilator, atomizer, barricade, battleship, bee, honcho, bigCheese, boomerang, carrier, commander, construct, crossbow, cyclone, dual, gatlingGun, power, hewnDouble, hexaTrapper, machineGunner, maleficitor, nailgun, spam, predator, shotgun, fake, sidewinder, single, skimmer, spreadshot, spreadshotMain, streamliner, hive, tripleTwin, triplet } from "../../gunvals.js";
 import { hybrid, turret, tooltip } from "../../presets.js";
-import { Config } from "../../../../config.js";
-import { key } from "../../../../loaders/global.js";
+import { Config, key } from "../../../../loaders/global.js";
 import { Class } from "../../../../loaders/global.js";
 
 // Basic Tank

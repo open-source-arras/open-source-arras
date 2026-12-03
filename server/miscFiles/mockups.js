@@ -1,7 +1,7 @@
 import { MockupEntity } from "./mockupEntity.js";
-import { getDimensions } from "./mockupDimensions.js";
 import { rounder } from "../lib/util.js";
 import { Class, mockupData, mockupMap } from "../loaders/global.js";
+import { getDimensions } from "./mockupDimensions.js";
 
 function getMockup(e, positionInfo) {
     const turretsAndProps = e.turrets.concat(e.props);

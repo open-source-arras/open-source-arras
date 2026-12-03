@@ -9,7 +9,7 @@ import { dirtyCheck } from "./entities/subFunctions.js";
 import { Vector } from "./entities/vector.js";
 import { Tag } from "./gamemodes/scripts/tag.js";
 
-export class gameHandler {
+export class GameHandler {
     constructor() {
         this.loopCounter = 0;
         this.loophealCounter = 0;

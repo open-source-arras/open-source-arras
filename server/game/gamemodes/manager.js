@@ -13,7 +13,7 @@ import { GroupHandler } from "./scripts/groups.js";
 import { Config } from "../../loaders/global.js";
 import { gameManager } from "../../game.js";
 
-class gamemodeManager {
+export class GamemodeManager {
     constructor() {
         this.gameSiege = new Siege(gameManager);
         this.gameAssault = new Assault(gameManager);
@@ -111,5 +111,3 @@ class gamemodeManager {
         this.gameGroups.redefine(theshit);
     }
 }
-
-export default { gamemodeManager };

@@ -34,7 +34,7 @@ function normalizeIp(ip) {
     return text;
 }
 
-class NodeClient {
+export class NodeClient {
     constructor(gameManager) {
         this.gameManager = gameManager;
         this.nodeId = gameManager.webProperties.id;
@@ -207,7 +207,7 @@ class NodeClient {
     }
     async osaVersion() {
         try {
-            return await import("../../package.json").version;
+            return await import("../../package.json", { type: "json" }).version;
         } catch {
             return "unknown";
         }
@@ -507,5 +507,3 @@ class NodeClient {
         );
     }
 }
-
-export default { NodeClient };

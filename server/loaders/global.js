@@ -1,9 +1,7 @@
 import EventEmitter from "events";
 import HashGrid from "../lib/hashgrid.js";
-import Config from "../config.js";
-import { ran } from "../lib/random.js";
-import { angleDifference, getDistance, loopSmooth, rounder, util } from "../lib/util.js";
-import { protocol } from "../lib/fasttalk.js";
+import * as Config from "../config.js";
+import { angleDifference, getDistance, loopSmooth, rounder } from "../lib/util.js";
 import { MazeGenerator } from "../miscFiles/mazeGenerator.js";
 import { Gun } from "../game/entities/gun.js";
 import { dirtyCheck, remapTarget } from "../game/entities/subFunctions.js";
@@ -941,4 +939,4 @@ function loadAllMockups(logText = true) {
     }
 };
 
-export { Events, Config, ran, util, protocol, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, key, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, Class, tileClass, classMap, ensureIsClass, ensureIsManager, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, convertExportsToClass, makeHitbox, wallTypes, becomeBulletChildren, loadAllMockups, clearClasses };
+export { Events, Config, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, key, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, Class, tileClass, classMap, ensureIsClass, ensureIsManager, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, convertExportsToClass, makeHitbox, wallTypes, becomeBulletChildren, loadAllMockups, clearClasses };

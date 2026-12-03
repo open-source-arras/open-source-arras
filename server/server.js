@@ -1,5 +1,5 @@
 import { log, rounder, saveToLog, time, warn } from "./lib/util.js";
-import { addonAuthorInfos, loadAllMockups, servers, travellingPlayers } from "./loaders/global.js";
+import { addonAuthorInfos, Config, loadAllMockups, servers, travellingPlayers } from "./loaders/global.js";
 import { DefinitionCombiner } from "./lib/definitions/combined.js";
 
 // Log startup messages
@@ -7,34 +7,18 @@ console.log("Starting up...");
 console.log("Importing modules...\n");
 
 import { dirname, join } from "path";
-import { readFileSync, readdirSync, existsSync, lstatSync, createReadStream } from "fs";
+import { readdirSync, existsSync, lstatSync, createReadStream } from "fs";
 import { createServer } from "http";
-import { version } from "../package.json";
+import { version } from "../package.json" with { type: "json" };
 
 import { Worker } from "worker_threads";
 
 // Increase the stack trace limit for better debugging
 Error.stackTraceLimit = Infinity;
 
-// Optional .env. Missing file is fine, defaults and generated keys cover it.
-import { dotenv } from "./lib/dotenv.js";
-try {
-    const envContent = readFileSync(join(dirname(), "./.env")).toString();
-    const environment = dotenv(envContent);
-    // Exported env vars win over the file.
-    for (const key in environment) {
-        if (process.env[key] === undefined) {
-            process.env[key] = environment[key];
-        }
-    }
-} catch (err) {
-    console.log(`No server/.env, using defaults. (${err.message})`);
-}
-
 // Load all necessary modules and files via the loader
 import { loadRooms, creationDate, creationTime } from "./loaders/loader.js";
 import { GameServer } from "./game.js";
-import { Config } from "./config.js";
 import { WebSocketServer } from "ws";
 
 // Load definitions and tile definitions
@@ -354,7 +338,7 @@ function loadGameServer(host, gamemode, region, location, webProperties, propert
 // Server Loaded Callback
 let loadedServers = 0;
 const webPort = parseInt(Config.host.split(":")[1]);
-function onServerLoaded() {
+export function onServerLoaded() {
     loadedServers++;
     // Once all servers are loaded, log the status and routing table
     if (loadedServers >= servers.length) {
@@ -371,8 +355,6 @@ function onServerLoaded() {
         console.log(`[WS] Listening on port ${webPort}`);
     }
 };
-
-export default {onServerLoaded};
 
 // Start the HTTP Server & Load Game Servers
 server.listen(webPort, () => {

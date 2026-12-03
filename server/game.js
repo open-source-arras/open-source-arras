@@ -10,9 +10,8 @@ import { dirname, join } from "path";
 import { SocketManager } from "./game/network/sockets.js";
 import { Editor } from "./game/network/editor.js";
 import { LagLogger } from "./game/debug/lagLogger.js";
-import { speedcheckloop } from "./game/debug/speedLoop.js";
-import { gameHandler } from "./game/index.js";
-import { gamemodeManager } from "./game/gamemodes/manager.js";
+import { Speedcheckloop } from "./game/debug/speedLoop.js";
+import { GameHandler } from "./game/index.js";
 import { Config, entities, grid, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES, travellingPlayers } from "./loaders/global.js";
 import { log, saveToLog } from "./lib/util.js";
 import { irandom, pointInUnitCircle } from "./lib/random.js";
@@ -20,6 +19,8 @@ import { TileEntity } from "./miscFiles/tileEntity.js";
 import { Entity } from "./game/entities/entity.js";
 import { loadRooms } from "./loaders/loader.js";
 import { NodeClient } from "./game/nodeClient.js";
+import { GamemodeManager } from "./game/gamemodes/manager.js";
+import { ServerTravelHandler } from "./game/addons/serverTravel.js";
 
 // Gamemode names
 const getName = (name, data) => {
@@ -154,8 +155,8 @@ export class GameServer {
         this.lagLogger = new LagLogger();
         this.socketManager = new SocketManager(this);
         this.editor = new Editor(this);
-        this.gameHandler = new gameHandler(this);
-        this.gameSpeedCheckHandler = new speedcheckloop(this);
+        this.gameHandler = new GameHandler(this);
+        this.gameSpeedCheckHandler = new Speedcheckloop(this);
 
         // Modify the console log with an instance index on it.
         if (!launchedOnMainServer) {
@@ -164,7 +165,7 @@ export class GameServer {
         }
 
         // Don't forget to bind our manager!
-        this.gamemodeManager = new gamemodeManager(this);
+        this.gamemodeManager = new GamemodeManager(this);
 
         // Link up to control. Game runs fine without it.
         this.nodeClient = null;
@@ -375,8 +376,7 @@ export class GameServer {
                 this.serverTravelHandler = [];
                 for (let i = 0; i < Config.server_travel.length; i++) {
                     const instance = Config.server_travel[i];
-                    const serverTravelModule = await import("./game/addons/serverTravel.js");
-                    this.serverTravelHandler[i] = new serverTravelModule.serverTravelHandler(instance, instance.portal_properties.spawn_chance, instance.portal_properties.color);
+                    this.serverTravelHandler[i] = new ServerTravelHandler(instance, instance.portal_properties.spawn_chance, instance.portal_properties.color);
                     setInterval(() => {
                         let y = 1;
                         if (Config.server_travel_properties.portals) {

@@ -76,7 +76,7 @@ const Portal = class {
         }, duration);
     }
 };
-export class serverTravelHandler {
+export class ServerTravelHandler {
     constructor(self, spawnChance, color) {
         this.self = self;
         this.spawnChance = spawnChance;

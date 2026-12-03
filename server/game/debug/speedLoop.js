@@ -4,7 +4,7 @@ import { entities, Config } from "../../loaders/global.js";
 import { loops, activation, collide, minimap, physics, life, though, selfie, network, master } from "./logs.js";
 
 // This is the checking loop. Runs at 1Hz.
-export class speedcheckloop {
+export class Speedcheckloop {
     static fps = "Unknown";
     constructor() {
         this.fails = 0;
@@ -24,7 +24,7 @@ export class speedcheckloop {
         const sum = masterrecord.average + playertime.average;
         const loopCount = loops.getTallyCount();
 
-        speedcheckloop.fps = (1000 / sum).toFixed(2);
+        Speedcheckloop.fps = (1000 / sum).toFixed(2);
         for (const e of entities.values()) {
             if (e.isPlayer && e.socket) {
                 e.socket.talk("svInfo", gameManager.name, (sum).toFixed(1));

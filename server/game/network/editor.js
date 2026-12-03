@@ -52,7 +52,7 @@ function stringify(obj) {
     throw new Error(`Unreachable: 'typeof obj' is ${typeof obj}`);
 }
 
-class Editor {
+export class Editor {
     constructor(gameServer) {
         this.gameServer = gameServer;
     }
@@ -205,5 +205,3 @@ class Editor {
         ws.send(JSON.stringify(response));
     }
 }
-
-export default { Editor };

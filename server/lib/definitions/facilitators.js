@@ -1,6 +1,5 @@
-import { Config } from "../../config.js";
 import { Entity } from "../../game/entities/entity.js";
-import { ensureIsClass, Class } from "../../loaders/global.js";
+import { ensureIsClass, Class, Config } from "../../loaders/global.js";
 import { getReversedJackpot } from "../util.js";
 import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./constants.js";
 import { swarm, battleship, basic, flankGuard, triAngle, thruster, trap, triAngleFront, minion, spawner, drone, honcho, pelleter, power, twin, overseer, satellite, autoTurret, aura, doper } from "./gunvals.js";

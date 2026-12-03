@@ -1,7 +1,6 @@
-import { Config } from "../config.js";
 import { gameManager } from "../game.js";
 import { time, warn, log } from "../lib/util.js";
-import { setPermissionLevel, mockupData, getTeamColor, entities, permissionLevelValue, loadAllMockups, mockupMap, clearClasses } from "../loaders/global.js";
+import { setPermissionLevel, mockupData, getTeamColor, entities, permissionLevelValue, loadAllMockups, mockupMap, clearClasses, Config } from "../loaders/global.js";
 
 const prefix = "$";
 

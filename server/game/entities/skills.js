@@ -1,4 +1,4 @@
-import { Config } from "../../config.js";
+import { Config } from "../../loaders/global.js";
 
 const skcnv = {
     rld: 0,
