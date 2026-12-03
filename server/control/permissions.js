@@ -68,7 +68,7 @@ function createPermissions(store, options = {}) {
     }
 
     async function getUser(discordId) {
-        return shape(await store.get("SELECT * FROM users WHERE discord_id = ?", [discordId]));
+        return shape(store.get("SELECT * FROM users WHERE discord_id = ?", [discordId]));
     }
 
     async function upsertUser({ discordId, type = DEFAULT_TYPE, flags = [], class: cls = null, nameColor = null, spawnAs = null }) {
@@ -99,14 +99,14 @@ function createPermissions(store, options = {}) {
             spawn_as: spawnAs,
             updated_at: now()
         };
-        let existing = await store.get("SELECT discord_id FROM users WHERE discord_id = ?", [discordId]);
+        let existing = store.get("SELECT discord_id FROM users WHERE discord_id = ?", [discordId]);
         if (existing) {
-            await store.run(
+            store.run(
                 "UPDATE users SET type = ?, flags = ?, class = ?, name_color = ?, spawn_as = ?, updated_at = ? WHERE discord_id = ?",
                 [row.type, row.flags, row.class, row.name_color, row.spawn_as, row.updated_at, discordId]
             );
         } else {
-            await store.run(
+            store.run(
                 "INSERT INTO users (discord_id, type, flags, class, name_color, spawn_as, revoked, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)",
                 [discordId, row.type, row.flags, row.class, row.name_color, row.spawn_as, now(), row.updated_at]
             );
@@ -115,12 +115,12 @@ function createPermissions(store, options = {}) {
     }
 
     async function setRevoked(discordId, revoked) {
-        let result = await store.run("UPDATE users SET revoked = ?, updated_at = ? WHERE discord_id = ?", [revoked ? 1 : 0, now(), discordId]);
+        let result = store.run("UPDATE users SET revoked = ?, updated_at = ? WHERE discord_id = ?", [revoked ? 1 : 0, now(), discordId]);
         return result.changes > 0;
     }
 
     async function listUsers() {
-        let rows = await store.all("SELECT * FROM users ORDER BY updated_at DESC");
+        let rows = store.all("SELECT * FROM users ORDER BY updated_at DESC");
         return rows.map(shape);
     }
 

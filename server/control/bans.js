@@ -18,16 +18,16 @@ function createBans(store, options = {}) {
     }
 
     async function bumpVersion() {
-        await store.run(
+        store.run(
             "INSERT INTO kv (key, value) VALUES ('ban_version', '1') " +
             "ON CONFLICT(key) DO UPDATE SET value = CAST(kv.value AS INTEGER) + 1"
         );
-        let row = await store.get("SELECT value FROM kv WHERE key = 'ban_version'");
+        let row = store.get("SELECT value FROM kv WHERE key = 'ban_version'");
         return Number(row.value);
     }
 
     async function version() {
-        let row = await store.get("SELECT value FROM kv WHERE key = 'ban_version'");
+        let row = store.get("SELECT value FROM kv WHERE key = 'ban_version'");
         return row ? Number(row.value) : 0;
     }
 
@@ -41,7 +41,7 @@ function createBans(store, options = {}) {
             createdAt: now(),
             expiresAt
         };
-        await store.run(
+        store.run(
             "INSERT INTO bans (id, ip, reason, actor, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
             [entry.id, entry.ip, entry.reason, entry.actor, entry.createdAt, entry.expiresAt]
         );
@@ -50,13 +50,13 @@ function createBans(store, options = {}) {
     }
 
     async function removeBan(id) {
-        let result = await store.run("DELETE FROM bans WHERE id = ?", [id]);
+        let result = store.run("DELETE FROM bans WHERE id = ?", [id]);
         if (result.changes === 0) return { ok: false, error: "unknown_ban" };
         return { ok: true, version: await bumpVersion() };
     }
 
     async function prune() {
-        await store.run("DELETE FROM bans WHERE expires_at IS NOT NULL AND expires_at <= ?", [now()]);
+        store.run("DELETE FROM bans WHERE expires_at IS NOT NULL AND expires_at <= ?", [now()]);
     }
 
     async function listBans() {
@@ -68,7 +68,7 @@ function createBans(store, options = {}) {
     async function checkIp(ip) {
         if (typeof ip !== "string" || ip.length === 0) return null;
         await prune();
-        let bans = await store.all("SELECT * FROM bans");
+        let bans = store.all("SELECT * FROM bans");
         for (let ban of bans) {
             try {
                 let rules = new net.BlockList();
