@@ -1,7 +1,7 @@
 name: New Feature
 description: Suggest an idea for this project
-title: "[New Feature] "
-labels: ["enhancement"]
+title: "[New Feature]: "
+type: Feature
 assignees: []
 body:
   - type: markdown
