@@ -150,20 +150,24 @@ server = http.createServer((req, res) => {
     // Handle specific API endpoints based on the request URL
     switch (pathname) {
         case "/getServers.json": {
-            // Serve a list of active servers
-            readString = JSON.stringify(servers.filter((s) => s).map((server) => ({
-                ip: server.ip,
-                players: server.players,
-                maxPlayers: server.maxPlayers,
-                id: server.id,
-                featured: server.featured,
-                hidden: server.hidden,
-                private: server.private,
-                region: server.region,
-                location: server.location,
-                gameMode: server.gameMode,
-                uptime: formatUptime(util.time())
-            })));
+            // Control registry covers local and remote nodes; fall back
+            if (global.controlHandle) {
+                readString = JSON.stringify(require("./control/serverList.js").snapshotToList(global.controlHandle.registry.snapshot()));
+            } else {
+                readString = JSON.stringify(servers.filter((s) => s).map((server) => ({
+                    ip: server.ip,
+                    players: server.players,
+                    maxPlayers: server.maxPlayers,
+                    id: server.id,
+                    featured: server.featured,
+                    hidden: server.hidden,
+                    private: server.private,
+                    region: server.region,
+                    location: server.location,
+                    gameMode: server.gameMode,
+                    uptime: formatUptime(util.time())
+                })));
+            }
         } break;
         case "/getSkins.json": {
             readString = JSON.stringify(fs.readdirSync(path.join(publicRoot, "img/skins"))
