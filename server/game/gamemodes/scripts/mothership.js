@@ -1,8 +1,8 @@
-import { gameManager } from "../../../game";
-import { choose } from "../../../lib/random";
-import { getTeamColor, Config, getTeamName, getWeakestTeam, entities } from "../../../loaders/global";
-import { ioTypes } from "../../../miscFiles/controllers";
-import { Entity } from "../../entities/entity";
+import { gameManager } from "../../../game.js";
+import { choose } from "../../../lib/random.js";
+import { getTeamColor, Config, getTeamName, getWeakestTeam, entities } from "../../../loaders/global.js";
+import { ioTypes } from "../../../miscFiles/controllers.js";
+import { Entity } from "../../entities/entity.js";
 
 const today = new Date();
 const thanksgiving = (today.getMonth() === 10 && today.getDay() === 4 && today.getDate() >= 22 && today.getDate() <= 28) || Config.force_thanksgiving;

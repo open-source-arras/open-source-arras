@@ -1,8 +1,8 @@
 // Executes control bus commands against the live game. Every handler is
 // pure game logic on implicit globals, and everything entity-touching runs
 
-import { gameManager } from "../../game";
-import { Config, setSyncedTimeout } from "../../loaders/global";
+import { gameManager } from "../../game.js";
+import { Config, setSyncedTimeout } from "../../loaders/global.js";
 
 // deferred on the game tick so a command can never race the physics loop.
 function targets(gameManager, playerIds) {

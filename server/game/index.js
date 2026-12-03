@@ -1,13 +1,13 @@
-import { gameManager } from "../game";
-import { choose, chooseBossName, chooseBotName, chooseChance, irandomRange, randomAngle } from "../lib/random";
-import { listify, remove, time } from "../lib/util";
-import { Class, Config, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "../loaders/global";
-import { advancedcollide, firmcollide, firmcollidehard, mazewallcollide, mazewallcustomcollide, mooncollide, simplecollide } from "../miscFiles/collisionFunctions";
-import { activation, collide, entities, life, loops, master, physics, selfie } from "./debug/logs";
-import { Entity } from "./entities/entity";
-import { dirtyCheck } from "./entities/subFunctions";
-import { Vector } from "./entities/vector";
-import { Tag } from "./gamemodes/scripts/tag";
+import { gameManager } from "../game.js";
+import { choose, chooseBossName, chooseBotName, chooseChance, irandomRange, randomAngle } from "../lib/random.js";
+import { listify, remove, time } from "../lib/util.js";
+import { Class, Config, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "../loaders/global.js";
+import { advancedcollide, firmcollide, firmcollidehard, mazewallcollide, mazewallcustomcollide, mooncollide, simplecollide } from "../miscFiles/collisionFunctions.js";
+import { activation, collide, entities, life, loops, master, physics, selfie } from "./debug/logs.js";
+import { Entity } from "./entities/entity.js";
+import { dirtyCheck } from "./entities/subFunctions.js";
+import { Vector } from "./entities/vector.js";
+import { Tag } from "./gamemodes/scripts/tag.js";
 
 export class gameHandler {
     constructor() {

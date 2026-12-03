@@ -3,7 +3,7 @@ import { doubleTwin, tripleTwin, basic, machineGun, gatlingGun, central, blaster
 import { makeAuto as _makeAuto, hybrid, makeFore as _makeFore } from "../../presets.js";
 import { better_retrograde, label_correction } from "../../groups/tanks/retrograde.js";
 import "./turrets.js";
-import { Class } from "../../../loaders/global";
+import { Class } from "../../../loaders/global.js";
 import { Config } from "../../../../loaders/global.js";
 
 if (!better_retrograde) return;

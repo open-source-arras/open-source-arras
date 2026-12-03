@@ -2,7 +2,7 @@ import { combineStats, removeUpgrades, makeAuto, makeBattle, makeBird, makeCap, 
 import { base, statnames } from "../../constants.js";
 import { basic, machineGun, diesel, drone, doper, honcho as _honcho, trapSpray, trap, pen, twin, swarm, gunner, minigun, tripleShot, minion, spawner as _spawner, flankGuard, sniper, assassin, hunter, hunterSecondary, overseer as _overseer, doubleTwin, rifle, lowPower, pelleter, jalopy, megaTrap, cyclone, sunchip, productionist, triAngle, thruster, artillery, pounder, destroyer, railgun, power, launcher, rocketeer, healer, spam, tripleTwin, nailgun, single, gatlingGun, central, hewnDouble, hexaTrapper, spreadshot, spreadshotMain, battleship, carrier, dustStorm, maleficitor, setTrap, triplet, quintuplet } from "../../gunvals.js";
 import { makeAuto as _makeAuto, hybrid, makeFore as _makeFore, placeholder as _placeholder, tooltip } from "../../presets.js";
-import { Class } from "../../../loaders/global";
+import { Class } from "../../../loaders/global.js";
 import { makeBomber, makeDope } from "../../facilitators.js";
 import g from "../../gunvals.js";
 import preset from "../../presets.js";

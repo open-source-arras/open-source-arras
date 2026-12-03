@@ -1,6 +1,6 @@
 import { readdirSync } from "fs";
 import { dirname, resolve } from "path";
-import { Config } from "./global";
+import { Config } from "./global.js";
 
 const groups = readdirSync(resolve(dirname(), "../game/gamemodes/tiles/"));
 const loadRooms = (log = false) => {

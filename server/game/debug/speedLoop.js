@@ -1,7 +1,7 @@
-import { gameManager } from "../../game";
-import { warn, error } from "../../lib/util";
-import { entities, Config } from "../../loaders/global";
-import { loops, activation, collide, minimap, physics, life, though, selfie, network, master } from "./logs";
+import { gameManager } from "../../game.js";
+import { warn, error } from "../../lib/util.js";
+import { entities, Config } from "../../loaders/global.js";
+import { loops, activation, collide, minimap, physics, life, though, selfie, network, master } from "./logs.js";
 
 // This is the checking loop. Runs at 1Hz.
 export class speedcheckloop {

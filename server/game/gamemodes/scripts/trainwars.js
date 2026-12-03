@@ -1,8 +1,8 @@
 // Thanks to Damocles
 // https://discord.com/channels/366661839620407297/508125275675164673/1114907447195349074
 
-import { clamp } from "../../../lib/util";
-import { entities } from "../../../loaders/global";
+import { clamp } from "../../../lib/util.js";
+import { entities } from "../../../loaders/global.js";
 
 export class Train {
     loop() {

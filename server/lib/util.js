@@ -1,4 +1,4 @@
-import { ensureIsClass } from "../loaders/global";
+import { ensureIsClass } from "../loaders/global.js";
 
 const addArticle = (string) => {
     const article = /^[aeiou]/i.test(string) ? "an" : "a";

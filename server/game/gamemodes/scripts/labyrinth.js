@@ -1,7 +1,7 @@
-import { randomAngle } from "../../../lib/random";
-import { remove } from "../../../lib/util";
-import { Config, entities, getRealSizeLazy, makeHitbox, MazeGenerator, walls } from "../../../loaders/global";
-import { Entity } from "../../entities/entity";
+import { randomAngle } from "../../../lib/random.js";
+import { remove } from "../../../lib/util.js";
+import { Config, entities, getRealSizeLazy, makeHitbox, MazeGenerator, walls } from "../../../loaders/global.js";
+import { Entity } from "../../entities/entity.js";
 
 export class Labyrinth {
     constructor(gameManager) {

@@ -6,7 +6,7 @@
 import { ensureIsClass } from "../../../../loaders/global.js";
 import { base } from "../../constants.js";
 import { makeMenu } from "../../facilitators.js";
-import { Class } from "../../../loaders/global";
+import { Class } from "../../../loaders/global.js";
 
 // This addon is disabled by default.
 // You can also disable addons by not making them end with ".js"

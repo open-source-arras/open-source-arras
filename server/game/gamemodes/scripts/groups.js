@@ -1,5 +1,5 @@
-import { choose } from "../../../lib/random";
-import { Config } from "../../../loaders/global";
+import { choose } from "../../../lib/random.js";
+import { Config } from "../../../loaders/global.js";
 
 let activeGroups = [];
 const getID = () => {

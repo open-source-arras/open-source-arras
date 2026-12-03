@@ -1,8 +1,8 @@
-import { gameManager } from "../../../game";
-import { choose } from "../../../lib/random";
-import { TEAM_ENEMIES, getTeamName, key, getTeamColor, TEAM_ROOM, Config, isPlayerTeam } from "../../../loaders/global";
-import { ioTypes } from "../../../miscFiles/controllers";
-import { Entity } from "../../entities/entity";
+import { gameManager } from "../../../game.js";
+import { choose } from "../../../lib/random.js";
+import { TEAM_ENEMIES, getTeamName, key, getTeamColor, TEAM_ROOM, Config, isPlayerTeam } from "../../../loaders/global.js";
+import { ioTypes } from "../../../miscFiles/controllers.js";
+import { Entity } from "../../entities/entity.js";
 
 export class Domination {
     constructor() {

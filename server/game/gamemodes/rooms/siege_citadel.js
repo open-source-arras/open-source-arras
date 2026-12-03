@@ -1,4 +1,4 @@
-import { tileClass } from "../../../loaders/global";
+import { tileClass } from "../../../loaders/global.js";
 
 const {
     normal: ____,

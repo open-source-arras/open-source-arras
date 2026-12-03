@@ -1,4 +1,4 @@
-import { Config, TEAM_BLUE, Tile, tileClass } from "../../../loaders/global";
+import { Config, TEAM_BLUE, Tile, tileClass } from "../../../loaders/global.js";
 
 tileClass.outBorder = new Tile({
     COLOR: "white",

@@ -1,6 +1,6 @@
-import { choose } from "../../../lib/random";
-import { Config, Tile, tileClass } from "../../../loaders/global";
-import { entities } from "../../debug/logs";
+import { choose } from "../../../lib/random.js";
+import { Config, Tile, tileClass } from "../../../loaders/global.js";
+import { entities } from "../../debug/logs.js";
 
 const launchForce = 7500;
 const gravity = 33500;

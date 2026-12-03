@@ -1,6 +1,6 @@
-import { gameManager } from "../../game";
-import { choose } from "../../lib/random";
-import { Entity } from "../entities/entity";
+import { gameManager } from "../../game.js";
+import { choose } from "../../lib/random.js";
+import { Entity } from "../entities/entity.js";
 
 
 async function getServer(server) {

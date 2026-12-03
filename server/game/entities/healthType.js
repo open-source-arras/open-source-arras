@@ -1,4 +1,4 @@
-import { clamp } from "../../lib/util";
+import { clamp } from "../../lib/util.js";
 
 export class HealthType {
     constructor(health, isDynamic) {

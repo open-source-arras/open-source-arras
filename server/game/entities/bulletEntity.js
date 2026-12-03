@@ -1,5 +1,5 @@
-import { Gun } from "./gun";
-import { Vector } from "./vector";
+import { Gun } from "./gun.js";
+import { Vector } from "./vector.js";
 import { Activation, getRealSizeLazy } from "./subFunctions.js";
 import { Color } from "../../miscFiles/color.js";
 import { HealthType } from "./healthType.js";

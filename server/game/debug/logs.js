@@ -1,4 +1,4 @@
-import { averageArray, sumArray } from "../../lib/util";
+import { averageArray, sumArray } from "../../lib/util.js";
 
 class Logger {
     constructor() {

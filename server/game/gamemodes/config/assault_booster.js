@@ -1,4 +1,4 @@
-import { TEAM_BLUE } from "../../../loaders/global";
+import { TEAM_BLUE } from "../../../loaders/global.js";
 
 export const mode = "tdm";
 export const teams = 2;

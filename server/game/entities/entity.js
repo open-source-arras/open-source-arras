@@ -1,8 +1,8 @@
 import EventEmitter from "events";
 import { combineStats } from "../../lib/definitions/facilitators.js";
-import { Gun } from "./gun";
+import { Gun } from "./gun.js";
 import { bringToLife, chats, Class, classMap, Config, defineSplit, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities } from "../../loaders/global.js";
-import { Vector } from "./vector";
+import { Vector } from "./vector.js";
 import { buildMockup } from "../../miscFiles/mockups.js";
 import { Activation, getRealSizeLazy } from "./subFunctions.js";
 import { Color } from "../../miscFiles/color.js";

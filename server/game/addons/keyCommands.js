@@ -1,8 +1,8 @@
-import { gameManager } from "../../game";
-import { getDistance } from "../../lib/util";
-import { Class, classMap, Config, entities, getTeamColor, key, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW, wallTypes } from "../../loaders/global";
-import { Entity } from "../entities/entity";
-import { createRadialSelector, getRealSizeLazy } from "../entities/subFunctions";
+import { gameManager } from "../../game.js";
+import { getDistance } from "../../lib/util.js";
+import { Class, classMap, Config, entities, getTeamColor, key, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW, wallTypes } from "../../loaders/global.js";
+import { Entity } from "../entities/entity.js";
+import { createRadialSelector, getRealSizeLazy } from "../entities/subFunctions.js";
 
 function init() {
     const useOldMenu = false;

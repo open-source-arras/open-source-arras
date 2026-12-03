@@ -1,4 +1,4 @@
-import { Class } from "../../../loaders/global";
+import { Class } from "../../../loaders/global.js";
 
 // As a shader guy this fucking sucks and its a scam!!!
 // -Taureon

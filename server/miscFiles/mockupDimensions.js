@@ -1,5 +1,5 @@
-import { getRealSizeLazy } from "../game/entities/subFunctions";
-import { rounder } from "../lib/util";
+import { getRealSizeLazy } from "../game/entities/subFunctions.js";
+import { rounder } from "../lib/util.js";
 
 let endPoints;
 function getDimensionsForTurrets(Dentity) { // This is specialy made for turrets, the current dimensions handler does not like turrets

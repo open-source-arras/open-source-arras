@@ -1,4 +1,4 @@
-import { Tile, tileClass } from "../../../loaders/global";
+import { Tile, tileClass } from "../../../loaders/global.js";
 
 tileClass.abase2 = new Tile({
     COLOR: "green",

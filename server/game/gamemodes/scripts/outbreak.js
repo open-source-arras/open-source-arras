@@ -1,7 +1,7 @@
-import { gameManager } from "../../../game";
-import { Config, ensureIsClass } from "../../../loaders/global";
-import { ioTypes } from "../../../miscFiles/controllers";
-import { Entity } from "../../entities/entity";
+import { gameManager } from "../../../game.js";
+import { Config, ensureIsClass } from "../../../loaders/global.js";
+import { ioTypes } from "../../../miscFiles/controllers.js";
+import { Entity } from "../../entities/entity.js";
 
 export class Outbreak {
     constructor() {

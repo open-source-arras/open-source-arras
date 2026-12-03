@@ -1,8 +1,8 @@
-import { Config } from "../../../config";
-import { randomAngle } from "../../../lib/random";
-import { ensureIsClass, Tile, tileClass } from "../../../loaders/global";
-import { Entity } from "../../entities/entity";
-import { dirtyCheck } from "../../entities/subFunctions";
+import { Config } from "../../../config.js";
+import { randomAngle } from "../../../lib/random.js";
+import { ensureIsClass, Tile, tileClass } from "../../../loaders/global.js";
+import { Entity } from "../../entities/entity.js";
+import { dirtyCheck } from "../../entities/subFunctions.js";
 
 const placeRoids = (defs, tile, room, gameManager) => {
     for (let [def, amount] of defs) {

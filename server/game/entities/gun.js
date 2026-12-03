@@ -1,5 +1,5 @@
 import EventEmitter from "events";
-import { Vector } from "./vector";
+import { Vector } from "./vector.js";
 import { Color } from "../../miscFiles/color.js";
 import { Skill } from "./skills.js";
 import { Entity } from "./entity.js";

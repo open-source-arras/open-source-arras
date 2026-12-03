@@ -1,4 +1,4 @@
-import { Class, Config } from "../../../../loaders/global";
+import { Class, Config } from "../../../../loaders/global.js";
 
 if (Config.march_madness) {
     const s = Math.floor(Math.random() * 5) + 1;

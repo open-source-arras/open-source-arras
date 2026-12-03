@@ -2,7 +2,7 @@
 // Adds a simple ratelimit for sending too many messages.
 // Allows you to spam if you have the allowSpam flag in your permissions.
 
-import { Config, Events } from "../../loaders/global";
+import { Config, Events } from "../../loaders/global.js";
 
 const recent = {};
 const ratelimit = 3;

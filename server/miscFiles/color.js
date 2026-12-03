@@ -1,4 +1,4 @@
-import { gameManager } from "../game";
+import { gameManager } from "../game.js";
 
 export class Color {
     #base = -1;

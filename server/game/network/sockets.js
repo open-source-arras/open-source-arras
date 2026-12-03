@@ -4,7 +4,7 @@ import {
     log,
     remove, time,
     warn
-} from "../../lib/js";
+} from "../../lib/js.js";
 
 import * as crypto from "crypto";
 import * as net from "net";

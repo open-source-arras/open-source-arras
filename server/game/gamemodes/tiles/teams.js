@@ -1,5 +1,5 @@
-import { Config, getTeamColor, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW, Tile, tileClass } from "../../../loaders/global";
-import { Entity } from "../../entities/entity";
+import { Config, getTeamColor, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW, Tile, tileClass } from "../../../loaders/global.js";
+import { Entity } from "../../entities/entity.js";
 
 const spawnPermanentBaseProtector = (loc, team) => {
     const o = new Entity(loc);
