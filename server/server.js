@@ -191,12 +191,25 @@ server = http.createServer((req, res) => {
         } break;
         
         case "/api/getAddonAuthors": {
-            if (!query.token || query.token !== process.env.DEVELOPER) {
-                res.writeHead(403);
-                res.end("Forbidden");
+            ok = false;
+            let auth = global.controlHandle && global.controlHandle.auth;
+            if (!auth) {
+                res.writeHead(503);
+                res.end("Service Unavailable");
                 return;
             }
-            readString = JSON.stringify(global.addonAuthorInfos);
+            auth.resolveSecret(query.token || "").then((identity) => {
+                if (!identity || !identity.allowEditor) {
+                    res.writeHead(403);
+                    res.end("Forbidden");
+                    return;
+                }
+                res.writeHead(200, { "Content-Type": "application/json" });
+                res.end(JSON.stringify(global.addonAuthorInfos));
+            }, () => {
+                res.writeHead(500);
+                res.end("Error");
+            });
         } break;
 
         case "/api/sendPlayer": {
