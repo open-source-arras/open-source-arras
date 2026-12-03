@@ -430,7 +430,7 @@ const commands = [
     {
         command: ["join", "j"],
         description: "Connects you to another server",
-        permissionLevel: 8,
+        permissionLevel: 7,
         hidden: true,
         run: ({ args, socket }) => {
             if (!args[0]) {
@@ -478,7 +478,7 @@ const commands = [
     {
         command: ["developer", "dev", "d"],
         description: "Developer commands, go troll some players or just take a look for yourself.",
-        permissionLevel: 8,
+        permissionLevel: 7,
         run: ({ socket, args, gameManager }) => {
             let sendAvailableDevCommandsMessage = () => {
                 let lines = [
