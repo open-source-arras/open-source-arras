@@ -273,6 +273,14 @@ class NodeClient {
         );
     }
 
+    revokeSecret(secret) {
+        this.resolveCache.delete(secret);
+        return this.request("revokeSecret", { secret }).then(
+            (data) => data || { ok: false, error: "bad_response" },
+            () => ({ ok: false, error: "offline" })
+        );
+    }
+
     onFrame(raw) {
         let frame;
         try {
@@ -300,7 +308,8 @@ class NodeClient {
                 break;
             }
             case "resolveKeyResult":
-            case "authCodeResult": {
+            case "authCodeResult":
+            case "revokeSecretResult": {
                 let entry = this.pending.get(frame.id);
                 if (entry) {
                     clearTimeout(entry.timer);

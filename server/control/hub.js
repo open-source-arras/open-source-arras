@@ -322,6 +322,11 @@ function createHub(deps) {
                 send(ws, "authCodeResult", result, id);
                 break;
             }
+            case "revokeSecret": {
+                let revoked = await auth.revokeSecret(data.secret);
+                send(ws, "revokeSecretResult", { ok: revoked }, id);
+                break;
+            }
             case "commandAck": {
                 bus.onAck(data.commandId, conn.nodeId, data);
                 break;

@@ -1063,11 +1063,9 @@ let incoming = async function(message, socket) {
             }; break;
             case "key": { // keep the linked account secret for next login
                 let secret = (m[0] || "").toString().substring(0, 64);
-                if (secret) {
-                    localStorage.setItem("playerKeyInputValue", secret);
-                    let input = document.getElementById("playerKeyInput");
-                    if (input) input.value = secret;
-                }
+                localStorage.setItem("playerKeyInputValue", secret);
+                let input = document.getElementById("playerKeyInput");
+                if (input) input.value = secret;
             }; break;
             case "R": { // room setup
                 global.gameWidth = m[0];
