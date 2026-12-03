@@ -1,15 +1,21 @@
 // Text rendering for query results. The server line format is fixed:
 // Server #ej - mode w33olds9labyrinth - 1 player - 1h 1m 39.9s
 function fmtDuration(ms) {
-    if (ms == null || ms < 0) return "unknown";
-    let totalSeconds = ms / 1000;
-    let hours = Math.floor(totalSeconds / 3600);
-    let minutes = Math.floor((totalSeconds % 3600) / 60);
-    let seconds = (totalSeconds % 60).toFixed(1);
-    let parts = [];
-    if (hours > 0) parts.push(hours + "h");
-    if (minutes > 0 || hours > 0) parts.push(minutes + "m");
-    parts.push(seconds + "s");
+    if (ms == null || ms < 0) {
+        return "unknown";
+    }
+    const totalSeconds = ms / 1000;
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = (totalSeconds % 60).toFixed(1);
+    const parts = [];
+    if (hours > 0) {
+        parts.push(`${hours}h`);
+    }
+    if (minutes > 0 || hours > 0) {
+        parts.push(`${minutes}m`);
+    }
+    parts.push(`${seconds}s`);
     return parts.join(" ");
 }
 
@@ -18,13 +24,15 @@ function modeText(row) {
 }
 
 function serverLine(row) {
-    let players = (row.players || 0) + ((row.players || 0) === 1 ? " player" : " players");
+    const players = (row.players || 0) + ((row.players || 0) === 1 ? " player" : " players");
     return `Server #${row.nodeId} - mode ${modeText(row)} - ${players} - ${fmtDuration(row.uptimeMs)}`;
 }
 
 function serversText(result) {
-    let lines = result.rows.map(serverLine);
-    if (result.truncated) lines.push(`... and ${result.total - result.rows.length} more`);
+    const lines = result.rows.map(serverLine);
+    if (result.truncated) {
+        lines.push(`... and ${result.total - result.rows.length} more`);
+    }
     return lines.join("\n") || "No servers.";
 }
 
@@ -34,38 +42,50 @@ function pad(text, width) {
 }
 
 function playersText(result) {
-    if (result.rows.length === 0) return "No players.";
-    let showNode = result.rows.some((row, i) => i > 0 && result.rows[i - 1].nodeId !== row.nodeId) || result.rows.length > 1;
-    let lines = result.rows.map((row) => {
-        let cells = [pad(row.name || "unnamed", 20), pad(row.score || 0, 8), pad("lvl " + (row.level || 0), 8), pad(row.tank || "-", 16)];
-        if (showNode) cells.push("#" + row.nodeId);
+    if (result.rows.length === 0) {
+        return "No players.";
+    }
+    const showNode = result.rows.some((row, i) => i > 0 && result.rows[i - 1].nodeId !== row.nodeId) || result.rows.length > 1;
+    const lines = result.rows.map((row) => {
+        const cells = [pad(row.name || "unnamed", 20), pad(row.score || 0, 8), pad(`lvl ${row.level || 0}`, 8), pad(row.tank || "-", 16)];
+        if (showNode) {
+            cells.push(`#${row.nodeId}`);
+        }
         return cells.join(" ");
     });
-    if (result.truncated) lines.push(`... and ${result.total - result.rows.length} more`);
+    if (result.truncated) {
+        lines.push(`... and ${result.total - result.rows.length} more`);
+    }
     return lines.join("\n");
 }
 
 function countText(result) {
-    let servers = result.servers + (result.servers === 1 ? " server" : " servers");
-    let players = result.players + (result.players === 1 ? " player" : " players");
+    const servers = result.servers + (result.servers === 1 ? " server" : " servers");
+    const players = result.players + (result.players === 1 ? " player" : " players");
     return `${players} on ${servers}.`;
 }
 
 function verboseText(result) {
-    if (result.of === "players") return playersText(result);
-    let lines = result.rows.map((row) => {
-        return serverLine(row) + ` [${row.status}, cap ${row.maxPlayers}]`;
+    if (result.of === "players") {
+        return playersText(result);
+    }
+    const lines = result.rows.map((row) => {
+        return `${serverLine(row)} [${row.status}, cap ${row.maxPlayers}]`;
     });
-    if (result.truncated) lines.push(`... and ${result.total - result.rows.length} more`);
+    if (result.truncated) {
+        lines.push(`... and ${result.total - result.rows.length} more`);
+    }
     return lines.join("\n") || "No servers.";
 }
 
 function modesText(seen) {
-    let lines = [
+    const lines = [
         "Mode ids are the gamemode names from Config.servers, lowercased.",
         "Use them with mode=, for example: servers mode=ffa ping."
     ];
-    if (seen.length > 0) lines.push("Live right now: " + seen.join(", "));
+    if (seen.length > 0) {
+        lines.push(`Live right now: ${seen.join(", ")}`);
+    }
     return lines.join("\n");
 }
 
@@ -84,11 +104,13 @@ function helpText() {
 
 // One short line per action outcome: reset ok: Test (epl).
 function actionLine({ action, name, nodeId, ok, error }) {
-    if (ok) return `${action} ok: ${name} (${nodeId})`;
+    if (ok) {
+        return `${action} ok: ${name} (${nodeId})`;
+    }
     return `${action} failed: ${name} (${nodeId}, ${error || "failed"})`;
 }
 
-module.exports = {
+export default {
     fmtDuration,
     serverLine,
     serversText,

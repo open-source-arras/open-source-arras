@@ -1,7 +1,11 @@
-const { combineStats, removeUpgrades, makeAuto, makeBattle, makeBird, makeBomber, makeCap, makeDope, makeDrive, makeFlank, makeFore, makeGuard, makeGunner, makeMenu, makeOver, makeRadialAuto, makeStorm, makeVortex, weaponArray, weaponMirror, weaponStack } = require("../../facilitators.js");
-const { base, statnames } = require("../../constants.js");
-const g = require("../../gunvals.js");
-const preset = require("../../presets.js");
+import { combineStats, removeUpgrades, makeAuto, makeBattle, makeBird, makeCap, makeDrive, makeFlank, makeFore, makeGuard, makeGunner, makeOver, makeRadialAuto, makeStorm, makeVortex, weaponArray, weaponMirror, weaponStack } from "../../facilitators.js";
+import { base, statnames } from "../../constants.js";
+import { basic, machineGun, diesel, drone, doper, honcho as _honcho, trapSpray, trap, pen, twin, swarm, gunner, minigun, tripleShot, minion, spawner as _spawner, flankGuard, sniper, assassin, hunter, hunterSecondary, overseer as _overseer, doubleTwin, rifle, lowPower, pelleter, jalopy, megaTrap, cyclone, sunchip, productionist, triAngle, thruster, artillery, pounder, destroyer, railgun, power, launcher, rocketeer, healer, spam, tripleTwin, nailgun, single, gatlingGun, central, hewnDouble, hexaTrapper, spreadshot, spreadshotMain, battleship, carrier, dustStorm, maleficitor, setTrap, triplet, quintuplet } from "../../gunvals.js";
+import { makeAuto as _makeAuto, hybrid, makeFore as _makeFore, placeholder as _placeholder, tooltip } from "../../presets.js";
+import { Class } from "../../../loaders/global.js";
+import { makeBomber, makeDope } from "../../facilitators.js";
+import g from "../../gunvals.js";
+import preset from "../../presets.js";
 
 // Set the below variable to true to disable the Level 60 requirement for Tier 4, like arras.io.
 const free_tier_4 = true;
@@ -33,7 +37,7 @@ Class.diesel = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.diesel]),
+                SHOOT_SETTINGS: combineStats([basic, machineGun, diesel]),
                 TYPE: "bullet"
             }
         }
@@ -59,7 +63,7 @@ Class.doper = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, doper]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -95,7 +99,7 @@ Class.honcho = {
                 X: 2
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.honcho]),
+                SHOOT_SETTINGS: combineStats([drone, _honcho]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -129,7 +133,7 @@ Class.machineTrapper = {
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trapSpray, g.machineGun, { size: 2 / 3, spray: 5 }]),
+                SHOOT_SETTINGS: combineStats([trapSpray, machineGun, { size: 2 / 3, spray: 5 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -164,7 +168,7 @@ Class.mech = {
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap]),
+                SHOOT_SETTINGS: combineStats([trap]),
                 TYPE: "autoTrap",
                 STAT_CALCULATOR: "trap"
             }
@@ -185,7 +189,7 @@ Class.pen = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pen]),
+                SHOOT_SETTINGS: combineStats([basic, pen]),
                 TYPE: "bullet"
             }
         },
@@ -197,7 +201,7 @@ Class.pen = {
                 X: 13
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap]),
+                SHOOT_SETTINGS: combineStats([trap]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -230,7 +234,7 @@ Class.wark = {
                 ANGLE: 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.twin]),
+                SHOOT_SETTINGS: combineStats([trap, twin]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -268,15 +272,17 @@ const autoTanksT3 = [
     "wark"
 ];
 for (let i = 0; i < autoTanksT3.length; i++) {
-    let type = autoTanksT3[i];
+    const type = autoTanksT3[i];
     const alreadyDefined = Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] ? true : false;
 
-    if (!alreadyDefined) Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type);
-    Class[`megaAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Mega Auto-${Class[type].LABEL}`, preset.makeAuto.mega);
-    Class[`tripleAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Triple Auto-${Class[type].LABEL}`, preset.makeAuto.triple);
+    if (!alreadyDefined) {
+        Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type);
+    }
+    Class[`megaAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Mega Auto-${Class[type].LABEL}`, _makeAuto.mega);
+    Class[`tripleAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Triple Auto-${Class[type].LABEL}`, _makeAuto.triple);
 
     if (Config.arms_race || !alreadyDefined) {
-        Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`].UPGRADES_TIER_4 = ["mega", "triple"].map(x => `${x}Auto${type.charAt(0).toUpperCase() + type.slice(1)}`);
+        Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`].UPGRADES_TIER_4 = ["mega", "triple"].map((x) => `${x}Auto${type.charAt(0).toUpperCase() + type.slice(1)}`);
     } else {
         Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`].UPGRADES_TIER_4 = [];
     };
@@ -290,10 +296,12 @@ const driveTanksT3 = [
     ["underseer", "sunchip", "Underdrive"]
 ];
 for (let i = 0; i < driveTanksT3.length; i++) {
-    if (!Array.isArray(driveTanksT3[i])) driveTanksT3[i] = [driveTanksT3[i]];
-    let type = driveTanksT3[i][0];
-    let projectile = driveTanksT3[i][1] ??= "drone";
-    let typedrive = driveTanksT3[i][2] ??= `${Class[driveTanksT3[i][0]].LABEL}drive`;
+    if (!Array.isArray(driveTanksT3[i])) {
+        driveTanksT3[i] = [driveTanksT3[i]];
+    }
+    const type = driveTanksT3[i][0];
+    const projectile = driveTanksT3[i][1] ??= "drone";
+    const typedrive = driveTanksT3[i][2] ??= `${Class[driveTanksT3[i][0]].LABEL}drive`;
 
     Class[typedrive.charAt(0).toLowerCase() + typedrive.slice(1).replace(/[\s-]+/g, "")] = makeDrive(type, typedrive, projectile);
 };
@@ -316,33 +324,35 @@ const hybridTanksT3 = [
     ["wark",        "Coalesce",     "Affiliator",       "Converger",    "Commix",           undefined,  "Warkdrive"]
     // The last two are optional and will be filled out automatically so long as the Base Tank and Director are defined.
 ];
+function typeify(x) {
+    return x.charAt(0).toLowerCase() + x.slice(1).replace(/[\s-]+/g, "");
+};
 for (let i = 0; i < hybridTanksT3.length; i++) {
-    let type = hybridTanksT3[i][0];
-    function typeify(x) {
-        return x.charAt(0).toLowerCase() + x.slice(1).replace(/[\s-]+/g, "");
-    };
+    const type = hybridTanksT3[i][0];
 
-    let director      = hybridTanksT3[i][1];
-    let cruiser       = hybridTanksT3[i][2];
-    let spawner       = hybridTanksT3[i][3];
-    let honcho        = hybridTanksT3[i][4];
-    let overseer      = hybridTanksT3[i][5] ??= `Over${Class[type].LABEL.charAt(0).toLowerCase() + Class[type].LABEL.slice(1)}`;
-    let directordrive = hybridTanksT3[i][6] ??= `${director}drive`;
+    const director      = hybridTanksT3[i][1];
+    const cruiser       = hybridTanksT3[i][2];
+    const spawner       = hybridTanksT3[i][3];
+    const honcho        = hybridTanksT3[i][4];
+    const overseer      = hybridTanksT3[i][5] ??= `Over${Class[type].LABEL.charAt(0).toLowerCase() + Class[type].LABEL.slice(1)}`;
+    const directordrive = hybridTanksT3[i][6] ??= `${director}drive`;
 
-    let typeDirector = typeify(director);
-    let typeOverseer = typeify(overseer);
-    let typeCruiser = typeify(cruiser);
-    let typeSpawner = typeify(spawner);
-    let typeHoncho = typeify(honcho);
-    let typeDirectordrive = typeify(directordrive);
+    const typeDirector = typeify(director);
+    const typeOverseer = typeify(overseer);
+    const typeCruiser = typeify(cruiser);
+    const typeSpawner = typeify(spawner);
+    const typeHoncho = typeify(honcho);
+    const typeDirectordrive = typeify(directordrive);
 
     const alreadyDefined = Class[typeDirector] ? true : false;
 
-    if (!alreadyDefined) Class[typeDirector] = makeOver(type, director, preset.hybrid);
+    if (!alreadyDefined) {
+        Class[typeDirector] = makeOver(type, director, hybrid);
+    }
     Class[typeOverseer] = makeOver(type, overseer);
-    Class[typeCruiser] = makeBattle(type, cruiser, preset.hybrid);
-    Class[typeSpawner] = makeCap(type, spawner, preset.hybrid);
-    Class[typeHoncho] = makeFore(type, honcho, preset.makeFore.hybrid);
+    Class[typeCruiser] = makeBattle(type, cruiser, hybrid);
+    Class[typeSpawner] = makeCap(type, spawner, hybrid);
+    Class[typeHoncho] = makeFore(type, honcho, _makeFore.hybrid);
     Class[typeDirectordrive] = makeDrive(typeDirector, directordrive);
 
     if (Config.arms_race || !alreadyDefined) {
@@ -356,52 +366,52 @@ const birdTanksT3 = [
 //   Base Tank      Bird        Fighter     Booster      Bomber        Surfer
     ["assassin",   "Falcon",    "Sparrow",  "Merlin",    "Kite",       "Caracara"],
     ["pounder",    "Eagle",     "Griffin",  "Raptor",    "Bateleur",   "Condor"],
-	["pen",        "Cockatiel", "Cockatoo", "Galah",     "Katala",     "Parrot"],
-	["tripleShot", "Defect",    "Mangle",   "Loon",      "Lapse",      "Klutz"],
-	["sprayer",    "Phoenix",   "Garuda",   "Vermilion", "Yatagarasu", "Valravn"],
+    ["pen",        "Cockatiel", "Cockatoo", "Galah",     "Katala",     "Parrot"],
+    ["tripleShot", "Defect",    "Mangle",   "Loon",      "Lapse",      "Klutz"],
+    ["sprayer",    "Phoenix",   "Garuda",   "Vermilion", "Yatagarasu", "Valravn"],
     [{
-		PARENT: "genericTank",
-		DANGER: 6,
-		BODY: Class.minigun.BODY,
-		GUNS: [
-			{
-				POSITION: {
-					LENGTH: 22,
-					WIDTH: 7,
-					ASPECT: -1.5
-				},
-				PROPERTIES: {
-					SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
-					TYPE: "bullet"
-				}
-			},
-			{
-				POSITION: {
-					LENGTH: 20,
-					WIDTH: 7.5,
-					ASPECT: -1.5,
-					DELAY: 1 / 3
-				},
-				PROPERTIES: {
-					SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 7.5}]),
-					TYPE: "bullet"
-				}
-			},
-			{
-				POSITION: {
-					LENGTH: 18,
-					WIDTH: 8,
-					ASPECT: -1.5,
-					DELAY: 2 / 3
-				},
-				PROPERTIES: {
-					SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 8}]),
-					TYPE: "bullet"
-				}
-			}
-		]
-	}, "Vulture", "Himalayan", "Ruppel", "Marabou", "Shikra"], // NOTE: SHIKRA IS NOT ADDED IN CLASS TREE DW :P
-	
+        PARENT: "genericTank",
+        DANGER: 6,
+        BODY: Class.minigun.BODY,
+        GUNS: [
+            {
+                POSITION: {
+                    LENGTH: 22,
+                    WIDTH: 7,
+                    ASPECT: -1.5
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
+                    TYPE: "bullet"
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 20,
+                    WIDTH: 7.5,
+                    ASPECT: -1.5,
+                    DELAY: 1 / 3
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 7.5}]),
+                    TYPE: "bullet"
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 18,
+                    WIDTH: 8,
+                    ASPECT: -1.5,
+                    DELAY: 2 / 3
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.basic, g.minigun, {size: 7 / 8}]),
+                    TYPE: "bullet"
+                }
+            }
+        ]
+    }, "Vulture", "Himalayan", "Ruppel", "Marabou", "Shikra"] // NOTE: SHIKRA IS NOT ADDED IN CLASS TREE DW :P
+
 
 ];
 for (let i = 0; i < birdTanksT3.length; i++) {
@@ -413,21 +423,29 @@ for (let i = 0; i < birdTanksT3.length; i++) {
     const typeBomber  = typeify(bomber);
     const typeSurfer  = typeify(surfer);
 
-    const birdAlreadyDefined = !!Class[typeBird];
-
-    if (!Class[typeBird])    Class[typeBird]    = makeBird(type, bird);
-    if (!Class[typeFighter]) Class[typeFighter] = makeBird(type, fighter, { fighter: true }); 
-    if (!Class[typeBooster]) Class[typeBooster] = makeBird(type, booster, { super:   true }); 
-    if (!Class[typeBomber])  Class[typeBomber]  = makeBird(type, bomber,  { bomber:  true }); 
-    if (!Class[typeSurfer])  Class[typeSurfer]  = makeBird(type, surfer,  { surfer:  true }); 
+    if (!Class[typeBird]) {
+        Class[typeBird] = makeBird(type, bird);
+    }
+    if (!Class[typeFighter]) {
+        Class[typeFighter] = makeBird(type, fighter, { fighter: true });
+    }
+    if (!Class[typeBooster]) {
+        Class[typeBooster] = makeBird(type, booster, { super:   true });
+    }
+    if (!Class[typeBomber]) {
+        Class[typeBomber] = makeBird(type, bomber,  { bomber:  true });
+    }
+    if (!Class[typeSurfer]) {
+        Class[typeSurfer] = makeBird(type, surfer,  { surfer:  true });
+    }
 
 };
-Class.autoAuto3.UPGRADES_TIER_4.push(...["Auto5", "Mega3", "Auto4", "Banshee", "Sniper3", "Crowbar", "Combo"].map(x => `auto${x}`));
+Class.autoAuto3.UPGRADES_TIER_4.push(...["Auto5", "Mega3", "Auto4", "Banshee", "Sniper3", "Crowbar", "Combo"].map((x) => `auto${x}`));
 Class.autoDirectordrive = makeAuto("directordrive", "Auto-Directordrive", preset.makeAuto.drive);
-Class.autoDirectordrive.UPGRADES_TIER_4 = [...["mega", "triple"].map(x => `${x}AutoDirectordrive`), ...["Directorstorm", "Overdrive", "Cruiserdrive", "Underdrive", "Spawnerdrive", "Honchodrive", "Doperdrive"].map(x => `auto${x}`)];
-Class.autoDoper.UPGRADES_TIER_4.push(...["Brisker", "Dopeseer", "Mosey", "Overdose", "Issuer", "Junkie", "Doperdrive"].map(x => `auto${x}`));
-Class.autoHexaTank.UPGRADES_TIER_4.push(...["OctoTank", "Cyclone", "DeathStar", "Mingler", "Combo"].map(x => `auto${x}`));
-Class.autoSprayer.UPGRADES_TIER_4.push(...["Redistributor", "Phoenix", "Atomizer", "Focal"/*, "Frother", "Foamer"*/, "Shower"].map(x => `auto${x}`));
+Class.autoDirectordrive.UPGRADES_TIER_4 = [...["mega", "triple"].map((x) => `${x}AutoDirectordrive`), ...["Directorstorm", "Overdrive", "Cruiserdrive", "Underdrive", "Spawnerdrive", "Honchodrive", "Doperdrive"].map((x) => `auto${x}`)];
+Class.autoDoper.UPGRADES_TIER_4.push(...["Brisker", "Dopeseer", "Mosey", "Overdose", "Issuer", "Junkie", "Doperdrive"].map((x) => `auto${x}`));
+Class.autoHexaTank.UPGRADES_TIER_4.push(...["OctoTank", "Cyclone", "DeathStar", "Mingler", "Combo"].map((x) => `auto${x}`));
+Class.autoSprayer.UPGRADES_TIER_4.push(...["Redistributor", "Phoenix", "Atomizer", "Focal"/*, "Frother", "Foamer"*/, "Shower"].map((x) => `auto${x}`));
 Class.baltimore = {
     PARENT: "genericTank",
     LABEL: "Baltimore",
@@ -443,7 +461,7 @@ Class.baltimore = {
             Y: 4.6
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.swarm, g.honcho]),
+            SHOOT_SETTINGS: combineStats([swarm, _honcho]),
             TYPE: "swarm",
             SYNCS_SKILLS: true,
             STAT_CALCULATOR: "swarm"
@@ -465,7 +483,7 @@ Class.bentGunner = {
                 DELAY: 2 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
                 TYPE: "bullet"
             }
         },
@@ -478,7 +496,7 @@ Class.bentGunner = {
                 DELAY: 1 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
                 TYPE: "bullet"
             }
         },
@@ -489,7 +507,7 @@ Class.bentGunner = {
                 Y: 3.75
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
                 TYPE: "bullet"
             }
         }
@@ -511,7 +529,7 @@ Class.bentMinigun = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, g.tripleShot]),
+                SHOOT_SETTINGS: combineStats([basic, minigun, tripleShot]),
                 TYPE: "bullet"
             }
         }, 2, {lengthOffset: 2, delayIncrement: 0.5})),
@@ -521,7 +539,7 @@ Class.bentMinigun = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, g.tripleShot]),
+                SHOOT_SETTINGS: combineStats([basic, minigun, tripleShot]),
                 TYPE: "bullet"
             }
         }, 3, {lengthOffset: 2, delayIncrement: 1 / 3})
@@ -542,7 +560,7 @@ Class.brisker = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.doper, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, doper, doper]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -585,7 +603,7 @@ Class.captain = {
                 ANGLE: 90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.minion, g.spawner]),
+                SHOOT_SETTINGS: combineStats([minion, _spawner]),
                 TYPE: "minion",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -636,7 +654,7 @@ Class.cog = {
                 ANGLE: 10
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.twin]),
+                SHOOT_SETTINGS: combineStats([trap, twin]),
                 TYPE: "autoTrap",
                 STAT_CALCULATOR: "trap"
             }
@@ -653,7 +671,7 @@ Class.combo = {
             WIDTH: 8
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard]),
+            SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard]),
             TYPE: "bullet"
         }
     }, 3),
@@ -684,7 +702,7 @@ Class.corvette = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm]),
+                SHOOT_SETTINGS: combineStats([swarm]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -698,7 +716,7 @@ Class.corvette = {
                     DELAY: 0.5
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
                     TYPE: "bullet"
                 }
             },
@@ -709,7 +727,7 @@ Class.corvette = {
                     Y: 3.75
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
                     TYPE: "bullet"
                 }
             }
@@ -730,7 +748,7 @@ Class.courser = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, g.hunter, g.hunterSecondary]),
+                SHOOT_SETTINGS: combineStats([basic, sniper, assassin, hunter, hunterSecondary]),
                 TYPE: "bullet"
             }
         },
@@ -741,7 +759,7 @@ Class.courser = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, g.hunter]),
+                SHOOT_SETTINGS: combineStats([basic, sniper, assassin, hunter]),
                 TYPE: "bullet"
             }
         },
@@ -829,7 +847,7 @@ Class.dopeseer = {
                 ANGLE: 90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, _overseer, doper]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -862,7 +880,7 @@ Class.doubleFlankTwin = makeFlank({
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin]),
+                SHOOT_SETTINGS: combineStats([basic, twin]),
                 TYPE: "bullet"
             }
         },
@@ -873,14 +891,14 @@ Class.doubleFlankTwin = makeFlank({
                 Y: 5.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin]),
+                SHOOT_SETTINGS: combineStats([basic, twin]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5})
     ]
-}, 2, "Double Flank Twin", { extraStats: [g.doubleTwin] });
+}, 2, "Double Flank Twin", { extraStats: [doubleTwin] });
 Class.doubleFlankTwin.UPGRADES_TIER_4 = ["quadTwin", "tripleFlankTwin", "hewnFlankDouble", "autoDoubleFlank", "bentFlankDouble", "doubleFlankGunner", "hipwatch", "scuffler", "warkwawawark"];
-Class.doubleGunner = makeFlank("gunner", 2, "Double Gunner", { extraStats: [g.doubleTwin] });
+Class.doubleGunner = makeFlank("gunner", 2, "Double Gunner", { extraStats: [doubleTwin] });
 Class.doubleGunner.UPGRADES_TIER_4 = ["tripleGunner", "hewnGunner", "autoDoubleGunner", "bentDoubleGunner", "doubleFlankGunner", "doubleNailgun", "doubleMachineGunner", "overdoubleGunner", "doubleBattery", "doubleRimfire", "doubleVolley", "doubleEqualizer", "doubleCorvette"];
 Class.enforcer = {
     PARENT: "genericTank",
@@ -900,7 +918,7 @@ Class.enforcer = {
                 WIDTH: 7
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, g.rifle]),
+                SHOOT_SETTINGS: combineStats([basic, sniper, assassin, rifle]),
                 TYPE: "bullet"
             }
         },
@@ -937,7 +955,7 @@ Class.equalizer = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.twin, g.gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([trap, twin, gunner, {speed: 1.2}]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -958,7 +976,7 @@ Class.equalizer = {
                 Y: 3.75
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.twin, g.gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([trap, twin, gunner, {speed: 1.2}]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -990,7 +1008,7 @@ Class.expeller = {
                 ANGLE: 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trapSpray, g.machineGun, { size: 2 / 3, spray: 5 }]),
+                SHOOT_SETTINGS: combineStats([trapSpray, machineGun, { size: 2 / 3, spray: 5 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -1008,7 +1026,7 @@ Class.foamer = {
                 WIDTH: 9
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.lowPower, g.pelleter, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([basic, machineGun, lowPower, pelleter, { recoil: 1.15 }]),
                 TYPE: "bullet"
             }
         },
@@ -1020,7 +1038,7 @@ Class.foamer = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.diesel]),
+                SHOOT_SETTINGS: combineStats([basic, machineGun, diesel]),
                 TYPE: "bullet"
             }
         }
@@ -1045,7 +1063,7 @@ Class.foreman = {
             ANGLE: 90
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.drone, g.honcho, { size: 0.95 }]),
+            SHOOT_SETTINGS: combineStats([drone, _honcho, { size: 0.95 }]),
             TYPE: "drone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -1075,7 +1093,7 @@ Class.foundry = {
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.minion, g.spawner/*, g.overseer*/, g.honcho/*, {size: 1.25, health: 2}*/]),
+                SHOOT_SETTINGS: combineStats([minion, _spawner/*, g.overseer*/, _honcho/*, {size: 1.25, health: 2}*/]),
                 TYPE: "minion",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1114,7 +1132,7 @@ Class.frother = {
                 X: 18
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.machineGun, g.lowPower, g.pelleter, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([trap, machineGun, lowPower, pelleter, { recoil: 1.15 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -1134,7 +1152,7 @@ Class.frother = {
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.machineGun]),
+                SHOOT_SETTINGS: combineStats([trap, machineGun]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -1157,7 +1175,7 @@ Class.hangar = {
                 Y: 5.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm]),
+                SHOOT_SETTINGS: combineStats([swarm]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -1176,7 +1194,7 @@ Class.hangar = {
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.minion, g.spawner]),
+                SHOOT_SETTINGS: combineStats([minion, _spawner]),
                 TYPE: "minion",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1209,7 +1227,7 @@ Class.hutch = {
                 ANGLE: 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pen]),
+                SHOOT_SETTINGS: combineStats([basic, pen]),
                 TYPE: "bullet"
             }
         },
@@ -1223,7 +1241,7 @@ Class.hutch = {
                 ANGLE: 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.twin]),
+                SHOOT_SETTINGS: combineStats([trap, twin]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -1251,7 +1269,7 @@ Class.issuer = {
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.minion, g.spawner, g.doper]),
+                SHOOT_SETTINGS: combineStats([minion, _spawner, doper]),
                 TYPE: "minion",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1290,7 +1308,7 @@ Class.jalopy = {
                 X: 6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.diesel, g.jalopy]),
+                SHOOT_SETTINGS: combineStats([basic, machineGun, diesel, jalopy]),
                 TYPE: "bullet"
             }
         }
@@ -1312,7 +1330,7 @@ Class.junkie = {
                 X: 2
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.honcho, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, _honcho, doper]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1354,7 +1372,7 @@ Class.laborer = {
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.minion, g.spawner]),
+                SHOOT_SETTINGS: combineStats([minion, _spawner]),
                 TYPE: ["minion", {INVISIBLE: [0.06, 0.03]}],
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1401,7 +1419,7 @@ Class.megaSpawner = {
             },
             PROPERTIES: {
                 MAX_CHILDREN: 4,
-                SHOOT_SETTINGS: combineStats([g.minion, g.spawner, { size: 0.8 }]),
+                SHOOT_SETTINGS: combineStats([minion, _spawner, { size: 0.8 }]),
                 TYPE: "megaMinion",
                 STAT_CALCULATOR: "drone",
                 AUTOFIRE: true,
@@ -1431,7 +1449,7 @@ Class.megaTrapper = {
                 X: 13
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.megaTrap]),
+                SHOOT_SETTINGS: combineStats([trap, megaTrap]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -1451,7 +1469,7 @@ Class.mingler = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -1461,7 +1479,7 @@ Class.mingler = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard]),
+                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard]),
                 TYPE: "bullet"
             }
         }
@@ -1485,7 +1503,7 @@ Class.mosey = {
                 Y: 4
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm, g.doper]),
+                SHOOT_SETTINGS: combineStats([swarm, doper]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -1522,7 +1540,7 @@ Class.overdose = {
                 ANGLE: 90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, { reload: 0.8 }, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, sunchip, { reload: 0.8 }, doper]),
                 TYPE: "sunchip",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1552,7 +1570,7 @@ Class.peashooter = makeGuard({
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard]),
+                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard]),
                 TYPE: "bullet"
             }
         },
@@ -1565,7 +1583,7 @@ Class.peashooter = makeGuard({
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm]),
+                SHOOT_SETTINGS: combineStats([swarm]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -1590,7 +1608,7 @@ Class.pentaseer = {
             ANGLE: 36
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, { reload: 0.8, size: 1.5, health: 2 }]),
+            SHOOT_SETTINGS: combineStats([drone, sunchip, { reload: 0.8, size: 1.5, health: 2 }]),
             TYPE: "pentachip",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -1621,7 +1639,7 @@ Class.prober = {
                 WIDTH: 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, g.hunter, g.hunterSecondary]),
+                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, hunter, hunterSecondary]),
                 TYPE: "bullet"
             }
         },
@@ -1632,7 +1650,7 @@ Class.prober = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, g.hunter]),
+                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, hunter]),
                 TYPE: "bullet"
             }
         }
@@ -1657,7 +1675,7 @@ Class.prodigy = {
                 ANGLE: 180
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                SHOOT_SETTINGS: combineStats([drone, sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
                 TYPE: "sunchip",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1681,7 +1699,7 @@ Class.prodigy = {
                 X: 14
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                SHOOT_SETTINGS: combineStats([trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -1722,7 +1740,7 @@ Class.productionist = {
                 Y: 5.2
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.minion, g.productionist]),
+                SHOOT_SETTINGS: combineStats([minion, productionist]),
                 TYPE: "tinyMinion",
                 STAT_CALCULATOR: "drone",
                 SYNCS_SKILLS: true
@@ -1764,7 +1782,7 @@ Class.quadAngle = {
             DELAY: 0.1
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster]),
+            SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster]),
             TYPE: "bullet",
             LABEL: "thruster"
         }
@@ -1785,7 +1803,7 @@ Class.queller = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.artillery]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, artillery]),
                 TYPE: "bullet",
                 LABEL: "Secondary"
             }
@@ -1796,7 +1814,7 @@ Class.queller = {
                 WIDTH: 14
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.artillery]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, artillery]),
                 TYPE: "bullet",
                 LABEL: "Heavy"
             }
@@ -1824,7 +1842,7 @@ Class.railgun = {
                 WIDTH: 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.railgun]),
+                SHOOT_SETTINGS: combineStats([basic, sniper, railgun]),
                 TYPE: "bullet"
             }
         },
@@ -1855,7 +1873,7 @@ Class.rimfire = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2, size: 2 / 3}]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2, size: 2 / 3}]),
                 TYPE: "bullet"
             }
         },
@@ -1867,7 +1885,7 @@ Class.rimfire = {
                 Y: -2.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, g.twin, { speed: 0.7, maxSpeed: 0.7 }, g.flankGuard, { recoil: 1.8 }]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, { speed: 0.7, maxSpeed: 0.7 }, flankGuard, { recoil: 1.8 }]),
                 TYPE: "bullet"
             }
         }], {delayIncrement: 0.5}),
@@ -1893,7 +1911,7 @@ Class.rocketeer = {
                 ASPECT: 1.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.launcher, g.rocketeer]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, launcher, rocketeer]),
                 TYPE: "rocketeerMissile",
                 STAT_CALCULATOR: "sustained"
             }
@@ -1925,7 +1943,7 @@ Class.splitShot = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot]),
+                SHOOT_SETTINGS: combineStats([basic, twin, tripleShot]),
                 TYPE: "bullet"
             }
         }),
@@ -1938,7 +1956,7 @@ Class.splitShot = {
                 DELAY: 1 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot, { size: 4 / 3 }]),
+                SHOOT_SETTINGS: combineStats([basic, twin, tripleShot, { size: 4 / 3 }]),
                 TYPE: "bullet"
             }
         }, { delayIncrement: 1 / 3 }),
@@ -1948,15 +1966,15 @@ Class.splitShot = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot]),
+                SHOOT_SETTINGS: combineStats([basic, twin, tripleShot]),
                 TYPE: "bullet"
             }
         }
     ]
 };
-Class.triHealer = makeFlank("healer", 3, "Tri-Healer", { extraStats: [g.flankGuard] });
+Class.triHealer = makeFlank("healer", 3, "Tri-Healer", { extraStats: [flankGuard] });
 Class.triHealer.UPGRADES_TIER_4 = ["hexaHealer"];
-Class.triMachine = makeFlank("machineTrapper", 3, "Tri-Machine", { extraStats: [g.flankGuard] });
+Class.triMachine = makeFlank("machineTrapper", 3, "Tri-Machine", { extraStats: [flankGuard] });
 Class.underdrive.UPGRADES_TIER_4 = ["necrodrive", "hexer", "autoUnderdrive", "infestordrive", "pentadrive"];
 Class.volley = {
     PARENT: "genericTank",
@@ -1971,7 +1989,7 @@ Class.volley = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.twin, g.gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, twin, gunner, {speed: 1.2}]),
                 TYPE: "bullet"
             }
         },
@@ -1982,7 +2000,7 @@ Class.volley = {
                 Y: 3.75
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.twin, g.gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, twin, gunner, {speed: 1.2}]),
                 TYPE: "bullet"
             }
         }
@@ -2014,7 +2032,7 @@ Class.waarrk = {
                     DELAY: 0.5
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, g.twin, g.tripleShot]),
+                    SHOOT_SETTINGS: combineStats([trap, twin, tripleShot]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -2034,14 +2052,14 @@ Class.waarrk = {
                 X: 17
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.twin, g.tripleShot]),
+                SHOOT_SETTINGS: combineStats([trap, twin, tripleShot]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
         }
     ]
 };
-Class.warkwark = makeFlank("wark", 2, "Warkwark", { extraStats: [g.doubleTwin] });
+Class.warkwark = makeFlank("wark", 2, "Warkwark", { extraStats: [doubleTwin] });
 Class.warkwark.UPGRADES_TIER_4 = ["warkwarkwark", "warkwawarkrk", "autoWarkwark", "waarrkwaarrk", "warkwawawark", "doubleEqualizer", "guardrail", "sealer", "setup"];
 Class.zipper = {
     PARENT: "genericTank",
@@ -2060,7 +2078,7 @@ Class.zipper = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm]),
+                SHOOT_SETTINGS: combineStats([swarm]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -2071,7 +2089,7 @@ Class.zipper = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
+                SHOOT_SETTINGS: combineStats([basic, minigun]),
                 TYPE: "bullet"
             }
         }, 3, { lengthOffset: 2, delayIncrement: 1 / 3 })
@@ -2118,7 +2136,7 @@ const autoTanksT4 = [
     "hangar",
     "hewnDouble",
     "infestor",
-	"integrator",
+    "integrator",
     "issuer",
     "jalopy",
     "junkie",
@@ -2152,7 +2170,7 @@ const autoTanksT4 = [
     "zipper"
 ];
 for (let i = 0; i < autoTanksT4.length; i++) {
-    let type = autoTanksT4[i];
+    const type = autoTanksT4[i];
     Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type);
 };
 
@@ -2168,8 +2186,8 @@ const doubleTanksT4 = [
     "volley"
 ];
 for (let i = 0; i < doubleTanksT4.length; i++) {
-    let type = doubleTanksT4[i];
-    Class[`double${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeFlank(type, 2, `Double ${Class[type].LABEL}`, { extraStats: [g.doubleTwin] });
+    const type = doubleTanksT4[i];
+    Class[`double${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeFlank(type, 2, `Double ${Class[type].LABEL}`, { extraStats: [doubleTwin] });
 };
 
 const driveTanksT4 = [
@@ -2207,10 +2225,12 @@ const driveTanksT4 = [
     ["zipper", "swarm", "Colonizer"]
 ];
 for (let i = 0; i < driveTanksT4.length; i++) {
-    if (!Array.isArray(driveTanksT4[i])) driveTanksT4[i] = [driveTanksT4[i]];
-    let type = driveTanksT4[i][0];
-    let projectile = driveTanksT4[i][1] ??= "drone";
-    let typedrive = driveTanksT4[i][2] ??= `${Class[driveTanksT4[i][0]].LABEL}drive`;
+    if (!Array.isArray(driveTanksT4[i])) {
+        driveTanksT4[i] = [driveTanksT4[i]];
+    }
+    const type = driveTanksT4[i][0];
+    const projectile = driveTanksT4[i][1] ??= "drone";
+    const typedrive = driveTanksT4[i][2] ??= `${Class[driveTanksT4[i][0]].LABEL}drive`;
 
     Class[typedrive.charAt(0).toLowerCase() + typedrive.slice(1).replace(/[\s-]+/g, "")] = makeDrive(type, typedrive, projectile);
 };
@@ -2233,16 +2253,16 @@ const hybridTanksT4 = [
     ["triplet",         "Triprid"]
 ];
 for (let i = 0; i < hybridTanksT4.length; i++) {
-    let type = hybridTanksT4[i][0];
+    const type = hybridTanksT4[i][0];
 
-    let director = hybridTanksT4[i][1];
+    const director = hybridTanksT4[i][1];
 
     function typeify(x) {
         return x.charAt(0).toLowerCase() + x.slice(1).replace(/[\s-]+/g, "");
     };
-    let typeDirector = typeify(director);
+    const typeDirector = typeify(director);
 
-    Class[typeDirector] = makeOver(type, director, preset.hybrid);
+    Class[typeDirector] = makeOver(type, director, hybrid);
 };
 
 Class.actuary = {
@@ -2264,7 +2284,7 @@ Class.actuary = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.healer, g.minigun]),
+                SHOOT_SETTINGS: combineStats([basic, healer, minigun]),
                 TYPE: "healerBullet"
             }
         }
@@ -2285,7 +2305,7 @@ Class.adderall = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.doper, g.doper, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, doper, doper, doper]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -2319,7 +2339,7 @@ Class.addict = {
                 X: 2
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.honcho, g.doper, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, _honcho, doper, doper]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -2358,7 +2378,7 @@ Class.adrenaline = {
                 ANGLE: 90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.8}, g.doper, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, sunchip, {reload: 0.8}, doper, doper]),
                 TYPE: "sunchip",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -2392,7 +2412,7 @@ Class.alloy = {
                 DELAY: 1 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -2405,7 +2425,7 @@ Class.alloy = {
                 DELAY: 2 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -2415,7 +2435,7 @@ Class.alloy = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard]),
+                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard]),
                 TYPE: "bullet"
             }
         }
@@ -2430,15 +2450,15 @@ Class.alloy = {
         }
     }, 3)
 };
-Class.autoCruiserdrive = makeAuto("cruiserdrive", "Auto-Cruiserdrive", preset.makeAuto.swarmdrive);
-Class.autoDirectorstorm = makeAuto("directorstorm", "Auto-Directorstorm", preset.makeAuto.storm);
-Class.autoDoperdrive = makeAuto("doperdrive", "Auto-Doperdrive", preset.makeAuto.drive);
+Class.autoCruiserdrive = makeAuto("cruiserdrive", "Auto-Cruiserdrive", _makeAuto.swarmdrive);
+Class.autoDirectorstorm = makeAuto("directorstorm", "Auto-Directorstorm", _makeAuto.storm);
+Class.autoDoperdrive = makeAuto("doperdrive", "Auto-Doperdrive", _makeAuto.drive);
 Class.autoDoubleFlank = makeAuto("doubleFlankTwin", "Auto-Double Flank");
-Class.autoHonchodrive = makeAuto("honchodrive", "Auto-Honchodrive", preset.makeAuto.drive);
-Class.autoOverdrive = makeAuto("overdrive", "Auto-Overdrive", preset.makeAuto.drive);
-Class.autoSpawnerdrive = makeAuto("spawnerdrive", "Auto-Spawnerdrive", preset.makeAuto.drive);
+Class.autoHonchodrive = makeAuto("honchodrive", "Auto-Honchodrive", _makeAuto.drive);
+Class.autoOverdrive = makeAuto("overdrive", "Auto-Overdrive", _makeAuto.drive);
+Class.autoSpawnerdrive = makeAuto("spawnerdrive", "Auto-Spawnerdrive", _makeAuto.drive);
 Class.autoTriple = makeAuto("tripleTwin", "Auto-Triple");
-Class.autoUnderdrive = makeAuto("underdrive", "Auto-Underdrive", preset.makeAuto.drive);
+Class.autoUnderdrive = makeAuto("underdrive", "Auto-Underdrive", _makeAuto.drive);
 Class.avian = makeBird("single", "Avian");
 Class.battletrapper = makeBattle({
     PARENT: "genericTank",
@@ -2464,7 +2484,7 @@ Class.battletrapper = makeBattle({
                 X: 14
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap]),
+                SHOOT_SETTINGS: combineStats([trap]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -2484,7 +2504,7 @@ Class.bentDoubleGunner = makeFlank({
                 DELAY: 2 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
                 TYPE: "bullet"
             }
         },
@@ -2497,7 +2517,7 @@ Class.bentDoubleGunner = makeFlank({
                 DELAY: 1 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
                 TYPE: "bullet"
             }
         },
@@ -2508,13 +2528,13 @@ Class.bentDoubleGunner = makeFlank({
                 Y: 3.75
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
                 TYPE: "bullet"
             }
         }
     ], { delayIncrement: 1 / 6 })
-}, 2, "Bent Double Gunner", { extraStats: [g.doubleTwin] });
-Class.bentDoubleMinigun = makeFlank("bentMinigun", 2, "Bent Double Minigun", { extraStats: [g.doubleTwin] });
+}, 2, "Bent Double Gunner", { extraStats: [doubleTwin] });
+Class.bentDoubleMinigun = makeFlank("bentMinigun", 2, "Bent Double Minigun", { extraStats: [doubleTwin] });
 Class.bentDoubleMinigun.BODY = { ...Class.bentMinigun.BODY, SPEED: base.SPEED * 14 / 15 };
 Class.bentFlankDouble = makeFlank({
     PARENT: "genericTank",
@@ -2528,14 +2548,14 @@ Class.bentFlankDouble = makeFlank({
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot]),
+                SHOOT_SETTINGS: combineStats([basic, twin, tripleShot]),
                 TYPE: "bullet"
             }
         },
         ...Class.tripleShot.GUNS
     ]
-}, 2, "Bent Flank Double", { extraStats: [g.doubleTwin] });
-Class.bentTriple = makeFlank("tripleShot", 3, "Bent Triple", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
+}, 2, "Bent Flank Double", { extraStats: [doubleTwin] });
+Class.bentTriple = makeFlank("tripleShot", 3, "Bent Triple", { extraStats: [spam, doubleTwin, tripleTwin], danger: 8 });
 Class.bracer = {
     PARENT: "genericTank",
     LABEL: "Bracer",
@@ -2553,7 +2573,7 @@ Class.bracer = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm]),
+                SHOOT_SETTINGS: combineStats([swarm]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -2566,7 +2586,7 @@ Class.bracer = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, g.twin, g.nailgun, {size: 2 / 3}]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, nailgun, {size: 2 / 3}]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5}),
@@ -2576,7 +2596,7 @@ Class.bracer = {
                 WIDTH: 2
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, g.twin, g.nailgun]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, nailgun]),
                 TYPE: "bullet"
             }
         },
@@ -2606,7 +2626,7 @@ Class.briskseer = {
                 ANGLE: 90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.doper, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, _overseer, doper, doper]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -2637,7 +2657,7 @@ Class.bruiser = {
                 WIDTH: 12
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.single]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, single]),
                 TYPE: "bullet"
             }
         },
@@ -2675,7 +2695,7 @@ Class.captrapper = makeCap({
                 X: 14
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap]),
+                SHOOT_SETTINGS: combineStats([trap]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -2696,7 +2716,7 @@ Class.central = {
                 WIDTH: 7
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.lowPower, g.machineGun, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, lowPower, machineGun, { recoil: 1.15 }]),
                 TYPE: "bullet"
             }
         },
@@ -2708,7 +2728,7 @@ Class.central = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.gatlingGun, g.central]),
+                SHOOT_SETTINGS: combineStats([basic, machineGun, gatlingGun, central]),
                 TYPE: "bullet"
             }
         },
@@ -2742,7 +2762,7 @@ Class.circulator = {
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.minion, g.spawner, g.doper, g.doper]),
+                SHOOT_SETTINGS: combineStats([minion, _spawner, doper, doper]),
                 TYPE: "minion",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -2779,7 +2799,7 @@ Class.cleft = makeFlank({
                 ANGLE: -25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.twin, g.doubleTwin, g.hewnDouble, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([basic, twin, twin, doubleTwin, hewnDouble, { recoil: 1.15 }]),
                 TYPE: "bullet"
             }
         },
@@ -2790,12 +2810,12 @@ Class.cleft = makeFlank({
                 Y: 5.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.doubleTwin, g.hewnDouble]),
+                SHOOT_SETTINGS: combineStats([basic, twin, doubleTwin, hewnDouble]),
                 TYPE: "bullet"
             }
         }
     ], {delayIncrement: 0.5})
-}, 2, "Cleft", { extraStats: [g.doubleTwin] });
+}, 2, "Cleft", { extraStats: [doubleTwin] });
 Class.cleft_old = {
     PARENT: "genericTank",
     LABEL: "Cleft",
@@ -2810,7 +2830,7 @@ Class.cleft_old = {
                     ANGLE: 155
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.twin, g.tripleShot, g.doubleTwin, g.hewnDouble, { recoil: 1.15 }]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, twin, tripleShot, doubleTwin, hewnDouble, { recoil: 1.15 }]),
                     TYPE: "bullet"
                 }
             },
@@ -2822,7 +2842,7 @@ Class.cleft_old = {
                     ANGLE: 180
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot, g.doubleTwin, g.hewnDouble]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, tripleShot, doubleTwin, hewnDouble]),
                     TYPE: "bullet"
                 }
             }
@@ -2836,7 +2856,7 @@ Class.cleft_old = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot, g.doubleTwin, g.hewnDouble]),
+                SHOOT_SETTINGS: combineStats([basic, twin, tripleShot, doubleTwin, hewnDouble]),
                 TYPE: "bullet"
             }
         }),
@@ -2846,7 +2866,7 @@ Class.cleft_old = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot, g.doubleTwin, g.hewnDouble]),
+                SHOOT_SETTINGS: combineStats([basic, twin, tripleShot, doubleTwin, hewnDouble]),
                 TYPE: "bullet"
             }
         }
@@ -2866,7 +2886,7 @@ Class.coordinator = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.single]),
+                SHOOT_SETTINGS: combineStats([drone, single]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -2904,7 +2924,7 @@ Class.conductor = {
             ANGLE: 90
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, { reload: 0.8 }]),
+            SHOOT_SETTINGS: combineStats([drone, sunchip, { reload: 0.8 }]),
             TYPE: "sunchip",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -2924,7 +2944,7 @@ Class.conjurer = {
     SHAPE: 6,
     MAX_CHILDREN: 15,
     BODY: Class.underseer.BODY,
-    ...preset.placeholder,
+    ..._placeholder,
     GUNS: weaponArray([
         {
             POSITION: {
@@ -2955,7 +2975,7 @@ Class.consolidation = {
             WIDTH: 8
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.spam]),
+            SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, spam]),
             TYPE: "bullet"
         }
     }, 4),
@@ -2987,7 +3007,7 @@ Class.assimilator = {
                 LENGTH: 4.5,
                 WIDTH: 10,
                 X: 10.5,
-				ANGLE: 180
+                ANGLE: 180
             }
         },
         {
@@ -2995,7 +3015,7 @@ Class.assimilator = {
                 LENGTH: 1,
                 WIDTH: 12,
                 X: 15,
-				ANGLE: 180
+                ANGLE: 180
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.minion, g.spawner, g.doper]),
@@ -3011,7 +3031,7 @@ Class.assimilator = {
             POSITION: {
                 LENGTH: 11.5,
                 WIDTH: 12,
-				ANGLE: 180
+                ANGLE: 180
             }
         },
         {
@@ -3020,11 +3040,11 @@ Class.assimilator = {
                 WIDTH: 1,
                 ASPECT: -5,
                 X: 8,
-				ANGLE: 180
+                ANGLE: 180
             }
         },
-		...Class.triAngle.GUNS
-    ],
+        ...Class.triAngle.GUNS
+    ]
 };
 Class.consolidator = {
     PARENT: "genericTank",
@@ -3039,11 +3059,11 @@ Class.consolidator = {
                 WIDTH: 14,
                 ASPECT: 1.3,
                 X: 2,
-				ANGLE: 180
+                ANGLE: 180
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.drone, g.honcho, g.doper]),
-				TYPE: ["drone", {INDEPENDENT: true}],
+                TYPE: ["drone", {INDEPENDENT: true}],
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -3057,7 +3077,7 @@ Class.consolidator = {
                 WIDTH: 1,
                 ASPECT: -5,
                 X: 8,
-				ANGLE: 180
+                ANGLE: 180
             }
         },
         {
@@ -3066,11 +3086,11 @@ Class.consolidator = {
                 WIDTH: 1,
                 ASPECT: -5,
                 X: 8,
-				ANGLE: 180
+                ANGLE: 180
             }
         },
-		...Class.triAngle.GUNS
-    ],
+        ...Class.triAngle.GUNS
+    ]
 };
 Class.hightailer = {
     PARENT: "genericTank",
@@ -3079,13 +3099,13 @@ Class.hightailer = {
     STAT_NAMES: statnames.drone,
     BODY: Class.booster.BODY,
     GUNS: [
-		{
+        {
             POSITION: {
                 LENGTH: 5,
                 WIDTH: 11,
                 ASPECT: 1.3,
                 X: 8,
-				ANGLE: 180
+                ANGLE: 180
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.drone, g.doper, g.doper]),
@@ -3103,12 +3123,12 @@ Class.hightailer = {
                 WIDTH: 0.5,
                 ASPECT: -5,
                 X: 8,
-				ANGLE: 180
+                ANGLE: 180
             }
         },
 
-		...Class.booster.GUNS
-    ],
+        ...Class.booster.GUNS
+    ]
 };
 Class.controller = {
     PARENT: "genericTank",
@@ -3117,7 +3137,7 @@ Class.controller = {
     STAT_NAMES: statnames.drone,
     BODY: Class.manager.BODY,
     INVISIBLE: Class.manager.INVISIBLE,
-    TOOLTIP: preset.tooltip.invisible,
+    TOOLTIP: tooltip.invisible,
     GUNS: [
         {
             POSITION: {
@@ -3127,7 +3147,7 @@ Class.controller = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { reload: 0.5 }, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, _overseer, { reload: 0.5 }, doper]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -3169,7 +3189,7 @@ Class.coop = makeAuto({
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.hexaTrapper]),
+                SHOOT_SETTINGS: combineStats([trap, hexaTrapper]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -3180,7 +3200,7 @@ Class.coop = makeAuto({
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard]),
+                SHOOT_SETTINGS: combineStats([basic, flankGuard]),
                 TYPE: "bullet"
             }
         },
@@ -3192,7 +3212,7 @@ Class.coop = makeAuto({
                 X: 13
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.hexaTrapper]),
+                SHOOT_SETTINGS: combineStats([trap, hexaTrapper]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -3211,13 +3231,13 @@ Class.cozen = makeAuto(makeFlank({
                 ANGLE: 30
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone, { size: 0.65 }]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone, { size: 0.65 }]),
                 TYPE: "bullet"
             }
         },
         ...Class.trapper.GUNS
     ]
-}, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Cozen");
+}, 6, "", { extraStats: [hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Cozen");
 Class.custodian = makeGuard("single", "Custodian");
 Class.dam = {
     PARENT: "genericTank",
@@ -3234,7 +3254,7 @@ Class.dam = {
                     DELAY: 0.5
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.twin, g.gunner, {speed: 1.2}]),
+                    SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, twin, gunner, {speed: 1.2}]),
                     TYPE: "bullet"
                 }
             },
@@ -3245,7 +3265,7 @@ Class.dam = {
                     Y: 3.75
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.twin, g.gunner, {speed: 1.2}]),
+                    SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, twin, gunner, {speed: 1.2}]),
                     TYPE: "bullet"
                 }
             }
@@ -3269,7 +3289,7 @@ Class.dam = {
                     ANGLE: 185
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, g.twin]),
+                    SHOOT_SETTINGS: combineStats([trap, twin]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -3297,7 +3317,7 @@ Class.darkmatter = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, sunchip, doper]),
                 TYPE: "sunchip",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -3330,7 +3350,7 @@ Class.decaTank = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.spam]),
+                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, spam]),
                 TYPE: "bullet"
             }
         },
@@ -3340,7 +3360,7 @@ Class.decaTank = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.spam]),
+                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, spam]),
                 TYPE: "bullet"
             }
         }
@@ -3359,7 +3379,7 @@ Class.demise = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.flankGuard, g.flankGuard, g.spam]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, flankGuard, flankGuard, spam]),
                 TYPE: "bullet"
             }
         },
@@ -3369,7 +3389,7 @@ Class.demise = {
                 WIDTH: 12
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.flankGuard, g.flankGuard, g.spam]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, flankGuard, flankGuard, spam]),
                 TYPE: "bullet"
             }
         }
@@ -3408,7 +3428,7 @@ Class.doctor = {
     PARENT: "genericHealer",
     LABEL: "Doctor",
     STAT_NAMES: statnames.drone,
-    ...preset.placeholder,
+    ..._placeholder,
     GUNS: [
         {
             POSITION: {
@@ -3436,7 +3456,7 @@ Class.doubleCorvette = makeFlank({
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm]),
+                SHOOT_SETTINGS: combineStats([swarm]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -3450,7 +3470,7 @@ Class.doubleCorvette = makeFlank({
                     DELAY: 0.5
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
                     TYPE: "bullet"
                 }
             },
@@ -3461,14 +3481,14 @@ Class.doubleCorvette = makeFlank({
                     Y: 3.75
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
                     TYPE: "bullet"
                 }
             }
         ], {delayIncrement: 0.25})
     ],
     UPGRADES_TIER_4: ["autoCorvette", "bracer", "doubleCorvette"]
-}, 2, "Double Corvette", { extraStats: [g.doubleTwin] });
+}, 2, "Double Corvette", { extraStats: [doubleTwin] });
 Class.doubleFlankGunner = {
     PARENT: "genericTank",
     LABEL: "Double Flank Gunner",
@@ -3483,7 +3503,7 @@ Class.doubleFlankGunner = {
                     ANGLE: 90
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, g.twin, { speed: 0.7, maxSpeed: 0.7 }, g.flankGuard, { recoil: 1.8 }]),
+                    SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, { speed: 0.7, maxSpeed: 0.7 }, flankGuard, { recoil: 1.8 }]),
                     TYPE: "bullet"
                 }
             }, {delayIncrement: 0.5}),
@@ -3511,7 +3531,7 @@ Class.doubleSpreadshot = makeFlank({
                 DELAY: 4 / 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.artillery, g.twin, g.spreadshot]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, artillery, twin, spreadshot]),
                 TYPE: "bullet",
                 LABEL: "Spread"
             }
@@ -3525,7 +3545,7 @@ Class.doubleSpreadshot = makeFlank({
                 DELAY: 3 / 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.artillery, g.twin, g.spreadshot]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, artillery, twin, spreadshot]),
                 TYPE: "bullet",
                 LABEL: "Spread"
             }
@@ -3539,7 +3559,7 @@ Class.doubleSpreadshot = makeFlank({
                 DELAY: 2 / 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.artillery, g.twin, g.spreadshot]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, artillery, twin, spreadshot]),
                 TYPE: "bullet",
                 LABEL: "Spread"
             }
@@ -3553,7 +3573,7 @@ Class.doubleSpreadshot = makeFlank({
                 DELAY: 1 / 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.artillery, g.twin, g.spreadshot]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, artillery, twin, spreadshot]),
                 TYPE: "bullet",
                 LABEL: "Spread"
             }
@@ -3564,12 +3584,12 @@ Class.doubleSpreadshot = makeFlank({
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.spreadshotMain, g.spreadshot]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, spreadshotMain, spreadshot]),
                 TYPE: "bullet"
             }
         }
     ]
-}, 2, "Double Spreadshot", { extraStats: [g.doubleTwin] });
+}, 2, "Double Spreadshot", { extraStats: [doubleTwin] });
 Class.dualbar = {
     PARENT: "genericTank",
     LABEL: "Dualbar",
@@ -3639,7 +3659,7 @@ Class.duo = {
                 Y: 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.single]),
+                SHOOT_SETTINGS: combineStats([basic, twin, single]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5}),
@@ -3663,7 +3683,7 @@ Class.dustStorm = {
                 WIDTH: 3.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -3676,7 +3696,7 @@ Class.dustStorm = {
                 ANGLE: 30
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, g.carrier, g.dustStorm]),
+                SHOOT_SETTINGS: combineStats([swarm, battleship, carrier, dustStorm]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -3689,7 +3709,7 @@ Class.dustStorm = {
                 ANGLE: 60
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -3703,7 +3723,7 @@ Class.dustStorm = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, g.carrier, g.dustStorm]),
+                SHOOT_SETTINGS: combineStats([swarm, battleship, carrier, dustStorm]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -3730,7 +3750,7 @@ Class.ethereal = {
                 X: 7.4
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, g.maleficitor, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, sunchip, maleficitor, doper]),
                 TYPE: ["sunchip", {INVISIBLE: [0.06, 0.03]}],
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -3750,7 +3770,7 @@ Class.ethereal = {
     ]
 };
 Class.fenghuang = makeBird("focal", "Fenghuang");
-Class.flexedDouble = makeFlank("pentaShot", 2, "Flexed Double", { extraStats: [g.doubleTwin] });
+Class.flexedDouble = makeFlank("pentaShot", 2, "Flexed Double", { extraStats: [doubleTwin] });
 Class.foretrapper = makeFore({
     PARENT: "genericTank",
     LABEL: "Trapper",
@@ -3775,7 +3795,7 @@ Class.foretrapper = makeFore({
                 X: 14
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap]),
+                SHOOT_SETTINGS: combineStats([trap]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -3795,7 +3815,7 @@ Class.gadgetGun = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.single]),
+                SHOOT_SETTINGS: combineStats([basic, machineGun, single]),
                 TYPE: "bullet"
             }
         },
@@ -3821,7 +3841,7 @@ Class.gale = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.spam]),
+                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, spam]),
                 TYPE: "bullet"
             }
         },
@@ -3831,7 +3851,7 @@ Class.gale = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.spam]),
+                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, spam]),
                 TYPE: "bullet"
             }
         },
@@ -3843,7 +3863,7 @@ Class.gale = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -3854,13 +3874,13 @@ Class.gale = {
                 ANGLE: 60
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         }
     ], 4)
 };
-Class.guardrail = makeFlank("hutch", 2, "Guardrail", { extraStats: [g.doubleTwin] });
+Class.guardrail = makeFlank("hutch", 2, "Guardrail", { extraStats: [doubleTwin] });
 Class.handler = {
     PARENT: "genericTank",
     LABEL: "Handler",
@@ -3885,7 +3905,7 @@ Class.handler = {
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.minion, g.spawner]),
+                SHOOT_SETTINGS: combineStats([minion, _spawner]),
                 TYPE: "minion",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -3924,7 +3944,7 @@ Class.hastener = {
                 ANGLE: 36
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, { reload: 0.8, size: 1.5, health: 2 }, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, sunchip, { reload: 0.8, size: 1.5, health: 2 }, doper]),
                 TYPE: "pentachip",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -3958,7 +3978,7 @@ Class.hewnFlankDouble = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.doubleTwin, g.hewnDouble]),
+                SHOOT_SETTINGS: combineStats([basic, twin, doubleTwin, hewnDouble]),
                 TYPE: "bullet"
             }
         }),
@@ -3970,7 +3990,7 @@ Class.hewnFlankDouble = {
                 ANGLE: 155
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.twin, g.doubleTwin, g.hewnDouble, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([basic, twin, twin, doubleTwin, hewnDouble, { recoil: 1.15 }]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5}),
@@ -3981,7 +4001,7 @@ Class.hewnFlankDouble = {
                 Y: 5.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.doubleTwin, g.hewnDouble]),
+                SHOOT_SETTINGS: combineStats([basic, twin, doubleTwin, hewnDouble]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5}), 2)
@@ -4002,7 +4022,7 @@ Class.hewnGunner = {
                     DELAY: 0.75
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }, g.doubleTwin, g.hewnDouble, { recoil: 1.15 }]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2 }, doubleTwin, hewnDouble, { recoil: 1.15 }]),
                     TYPE: "bullet"
                 }
             },
@@ -4015,7 +4035,7 @@ Class.hewnGunner = {
                     DELAY: 0.25
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }, g.doubleTwin, g.hewnDouble, { recoil: 1.15 }]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2 }, doubleTwin, hewnDouble, { recoil: 1.15 }]),
                     TYPE: "bullet"
                 }
             }
@@ -4029,7 +4049,7 @@ Class.hewnGunner = {
                     DELAY: 0.5
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }, g.doubleTwin, g.hewnDouble]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2 }, doubleTwin, hewnDouble]),
                     TYPE: "bullet"
                 }
             },
@@ -4040,7 +4060,7 @@ Class.hewnGunner = {
                     Y: 3.75
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, {speed: 1.2}, g.doubleTwin, g.hewnDouble]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}, doubleTwin, hewnDouble]),
                     TYPE: "bullet"
                 }
             }
@@ -4060,7 +4080,7 @@ Class.hewnTriple = {
                 ANGLE: -160
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.twin, g.spam, g.doubleTwin, g.tripleTwin, g.hewnDouble, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([basic, twin, twin, spam, doubleTwin, tripleTwin, hewnDouble, { recoil: 1.15 }]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5}),
@@ -4072,7 +4092,7 @@ Class.hewnTriple = {
                 ANGLE: -265
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.twin, g.spam, g.doubleTwin, g.tripleTwin, g.hewnDouble, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([basic, twin, twin, spam, doubleTwin, tripleTwin, hewnDouble, { recoil: 1.15 }]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5}),
@@ -4083,7 +4103,7 @@ Class.hewnTriple = {
                 Y: 5.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.spam, g.doubleTwin, g.tripleTwin, g.hewnDouble]),
+                SHOOT_SETTINGS: combineStats([basic, twin, spam, doubleTwin, tripleTwin, hewnDouble]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5}), 3),
@@ -4106,7 +4126,7 @@ Class.hewnTriple = {
         }
     ]
 };
-Class.hexaHealer = makeFlank("healer", 6, "Hexa-Healer", { extraStats: [g.flankGuard] });
+Class.hexaHealer = makeFlank("healer", 6, "Hexa-Healer", { extraStats: [flankGuard] });
 Class.hexaHealer = {
     PARENT: "genericHealer",
     LABEL: "Hexa-Healer",
@@ -4129,7 +4149,7 @@ Class.hexaHealer = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.healer, g.flankGuard, g.flankGuard]),
+                SHOOT_SETTINGS: combineStats([basic, healer, flankGuard, flankGuard]),
                 TYPE: "healerBullet"
             }
         },
@@ -4147,7 +4167,7 @@ Class.hexaHealer = {
                 WIDTH: 10
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.healer, g.flankGuard, g.flankGuard]),
+                SHOOT_SETTINGS: combineStats([basic, healer, flankGuard, flankGuard]),
                 TYPE: "healerBullet"
             }
         }
@@ -4172,13 +4192,13 @@ Class.hexaMachine = makeAuto(makeFlank({
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trapSpray, g.machineGun, { spray: 5 }]),
+                SHOOT_SETTINGS: combineStats([trapSpray, machineGun, { spray: 5 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
         }
     ]
-}, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Hexa-Machine");
+}, 6, "", { extraStats: [hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Hexa-Machine");
 Class.hexaMech = makeAuto(makeFlank({
     PARENT: "genericTank",
     STAT_NAMES: statnames.trap,
@@ -4209,7 +4229,7 @@ Class.hexaMech = makeAuto(makeFlank({
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap]),
+                SHOOT_SETTINGS: combineStats([trap]),
                 TYPE: "autoTrap",
                 STAT_CALCULATOR: "trap"
             }
@@ -4234,13 +4254,13 @@ Class.hexaMech = makeAuto(makeFlank({
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap]),
+                SHOOT_SETTINGS: combineStats([trap]),
                 TYPE: "autoTrap",
                 STAT_CALCULATOR: "trap"
             }
         }
     ]
-}, 3, "", { extraStats: [g.hexaTrapper], danger: 7 }), "Hexa-Mech");
+}, 3, "", { extraStats: [hexaTrapper], danger: 7 }), "Hexa-Mech");
 Class.hexaTrapGuard = makeAuto({
     PARENT: "genericTank",
     DANGER: 7,
@@ -4253,7 +4273,7 @@ Class.hexaTrapGuard = makeAuto({
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic]),
+                SHOOT_SETTINGS: combineStats([basic]),
                 TYPE: "bullet"
             }
         },
@@ -4276,7 +4296,7 @@ Class.hexaTrapGuard = makeAuto({
                     DELAY: 1 / 3
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, g.hexaTrapper]),
+                    SHOOT_SETTINGS: combineStats([trap, hexaTrapper]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -4299,7 +4319,7 @@ Class.hexaTrapGuard = makeAuto({
                     DELAY: 2 / 3
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, g.hexaTrapper]),
+                    SHOOT_SETTINGS: combineStats([trap, hexaTrapper]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -4322,7 +4342,7 @@ Class.hexaTrapGuard = makeAuto({
                     DELAY: 1
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, g.hexaTrapper]),
+                    SHOOT_SETTINGS: combineStats([trap, hexaTrapper]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -4373,7 +4393,7 @@ Class.injection = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.healer, g.sniper, g.hunter, g.hunterSecondary]),
+                SHOOT_SETTINGS: combineStats([basic, healer, sniper, hunter, hunterSecondary]),
                 TYPE: "healerBullet"
             }
         },
@@ -4384,7 +4404,7 @@ Class.injection = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.healer, g.sniper, g.hunter]),
+                SHOOT_SETTINGS: combineStats([basic, healer, sniper, hunter]),
                 TYPE: "healerBullet"
             }
         }
@@ -4406,7 +4426,7 @@ Class.inspector = {
             ANGLE: 90
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { size: 1 / 0.85 }]),
+            SHOOT_SETTINGS: combineStats([drone, _overseer, { size: 1 / 0.85 }]),
             TYPE: "drone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -4435,7 +4455,7 @@ Class.intern = {
                 WIDTH: 10
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.healer, g.sniper, g.assassin]),
+                SHOOT_SETTINGS: combineStats([basic, healer, sniper, assassin]),
                 TYPE: "healerBullet"
             }
         }
@@ -4448,7 +4468,7 @@ Class.leader = {
     STAT_NAMES: statnames.drone,
     BODY: Class.manager.BODY,
     INVISIBLE: [0, 1],
-    TOOLTIP: preset.tooltip.fullInvisible,
+    TOOLTIP: tooltip.fullInvisible,
     GUNS: [
         {
             POSITION: {
@@ -4458,7 +4478,7 @@ Class.leader = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { reload: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([drone, _overseer, { reload: 0.5 }]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -4470,9 +4490,9 @@ Class.leader = {
     ]
 };
 Class.marine = makeGunner("ranger", "Marine");
-Class.megaAutoDirectordrive = makeAuto("directordrive", "Mega Auto-Directordrive", preset.makeAuto.driveMega);
-Class.megaAutoDouble = makeAuto("doubleTwin", "Mega Auto-Double", preset.makeAuto.mega);
-Class.megaHexaTrapper = makeAuto(makeFlank("trapper", 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Mega Auto-Hexa-Trapper", preset.makeAuto.mega);
+Class.megaAutoDirectordrive = makeAuto("directordrive", "Mega Auto-Directordrive", _makeAuto.driveMega);
+Class.megaAutoDouble = makeAuto("doubleTwin", "Mega Auto-Double", _makeAuto.mega);
+Class.megaHexaTrapper = makeAuto(makeFlank("trapper", 6, "", { extraStats: [hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Mega Auto-Hexa-Trapper", _makeAuto.mega);
 Class.minister = {
     PARENT: "genericTank",
     LABEL: "Minister",
@@ -4489,7 +4509,7 @@ Class.minister = {
                 X: 2
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.honcho]),
+                SHOOT_SETTINGS: combineStats([drone, _honcho]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -4511,7 +4531,7 @@ Class.mono = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.single, g.single]),
+                SHOOT_SETTINGS: combineStats([basic, single, single]),
                 TYPE: "bullet"
             }
         },
@@ -4555,7 +4575,7 @@ Class.oasis = makeAuto({
                 X: 14
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                SHOOT_SETTINGS: combineStats([trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -4568,7 +4588,7 @@ Class.oasis = makeAuto({
                 ANGLE: 180
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                SHOOT_SETTINGS: combineStats([drone, sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
                 TYPE: "sunchip",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -4580,9 +4600,9 @@ Class.oasis = makeAuto({
         }, 3, {delayIncrement: 1 / 3})
 
     ]
-	
+
 }, "Oasis");
-Class.octoTrapper = makeAuto(makeFlank("trapper", 8, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Octo-Trapper");
+Class.octoTrapper = makeAuto(makeFlank("trapper", 8, "", { extraStats: [hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Octo-Trapper");
 Class.ointment = {
     PARENT: "genericHealer",
     LABEL: "Ointment",
@@ -4608,7 +4628,7 @@ Class.ointment = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.healer, g.sniper, g.rifle]),
+                SHOOT_SETTINGS: combineStats([basic, healer, sniper, rifle]),
                 TYPE: "healerBullet"
             }
         }
@@ -4627,7 +4647,7 @@ Class.orbitalStrike = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.flankGuard, g.flankGuard]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, flankGuard, flankGuard]),
                 TYPE: "bullet"
             }
         },
@@ -4637,7 +4657,7 @@ Class.orbitalStrike = {
                 WIDTH: 14
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.flankGuard, g.flankGuard]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, flankGuard, flankGuard]),
                 TYPE: "bullet"
             }
         }
@@ -4655,7 +4675,7 @@ Class.overdoubleGunner = makeOver({
                 Y: -2.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, g.twin, { speed: 0.7, maxSpeed: 0.7 }, g.flankGuard, { recoil: 1.8 }, g.doubleTwin]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, { speed: 0.7, maxSpeed: 0.7 }, flankGuard, { recoil: 1.8 }, doubleTwin]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5}),
@@ -4689,7 +4709,7 @@ Class.parasite = {
                 ANGLE: 90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5}, g.doper]),
+                SHOOT_SETTINGS: combineStats([drone, sunchip, {reload: 0.5}, doper]),
                 TYPE: "eggchip",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -4750,7 +4770,7 @@ Class.protector = {
                 WIDTH: 12
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.pounder]),
+                SHOOT_SETTINGS: combineStats([basic, twin, pounder]),
                 TYPE: "bullet"
             }
         },
@@ -4760,7 +4780,7 @@ Class.protector = {
                 WIDTH: 13
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.setTrap]),
+                SHOOT_SETTINGS: combineStats([trap, setTrap]),
                 TYPE: "setTrap",
                 STAT_CALCULATOR: "block"
             }
@@ -4775,7 +4795,7 @@ Class.protector = {
         }
     ]
 };
-Class.quadTwin = makeFlank("twin", 4, "Quad Twin", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
+Class.quadTwin = makeFlank("twin", 4, "Quad Twin", { extraStats: [spam, doubleTwin, tripleTwin], danger: 8 });
 Class.quintuplet = {
     PARENT: "genericTank",
     LABEL: "Quintuplet",
@@ -4789,7 +4809,7 @@ Class.quintuplet = {
                 DELAY: 2 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, g.quintuplet]),
+                SHOOT_SETTINGS: combineStats([basic, twin, triplet, quintuplet]),
                 TYPE: "bullet"
             }
         },
@@ -4801,7 +4821,7 @@ Class.quintuplet = {
                 DELAY: 1 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, g.quintuplet]),
+                SHOOT_SETTINGS: combineStats([basic, twin, triplet, quintuplet]),
                 TYPE: "bullet"
             }
         }]),
@@ -4811,7 +4831,7 @@ Class.quintuplet = {
                 WIDTH: 10
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, g.quintuplet]),
+                SHOOT_SETTINGS: combineStats([basic, twin, triplet, quintuplet]),
                 TYPE: "bullet"
             }
         }
@@ -4839,7 +4859,7 @@ Class.refuge = makeAuto({
                     X: 14
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, g.hexaTrapper, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    SHOOT_SETTINGS: combineStats([trap, hexaTrapper, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -4854,7 +4874,7 @@ Class.refuge = makeAuto({
                 ANGLE: 180
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm]),
+                SHOOT_SETTINGS: combineStats([swarm]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -4880,11 +4900,11 @@ Class.ruination = {
                     WIDTH: 13
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.launcher]),
+                    SHOOT_SETTINGS: combineStats([basic, pounder, launcher]),
                     TYPE: "launcherMissile",
                     STAT_CALCULATOR: "sustained"
                 }
-            } 
+            }
         ], 2, {delayIncrement: 0.5})
     ], 3)
 };
@@ -4905,7 +4925,7 @@ Class.sailor = {
                 Y: 4
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.swarm, g.doper, g.doper]),
+                SHOOT_SETTINGS: combineStats([swarm, doper, doper]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -4934,7 +4954,7 @@ Class.scatterer = {
                 X: 11
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun]),
+                SHOOT_SETTINGS: combineStats([basic, machineGun]),
                 TYPE: "bullet"
             }
         },
@@ -4947,7 +4967,7 @@ Class.scatterer = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun]),
+                SHOOT_SETTINGS: combineStats([basic, machineGun]),
                 TYPE: "bullet"
             }
         }
@@ -4993,7 +5013,7 @@ Class.scuffler = makeFlank({
                 ANGLE: 90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.twin]),
+                SHOOT_SETTINGS: combineStats([basic, pounder, twin]),
                 TYPE: "bullet"
             }
         },
@@ -5004,13 +5024,13 @@ Class.scuffler = makeFlank({
                 Y: 5.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin]),
+                SHOOT_SETTINGS: combineStats([basic, twin]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5})
     ]
-}, 2, "Scuffler", { extraStats: [g.doubleTwin] });
-Class.sealer = makeFlank("cog", 2, "Sealer", { extraStats: [g.doubleTwin] });
+}, 2, "Scuffler", { extraStats: [doubleTwin] });
+Class.sealer = makeFlank("cog", 2, "Sealer", { extraStats: [doubleTwin] });
 Class.sequence = {
     PARENT: "genericTank",
     LABEL: "Sequence",
@@ -5021,7 +5041,7 @@ Class.sequence = {
             WIDTH: 12
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.flankGuard, g.flankGuard]),
+            SHOOT_SETTINGS: combineStats([basic, pounder, flankGuard, flankGuard]),
             TYPE: "bullet"
         }
     }, 3),
@@ -5035,7 +5055,7 @@ Class.sequence = {
         }
     }, 3)
 };
-Class.setup = makeFlank("expeller", 2, "Setup", { extraStats: [g.doubleTwin] });
+Class.setup = makeFlank("expeller", 2, "Setup", { extraStats: [doubleTwin] });
 Class.sharpshooter = {
     PARENT: "genericTank",
     LABEL: "Sharpshooter",
@@ -5048,7 +5068,7 @@ Class.sharpshooter = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.single]),
+                SHOOT_SETTINGS: combineStats([basic, sniper, single]),
                 TYPE: "bullet"
             }
         },
@@ -5076,7 +5096,7 @@ Class.skewnDouble = {
                     ANGLE: 225
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.twin, g.doubleTwin, g.hewnDouble, { recoil: 1.15 }]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, twin, doubleTwin, hewnDouble, { recoil: 1.15 }]),
                     TYPE: "bullet"
                 }
             },
@@ -5088,7 +5108,7 @@ Class.skewnDouble = {
                     ANGLE: 155
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.twin, g.doubleTwin, g.hewnDouble, { recoil: 1.15 }]),
+                    SHOOT_SETTINGS: combineStats([basic, twin, twin, doubleTwin, hewnDouble, { recoil: 1.15 }]),
                     TYPE: "bullet"
                 }
             }
@@ -5100,14 +5120,14 @@ Class.skewnDouble = {
                 Y: 5.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.doubleTwin, g.hewnDouble]),
+                SHOOT_SETTINGS: combineStats([basic, twin, doubleTwin, hewnDouble]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5}), 2)
     ]
 };
 Class.spawnerstorm = makeStorm("spawner", "Spawnerstorm", "minion");
-Class.splitDouble = makeFlank("splitShot", 2, "Split Double", { extraStats: [g.doubleTwin] });
+Class.splitDouble = makeFlank("splitShot", 2, "Split Double", { extraStats: [doubleTwin] });
 Class.superintendent = {
     PARENT: "genericTank",
     LABEL: "Superintendent",
@@ -5125,7 +5145,7 @@ Class.superintendent = {
             Y: 4
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.swarm]),
+            SHOOT_SETTINGS: combineStats([swarm]),
             TYPE: "swarm",
             STAT_CALCULATOR: "swarm"
         }
@@ -5144,7 +5164,7 @@ Class.tempest_AR = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5157,7 +5177,7 @@ Class.tempest_AR = {
                 DELAY: 2 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5170,13 +5190,13 @@ Class.tempest_AR = {
                 DELAY: 1 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         }
     ], 6)
 };
-Class.ternion = makeFlank("single", 3, "Ternion", { extraStats: [g.flankGuard] });
+Class.ternion = makeFlank("single", 3, "Ternion", { extraStats: [flankGuard] });
 Class.ternion.BODY = Class.flankGuard.BODY;
 Class.tornado_AR = {
     PARENT: "genericTank",
@@ -5191,7 +5211,7 @@ Class.tornado_AR = {
                 DELAY: 0.75
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5203,7 +5223,7 @@ Class.tornado_AR = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5215,7 +5235,7 @@ Class.tornado_AR = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5225,7 +5245,7 @@ Class.tornado_AR = {
                 WIDTH: 5.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         }
@@ -5251,7 +5271,7 @@ Class.tricker = {
                 X: 16
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.single]),
+                SHOOT_SETTINGS: combineStats([trap, single]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -5266,8 +5286,8 @@ Class.tricker = {
         }
     ]
 };
-Class.tripleAutoDirectordrive = makeAuto("directordrive", "Triple Auto-Directordrive", preset.makeAuto.driveTriple);
-Class.tripleAutoDouble = makeAuto("doubleTwin", "Triple Auto-Double", preset.makeAuto.triple);
+Class.tripleAutoDirectordrive = makeAuto("directordrive", "Triple Auto-Directordrive", _makeAuto.driveTriple);
+Class.tripleAutoDouble = makeAuto("doubleTwin", "Triple Auto-Double", _makeAuto.triple);
 Class.tripleFlankTwin = makeFlank({
     PARENT: "genericTank",
     DANGER: 7,
@@ -5280,7 +5300,7 @@ Class.tripleFlankTwin = makeFlank({
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.doubleTwin]),
+                SHOOT_SETTINGS: combineStats([basic, twin, doubleTwin]),
                 TYPE: "bullet"
             }
         },
@@ -5291,14 +5311,14 @@ Class.tripleFlankTwin = makeFlank({
                 Y: 5.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.doubleTwin]),
+                SHOOT_SETTINGS: combineStats([basic, twin, doubleTwin]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5})
     ]
-}, 3, "Triple Flank Twin", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin] });
-Class.tripleGunner = makeFlank("gunner", 3, "Triple Gunner", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
-Class.tripleHexaTrapper = makeAuto(makeFlank("trapper", 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Triple Auto-Hexa-Trapper", preset.makeAuto.triple);
+}, 3, "Triple Flank Twin", { extraStats: [spam, doubleTwin, tripleTwin] });
+Class.tripleGunner = makeFlank("gunner", 3, "Triple Gunner", { extraStats: [spam, doubleTwin, tripleTwin], danger: 8 });
+Class.tripleHexaTrapper = makeAuto(makeFlank("trapper", 6, "", { extraStats: [hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Triple Auto-Hexa-Trapper", _makeAuto.triple);
 Class.trove = {
     PARENT: "genericTank",
     LABEL: "Trove",
@@ -5314,7 +5334,7 @@ Class.trove = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5328,7 +5348,7 @@ Class.trove = {
                 DELAY: 0.75
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5341,7 +5361,7 @@ Class.trove = {
                 ANGLE: 100
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5355,7 +5375,7 @@ Class.trove = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5369,7 +5389,7 @@ Class.trove = {
                 DELAY: 0.75
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5383,7 +5403,7 @@ Class.trove = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5397,7 +5417,7 @@ Class.trove = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -5410,7 +5430,7 @@ Class.trove = {
                 ANGLE: -10
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         }
@@ -5438,7 +5458,7 @@ Class.unity = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
                 TYPE: "bullet"
             }
         }, 6, {delayIncrement: 0.5}),
@@ -5451,7 +5471,7 @@ Class.unity = {
                     DELAY: 0.5
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.flankGuard, g.flankGuard]),
+                    SHOOT_SETTINGS: combineStats([basic, pounder, flankGuard, flankGuard]),
                     TYPE: "bullet"
                 }
             },
@@ -5461,7 +5481,7 @@ Class.unity = {
                     WIDTH: 12
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.flankGuard, g.flankGuard]),
+                    SHOOT_SETTINGS: combineStats([basic, pounder, flankGuard, flankGuard]),
                     TYPE: "bullet"
                 }
             }
@@ -5487,7 +5507,7 @@ Class.virtuoso = {
                     ANGLE: 180
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}, g.doper]),
+                    SHOOT_SETTINGS: combineStats([drone, sunchip, {reload: 0.5, size: 2, damage: 0.95}, doper]),
                     TYPE: "sunchip",
                     AUTOFIRE: true,
                     SYNCS_SKILLS: true,
@@ -5521,7 +5541,7 @@ Class.virtuoso = {
                 X: 14
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                SHOOT_SETTINGS: combineStats([trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -5536,7 +5556,7 @@ Class.vulcan = {
     BODY: {
         FOV: base.FOV * 1.1
     },
-    ...preset.placeholder,
+    ..._placeholder,
     GUNS: [
         {
             POSITION: {
@@ -5587,8 +5607,8 @@ Class.vulcan = {
         }
     ]
 };
-Class.waarrkwaarrk = makeFlank("waarrk", 2, "Waarrkwaarrk", { extraStats: [g.doubleTwin] });
-Class.warkwarkwark = makeFlank("wark", 3, "Warkwarkwark", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
+Class.waarrkwaarrk = makeFlank("waarrk", 2, "Waarrkwaarrk", { extraStats: [doubleTwin] });
+Class.warkwarkwark = makeFlank("wark", 3, "Warkwarkwark", { extraStats: [spam, doubleTwin, tripleTwin], danger: 8 });
 Class.warkwawarkrk = {
     PARENT: "genericTank",
     LABEL: "Warkwawarkrk",
@@ -5614,7 +5634,7 @@ Class.warkwawarkrk = {
                     ANGLE: 155
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, g.twin]),
+                    SHOOT_SETTINGS: combineStats([trap, twin]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -5639,7 +5659,7 @@ Class.warkwawarkrk = {
                     ANGLE: 5
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, g.twin]),
+                    SHOOT_SETTINGS: combineStats([trap, twin]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -5670,7 +5690,7 @@ Class.warkwawawark = {
                     ANGLE: 90
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, g.twin, g.doubleTwin]),
+                    SHOOT_SETTINGS: combineStats([trap, twin, doubleTwin]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -5698,7 +5718,7 @@ Class.whirlwind_AR = /*makeAuto(*/{
                 X: 14
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.flankGuard, g.flankGuard, g.cyclone, { size: 1.25 }]),
+                SHOOT_SETTINGS: combineStats([trap, flankGuard, flankGuard, cyclone, { size: 1.25 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -5720,7 +5740,7 @@ Class.whirlwind_AR = /*makeAuto(*/{
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.flankGuard, g.flankGuard, g.cyclone, { size: 1.25 }]),
+                SHOOT_SETTINGS: combineStats([trap, flankGuard, flankGuard, cyclone, { size: 1.25 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -5742,7 +5762,7 @@ Class.whirlwind_AR = /*makeAuto(*/{
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.flankGuard, g.flankGuard, g.cyclone, { size: 1.25 }]),
+                SHOOT_SETTINGS: combineStats([trap, flankGuard, flankGuard, cyclone, { size: 1.25 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -5764,7 +5784,7 @@ Class.whirlwind_AR = /*makeAuto(*/{
                 DELAY: 0.75
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, g.flankGuard, g.flankGuard, g.cyclone, { size: 1.25 }]),
+                SHOOT_SETTINGS: combineStats([trap, flankGuard, flankGuard, cyclone, { size: 1.25 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -5824,21 +5844,21 @@ Class.wrench = {
     ]
 };
 
-Class.blockbuster = makeBomber('builder', "Blockbuster", { reverse: true, addFront: true, renderBehind: true });
-Class.nuker = makeBomber('pen', "Nuker", { reverse: true, addFront: true, renderBehind: true });
-Class.bolter = makeBomber('mech', "Bolter", { reverse: true, addFront: true });
-Class.shiver = makeBomber('machineTrapper', "Shiver", { reverse: true, addFront: true, renderBehind: true });
-Class.raider = makeBomber('bushwhacker', "Raider", { renderBehind: true });
-Class.dh98 = makeBomber('gunnerTrapper', "DH.98");
-Class.whizzer = makeBomber('peashooter', "Whizzer");
+Class.blockbuster = makeBomber("builder", "Blockbuster", { reverse: true, addFront: true, renderBehind: true });
+Class.nuker = makeBomber("pen", "Nuker", { reverse: true, addFront: true, renderBehind: true });
+Class.bolter = makeBomber("mech", "Bolter", { reverse: true, addFront: true });
+Class.shiver = makeBomber("machineTrapper", "Shiver", { reverse: true, addFront: true, renderBehind: true });
+Class.raider = makeBomber("bushwhacker", "Raider", { renderBehind: true });
+Class.dh98 = makeBomber("gunnerTrapper", "DH.98");
+Class.whizzer = makeBomber("peashooter", "Whizzer");
 
-Class.kite = makeBird('assassin', "Kite", { bomber: true });
-Class.bateleur = makeBird('eagle', "Bateleur", { bomber: true });
+Class.kite = makeBird("assassin", "Kite", { bomber: true });
+Class.bateleur = makeBird("eagle", "Bateleur", { bomber: true });
 Class.marabou = makeBird({
-	PARENT: "genericTank",
+    PARENT: "genericTank",
     DANGER: 8,
     BODY: Class.marksman.BODY,
-	GUNS: [
+    GUNS: [
         {
             POSITION: {
                 LENGTH: 22,
@@ -5874,17 +5894,17 @@ Class.marabou = makeBird({
                 TYPE: "bullet"
             }
         }
-    ]	
+    ]
 }, "Marabou", { bomber: true });
-Class.katala = makeBird('pen', "Katala", { bomber: true });
-Class.lapse = makeBird('tripleShot', "Lapse", { bomber: true });
-Class.yatagarasu = makeBird('sprayer', "Yatagarasu", { bomber: true });
+Class.katala = makeBird("pen", "Katala", { bomber: true });
+Class.lapse = makeBird("tripleShot", "Lapse", { bomber: true });
+Class.yatagarasu = makeBird("sprayer", "Yatagarasu", { bomber: true });
 
 // B 17 is tri trap guard bomber
 // Fleeter is quad angle bomber
 // Underminer is doper hybrid bomber
 Class.assaulter = {
-    PARENT: 'genericTank',
+    PARENT: "genericTank",
     LABEL: "Assaulter",
     DANGER: 8,
     BODY: {
@@ -5894,32 +5914,32 @@ Class.assaulter = {
     },
     GUNS: [
         ...weaponMirror([
-			{
-				POSITION: {
-					LENGTH: 15,
-					WIDTH: 8,
-					ANGLE: 115,
-					DELAY: 0.6
-				},
-				PROPERTIES: {
-					SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
-					TYPE: 'bullet',
-					LABEL: "Wing"
-				}
-			},
-		]),   
-		...Class.bomber.GUNS
+            {
+                POSITION: {
+                    LENGTH: 15,
+                    WIDTH: 8,
+                    ANGLE: 115,
+                    DELAY: 0.6
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
+                    TYPE: "bullet",
+                    LABEL: "Wing"
+                }
+            }
+        ]),
+        ...Class.bomber.GUNS
     ]
 };
 Class.blitz = {
-    PARENT: 'genericTank',
+    PARENT: "genericTank",
     LABEL: "Blitz",
     DANGER: 8,
     BODY: {
         DENSITY: base.DENSITY * 0.6
     },
     GUNS: [
-		...weaponMirror([
+        ...weaponMirror([
             {
                 POSITION: {
                     LENGTH: 16,
@@ -5929,23 +5949,23 @@ Class.blitz = {
                 },
                 PROPERTIES: {
                     SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
-                    TYPE: 'bullet',
+                    TYPE: "bullet",
                     LABEL: "Side"
                 }
             }
-		]),
-        ...Class.bomber.GUNS,
+        ]),
+        ...Class.bomber.GUNS
     ]
 };
 Class.rider = {
-    PARENT: 'genericTank',
+    PARENT: "genericTank",
     LABEL: "Rider",
     DANGER: 8,
     BODY: {
         DENSITY: base.DENSITY * 0.6
     },
     GUNS: [
-		...weaponMirror([{
+        ...weaponMirror([{
             POSITION: {
                 LENGTH: 7,
                 WIDTH: 7.5,
@@ -5956,16 +5976,16 @@ Class.rider = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.swarm]),
-                TYPE: 'autoswarm',
-                STAT_CALCULATOR: 'swarm'
+                TYPE: "autoswarm",
+                STAT_CALCULATOR: "swarm"
             }
         }]),
-        ...Class.bomber.GUNS,
+        ...Class.bomber.GUNS
     ]
 };
 
 Class.b17 = {
-    PARENT: 'genericTank',
+    PARENT: "genericTank",
     LABEL: "B-17",
     DANGER: 7,
     BODY: {
@@ -5979,7 +5999,7 @@ Class.b17 = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
-                TYPE: 'bullet',
+                TYPE: "bullet",
                 LABEL: "Front"
             }
         },
@@ -5992,11 +6012,11 @@ Class.b17 = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
-                TYPE: 'bullet',
+                TYPE: "bullet",
                 LABEL: "Wing"
             }
         },
-		{
+        {
             POSITION: {
                 LENGTH: 13,
                 WIDTH: 8,
@@ -6009,12 +6029,12 @@ Class.b17 = {
                 WIDTH: 8,
                 ASPECT: 1.7,
                 X: 11,
-                ANGLE: 130,
+                ANGLE: 130
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.trap]),
-                TYPE: 'trap',
-                STAT_CALCULATOR: 'trap'
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
             }
         }]),
         {
@@ -6034,20 +6054,20 @@ Class.b17 = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.trap]),
-                TYPE: 'trap',
-                STAT_CALCULATOR: 'trap'
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
             }
         }
     ]
 };
 Class.fleeter = {
-    PARENT: 'genericTank',
+    PARENT: "genericTank",
     LABEL: "Fleeter",
     DANGER: 7,
     BODY: {
         DENSITY: base.DENSITY * 0.6
     },
-	TURRETS: [
+    TURRETS: [
         {
             POSITION: {
                 SIZE: 9,
@@ -6077,7 +6097,7 @@ Class.fleeter = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
-                TYPE: 'bullet',
+                TYPE: "bullet",
                 LABEL: "Wing"
             }
         }),
@@ -6098,34 +6118,34 @@ Class.fleeter = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.trap]),
-                TYPE: 'trap',
-                STAT_CALCULATOR: 'trap'
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
             }
         }
     ]
 };
-Class.underminer = makeDope('bomber', "Underminer", preset.hybrid);
+Class.underminer = makeDope("bomber", "Underminer", preset.hybrid);
 
-Class.autoBomber = makeAuto('bomber');
+Class.autoBomber = makeAuto("bomber");
 Class.striker = {
-    PARENT: 'genericTank',
+    PARENT: "genericTank",
     LABEL: "Striker",
     STAT_NAMES: statnames.mixed,
     DANGER: 7,
     GUNS: [
-		...weaponMirror({
-			POSITION: {
-				Y: 4,
-				ANGLE: -140,
-		},
+        ...weaponMirror({
+            POSITION: {
+                Y: 4,
+                ANGLE: -140
+            },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
-                TYPE: 'bullet',
+                TYPE: "bullet",
                 LABEL: "Wing"
             }
         }),
-			...Class.bulwark.GUNS,
-	]
+        ...Class.bulwark.GUNS
+    ]
 };
 
 // Existing Upgrade Management
@@ -6175,7 +6195,7 @@ Class.battleship.UPGRADES_TIER_4 = ["autoBattleship"];
 Class.bentDouble.UPGRADES_TIER_4 = ["bentTriple", "flexedDouble", "autoBentDouble", "doubleTriplet", "cleft", "doubleSpreadshot", "bentFlankDouble", "bentDoubleGunner", "bentDoubleMinigun", "splitDouble", "waarrkwaarrk"];
 Class.bentHybrid.UPGRADES_TIER_4 = ["flexedHybrid", "smearer"/*, "splitHybrid"*/, "autoBentHybrid"/*, "spambrid", "junker"*/, "triprid"/*, "bentCatcher"*/];
 Class.bigCheese.UPGRADES_TIER_4 = ["autoBigCheese"];
-Class.bomber.UPGRADES_TIER_4 = ['blockbuster', 'shiver', 'striker', 'dh98', 'raider', 'blitz', 'assaulter', 'autoBomber', 'rider','whizzer', 'nuker', 'bolter', 'b17', 'fleeter', 'underminer','kite', 'bateleur', 'marabou', 'katala', 'lapse', 'yatagarasu'];
+Class.bomber.UPGRADES_TIER_4 = ["blockbuster", "shiver", "striker", "dh98", "raider", "blitz", "assaulter", "autoBomber", "rider", "whizzer", "nuker", "bolter", "b17", "fleeter", "underminer", "kite", "bateleur", "marabou", "katala", "lapse", "yatagarasu"];
 Class.builder.UPGRADES_TIER_4 = [/*"blockade"*/];
 Class.bushwhacker.UPGRADES_TIER_4 = ["autoBushwhacker"];
 Class.buttbuttin.UPGRADES_TIER_4 = [/*"baton", */"marine", "harpy", "tailer"/*, "fang", "barber"*/, "mercenary", "autoButtbuttin"/*, "armament", "sifter"*/];
@@ -6238,18 +6258,19 @@ Class.tripleTwin.UPGRADES_TIER_4 = ["quadTwin", "autoTriple", "bentTriple", "hew
 Class.twin.UPGRADES_TIER_4 = ["duo"];
 Class.underseer.UPGRADES_TIER_4 = ["conductor", "conjurer"];
 
-const better_retrograde = require("../../groups/tanks/retrograde.js");
+import better_retrograde from "../../groups/tanks/retrograde.js";
+import { Config, key } from "../../../../loaders/global.js";
 if (better_retrograde && Config.retrograde) {
     try {
-        require("../../entityAddons/armsRaceRetrograde/tanks.js");
-    } catch(error) {
+        await import("../../entityAddons/armsRaceRetrograde/tanks.js");
+    } catch (error) {
         if (error.code !== "MODULE_NOT_FOUND") {
             throw error;
         }
-    } 
+    }
 };
 
-module.exports = enable_missing_tanks;
+export default enable_missing_tanks;
 if (!enable_missing_tanks) {
     removeUpgrades("basic", 1, ["whirlwind"]);
 
@@ -6270,8 +6291,8 @@ if (!enable_missing_tanks) {
     removeUpgrades("single", 4, ["custodian"]);
 
     try {
-        require("../../entityAddons/betterArmsRace/tanks.js");
-    } catch(error) {
+        await import("../../entityAddons/betterArmsRace/tanks.js");
+    } catch (error) {
         if (error.code !== "MODULE_NOT_FOUND") {
             throw error;
         }
@@ -6285,7 +6306,7 @@ if(!fix_names) {
 };
 
 if (!free_tier_4) return;
-Object.keys(Class).forEach(type => {
+Object.keys(Class).forEach((type) => {
     if (Class[type].UPGRADES_TIER_4) {
         Class[type].UPGRADES_TIER_3 ??= [];
         Class[type].UPGRADES_TIER_3.push(...Class[type].UPGRADES_TIER_4);

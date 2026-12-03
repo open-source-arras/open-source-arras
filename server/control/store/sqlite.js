@@ -1,33 +1,28 @@
 // SQLite driver over better-sqlite3, synchronous.
-let { SCHEMA } = require("./schema.js");
+import { SCHEMA } from "./schema.js";
+import Database from "better-sqlite3";
 
-function openSqlite(filename) {
-    let Database = require("better-sqlite3");
-    let db = new Database(filename || ":memory:");
-    // Standalone and embedded can share one file: wait on locks instead
-    // of throwing busy on the first contention.
-    db.pragma("busy_timeout = 5000");
-    db.pragma("journal_mode = WAL");
-    db.exec(SCHEMA);
-
-    return {
-        kind: "sqlite",
-        get(sql, params = []) {
-            return db.prepare(sql).get(...params) || null;
-        },
-        all(sql, params = []) {
-            return db.prepare(sql).all(...params);
-        },
-        run(sql, params = []) {
-            return { changes: db.prepare(sql).run(...params).changes };
-        },
-        exec(sql) {
-            db.exec(sql);
-        },
-        close() {
-            db.close();
-        }
-    };
+export class SqliteStore {
+    constructor(filename) {
+        this.db = new Database(filename || ":memory:");
+        this.db.pragma("busy_timeout = 5000");
+        this.db.pragma("journal_mode = WAL");
+        this.db.exec(SCHEMA);
+        this.kind = "sqlite";
+    }
+    get(sql, params = []) {
+        return this.db.prepare(sql).get(...params) || null;
+    }
+    all(sql, params = []) {
+        return this.db.prepare(sql).all(...params);
+    }
+    run(sql, params = []) {
+        return { changes: this.db.prepare(sql).run(...params).changes };
+    }
+    exec(sql) {
+        this.db.exec(sql);
+    }
+    close() {
+        this.db.close();
+    }
 }
-
-module.exports = { openSqlite };

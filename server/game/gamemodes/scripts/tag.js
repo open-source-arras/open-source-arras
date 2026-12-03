@@ -1,4 +1,8 @@
-class Tag {
+import { gameManager } from "../../../game.js";
+import { Config } from "../../../loaders/global.js";
+
+export class Tag {
+    static nextTagBotTeam;
     constructor() {
         this.won = false;
         this.canStart = false;
@@ -14,7 +18,7 @@ class Tag {
                 this.teams = Array(Config.teams).fill(0);
             },
             redefineTeams: () => {
-                this.teams = Array(Config.teams).fill(0); 
+                this.teams = Array(Config.teams).fill(0);
             },
             addToTeam: (team) => {
                 this.teams[team - 1]++;
@@ -24,37 +28,45 @@ class Tag {
                 this.teams[team - 1]--;
                 this.checkWin();
             },
-            addPlayer: entity => {
-                let team = -entity.team;
+            addPlayer: (entity) => {
+                const team = -entity.team;
                 Config.tag_data.addToTeam(team);
                 entity.on("dead", ({ killers }) => {
                     Config.tag_data.removeFromTeam(team);
-                    let players = killers.filter(entity => entity.isPlayer || entity.isBot);
-                    if (players.length) entity.socket.rememberedTeam = players[0].team;
+                    const players = killers.filter((entity) => entity.isPlayer || entity.isBot);
+                    if (players.length) {
+                        entity.socket.rememberedTeam = players[0].team;
+                    }
                 });
             },
-            addBot: entity => {
-                let team = -entity.team;
+            addBot: (entity) => {
+                const team = -entity.team;
                 Config.tag_data.addToTeam(team);
                 entity.on("dead", ({ killers }) => {
                     Config.tag_data.removeFromTeam(team);
-                    let killer = killers.filter(entity => entity.isPlayer || entity.isBot);
-                    if (killer.length) global.nextTagBotTeam = killer[0].team;
+                    const killer = killers.filter((entity) => entity.isPlayer || entity.isBot);
+                    if (killer.length) {
+                        Tag.nextTagBotTeam = killer[0].team;
+                    }
                 });
             }
         };
     }
     checkWin() {
-        if (this.won || !this.canStart || !global.gameManager.clients.length) return;
+        if (this.won || !this.canStart || !gameManager.clients.length) {
+            return;
+        }
         let bestTeam = -1;
         for (let i = 0; i < this.teams.length; i++) {
             if (this.teams[i] > (this.teams[bestTeam] || -1)) {
                 bestTeam = i;
             }
         }
-        if (!this.teams.every((team, i) => i === bestTeam || team === 0) || this.teams[bestTeam] < 5) return;
+        if (!this.teams.every((team, i) => i === bestTeam || team === 0) || this.teams[bestTeam] < 5) {
+            return;
+        }
         this.won = true;
-        global.gameManager.socketManager.broadcast(
+        gameManager.socketManager.broadcast(
             `${
                 ["BLUE", "GREEN", "RED", "PURPLE", "YELLOW", "ORANGE", "BROWN", "CYAN"][
                     bestTeam
@@ -62,12 +74,10 @@ class Tag {
             } has won the game!`
         );
         setTimeout(() => {
-            global.gameManager.closeArena();
+            gameManager.closeArena();
         }, 3e3);
     }
-    redefine(theshit) {
+    redefine() {
         Config.tag_data.redefineTeams();
     }
 }
-
-module.exports = { Tag };

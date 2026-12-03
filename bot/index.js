@@ -1,27 +1,22 @@
 // Discord entry: gateway intents, prefix dispatch, button pages, presence.
 // Path is pinned to this folder, plain config() only looks in the working
 // directory and misses bot/.env when run as npm run bot from the root.
-try {
-    require("dotenv").config({ path: require("path").join(__dirname, ".env") });
-} catch {
-    // dotenv is optional, plain environment works the same.
-}
-let crypto = require("crypto");
-let { Client, GatewayIntentBits, Partials, ActionRowBuilder, ButtonBuilder, ButtonStyle, ActivityType } = require("discord.js");
-let { loadConfig, checkConfig } = require("./config.js");
-let { ControlClient } = require("./control.js");
-let { openSaves, openSeen } = require("./store.js");
-let { handleCommand } = require("./commands.js");
+import { randomBytes } from "crypto";
+import { Client, GatewayIntentBits, Partials, ActionRowBuilder, ButtonBuilder, ButtonStyle, ActivityType } from "discord.js";
+import { loadConfig, checkConfig } from "./config.js";
+import { ControlClient } from "./control.js";
+import { openSaves, openSeen } from "./store.js";
+import { handleCommand } from "./commands.js";
 
 const PAGER_TTL = 5 * 60_000;
 
-let config = checkConfig(loadConfig());
-let bootTime = Date.now();
-let saves = openSaves(config.dataDir);
-let seen = openSeen(config.dataDir);
-let pagers = new Map();
+const config = checkConfig(loadConfig());
+const bootTime = Date.now();
+const saves = openSaves(config.dataDir);
+const seen = openSeen(config.dataDir);
+const pagers = new Map();
 
-let control = new ControlClient(config.controlUrl, config.controlKey, (connected, code) => {
+const control = new ControlClient(config.controlUrl, config.controlKey, (connected, code) => {
     if (connected) {
         console.log(`Control connected (${config.controlUrl}).`);
     } else {
@@ -29,7 +24,7 @@ let control = new ControlClient(config.controlUrl, config.controlKey, (connected
     }
 });
 
-let client = new Client({
+const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
@@ -55,14 +50,14 @@ function pagerRow(key, page, pageCount) {
 }
 
 function sweepPagers() {
-    for (let [key, pager] of pagers) {
+    for (const [key, pager] of pagers) {
         if (Date.now() > pager.expires) {
             pagers.delete(key);
         }
     }
     if (pagers.size > 500) {
-        let oldest = [...pagers.keys()].slice(0, pagers.size - 500);
-        for (let key of oldest) {
+        const oldest = [...pagers.keys()].slice(0, pagers.size - 500);
+        for (const key of oldest) {
             pagers.delete(key);
         }
     }
@@ -70,25 +65,25 @@ function sweepPagers() {
 
 async function presence() {
     try {
-        let data = await control.query("servers ping", null);
-        let players = (data.rows || []).reduce((sum, row) => sum + (row.players || 0), 0);
+        const data = await control.query("servers ping", null);
+        const players = (data.rows || []).reduce((sum, row) => sum + (row.players || 0), 0);
         client.user.setActivity(`${players} player${players === 1 ? "" : "s"} online`, { type: ActivityType.Watching });
     } catch {
         // Presence is best effort, the next tick retries.
     }
 }
 
-client.on("messageCreate", async(message) => {
+client.on("messageCreate", async (message) => {
     try {
         if (message.author.bot || !message.content.startsWith(config.prefix)) {
             return;
         }
-        let raw = message.content.slice(config.prefix.length).trim();
+        const raw = message.content.slice(config.prefix.length).trim();
         if (!raw) {
             return;
         }
-        let isDM = !message.guild;
-        let outcome = await handleCommand({
+        const isDM = !message.guild;
+        const outcome = await handleCommand({
             raw,
             authorId: message.author.id,
             authorName: message.author.username,
@@ -102,10 +97,10 @@ client.on("messageCreate", async(message) => {
         if (!outcome) {
             return;
         }
-        let payload = { embeds: outcome.embeds };
+        const payload = { embeds: outcome.embeds };
         if (outcome.pager && outcome.pager.pages.length > 1) {
             sweepPagers();
-            let key = crypto.randomBytes(8).toString("hex");
+            const key = randomBytes(8).toString("hex");
             pagers.set(key, { pages: outcome.pager.pages, expires: Date.now() + PAGER_TTL });
             payload.components = [pagerRow(key, 1, outcome.pager.pages.length)];
         }
@@ -114,29 +109,29 @@ client.on("messageCreate", async(message) => {
         } else {
             await message.channel.send(payload);
         }
-    } catch(err) {
-        console.error("message handling failed: " + (err && err.message));
+    } catch (err) {
+        console.error(`message handling failed: ${err && err.message}`);
     }
 });
 
-client.on("interactionCreate", async(interaction) => {
+client.on("interactionCreate", async (interaction) => {
     try {
         if (!interaction.isButton()) {
             return;
         }
-        let parts = (interaction.customId || "").split(":");
+        const parts = (interaction.customId || "").split(":");
         if (parts.length !== 3 || parts[0] !== "pages") {
             return;
         }
-        let pager = pagers.get(parts[1]);
+        const pager = pagers.get(parts[1]);
         if (!pager) {
             await interaction.reply({ content: "These pages expired, run the command again.", ephemeral: true });
             return;
         }
-        let page = Math.min(Math.max(1, Number(parts[2]) || 1), pager.pages.length);
+        const page = Math.min(Math.max(1, Number(parts[2]) || 1), pager.pages.length);
         await interaction.update({ embeds: pager.pages[page - 1], components: [pagerRow(parts[1], page, pager.pages.length)] });
-    } catch(err) {
-        console.error("button handling failed: " + (err && err.message));
+    } catch (err) {
+        console.error(`button handling failed: ${err && err.message}`);
     }
 });
 
@@ -166,13 +161,13 @@ async function shutdown() {
     process.exit(0);
 }
 
-for (let signal of ["SIGINT", "SIGTERM"]) {
+for (const signal of ["SIGINT", "SIGTERM"]) {
     process.on(signal, shutdown);
 }
 
 control.connect().then(() => {
     client.login(config.token).catch((err) => {
-        console.error("Discord login failed: " + (err && err.message));
+        console.error(`Discord login failed: ${err && err.message}`);
         process.exit(1);
     });
 });

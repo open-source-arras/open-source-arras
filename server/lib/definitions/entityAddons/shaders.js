@@ -1,3 +1,8 @@
+import { Class } from "../../../loaders/global.js";
+
+// As a shader guy this fucking sucks and its a scam!!!
+// -Taureon
+
 function init() {
     const EnableBulletShaders = true; // enable shaders for bullets, drones, etc.
 
@@ -25,5 +30,6 @@ function init() {
     Class.auraBase.GLOW = {};
 }
 
-// uncomment line below to enable (beefy computer required)
-//init();
+// instead of the return, call the init function
+return;
+
