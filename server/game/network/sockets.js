@@ -2,9 +2,10 @@ import {
     clamp,
     error,
     log,
-    remove, time,
+    remove,
+    time,
     warn
-} from "../../lib/js.js";
+} from "../../lib/util.js";
 
 import * as crypto from "crypto";
 import * as net from "net";
