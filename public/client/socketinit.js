@@ -1098,18 +1098,6 @@ let incoming = async function(message, socket) {
                     global.roomSetup[y][x].image = m[3];
                 }
             } break;
-            case "ipBan": {
-                global.message = `Your network has been flagged and is currently restricted.\nIf you are using a VPN or proxy, please turn it off.\nIf you are not using a VPN or proxy of any kind, please contact support at [DISCORD LINK HERE].\nConnection ID: ${m[0] || "C-XXXXXXXX"}`;
-            } break;
-            case "temporaryBan": {
-                global.message = `You have been temporarily banned from the game.\nYou will be able to rejoin after a server restart.\nBan ID: ${m[0] || "B-XXXXXXXX"}`;
-            } break;
-            case "tempModBan": {
-                global.message = `You have been temporarily banned by a game moderator.\nYou will be able to rejoin after a server restart.\nBan ID: ${m[0] || "M-XXXXXXXX"}`;
-            } break;
-            case "permanentBan": {
-                global.message = `You have been permanently banned from the game.\nReason: \nBan ID: ${m[0] || "U-XXXXXXXX"}`;
-            } break;
             case "svInfo": {
                 // For debugging.
                 global.serverStats.serverGamemodeName = m[0];
