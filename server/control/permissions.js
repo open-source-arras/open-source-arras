@@ -54,6 +54,7 @@ function createPermissions(store, options = {}) {
             class: row.class,
             nameColor: row.name_color,
             spawnAs: row.spawn_as,
+            allowEditor: !!row.allow_editor,
             revoked: !!row.revoked,
             createdAt: row.created_at,
             updatedAt: row.updated_at
@@ -72,7 +73,7 @@ function createPermissions(store, options = {}) {
         return shape(store.get("SELECT * FROM users WHERE discord_id = ?", [discordId]));
     }
 
-    async function upsertUser({ discordId, type = DEFAULT_TYPE, flags = [], class: cls = null, nameColor = null, spawnAs = null }) {
+    async function upsertUser({ discordId, type = DEFAULT_TYPE, flags = [], class: cls = null, nameColor = null, spawnAs = null, allowEditor = false }) {
         discordId = (discordId || "").toString();
         if (!discordId) return { ok: false, error: "bad_args", detail: "discordId required" };
         type = (type || DEFAULT_TYPE).toString().toLowerCase();
@@ -98,18 +99,19 @@ function createPermissions(store, options = {}) {
             class: cls,
             name_color: nameColor,
             spawn_as: spawnAs,
+            allow_editor: allowEditor ? 1 : 0,
             updated_at: now()
         };
         let existing = store.get("SELECT discord_id FROM users WHERE discord_id = ?", [discordId]);
         if (existing) {
             store.run(
-                "UPDATE users SET type = ?, flags = ?, class = ?, name_color = ?, spawn_as = ?, updated_at = ? WHERE discord_id = ?",
-                [row.type, row.flags, row.class, row.name_color, row.spawn_as, row.updated_at, discordId]
+                "UPDATE users SET type = ?, flags = ?, class = ?, name_color = ?, spawn_as = ?, allow_editor = ?, updated_at = ? WHERE discord_id = ?",
+                [row.type, row.flags, row.class, row.name_color, row.spawn_as, row.allow_editor, row.updated_at, discordId]
             );
         } else {
             store.run(
-                "INSERT INTO users (discord_id, type, flags, class, name_color, spawn_as, revoked, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)",
-                [discordId, row.type, row.flags, row.class, row.name_color, row.spawn_as, now(), row.updated_at]
+                "INSERT INTO users (discord_id, type, flags, class, name_color, spawn_as, allow_editor, revoked, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
+                [discordId, row.type, row.flags, row.class, row.name_color, row.spawn_as, row.allow_editor, now(), row.updated_at]
             );
         }
         return { ok: true, user: await getUser(discordId) };
@@ -140,7 +142,7 @@ function createPermissions(store, options = {}) {
             class: user.class || (type && type.class),
             nameColor: user.nameColor || (type && type.nameColor),
             spawnAs: user.spawnAs || (type && type.spawnAs),
-            allowEditor: type ? !!type.allowEditor : false
+            allowEditor: !!user.allowEditor || (type ? !!type.allowEditor : false)
         };
     }
 

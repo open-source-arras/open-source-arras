@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
     class TEXT,
     name_color TEXT,
     spawn_as TEXT,
+    allow_editor INTEGER DEFAULT 0,
     revoked INTEGER DEFAULT 0,
     created_at INTEGER,
     updated_at INTEGER
@@ -84,6 +85,15 @@ async function migrateStore(store) {
         // Permission types moved to types.json, the table is gone.
         store.run("DROP TABLE IF EXISTS types");
         store.run("INSERT INTO kv (key, value) VALUES ('schema_version', '5') ON CONFLICT(key) DO UPDATE SET value = '5'");
+    }
+    if (version < 6) {
+        // Editor access became a per-user grant.
+        try {
+            store.run("ALTER TABLE users ADD COLUMN allow_editor INTEGER DEFAULT 0");
+        } catch {
+            // Fresh databases already have the column.
+        }
+        store.run("INSERT INTO kv (key, value) VALUES ('schema_version', '6') ON CONFLICT(key) DO UPDATE SET value = '6'");
     }
 }
 
