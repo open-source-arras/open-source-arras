@@ -7,10 +7,6 @@ const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 8;
 const MAX_CODE_ATTEMPTS = 10;
 
-function sha256(text) {
-    return crypto.createHash("sha256").update(text).digest("hex");
-}
-
 function createAuth(store, pepper, options = {}) {
     if (!pepper) throw new Error("auth needs a pepper");
     if (!options.perms) throw new Error("auth needs permissions for identity lookups");
@@ -45,13 +41,13 @@ function createAuth(store, pepper, options = {}) {
         await pruneCodes(discordId);
         let code = randomCode();
         let expiresAt = now() + codeTtlMs;
-        store.run("INSERT INTO auth_codes (code_hash, discord_id, expires_at, attempts) VALUES (?, ?, ?, 0)", [sha256(code), discordId, expiresAt]);
+        store.run("INSERT INTO auth_codes (code_hash, discord_id, expires_at, attempts) VALUES (?, ?, ?, 0)", [hmacSecret(code), discordId, expiresAt]);
         return { ok: true, code, expiresAt };
     }
 
     async function redeem(code) {
         if (typeof code !== "string") return { ok: false, error: "bad_code" };
-        let row = store.get("SELECT * FROM auth_codes WHERE code_hash = ?", [sha256(code.trim().toUpperCase())]);
+        let row = store.get("SELECT * FROM auth_codes WHERE code_hash = ?", [hmacSecret(code.trim().toUpperCase())]);
         if (!row) return { ok: false, error: "bad_code" };
         let attempts = row.attempts + 1;
         store.run("UPDATE auth_codes SET attempts = ? WHERE code_hash = ?", [attempts, row.code_hash]);
