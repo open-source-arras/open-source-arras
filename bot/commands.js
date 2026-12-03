@@ -514,6 +514,11 @@ async function handleAction(input, tokens, terminal, name) {
     if (!result.ok) {
         return queryFailed(authorName, name, result);
     }
+    if (action === "ban" && result.data.banId && result.data.ok) {
+        return single(embeds.base(authorName).setDescription(
+            `Temporarily banned the player from the server with ban ID \`${result.data.banId}\`.`
+        ));
+    }
     let summaries = result.data.results || [];
     let byNode = new Map(summaries.map((summary) => [summary.nodeId, summary]));
     let lines = [];

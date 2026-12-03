@@ -416,12 +416,12 @@ class NodeClient {
     // Temporary bans live only on this node: set by player.tempBan, never
     // synced, never pushed. The shared banlist owns permanent bans and must
     // never wipe these, so they ride a separate list.
-    addTempBan(ip, reason, expiresAt) {
+    addTempBan(ip, reason, expiresAt, banId) {
         ip = normalizeIp(ip);
         if (!ip) return;
         if (!this.tempBans) this.tempBans = [];
         this.tempBans = this.tempBans.filter((ban) => ban.expiresAt > Date.now() && ban.ip !== ip);
-        this.tempBans.push({ ip, reason: reason || "", expiresAt });
+        this.tempBans.push({ ip, reason: reason || "", expiresAt, banId: banId || null });
     }
 
     clearTempBans() {

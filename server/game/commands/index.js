@@ -74,7 +74,7 @@ let handlers = {
         // No duration means until restart, which infinity models exactly:
         // memory dies with the process or the arena, whichever comes first.
         let expiresAt = args && args.durationMs ? Date.now() + args.durationMs : Infinity;
-        for (let ip of ips) node.addTempBan(ip, (args && args.reason) || "", expiresAt);
+        for (let ip of ips) node.addTempBan(ip, (args && args.reason) || "", expiresAt, args && args.banId);
         return { ok: true, result: `tempbanned ${ips.length}` };
     }),
     "server.restart": ({ gameManager }) => onTick(() => {

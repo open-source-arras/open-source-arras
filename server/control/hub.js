@@ -579,6 +579,7 @@ function createHub(deps) {
         let actor = { source, user: label, discordId: null };
         let lines = [];
         let summaries = [];
+        let banId = null;
 
         async function dispatchTo(type, grouped, args, names, lineTargets = evaluated.playerTargets) {
             let { ok, unsupported } = supportedTargets(grouped);
@@ -630,6 +631,7 @@ function createHub(deps) {
                 if (evaluated.playerTargets.length === 0 && !params.ip) {
                     return { ok: false, error: "bad_args", detail: "no players in scope" };
                 }
+                banId = "B-" + crypto.randomBytes(4).toString("hex");
                 // Node-local temp ban: memory only, gone on restart.
                 // Not in the DB, not pushed to other nodes.
                 let targets = evaluated.playerTargets;
@@ -646,7 +648,7 @@ function createHub(deps) {
                 } else {
                     grouped = groupTargets(targets);
                 }
-                let args = { reason: params.reason };
+                let args = { reason: params.reason, banId };
                 if (params.durationMs != null) args.durationMs = params.durationMs;
                 if (params.ip) args.ip = params.ip;
                 let before = summaries.length;
@@ -683,7 +685,7 @@ function createHub(deps) {
 
         let okCount = summaries.filter((r) => r.ok).length;
         log(`action ${evaluated.action} by ${label}: ${okCount}/${summaries.length} ok`);
-        return { ok: true, result: { kind: "action", action: evaluated.action, ok: summaries.every((r) => r.ok), lines, results: summaries } };
+        return { ok: true, result: { kind: "action", action: evaluated.action, ok: summaries.every((r) => r.ok), lines, results: summaries, banId } };
     }
 
     function namesByNode(targets) {
