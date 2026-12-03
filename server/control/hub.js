@@ -9,6 +9,7 @@ let { parseQuery } = require("./pipeline/parser.js");
 let { evaluate, PLAYER_ACTIONS } = require("./pipeline/eval.js");
 let format = require("./pipeline/format.js");
 let { parseActionArgs } = require("./pipeline/actions.js");
+let { newBanId } = require("../lib/banIds.js");
 
 const WS_PATH = "/control";
 const COMMAND_TYPES = {
@@ -631,7 +632,7 @@ function createHub(deps) {
                 if (evaluated.playerTargets.length === 0 && !params.ip) {
                     return { ok: false, error: "bad_args", detail: "no players in scope" };
                 }
-                banId = "B-" + crypto.randomBytes(4).toString("hex");
+                banId = newBanId("moderator");
                 // Node-local temp ban: memory only, gone on restart.
                 // Not in the DB, not pushed to other nodes.
                 let targets = evaluated.playerTargets;
