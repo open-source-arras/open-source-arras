@@ -121,11 +121,13 @@ class socketManager {
     ban(socket, reason, banId = newBanId("moderator")) {
         let time = Date.now();
         util.warn((reason || "No reason given.") + " Temporarily banning.");
+        let message = banMessage(banId);
+        util.log(message);
 
         let s = this.clients.filter((c) => c.ip === socket.ip);
 
         for (let i = 0; i < s.length; i++) {
-            s[i].lastWords("K");
+            s[i].lastWords("K", message);
             if (s[i].player && s[i].player.body) {
                 s[i].player.body.kill();
                 s[i].player.body.destroy();
@@ -145,13 +147,15 @@ class socketManager {
         });
     }
 
-    permaban(socket, reason, banId = newBanId("moderator")) {
+    permaban(socket, reason, banId = newBanId("user")) {
         let time = Date.now();
         util.warn((reason || "No reason given.") + " Permanently banning.");
+        let message = banMessage(banId);
+        util.log(message);
 
         let s = this.clients.filter((c) => c.ip === socket.ip);
         for (let i = 0; i < s.length; i++) {
-            s[i].lastWords("K");
+            s[i].lastWords("K", message);
             if (s[i].player && s[i].player.body) {
                 s[i].player.body.kill();
                 s[i].player.body.destroy();
@@ -390,8 +394,7 @@ class socketManager {
                 }
                 let b = bans.find((ban) => ban.ip === socket.ip);
                 if (b) {
-                    socket.talk("message", banMessage(b.banId));
-                    socket.kick("Temporarily banned player detected!");
+                    socket.kick("Temporarily banned player detected!", banMessage(b.banId));
                     return 1;
                 }
                 let permB = permBans.find(
@@ -399,7 +402,6 @@ class socketManager {
                 );
                 if (permB) {
                     let banId = permB.banId || newBanId("user");
-                    socket.talk("message", banMessage(banId));
                     socket.permaban("Permanently banned player detected!", banId);
                     return 1;
                 }
@@ -407,8 +409,7 @@ class socketManager {
                 if (nodeClient) {
                     let hit = nodeClient.checkBan(socket.ip);
                     if (hit) {
-                        socket.talk("message", banMessage(hit.banId || newBanId("moderator"))); // Kick after this so the client sees the ban message.
-                        socket.kick("Control banned player detected!");
+                        socket.kick("Control banned player detected!", banMessage(hit.banId || newBanId("moderator")));
                         return 1;
                     }
                 }
@@ -1987,7 +1988,6 @@ class socketManager {
                             socket.timeout.start();
                             if (Config.tartarus) {
                                 let banId = newBanId("user");
-                                socket.talk("message", banMessage(banId));
                                 socket.permaban("Player died in Tartarus.", banId);
                             }
                         };
@@ -2514,8 +2514,12 @@ class socketManager {
         socket.onerror = () => {};
         socket.spawn = (name) => this.spawn(socket, name);
         socket.onerror = () => {};
-        socket.kick = (reason) => {
+        socket.kick = (reason, message) => {
             util.warn(reason + " Kicking.");
+            if (message) {
+                util.log(message);
+                socket.talk("K", message);
+            }
             socket.close();
         };
         socket.talk = (...message) => {
@@ -2666,8 +2670,7 @@ class socketManager {
                 permBans = JSON.parse(fs.readFileSync(PERMABAN_FILE));
                 let permBan = permBans.find(b => b.ip === socket.ip);
                 if (permBan) {
-                    socket.talk("message", banMessage(permBan.banId || newBanId("user")));
-                    socket.kick("Permanently banned player tried to connect.");
+                    socket.kick("Permanently banned player tried to connect.", banMessage(permBan.banId || newBanId("user")));
                     return;
                 }
             }

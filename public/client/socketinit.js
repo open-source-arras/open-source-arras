@@ -1456,7 +1456,7 @@ let incoming = async function(message, socket) {
         } break;
 
         case "K": { // kicked
-            // Put your code while being kicked from the server.
+            if (m[0]) global.message = m[0];
         } break;
         case "z": { // name color
             global.nameColor = decodeColor(m[0]);
