@@ -1,14 +1,14 @@
 // WS client for the control hub. One socket, many Discord users: every
 // query and mint asserts the acting Discord id, control resolves perms.
 // Reconnects with backoff and jitter, pending calls fail fast on drop.
-let WebSocket = require("ws");
-let protocol = require("../server/control/protocol.js");
+import WebSocket from "ws";
+import { wrap, PROTOCOL_VERSION, newId } from "../server/control/protocol.js";
 
 const BACKOFF_MIN = 1000;
 const BACKOFF_MAX = 30000;
 const CALL_TIMEOUT = 15000;
 
-class ControlClient {
+export class ControlClient {
     constructor(url, key, onStatus = null) {
         this.url = url;
         this.key = key;
@@ -20,7 +20,6 @@ class ControlClient {
         this.closed = false;
         this.connecting = null;
     }
-
     status(connected) {
         if (this.onStatus) {
             try {
@@ -30,16 +29,15 @@ class ControlClient {
             }
         }
     }
-
     connect() {
         if (this.closed || this.connecting) {
             return this.connecting || Promise.resolve();
         }
         this.connecting = new Promise((resolve) => {
-            let ws = new WebSocket(this.url);
+            const ws = new WebSocket(this.url);
             this.ws = ws;
             let settled = false;
-            let helloTimer = setTimeout(() => {
+            const helloTimer = setTimeout(() => {
                 if (!settled) {
                     settled = true;
                     try {
@@ -52,7 +50,7 @@ class ControlClient {
                 }
             }, 8000);
             ws.on("open", () => {
-                ws.send(protocol.wrap("hello", { key: this.key, kind: "bot" }));
+                ws.send(wrap("hello", { key: this.key, kind: "bot" }));
             });
             ws.on("message", (raw) => this.onMessage(raw));
             ws.on("close", (code) => {
@@ -88,16 +86,14 @@ class ControlClient {
         });
         return this.connecting;
     }
-
     scheduleReconnect() {
         if (this.closed) {
             return;
         }
-        let delay = Math.min(this.backoff, BACKOFF_MAX) + Math.random() * 1000;
+        const delay = Math.min(this.backoff, BACKOFF_MAX) + Math.random() * 1000;
         this.backoff = Math.min(this.backoff * 2, BACKOFF_MAX);
         setTimeout(() => this.connect(), delay);
     }
-
     onMessage(raw) {
         let frame;
         try {
@@ -105,7 +101,7 @@ class ControlClient {
         } catch {
             return;
         }
-        if (frame.v !== protocol.PROTOCOL_VERSION) {
+        if (frame.v !== PROTOCOL_VERSION) {
             return;
         }
         if (frame.type === "helloAck") {
@@ -119,7 +115,7 @@ class ControlClient {
             return;
         }
         if (frame.id && this.pending.has(frame.id)) {
-            let { resolve, reject, timer } = this.pending.get(frame.id);
+            const { resolve, reject, timer } = this.pending.get(frame.id);
             this.pending.delete(frame.id);
             clearTimeout(timer);
             if (frame.type === "error") {
@@ -129,28 +125,26 @@ class ControlClient {
             }
         }
     }
-
     failPending(reason) {
-        for (let entry of this.pending.values()) {
+        for (const entry of this.pending.values()) {
             clearTimeout(entry.timer);
             entry.reject(new Error(reason));
         }
         this.pending.clear();
     }
-
     call(type, data) {
         if (!this.ws || !this.ready) {
             return Promise.reject(new Error("control unreachable"));
         }
-        let id = protocol.newId();
+        const id = newId();
         return new Promise((resolve, reject) => {
-            let timer = setTimeout(() => {
+            const timer = setTimeout(() => {
                 this.pending.delete(id);
                 reject(new Error("control timeout"));
             }, CALL_TIMEOUT);
             this.pending.set(id, { resolve, reject, timer });
             try {
-                this.ws.send(protocol.wrap(type, data, id));
+                this.ws.send(wrap(type, data, id));
             } catch {
                 this.pending.delete(id);
                 clearTimeout(timer);
@@ -158,20 +152,17 @@ class ControlClient {
             }
         });
     }
-
     // Resolves to the control result object (queryResult/commandResult data).
     // Rejects with Error("control unreachable"), Error("control timeout"),
     // or the control error enum with .data { error, detail }.
     async query(text, discordId) {
-        let frame = await this.call("query", { text, discordId });
+        const frame = await this.call("query", { text, discordId });
         return frame.data;
     }
-
     async mintCode(discordId) {
-        let frame = await this.call("mintCode", { discordId });
+        const frame = await this.call("mintCode", { discordId });
         return frame.data;
     }
-
     async close() {
         this.closed = true;
         this.failPending("closing");
@@ -184,5 +175,3 @@ class ControlClient {
         }
     }
 }
-
-module.exports = { ControlClient };

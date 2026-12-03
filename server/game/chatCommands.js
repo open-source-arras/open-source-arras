@@ -83,12 +83,12 @@ const commands = [
         hidden: true,
         permissionLevel: 0,
         run: ({ socket, args, gameManager }) => {
-            let code = ((args[0] || "").trim() || "");
+            const code = ((args[0] || "").trim() || "");
             if (!code) {
                 socket.talk("m", 4_000, "Invalid command format.");
                 return;
             }
-            let nodeClient = gameManager.nodeClient;
+            const nodeClient = gameManager.nodeClient;
             if (!nodeClient || !nodeClient.connected) {
                 socket.talk("m", 4_000, "Invalid token.");
                 return;
@@ -100,9 +100,13 @@ const commands = [
                 }
                 return nodeClient.resolveKey(result.secret).then((identity) => ({ result, identity }));
             }).then((linked) => {
-                if (!linked) return;
-                if (global.gameManager.socketManager.clients.indexOf(socket) === -1) return;
-                let identity = linked.identity || {
+                if (!linked) {
+                    return;
+                }
+                if (gameManager.socketManager.clients.indexOf(socket) === -1) {
+                    return;
+                }
+                const identity = linked.identity || {
                     discordId: linked.result.discordId,
                     type: "player",
                     typeName: "Player",

@@ -4,8 +4,7 @@
   "type": "module",
   "main": "server/server.js",
   "scripts": {
-    "start": "node server/server.js",
-    "make-skin": "node tools/make-skin.js",
+    "start": "node server/server.js --experimental-specifier-resolution=node",
     "control": "node server/control/main.js",
     "bot": "node bot/index.js",
     "test:control": "node --test \"server/control/test/*.test.js\"",
@@ -29,7 +28,7 @@
   },
   "allowScripts": {
     "better-sqlite3@13.0.3": true,
-    "globals": "^17.12.0",
-    "sharp": "^0.35.5"
+    "globals": true,
+    "sharp": true
   }
 }

@@ -1,6 +1,6 @@
 // Frame envelope and validation for the control bus.
 // Every WS message is JSON: { v, type, id, ts, data }.
-let crypto = require("crypto");
+import { createHash, timingSafeEqual, randomUUID } from "crypto";
 
 const PROTOCOL_VERSION = 1;
 const MAX_FRAME_BYTES = 256 * 1024;
@@ -17,10 +17,12 @@ const CLIENT_OUT = ["helloAck", "queryResult", "commandResult", "mintCodeResult"
 
 // Compare fixed-length digests so neither length nor prefix leaks.
 function keyOk(provided, expected) {
-    if (typeof provided !== "string" || typeof expected !== "string" || !expected) return false;
-    let a = crypto.createHash("sha256").update(provided).digest();
-    let b = crypto.createHash("sha256").update(expected).digest();
-    return crypto.timingSafeEqual(a, b);
+    if (typeof provided !== "string" || typeof expected !== "string" || !expected) {
+        return false;
+    }
+    const a = createHash("sha256").update(provided).digest();
+    const b = createHash("sha256").update(expected).digest();
+    return timingSafeEqual(a, b);
 }
 
 // Build an outbound frame string.
@@ -28,7 +30,7 @@ function wrap(type, data = {}, id = null) {
     return JSON.stringify({
         v: PROTOCOL_VERSION,
         type,
-        id: id || crypto.randomUUID(),
+        id: id || randomUUID(),
         ts: Date.now(),
         data
     });
@@ -39,7 +41,7 @@ function parseFrame(raw, allowed) {
     if (typeof raw !== "string" && !Buffer.isBuffer(raw)) {
         return { ok: false, error: "bad_frame" };
     }
-    let text = raw.toString();
+    const text = raw.toString();
     if (text.length > MAX_FRAME_BYTES) {
         return { ok: false, error: "frame_too_large" };
     }
@@ -85,10 +87,10 @@ function normalizeName(name) {
 }
 
 function newId() {
-    return crypto.randomUUID();
+    return randomUUID();
 }
 
-module.exports = {
+export default {
     PROTOCOL_VERSION,
     MAX_FRAME_BYTES,
     NODE_IN,
