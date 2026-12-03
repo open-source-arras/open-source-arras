@@ -2,7 +2,7 @@
 
 Optional Discord front-end for Open Source Arras, talking to the control
 server (`docs/CONTROL.md`, spec in `docs/DISCORD-BOT.md`). The game and
-panel work without it: mint `$auth` codes from `http://127.0.0.1:3000/ext/admin/`.
+panel work without it: mint `$auth` codes from `http://127.0.0.1:8080/ext/admin/`.
 
 ## Setup
 
@@ -22,7 +22,7 @@ directly in `bot/config.js`:
 | --- | --- | --- |
 | `DISCORD_TOKEN` | `.env` | Bot token from the Discord developer portal. Needs `Guilds`, `GuildMessages`, `MessageContent` (privileged, enable it on the portal), and `DirectMessages` intents |
 | `CONTROL_BOT_KEY` | `.env` | Bot key. Leave empty to use the generated dev key on one machine, or match the real key on split setups |
-| `controlUrl` | `config.js` | Which control to use. The bot must share the control the game nodes report to, or every server reads `Connection timed out` while nodes happily connect elsewhere. Default `ws://127.0.0.1:3000/control` (the embedded hub). Only point at standalone `:4000` on split setups where nodes report there too |
+| `controlUrl` | `config.js` | Which control to use. The bot must share the control the game nodes report to, or every server reads `Connection timed out` while nodes happily connect elsewhere. Default `ws://127.0.0.1:8080/control` (the embedded hub). Only point at standalone `:4000` on split setups where nodes report there too |
 | `prefix` | `config.js` | Command prefix, default `$` |
 | `loginHost` | `config.js` | Host named in `$login` instructions, set your public host here. `$p` server links follow it automatically (http for localhost, https otherwise), unless `serverBase` is set explicitly |
 | `serverBase` | `config.js` | Origin for `$p` links and `$l` title URLs. Blank means follow `loginHost` |
@@ -43,11 +43,11 @@ Or from the repo root: `npm run bot` (needs `cd bot && npm install` first).
 Rank is in-game power only and unlocks nothing in Discord. Bot power comes
 from flags alone, so a fresh user gets `Permission denied` on `$l` and all
 actions while `$p`, `$s`, `$a`, and save commands stay public. Grant from
-the panel at `http://127.0.0.1:3000/ext/admin/` (loopback; add the bearer
+the panel at `http://127.0.0.1:8080/ext/admin/` (loopback; add the bearer
 header when `CONTROL_PANEL_KEY` is set). Read-only leaderboards:
 
 ```
-curl -s http://127.0.0.1:3000/panel/users \
+curl -s http://127.0.0.1:8080/panel/users \
   -H "Content-Type: application/json" \
   -d '{"discordId":"123456789012345678","type":"player","flags":["list.players"]}'
 ```
@@ -55,7 +55,7 @@ curl -s http://127.0.0.1:3000/panel/users \
 Full moderation (lists plus every action):
 
 ```
-curl -s http://127.0.0.1:3000/panel/users \
+curl -s http://127.0.0.1:8080/panel/users \
   -H "Content-Type: application/json" \
   -d '{"discordId":"123456789012345678","type":"player","flags":["*"]}'
 ```
@@ -94,7 +94,7 @@ once at boot, so a config change always needs a bot restart.
 
 - `Control disconnected (..., code 1006), retrying` means nothing answers
   at `controlUrl`. With default `npm start` the hub lives on the game port
-  (`ws://127.0.0.1:3000/control`), so start the game before the bot.
+  (`ws://127.0.0.1:8080/control`), so start the game before the bot.
 - `4401 bad key` means the key mismatches. Copy the real bot key into
   `bot/.env` (or leave the placeholder to use the generated dev key) and
   restart the bot.
