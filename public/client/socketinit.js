@@ -1056,7 +1056,6 @@ let incoming = async function(message, socket) {
 
 
             case "w": { // welcome to the game
-                socket.welcomeReceived = true;
                 if (m[0]) { // Ask to get the room data first
                     socket.talk("s", "", 1, 0, false, 0);
                 }
@@ -1097,25 +1096,6 @@ let incoming = async function(message, socket) {
                     global.roomSetup[y][x].color = m[2];
                     global.roomSetup[y][x].image = m[3];
                 }
-            } break;
-            /*
-                TODO:
-                - Display ban ID when trying to connect under any of these circumstances (right now just a "XXXXXXXX" placeholder)
-                - Ban IDs are always 8 chars long, in hex, and (seemingly) randomly generated
-                - Each IP ban generates a different code, each temp/perm ban uses the same one from the ban it's referring to
-                - Try to avoid duplicate ban IDs just in case of a 1 in 4 billion chance
-            */
-            case "ipBan": {
-                global.message = `Your network has been flagged and is currently restricted.\nIf you are using a VPN or proxy, please turn it off.\nIf you are not using a VPN or proxy of any kind, please contact support at [DISCORD LINK HERE].\nConnection ID: C-${"XXXXXXXX"}`;
-            } break;
-            case "temporaryBan": {
-                global.message = `You have been temporarily banned from the game.\nYou will be able to rejoin after a server restart.\nBan ID: B-${"XXXXXXXX"}`;
-            } break;
-            case "tempModBan": {
-                global.message = `You have been temporarily banned by a game moderator.\nYou will be able to rejoin after a server restart.\nBan ID: M-${"XXXXXXXX"}`;
-            } break;
-            case "permanentBan": {
-                global.message = `You have been permanently banned from the game.\nReason: \nBan ID: U-${"XXXXXXXX"}`;
             } break;
             case "svInfo": {
                 // For debugging.
@@ -1475,7 +1455,8 @@ let incoming = async function(message, socket) {
         } break;
 
         case "K": { // kicked
-            // Put your code while being kicked from the server.
+            socket.kicked = true;
+            if (m[0]) global.message = m[0];
         } break;
         case "z": { // name color
             global.nameColor = decodeColor(m[0]);
@@ -1614,9 +1595,9 @@ const socketInit = () => {
         socket.open = false;
         global.disconnected = true;
         global.disconnectTimestamp = Date.now();
-        if (socket.welcomeReceived && !global.died && localStorage.getItem("optAutoReconnectChecked") === "true") {
+        if (global.gameStart && !global.died && !socket.kicked && localStorage.getItem("optAutoReconnectChecked") === "true") {
             setTimeout(() => {
-                if (global.disconnected && !global.died) global.reconnect();
+                if (global.disconnected && !global.died && !socket.kicked) global.reconnect();
             }, config.game.autoReconnectDelay);
         }
     };

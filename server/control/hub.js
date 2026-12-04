@@ -9,6 +9,7 @@ let { parseQuery } = require("./pipeline/parser.js");
 let { evaluate, PLAYER_ACTIONS } = require("./pipeline/eval.js");
 let format = require("./pipeline/format.js");
 let { parseActionArgs } = require("./pipeline/actions.js");
+let { newBanId, normalizeBanId } = require("../lib/banId.js");
 
 const WS_PATH = "/control";
 const COMMAND_TYPES = {
@@ -16,6 +17,7 @@ const COMMAND_TYPES = {
     kill: "player.kill",
     kick: "player.kick",
     tempBan: "player.tempBan",
+    unban: "server.unban",
     restart: "server.restart",
     broadcast: "server.broadcast"
 };
@@ -631,7 +633,7 @@ function createHub(deps) {
                 if (evaluated.playerTargets.length === 0 && !params.ip) {
                     return { ok: false, error: "bad_args", detail: "no players in scope" };
                 }
-                banId = "B-" + crypto.randomBytes(4).toString("hex");
+                banId = newBanId("moderator");
                 // Node-local temp ban: memory only, gone on restart.
                 // Not in the DB, not pushed to other nodes.
                 let targets = evaluated.playerTargets;
@@ -667,7 +669,7 @@ function createHub(deps) {
                     }
                 }
                 if (targets.length > 0) {
-                    await dispatchTo(COMMAND_TYPES.kick, groupTargets(targets), { reason: "banned" + (params.reason ? ": " + params.reason : "") }, namesByNode(targets), targets);
+                    await dispatchTo(COMMAND_TYPES.kick, groupTargets(targets), { reason: "banned" + (params.reason ? ": " + params.reason : ""), banId }, namesByNode(targets), targets);
                 }
                 break;
             }
@@ -675,6 +677,13 @@ function createHub(deps) {
                 if (evaluated.serverIds.length === 0) return { ok: false, error: "bad_args", detail: "no servers in scope" };
                 await dispatchTo(COMMAND_TYPES.restart, Object.fromEntries(evaluated.serverIds.map((id) => [id, []])), {}, {});
                 break;
+            case "unban": {
+                if (evaluated.serverIds.length === 0) return { ok: false, error: "bad_args", detail: "no servers in scope" };
+                let targetBanId = normalizeBanId(params.banId);
+                if (!targetBanId) return { ok: false, error: "bad_args", detail: "invalid ban id" };
+                await dispatchTo(COMMAND_TYPES.unban, Object.fromEntries(evaluated.serverIds.map((id) => [id, []])), { banId: targetBanId }, {});
+                break;
+            }
             case "broadcast": {
                 if (evaluated.serverIds.length === 0) return { ok: false, error: "bad_args", detail: "no servers in scope" };
                 await dispatchTo(COMMAND_TYPES.broadcast, Object.fromEntries(evaluated.serverIds.map((id) => [id, []])), { message: params.message }, {});

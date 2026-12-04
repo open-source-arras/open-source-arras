@@ -1,6 +1,8 @@
 // Executes control bus commands against the live game. Every handler is
 // pure game logic on implicit globals, and everything entity-touching runs
 // deferred on the game tick so a command can never race the physics loop.
+const { banMessage } = require("../../lib/banId.js");
+
 function targets(gameManager, playerIds) {
     if (!Array.isArray(playerIds)) return [];
     return gameManager.socketManager.clients.filter((socket) => playerIds.includes(socket.id));
@@ -61,7 +63,8 @@ let handlers = {
     }),
     "player.kick": ({ gameManager, target, args }) => onTick(() => {
         let found = targets(gameManager, target.playerIds);
-        for (let socket of found) socket.kick((args && args.reason) || "Kicked.");
+        let message = args && args.banId ? banMessage(args.banId) : null;
+        for (let socket of found) socket.kick((args && args.reason) || "Kicked.", message);
         return { ok: true, result: `kicked ${found.length}/${target.playerIds.length}` };
     }),
     "player.tempBan": ({ gameManager, target, args }) => onTick(() => {
@@ -81,6 +84,14 @@ let handlers = {
         if (gameManager.arenaClosed) return { ok: false, error: "already_restarting" };
         gameManager.closeArena();
         return { ok: true, result: "restarting" };
+    }),
+    "server.unban": ({ gameManager, args }) => onTick(() => {
+        let node = gameManager.nodeClient;
+        let banId = args && args.banId;
+        if (!banId) return { ok: false, error: "bad_args" };
+        if (!node || typeof node.removeTempBan !== "function") return { ok: false, error: "unsupported" };
+        if (node.removeTempBan(banId) === 0) return { ok: false, error: "unknown_ban" };
+        return { ok: true, result: "unbanned" };
     }),
     "server.broadcast": ({ gameManager, args }) => onTick(() => {
         if (!args || !args.message) return { ok: false, error: "bad_args" };

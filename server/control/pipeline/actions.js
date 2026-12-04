@@ -34,6 +34,10 @@ function parseActionArgs(action, args, context = {}) {
             if (args.length > 0) return { ok: false, error: "bad_args", detail: action + " takes no arguments" };
             return { ok: true, params: {} };
         }
+        case "unban": {
+            if (args.length !== 1) return { ok: false, error: "bad_args", detail: "unban needs one ban id" };
+            return { ok: true, params: { banId: args[0] } };
+        }
         case "kick": {
             return { ok: true, params: { reason: args.join(" ").slice(0, 200) } };
         }

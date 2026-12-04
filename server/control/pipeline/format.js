@@ -76,8 +76,9 @@ function helpText() {
         "$ l - player list, $ p - ping lines, $ a - totals, $ v - verbose, $ uptime, $ modes",
         "Filters: n=name, s=score, p=players, m=mode, u=uptime, t=team, c=class, l=level, i=id",
         "  key=value, key~value (contains), key/regex/, key!=value, key<=number, 0, 0:10, key+, key-",
-        "Actions: reset kill kick ban restart broadcast",
+        "Actions: reset kill kick ban unban restart broadcast",
         "  player actions need $ l first, reset and ban also pick one target, for example: #epl l n~\"test\" reset",
+        "  unban takes a ban id (with or without its prefix), for example: #epl unban M-9953368f or #epl unban 9953368f",
         "$ % - repeat the last result"
     ].join("\n");
 }

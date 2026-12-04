@@ -6,4 +6,5 @@ pnpm-lock.yaml
 *.lnk
 bot/data/
 bot/.env
+server/.env
 *.db*

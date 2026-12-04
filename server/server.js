@@ -22,7 +22,7 @@ try {
         if (process.env[key] === undefined) process.env[key] = environment[key];
     }
 } catch(err) {
-    console.log("No server/.env, using defaults. (" + err.message + ")");
+    console.warn("Missing server/.env; using defaults (copy server/.env.example to configure).");
 }
 
 // Load all necessary modules and files via the loader
