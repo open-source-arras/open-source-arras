@@ -1,7 +1,7 @@
 // Executes control bus commands against the live game. Every handler is
 // pure game logic on implicit globals, and everything entity-touching runs
 // deferred on the game tick so a command can never race the physics loop.
-const { banMessage } = require("../../lib/banIds.js");
+const { banMessage } = require("../../lib/banId.js");
 
 function targets(gameManager, playerIds) {
     if (!Array.isArray(playerIds)) return [];
