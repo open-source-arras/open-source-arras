@@ -1,6 +1,8 @@
 // Executes control bus commands against the live game. Every handler is
 // pure game logic on implicit globals, and everything entity-touching runs
 // deferred on the game tick so a command can never race the physics loop.
+const { banMessage } = require("../../lib/banIds.js");
+
 function targets(gameManager, playerIds) {
     if (!Array.isArray(playerIds)) return [];
     return gameManager.socketManager.clients.filter((socket) => playerIds.includes(socket.id));
@@ -61,7 +63,8 @@ let handlers = {
     }),
     "player.kick": ({ gameManager, target, args }) => onTick(() => {
         let found = targets(gameManager, target.playerIds);
-        for (let socket of found) socket.kick((args && args.reason) || "Kicked.");
+        let message = args && args.banId ? banMessage(args.banId) : null;
+        for (let socket of found) socket.kick((args && args.reason) || "Kicked.", message);
         return { ok: true, result: `kicked ${found.length}/${target.playerIds.length}` };
     }),
     "player.tempBan": ({ gameManager, target, args }) => onTick(() => {

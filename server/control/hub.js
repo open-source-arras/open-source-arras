@@ -668,7 +668,7 @@ function createHub(deps) {
                     }
                 }
                 if (targets.length > 0) {
-                    await dispatchTo(COMMAND_TYPES.kick, groupTargets(targets), { reason: "banned" + (params.reason ? ": " + params.reason : "") }, namesByNode(targets), targets);
+                    await dispatchTo(COMMAND_TYPES.kick, groupTargets(targets), { reason: "banned" + (params.reason ? ": " + params.reason : ""), banId }, namesByNode(targets), targets);
                 }
                 break;
             }
