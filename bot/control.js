@@ -167,8 +167,10 @@ class ControlClient {
         return frame.data;
     }
 
-    async mintCode(discordId) {
-        let frame = await this.call("mintCode", { discordId });
+    async mintCode(discordId, username = null) {
+        let data = { discordId };
+        if (username) data.username = username;
+        let frame = await this.call("mintCode", data);
         return frame.data;
     }
 

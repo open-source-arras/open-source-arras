@@ -117,7 +117,7 @@ async function handleCommand(input) {
         }
         let minted;
         try {
-            minted = await control.mintCode(authorId);
+            minted = await control.mintCode(authorId, authorName);
         } catch(err) {
             if (err.message === "control unreachable" || err.message === "control timeout") {
                 return unreachable(authorName, "login");

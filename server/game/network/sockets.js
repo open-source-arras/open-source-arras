@@ -220,6 +220,7 @@ class socketManager {
             };
             socket.discordId = identity.discordId;
             socket.typeName = identity.typeName || identity.type;
+            socket.discordUsername = identity.username || null;
             setPermissionLevel(socket, identity.rank ?? 0);
             util.log("[INFO]: A socket was verified through control.");
         } else {

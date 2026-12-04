@@ -381,6 +381,7 @@ function createHub(deps) {
                 send(ws, "error", { error: "rate_limited", detail: "too many commands, slow down" }, id);
                 return;
             }
+            if (data.username) await perms.setUsername(target, data.username);
             let minted = await auth.mintCode(target);
             if (!minted.ok) {
                 log(`mint ${target} -> ${minted.error}`);
