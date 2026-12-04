@@ -1056,7 +1056,6 @@ let incoming = async function(message, socket) {
 
 
             case "w": { // welcome to the game
-                socket.welcomeReceived = true;
                 if (m[0]) { // Ask to get the room data first
                     socket.talk("s", "", 1, 0, false, 0);
                 }
@@ -1456,6 +1455,7 @@ let incoming = async function(message, socket) {
         } break;
 
         case "K": { // kicked
+            socket.kicked = true;
             if (m[0]) global.message = m[0];
         } break;
         case "z": { // name color
@@ -1595,9 +1595,9 @@ const socketInit = () => {
         socket.open = false;
         global.disconnected = true;
         global.disconnectTimestamp = Date.now();
-        if (socket.welcomeReceived && !global.died && localStorage.getItem("optAutoReconnectChecked") === "true") {
+        if (global.gameStart && !global.died && !socket.kicked && localStorage.getItem("optAutoReconnectChecked") === "true") {
             setTimeout(() => {
-                if (global.disconnected && !global.died) global.reconnect();
+                if (global.disconnected && !global.died && !socket.kicked) global.reconnect();
             }, config.game.autoReconnectDelay);
         }
     };
