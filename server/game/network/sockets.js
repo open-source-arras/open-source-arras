@@ -2,7 +2,7 @@ let crypto = require("crypto"),
     net = require("net"),
     fs = require("fs");
 const { handleChatCommand } = require("../chatCommands.js");
-const { newBanId, banMessage } = require("../../lib/banIds.js");
+const { newBanId, banMessage } = require("../../lib/banId.js");
 PERMABAN_FILE = "./server/permanentBans.json";
 let bans = global.bans || (global.bans = []);
 let permBans = global.permBans || (global.permBans = []);
