@@ -1,12 +1,13 @@
 let crypto = require("crypto");
 
+const prefixes = {
+    automod: "B",
+    moderator: "M",
+    connection: "C",
+    user: "U"
+};
+
 function newBanId(type) {
-    const prefixes = {
-        automod: "B",
-        moderator: "M",
-        connection: "C",
-        user: "U"
-    };
     let prefix = prefixes[type] || prefixes.automod;
     return `${prefix}-${crypto.randomBytes(4).toString("hex")}`;
 }
