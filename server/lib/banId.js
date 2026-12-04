@@ -12,6 +12,16 @@ function newBanId(type) {
     return `${prefix}-${crypto.randomBytes(4).toString("hex")}`;
 }
 
+function normalizeBanId(input) {
+    let raw = (input || "").toString().trim().toUpperCase();
+    if (!raw) return null;
+    let ids = Object.values(prefixes);
+    let match = raw.match(/^([A-Z])-([0-9A-F]{8})$/);
+    if (match) return ids.includes(match[1]) ? `${match[1]}-${match[2].toLowerCase()}` : null;
+    if (/^[0-9A-F]{8}$/.test(raw)) return `M-${raw.toLowerCase()}`;
+    return null;
+}
+
 // Message shown to the banned player
 function banMessage(banId) {
     switch ((banId || "").charAt(0)) {
@@ -28,4 +38,4 @@ function banMessage(banId) {
     }
 }
 
-module.exports = { newBanId, banMessage };
+module.exports = { newBanId, normalizeBanId, banMessage };

@@ -9,7 +9,7 @@ let { parseQuery } = require("./pipeline/parser.js");
 let { evaluate, PLAYER_ACTIONS } = require("./pipeline/eval.js");
 let format = require("./pipeline/format.js");
 let { parseActionArgs } = require("./pipeline/actions.js");
-let { newBanId } = require("../lib/banId.js");
+let { newBanId, normalizeBanId } = require("../lib/banId.js");
 
 const WS_PATH = "/control";
 const COMMAND_TYPES = {
@@ -17,6 +17,7 @@ const COMMAND_TYPES = {
     kill: "player.kill",
     kick: "player.kick",
     tempBan: "player.tempBan",
+    unban: "server.unban",
     restart: "server.restart",
     broadcast: "server.broadcast"
 };
@@ -676,6 +677,13 @@ function createHub(deps) {
                 if (evaluated.serverIds.length === 0) return { ok: false, error: "bad_args", detail: "no servers in scope" };
                 await dispatchTo(COMMAND_TYPES.restart, Object.fromEntries(evaluated.serverIds.map((id) => [id, []])), {}, {});
                 break;
+            case "unban": {
+                if (evaluated.serverIds.length === 0) return { ok: false, error: "bad_args", detail: "no servers in scope" };
+                let targetBanId = normalizeBanId(params.banId);
+                if (!targetBanId) return { ok: false, error: "bad_args", detail: "invalid ban id" };
+                await dispatchTo(COMMAND_TYPES.unban, Object.fromEntries(evaluated.serverIds.map((id) => [id, []])), { banId: targetBanId }, {});
+                break;
+            }
             case "broadcast": {
                 if (evaluated.serverIds.length === 0) return { ok: false, error: "bad_args", detail: "no servers in scope" };
                 await dispatchTo(COMMAND_TYPES.broadcast, Object.fromEntries(evaluated.serverIds.map((id) => [id, []])), { message: params.message }, {});

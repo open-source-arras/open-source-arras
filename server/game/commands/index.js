@@ -85,6 +85,14 @@ let handlers = {
         gameManager.closeArena();
         return { ok: true, result: "restarting" };
     }),
+    "server.unban": ({ gameManager, args }) => onTick(() => {
+        let node = gameManager.nodeClient;
+        let banId = args && args.banId;
+        if (!banId) return { ok: false, error: "bad_args" };
+        if (!node || typeof node.removeTempBan !== "function") return { ok: false, error: "unsupported" };
+        if (node.removeTempBan(banId) === 0) return { ok: false, error: "unknown_ban" };
+        return { ok: true, result: "unbanned" };
+    }),
     "server.broadcast": ({ gameManager, args }) => onTick(() => {
         if (!args || !args.message) return { ok: false, error: "bad_args" };
         gameManager.socketManager.broadcast(args.message);

@@ -4,7 +4,7 @@ let { MAX_ROWS } = require("./parser.js");
 let format = require("./format.js");
 
 const PLAYER_ACTIONS = ["reset", "kill", "kick", "ban"];
-const SERVER_ACTIONS = ["restart", "broadcast"];
+const SERVER_ACTIONS = ["restart", "broadcast", "unban"];
 // Destructive player work picks one tank, not a sweep of the list.
 const SINGLE_TARGET_ACTIONS = ["reset", "ban"];
 

@@ -428,6 +428,13 @@ class NodeClient {
         this.tempBans = [];
     }
 
+    removeTempBan(banId) {
+        if (!this.tempBans) return 0;
+        let before = this.tempBans.length;
+        this.tempBans = this.tempBans.filter((ban) => ban.banId !== banId);
+        return before - this.tempBans.length;
+    }
+
     checkBan(ip) {
         ip = normalizeIp(ip);
         if (!ip) return null;

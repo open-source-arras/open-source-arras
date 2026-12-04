@@ -7,7 +7,7 @@ let text = require("./text.js");
 
 const KNOWN = ["help", "modes", "uptime", "servers", "s", "ping", "p", "all", "a",
     "players", "l", "verbose", "v", "view", "claim", "discard", "saves", "%",
-    "login", "restore", "reinstate", "reset", "kill", "kick", "ban", "restart", "broadcast"];
+    "login", "restore", "reinstate", "reset", "kill", "kick", "ban", "unban", "restart", "broadcast"];
 const PLAYER_ACTIONS = ["reset", "kill", "kick", "ban"];
 const ACTION_VERBS = {
     reset: "Reset score on player",
@@ -496,6 +496,15 @@ async function handleAction(input, tokens, terminal, name) {
         let result = await controlQuery(control, tokens.join(" "), authorId);
         if (!result.ok) {
             return queryFailed(authorName, name, result);
+        }
+        if (action === "unban") {
+            if (result.data.ok) {
+                return single(embeds.base(authorName).setDescription("Unbanned the player from the server."));
+            }
+            let missing = (result.data.results || []).some((summary) => summary.error === "unknown_ban");
+            if (missing) {
+                return single(embeds.errorEmbed(authorName, "Ban ID not found", name));
+            }
         }
         return single(embeds.base(authorName).setDescription((result.data.lines || []).join("\n") || "Done."));
     }
