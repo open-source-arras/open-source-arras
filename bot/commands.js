@@ -2,7 +2,7 @@
 // admin actions go through the hub (which enforces perms), arras-specific
 // presentation (embeds, rollups, pagination, save codes) lives here.
 import { parseQuery, lex } from "../server/control/pipeline/parser.js";
-import { errorEmbed, helpEmbed, modesEmbed, base, loginEmbed } from "./embeds.js";
+import embeds, { errorEmbed, helpEmbed, modesEmbed, base, loginEmbed } from "./embeds.js";
 import { controlErrorToReason, fmtDuration, normalizeCode, validCode, codeHash, paginate, fullCode, redactCode, parseRestoreTarget, buildAllRollup, fmtDurationDays, discordTimestamp, pingLine, offlineLine, playerLine, chunkLines } from "./text.js";
 
 const KNOWN = ["help", "modes", "uptime", "servers", "s", "ping", "p", "all", "a",
@@ -513,6 +513,11 @@ async function handleAction(input, tokens, terminal, name) {
     const result = await controlQuery(control, tokens.join(" "), authorId);
     if (!result.ok) {
         return queryFailed(authorName, name, result);
+    }
+    if (action === "ban" && result.data.banId && result.data.ok) {
+        return single(embeds.base(authorName).setDescription(
+            `Temporarily banned the player from the server with ban ID \`${result.data.banId}\`.`
+        ));
     }
     const summaries = result.data.results || [];
     const byNode = new Map(summaries.map((summary) => [summary.nodeId, summary]));

@@ -24,7 +24,6 @@ async function main() {
         bind: argValue("--bind") || process.env.CONTROL_BIND || "127.0.0.1",
         panelPort: Number(argValue("--panel-port") || process.env.CONTROL_PANEL_PORT || 4001),
         dataDir: argValue("--data") || process.env.CONTROL_DATA_DIR || join(dirname(), "data"),
-        databaseUrl: process.env.DATABASE_URL || "",
         pepper: process.env.CONTROL_PEPPER || null,
         panelKey: resolvePanelKey(),
         keys

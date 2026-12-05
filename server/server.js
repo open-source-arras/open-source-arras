@@ -20,6 +20,7 @@ Error.stackTraceLimit = Infinity;
 import { loadRooms, creationDate, creationTime } from "./loaders/loader.js";
 import { GameServer } from "./game.js";
 import { WebSocketServer } from "ws";
+import { snapshotToList } from "./control/serverList.js";
 
 // Load definitions and tile definitions
 new DefinitionCombiner(
@@ -138,7 +139,12 @@ const server = createServer(async (req, res) => {
     // Handle specific API endpoints based on the request URL
     switch (pathname) {
         case "/getServers.json": {
-            // Serve a list of active servers
+            // Control registry covers local and remote nodes; fall back
+            if (controlHandle) {
+                readString = JSON.stringify(snapshotToList(controlHandle.registry.snapshot()));
+                break;
+            }
+
             readString = JSON.stringify(servers.filter((s) => s).map((server) => ({
                 ip: server.ip,
                 players: server.players,
@@ -175,12 +181,25 @@ const server = createServer(async (req, res) => {
         } break;
 
         case "/api/getAddonAuthors": {
-            if (!query.token || query.token !== process.env.DEVELOPER) {
-                res.writeHead(403);
-                res.end("Forbidden");
+            ok = false;
+            const auth = controlHandle?.auth;
+            if (!auth) {
+                res.writeHead(503);
+                res.end("Service Unavailable");
                 return;
             }
-            readString = JSON.stringify(addonAuthorInfos);
+            auth.resolveSecret(query.token || "").then((identity) => {
+                if (!identity || !identity.allowEditor) {
+                    res.writeHead(403);
+                    res.end("Forbidden");
+                    return;
+                }
+                res.writeHead(200, { "Content-Type": "application/json" });
+                res.end(JSON.stringify(addonAuthorInfos));
+            }, () => {
+                res.writeHead(500);
+                res.end("Error");
+            });
         } break;
 
         case "/api/sendPlayer": {

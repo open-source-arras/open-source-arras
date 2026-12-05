@@ -277,6 +277,13 @@ export class NodeClient {
             () => ({ ok: false, error: "offline" })
         );
     }
+    revokeSecret(secret) {
+        this.resolveCache.delete(secret);
+        return this.request("revokeSecret", { secret }).then(
+            (data) => data || { ok: false, error: "bad_response" },
+            () => ({ ok: false, error: "offline" })
+        );
+    }
     onFrame(raw) {
         let frame;
         try {
@@ -308,7 +315,8 @@ export class NodeClient {
                 break;
             }
             case "resolveKeyResult":
-            case "authCodeResult": {
+            case "authCodeResult":
+            case "revokeSecretResult": {
                 const entry = this.pending.get(frame.id);
                 if (entry) {
                     clearTimeout(entry.timer);
@@ -419,7 +427,7 @@ export class NodeClient {
     // Temporary bans live only on this node: set by player.tempBan, never
     // synced, never pushed. The shared banlist owns permanent bans and must
     // never wipe these, so they ride a separate list.
-    addTempBan(ip, reason, expiresAt) {
+    addTempBan(ip, reason, expiresAt, banId) {
         ip = normalizeIp(ip);
         if (!ip) {
             return;
@@ -428,7 +436,7 @@ export class NodeClient {
             this.tempBans = [];
         }
         this.tempBans = this.tempBans.filter((ban) => ban.expiresAt > Date.now() && ban.ip !== ip);
-        this.tempBans.push({ ip, reason: reason || "", expiresAt });
+        this.tempBans.push({ ip, reason: reason || "", expiresAt, banId: banId || null });
     }
     clearTempBans() {
         this.tempBans = [];

@@ -105,7 +105,7 @@ async function startControl(options = {}) {
     const now = options.now || (() => Date.now());
     const controlStartedAt = Date.now();
 
-    const store = openStore({ databaseUrl: options.databaseUrl || "", filename: join(dataDir, "osa.db") });
+    const store = openStore({ filename: join(dataDir, "osa.db") });
     await migrateStore(store);
     const registry = new Registry({ now, staleMs: options.staleMs, downMs: options.downMs, rowTtlMs: options.rowTtlMs });
     const bans = createBans(store, { now });
@@ -183,7 +183,7 @@ async function startControl(options = {}) {
         if (panelAddress) {
             await new Promise((resolve) => panelServer.close(() => resolve()));
         }
-        await store.close().catch(() => {});
+        store.close();
         throw err;
     }
 
@@ -196,7 +196,7 @@ async function startControl(options = {}) {
         if (panelServer) {
             await new Promise((resolve) => panelServer.close(() => resolve()));
         }
-        await store.close();
+        store.close();
     }
 
     return {

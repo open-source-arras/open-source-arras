@@ -224,6 +224,7 @@ document.querySelector("#users tbody").addEventListener("click", async (event) =
         const form = document.getElementById("userForm");
         form.discordId.value = user.discordId;
         form.type.value = user.type;
+        form.allowEditor.checked = !!user.allowEditor;
         fillFlags(user.flags);
         form.discordId.focus();
         return;
@@ -307,6 +308,7 @@ document.getElementById("userForm").addEventListener("submit", async (event) => 
         await api("POST", "/panel/users", {
             discordId: form.discordId.value.trim(),
             type: form.type.value,
+            allowEditor: form.allowEditor.checked,
             flags: collectFlags()
         });
         showError("");

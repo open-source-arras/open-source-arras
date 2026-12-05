@@ -28,7 +28,8 @@ function shapeJsonType(row) {
         rank: Number(row.rank) || 0,
         class: row.class || null,
         nameColor: row.nameColor || null,
-        spawnAs: row.spawnAs || null
+        spawnAs: row.spawnAs || null,
+        allowEditor: Boolean(row.allowEditor)
     };
 }
 
@@ -63,6 +64,7 @@ function createPermissions(store, options = {}) {
             class: row.class,
             nameColor: row.name_color,
             spawnAs: row.spawn_as,
+            allowEditor: Boolean(row.allow_editor),
             revoked: Boolean(row.revoked),
             createdAt: row.created_at,
             updatedAt: row.updated_at
@@ -78,10 +80,10 @@ function createPermissions(store, options = {}) {
     }
 
     async function getUser(discordId) {
-        return shape(await store.get("SELECT * FROM users WHERE discord_id = ?", [discordId]));
+        return shape(store.get("SELECT * FROM users WHERE discord_id = ?", [discordId]));
     }
 
-    async function upsertUser({ discordId, type = DEFAULT_TYPE, flags = [], class: cls = null, nameColor = null, spawnAs = null }) {
+    async function upsertUser({ discordId, type = DEFAULT_TYPE, flags = [], class: cls = null, nameColor = null, spawnAs = null, allowEditor = false }) {
         discordId = (discordId || "").toString();
         if (!discordId) {
             return { ok: false, error: "bad_args", detail: "discordId required" };
@@ -113,30 +115,31 @@ function createPermissions(store, options = {}) {
             class: cls,
             name_color: nameColor,
             spawn_as: spawnAs,
+            allow_editor: allowEditor ? 1 : 0,
             updated_at: now()
         };
-        const existing = await store.get("SELECT discord_id FROM users WHERE discord_id = ?", [discordId]);
+        const existing = store.get("SELECT discord_id FROM users WHERE discord_id = ?", [discordId]);
         if (existing) {
-            await store.run(
-                "UPDATE users SET type = ?, flags = ?, class = ?, name_color = ?, spawn_as = ?, updated_at = ? WHERE discord_id = ?",
-                [row.type, row.flags, row.class, row.name_color, row.spawn_as, row.updated_at, discordId]
+            store.run(
+                "UPDATE users SET type = ?, flags = ?, class = ?, name_color = ?, spawn_as = ?, allow_editor = ?, updated_at = ? WHERE discord_id = ?",
+                [row.type, row.flags, row.class, row.name_color, row.spawn_as, row.allow_editor, row.updated_at, discordId]
             );
         } else {
-            await store.run(
-                "INSERT INTO users (discord_id, type, flags, class, name_color, spawn_as, revoked, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)",
-                [discordId, row.type, row.flags, row.class, row.name_color, row.spawn_as, now(), row.updated_at]
+            store.run(
+                "INSERT INTO users (discord_id, type, flags, class, name_color, spawn_as, allow_editor, revoked, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
+                [discordId, row.type, row.flags, row.class, row.name_color, row.spawn_as, row.allow_editor, now(), row.updated_at]
             );
         }
         return { ok: true, user: await getUser(discordId) };
     }
 
     async function setRevoked(discordId, revoked) {
-        const result = await store.run("UPDATE users SET revoked = ?, updated_at = ? WHERE discord_id = ?", [revoked ? 1 : 0, now(), discordId]);
+        const result = store.run("UPDATE users SET revoked = ?, updated_at = ? WHERE discord_id = ?", [revoked ? 1 : 0, now(), discordId]);
         return result.changes > 0;
     }
 
     async function listUsers() {
-        const rows = await store.all("SELECT * FROM users ORDER BY updated_at DESC");
+        const rows = store.all("SELECT * FROM users ORDER BY updated_at DESC");
         return rows.map(shape);
     }
 
@@ -156,7 +159,8 @@ function createPermissions(store, options = {}) {
             flags: user.flags,
             class: user.class || (type && type.class),
             nameColor: user.nameColor || (type && type.nameColor),
-            spawnAs: user.spawnAs || (type && type.spawnAs)
+            spawnAs: user.spawnAs || (type && type.spawnAs),
+            allowEditor: Boolean(user.allowEditor) || (type ? Boolean(type.allowEditor) : false)
         };
     }
 

@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",
-    "discord.js": "^14.0.0",
+    "discord.js": "^14.16.0",
     "dotenv": "^16.4.5",
     "ws": "^8.18.3"
   },

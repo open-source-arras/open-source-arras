@@ -60,9 +60,38 @@ export class Editor {
         const queryIndex = req.url.indexOf("?");
         const token = queryIndex >= 0 ? req.url.slice(queryIndex + 1) : "";
 
-        ws.verified = Config.editor && token && this.gameServer.socketManager.permissionsDict[token]?.allowEditor === true;
+        const queued = [];
+        ws.verified = false;
+        const allow = () => {
+            ws.verified = true;
+            for (const message of queued) {
+                this.incoming(ws, message);
+            }
+            queued.length = 0;
+        };
 
-        ws.on("message", (message) => this.incoming(ws, message));
+        ws.on("message", (message) => {
+            if (ws.verified === true) {
+                this.incoming(ws, message);
+            } else if (queued.length < 50) {
+                queued.push(message);
+            } else {
+                ws.close();
+            }
+        });
+
+        const nodeClient = this.gameServer.nodeClient;
+        if (!Config.editor || !token || !nodeClient || !nodeClient.connected) {
+            ws.close();
+            return;
+        }
+        nodeClient.resolveKey(token).then((identity) => {
+            if (identity && identity.allowEditor) {
+                allow();
+            } else {
+                ws.close();
+            }
+        }, () => ws.close());
     }
     async incoming(ws, message) {
         let request;

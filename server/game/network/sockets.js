@@ -699,22 +699,13 @@ const broadcast = {
 
 export class SocketManager {
     constructor(parent) {
-        this.permissionsDict = Object.create(null);
         this.clients = parent.clients;
         this.gamemode = parent.gamemode;
         this.players = [];
         this.disconnections = [];
         this.playersReceived = [];
         this.bans = [];
-        // Import permissions
-        import("../../permissions.js").then((entries) => {
-            for (const entry of entries) {
-                if (entry.key != null) {
-                    this.permissionsDict[entry.key] = entry;
-                }
-            }
-        });
-    }
+    };
     broadcast(message) {
         for (let i = 0; i < this.clients.length; i++) {
             this.clients[i].talk("m", Config.popup_message_duration, message);
@@ -1032,17 +1023,13 @@ export class SocketManager {
                 socket.talk("w", true, socket.status.deltaEntities ? 1 : 0);
                 if (m.length >= 1) {
                     const key = m[0].toString().trim();
-                    socket.permissions = Object.prototype.hasOwnProperty.call(this.permissionsDict, key) ? this.permissionsDict[key] : undefined;
-                    if (socket.permissions) {
-                        log(`[INFO]: A socket was verified with the token: ${key}`);
-                        if (socket.permissions.level >= 1) {
-                            socket.status.hasOperator = true;
-                        }
-                    } else {
-                        log(`[WARNING]: A socket failed to verify with the token: ${key}`);
+                    if (this.resolveKeyWithControl(socket, key)) {
+                        // Waiting on control; rest happens on arrival.
+                        return;
                     }
+                    log("[WARNING]: A socket failed to verify.");
                     socket.key = key;
-                    setPermissionLevel(socket, socket.permissions?.permissionLevel ?? 0);
+                    setPermissionLevel(socket, 0);
                 }
                 if (!socket.status.deltaEntities) {
                     warn("Client without delta entity support connected (deprecated).");

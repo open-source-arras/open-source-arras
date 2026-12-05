@@ -339,6 +339,11 @@ function createHub(deps) {
                 send(ws, "authCodeResult", result, id);
                 break;
             }
+            case "revokeSecret": {
+                const revoked = await auth.revokeSecret(data.secret);
+                send(ws, "revokeSecretResult", { ok: revoked }, id);
+                break;
+            }
             case "commandAck": {
                 bus.onAck(data.commandId, conn.nodeId, data);
                 break;
@@ -632,6 +637,7 @@ function createHub(deps) {
         const actor = { source, user: label, discordId: null };
         const lines = [];
         const summaries = [];
+        let banId = null;
 
         async function dispatchTo(type, grouped, args, names, lineTargets = evaluated.playerTargets) {
             const { ok, unsupported } = supportedTargets(grouped);
@@ -694,6 +700,7 @@ function createHub(deps) {
                 if (evaluated.playerTargets.length === 0 && !params.ip) {
                     return { ok: false, error: "bad_args", detail: "no players in scope" };
                 }
+                banId = `B-${crypto.randomBytes(4).toString("hex")}`;
                 // Node-local temp ban: memory only, gone on restart.
                 // Not in the DB, not pushed to other nodes.
                 let targets = evaluated.playerTargets;
@@ -714,7 +721,7 @@ function createHub(deps) {
                 } else {
                     grouped = groupTargets(targets);
                 }
-                const args = { reason: params.reason };
+                const args = { reason: params.reason, banId };
                 if (params.durationMs != null) {
                     args.durationMs = params.durationMs;
                 }
@@ -759,7 +766,7 @@ function createHub(deps) {
 
         const okCount = summaries.filter((r) => r.ok).length;
         log(`action ${evaluated.action} by ${label}: ${okCount}/${summaries.length} ok`);
-        return { ok: true, result: { kind: "action", action: evaluated.action, ok: summaries.every((r) => r.ok), lines, results: summaries } };
+        return { ok: true, result: { kind: "action", action: evaluated.action, ok: summaries.every((r) => r.ok), lines, results: summaries, banId } };
     }
 
     function namesByNode(targets) {

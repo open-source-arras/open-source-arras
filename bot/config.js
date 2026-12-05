@@ -9,9 +9,9 @@ const defaults = {
     // bot points there. Only use the standalone port (:4000) when the game
     // nodes report there too. Bot and nodes must share one control, or
     // every server reads offline.
-    controlUrl: "ws://127.0.0.1:3000/control",
+    controlUrl: "ws://127.0.0.1:8080/control",
     prefix: "$",
-    loginHost: "localhost:3000",
+    loginHost: "localhost:8080",
     // Blank means follow loginHost, so $p links open your own menu with
     // the server preselected. Set an explicit origin to override.
     serverBase: "",
@@ -42,7 +42,7 @@ function devBotKey() {
 function baseFromHost(host) {
     const plain = (host || "").replace(/^https?:\/\//, "").split("/")[0];
     if (!plain || plain === "localhost" || plain.startsWith("localhost:") || plain.startsWith("127.") || plain === "::1") {
-        return `http://${plain || "localhost:3000"}`;
+        return `http://${plain || "localhost:8080"}`;
     }
     return `https://${plain}`;
 }

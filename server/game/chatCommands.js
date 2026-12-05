@@ -83,6 +83,18 @@ const commands = [
         permissionLevel: 0,
         run: ({ socket, args, gameManager }) => {
             const code = ((args[0] || "").trim() || "");
+            if (code.toLowerCase() === "clear") {
+                if (gameManager.nodeClient && gameManager.nodeClient.connected && socket.key) {
+                    gameManager.nodeClient.revokeSecret(socket.key).catch(() => {});
+                }
+                gameManager.socketManager.applyControlIdentityNow(socket, null);
+                socket.discordId = null;
+                socket.typeName = null;
+                socket.key = null;
+                socket.talk("key", "");
+                socket.talk("m", 4_000, "Authentication cleared successfully.");
+                return;
+            }
             if (!code) {
                 socket.talk("m", 4_000, "Invalid command format.");
                 return;
@@ -116,6 +128,7 @@ const commands = [
                     spawnAs: null
                 };
                 gameManager.socketManager.applyControlIdentityNow(socket, identity);
+                socket.key = linked.result.secret;
                 socket.talk("key", linked.result.secret);
                 socket.talk("Em", 8_000, JSON.stringify([
                     "Authentication successful.",
@@ -460,7 +473,7 @@ const commands = [
     {
         command: ["join", "j"],
         description: "Connects you to another server",
-        permissionLevel: 8,
+        permissionLevel: 7,
         hidden: true,
         run: ({ args, socket }) => {
             if (!args[0]) {
@@ -508,7 +521,7 @@ const commands = [
     {
         command: ["developer", "dev", "d"],
         description: "Developer commands, go troll some players or just take a look for yourself.",
-        permissionLevel: 8,
+        permissionLevel: 7,
         run: ({ socket, args, gameManager }) => {
             const sendAvailableDevCommandsMessage = () => {
                 const lines = [
