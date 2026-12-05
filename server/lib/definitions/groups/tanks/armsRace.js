@@ -17,6 +17,9 @@ const enable_missing_tanks = true;
 // Set the below variable to true to fix naming errors.
 const fix_names = true;
 
+// Set the variable below to true to fix upgrade orders.
+const fix_upgrades = true;
+
 // Placeholder Marker
 const placeholder = {
     UPGRADE_COLOR: "black",
@@ -139,7 +142,7 @@ Class.machineTrapper = {
             }
         }
     ],
-    UPGRADES_TIER_3: [/*"dieselTrapper", */"barricade", "equalizer"/*, "machineGuard", "encircler", "machineMech"*/, "triMachine", "expeller"/*, "autoMachineTrapper", "deviation"*/, "frother"],
+    UPGRADES_TIER_3: [/*"dieselTrapper", */"barricade", "equalizer"/*, "machineGuard", "encircler", "machineMech"*/, "triMachine", "expeller", "autoMachineTrapper", "deviation", "frother"],
     UPGRADES_TIER_4: [/*"machineMegaTrapper"*/]
 };
 Class.mech = {
@@ -258,6 +261,7 @@ const autoTanksT3 = [
     "honcho",
     "hunter",
     "launcher",
+	"machineTrapper",
     "mech",
     "minigun",
     "overseer",
@@ -307,21 +311,22 @@ for (let i = 0; i < driveTanksT3.length; i++) {
 };
 
 const hybridTanksT3 = [
-    // Base Tank    //Director      //Cruiser           //Spawner       //Honcho            //Overseer  //Directordrive
-    ["artillery",   "Force",        "Mixer",            "Generator",    "Energizer"],
-    ["assassin",    "Hitman",       "Gunman",           "Formulator",   "Contractor"],
-    ["builder",     "Fashioner",    "Stylist",          "Experimenter", "Methodist"],
-    ["diesel",      "Polluter",     "Depraver",         "Tainter",      "Befouler"],
-    ["destroyer",   "Hybrid",       "Synthesis",        "Enactor",      "Crossbreed"],
-    ["hunter",      "Poacher",      "Plunderer",        "Maker",        "Nabber"],
-    ["launcher",    "Heaver",       "Lobber",           "Duper",        "Emitter"],
-    ["mech",        "Cobbler",      "Fuser",            "Automaton",    "Restorer"],
-    ["minigun",     "Crop Duster",  "Trimmer",          "Shearer",      "Sweeper"],
-    ["pen",         "Interner",     "Kettle",           "Ringer",       "Probationer"],
-    ["sprayer",     "Shower",       "Powder",           "Spritz",       "Waterspout",       undefined,  "Slosher"],
-    ["tripleShot",  "Bent Hybrid",  "Bent Synthesis",   "Hatcher",      "Bent Crossbreed",  "Overshot"],
-    ["rifle",       "Armsman",      "Partisan",         "Copier",       "Vendor"],
-    ["wark",        "Coalesce",     "Affiliator",       "Converger",    "Commix",           undefined,  "Warkdrive"]
+    // Base Tank       //Director      //Cruiser           //Spawner       //Honcho            //Overseer  //Directordrive
+    ["artillery",      "Force",        "Mixer",            "Generator",    "Energizer"],
+    ["assassin",       "Hitman",       "Gunman",           "Formulator",   "Contractor"],
+    ["builder",        "Fashioner",    "Stylist",          "Experimenter", "Methodist"],
+    ["diesel",         "Polluter",     "Depraver",         "Tainter",      "Befouler"],
+    ["destroyer",      "Hybrid",       "Synthesis",        "Enactor",      "Crossbreed"],
+    ["hunter",         "Poacher",      "Plunderer",        "Maker",        "Nabber"],
+    ["launcher",       "Heaver",       "Lobber",           "Duper",        "Emitter"],
+	["machineTrapper", "Deviation",    "Anomaly",          "Sire",         "Contradictor",     "Overmach"],
+    ["mech",           "Cobbler",      "Fuser",            "Automaton",    "Restorer"],
+    ["minigun",        "Crop Duster",  "Trimmer",          "Shearer",      "Sweeper"],
+    ["pen",            "Interner",     "Kettle",           "Ringer",       "Probationer"],
+    ["sprayer",        "Shower",       "Powder",           "Spritz",       "Waterspout",       undefined,  "Slosher"],
+    ["tripleShot",     "Bent Hybrid",  "Bent Synthesis",   "Hatcher",      "Bent Crossbreed",  "Overshot"],
+    ["rifle",          "Armsman",      "Partisan",         "Copier",       "Vendor"],
+    ["wark",           "Coalesce",     "Affiliator",       "Converger",    "Commix",           undefined,  "Warkdrive"]
     // The last two are optional and will be filled out automatically so long as the Base Tank and Director are defined.
 ];
 function typeify(x) {
@@ -828,6 +833,7 @@ Class.crowbar = {
 };
 Class.cruiserdrive.UPGRADES_TIER_4 = ["carrierdrive", "battledrive", "fortdrive", "autoCruiserdrive", "prescriber", "productiondrive", "helipad", "baltimoredrive", "moseydrive"];
 Class.defect = makeBird("tripleShot", "Defect");
+Class.deviation.UPGRADES_TIER_4 = ["autoDeviation", "anomaly", "sire", "deviationdrive", "overmach", "contradictor"];
 Class.directorstorm = makeStorm("director");
 Class.directorstorm.UPGRADES_TIER_4 = ["vortex_AR", "overstorm", "spawnerstorm", "autoDirectorstorm", "honchostorm"/*, "downpourer"*/, "doperstorm"];
 Class.doperdrive.UPGRADES_TIER_4 = ["briskerdrive", "doperstorm", "dopeseerdrive", "moseydrive", "dosedrive", "issuerdrive", "junkiedrive", "autoDoperdrive"];
@@ -1705,7 +1711,6 @@ Class.prodigy = {
             }
         }], 3)
     ],
-    UPGRADES_TIER_4: ["autoProdigy"]
 };
 Class.productionist = {
     PARENT: "genericTank",
@@ -2123,6 +2128,7 @@ const autoTanksT4 = [
     "crowbar",
     "cyclone",
     "deathStar",
+	"deviation",
     "doubleGunner",
     "dopeseer",
     "dual",
@@ -2157,7 +2163,6 @@ const autoTanksT4 = [
     "overtrapper",
     "pentaseer",
     "phoenix",
-    "prodigy",
     "productionist",
     "quadAngle",
     "redistributor",
@@ -2221,6 +2226,7 @@ const driveTanksT4 = [
     ["overlord", "drone", "Tyrant"],
     "overtrapper",
     ["pentaseer", "pentachip", "Pentadrive"],
+    ["prodigy", "sunchip", "Polymath"],
     ["productionist", "tinyMinion", "Productiondrive"],
     ["zipper", "swarm", "Colonizer"]
 ];
@@ -6148,6 +6154,791 @@ Class.striker = {
     ]
 };
 
+
+
+Class.wizard = {
+    PARENT: "genericTank",
+    LABEL: "Wizard",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponMirror([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 7,
+                    ASPECT: 1.6,
+                    X: 5,
+                    ANGLE: 60,
+                    DELAY: 1 / 5
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                    TYPE: "sunchip",
+                    AUTOFIRE: true,
+                    SYNCS_SKILLS: true,
+                    STAT_CALCULATOR: "necro",
+                    WAIT_TO_CYCLE: true,
+                    DELAY_SPAWN: false,
+                    MAX_CHILDREN: 2
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 7,
+                    ASPECT: 1.6,
+                    ANGLE: 60,
+                    DELAY: 2 / 5
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                    TYPE: "sunchip",
+                    AUTOFIRE: true,
+                    SYNCS_SKILLS: true,
+                    STAT_CALCULATOR: "necro",
+                    WAIT_TO_CYCLE: true,
+                    DELAY_SPAWN: false,
+                    MAX_CHILDREN: 2
+                }
+            }
+        ], {delayIncrement: 2 / 5}),
+        {
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 180,
+                DELAY: 1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        },
+        ...weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ], 3)
+    ]
+};
+
+Class.enigma = {
+    PARENT: "genericTank",
+    LABEL: "Enigma", 
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponMirror({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 9,
+                ASPECT: 1.2,
+                ANGLE: 60
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, g.maleficitor, {reload: 0.5, size: 14 / 9, damage: 0.95}]),
+                TYPE: ["sunchip", {INVISIBLE: [0.06, 0.03]}],
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, {delayIncrement: 0.5}),
+        ...weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ], 3)
+    ]
+};
+
+Class.virtuoso = {
+    PARENT: "genericTank",
+    LABEL: "Virtuoso",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 7,
+                    ASPECT: 1.6,
+                    ANGLE: 180
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}, g.doper]),
+                    TYPE: "sunchip",
+                    AUTOFIRE: true,
+                    SYNCS_SKILLS: true,
+                    STAT_CALCULATOR: "necro",
+                    WAIT_TO_CYCLE: true,
+                    DELAY_SPAWN: false,
+                    MAX_CHILDREN: 2
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 6,
+                    WIDTH: 1,
+                    ASPECT: -5,
+                    X: 8,
+                    ANGLE: 60
+                }
+            }
+        ], 3, {delayIncrement: 1 / 3}),
+        ...weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ], 3)
+    ]
+};
+
+Class.brainiac = {
+    PARENT: "genericTank",
+    LABEL: "Brainiac",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: weaponArray({
+        POSITION: {
+            LENGTH: 14,
+            WIDTH: 7,
+            ASPECT: 1.6,
+            ANGLE: 180
+        },
+        PROPERTIES: {
+            SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+            TYPE: "sunchip",
+            AUTOFIRE: true,
+            SYNCS_SKILLS: true,
+            STAT_CALCULATOR: "necro",
+            WAIT_TO_CYCLE: true,
+            DELAY_SPAWN: false,
+            MAX_CHILDREN: 2
+        }
+    }, 3, {delayIncrement: 1 / 3}),
+    TURRETS: Class.architect.TURRETS
+};
+
+Class.einstein = {
+    PARENT: "genericTank",
+    LABEL: "Einstein",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponArray({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, 3, {delayIncrement: 1 / 3}),
+        ...weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 15
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 12,
+                    WIDTH: 11
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 3,
+                    ASPECT: 1.7,
+                    X: 15
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, g.flankGuard]),
+                    TYPE: "autoTrap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ], 3)
+    ]
+};
+
+Class.maestro = {
+    PARENT: "genericTank",
+    LABEL: "Maestro",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponArray({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, 3, {delayIncrement: 1 / 3}),
+        ...weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 15,
+                    WIDTH: 9,
+                    ASPECT: 1.4
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 3,
+                    WIDTH: 13,
+                    ASPECT: 1.3,
+                    X: 15
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trapSpray, g.machineGun, { size: 2 / 3, spray: 5 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ], 3)
+    ]
+};
+
+Class.oasis = makeAuto({
+    PARENT: "genericTank",
+    DANGER: 7,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ], 6, {delayIncrement: 0.5}),
+        ...weaponArray({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, 3, {delayIncrement: 1 / 3})
+    ]
+}, "Oasis");
+
+Class.scholar = {
+    PARENT: "genericTank",
+    LABEL: "Scholar",
+    DANGER: 8,
+    NECRO: [5],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 7.5,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 9
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 9,
+                ASPECT: 1.5,
+                X: 14
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
+            }
+        },
+        ...weaponMirror([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9,
+                    ANGLE: 360 / (7 / 2)
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14,
+                    ANGLE: 360 / (7 / 2)
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ]),
+        ...weaponMirror([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 7,
+                    ASPECT: 1.6,
+                    ANGLE: 360 / 7,
+                    DELAY: 1 / 7
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, { reload: 0.8, size: 2, health: 2 }]),
+                    TYPE: "pentachip",
+                    AUTOFIRE: true,
+                    SYNCS_SKILLS: true,
+                    STAT_CALCULATOR: "necro",
+                    WAIT_TO_CYCLE: true,
+                    DELAY_SPAWN: false,
+                    MAX_CHILDREN: 2
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 7,
+                    ASPECT: 1.6,
+                    ANGLE: 360 / (7 / 3),
+                    DELAY: 3 / 7
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, { reload: 0.8, size: 2, health: 2 }]),
+                    TYPE: "pentachip",
+                    AUTOFIRE: true,
+                    SYNCS_SKILLS: true,
+                    STAT_CALCULATOR: "necro",
+                    WAIT_TO_CYCLE: true,
+                    DELAY_SPAWN: false,
+                    MAX_CHILDREN: 2
+                }
+            }
+        ], {delayIncrement: 1 / 7})
+    ]
+};
+
+Class.exemplar = {
+    PARENT: "genericTank",
+    LABEL: "Exemplar",
+    DANGER: 8,
+    NECRO: [0],
+    SIZE: 11.5,
+    STAT_NAMES: statnames.necro,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ], 3),
+        ...weaponArray(
+            weaponArray({
+                POSITION: {
+                    LENGTH: 10,
+                    WIDTH: 6,
+                    ASPECT: 1.2,
+                    X: 3
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5}]),
+                    TYPE: "eggchip",
+                    AUTOFIRE: true,
+                    SYNCS_SKILLS: true,
+                    STAT_CALCULATOR: "necro",
+                    WAIT_TO_CYCLE: true,
+                    DELAY_SPAWN: false,
+                    MAX_CHILDREN: 8
+                }
+            }, 3, {delayIncrement: 1 / 3}),
+            2, {delayIncrement: 1 / 2}
+        )
+    ]
+};
+
+Class.maven = {
+    PARENT: "genericTank",
+    LABEL: "Maven",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponArray({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, 3, {delayIncrement: 1 / 3}),
+        ...weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 20,
+                    WIDTH: 8
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.basic, g.pen]),
+                    TYPE: "bullet"
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 8,
+                    ASPECT: 1.7,
+                    X: 13
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ], 3)
+    ]
+};
+
+Class.flakturme = {
+    PARENT: "genericTank",
+    LABEL: "Flakturme",
+    DANGER: 8,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 6,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...Class.prodigy.GUNS,
+        ...weaponArray({
+            POSITION: {
+                LENGTH: 9,
+                WIDTH: 8.2,
+                ASPECT: 0.6,
+                X: 5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.swarm]),
+                TYPE: "swarm",
+                STAT_CALCULATOR: "swarm"
+            }
+        }, 3, {delayIncrement: 1 / 3})
+    ]
+};
+
+Class.prodigyGuard = {
+    PARENT: "genericTank",
+    LABEL: "Prodigy Guard",
+    DANGER: 7,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 8,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponArray({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 45
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }, 4, {delayIncrement: 1 / 4}),
+        ...weaponMirror([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9,
+                    ANGLE: 90
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14,
+                    ANGLE: 90
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ]),
+        {
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 9,
+                ANGLE: 180
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 9,
+                ASPECT: 1.5,
+                X: 14,
+                ANGLE: 180
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                TYPE: "trap",
+                STAT_CALCULATOR: "trap"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 20
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic]),
+                TYPE: "bullet"
+            }
+        }
+    ]
+};
+
+Class.septaProdigy = {
+    PARENT: "genericTank",
+    LABEL: "Septa-Prodigy",
+    DANGER: 7,
+    NECRO: [4],
+    SIZE: 10.5,
+    STAT_NAMES: statnames.mixed,
+    SHAPE: 7.5,
+    BODY: Class.underseer.BODY,
+    GUNS: [
+        ...weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            }
+        ], 7),
+        ...weaponMirror({
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 360 / 3.5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }),
+        {
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2
+            }
+        }
+    ]
+};
 // Existing Upgrade Management
 removeUpgrades("twin", 3, ["bulwark"]);
 
@@ -6241,6 +7032,7 @@ Class.overlord.UPGRADES_TIER_4 = ["autoOverlord"];
 Class.overseer.UPGRADES_TIER_4 = ["inspector"];
 Class.overtrapper.UPGRADES_TIER_4 = ["battletrapper", "captrapper", "foretrapper"];
 Class.pounder.UPGRADES_TIER_4 = ["bruiser"];
+Class.prodigy.UPGRADES_TIER_4 = ["wizard", "enigma", "virtuoso", "brainiac", "polymath", "einstein", "maestro", "oasis", "scholar", "exemplar", "maven", "flakturme"];
 Class.revolver.UPGRADES_TIER_4 = [];
 Class.rifle.UPGRADES_TIER_4 = ["ransacker"/*, "thunderclap"*/];
 Class.single.UPGRADES_TIER_4 = ["duo", "sharpshooter", "gadgetGun", "ternion", "coordinator", "bruiser", "tricker", "mono", "avian", "custodian", "assistant", "autoSingle"];
@@ -6296,6 +7088,10 @@ if (!enable_missing_tanks) {
     }
 };
 
+if(fix_upgrades) {
+	Class.deviation.UPGRADES_TIER_4 = ["overmach", "anomaly", "sire", "deviationdrive", "contradictor", "autoDeviation"];
+	Class.prodigy.UPGRADES_TIER_4 = ["wizard", "enigma", "virtuoso", "brainiac", "polymath", "einstein", "maestro", "oasis", "scholar", "exemplar", "maven", "flakturme", "septaProdigy", "prodigyGuard"];
+}
 if(!fix_names) {
     Class.tripleHexaTrapper.LABEL = "Triple Hexa-Trapper";
     Class.megaHexaTrapper.LABEL = "Mega Hexa-Trapper";
@@ -6309,3 +7105,5 @@ Object.keys(Class).forEach((type) => {
         Class[type].UPGRADES_TIER_4 = [];
     }
 });
+
+
