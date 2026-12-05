@@ -29,7 +29,7 @@ try {
         }
     }
 } catch (err) {
-    warn("Missing 'server/.env'; using defaults\nCopy or rename 'server/.env.example' to configure.\n", { cause: err });
+    warn("Missing 'server/.env', using defaults. Copy or rename 'server/.env.example' to configure.", { cause: err });
 }
 
 // Load all necessary modules and files via the loader
