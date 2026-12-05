@@ -149,14 +149,14 @@ const commands = [
                 socket.talk("m", 4_000, "No linked account. Use $auth CODE.");
                 return;
             }
-            let body = socket.player && socket.player.body;
-            let skill = body && body.skill;
-            let kills = (body && body.killCount) || {};
-            let age = body ? Math.max(0, Date.now() - body.creationTime) : 0;
-            let hours = Math.floor(age / 3_600_000);
-            let minutes = Math.floor((age % 3_600_000) / 60_000);
-            let seconds = Math.floor((age % 60_000) / 1000);
-            let lines = [
+            const body = socket.player && socket.player.body;
+            const skill = body && body.skill;
+            const kills = (body && body.killCount) || {};
+            const age = body ? Math.max(0, Date.now() - body.creationTime) : 0;
+            const hours = Math.floor(age / 3_600_000);
+            const minutes = Math.floor((age % 3_600_000) / 60_000);
+            const seconds = Math.floor((age % 60_000) / 1000);
+            const lines = [
                 `Entity ID #${body ? body.id : 0}:`,
                 `- Score: ${skill ? skill.score : 0}`,
                 `- Age: ${hours}h ${minutes}m ${seconds}s`,
@@ -164,8 +164,10 @@ const commands = [
                 `- Build: ${skill ? skill.raw.join("/") : ""}`,
                 `- Identity: ${socket.discordUsername || "<unknown>"} - ${socket.discordId}`
             ];
-            let level = socket.status.permissionLevel || 0;
-            if (level > 3) lines.push(`- Access Level: ${level}`);
+            const level = socket.status.permissionLevel || 0;
+            if (level > 3) {
+                lines.push(`- Access Level: ${level}`);
+            }
             socket.talk("Em", 8_000, JSON.stringify(lines));
         }
     },

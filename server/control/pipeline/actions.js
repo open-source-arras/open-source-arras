@@ -41,7 +41,9 @@ export function parseActionArgs(action, args, context = {}) {
             return { ok: true, params: {} };
         }
         case "unban": {
-            if (args.length !== 1) return { ok: false, error: "bad_args", detail: "unban needs one ban id" };
+            if (args.length !== 1) {
+                return { ok: false, error: "bad_args", detail: "unban needs one ban id" };
+            }
             return { ok: true, params: { banId: args[0] } };
         }
         case "kick": {
