@@ -48,6 +48,46 @@ let remapTarget = (i, ref, self) => {
     };
 };
 
+function createRadialSelector(caster, { choices, marker = "selectionOrb", timeout = 3600, startAngle = 0, currentChoice, target, onChoose, onRelease } = {}) {
+    if (!caster?.body || !choices?.length) return null;
+    const body = caster.body;
+    const pivot = { x: body.x + caster.target.x, y: body.y + caster.target.y };
+    const bound = typeof target === "function" ? target({ caster, body, pivot }) : target;
+    const orb = new Entity(pivot);
+    orb.define(marker);
+    orb.team = body.team;
+    orb.allowedOnMinimap = false;
+    orb.takeSelfie();
+    let ticks = 0, closed = false;
+    // Stay on the remembered choice until the cursor leaves the dot.
+    const start = choices.indexOf(currentChoice);
+    const current = () => {
+        const dx = caster.target.x + body.x - pivot.x;
+        const dy = caster.target.y + body.y - pivot.y;
+        if (start !== -1 && dx * dx + dy * dy <= 1e-6) return start;
+        const angle = Math.atan2(dy, dx) - startAngle + Math.PI / choices.length;
+        return Math.floor(((angle / (Math.PI * 2) % 1 + 1) % 1) * choices.length) % choices.length;
+    };
+    const handle = {
+        target: bound ?? null,
+        close: () => {
+            if (closed) return;
+            closed = true;
+            const index = current();
+            orb.destroy();
+            if (onRelease) onRelease(choices[index], index, handle);
+        }
+    };
+    orb.on("tick", () => {
+        if (closed) return;
+        const lost = handle.target && (handle.target.isGhost || handle.target.isDead());
+        if (body.isDead() || lost || ++ticks > timeout) return handle.close();
+        const index = current();
+        if (onChoose) onChoose(choices[index], index, handle);
+    });
+    return handle;
+}
+
 let lazyRealSizes = [1, 1, 1];
 for (var i = 3; i < 17; i++) {
     // We say that the real size of a 0-gon, 1-gon, 2-gon is one, then push the real sizes of triangles, squares, etc...
@@ -65,4 +105,4 @@ lazyRealSizes = new Proxy(lazyRealSizes, {
     }
 });
 
-module.exports = { dirtyCheck, remapTarget, lazyRealSizes, Activation };
+module.exports = { dirtyCheck, remapTarget, lazyRealSizes, Activation, createRadialSelector };

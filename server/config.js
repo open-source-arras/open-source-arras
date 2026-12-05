@@ -44,6 +44,13 @@ module.exports = {
     // Enable the editor at '[host]/ext/editor'.
     editor: true,
 
+    // Control plane: game servers link here on boot for identity, bans, and remote commands.
+    // Loopback default works with no extra setup.
+    control: {
+        url: null, // Control websocket URL. Null means the loopback default. Override with CONTROL_URL for a remote control.
+        nodeKey: null // Node key. Null means CONTROL_NODE_KEY, then dev-keys.json. Prefer env, do not commit real keys.
+    },
+
     /** SERVER PROPERTIES INFORMATION - Make sure to change the host, port and id between servers!
         host        - Server host location. (To emulate share_client_server, set to the same as the web server domain)
 

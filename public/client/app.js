@@ -6,6 +6,7 @@ import colors from "./color.json" with { type: "json" };
 import { gameDraw } from "./gameDraw.js";
 import { keybinderHandler } from "./keybindsHandler.js";
 import { skinShape } from "./skins.js";
+import { missingTextureSrc } from "./missingTexture.js";
 import { censorChat } from "./chatFilter.js";
 import { censorText } from "./dmca.js";
 import * as socketStuff from "./socketinit.js";
@@ -268,91 +269,7 @@ const SIDE_BORDER = 0.5;
         resizeEvent();
     };
 
-    // Sliding between options menu.
-    function toggleOptionsMenu() {
-        let clicked = false,
-            a = document.getElementById("startMenuSlidingTrigger"), // Trigger ID
-            c = document.getElementById("optionArrow"), // Arrow
-            h = document.getElementById("viewOptionText"), // Text (view options)
-            u = document.getElementsByClassName("sliderHolder")[0], // Sliding.
-            y = document.getElementsByClassName("slider"), // For animations things.
-            toggle = () => {
-                c.style.transform = c.style.webkitTransform = clicked // Rotate the arrow.
-                    ? "translate(2px, -2px) rotate(45deg)"
-                    : "rotate(-45deg)";
-                h.innerText = clicked ? "close options (deprecated!)" : "view options (deprecated!)"; // Change the text.
-                clicked ? u.classList.add(global.uncappedMenu ? "slided2" : "slided") : u.classList.remove(global.uncappedMenu ? "slided2" : "slided"); // Slide it up.
-                y[0].style.opacity = clicked ? 0 : 1; // Fade it away.
-                y[2].style.opacity = clicked ? 1 : 0; // same for this.
-            };
-        a.onclick = () => { // When the button is triggered, This code runs.
-            clicked = !clicked;
-            global.optionsMenuToggle = clicked;
-            toggle();
-        };
-        return () => {
-            clicked || ((clicked = true), toggle());
-        };
-    };
-
     // Tab options
-    function tabOptionsMenuSwitcher() {
-        let buttonTabs = document.getElementById("optionMenuTabs"),
-            tabOptions = [
-                document.getElementById("tabOptions"),
-                document.getElementById("tabControls"),
-                document.getElementById("tabAbout"),
-                document.getElementById("tabAddons"),
-            ];
-        for (let g = 1; g < tabOptions.length; g++) tabOptions[g].style.display = "none";
-        let e = 0;
-        for (let g = 0; g < buttonTabs.children.length; g++)
-            buttonTabs.children[g].addEventListener("click", () => {
-                e !== g &&
-                    (buttonTabs.children[e].classList.remove("active"), // Remove the active class
-                        buttonTabs.children[g].classList.add("active"), // Add the clicked active class
-                        (tabOptions[e].style.display = "none"), // Dont display the old menu.
-                        (tabOptions[g].style.display = "block"), // Display the menu.
-                        (e = g))
-            });
-    }
-    function tabControlsMenuSwitcher() {
-        let buttonTabs = document.getElementById("controlsMenuTabs"),
-            tabOptions = [
-                document.getElementById("tabGameplay"),
-                document.getElementById("tabSandbox"),
-            ];
-        for (let g = 1; g < tabOptions.length; g++) tabOptions[g].style.display = "none";
-        let e = 0;
-        for (let g = 0; g < buttonTabs.children.length; g++)
-            buttonTabs.children[g].addEventListener("click", () => {
-                e !== g &&
-                    (buttonTabs.children[e].classList.remove("active"), // Remove the active class
-                        buttonTabs.children[g].classList.add("active"), // Add the clicked active class
-                        (tabOptions[e].style.display = "none"), // Dont display the old menu.
-                        (tabOptions[g].style.display = "block"), // Display the menu.
-                        (e = g))
-            });
-    }
-    function tabSandboxControlsMenuSwitcher() {
-        let buttonTabs = document.getElementById("sandboxControlsMenuTabs"),
-            tabOptions = [
-                document.getElementById("tabSandboxMain"),
-                document.getElementById("tabSandboxSkill"),
-                document.getElementById("tabSandboxAttribute"),
-            ];
-        for (let g = 1; g < tabOptions.length; g++) tabOptions[g].style.display = "none";
-        let e = 0;
-        for (let g = 0; g < buttonTabs.children.length; g++)
-            buttonTabs.children[g].addEventListener("click", () => {
-                e !== g &&
-                    (buttonTabs.children[e].classList.remove("active"), // Remove the active class
-                        buttonTabs.children[g].classList.add("active"), // Add the clicked active class
-                        (tabOptions[e].style.display = "none"), // Dont display the old menu.
-                        (tabOptions[g].style.display = "block"), // Display the menu.
-                        (e = g))
-            });
-    }
     function initalizeAddonAuthors(data) {
         let mainDoc = document.getElementById("tabAddons");
         mainDoc.innerHTML = "";
@@ -705,10 +622,6 @@ const SIDE_BORDER = 0.5;
     }
 
     // Important functions
-    toggleOptionsMenu();
-    tabOptionsMenuSwitcher();
-    tabControlsMenuSwitcher();
-    tabSandboxControlsMenuSwitcher();
     customThemeDisplayHandler();
     snowAndFireworkEffects();
     menuSettingsHandler();
@@ -762,6 +675,7 @@ const SIDE_BORDER = 0.5;
             },
         };
     };
+    global.Smoothbar = Smoothbar;
 
     function AdvancedSmoothBar(a, b, d = 3) {
         let value = a;
@@ -1954,9 +1868,9 @@ const SIDE_BORDER = 0.5;
                                 `${sides.slice(6)}` :
                                 clientRootDirectory || onlineDirectory ?
                                 `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
-                                "img/missingno.png";
+                                missingTextureSrc;
                                 img.onerror = function() {
-                                    this.src = "img/missingno.png";
+                                    this.src = missingTextureSrc;
                                 }
                             }
 
@@ -2220,8 +2134,8 @@ const SIDE_BORDER = 0.5;
                 for (const [px, py] of sides) push(px * cosA - py * sinA, py * cosA + px * sinA);
                 return n;
             }
-            if (!sides) { // circle: fewer segments when it is small
-                const steps = radius > 30 ? 24 : radius > 14 ? 16 : 10;
+            if (!sides) { // circle: match the smooth body arc
+                const steps = Math.min(128, Math.max(24, Math.ceil(radius)));
                 for (let i = 0; i < steps; i++) {
                     const t = (i / steps) * Math.PI * 2;
                     push(Math.cos(t), Math.sin(t));
@@ -2356,13 +2270,6 @@ const SIDE_BORDER = 0.5;
             if (!borderless) context.stroke();
             context.lineWidth /= fill ? 1 : 0.5; // Maintain constant border width
             if (fill) context.fill();
-            if ((dx !== 0 || dy !== 0) && fill) {
-                context.beginPath();
-                for (const [px, py] of world) context.lineTo(px + dx, py + dy);
-                context.closePath();
-                if (!borderless) context.stroke();
-                if (fill) context.fill();
-            }
             context.globalAlpha = 1;
         },
         drawGunBox = (context, x, y, length, height, aspect, angle, position, pad) => {
@@ -2633,8 +2540,7 @@ const SIDE_BORDER = 0.5;
                             bodyColor, gameDraw.getColorDark(bodyColor), width, sideAlpha, bodyBorderless);
                     }
                     drawBody(context, xx, yy, sizeRatio, m.shape, rot, bodyBorderless, bodyFill, m.imageInterpolation);
-                    if (dir && bodyFill) drawBody(context, xx + sideX, yy + sideY, sizeRatio, m.shape, rot, bodyBorderless, true, m.imageInterpolation);
-                    if (skin) drawBody(context, xx + (dir ? sideX : 0), yy + (dir ? sideY : 0), 0.9 * (drawSize - 3 * ratio), skin, 0, instance.isProp ? instance.borderless : m.borderless, instance.isProp ? instance.drawFill : m.drawFill, true);
+                    if (skin) drawBody(context, xx, yy, 0.9 * (drawSize - 3 * ratio), skin, 0, instance.isProp ? instance.borderless : m.borderless, instance.isProp ? instance.drawFill : m.drawFill, true);
                 }
             }
 
@@ -2892,7 +2798,7 @@ const SIDE_BORDER = 0.5;
                             tile.renderImage.src = `img/${tile.image}`;
                             tile.renderImage.onerror = () => {
                                 console.warn(`Failed to get ${tile.image}, using fallback texture.`)
-                                tile.renderImage.src = "img/missingno.png";
+                                tile.renderImage.src = missingTextureSrc;
                             }
                         };
                         ctx[0].drawImage(tile.renderImage, top, bottom, left - top, right - bottom);
@@ -4965,21 +4871,21 @@ const SIDE_BORDER = 0.5;
         global.metrics.lastrender = getNow();
     }
 
-    function optionsMenu_drawRoundedRect(x, y, w, h, r) {
-        ctx[2].beginPath();
-        ctx[2].moveTo(x+r, y);
-        ctx[2].lineTo(x+w-r, y);
-        ctx[2].quadraticCurveTo(x+w, y, x+w, y+r);
-        ctx[2].lineTo(x+w, y+h-r);
-        ctx[2].quadraticCurveTo(x+w, y+h, x+w-r, y+h);
-        ctx[2].lineTo(x+r, y+h);
-        ctx[2].quadraticCurveTo(x, y+h, x, y+h-r);
-        ctx[2].lineTo(x, y+r);
-        ctx[2].quadraticCurveTo(x, y, x+r, y);
-        ctx[2].closePath();
+    function optionsMenu_drawRoundedRect(x, y, w, h, r, context = ctx[2]) {
+        context.beginPath();
+        context.moveTo(x+r, y);
+        context.lineTo(x+w-r, y);
+        context.quadraticCurveTo(x+w, y, x+w, y+r);
+        context.lineTo(x+w, y+h-r);
+        context.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+        context.lineTo(x+r, y+h);
+        context.quadraticCurveTo(x, y+h, x, y+h-r);
+        context.lineTo(x, y+r);
+        context.quadraticCurveTo(x, y, x+r, y);
+        context.closePath();
     }
 
-    function drawToolip(cb) {
+    function drawToolip(cb, context = ctx[2], ratio = null) {
         // Draw tooltip
 
         // Set fade animation
@@ -4989,11 +4895,11 @@ const SIDE_BORDER = 0.5;
         const anim = cb.tooltipService.alpha.get();
 
         // And dont forget the ratio
-        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        const clickableRatio = ratio ?? global.canvas.height / global.screenHeight / global.ratio;
         // invisible → skip
         if (anim > 0.001) {
-            ctx[2].save();
-            ctx[2].globalAlpha = anim;
+            context.save();
+            context.globalAlpha = anim;
 
             const paddingX = 9;
             const paddingY = 6;
@@ -5016,22 +4922,23 @@ const SIDE_BORDER = 0.5;
             const by = tipY;
             let textY = by;
             // background
-            ctx[2].fillStyle = "rgba(30, 30, 30, 0.40)";
-            optionsMenu_drawRoundedRect(bx, by, boxW, splitTooltip.length === 1 ? boxH : boxH + 15, 8);
-            ctx[2].fill();
-            ctx[2].globalAlpha = anim;
+            context.fillStyle = "rgba(30, 30, 30, 0.40)";
+            optionsMenu_drawRoundedRect(bx, by, boxW, splitTooltip.length === 1 ? boxH : boxH + 15, 8, context);
+            context.fill();
+            context.globalAlpha = anim;
 
             // Text
             for (let i = 0; i < splitTooltip.length; i++) {
                 let text = splitTooltip[i];
                 let increaseLength = splitTooltip.length === 1 ? 22 : 17.6;
                 textY += increaseLength;
-                drawText(text, bx + paddingX, splitTooltip.length === 1 ? textY : textY + 3, 13.5, color.guiwhite);
+                drawText(text, bx + paddingX, splitTooltip.length === 1 ? textY : textY + 3, 13.5, color.guiwhite, "left", false, 1, true, context);
             }
 
-            ctx[2].restore();
+            context.restore();
         }
     }
+    global.drawToolip = drawToolip;
 
     function optionsMenu_getPointer(pointer = global.mouse) {
         const canvasWidth = global.canvas.width || global.screenWidth;
@@ -6591,7 +6498,7 @@ const SIDE_BORDER = 0.5;
             index: 0
         });
         let reconnectLabel = "Reconnect";
-        if (global.socket.welcomeReceived && !global.died && localStorage.getItem("optAutoReconnectChecked") === "true") {
+        if (global.gameStart && !global.died && !global.socket.kicked && localStorage.getItem("optAutoReconnectChecked") === "true") {
             const seconds = Math.max(0, Math.ceil((global.disconnectTimestamp + config.game.autoReconnectDelay - Date.now()) / 1000));
             reconnectLabel = `Reconnect (${seconds})`;
         }

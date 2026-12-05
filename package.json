@@ -4,9 +4,14 @@
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
+    "make-skin": "node tools/make-skin.js",
+    "control": "node server/control/main.js",
+    "bot": "node bot/index.js",
+    "test:control": "node --test \"server/control/test/*.test.js\"",
     "make-skin": "node tools/make-skin.js"
   },
   "dependencies": {
+    "better-sqlite3": "^13.0.3",
     "ws": "latest"
   },
   "engines": {
@@ -19,5 +24,10 @@
     "eslint": "latest",
     "globals": "latest",
     "sharp": "latest"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.0.3": true,
+    "globals": "^17.12.0",
+    "sharp": "^0.35.5"
   }
 }

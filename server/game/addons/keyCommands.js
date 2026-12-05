@@ -48,6 +48,131 @@ function init() {
         }
         return closest;
     }
+    // +C color wheel
+    const COLOR_CHOICES = [
+        "guiblack", "blue", "green", "red", "magenta", "yellow",
+        "darkGrey", "white", "gold", "orange", "purple", "aqua",
+        "pink", "lime", "teal", "lightGrey", "grey", "pureWhite"
+    ];
+    function refreshEntity(entity) {
+        if (entity.sleeping) entity.wake();
+        entity.takeSelfie();
+    }
+    function startColorSelector(player, socket) {
+        const body = player.body;
+        if (body.store.colorSelector) return;
+        const selection = (socket.selection ??= { color: COLOR_CHOICES[0] });
+        let applied;
+        const handle = createRadialSelector(player, {
+            choices: COLOR_CHOICES,
+            startAngle: -Math.PI / 2,
+            currentChoice: selection.color,
+            target: ({ pivot }) => nearest(entities, pivot, o => o === body || o.master !== body.master),
+            onChoose: (color) => {
+                selection.color = color;
+                if (!handle.target || applied === color) return;
+                applied = color;
+                handle.target.color.base = color;
+                refreshEntity(handle.target);
+            },
+            onRelease: () => delete body.store.colorSelector
+        });
+        if (handle) body.store.colorSelector = handle;
+    }
+    // +Z wall type wheel
+    const WALL_ORDER = [
+        "wall", "deadlyWall", "healingWall", "bouncyWall", "breakerWall",
+        "opticalWall", "oneWayWallUp", "oneWayWallDown", "oneWayWallLeft", "oneWayWallRight" // other wall types are WIP
+    ];
+    const WALL_CHOICES = WALL_ORDER
+        .map((name) => ({ class: name, walltype: global.wallTypes.findIndex((wall) => wall.class === name) + 1 }));
+    function defineWall(wall, choice) {
+        const size = wall.SIZE;
+        wall.define(choice.class);
+        wall.walltype = choice.walltype;
+        wall.SIZE = wall.coreSize = size;
+        refreshEntity(wall);
+    }
+    function startWallSelector(player, socket) {
+        const body = player.body;
+        if (body.store.wallSelector) return;
+        const selection = (socket.selection ??= { color: COLOR_CHOICES[0] });
+        let applied;
+        const handle = createRadialSelector(player, {
+            choices: WALL_CHOICES,
+            startAngle: -Math.PI / 2,
+            currentChoice: WALL_CHOICES.find((choice) => choice.class === selection.wallType),
+            target: ({ pivot }) => nearest(entities, pivot, o => o !== body && o.master !== body.master),
+            onChoose: (choice) => {
+                selection.wallType = choice.class;
+                if (!handle.target || applied === choice) return;
+                applied = choice;
+                defineWall(handle.target, choice);
+            },
+            onRelease: () => delete body.store.wallSelector
+        });
+        if (!handle) return;
+        body.store.wallSelector = handle;
+        if (handle.target && handle.target.type !== "wall") {
+            socket.talk("m", 3_000, "Entity cannot be changed!");
+            handle.close();
+        }
+    }
+    function applyRememberedWall(socket, wall) {
+        const choice = WALL_CHOICES.find((c) => c.class === socket.selection?.wallType);
+        if (choice && choice.class !== "wall") defineWall(wall, choice);
+    }
+    const FOOD_CLASSES = Object.keys(Class).filter((name) => /^laby_\d+_\d+_\d+_0$/.test(name));
+    const foodAxis = (index) => [...new Set(FOOD_CLASSES.map((name) => Number(name.split("_")[index])))].sort((a, b) => a - b);
+    const FOOD_SHAPES = foodAxis(1), FOOD_TIERS = foodAxis(2), FOOD_RARITIES = foodAxis(3);
+    function foodClass({ shape, tier, rarity }) {
+        return `laby_${shape}_${tier}_${rarity}_0`;
+    }
+    function foodChoices(current) {
+        const { shape, tier, rarity } = current;
+        const vary = (values, value) => values.filter((option) => option !== value);
+        return [
+            current,
+            ...vary(FOOD_RARITIES, rarity).map((option) => ({ shape, tier, rarity: option })),
+            ...vary(FOOD_TIERS, tier).map((option) => ({ shape, tier: option, rarity })),
+            ...vary(FOOD_SHAPES, shape).map((option) => ({ shape: option, tier, rarity }))
+        ].filter((choice) => foodClass(choice) in Class);
+    }
+    function foodContext(entity) {
+        const match = /^laby_(\d+)_(\d+)_(\d+)_\d+$/.exec(classMap.get(parseInt(entity.index)) ?? "");
+        return match ? { shape: +match[1], tier: +match[2], rarity: +match[3] } : null;
+    }
+    function startFoodSelector(player, socket, target) {
+        const body = player.body;
+        if (body.store.wallSelector) return;
+        const selection = (socket.selection ??= { color: COLOR_CHOICES[0] });
+        selection.food ??= { shape: 0, tier: 0, rarity: 0 };
+        // Build from the food we're pointing at
+        const current = foodContext(target) ?? selection.food;
+        const choices = foodChoices(current).map((choice) => ({ ...choice, type: foodClass(choice) }));
+        let applied = foodClass(current);
+        const handle = createRadialSelector(player, {
+            choices,
+            startAngle: -Math.PI / 2,
+            currentChoice: choices[0],
+            target,
+            onChoose: (choice) => {
+                if (applied === choice.type) return;
+                applied = choice.type;
+                selection.food = { shape: choice.shape, tier: choice.tier, rarity: choice.rarity };
+                target.define(choice.type);
+                refreshEntity(target);
+            },
+            onRelease: () => delete body.store.wallSelector
+        });
+        if (handle) body.store.wallSelector = handle;
+    }
+    function startTypeSelector(player, socket) {
+        const body = player.body;
+        const target = nearest(entities, { x: body.x + player.target.x, y: body.y + player.target.y }, (o) => o !== body && o.master !== body.master);
+        if (target?.type === "food") return startFoodSelector(player, socket, target);
+        startWallSelector(player, socket);
+    }
     function makeHelpList(command, showPrefix = true) {
         let name = command.name;
         let keyStr, defaultChar;
@@ -289,29 +414,14 @@ function init() {
             name: "Color",
             keys: [[["KEY_SPECIAL_COLOR", "C"]]],
             permissionLevel: 1,
-            run: ({ player }) => {
-                const colors = [
-                    "teal", "lime", "orange",
-                    "yellow", "aqua", "pink",
-                    "veryLightGrey", "lightGrey", 
-                    "pureWhite", "black", "blue",
-                    "green", "red", "gold",
-                    "purple", "magenta", "grey",
-                    "darkGrey", "white", "pureBlack",
-                    "flashBlueRed", "flashBlueGrey",
-                    "flashGreyBlue", "flashRedGrey",
-                    "flashGreyRed", "mustard",
-                    "tangerine", "brown", "cyan", 
-                    "rainbow", "trans"
-                ];
-                let target = targetEntities(player);
-                if (target.length) {
-                    let o = target[0];
-                    const color = colors[colors.indexOf(o.color.base) + 1];
-                    if (!color) return o.color.base = colors[0];
-                    o.color.base = color;
-                }
-            }
+            run: ({ player, socket }) => startColorSelector(player, socket)
+        },
+        {
+            name: "Color",
+            keys: [[["-KEY_SPECIAL_COLOR", "C"]]],
+            permissionLevel: 1,
+            hidden: true,
+            run: ({ player }) => player.body.store.colorSelector?.close()
         },
         {
             name: "Wall",
@@ -336,6 +446,7 @@ function init() {
                         let o = new Entity(pos);
                         o.define("wall");
                         o.SIZE = gameManager.room.wallGrid.width / gameManager.room.wallGrid.xgrid / 2 / lazyRealSizes[4] * Math.SQRT2 - 2;
+                        applyRememberedWall(socket, o);
                         o.team = -101;
                         o.isWallSpawn = true;
                         let pt = target(player);
@@ -382,29 +493,17 @@ function init() {
             }
         },
         {
-            name: "Wall Type", 
+            name: "Wall Type",
             keys: [[["KEY_SPECIAL_WALL_TYPE", "Z"]]],
             permissionLevel: 1,
-            run: ({ player }) => {
-                let walling = targetEntities(player, o => o.type === "wall");
-                if (walling.length) {
-                    let o = walling[0];
-                    for (let tur of o.turrets.values()) tur.destroy();
-                    o.turrets.clear();
-                    if (o.walltype === global.wallTypes.length) o.walltype = 0;
-                    o.walltype = o.walltype + 1;
-                    let wallsettings = global.wallTypes[o.walltype - 1];
-                    let newWalltype = o.walltype;
-                    let wallSize = o.SIZE;
-                    o.define(Class[wallsettings.class]);
-                    o.walltype = newWalltype;
-                    o.SIZE = wallSize;
-                    o.coreSize = o.SIZE;
-                    o.color.base = wallsettings.color; 
-                    o.label = wallsettings.label;
-                    o.alpha = wallsettings.alpha;
-                }
-            }
+            run: ({ player, socket }) => startTypeSelector(player, socket)
+        },
+        {
+            name: "Wall Type",
+            keys: [[["-KEY_SPECIAL_WALL_TYPE", "Z"]]],
+            permissionLevel: 1,
+            hidden: true,
+            run: ({ player }) => player.body.store.wallSelector?.close()
         },
         {
             name: "Wall",
@@ -420,9 +519,9 @@ function init() {
             name: "Polygon (WIP)",
             keys: [[["KEY_SPECIAL_POLYGON", "F"]]],
             permissionLevel: 1,
-            run: ({ player }) => {
+            run: ({ player, socket }) => {
                 let o = new Entity(target(player));
-                o.define("egg");
+                o.define(foodClass(socket.selection?.food ?? { shape: 0, tier: 0, rarity: 0 }));
                 o.team = TEAM_ENEMIES;
             }
         },

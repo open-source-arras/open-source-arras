@@ -68,6 +68,94 @@ const commands = [
         }
     },
     {
+        command: ["auth"],
+        hidden: true,
+        permissionLevel: 0,
+        run: ({ socket, args, gameManager }) => {
+            let code = ((args[0] || "").trim() || "");
+            if (code.toLowerCase() === "clear") {
+                if (gameManager.nodeClient && gameManager.nodeClient.connected && socket.key) {
+                    gameManager.nodeClient.revokeSecret(socket.key).catch(() => {});
+                }
+                gameManager.socketManager.applyControlIdentityNow(socket, null);
+                socket.discordId = null;
+                socket.discordUsername = null;
+                socket.typeName = null;
+                socket.key = null;
+                socket.talk("key", "");
+                socket.talk("m", 4_000, "Authentication cleared successfully.");
+                return;
+            }
+            if (!code) {
+                socket.talk("m", 4_000, "Invalid command format.");
+                return;
+            }
+            let nodeClient = gameManager.nodeClient;
+            if (!nodeClient || !nodeClient.connected) {
+                socket.talk("m", 4_000, "Invalid token.");
+                return;
+            }
+            nodeClient.authCode(code).then((result) => {
+                if (!result || !result.ok) {
+                    socket.talk("m", 4_000, "Invalid token.");
+                    return null;
+                }
+                return nodeClient.resolveKey(result.secret).then((identity) => ({ result, identity }));
+            }).then((linked) => {
+                if (!linked) return;
+                if (global.gameManager.socketManager.clients.indexOf(socket) === -1) return;
+                let identity = linked.identity || {
+                    discordId: linked.result.discordId,
+                    type: "player",
+                    typeName: "Player",
+                    rank: 0,
+                    flags: [],
+                    class: null,
+                    nameColor: null,
+                    spawnAs: null
+                };
+                gameManager.socketManager.applyControlIdentityNow(socket, identity);
+                socket.key = linked.result.secret;
+                socket.talk("key", linked.result.secret);
+                socket.talk("Em", 8_000, JSON.stringify([
+                    "Authentication successful.",
+                    "Warning: Do not install any userscript or paste anything into the browser console, as they can cause your account to be stolen."
+                ]));
+            }).catch(() => {
+                socket.talk("m", 4_000, "Invalid token.");
+            });
+        }
+    },
+    {
+        command: ["identity", "i"],
+        description: "Show your linked Discord identity.",
+        permissionLevel: 0,
+        run: ({ socket }) => {
+            if (!socket.discordId) {
+                socket.talk("m", 4_000, "No linked account. Use $auth CODE.");
+                return;
+            }
+            let body = socket.player && socket.player.body;
+            let skill = body && body.skill;
+            let kills = (body && body.killCount) || {};
+            let age = body ? Math.max(0, Date.now() - body.creationTime) : 0;
+            let hours = Math.floor(age / 3_600_000);
+            let minutes = Math.floor((age % 3_600_000) / 60_000);
+            let seconds = Math.floor((age % 60_000) / 1000);
+            let lines = [
+                `Entity ID #${body ? body.id : 0}:`,
+                `- Score: ${skill ? skill.score : 0}`,
+                `- Age: ${hours}h ${minutes}m ${seconds}s`,
+                `- Kills: ${kills.solo || 0}/${kills.assists || 0}/${kills.bosses || 0}/${kills.polygons || 0}`,
+                `- Build: ${skill ? skill.raw.join("/") : ""}`,
+                `- Identity: ${socket.discordUsername || "<unknown>"} - ${socket.discordId}`
+            ];
+            let level = socket.status.permissionLevel || 0;
+            if (level > 3) lines.push(`- Access Level: ${level}`);
+            socket.talk("Em", 8_000, JSON.stringify(lines));
+        }
+    },
+    {
         command: ["channel", "chat", "c"],
         description: "Select the channel your messages are sent to",
         permissionLevel: 0,
@@ -360,7 +448,7 @@ const commands = [
     {
         command: ["join", "j"],
         description: "Connects you to another server",
-        permissionLevel: 8,
+        permissionLevel: 7,
         hidden: true,
         run: ({ args, socket }) => {
             if (!args[0]) {
@@ -408,7 +496,7 @@ const commands = [
     {
         command: ["developer", "dev", "d"],
         description: "Developer commands, go troll some players or just take a look for yourself.",
-        permissionLevel: 8,
+        permissionLevel: 7,
         run: ({ socket, args, gameManager }) => {
             let sendAvailableDevCommandsMessage = () => {
                 let lines = [

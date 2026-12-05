@@ -2,6 +2,7 @@ let crypto = require("crypto"),
     net = require("net"),
     fs = require("fs");
 const { handleChatCommand } = require("../chatCommands.js");
+const { newBanId, banMessage } = require("../../lib/banId.js");
 PERMABAN_FILE = "./server/permanentBans.json";
 let bans = global.bans || (global.bans = []);
 let permBans = global.permBans || (global.permBans = []);
@@ -82,19 +83,12 @@ const encodeRoom = (grid, blackout) => {
 
 class socketManager {
     constructor(parent) {
-        this.permissionsDict = Object.create(null);
         this.clients = parent.clients;
         this.gamemode = parent.gamemode;
         this.players = [];
         this.disconnections = [];
         this.playersReceived = [];
         this.bans = [];
-        // Import permissions
-        for (let entry of require("../../permissions.js")) {
-            if (entry.key != null) {
-                this.permissionsDict[entry.key] = entry;
-            }
-        }
     };
 
     broadcast(message) {
@@ -124,14 +118,16 @@ class socketManager {
             );
         }
     };
-    ban(socket, reason) {
+    ban(socket, reason, banId = newBanId("moderator")) {
         let time = Date.now();
         util.warn((reason || "No reason given.") + " Temporarily banning.");
+        let message = banMessage(banId);
+        util.log(message);
 
         let s = this.clients.filter((c) => c.ip === socket.ip);
 
         for (let i = 0; i < s.length; i++) {
-            s[i].lastWords("K");
+            s[i].lastWords("K", message);
             if (s[i].player && s[i].player.body) {
                 s[i].player.body.kill();
                 s[i].player.body.destroy();
@@ -143,7 +139,7 @@ class socketManager {
             }
         }
         bans.push({
-            id: Math.random().toString(36).substr(2, 9),
+            banId: banId,
             ip: socket.ip,
             time: time,
             name: (socket.player && socket.player.body && socket.player.body.name) || "Unnamed",
@@ -151,13 +147,15 @@ class socketManager {
         });
     }
 
-    permaban(socket, reason) {
+    permaban(socket, reason, banId = newBanId("user")) {
         let time = Date.now();
         util.warn((reason || "No reason given.") + " Permanently banning.");
+        let message = banMessage(banId);
+        util.log(message);
 
         let s = this.clients.filter((c) => c.ip === socket.ip);
         for (let i = 0; i < s.length; i++) {
-            s[i].lastWords("K");
+            s[i].lastWords("K", message);
             if (s[i].player && s[i].player.body) {
                 s[i].player.body.kill();
                 s[i].player.body.destroy();
@@ -170,6 +168,7 @@ class socketManager {
         }
 
         permBans.push({
+            banId: banId,
             ip: socket.ip,
             time: time,
             name: (socket.player && socket.player.body && socket.player.body.name) || "Unnamed",
@@ -177,6 +176,57 @@ class socketManager {
         });
 
         fs.writeFileSync(PERMABAN_FILE, JSON.stringify(permBans, null, 2));
+    }
+
+    // Ask control to resolve an unknown key. False when there is no link,
+    // caller falls back to level 0 right away.
+    resolveKeyWithControl(socket, key) {
+        let nodeClient = global.gameManager.nodeClient;
+        if (!nodeClient || !nodeClient.connected) return false;
+        socket.key = key;
+        socket.status.awaitingKey = true;
+        socket.status.keyQueue = [];
+        socket.status.keyTimer = setTimeout(() => this.applyControlIdentity(socket, null), 1000);
+        nodeClient.resolveKey(key).then(
+            (identity) => this.applyControlIdentity(socket, identity),
+            () => this.applyControlIdentity(socket, null)
+        );
+        return true;
+    }
+
+    // Apply a resolved identity, then replay what the socket sent while
+    // waiting so spawn order stays correct.
+    applyControlIdentity(socket, identity) {
+        if (!socket.status.awaitingKey) return;
+        if (this.clients.indexOf(socket) === -1) return;
+        clearTimeout(socket.status.keyTimer);
+        socket.status.awaitingKey = false;
+        this.applyControlIdentityNow(socket, identity);
+        socket.status.verified = true;
+        let queue = socket.status.keyQueue || [];
+        socket.status.keyQueue = [];
+        for (let raw of queue) this.incoming(raw, socket);
+    }
+
+    // Same permissions without the queue, for $auth linking mid-game.
+    applyControlIdentityNow(socket, identity) {
+        if (this.clients.indexOf(socket) === -1) return;
+        if (identity) {
+            socket.permissions = {
+                permissionLevel: identity.rank ?? 0,
+                class: identity.class,
+                nameColor: identity.nameColor,
+                spawnAs: identity.spawnAs
+            };
+            socket.discordId = identity.discordId;
+            socket.typeName = identity.typeName || identity.type;
+            socket.discordUsername = identity.username || null;
+            setPermissionLevel(socket, identity.rank ?? 0);
+            util.log("[INFO]: A socket was verified through control.");
+        } else {
+            socket.permissions = undefined;
+            setPermissionLevel(socket, 0);
+        }
     }
     chatLoop() {
     // clean up expired messages
@@ -260,6 +310,11 @@ class socketManager {
         } else {
             util.log("[INFO]: A player disconnected before entering the game!");
         }
+        if (socket.status.announced) {
+            socket.status.announced = false;
+            let nodeClient = global.gameManager.nodeClient;
+            if (nodeClient) nodeClient.playerLeave(socket.id);
+        }
         // Free the view
         util.remove(global.gameManager.views, global.gameManager.views.indexOf(socket.view));
         // Remove the socket
@@ -289,8 +344,13 @@ class socketManager {
             socket.kick("Malformed packet.");
             return 1;
         }
-        const packetType = m.shift();
-        switch (packetType) {
+        // Hold non-key frames until control answers the key.
+        if (socket.status.awaitingKey && m[0] !== "k") {
+            socket.status.keyQueue.push(message);
+            if (socket.status.keyQueue.length > 50) socket.kick("Key flood.");
+            return 1;
+        }
+        switch (m.shift()) {
             case "k": { // key verification
                 if (m.length > 1) {
                     socket.kick("Ill-sized key request."); return 1; 
@@ -301,17 +361,13 @@ class socketManager {
                 socket.talk("w", true);
                 if (m.length >= 1) {
                     let key = m[0].toString().trim();
-                    socket.permissions = Object.prototype.hasOwnProperty.call(this.permissionsDict, key) ? this.permissionsDict[key] : undefined;
-                    if (socket.permissions) {
-                        util.log(`[INFO]: A socket was verified with the token: ${key}`);
-                        if (socket.permissions.level >= 1) {
-                            socket.status.hasOperator = true;
-                        }
-                    } else {
-                        util.log(`[WARNING]: A socket failed to verify with the token: ${key}`);
+                    if (this.resolveKeyWithControl(socket, key)) {
+                        // Waiting on control; rest happens on arrival.
+                        return 1;
                     }
+                    util.log("[WARNING]: A socket failed to verify.");
                     socket.key = key;
-                    setPermissionLevel(socket, socket.permissions?.permissionLevel ?? 0);
+                    setPermissionLevel(socket, 0);
                 }
                 socket.status.verified = true;
                 if (this.clients.length == 1) {
@@ -339,17 +395,24 @@ class socketManager {
                 }
                 let b = bans.find((ban) => ban.ip === socket.ip);
                 if (b) {
-                    socket.talk(b.reason === "Ban Hammer" ? "tempModBan" : "temporaryBan");
-                    socket.kick("Temporarily banned player detected!");
+                    socket.kick("Temporarily banned player detected!", banMessage(b.banId));
                     return 1;
                 }
                 let permB = permBans.find(
                     (bannedIP) => bannedIP.ip === socket.ip
                 );
                 if (permB) {
-                    socket.talk("permanentBan"); 
-                    socket.permaban("Permanently banned player detected!");
+                    let banId = permB.banId || newBanId("user");
+                    socket.permaban("Permanently banned player detected!", banId);
                     return 1;
+                }
+                let nodeClient = global.gameManager.nodeClient;
+                if (nodeClient) {
+                    let hit = nodeClient.checkBan(socket.ip);
+                    if (hit) {
+                        socket.kick("Control banned player detected!", banMessage(hit.banId || newBanId("moderator")));
+                        return 1;
+                    }
                 }
                 // Get data
                 if (m.length < 4) {
@@ -1271,6 +1334,12 @@ class socketManager {
         }
         // Log it 
         util.log(`[INFO]: ${name == "" ? "An unnamed player" : name} has spawned into the game on team ${socket.player.body.team}! Players: ${this.players.length}`);
+            // Announce once per connection, not on respawn.
+        if (!socket.status.announced && socket.player && socket.player.body) {
+            socket.status.announced = true;
+            let nodeClient = global.gameManager.nodeClient;
+            if (nodeClient) nodeClient.playerJoin(socket);
+        }
         // Stop the timeout
         socket.timeout.stop();
     }
@@ -1919,8 +1988,8 @@ class socketManager {
                             // Start the timeout
                             socket.timeout.start();
                             if (Config.tartarus) {
-                                socket.talk("permanentBan");
-                                socket.permaban("Player died in Tartarus.");
+                                let banId = newBanId("user");
+                                socket.permaban("Player died in Tartarus.", banId);
                             }
                         };
                         if (player.body.master.label == "Bacteria") { // Why not trigger bacteria's abilities :) // (WHY IS THIS A LABEL CHECK)
@@ -2446,8 +2515,12 @@ class socketManager {
         socket.onerror = () => {};
         socket.spawn = (name) => this.spawn(socket, name);
         socket.onerror = () => {};
-        socket.kick = (reason) => {
+        socket.kick = (reason, message) => {
             util.warn(reason + " Kicking.");
+            if (message) {
+                util.log(message);
+                socket.talk("K", message);
+            }
             socket.close();
         };
         socket.talk = (...message) => {
@@ -2480,8 +2553,8 @@ class socketManager {
                 socket.send(protocol.encode(message), { binary: true });
             }
         };
-        socket.ban = (reason) => this.ban(socket, reason);
-        socket.permaban = (reason) => this.permaban(socket, reason);
+        socket.ban = (reason, banId) => this.ban(socket, reason, banId);
+        socket.permaban = (reason, banId) => this.permaban(socket, reason, banId);
         socket.lastWords = (...message) => {
             if (socket.readyState === socket.OPEN) { 
                 socket.send(protocol.encode(message), { binary: true });
@@ -2596,9 +2669,9 @@ class socketManager {
         try {
             if (fs.existsSync(PERMABAN_FILE)) {
                 permBans = JSON.parse(fs.readFileSync(PERMABAN_FILE));
-                if (permBans.some(b => b.ip === socket.ip)) {
-                    socket.talk("permanentBan");
-                    socket.kick("Permanently banned player tried to connect.");
+                let permBan = permBans.find(b => b.ip === socket.ip);
+                if (permBan) {
+                    socket.kick("Permanently banned player tried to connect.", banMessage(permBan.banId || newBanId("user")));
                     return;
                 }
             }

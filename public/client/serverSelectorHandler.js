@@ -11,7 +11,28 @@ serversDocs;
 
 let availableServers = [];
 
+const serverTooltip = document.createElement("canvas");
+serverTooltip.className = "serverTooltip";
+document.body.appendChild(serverTooltip);
+const tooltipCtx = serverTooltip.getContext("2d");
+const resizeTooltip = () => {
+    serverTooltip.width = window.innerWidth * window.devicePixelRatio;
+    serverTooltip.height = window.innerHeight * window.devicePixelRatio;
+    tooltipCtx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+};
+resizeTooltip();
+window.addEventListener("resize", resizeTooltip);
+
+const tooltips = [];
+const drawTooltips = () => {
+    tooltipCtx.clearRect(0, 0, serverTooltip.width, serverTooltip.height);
+    for (const cb of tooltips) global.drawToolip(cb, tooltipCtx, 1);
+    requestAnimationFrame(drawTooltips);
+};
+requestAnimationFrame(drawTooltips);
+
 global.loadServerSelector = (serverData, text) => {
+    tooltips.length = 0;
     if (!serverData.length) {
         if (text) loadEmptyServerSelector(text)
         return;
@@ -53,10 +74,23 @@ global.loadServerSelector = (serverData, text) => {
             tr.appendChild(td1);
             tr.appendChild(td2);
             tr.appendChild(td3);
-            tr.title = `${server.location} - #${server.id} (${td2.textContent})`;
-            if (server.uptime && localStorage.getItem("optServerUptimeChecked") === "true") {
-                tr.title += ` - up ${server.uptime}`;
-            }
+            const tooltipText = `${server.location} - #${server.id}`
+                + (server.uptime && localStorage.getItem("optServerUptimeChecked") === "true" ? ` - up ${server.uptime}` : "");
+            const tooltip = {
+                tooltipService: {
+                    text: tooltipText, x: 0, y: 0, targetAlpha: 0,
+                    alpha: global.Smoothbar(0, 2, 3, 0.06, 0.025, true),
+                },
+            };
+            tooltips.push(tooltip);
+            const service = tooltip.tooltipService;
+            tr.addEventListener("mouseenter", () => {
+                const rect = tr.getBoundingClientRect();
+                service.x = rect.left;
+                service.y = rect.bottom + 10;
+                service.targetAlpha = 1;
+            });
+            tr.addEventListener("mouseleave", () => service.targetAlpha = 0);
             server.featured && tr.classList.add("featured");
             if (server.hidden && localStorage.getItem("optListAllServersChecked") !== "true") tr.style.display = "none";
             tr.onclick = () => {
@@ -125,15 +159,6 @@ let initializeFilter = () => {
             sandbox: []
         }
     }
-    let nvmText = document.createElement("td");
-    nvmText.textContent = "No Server Matches";
-    nvmText.classList.add("tdCenter");
-    let noServerMatches = document.createElement("tr");
-    noServerMatches.classList.add("message");
-    noServerMatches.appendChild(nvmText);
-    noServerMatches.style.display = "none";
-    noServerMatches.style.width = "325px";
-    tbody.appendChild(noServerMatches);
 
     for (let s of servers) {
 
@@ -186,7 +211,7 @@ let initializeFilter = () => {
         let r = l.length;
         l.push(data[0].filter);
         let e = document.getElementsByClassName("serverSelector");
-        global.mobile ? global.fixedServerSelectorHeight = "62px" : global.fixedServerSelectorHeight = "100px"
+        global.fixedServerSelectorHeight = global.mobile ? "85px" : "132px";
         if (!global.uncappedMenu) e[0].style.height = global.fixedServerSelectorHeight;
         let v = null;
         let spans = [];
