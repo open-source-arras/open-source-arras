@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
     spawn_as TEXT,
     allow_editor INTEGER DEFAULT 0,
     revoked INTEGER DEFAULT 0,
+    username TEXT,
     created_at INTEGER,
     updated_at INTEGER
 );
@@ -94,5 +95,15 @@ export async function migrateStore(store) {
             // Fresh databases already have the column.
         }
         store.run("INSERT INTO kv (key, value) VALUES ('schema_version', '6') ON CONFLICT(key) DO UPDATE SET value = '6'");
+    }
+    if (version < 7) {
+        // Discord username is stored from $login so the in-game $identity
+        // card can show it. Users who never ran $login stay <unknown>.
+        try {
+            store.run("ALTER TABLE users ADD COLUMN username TEXT");
+        } catch {
+            // Fresh databases already have the column.
+        }
+        store.run("INSERT INTO kv (key, value) VALUES ('schema_version', '7') ON CONFLICT(key) DO UPDATE SET value = '7'");
     }
 }

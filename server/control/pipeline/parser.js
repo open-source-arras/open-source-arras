@@ -6,7 +6,7 @@ const SERVER_KEYS = ["id", "mode", "uptime", "players"];
 const PLAYER_KEYS = ["id", "name", "team", "class", "level", "score"];
 const PLAYER_ALIASES = { points: "score" };
 const VIEW_TERMINALS = ["players", "l", "verbose", "v", "all", "a", "uptime", "modes", "help", "%"];
-const ACTIONS = ["reset", "kill", "kick", "ban", "restart", "broadcast"];
+const ACTIONS = ["reset", "kill", "kick", "ban", "unban", "restart", "broadcast"];
 const SAVE_COMMANDS = ["view", "claim", "discard", "saves"];
 const MAX_ROWS = 200;
 

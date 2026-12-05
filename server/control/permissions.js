@@ -2,7 +2,7 @@
 // in-game power only. Flags are Discord bot power only.
 import { readFileSync } from "fs";
 import { dirname, join } from "path";
-const BOT_ACTIONS = ["reset", "kill", "broadcast", "kick", "ban", "restart"];
+const BOT_ACTIONS = ["reset", "kill", "broadcast", "kick", "ban", "unban", "restart"];
 const DEFAULT_TYPE = "player";
 const TYPES_FILE = join(dirname(), "types.json");
 
@@ -66,6 +66,7 @@ function createPermissions(store, options = {}) {
             spawnAs: row.spawn_as,
             allowEditor: Boolean(row.allow_editor),
             revoked: Boolean(row.revoked),
+            username: row.username || null,
             createdAt: row.created_at,
             updatedAt: row.updated_at
         };
@@ -133,6 +134,18 @@ function createPermissions(store, options = {}) {
         return { ok: true, user: await getUser(discordId) };
     }
 
+    // $login records the Discord username so the in-game $identity card can
+    // show it. Plain update: accounts are provisioned by the panel, so a
+    // linked player always has a row. Users who never ran $login keep null.
+    async function setUsername(discordId, username) {
+        discordId = (discordId || "").toString();
+        username = (username || "").toString().trim().slice(0, 64);
+        if (!discordId || !username) {
+            return false;
+        }
+        return store.run("UPDATE users SET username = ? WHERE discord_id = ?", [username, discordId]).changes > 0;
+    }
+
     async function setRevoked(discordId, revoked) {
         const result = store.run("UPDATE users SET revoked = ?, updated_at = ? WHERE discord_id = ?", [revoked ? 1 : 0, now(), discordId]);
         return result.changes > 0;
@@ -160,7 +173,8 @@ function createPermissions(store, options = {}) {
             class: user.class || (type && type.class),
             nameColor: user.nameColor || (type && type.nameColor),
             spawnAs: user.spawnAs || (type && type.spawnAs),
-            allowEditor: Boolean(user.allowEditor) || (type ? Boolean(type.allowEditor) : false)
+            allowEditor: Boolean(user.allowEditor) || (type ? Boolean(type.allowEditor) : false),
+            username: user.username || null
         };
     }
 
@@ -198,6 +212,7 @@ function createPermissions(store, options = {}) {
         getType,
         listTypes,
         upsertUser,
+        setUsername,
         setRevoked,
         listUsers,
         identityFor,

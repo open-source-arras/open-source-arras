@@ -1,14 +1,22 @@
 // /control WS endpoint for nodes and admin clients, query pipeline,
 // action orchestration, and live feeds.
-import { createHash } from "crypto";
 import { createWriteStream } from "fs";
-import { BlockList } from "net";
 import { WebSocketServer } from "ws";
-import { MAX_FRAME_BYTES, wrap, NODE_IN, CLIENT_IN, parseFrame, keyOk } from "./protocol.js";
 import { parseQuery } from "./pipeline/parser.js";
 import { evaluate, PLAYER_ACTIONS } from "./pipeline/eval.js";
-import { serversText, playersText, serverLine, countText, verboseText, actionLine } from "./pipeline/format.js";
 import { parseActionArgs } from "./pipeline/actions.js";
+import { newBanId, normalizeBanId } from "../lib/banId.js";
+import { keyOk, wrap, MAX_FRAME_BYTES, NODE_IN, CLIENT_IN, parseFrame } from "./protocol.js";
+import { createHash } from "crypto";
+import {
+    serverLine,
+    serversText,
+    playersText,
+    countText,
+    verboseText,
+    actionLine
+} from "./pipeline/format.js";
+import { BlockList } from "net";
 
 const WS_PATH = "/control";
 const COMMAND_TYPES = {
@@ -16,6 +24,7 @@ const COMMAND_TYPES = {
     kill: "player.kill",
     kick: "player.kick",
     tempBan: "player.tempBan",
+    unban: "server.unban",
     restart: "server.restart",
     broadcast: "server.broadcast"
 };
@@ -398,6 +407,9 @@ function createHub(deps) {
                 send(ws, "error", { error: "rate_limited", detail: "too many commands, slow down" }, id);
                 return;
             }
+            if (data.username) {
+                await perms.setUsername(target, data.username);
+            }
             const minted = await auth.mintCode(target);
             if (!minted.ok) {
                 log(`mint ${target} -> ${minted.error}`);
@@ -700,7 +712,7 @@ function createHub(deps) {
                 if (evaluated.playerTargets.length === 0 && !params.ip) {
                     return { ok: false, error: "bad_args", detail: "no players in scope" };
                 }
-                banId = `B-${crypto.randomBytes(4).toString("hex")}`;
+                banId = newBanId("moderator");
                 // Node-local temp ban: memory only, gone on restart.
                 // Not in the DB, not pushed to other nodes.
                 let targets = evaluated.playerTargets;
@@ -744,7 +756,7 @@ function createHub(deps) {
                     }
                 }
                 if (targets.length > 0) {
-                    await dispatchTo(COMMAND_TYPES.kick, groupTargets(targets), { reason: `banned${params.reason ? `: ${params.reason}` : ""}` }, namesByNode(targets), targets);
+                    await dispatchTo(COMMAND_TYPES.kick, groupTargets(targets), { reason: `banned${params.reason ? `: ${params.reason}` : ""}`, banId }, namesByNode(targets), targets);
                 }
                 break;
             }
@@ -754,6 +766,17 @@ function createHub(deps) {
                 }
                 await dispatchTo(COMMAND_TYPES.restart, Object.fromEntries(evaluated.serverIds.map((id) => [id, []])), {}, {});
                 break;
+            case "unban": {
+                if (evaluated.serverIds.length === 0) {
+                    return { ok: false, error: "bad_args", detail: "no servers in scope" };
+                }
+                const targetBanId = normalizeBanId(params.banId);
+                if (!targetBanId) {
+                    return { ok: false, error: "bad_args", detail: "invalid ban id" };
+                }
+                await dispatchTo(COMMAND_TYPES.unban, Object.fromEntries(evaluated.serverIds.map((id) => [id, []])), { banId: targetBanId }, {});
+                break;
+            }
             case "broadcast": {
                 if (evaluated.serverIds.length === 0) {
                     return { ok: false, error: "bad_args", detail: "no servers in scope" };

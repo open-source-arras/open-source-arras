@@ -89,6 +89,7 @@ const commands = [
                 }
                 gameManager.socketManager.applyControlIdentityNow(socket, null);
                 socket.discordId = null;
+                socket.discordUsername = null;
                 socket.typeName = null;
                 socket.key = null;
                 socket.talk("key", "");
@@ -148,7 +149,24 @@ const commands = [
                 socket.talk("m", 4_000, "No linked account. Use $auth CODE.");
                 return;
             }
-            socket.talk("m", 8_000, `Identity: User ${socket.discordId}; Access Level: ${socket.status.permissionLevel || 0};`);
+            let body = socket.player && socket.player.body;
+            let skill = body && body.skill;
+            let kills = (body && body.killCount) || {};
+            let age = body ? Math.max(0, Date.now() - body.creationTime) : 0;
+            let hours = Math.floor(age / 3_600_000);
+            let minutes = Math.floor((age % 3_600_000) / 60_000);
+            let seconds = Math.floor((age % 60_000) / 1000);
+            let lines = [
+                `Entity ID #${body ? body.id : 0}:`,
+                `- Score: ${skill ? skill.score : 0}`,
+                `- Age: ${hours}h ${minutes}m ${seconds}s`,
+                `- Kills: ${kills.solo || 0}/${kills.assists || 0}/${kills.bosses || 0}/${kills.polygons || 0}`,
+                `- Build: ${skill ? skill.raw.join("/") : ""}`,
+                `- Identity: ${socket.discordUsername || "<unknown>"} - ${socket.discordId}`
+            ];
+            let level = socket.status.permissionLevel || 0;
+            if (level > 3) lines.push(`- Access Level: ${level}`);
+            socket.talk("Em", 8_000, JSON.stringify(lines));
         }
     },
     {

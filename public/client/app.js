@@ -6498,7 +6498,7 @@ const SIDE_BORDER = 0.5;
             index: 0
         });
         let reconnectLabel = "Reconnect";
-        if (global.socket.welcomeReceived && !global.died && localStorage.getItem("optAutoReconnectChecked") === "true") {
+        if (global.gameStart && !global.died && !global.socket.kicked && localStorage.getItem("optAutoReconnectChecked") === "true") {
             const seconds = Math.max(0, Math.ceil((global.disconnectTimestamp + config.game.autoReconnectDelay - Date.now()) / 1000));
             reconnectLabel = `Reconnect (${seconds})`;
         }

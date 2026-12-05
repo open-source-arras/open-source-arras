@@ -7,7 +7,7 @@ import { controlErrorToReason, fmtDuration, normalizeCode, validCode, codeHash, 
 
 const KNOWN = ["help", "modes", "uptime", "servers", "s", "ping", "p", "all", "a",
     "players", "l", "verbose", "v", "view", "claim", "discard", "saves", "%",
-    "login", "restore", "reinstate", "reset", "kill", "kick", "ban", "restart", "broadcast"];
+    "login", "restore", "reinstate", "reset", "kill", "kick", "ban", "unban", "restart", "broadcast"];
 const PLAYER_ACTIONS = ["reset", "kill", "kick", "ban"];
 const ACTION_VERBS = {
     reset: "Reset score on player",
@@ -117,7 +117,7 @@ async function handleCommand(input) {
         }
         let minted;
         try {
-            minted = await control.mintCode(authorId);
+            minted = await control.mintCode(authorId, authorName);
         } catch (err) {
             if (err.message === "control unreachable" || err.message === "control timeout") {
                 return unreachable(authorName, "login");
@@ -497,7 +497,16 @@ async function handleAction(input, tokens, terminal, name) {
         if (!result.ok) {
             return queryFailed(authorName, name, result);
         }
-        return single(base(authorName).setDescription((result.data.lines || []).join("\n") || "Done."));
+        if (action === "unban") {
+            if (result.data.ok) {
+                return single(embeds.base(authorName).setDescription("Unbanned the player from the server."));
+            }
+            const missing = (result.data.results || []).some((summary) => summary.error === "unknown_ban");
+            if (missing) {
+                return single(embeds.errorEmbed(authorName, "Ban ID not found", name));
+            }
+        }
+        return single(embeds.base(authorName).setDescription((result.data.lines || []).join("\n") || "Done."));
     }
     // Player action: resolve rows first so results can name ids arras-style.
     const actionAt = tokens.findIndex((token) => token.toLowerCase() === action);

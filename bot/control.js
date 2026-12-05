@@ -159,8 +159,12 @@ export class ControlClient {
         const frame = await this.call("query", { text, discordId });
         return frame.data;
     }
-    async mintCode(discordId) {
-        const frame = await this.call("mintCode", { discordId });
+    async mintCode(discordId, username = null) {
+        const data = { discordId };
+        if (username) {
+            data.username = username;
+        }
+        const frame = await this.call("mintCode", data);
         return frame.data;
     }
     async close() {

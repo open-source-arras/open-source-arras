@@ -7,7 +7,7 @@ console.log("Starting up...");
 console.log("Importing modules...\n");
 
 import { dirname, join } from "path";
-import { readdirSync, existsSync, lstatSync, createReadStream } from "fs";
+import { readdirSync, existsSync, lstatSync, createReadStream, readFileSync } from "fs";
 import { createServer } from "http";
 import { version } from "../package.json" with { type: "json" };
 
@@ -15,6 +15,21 @@ import { Worker } from "worker_threads";
 
 // Increase the stack trace limit for better debugging
 Error.stackTraceLimit = Infinity;
+
+// Optional .env. Missing file is fine, defaults and generated keys cover it.
+import dotenv from "./lib/dotenv.js";
+try {
+    const envContent = readFileSync(join(dirname(), "./.env")).toString();
+    const environment = dotenv(envContent);
+    // Exported env vars win over the file.
+    for (const key in environment) {
+        if (process.env[key] === undefined) {
+            process.env[key] = environment[key];
+        }
+    }
+} catch (err) {
+    console.warn("Missing server/.env; using defaults (copy server/.env.example to configure).", { cause: err });
+}
 
 // Load all necessary modules and files via the loader
 import { loadRooms, creationDate, creationTime } from "./loaders/loader.js";
