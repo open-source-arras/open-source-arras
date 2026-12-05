@@ -1,7 +1,6 @@
 import { combineStats, weaponArray, weaponMirror } from "../facilitators.js";
 import { base } from "../constants.js";
-import { Class } from "../../../../loaders/global.js";
-import { Config } from "../../../loaders/global.js";
+import { Class, Config } from "../../../loaders/global.js";
 
 const suffix = "Generator";
 // Generators

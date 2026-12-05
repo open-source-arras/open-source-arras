@@ -24,7 +24,7 @@ function safeDecode(text) {
     }
 }
 
-function createPanel(deps) {
+export function createPanel(deps) {
     const { registry, perms, auth, hub, staticDir, panelKey } = deps;
     const strikes = new Map();
     function json(res, code, body, extraHeaders = {}) {
@@ -233,9 +233,7 @@ function createPanel(deps) {
 
 // Loopback only: 127/8, ::1, and their mapped forms. Anything else,
 // including any proxy header, is not local.
-function isLoopbackIp(ip) {
+export function isLoopbackIp(ip) {
     return ip === "::1" || ip === "127.0.0.1" ||
         ip.startsWith("127.") || ip.startsWith("::ffff:127.");
 }
-
-export default { createPanel, isLoopbackIp };

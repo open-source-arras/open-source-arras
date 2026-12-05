@@ -2,16 +2,16 @@
 // end the pipeline; anything after an action word is raw args.
 import { lex } from "./lexer.js";
 
-const SERVER_KEYS = ["id", "mode", "uptime", "players"];
-const PLAYER_KEYS = ["id", "name", "team", "class", "level", "score"];
+export const SERVER_KEYS = ["id", "mode", "uptime", "players"];
+export const PLAYER_KEYS = ["id", "name", "team", "class", "level", "score"];
 const PLAYER_ALIASES = { points: "score" };
 const VIEW_TERMINALS = ["players", "l", "verbose", "v", "all", "a", "uptime", "modes", "help", "%"];
-const ACTIONS = ["reset", "kill", "kick", "ban", "unban", "restart", "broadcast"];
+export const ACTIONS = ["reset", "kill", "kick", "ban", "unban", "restart", "broadcast"];
 const SAVE_COMMANDS = ["view", "claim", "discard", "saves"];
-const MAX_ROWS = 200;
+export const MAX_ROWS = 200;
 
 // First letter or two resolves a key, exact names win, ties are errors.
-function resolveKey(kind, raw) {
+export function resolveKey(kind, raw) {
     const names = kind === "servers" ? SERVER_KEYS : PLAYER_KEYS;
     const lower = raw.toLowerCase();
     if (PLAYER_ALIASES[lower]) {
@@ -242,20 +242,10 @@ function parse(tokens) {
     return { ok: true, ast };
 }
 
-function parseQuery(text) {
+export function parseQuery(text) {
     const lexed = lex(text);
     if (!lexed.ok) {
         return lexed;
     }
     return parse(lexed.tokens);
 }
-
-export default {
-    parseQuery,
-    lex,
-    SERVER_KEYS,
-    PLAYER_KEYS,
-    ACTIONS,
-    MAX_ROWS,
-    resolveKey
-};

@@ -2,7 +2,7 @@
 import { randomBytes } from "crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { createServer } from "http";
-import { dirname, join } from "path";
+import { join } from "path";
 import { openStore } from "./store/index.js";
 import { migrateStore } from "./store/schema.js";
 import { Registry } from "./registry.js";
@@ -12,6 +12,7 @@ import { createAuth } from "./auth.js";
 import { createCommandBus } from "./commands.js";
 import { createHub, WS_PATH } from "./hub.js";
 import { createPanel } from "./panel.js";
+import { fileURLToPath } from "url";
 
 function isLoopback(bind) {
     return bind === "localhost" || bind === "127.0.0.1" || bind === "::1" ||
@@ -74,7 +75,7 @@ function loadKeys(dataDir, provided) {
 
 // Shared by both entries so standalone and embedded agree. Placeholder
 // values from the committed server/.env count as unset, mixed pairs throw.
-function resolveKeysFromEnv(env = process.env) {
+export function resolveKeysFromEnv(env = process.env) {
     let node = env.CONTROL_NODE_KEY;
     let bot = env.CONTROL_BOT_KEY;
     if (node === "ChangeControlNodeKey!") {
@@ -89,10 +90,10 @@ function resolveKeysFromEnv(env = process.env) {
     return node && bot ? { node, bot } : null;
 }
 
-async function startControl(options = {}) {
+export async function startControl(options = {}) {
     const port = options.port ?? 4000;
     const bind = options.bind || "127.0.0.1";
-    const dataDir = options.dataDir || join(dirname(), "data");
+    const dataDir = options.dataDir || join(fileURLToPath(import.meta.url), "data");
     mkdirSync(dataDir, { recursive: true });
 
     const { keys, devKeys } = loadKeys(dataDir, options.keys);
@@ -147,7 +148,7 @@ async function startControl(options = {}) {
     // tunnel. Embedded setups serve the panel from the game webserver
     // instead, where panel.js enforces loopback per request.
     const panelPort = options.panelPort ?? 4001;
-    const staticDir = options.staticDir || join(dirname(), "../../public/ext/admin");
+    const staticDir = options.staticDir || join(fileURLToPath(import.meta.url), "../../public/ext/admin");
     const panel = createPanel({ registry, perms, auth, hub, staticDir, panelKey: options.panelKey || null });
     let panelServer = null;
     let panelAddress = null;
@@ -220,12 +221,10 @@ async function startControl(options = {}) {
 
 // The panel password. Placeholder counts as unset, there is no default
 // that works: set a unique value or the panel api stays offline.
-function resolvePanelKey(env = process.env) {
+export function resolvePanelKey(env = process.env) {
     const key = env.CONTROL_PANEL_KEY;
     if (!key || key === "ChangeControlPanelKey!") {
         return null;
     }
     return key;
 }
-
-export default { startControl, resolveKeysFromEnv, resolvePanelKey };

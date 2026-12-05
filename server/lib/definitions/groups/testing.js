@@ -3,7 +3,7 @@ import { base, statnames } from "../constants.js";
 import { basic, machineGun, drone, sunchip, twin, gunner, cyclone, swarm, pelleter, power, flankGuard, noSpread, pounder, destroyer, annihilator, trap, setTrap, artillery, shotgun, fake, sniper, minion } from "../gunvals.js";
 import { IO, ioTypes } from "../../../miscFiles/controllers.js";
 import { Entity } from "../../../game/entities/entity.js";
-import { Class } from "../../../../loaders/global.js";
+import { Class } from "../../../loaders/global.js";
 
 Class.menu_testing = makeMenu("Testing", {upgrades: [
     "ball",

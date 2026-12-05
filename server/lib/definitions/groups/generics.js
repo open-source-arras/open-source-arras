@@ -2,8 +2,7 @@ import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "../facilit
 import { base, dfltskl, smshskl, statnames } from "../constants.js";
 import { basic } from "../gunvals.js";
 import { clamp } from "../../util.js";
-import { Config, entities } from "../../../loaders/global.js";
-import { Class } from "../../../../loaders/global.js";
+import { Config, entities, Class } from "../../../loaders/global.js";
 
 // Set the below variable to true to enable the flat ball from arras.io.
 const classic_ball = false;

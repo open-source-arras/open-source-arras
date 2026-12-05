@@ -1,6 +1,6 @@
 import { makeHat, makePolygon, weaponArray, weaponMirror } from "../facilitators.js";
 import { makeHat as _makeHat } from "../presets.js";
-import { Class } from "../../../../loaders/global.js";
+import { Class } from "../../../loaders/global.js";
 
 // Circle Hats
 Class.circleHat = makeHat();

@@ -1,6 +1,6 @@
 // Text rendering for query results. The server line format is fixed:
 // Server #ej - mode w33olds9labyrinth - 1 player - 1h 1m 39.9s
-function fmtDuration(ms) {
+export function fmtDuration(ms) {
     if (ms == null || ms < 0) {
         return "unknown";
     }
@@ -19,16 +19,16 @@ function fmtDuration(ms) {
     return parts.join(" ");
 }
 
-function modeText(row) {
+export function modeText(row) {
     return ((row.gameMode || []).join(",") || "unknown").toLowerCase();
 }
 
-function serverLine(row) {
+export function serverLine(row) {
     const players = (row.players || 0) + ((row.players || 0) === 1 ? " player" : " players");
     return `Server #${row.nodeId} - mode ${modeText(row)} - ${players} - ${fmtDuration(row.uptimeMs)}`;
 }
 
-function serversText(result) {
+export function serversText(result) {
     const lines = result.rows.map(serverLine);
     if (result.truncated) {
         lines.push(`... and ${result.total - result.rows.length} more`);
@@ -36,12 +36,12 @@ function serversText(result) {
     return lines.join("\n") || "No servers.";
 }
 
-function pad(text, width) {
+export function pad(text, width) {
     text = text.toString();
     return text.length >= width ? text.slice(0, width) : text + " ".repeat(width - text.length);
 }
 
-function playersText(result) {
+export function playersText(result) {
     if (result.rows.length === 0) {
         return "No players.";
     }
@@ -59,13 +59,13 @@ function playersText(result) {
     return lines.join("\n");
 }
 
-function countText(result) {
+export function countText(result) {
     const servers = result.servers + (result.servers === 1 ? " server" : " servers");
     const players = result.players + (result.players === 1 ? " player" : " players");
     return `${players} on ${servers}.`;
 }
 
-function verboseText(result) {
+export function verboseText(result) {
     if (result.of === "players") {
         return playersText(result);
     }
@@ -78,7 +78,7 @@ function verboseText(result) {
     return lines.join("\n") || "No servers.";
 }
 
-function modesText(seen) {
+export function modesText(seen) {
     const lines = [
         "Mode ids are the gamemode names from Config.servers, lowercased.",
         "Use them with mode=, for example: servers mode=ffa ping."
@@ -89,7 +89,7 @@ function modesText(seen) {
     return lines.join("\n");
 }
 
-function helpText() {
+export function helpText() {
     return [
         "$ servers - list servers",
         "$ #id - scope to one server, for example: #epl l",
@@ -104,21 +104,9 @@ function helpText() {
 }
 
 // One short line per action outcome: reset ok: Test (epl).
-function actionLine({ action, name, nodeId, ok, error }) {
+export function actionLine({ action, name, nodeId, ok, error }) {
     if (ok) {
         return `${action} ok: ${name} (${nodeId})`;
     }
     return `${action} failed: ${name} (${nodeId}, ${error || "failed"})`;
 }
-
-export default {
-    fmtDuration,
-    serverLine,
-    serversText,
-    playersText,
-    countText,
-    verboseText,
-    modesText,
-    helpText,
-    actionLine
-};

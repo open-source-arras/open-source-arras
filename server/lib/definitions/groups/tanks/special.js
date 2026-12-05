@@ -5,6 +5,7 @@ import { shape, makeAuto as _makeAuto } from "../../presets.js";
 import { key, entities } from "../../../../loaders/global.js";
 import { Class } from "../../../../loaders/global.js";
 import { gameManager } from "../../../../game.js";
+import "./main.js";
 
 // Admin Tanks
 Class.aeolus = {

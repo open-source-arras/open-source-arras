@@ -1,19 +1,21 @@
 import { readdirSync } from "fs";
-import { dirname, join } from "path";
+import { join } from "path";
 import { Config } from "./global.js";
+import { fileURLToPath } from "url";
 
 const loadRooms = (log = false) => {
     if (Config.verbose_logs && log) {
         console.log("Importing tile definitions...");
     }
 
-    const groups = readdirSync(join(dirname(), "../game/gamemodes/tiles/"));
-    const allOfThem = Promise.all(groups.forEach((filename) => {
+    const tilesPath = join(fileURLToPath(import.meta.url), "../../game/gamemodes/tiles/");
+    const groups = readdirSync(tilesPath);
+    const allOfThem = Promise.all(groups.map((filename) => {
         if (Config.verbose_logs && log) {
             console.log(`Loading tile file: ${filename}`);
         }
 
-        return import(`../game/gamemodes/tiles/${filename}`);
+        return import(join(tilesPath, filename));
     }));
 
     if (log) {

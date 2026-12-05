@@ -2,21 +2,21 @@
 // Every WS message is JSON: { v, type, id, ts, data }.
 import { createHash, timingSafeEqual, randomUUID } from "crypto";
 
-const PROTOCOL_VERSION = 1;
-const MAX_FRAME_BYTES = 256 * 1024;
+export const PROTOCOL_VERSION = 1;
+export const MAX_FRAME_BYTES = 256 * 1024;
 const MAX_TYPE_LENGTH = 64;
 
 // Frames a game node may send after hello.
-const NODE_IN = ["hello", "heartbeat", "event", "resolveKey", "authCode", "revokeSecret", "commandAck"];
+export const NODE_IN = ["hello", "heartbeat", "event", "resolveKey", "authCode", "revokeSecret", "commandAck"];
 // Frames control may send to a game node.
-const NODE_OUT = ["helloAck", "command", "banlist", "revokeKey", "resolveKeyResult", "authCodeResult", "revokeSecretResult", "error"];
+export const NODE_OUT = ["helloAck", "command", "banlist", "revokeKey", "resolveKeyResult", "authCodeResult", "revokeSecretResult", "error"];
 // Frames the discord bot may send after hello.
-const CLIENT_IN = ["hello", "query", "mintCode"];
+export const CLIENT_IN = ["hello", "query", "mintCode"];
 // Frames control may send to the bot.
-const CLIENT_OUT = ["helloAck", "queryResult", "commandResult", "mintCodeResult", "error"];
+export const CLIENT_OUT = ["helloAck", "queryResult", "commandResult", "mintCodeResult", "error"];
 
 // Compare fixed-length digests so neither length nor prefix leaks.
-function keyOk(provided, expected) {
+export function keyOk(provided, expected) {
     if (typeof provided !== "string" || typeof expected !== "string" || !expected) {
         return false;
     }
@@ -26,7 +26,7 @@ function keyOk(provided, expected) {
 }
 
 // Build an outbound frame string.
-function wrap(type, data = {}, id = null) {
+export function wrap(type, data = {}, id = null) {
     return JSON.stringify({
         v: PROTOCOL_VERSION,
         type,
@@ -37,7 +37,7 @@ function wrap(type, data = {}, id = null) {
 }
 
 // Parse and validate an inbound frame. allowed is the frame list for this peer.
-function parseFrame(raw, allowed) {
+export function parseFrame(raw, allowed) {
     if (typeof raw !== "string" && !Buffer.isBuffer(raw)) {
         return { ok: false, error: "bad_frame" };
     }
@@ -82,24 +82,10 @@ function parseFrame(raw, allowed) {
 
 // Player names match case-insensitively with punctuation ignored,
 // so n~"test" finds Test, TEST! and t e s t alike.
-function normalizeName(name) {
+export function normalizeName(name) {
     return (name || "").toString().toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-function newId() {
+export function newId() {
     return randomUUID();
 }
-
-export default {
-    PROTOCOL_VERSION,
-    MAX_FRAME_BYTES,
-    NODE_IN,
-    NODE_OUT,
-    CLIENT_IN,
-    CLIENT_OUT,
-    wrap,
-    parseFrame,
-    keyOk,
-    normalizeName,
-    newId
-};

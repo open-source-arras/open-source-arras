@@ -1,5 +1,5 @@
 import { weaponArray } from "../facilitators.js";
-import { Class } from "../../../../loaders/global.js";
+import { Class } from "../../../loaders/global.js";
 
 // Rocks
 Class.gravel = {

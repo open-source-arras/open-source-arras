@@ -1,10 +1,11 @@
 // Discord-bound users: a type from types.json plus flags. Rank is
 // in-game power only. Flags are Discord bot power only.
 import { readFileSync } from "fs";
-import { dirname, join } from "path";
-const BOT_ACTIONS = ["reset", "kill", "broadcast", "kick", "ban", "unban", "restart"];
-const DEFAULT_TYPE = "player";
-const TYPES_FILE = join(dirname(), "types.json");
+import { join } from "path";
+import { fileURLToPath } from "url";
+export const BOT_ACTIONS = ["reset", "kill", "broadcast", "kick", "ban", "unban", "restart"];
+export const DEFAULT_TYPE = "player";
+const TYPES_FILE = join(fileURLToPath(import.meta.url), "../types.json");
 
 // Static list, loaded once. Tests can pass options.types instead of a file.
 function loadTypes(options = {}) {
@@ -48,7 +49,7 @@ function parseFlags(flags) {
     return [];
 }
 
-function createPermissions(store, options = {}) {
+export function createPermissions(store, options = {}) {
     const now = options.now || (() => Date.now());
     const types = loadTypes(options);
     const typesById = new Map(types.map((type) => [type.id, type]));
@@ -221,5 +222,3 @@ function createPermissions(store, options = {}) {
         hasFlag
     };
 }
-
-export default { createPermissions, BOT_ACTIONS, DEFAULT_TYPE };

@@ -3,10 +3,10 @@
 import { MAX_ROWS } from "./parser.js";
 import { serverLine, fmtDuration, modesText, helpText } from "./format.js";
 
-const PLAYER_ACTIONS = ["reset", "kill", "kick", "ban"];
-const SERVER_ACTIONS = ["restart", "broadcast", "unban"];
+export const PLAYER_ACTIONS = ["reset", "kill", "kick", "ban"];
+export const SERVER_ACTIONS = ["restart", "broadcast", "unban"];
 // Destructive player work picks one tank, not a sweep of the list.
-const SINGLE_TARGET_ACTIONS = ["reset", "ban"];
+export const SINGLE_TARGET_ACTIONS = ["reset", "ban"];
 
 function serverValue(row, key) {
     switch (key) {
@@ -100,7 +100,7 @@ function sortRows(rows, key, dir, kind) {
     });
 }
 
-function evaluate(ast, snapshot, ctx = {}) {
+export function evaluate(ast, snapshot, ctx = {}) {
     const scoped = snapshot.nodes.filter((row) => !ast.scope || row.nodeId === ast.scope);
     const state = {
         servers: scoped,
@@ -257,5 +257,3 @@ function evaluate(ast, snapshot, ctx = {}) {
         default: return { ok: false, error: "unknown_terminal" };
     }
 }
-
-export default { evaluate, PLAYER_ACTIONS, SERVER_ACTIONS, SINGLE_TARGET_ACTIONS };

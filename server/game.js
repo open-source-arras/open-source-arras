@@ -110,6 +110,8 @@ const getName = (name, data) => {
 // Here is our actual game server
 export class GameServer {
     constructor(host, gamemode, region, location, webProperties, serverProperties = {}, isfeatured, isHidden, isPrivate, parentPort, launchedOnMainServer) {
+        gameManager = this; // TODO: This is dumb.
+
         // Override the default settings in Config.js.
         Object.entries(serverProperties).forEach(([key, value]) => {
             Config[key] = value;
@@ -130,8 +132,8 @@ export class GameServer {
         this.parentPort = parentPort;
         this.startedAt = Date.now();
         this.definitionsCombiner = new DefinitionCombiner({
-            groups: join(dirname(), "./lib/definitions/groups"),
-            addonsFolder: join(dirname(), "./lib/definitions/entityAddons")
+            groups: join(dirname(), "../lib/definitions/groups"),
+            addonsFolder: join(dirname(), "../lib/definitions/entityAddons")
         });
         if (!Number.isInteger(this.port)) {
             throw Error(`One of your servers (#${this.webProperties.id} at ${this.host}) does not have a valid port set!`);
@@ -161,6 +163,7 @@ export class GameServer {
         initKeyCommands(); // TODO: Add config for disabling this
 
         // Modify the console log with an instance index on it.
+        // TODO: Do something less stupid than this
         if (!launchedOnMainServer) {
             console._log = console.log;
             console.log = (...args) => this.showConsoleLoggings && console._log(`[I${workerData.index}]`, ...args);
@@ -748,4 +751,4 @@ export class GameServer {
     reloadDefinitions = () => this.definitionsCombiner.loadDefinitions(false, false);
 }
 
-export const gameManager = new GameServer();
+export let gameManager;

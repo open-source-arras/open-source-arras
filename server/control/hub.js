@@ -18,7 +18,7 @@ import {
 } from "./pipeline/format.js";
 import { BlockList } from "net";
 
-const WS_PATH = "/control";
+export const WS_PATH = "/control";
 const COMMAND_TYPES = {
     reset: "player.resetScore",
     kill: "player.kill",
@@ -29,7 +29,7 @@ const COMMAND_TYPES = {
     broadcast: "server.broadcast"
 };
 
-function createHub(deps) {
+export function createHub(deps) {
     const { registry, bus, bans, perms, auth } = deps;
     const options = deps.options || {};
     const keys = deps.keys || {};
@@ -897,5 +897,3 @@ function createHub(deps) {
         nodeCount: () => nodeSockets.size
     };
 }
-
-export default { createHub, WS_PATH };

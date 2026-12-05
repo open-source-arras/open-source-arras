@@ -4,6 +4,7 @@ import { basic, sniper, destroyer, machineGun, thruster, shotgun, twin, hunter, 
 import { Entity } from "../../../../game/entities/entity.js";
 import { Class } from "../../../../loaders/global.js";
 import { gameManager } from "../../../../game.js";
+import "../generics.js";
 
 // Taureon
 Class.taureonCoreBase = {

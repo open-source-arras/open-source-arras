@@ -45,7 +45,7 @@ import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
 import { Speedcheckloop } from "../debug/speedLoop.js";
 import { serverStartTime } from "../../lib/util.js";
 import { gameManager } from "../../game.js";
-import protocol from "../../control/protocol.js";
+import { encode, decode } from "../../lib/fasttalk.js";
 import { banMessage, newBanId } from "../../lib/banId.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
@@ -1006,7 +1006,7 @@ export class SocketManager {
     incoming(message, socket) {
         socket.status.requests++;
         // Decode it
-        const m = protocol.decode(message);
+        const m = decode(message);
         // Remember who we are
         const player = socket.player;
         // Make sure it looks legit
@@ -3288,7 +3288,7 @@ export class SocketManager {
                         }
                     }
                 }
-                socket.send(protocol.encode(message), { binary: true });
+                socket.send(encode(message), { binary: true });
             }
         };
         // Same as talk(), but takes an array. Only used for "u" packets.
@@ -3302,14 +3302,14 @@ export class SocketManager {
                         }
                     }
                 }
-                socket.send(protocol.encode(message), { binary: true });
+                socket.send(encode(message), { binary: true });
             }
         };
         socket.ban = (reason, banId) => this.ban(socket, reason, banId);
         socket.permaban = (reason, banId) => this.permaban(socket, reason, banId);
         socket.lastWords = (...message) => {
             if (socket.readyState === socket.OPEN) {
-                socket.send(protocol.encode(message), { binary: true });
+                socket.send(encode(message), { binary: true });
                 socket.terminate();
             }
         };

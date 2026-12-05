@@ -1,8 +1,7 @@
-import { Config } from "../../../../loaders/global.js";
+import { Class, Config } from "../../../../loaders/global.js";
 import { combineStats, weaponMirror, makeBird } from "../../facilitators.js";
 import { basic, pelleter, artillery } from "../../gunvals.js";
 import { placeholder, turret } from "../../presets.js";
-import { Class } from "../../../loaders/global.js";
 
 // Tier 2 (Level 30)
 Class.crossfire = {

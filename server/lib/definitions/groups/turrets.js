@@ -2,7 +2,7 @@ import { combineStats, makeAuto, makeTurret, weaponArray, weaponMirror, skillSet
 import { base } from "../constants.js";
 import { basic, flankGuard, pelleter, twin, power, pounder, destroyer, sniper, autoTurret, assassin, trap, setTrap, lowPower, hexaTrapper, shotgun, machineGun, fake, artillery, skimmer, launcher, rocketeer, boomerang, gunner, cyclone, minigun, barricade, hive, swarm, drone, weak, spawner, bee, battleship, sunchip, triplet, single, turret, overdrive, minionGun, healer, baseProtector, op, overseer, mothership, minion, annihilator, hunter, hunterSecondary, rifle, blunderbuss } from "../gunvals.js";
 import { shape } from "../presets.js";
-import { Class } from "../../../../loaders/global.js";
+import { Class } from "../../../loaders/global.js";
 
 // Radial Auto Guns
 Class.autoTankGun = makeTurret({

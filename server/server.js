@@ -3,23 +3,24 @@ import { addonAuthorInfos, Config, loadAllMockups, servers, travellingPlayers } 
 import { DefinitionCombiner } from "./lib/definitions/combined.js";
 
 // Log startup messages
-console.log("Starting up...");
-console.log("Importing modules...\n");
+log("Starting up...");
+log("Importing modules...\n");
 
-import { dirname, join } from "path";
+import { join } from "path";
 import { readdirSync, existsSync, lstatSync, createReadStream, readFileSync } from "fs";
 import { createServer } from "http";
 import packageJson from "../package.json" with { type: "json" };
 
 import { Worker } from "worker_threads";
+import dotenv from "./lib/dotenv.js";
 
 // Increase the stack trace limit for better debugging
 Error.stackTraceLimit = Infinity;
 
 // Optional .env. Missing file is fine, defaults and generated keys cover it.
-import dotenv from "./lib/dotenv.js";
+const currentDirName = fileURLToPath(import.meta.url);
 try {
-    const envContent = readFileSync(join(dirname(), "./.env")).toString();
+    const envContent = readFileSync(join(currentDirName, "./.env")).toString();
     const environment = dotenv(envContent);
     // Exported env vars win over the file.
     for (const key in environment) {
@@ -28,7 +29,7 @@ try {
         }
     }
 } catch (err) {
-    console.warn("Missing server/.env; using defaults (copy server/.env.example to configure).", { cause: err });
+    warn("Missing 'server/.env'; using defaults\nCopy or rename 'server/.env.example' to configure.\n", { cause: err });
 }
 
 // Load all necessary modules and files via the loader
@@ -36,11 +37,12 @@ import { loadRooms, creationDate, creationTime } from "./loaders/loader.js";
 import { GameServer } from "./game.js";
 import { WebSocketServer } from "ws";
 import { snapshotToList } from "./control/serverList.js";
+import { fileURLToPath } from "url";
 
 // Load definitions and tile definitions
 new DefinitionCombiner({
-    groups: join(dirname(), "./lib/definitions/groups"),
-    addonsFolder: join(dirname(), "./lib/definitions/entityAddons")
+    groups: join(currentDirName, "../lib/definitions/groups"),
+    addonsFolder: join(currentDirName, "../lib/definitions/entityAddons")
 }).loadDefinitions();
 loadRooms(true);
 
@@ -50,11 +52,11 @@ if (Config.load_all_mockups) {
 }
 
 // Log loader information including creation date and time
-console.log("Successfully loaded all files.");
-console.log(`Created on date ${creationDate} at timestamp ${creationTime}`);
+log("Successfully loaded all files.");
+log(`Created on date ${creationDate} at timestamp ${creationTime}`);
 
 // Define the public directory for static files
-const publicRoot = join(dirname(), "../public/");
+const publicRoot = join(currentDirName, "../public/");
 const mimeSet = {
     js: "application/javascript",
     json: "application/json",
@@ -417,7 +419,7 @@ async function startEmbeddedControl() {
         controlHandle = await startControl({
             server,
             panel: false,
-            dataDir: process.env.CONTROL_DATA_DIR || join(dirname(), "control/data"),
+            dataDir: process.env.CONTROL_DATA_DIR || join(currentDirName, "../control/data"),
             keys: resolveKeysFromEnv(),
             panelKey: resolvePanelKey()
         });
@@ -428,7 +430,7 @@ async function startEmbeddedControl() {
         }
     } catch (err) {
         controlHandle = null;
-        console.warn(`Control failed to start, continuing without it: ${err && err.message}`);
+        console.warn("Control failed to start, continuing without it", {cause: err});
     }
 }
 

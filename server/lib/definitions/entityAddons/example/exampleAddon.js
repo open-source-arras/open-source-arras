@@ -3,15 +3,12 @@
 // Addons that are dependant on other addons should be named something like
 // "[PARENT ADDON NAME]-[EXTENSION NAME].js", to make sure that it would run after that addon ran.
 
-import { ensureIsClass } from "../../../../loaders/global.js";
+import { Class, ensureIsClass } from "../../../../loaders/global.js";
 import { base } from "../../constants.js";
 import { makeMenu } from "../../facilitators.js";
-import { Class } from "../../../loaders/global.js";
 
-// This addon is disabled by default.
-// You can also disable addons by not making them end with ".js"
-// If you want to enable it, simply make the line below just not run.
-return;
+// This addon is enabled by default.
+// You can disable any addon by not making them end with ".js"
 
 let MAX_CHILDREN = 0;
 const GUNS = [];

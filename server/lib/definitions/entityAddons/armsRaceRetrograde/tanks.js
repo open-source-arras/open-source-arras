@@ -1,12 +1,9 @@
 import { combineStats, weaponMirror, attachTank, makeAuto, makeRadialAuto, makeBattle, makeCap, makeDrive, makeFlank, makeFore, makeGunner, makeOver } from "../../facilitators.js";
 import { doubleTwin, tripleTwin, basic, machineGun, gatlingGun, central, blaster, blasterFix, pelleter, lowPower } from "../../gunvals.js";
 import { makeAuto as _makeAuto, hybrid, makeFore as _makeFore } from "../../presets.js";
-import { better_retrograde, label_correction } from "../../groups/tanks/retrograde.js";
+import { label_correction } from "../../groups/tanks/retrograde.js";
 import "./turrets.js";
-import { Class } from "../../../loaders/global.js";
-import { Config } from "../../../../loaders/global.js";
-
-if (!better_retrograde) return;
+import { Class, Config } from "../../../../loaders/global.js";
 
 // Tier 3 (Level 45)
 const autoTanksT3 = [
@@ -340,8 +337,6 @@ if (label_correction) {
     Class.machineQuadruple.LABEL = "Quad Machine";
     Class.overmachineFlank.LABEL = "Overdouble Machine";
 };
-
-if (!better_retrograde) return;
 
 if (Config.retrograde && Config.arms_race) {
     Class.artillery.UPGRADES_TIER_3.push("doubleArtillery");

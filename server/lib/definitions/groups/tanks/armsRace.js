@@ -2,10 +2,10 @@ import { combineStats, removeUpgrades, makeAuto, makeBattle, makeBird, makeCap, 
 import { base, statnames } from "../../constants.js";
 import { basic, machineGun, diesel, drone, doper, honcho as _honcho, trapSpray, trap, pen, twin, swarm, gunner, minigun, tripleShot, minion, spawner as _spawner, flankGuard, sniper, assassin, hunter, hunterSecondary, overseer as _overseer, doubleTwin, rifle, lowPower, pelleter, jalopy, megaTrap, cyclone, sunchip, productionist, triAngle, thruster, artillery, pounder, destroyer, railgun, power, launcher, rocketeer, healer, spam, tripleTwin, nailgun, single, gatlingGun, central, hewnDouble, hexaTrapper, spreadshot, spreadshotMain, battleship, carrier, dustStorm, maleficitor, setTrap, triplet, quintuplet } from "../../gunvals.js";
 import { makeAuto as _makeAuto, hybrid, makeFore as _makeFore, placeholder as _placeholder, tooltip } from "../../presets.js";
-import { Class } from "../../../loaders/global.js";
+import { Class, Config, key } from "../../../../loaders/global.js";
 import { makeBomber, makeDope } from "../../facilitators.js";
-import g from "../../gunvals.js";
-import preset from "../../presets.js";
+import * as g from "../../gunvals.js";
+import * as preset from "../../presets.js";
 
 // Set the below variable to true to disable the Level 60 requirement for Tier 4, like arras.io.
 const free_tier_4 = true;
@@ -6149,7 +6149,6 @@ Class.striker = {
 };
 
 // Existing Upgrade Management
-if (!Config.arms_race) return;
 removeUpgrades("twin", 3, ["bulwark"]);
 
 Class.director.UPGRADES_TIER_2.push("directordrive", "honcho", "doper");
@@ -6258,9 +6257,7 @@ Class.tripleTwin.UPGRADES_TIER_4 = ["quadTwin", "autoTriple", "bentTriple", "hew
 Class.twin.UPGRADES_TIER_4 = ["duo"];
 Class.underseer.UPGRADES_TIER_4 = ["conductor", "conjurer"];
 
-import better_retrograde from "../../groups/tanks/retrograde.js";
-import { Config, key } from "../../../../loaders/global.js";
-if (better_retrograde && Config.retrograde) {
+if (Config.retrograde) {
     try {
         await import("../../entityAddons/armsRaceRetrograde/tanks.js");
     } catch (error) {
@@ -6305,7 +6302,6 @@ if(!fix_names) {
     Class.cobblerdrive.LABEL = "cobblerdrive";
 };
 
-if (!free_tier_4) return;
 Object.keys(Class).forEach((type) => {
     if (Class[type].UPGRADES_TIER_4) {
         Class[type].UPGRADES_TIER_3 ??= [];

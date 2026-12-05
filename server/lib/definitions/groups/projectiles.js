@@ -4,8 +4,7 @@ import { basic, flankGuard, triAngle, triAngleFront, thruster, satellite, lowPow
 import { shape } from "../presets.js";
 import { Entity } from "../../../game/entities/entity.js";
 import { clamp } from "../../util.js";
-import { entities } from "../../../loaders/global.js";
-import { Class } from "../../../../loaders/global.js";
+import { entities, Class } from "../../../loaders/global.js";
 
 // Bullets
 Class.casing = {
