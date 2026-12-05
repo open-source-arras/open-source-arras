@@ -261,7 +261,7 @@ const autoTanksT3 = [
     "honcho",
     "hunter",
     "launcher",
-	"machineTrapper",
+    "machineTrapper",
     "mech",
     "minigun",
     "overseer",
@@ -319,7 +319,7 @@ const hybridTanksT3 = [
     ["destroyer",      "Hybrid",       "Synthesis",        "Enactor",      "Crossbreed"],
     ["hunter",         "Poacher",      "Plunderer",        "Maker",        "Nabber"],
     ["launcher",       "Heaver",       "Lobber",           "Duper",        "Emitter"],
-	["machineTrapper", "Deviation",    "Anomaly",          "Sire",         "Contradictor",     "Overmach"],
+    ["machineTrapper", "Deviation",    "Anomaly",          "Sire",         "Contradictor",     "Overmach"],
     ["mech",           "Cobbler",      "Fuser",            "Automaton",    "Restorer"],
     ["minigun",        "Crop Duster",  "Trimmer",          "Shearer",      "Sweeper"],
     ["pen",            "Interner",     "Kettle",           "Ringer",       "Probationer"],
@@ -1710,7 +1710,7 @@ Class.prodigy = {
                 STAT_CALCULATOR: "trap"
             }
         }], 3)
-    ],
+    ]
 };
 Class.productionist = {
     PARENT: "genericTank",
@@ -2128,7 +2128,7 @@ const autoTanksT4 = [
     "crowbar",
     "cyclone",
     "deathStar",
-	"deviation",
+    "deviation",
     "doubleGunner",
     "dopeseer",
     "dual",
@@ -6252,7 +6252,7 @@ Class.wizard = {
 
 Class.enigma = {
     PARENT: "genericTank",
-    LABEL: "Enigma", 
+    LABEL: "Enigma",
     DANGER: 8,
     NECRO: [4],
     SIZE: 10.5,
@@ -7089,8 +7089,8 @@ if (!enable_missing_tanks) {
 };
 
 if(fix_upgrades) {
-	Class.deviation.UPGRADES_TIER_4 = ["overmach", "anomaly", "sire", "deviationdrive", "contradictor", "autoDeviation"];
-	Class.prodigy.UPGRADES_TIER_4 = ["wizard", "enigma", "virtuoso", "brainiac", "polymath", "einstein", "maestro", "oasis", "scholar", "exemplar", "maven", "flakturme", "septaProdigy", "prodigyGuard"];
+    Class.deviation.UPGRADES_TIER_4 = ["overmach", "anomaly", "sire", "deviationdrive", "contradictor", "autoDeviation"];
+    Class.prodigy.UPGRADES_TIER_4 = ["wizard", "enigma", "virtuoso", "brainiac", "polymath", "einstein", "maestro", "oasis", "scholar", "exemplar", "maven", "flakturme", "septaProdigy", "prodigyGuard"];
 }
 if(!fix_names) {
     Class.tripleHexaTrapper.LABEL = "Triple Hexa-Trapper";

@@ -1,18 +1,18 @@
 import { global } from "./global.js";
 
 const keybinderHandler = (function() {
-    let keybindsInits = [];
+    const keybindsInits = [];
     return {
         initalize: (control, resetBtn, keybindStorage) => {
-            let controls = document.getElementById(control),
-            resetButton = document.getElementById(resetBtn),
-            selectedElement = null,
-            controlsArray = [],
-            defaultKeybinds = {},
-            keybinds = {};
+            const controls = document.getElementById(control);
+            const resetButton = document.getElementById(resetBtn);
+            let selectedElement = null;
+            let controlsArray = [];
+            const defaultKeybinds = {};
+            let keybinds = {};
 
             function getKeybinds() {
-                let kb = localStorage.getItem(keybindStorage);
+                const kb = localStorage.getItem(keybindStorage);
                 keybinds = typeof kb === "string" && kb.startsWith("{") ? JSON.parse(kb) : {};
             }
 
@@ -32,9 +32,9 @@ const keybinderHandler = (function() {
                 selectedElement = element;
                 selectedElement.element.parentNode.parentNode.classList.add("editing");
                 if (selectedElement.code !== -1 && window.getSelection) {
-                    let selection = window.getSelection();
+                    const selection = window.getSelection();
                     selection.removeAllRanges();
-                    let range = document.createRange();
+                    const range = document.createRange();
                     range.selectNodeContents(selectedElement.element);
                     selection.addRange(range);
                 }
@@ -44,7 +44,7 @@ const keybinderHandler = (function() {
                 selectedElement.element.parentNode.parentNode.classList.remove("editing");
                 resetButton.classList.add("active");
                 if (code !== selectedElement.code) {
-                    let otherElement = controlsArray.find(c => c.code === code);
+                    const otherElement = controlsArray.find((c) => c.code === code);
                     if (code !== -1 && otherElement) {
                         otherElement.keyName = selectedElement.keyName;
                         otherElement.element.innerText = selectedElement.keyName;
@@ -62,18 +62,22 @@ const keybinderHandler = (function() {
             }
 
             function getElements(kb, storeInDefault) {
-                for (let row of controls.rows) {
-                    for (let cell of row.cells) {
-                        let element = cell.querySelector("b[data-key]");
-                        if (!element) continue;
-                        let key = element.dataset.key;
-                        if (storeInDefault) defaultKeybinds[key] = [element.innerText, global[key]];
+                for (const row of controls.rows) {
+                    for (const cell of row.cells) {
+                        const element = cell.querySelector("b[data-key]");
+                        if (!element) {
+                            continue;
+                        }
+                        const key = element.dataset.key;
+                        if (storeInDefault) {
+                            defaultKeybinds[key] = [element.innerText, global[key]];
+                        }
                         if (kb[key]) {
                             element.innerText = kb[key][0];
                             global[key] = kb[key][1];
                             resetButton.classList.add("active");
                         }
-                        let obj = {
+                        const obj = {
                             element,
                             keyId: key,
                             keyName: element.innerText,
@@ -85,13 +89,15 @@ const keybinderHandler = (function() {
             }
             getKeybinds();
             getElements(keybinds, true);
-            document.addEventListener("click", event => {
+            document.addEventListener("click", (event) => {
                 if (!global.gameStart) {
                     if (selectedElement) {
                         unselectElement();
                     } else {
-                        let element = controlsArray.find(({ element }) => element === event.target);
-                        if (element) selectElement(element);
+                        const element = controlsArray.find(({ element }) => element === event.target);
+                        if (element) {
+                            selectElement(element);
+                        }
                     }
                 }
             });
@@ -106,9 +112,9 @@ const keybinderHandler = (function() {
                     resetButton.classList.remove("spin");
                 }, 400);
             });
-            let triggerKey = (e) => {
+            const triggerKey = (e) => {
                 if (!(global.gameStart || e.shiftKey || e.ctrlKey || e.altKey)) {
-                    let key = e.code;
+                    const key = e.code;
                     if (selectedElement) {
                         if (1 !== e.key.length || 3 === e.location) {
                             if (!("Backspace" !== e.key && "Delete" !== e.key)) {
@@ -119,13 +125,13 @@ const keybinderHandler = (function() {
                         }
                     }
                 }
-            }
-            keybindsInits.push({triggerKey})
+            };
+            keybindsInits.push({triggerKey});
         },
         triggerKey: (e) => {
-            keybindsInits.forEach(o => o.triggerKey(e));
+            keybindsInits.forEach((o) => o.triggerKey(e));
         }
-    }
-})()
+    };
+})();
 
 export { keybinderHandler };
