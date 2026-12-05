@@ -1,10 +1,24 @@
 import { gameManager } from "../../game.js";
 import { getDistance } from "../../lib/util.js";
-import { Class, classMap, Config, entities, getTeamColor, key, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW, wallTypes } from "../../loaders/global.js";
+import { Class, classMap, Config, entities, getTeamColor, key, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "../../loaders/global.js";
 import { Entity } from "../entities/entity.js";
 import { createRadialSelector, getRealSizeLazy } from "../entities/subFunctions.js";
 
-function init() {
+const wallTypes = [
+    { color: "grey", label: "Wall",    alpha: 1, class: "wall" },
+    { color: "red", label: "deadly",  alpha: 1, class: "deadlyWall" },
+    { color: "green", label: "heal",    alpha: 1, class: "healingWall" },
+    { color: "pureBlack", label: "bouncy",  alpha: 1, class: "bouncyWall" },
+    { color: "pink",  label: "breaker", alpha: 1, class: "breakerWall" },
+    { color: "teal",  label: "chunks",  alpha: 1, class: "chunksWall" },
+    { color: "gold", label: "optical", alpha: 1, class: "opticalWall" },
+    { color: "darkGrey", label: "!up",     alpha: 1, class: "oneWayWallUp" },
+    { color: "darkGrey", label: "!down",   alpha: 1, class: "oneWayWallDown" },
+    { color: "darkGrey", label: "!left",   alpha: 1, class: "oneWayWallLeft" },
+    { color: "darkGrey", label: "!right",  alpha: 1, class: "oneWayWallRight" }
+];
+
+export function initKeyCommands() {
     const useOldMenu = false;
     function selectedEntities(player, run) {
         for (const o of entities.values()) {
@@ -91,8 +105,10 @@ function init() {
         "wall", "deadlyWall", "healingWall", "bouncyWall", "breakerWall",
         "opticalWall", "oneWayWallUp", "oneWayWallDown", "oneWayWallLeft", "oneWayWallRight" // other wall types are WIP
     ];
-    const WALL_CHOICES = WALL_ORDER
-        .map((name) => ({ class: name, walltype: wallTypes.findIndex((wall) => wall.class === name) + 1 }));
+    const WALL_CHOICES = WALL_ORDER.map((name) => ({
+        class: name,
+        walltype: wallTypes.findIndex((wall) => wall.class === name) + 1 // TODO: what the fuck is this???
+    }));
     function defineWall(wall, choice) {
         const size = wall.SIZE;
         wall.define(choice.class);
@@ -137,8 +153,9 @@ function init() {
             defineWall(wall, choice);
         }
     }
-    const FOOD_CLASSES = Object.keys(Class).filter((name) => /^laby_\d+_\d+_\d+_0$/.test(name));
-    const foodAxis = (index) => [...new Set(FOOD_CLASSES.map((name) => Number(name.split("_")[index])))].sort((a, b) => a - b);
+
+    const FOOD_CLASSES = classMap.keys().filter((name) => /^laby_\d+_\d+_\d+_0$/.test(name));
+    const foodAxis = (index) => [...new Set(FOOD_CLASSES.map((name) => parseInt(name.split("_")[index])))].sort((a, b) => a - b);
     const FOOD_SHAPES = foodAxis(1);
     const FOOD_TIERS = foodAxis(2);
     const FOOD_RARITIES = foodAxis(3);
@@ -1164,10 +1181,6 @@ function init() {
         }
     };
 }
-
-// If you dont want to add the key commands, just uncomment the return line.
-// return;
-init();
 
 let runKeyCommandInternal = () => undefined;
 

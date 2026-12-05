@@ -7,6 +7,7 @@ import { BlockList } from "net";
 import { dirname, join } from "path";
 import WebSocket from "ws";
 import { Config } from "../loaders/global.js";
+import packageJson from "../../package.json" with { type: "json" };
 
 const KEY_TIMEOUT_MS = 4000;
 const HEARTBEAT_MS = 5000;
@@ -207,7 +208,7 @@ export class NodeClient {
     }
     async osaVersion() {
         try {
-            return await import("../../package.json", { type: "json" }).version;
+            return packageJson.version;
         } catch {
             return "unknown";
         }

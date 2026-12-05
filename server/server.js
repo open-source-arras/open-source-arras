@@ -9,7 +9,7 @@ console.log("Importing modules...\n");
 import { dirname, join } from "path";
 import { readdirSync, existsSync, lstatSync, createReadStream, readFileSync } from "fs";
 import { createServer } from "http";
-import { version } from "../package.json" with { type: "json" };
+import packageJson from "../package.json" with { type: "json" };
 
 import { Worker } from "worker_threads";
 
@@ -190,7 +190,7 @@ const server = createServer(async (req, res) => {
             readString = JSON.stringify(countPlayers);
         } break;
         case "/version": {
-            readString = JSON.stringify({ver: `${version}${Config.dev_build ? "-dev" : ""}`});
+            readString = JSON.stringify({ver: `${packageJson.version}${Config.dev_build ? "-dev" : ""}`});
         } break;
 
         case "/api/getAddonAuthors": {

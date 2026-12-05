@@ -21,6 +21,7 @@ import { loadRooms } from "./loaders/loader.js";
 import { NodeClient } from "./game/nodeClient.js";
 import { GamemodeManager } from "./game/gamemodes/manager.js";
 import { ServerTravelHandler } from "./game/addons/serverTravel.js";
+import { initKeyCommands } from "./game/addons/keyCommands.js";
 
 // Gamemode names
 const getName = (name, data) => {
@@ -108,10 +109,10 @@ const getName = (name, data) => {
 
 // Here is our actual game server
 export class GameServer {
-    constructor(host, gamemode, region, location, webProperties, serverProperties, isfeatured, isHidden, isPrivate, parentPort, launchedOnMainServer) {
+    constructor(host, gamemode, region, location, webProperties, serverProperties = {}, isfeatured, isHidden, isPrivate, parentPort, launchedOnMainServer) {
         // Override the default settings in Config.js.
-        Object.keys(serverProperties).forEach((key) => {
-            Config[key] = serverProperties[key];
+        Object.entries(serverProperties).forEach(([key, value]) => {
+            Config[key] = value;
         });
 
         // Define host, port, gamemode, region, and publicly define webProperties, and serverProperties.
@@ -157,6 +158,7 @@ export class GameServer {
         this.editor = new Editor(this);
         this.gameHandler = new GameHandler(this);
         this.gameSpeedCheckHandler = new Speedcheckloop(this);
+        initKeyCommands(); // TODO: Add config for disabling this
 
         // Modify the console log with an instance index on it.
         if (!launchedOnMainServer) {

@@ -868,20 +868,6 @@ function makeHitbox(wall) {
     wall.hitboxRadius = distance;
 };
 
-const wallTypes = [
-    { color: "grey", label: "Wall",    alpha: 1, class: "wall" },
-    { color: "red", label: "deadly",  alpha: 1, class: "deadlyWall" },
-    { color: "green", label: "heal",    alpha: 1, class: "healingWall" },
-    { color: "pureBlack", label: "bouncy",  alpha: 1, class: "bouncyWall" },
-    { color: "pink",  label: "breaker", alpha: 1, class: "breakerWall" },
-    { color: "teal",  label: "chunks",  alpha: 1, class: "chunksWall" },
-    { color: "gold", label: "optical", alpha: 1, class: "opticalWall" },
-    { color: "darkGrey", label: "!up",     alpha: 1, class: "oneWayWallUp" },
-    { color: "darkGrey", label: "!down",   alpha: 1, class: "oneWayWallDown" },
-    { color: "darkGrey", label: "!left",   alpha: 1, class: "oneWayWallLeft" },
-    { color: "darkGrey", label: "!right",  alpha: 1, class: "oneWayWallRight" }
-];
-
 function becomeBulletChildren(socket, player, exit, newgui) {
     const a = player.body.bulletchildren[player.body.bulletchildren.length - 1];
     if (a !== undefined && a !== null) {
@@ -940,4 +926,4 @@ function loadAllMockups(logText = true) {
     }
 };
 
-export { Events, Config, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, key, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, Class, tileClass, classMap, ensureIsClass, ensureIsManager, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, convertExportsToClass, makeHitbox, wallTypes, becomeBulletChildren, loadAllMockups, clearClasses };
+export { Events, Config, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, key, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, Class, tileClass, classMap, ensureIsClass, ensureIsManager, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, convertExportsToClass, makeHitbox, becomeBulletChildren, loadAllMockups, clearClasses };

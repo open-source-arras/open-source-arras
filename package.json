@@ -4,7 +4,7 @@
   "type": "module",
   "main": "server/server.js",
   "scripts": {
-    "start": "node server/server.js --experimental-specifier-resolution=node",
+    "start": "node server/server.js",
     "control": "node server/control/main.js",
     "bot": "node bot/index.js",
     "test:control": "node --test \"server/control/test/*.test.js\"",
