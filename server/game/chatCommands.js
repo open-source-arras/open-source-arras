@@ -131,10 +131,6 @@ const commands = [
         description: "Show your linked Discord identity.",
         permissionLevel: 0,
         run: ({ socket }) => {
-            if (!socket.discordId) {
-                socket.talk("m", 4_000, "No linked account. Use $auth CODE.");
-                return;
-            }
             let body = socket.player && socket.player.body;
             let skill = body && body.skill;
             let kills = (body && body.killCount) || {};
@@ -148,7 +144,7 @@ const commands = [
                 `- Age: ${hours}h ${minutes}m ${seconds}s`,
                 `- Kills: ${kills.solo || 0}/${kills.assists || 0}/${kills.bosses || 0}/${kills.polygons || 0}`,
                 `- Build: ${skill ? skill.raw.join("/") : ""}`,
-                `- Identity: ${socket.discordUsername || "<unknown>"} - ${socket.discordId}`
+                `- Identity: ${socket.discordId ? `${socket.discordUsername || "<unknown>"} - ${socket.discordId}` : "<unknown>"}`
             ];
             let level = socket.status.permissionLevel || 0;
             if (level > 3) lines.push(`- Access Level: ${level}`);
