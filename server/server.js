@@ -23,12 +23,10 @@ import { WebSocketServer } from "ws";
 import { snapshotToList } from "./control/serverList.js";
 
 // Load definitions and tile definitions
-new DefinitionCombiner(
-    {
-        groups: join(dirname(), "./lib/definitions/groups"),
-        addonsFolder: join(dirname(), "./lib/definitions/entityAddons")
-    }
-).loadDefinitions();
+new DefinitionCombiner({
+    groups: join(dirname(), "./lib/definitions/groups"),
+    addonsFolder: join(dirname(), "./lib/definitions/entityAddons")
+}).loadDefinitions();
 loadRooms(true);
 
 // Optionally load all mockups if enabled in configuration
