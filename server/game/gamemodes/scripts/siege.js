@@ -338,7 +338,7 @@ class Siege {
                     spookyEye.define("hwEye");
                     spookyEye.define({FACING_TYPE: ["manual", {angle: ran.randomAngle()}]});
                     spookyEye.SIZE = eyeSize;
-                    spookyEye.minimapColor = 18;
+                    spookyEye.minimapColor = "white";
                 }
             });
         }

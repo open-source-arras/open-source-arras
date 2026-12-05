@@ -44,7 +44,7 @@ let Portal = class {
         this.body.settings.destination = this.destination;
         this.body.allowedOnMinimap = true;
         this.body.alwaysShowOnMinimap = true;
-        this.body.minimapColor = 19;
+        this.body.minimapColor = "pureBlack";
         let updateInterval = setInterval(async() => {
             let data = await getServer({ip: this.ip, id: this.id});
             if (data) {

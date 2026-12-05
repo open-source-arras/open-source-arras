@@ -42,9 +42,9 @@ class bulletEntity { // Basically an (Entity) but with heavy limitations to impr
         this.guns = new Map();
         this.children = [];
         this.bulletchildren = [];
-        this.glow = { radius: null, color: new Color(-1).compiled, alpha: 1, recursion: 1 };
+        this.glow = { radius: null, color: new Color("mirror").compiled, alpha: 1, recursion: 1 };
         this.necro = () => {};
-        this.color = new Color(16);
+        this.color = new Color("grey");
         this.define("genericEntity");
         this.maxSpeed = 0;
         this.facing = 0;
