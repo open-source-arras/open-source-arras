@@ -12,7 +12,7 @@ var gameDraw = {
     hex2decimal: (h) => {
         return parseInt(h, 16);
     }, // convert a hex value to decimal
-    mixColors: (function() {
+    mixColors: (function () {
         const mixCache = new Map();
         const intCache = new Map();
         return function mixColor(hex1, hex2, mix = 0.5) {
@@ -34,14 +34,14 @@ var gameDraw = {
             const g1 = (c1 >> 8) & 0xFF;
             const b1 = c1 & 0xFF;
             const result = ((1 << 24) | (((r1 + (((c2 >> 16) & 0xFF) - r1) * mix) | 0) << 16) | (((g1 + (((c2 >> 8) & 0xFF) - g1) * mix) | 0) << 8) | ((b1 + ((c2 & 0xFF) - b1) * mix) | 0));
-            const hex = `#${(result & 0xFFFFFF).toString(16).padStart(6, "0")}`;
+            const hex = "#" + (result & 0xFFFFFF).toString(16).padStart(6, "0");
             mixCache.set(key, hex);
             return hex;
-        };
+        }
     })(),
 
     hslToRgb: (h, s, l) => {
-        let r; let g; let b;
+        let r, g, b;
         if (s === 0) {
             r = g = b = l; // achromatic
         } else {
@@ -51,21 +51,21 @@ var gameDraw = {
             g = gameDraw.hueToRgb(p, q, h);
             b = gameDraw.hueToRgb(p, q, h - 1 / 3);
         }
-        return `#${
-            Math.round(r * 255).toString(16).padStart(2, "0")
-        }${Math.round(g * 255).toString(16).padStart(2, "0")
-        }${Math.round(b * 255).toString(16).padStart(2, "0")}`;
+        return "#" +
+            Math.round(r * 255).toString(16).padStart(2, "0") +
+            Math.round(g * 255).toString(16).padStart(2, "0") +
+            Math.round(b * 255).toString(16).padStart(2, "0");
     },
     rgbToHsl: (rgb) => {
-        let r; let g; let b; let h; let s; let l;
+        let r, g, b, h, s, l;
 
         r = parseInt(rgb.substring(1, 3), 16) / 255;
         g = parseInt(rgb.substring(3, 5), 16) / 255;
         b = parseInt(rgb.substring(5, 7), 16) / 255;
 
-        const cmax = Math.max(r, g, b);
-        const cmin = Math.min(r, g, b);
-        const deltaC = cmax - cmin;
+        let cmax = Math.max(r, g, b);
+        let cmin = Math.min(r, g, b);
+        let deltaC = cmax - cmin;
 
         // Hue
         switch (true) {
@@ -83,32 +83,21 @@ var gameDraw = {
                 break;
         }
         // Brightness
-        l = (cmax + cmin) / 2;
+        l = (cmax + cmin) / 2
         // Saturation
-        if (deltaC == 0) {
+        if (deltaC == 0)
             s = 0;
-        } else {
+        else
             s = deltaC / (1 - Math.abs(2 * l - 1));
-        }
 
         return [h, s, l];
     },
     hueToRgb: (p, q, t) => {
-        if (t < 0) {
-            t += 1;
-        }
-        if (t > 1) {
-            t -= 1;
-        }
-        if (t < 0.166) {
-            return p + (q - p) * 6 * t;
-        }
-        if (t < 0.5) {
-            return q;
-        }
-        if (t < 0.666) {
-            return p + (q - p) * (2 / 3 - t) * 6;
-        }
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 0.166) return p + (q - p) * 6 * t;
+        if (t < 0.5) return q;
+        if (t < 0.666) return p + (q - p) * (2 / 3 - t) * 6;
         return p;
     },
     clamp: (n, lower, upper) => {
@@ -118,16 +107,14 @@ var gameDraw = {
     colorCache: {},
     teamColors: [10, 11, 12, 15, 25, 26, 27, 28, "blue", "green", "red", "magenta", "mustard", "tangerine", "brown", "cyan"],
     getRainbowTeamColor: (colorNumber) => {
-        const index = gameDraw.teamColors.indexOf(util.isNumeric(colorNumber) ? parseInt(colorNumber) : colorNumber);
-        if (index < 0) {
-            return gameDraw.animatedColor.rainbow;
-        }
+        let index = gameDraw.teamColors.indexOf(util.isNumeric(colorNumber) ? parseInt(colorNumber) : colorNumber);
+        if (index < 0) return gameDraw.animatedColor.rainbow;
         return gameDraw.animatedColor.rainbowTeams[index % (gameDraw.teamColors.length / 2)];
     },
     modifyColor: (color, base = "16 0 1 0 false") => {
         // Split into array
-        const colorDetails = color.split(" ");
-        const baseDetails = base.split(" ");
+        let colorDetails = color.split(" "),
+            baseDetails = base.split(" ");
 
         // Color mirroring
         if (colorDetails[0] === "-1" || colorDetails[0] === "mirror") {
@@ -138,28 +125,24 @@ var gameDraw = {
         }
 
         // Exit if calculated already
-        const colorId = colorDetails.join(" ");
-        if (config.game.rainbowTeamColors && gameDraw.teamColors.includes(util.isNumeric(colorDetails[0]) ? parseInt(colorDetails[0]) : colorDetails[0])) {
-            return gameDraw.getRainbowTeamColor(colorDetails[0]);
-        }
-        const cachedColor = gameDraw.colorCache[colorId];
-        if (cachedColor != undefined) {
-            return cachedColor;
-        }
+        let colorId = colorDetails.join(" ");
+        if (config.game.rainbowTeamColors && gameDraw.teamColors.includes(util.isNumeric(colorDetails[0]) ? parseInt(colorDetails[0]) : colorDetails[0])) return gameDraw.getRainbowTeamColor(colorDetails[0]);
+        let cachedColor = gameDraw.colorCache[colorId];
+        if (cachedColor != undefined) return cachedColor;
 
         // Get HSL values
-        const baseColor = gameDraw.rgbToHsl(gameDraw.getColor(colorDetails[0]) ?? colorDetails[0]);
+        let baseColor = gameDraw.rgbToHsl(gameDraw.getColor(colorDetails[0]) ?? colorDetails[0]);
 
         // Get color config
-        const hueShift = parseFloat(colorDetails[1]) / 360;
-        const saturationShift = parseFloat(colorDetails[2]);
-        const brightnessShift = parseFloat(colorDetails[3]) / 100;
-        const allowBrightnessInvert = colorDetails[4] == "true";
+        let hueShift = parseFloat(colorDetails[1]) / 360,
+            saturationShift = parseFloat(colorDetails[2]),
+            brightnessShift = parseFloat(colorDetails[3]) / 100,
+            allowBrightnessInvert = colorDetails[4] == "true";
 
         // Apply config
-        const finalHue = (baseColor[0] + hueShift) % 1;
-        const finalSaturation = gameDraw.clamp(baseColor[1] * saturationShift, 0, 1);
-        let finalBrightness = baseColor[2] + brightnessShift;
+        let finalHue = (baseColor[0] + hueShift) % 1,
+            finalSaturation = gameDraw.clamp(baseColor[1] * saturationShift, 0, 1),
+            finalBrightness = baseColor[2] + brightnessShift;
 
         if (allowBrightnessInvert && (finalBrightness > 1 || finalBrightness < 0)) {
             finalBrightness -= brightnessShift * 2;
@@ -167,32 +150,26 @@ var gameDraw = {
         finalBrightness = gameDraw.clamp(finalBrightness, 0, 1);
 
         // Gaming.
-        const finalColor = gameDraw.hslToRgb(finalHue, finalSaturation, finalBrightness);
-        if (!gameDraw.animatedColors[colorDetails[0]]) {
-            gameDraw.colorCache[colorId] = finalColor;
-        }
+        let finalColor = gameDraw.hslToRgb(finalHue, finalSaturation, finalBrightness);
+        if (!gameDraw.animatedColors[colorDetails[0]]) gameDraw.colorCache[colorId] = finalColor;
         return finalColor;
     },
 
     getRainbow: (a, b, c = 0.5) => {
-        if (0 >= c) {
-            return a;
-        }
-        if (1 <= c) {
-            return b;
-        }
-        const f = 1 - c;
+        if (0 >= c) return a;
+        if (1 <= c) return b;
+        let f = 1 - c;
         a = parseInt(a.slice(1, 7), 16);
         b = parseInt(b.slice(1, 7), 16);
         return (
-            `#${
-                (
-                    (((a & 16711680) * f + (b & 16711680) * c) & 16711680) |
-                    (((a & 65280) * f + (b & 65280) * c) & 65280) |
-                    (((a & 255) * f + (b & 255) * c) & 255)
-                )
-                    .toString(16)
-                    .padStart(6, "0")}`
+            "#" +
+            (
+                (((a & 16711680) * f + (b & 16711680) * c) & 16711680) |
+                (((a & 65280) * f + (b & 65280) * c) & 65280) |
+                (((a & 255) * f + (b & 255) * c) & 255)
+            )
+                .toString(16)
+                .padStart(6, "0")
         );
     },
     animatedColor: {
@@ -207,24 +184,24 @@ var gameDraw = {
         magenta: ""
     },
     reanimateColors: () => {
-        const now = Date.now();
+        let now = Date.now(),
 
-        const five_bars = Math.floor((now % 2000) / 400);
-        const three_bars = Math.floor((now % 2000) * 3 / 2000);
-        const blinker = 150 > now % 300;
+        five_bars = Math.floor((now % 2000) / 400),
+        three_bars = Math.floor((now % 2000) * 3 / 2000),
+        blinker = 150 > now % 300,
 
-        const rainbow_transition = (now / 6000) % 1;
+        rainbow_transition = (now / 6000) % 1,
 
-        const ratio = (Math.sin(now / 2000 * Math.PI)) / 2 + 0.5;
-        const light_purple = { h: 258 / 360, s: 1, l: 0.84 };
-        const purple = { h: 265 / 360, s: 0.69, l: 0.47 };
+        ratio = (Math.sin(now / 2000 * Math.PI)) / 2 + 0.5,
+        light_purple = { h: 258 / 360, s: 1, l: 0.84 },
+        purple = { h: 265 / 360, s: 0.69, l: 0.47 },
 
-        const trans_pink = "#f7a8b8";
-        const trans_blue = "#55cdfc";
-        const trans_white = "#FFFFFF";
+        trans_pink = "#f7a8b8",
+        trans_blue = "#55cdfc",
+        trans_white = "#FFFFFF";
 
         gameDraw.animatedColor.rainbow = gameDraw.hslToRgb(rainbow_transition, 0.75, 0.5);
-        const teamCount = gameDraw.teamColors.length / 2;
+        let teamCount = gameDraw.teamColors.length / 2;
         gameDraw.animatedColor.rainbowTeams = Array.from({ length: teamCount }, (_, i) =>
             gameDraw.hslToRgb((rainbow_transition + i / teamCount) % 1, 0.75, 0.5)
         );
@@ -251,18 +228,10 @@ var gameDraw = {
         aeBoss_magenta: true
     },
     getColor: (colorNumber, ctx, x1, y1, x2, y2) => {
-        if (colorNumber == undefined || colorNumber == null) {
-            return gameDraw.color.black;
-        }
-        if (colorNumber[0] == "#") {
-            return colorNumber;
-        }
-        if (util.isNumeric(colorNumber)) {
-            colorNumber = parseInt(colorNumber);
-        }
-        if (config.game.rainbowTeamColors && gameDraw.teamColors.includes(colorNumber)) {
-            return gameDraw.getRainbowTeamColor(colorNumber);
-        }
+        if (colorNumber == undefined || colorNumber == null) return gameDraw.color.black;
+        if (colorNumber[0] == "#") return colorNumber;
+        if (util.isNumeric(colorNumber)) colorNumber = parseInt(colorNumber);
+        if (config.game.rainbowTeamColors && gameDraw.teamColors.includes(colorNumber)) return gameDraw.getRainbowTeamColor(colorNumber);
         // Gradient color
         if (colorNumber.gradient && ctx) {
             try {
@@ -271,9 +240,9 @@ var gameDraw = {
                 const gy1 = (y1 ?? 0);
                 const gx2 = (x2 ?? 0);
                 const gy2 = (y2 ?? 0);
-
-                const gradient = ctx.createLinearGradient(gx1, gy1, gx2, gy2);
-
+                
+                let gradient = ctx.createLinearGradient(gx1, gy1, gx2, gy2);
+                
                 // Color stops remain at same percentages
                 for (let i = 0; i < colorNumber.asset.length; i++) {
                     gradient.addColorStop(i, gameDraw.getColor(colorNumber.asset[i].color));
@@ -413,10 +382,8 @@ var gameDraw = {
         }
     },
     getColorDark: (givenColor) => {
-        const dark = config.graphical.neon ? gameDraw.color.white : (gameDraw.color.borderColor ?? gameDraw.color.black);
-        if (config.graphical.darkBorders) {
-            return dark;
-        }
+        let dark = config.graphical.neon ? gameDraw.color.white : (gameDraw.color.borderColor ?? gameDraw.color.black);
+        if (config.graphical.darkBorders) return dark;
         // Ensure givenColor is a valid hex string
         if (typeof givenColor !== "string" || !givenColor.startsWith("#") || givenColor.length !== 7) {
             // Try to resolve it using getColor
@@ -447,6 +414,6 @@ var gameDraw = {
             context.strokeStyle = gameDraw.getColorDark(givenColor);
         }
     }
-};
+}
 
-export { gameDraw };
+export { gameDraw }

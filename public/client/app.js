@@ -14,75 +14,69 @@ import * as socketStuff from "./socketinit.js";
 const THEME_PALETTE_KEYS = [
     "teal", "lgreen", "orange", "yellow", "aqua", "pink", "vlgrey", "lgrey",
     "guiwhite", "black", "blue", "green", "red", "gold", "purple", "magenta",
-    "grey", "dgrey", "white", "guiblack"
+    "grey", "dgrey", "white", "guiblack",
 ];
 const THEME_V1_MAGIC = "\x6a\xba\xda\xb3\xf0";
 const SHADOW_DEPTH = 0.6;
 const SIDE_BORDER = 0.5;
 
-(async function(util, global, config, Canvas, color, gameDraw, socketStuff, keybinderHandler) {
-    const { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
+(async function (util, global, config, Canvas, color, gameDraw, socketStuff, keybinderHandler) {
+    let { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
     // Get the changelog
-    fetch("CHANGELOG.md", { cache: "no-cache" }).then((response) => response.text()).then((response) => {
+    fetch("CHANGELOG.md", { cache: "no-cache" }).then(response => response.text()).then(response => {
         let b = [];
         var c = [];
-        for (const d of response.split("\n")) {
+        for (let d of response.split("\n"))
             0 !== d.length &&
             ((response = d.charAt(0)),
             "#" === response
-                ? (b.push(c), (c = [d.slice(1).trim()]))
-                : "-" === response
-                    ? c.push(d.slice(1).trim())
-                    : (c[c.length - 1] += ` ${d.trim()}`));
-        }
+            ? (b.push(c), (c = [d.slice(1).trim()]))
+            : "-" === response
+            ? c.push(d.slice(1).trim())
+            : (c[c.length - 1] += " " + d.trim()))
         b.push(c);
-        for (c = 0; c < b.length;) {
+        for (c = 0; c < b.length; ) {
             if (addChangelog(b[c], 157248e5)) {
                 c++;
                 continue;
             }
             b = b.slice(c);
-            const d = addChangelog([
+            let d = addChangelog([
                 "Older Changelogs",
-                "<a class=\"view-older-changelogs\" href=\"javascript:;\">Click here to load changelogs more than 6 months old.</a>"
+                '<a class="view-older-changelogs" href="javascript:;">Click here to load changelogs more than 6 months old.</a>',
             ]);
             [c] = d.getElementsByClassName("view-older-changelogs");
             c.addEventListener("click", () => {
                 d.remove();
-                for (const g of b) {
-                    addChangelog(g);
-                }
+                for (let g of b) addChangelog(g);
             });
             break;
         }
     });
 
     global.clearUpgrades = (clearNow = false) => {
-        if (clearNow) {
-            gui.upgrades = [];
-        } else {
+        if (clearNow) gui.upgrades = [];
+        else {
             global.pullUpgradeMenu = true;
-            const loop = setInterval(() => {
+            let loop = setInterval(() => {
                 if (upgradeMenu.get() < (-global.columnCount * 3) * 0.9999) {
                     global.pullUpgradeMenu = false;
                     gui.upgrades = [];
                     clearInterval(loop);
                 }
-            }, 10);
+            }, 10)
         }
-    };
+    }
 
-    global.setDmcaMode = (enabled) => {
+    global.setDmcaMode = enabled => {
         config.game.dmcaMode = enabled;
         global.cached = {};
         global.generateTankTree = true;
-        for (const upgrade of gui.upgrades) {
-            upgrade[2] = util.requestEntityImage(upgrade[2], gui.color);
-        }
+        for (const upgrade of gui.upgrades) upgrade[2] = util.requestEntityImage(upgrade[2], gui.color);
     };
 
     // Build the leaderboard object
-    const leaderboardEntries = {};
+    let leaderboardEntries = {};
     let leaderboardUpdate = 0;
     global.canUpgrade = false;
     global.canSkill = false;
@@ -91,13 +85,13 @@ const SIDE_BORDER = 0.5;
     global.time = 0;
     global.guntime = 0;
 
-    var upgradeSpin = 0;
-    var lastPing = 0;
-    var lasttick = 0;
-    var fovlasttick = 0;
+    var upgradeSpin = 0,
+        lastPing = 0,
+        lasttick = 0,
+        fovlasttick = 0;
 
     // Tips setup :D
-    const tips = global.tips[Math.floor(Math.random() * global.tips.length)];
+    let tips = global.tips[Math.floor(Math.random() * global.tips.length)];
     global.tips = tips[Math.floor(Math.random() * tips.length)];
 
     // Window setup <3
@@ -117,26 +111,24 @@ const SIDE_BORDER = 0.5;
         // Set up the socket
         global.loadServerSelector(false, "Loading..."); // The code is at ./serverSelectorHandler.js
 
-        fetch("/getServers.json").then((response) => response.json()).then((json) => {
-            if (localStorage.getItem("optShowLocalhostChecked") === "true") {
-                json.unshift({
-                    id: json.some((server) => server.id === "x") ? "localhost" : "x",
-                    ip: "localhost:5000",
-                    players: 0,
-                    maxPlayers: 80,
-                    featured: false,
-                    hidden: false,
-                    private: false,
-                    region: "Local",
-                    location: "Localhost",
-                    gameMode: "Private"
-                });
-            }
+        fetch("/getServers.json").then(response => response.json()).then(json => {
+            if (localStorage.getItem("optShowLocalhostChecked") === "true") json.unshift({
+                id: json.some(server => server.id === "x") ? "localhost" : "x",
+                ip: "localhost:5000",
+                players: 0,
+                maxPlayers: 80,
+                featured: false,
+                hidden: false,
+                private: false,
+                region: "Local",
+                location: "Localhost",
+                gameMode: "Private"
+            });
             global.servers = json;
             global.loadServerSelector(json); // The code is at ./serverSelectorHandler.js
-        }).catch((error) => {
+        }).catch(error => {
             console.error(error);
-        });
+        })
 
         // Retrieve forms
         util.retrieveFromLocalStorage("optName");
@@ -187,18 +179,10 @@ const SIDE_BORDER = 0.5;
         }
         config.game.rainbowTeamColors = localStorage.getItem("optRainbowTeamColorsChecked") === "true";
         const savedBorderChunk = parseFloat(localStorage.getItem("strokeThicknessValue"));
-        if (!isNaN(savedBorderChunk)) {
-            config.graphical.borderChunk = savedBorderChunk;
-        }
-        if (localStorage.getItem("optAutoReconnectChecked") === null) {
-            localStorage.setItem("optAutoReconnectChecked", "false");
-        }
-        if (localStorage.getItem("optChatMessagesChecked") === null) {
-            localStorage.setItem("optChatMessagesChecked", "true");
-        }
-        if (localStorage.getItem("optTankSkinsChecked") === null) {
-            document.getElementById("optTankSkins").checked = true;
-        }
+        if (!isNaN(savedBorderChunk)) config.graphical.borderChunk = savedBorderChunk;
+        if (localStorage.getItem("optAutoReconnectChecked") === null) localStorage.setItem("optAutoReconnectChecked", "false");
+        if (localStorage.getItem("optChatMessagesChecked") === null) localStorage.setItem("optChatMessagesChecked", "true");
+        if (localStorage.getItem("optTankSkinsChecked") === null) document.getElementById("optTankSkins").checked = true;
         // Set default theme
         if (document.getElementById("optColors").value === "") {
             document.getElementById("optColors").value = "normal";
@@ -228,12 +212,12 @@ const SIDE_BORDER = 0.5;
                 "optAutoReconnect",
                 "optBackgroundGrid",
                 "optExtraInfo"
-            ].forEach((i) => {
+            ].forEach(i => {
                 document.getElementById(i).checked = true;
                 util.submitToLocalStorage(i);
             });
             if (global.mobile) {
-                ["showCrosshair", "showJoystick"].forEach((i) => {
+                ["showCrosshair", "showJoystick"].forEach(i => {
                     document.getElementById(i).checked = true;
                     util.submitToLocalStorage(i);
                 });
@@ -247,12 +231,8 @@ const SIDE_BORDER = 0.5;
             util.submitToLocalStorage("optUiScale");
             localStorage.setItem("uiScaleSettings", "true");
         }
-        if (!document.getElementById("optNames").value) {
-            document.getElementById("optNames").value = "inappropriate";
-        }
-        if (!document.getElementById("optCanvas").value) {
-            document.getElementById("optCanvas").value = "auto";
-        }
+        if (!document.getElementById("optNames").value) document.getElementById("optNames").value = "inappropriate";
+        if (!document.getElementById("optCanvas").value) document.getElementById("optCanvas").value = "auto";
         loadSettings();
         // Keybinds stuff
         keybinderHandler.initalize("controlSettings", "resetControls", "keybinds"); // Gameplay keys
@@ -262,15 +242,13 @@ const SIDE_BORDER = 0.5;
 
         // Addon info handler
         try {
-            fetch("/version").then((json) => json.json()).then((ve) => {
+            fetch("/version").then(json => json.json()).then(ve => {
                 global.version = ve.ver;
-                const keyValue = localStorage.getItem("playerKeyInputValue");
+                let keyValue = localStorage.getItem("playerKeyInputValue");
                 (async function() {
-                    const A_response = await fetch(`/api/getAddonAuthors?token=${keyValue}`);
-                    const A_data = await A_response.json().catch(() => false);
-                    if (A_data && Array.isArray(A_data)) {
-                        initalizeAddonAuthors(A_data);
-                    }
+                    let A_response = await fetch(`/api/getAddonAuthors?token=${keyValue}`);
+                    let A_data = await A_response.json().catch(() => false);
+                    if (A_data && Array.isArray(A_data)) initalizeAddonAuthors(A_data);
                 })();
             });
         } catch { };
@@ -280,7 +258,7 @@ const SIDE_BORDER = 0.5;
         document.onkeydown = (e) => {
             if (!(global.gameStart || e.shiftKey || e.ctrlKey || e.altKey)) {
                 keybinderHandler.triggerKey(e);
-                const key = e.code;
+                let key = e.code;
                 if (key === "Enter") {
                     startGame();
                 }
@@ -293,30 +271,28 @@ const SIDE_BORDER = 0.5;
 
     // Tab options
     function initalizeAddonAuthors(data) {
-        const mainDoc = document.getElementById("tabAddons");
+        let mainDoc = document.getElementById("tabAddons");
         mainDoc.innerHTML = "";
-        for (const doc of document.getElementById("optionMenuTabs").children) {
-            if (doc.textContent.toLowerCase() === "addons") {
-                doc.style.display = "";
-            }
+        for (let doc of document.getElementById("optionMenuTabs").children) {
+            if (doc.textContent.toLowerCase() === "addons") doc.style.display = "";
         }
 
         // OSA info
-        const i_div = document.createElement("div");
+        let i_div = document.createElement("div");
         i_div.classList.add("optionsHeader");
         i_div.textContent = `Open Source Arras ${global.version}` + `${global.dev_build ? " (dev build)" : ""}`;
         mainDoc.appendChild(i_div);
 
         // Addon stuff
-        for (const e of data) {
-            const divDoc = document.createElement("div");
+        for (let e of data) {
+            let divDoc = document.createElement("div");
             divDoc.classList.add("optionsHeader");
-            const name = document.createElement("ul");
-            const addonVer = document.createElement("ul");
-            const versionValue = document.createElement("ul2");
-            const author = document.createElement("ul");
-            const authorValue = document.createElement("ul2");
-            const targetVer = document.createElement("ul");
+            let name = document.createElement("ul");
+            let addonVer = document.createElement("ul");
+            let versionValue = document.createElement("ul2");
+            let author = document.createElement("ul");
+            let authorValue = document.createElement("ul2");
+            let targetVer = document.createElement("ul");
 
             name.textContent = e.name;
             addonVer.textContent = "Version: ";
@@ -325,7 +301,7 @@ const SIDE_BORDER = 0.5;
             author.textContent = "Author(s): ";
             authorValue.textContent = "";
             for (let i = 0; i < e.authors.length; i++) {
-                const auth = e.authors[i];
+                let auth = e.authors[i];
                 authorValue.textContent += `${i !== 0 ? ", " : ""}${auth}`;
             }
             author.appendChild(authorValue);
@@ -339,19 +315,19 @@ const SIDE_BORDER = 0.5;
         }
     }
     function menuSettingsHandler() {
-        const menu_mainWrapperHeight = window.getComputedStyle(document.getElementsByClassName("mainWrapper")[0]).getPropertyValue("height").toString();
-        const menu_mainWrapperHeight_padding = window.getComputedStyle(document.getElementsByClassName("mainWrapper")[0]).getPropertyValue("padding").toString();
-        const menu_menuHeight = window.getComputedStyle(document.getElementsByClassName("startMenu")[0]).getPropertyValue("height").toString();
-        const menu_addonScrollHeight = window.getComputedStyle(document.getElementById("tabAddons")).getPropertyValue("height").toString();
+        let menu_mainWrapperHeight = window.getComputedStyle(document.getElementsByClassName("mainWrapper")[0]).getPropertyValue("height").toString();
+        let menu_mainWrapperHeight_padding = window.getComputedStyle(document.getElementsByClassName("mainWrapper")[0]).getPropertyValue("padding").toString();
+        let menu_menuHeight = window.getComputedStyle(document.getElementsByClassName("startMenu")[0]).getPropertyValue("height").toString();
+        let menu_addonScrollHeight = window.getComputedStyle(document.getElementById("tabAddons")).getPropertyValue("height").toString();
 
         // Uncap menu height
         util.retrieveFromLocalStorage("unlimitedMenuHeight");
-        const menu_uncapbutton = document.getElementById("unlimitedMenuHeight");
+        let menu_uncapbutton = document.getElementById("unlimitedMenuHeight");
         let menu_uncap_lessHeight = false;
-        const menu_uncap_lessHeightReach = 750;
+        let menu_uncap_lessHeightReach = 750;
 
-        const menu_uncapClick = () => {
-            const setHeight = (doc, x) => doc.style.maxHeight = doc.style.height = x;
+        let menu_uncapClick = () => {
+            let setHeight = (doc, x) => doc.style.maxHeight = doc.style.height = x;
             if (menu_uncapbutton.checked) {
                 document.getElementById("startMenuSlidingTrigger").style.display = "none";
                 // Thanks to Taureon's "Arras.io - Start Menu Modifier" Greasyfork script. (Modified by AE)
@@ -364,9 +340,7 @@ const SIDE_BORDER = 0.5;
                     if (global.optionsMenuToggle) {
                         document.getElementsByClassName("sliderHolder")[0].classList.remove("slided");
                         document.getElementsByClassName("sliderHolder")[0].classList.add("slided2");
-                    } else {
-                        document.getElementsByClassName("slider")[2].style.opacity = 0;
-                    }
+                    } else document.getElementsByClassName("slider")[2].style.opacity = 0;
                 } else {
                     document.getElementById("tabOptions").classList.add("shadowScroll");
                     document.getElementById("controlSettingsScollbar").classList.add("shadowScroll");
@@ -377,14 +351,10 @@ const SIDE_BORDER = 0.5;
                     document.getElementsByClassName("slider")[2].style.opacity = 1;
                     document.getElementsByClassName("slider")[0].style.opacity = 1;
                 }
-                for (const docs of [".serverSelector", ".slider", ".sliderHolder", ".startMenuHolder", ".startMenuHolder.changelogHolder", ".startMenu", ".mainWrapper", "#startMenuWrapper", "#patchNotes"]) {
+                for (let docs of [".serverSelector", ".slider", ".sliderHolder", ".startMenuHolder", ".startMenuHolder.changelogHolder", ".startMenu", ".mainWrapper", "#startMenuWrapper", "#patchNotes"]) {
                     let doc;
-                    if (docs.startsWith("#")) {
-                        doc = document.getElementById(docs.substring(docs.length, 1));
-                    }
-                    if (docs.startsWith(".")) {
-                        doc = document.getElementsByClassName(docs.substring(docs.length, 1))[0];
-                    }
+                    if (docs.startsWith("#")) doc = document.getElementById(docs.substring(docs.length, 1));
+                    if (docs.startsWith(".")) doc = document.getElementsByClassName(docs.substring(docs.length, 1))[0];
                     switch (docs) {
                         case ".mainWrapper":
                             doc.style.padding = "28px";
@@ -404,9 +374,7 @@ const SIDE_BORDER = 0.5;
                             doc = document.getElementsByClassName("slider")[0];
                             if (menu_uncap_lessHeight) {
                                 setHeight(doc, "calc(100% - 30px)");
-                            } else {
-                                setHeight(doc, "calc(100% - 280px)");
-                            }
+                            } else setHeight(doc, "calc(100% - 280px)");
                             break;
                         case ".sliderHolder":
                             setHeight(doc, "calc(100% - 50px)");
@@ -414,9 +382,7 @@ const SIDE_BORDER = 0.5;
                         case ".serverSelector":
                             if (menu_uncap_lessHeight) {
                                 setHeight(doc, "calc(100% - 170px)");
-                            } else {
-                                setHeight(doc, "calc(100% - 180px)");
-                            }
+                            } else setHeight(doc, "calc(100% - 180px)");
                             break;
                         case ".startMenuHolder.changelogHolder":
                             doc = document.getElementsByClassName("changelogHolder")[0];
@@ -435,14 +401,10 @@ const SIDE_BORDER = 0.5;
                     document.getElementById("tabAddons").style.height = menu_addonScrollHeight;
                     document.getElementById("tabAddons").style.maxHeight = "";
                 }
-                for (const docs of [".serverSelector", ".slider", ".sliderHolder", ".startMenuHolder.changelogHolder", ".startMenu", ".mainWrapper", "#startMenuWrapper", "#patchNotes"]) {
+                for (let docs of [".serverSelector", ".slider", ".sliderHolder", ".startMenuHolder.changelogHolder", ".startMenu", ".mainWrapper", "#startMenuWrapper", "#patchNotes"]) {
                     let doc;
-                    if (docs.startsWith("#")) {
-                        doc = document.getElementById(docs.substring(docs.length, 1));
-                    }
-                    if (docs.startsWith(".")) {
-                        doc = document.getElementsByClassName(docs.substring(docs.length, 1))[0];
-                    }
+                    if (docs.startsWith("#")) doc = document.getElementById(docs.substring(docs.length, 1));
+                    if (docs.startsWith(".")) doc = document.getElementsByClassName(docs.substring(docs.length, 1))[0];
                     switch (docs) {
                         case ".mainWrapper":
                             doc.style.padding = menu_mainWrapperHeight_padding;
@@ -464,9 +426,7 @@ const SIDE_BORDER = 0.5;
                             break;
                         case ".serverSelector":
                             doc.style = "";
-                            if (global.fixedServerSelectorHeight) {
-                                doc.style.height = global.fixedServerSelectorHeight;
-                            }
+                            if (global.fixedServerSelectorHeight) doc.style.height = global.fixedServerSelectorHeight;
                             break;
                         case "#patchNotes":
                             doc.style = "";
@@ -476,13 +436,11 @@ const SIDE_BORDER = 0.5;
             }
             util.submitToLocalStorage("unlimitedMenuHeight");
             global.uncappedMenu = menu_uncapbutton.checked;
-        };
+        }
 
         menu_uncapbutton.onclick = () => menu_uncapClick();
 
-        if (menu_uncapbutton.checked) {
-            menu_uncapClick();
-        }
+        if (menu_uncapbutton.checked) menu_uncapClick();
         setInterval(() => {
             if (menu_uncapbutton.checked) {
                 if (window.innerHeight < menu_uncap_lessHeightReach && !menu_uncap_lessHeight) {
@@ -499,73 +457,62 @@ const SIDE_BORDER = 0.5;
     function customThemeDisplayHandler() {
         // Custom theme handler
         util.retrieveFromLocalStorage("optCustom");
-        const themeValue = document.getElementById("optCustom");
+        let themeValue = document.getElementById("optCustom");
         let customPlate;
-        for (const e of document.getElementById("optColors").children) {
-            if (e.value === "custom") {
-                customPlate = e;
-            }
+        for (let e of document.getElementById("optColors").children) {
+            if (e.value === "custom") customPlate = e;
         }
-        const {name, author} = getThemeDisplayName(themeValue);
-        if (name !== null && author !== null) {
-            customPlate.textContent = `Custom - ${name} ${author}`;
-        }
+        let {name, author} = getThemeDisplayName(themeValue);
+        if (name !== null && author !== null) customPlate.textContent = `Custom - ${name} ${author}`;
         themeValue.addEventListener("input", () => {
-            const {name, author} = getThemeDisplayName(themeValue);
-            if (name !== null && author !== null) {
-                customPlate.textContent = `Custom - ${name} ${author}`;
-            } else {
-                customPlate.textContent = "Custom - Unable to pull name or author.";
-            }
+            let {name, author} = getThemeDisplayName(themeValue);
+            if (name !== null && author !== null) customPlate.textContent = `Custom - ${name} ${author}`; else customPlate.textContent = "Custom - Unable to pull name or author.";
         });
     }
 
     function snowAndFireworkEffects() {
-        const currentDate = new Date();
-        const snowAmount = global.mobile
-            ? 0
-            : Math.max(
-                0,
-                1 -
+        let currentDate = new Date(),
+        snowAmount = global.mobile
+        ? 0
+        : Math.max(
+            0,
+            1 -
                 Math.abs(
-                    currentDate.getTime() -
+                currentDate.getTime() -
                     new Date(currentDate.getFullYear() - (6 > currentDate.getMonth() ? 1 : 0), 11, 25)
                 ) / 20736e5
             );
         if (snowAmount) {
-            const snowCanvas = document.createElement("canvas");
+            let snowCanvas = document.createElement("canvas");
             snowCanvas.style.position = "absolute";
             snowCanvas.style.top = "0";
             document.body.insertBefore(snowCanvas, document.body.firstChild);
-            const b = snowCanvas.getContext("2d");
-            let snows = [];
-            const updateSnow = () => {
+            let b = snowCanvas.getContext("2d"),
+            snows = [],
+            updateSnow = () => {
                 snowCanvas.width !== window.innerWidth && (snowCanvas.width = window.innerWidth);
                 snowCanvas.height !== window.innerHeight && (snowCanvas.height = window.innerHeight);
                 b.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
                 b.fillStyle = "#FFFFFF";
-                for (const snow of snows) {
-                    snow.x += 5 / snow.speed + Math.random();
-                    snow.y += 12.5 / snow.speed + Math.random();
-                    const fade = 2 * Math.min(0.4, 1 - snow.y / snowCanvas.height);
-                    0 < fade
-                        ? ((b.globalAlpha = fade),
-                        b.beginPath(),
-                        b.arc(snow.x, snow.y, snow.speed, 0, 2 * Math.PI),
-                        b.fill())
-                        : (snow.vanished = true);
+                for (let snow of snows) {
+                snow.x += 5 / snow.speed + Math.random();
+                snow.y += 12.5 / snow.speed + Math.random();
+                let fade = 2 * Math.min(0.4, 1 - snow.y / snowCanvas.height);
+                0 < fade
+                    ? ((b.globalAlpha = fade),
+                    b.beginPath(),
+                    b.arc(snow.x, snow.y, snow.speed, 0, 2 * Math.PI),
+                    b.fill())
+                    : (snow.vanished = true);
                 }
                 0.001 * snowCanvas.width * snowAmount > Math.random() &&
                 snows.push({
                     x: snowCanvas.width * (1.5 * Math.random() - 0.5),
                     y: -50 - 100 * Math.random(),
-                    speed: 2 + Math.random() * Math.random() * 7
+                    speed: 2 + Math.random() * Math.random() * 7,
                 });
-                if (global.gameStart) {
-                    snowCanvas.remove();
-                } else {
-                    requestAnimationFrame(updateSnow);
-                }
+                if (global.gameStart) snowCanvas.remove();
+                else requestAnimationFrame(updateSnow);
             };
             setInterval(() => {
                 snows = snows.filter((g) => !g.vanished);
@@ -573,28 +520,28 @@ const SIDE_BORDER = 0.5;
             updateSnow();
         }
         // Firework event for new year
-        const Gd = "en-US" === navigator.language && -7 <= global.timezoneLocation && -4 >= global.timezoneLocation;
-        const Hd = 6 === currentDate.getMonth() && 4 === currentDate.getDate();
-        const Id =
+            let Gd = "en-US" === navigator.language && -7 <= global.timezoneLocation && -4 >= global.timezoneLocation,
+            Hd = 6 === currentDate.getMonth() && 4 === currentDate.getDate(),
+            Id =
             (11 === currentDate.getMonth() && 31 === currentDate.getDate()) ||
             (0 === currentDate.getMonth() && 3 >= currentDate.getDate());
         if (!global.mobile && ((Hd && Gd) || Id)) {
-            const fireworkCanvas = document.createElement("canvas");
+            let fireworkCanvas = document.createElement("canvas");
             fireworkCanvas.style.position = "absolute";
             fireworkCanvas.style.top = "0";
             document.body.insertBefore(fireworkCanvas, document.body.firstChild);
-            const b = fireworkCanvas.getContext("2d");
-            const d = () => {
-                const k =
-                    "164,14,14 230,80,0 230,119,0 47,127,51 23,78,166 123,31,163".split(
-                        " "
-                    );
+            let b = fireworkCanvas.getContext("2d"),
+            d = () => {
+                let k =
+                "164,14,14 230,80,0 230,119,0 47,127,51 23,78,166 123,31,163".split(
+                    " "
+                );
                 return k[Math.floor(Math.random() * k.length)];
-            };
-            let fireworks = [];
-            const updateFireworks = () => {
-                if (fireworkCanvas.width !== window.innerWidth || fireworkCanvas.height !== window.innerHeight) {
-                    (fireworkCanvas.width = window.innerWidth),
+            },
+            fireworks = [],
+            updateFireworks = () => {
+                if (fireworkCanvas.width !== window.innerWidth || fireworkCanvas.height !== window.innerHeight)
+                (fireworkCanvas.width = window.innerWidth),
                     (fireworkCanvas.height = window.innerHeight),
                     (fireworks = []),
                     b.clearRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
@@ -602,14 +549,13 @@ const SIDE_BORDER = 0.5;
                     b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
                     (b.lineWidth = 2.5),
                     (b.lineCap = "round");
-                }
                 b.globalCompositeOperation = "destination-out";
                 b.fillStyle = "rgba(0,0,0,0.15)";
                 b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height);
                 b.globalCompositeOperation = "lighter";
                 for (var firework of fireworks) {
-                    var l = firework.x;
-                    var t = firework.y;
+                    var l = firework.x,
+                        t = firework.y;
                     firework.H += 0.2;
                     firework.x += firework.M;
                     firework.y += firework.H;
@@ -629,20 +575,20 @@ const SIDE_BORDER = 0.5;
                             t = 0.5 * Math.random() + 3;
                             f = 25 + 5 * Math.random();
                             for (var h = 0; 2 > h; h++) {
-                                const p = d();
+                                let p = d();
                                 for (let r = 0; r < l; r++) {
-                                    const v = ((r + Math.random()) / l) * Math.PI * 2;
-                                    const P = t + 0.5 * Math.random();
-                                    fireworks.push({
-                                        color: p,
-                                        x: firework.x,
-                                        y: firework.y,
-                                        M: Math.cos(v) * P,
-                                        H: -0.8 + Math.sin(v) * P,
-                                        time: f + 2 * Math.random(),
-                                        Oa: false,
-                                        vanished: false
-                                    });
+                                let v = ((r + Math.random()) / l) * Math.PI * 2,
+                                    P = t + 0.5 * Math.random();
+                                fireworks.push({
+                                    color: p,
+                                    x: firework.x,
+                                    y: firework.y,
+                                    M: Math.cos(v) * P,
+                                    H: -0.8 + Math.sin(v) * P,
+                                    time: f + 2 * Math.random(),
+                                    Oa: false,
+                                    vanished: false,
+                                });
                                 }
                             }
                         }
@@ -663,13 +609,10 @@ const SIDE_BORDER = 0.5;
                     H: f,
                     time: h,
                     Oa: true,
-                    vanished: false
+                    vanished: false,
                 }));
-                if (global.gameStart) {
-                    a.remove();
-                } else {
-                    requestAnimationFrame(updateFireworks);
-                }
+                if (global.gameStart) a.remove();
+                else requestAnimationFrame(updateFireworks);
             };
             setInterval(() => {
                 fireworks = fireworks.filter((k) => !k.vanished);
@@ -699,12 +642,11 @@ const SIDE_BORDER = 0.5;
     window.resizeEvent = resizeEvent;
     global.canvas = new Canvas();
     var c = global.canvas.cv;
-    var fullScreenWidth = global.screenWidth; var
-        fullScreenHeight = global.screenHeight;
+    var fullScreenWidth = global.screenWidth, fullScreenHeight = global.screenHeight;
     var ctx = [
         document.getElementById("gameCanvas-background").getContext("2d"),
         document.getElementById("gameCanvas-gameplay").getContext("2d"),
-        document.getElementById("gameCanvas-gui").getContext("2d")
+        document.getElementById("gameCanvas-gui").getContext("2d"),
     ];
     var c2 = document.createElement("canvas");
     var ctx2 = c2.getContext("2d");
@@ -725,31 +667,29 @@ const SIDE_BORDER = 0.5;
             },
             get: (round = false) => {
                 display = util.lerp(display, value, lerpValue, syncWithfps);
-                if (Math.abs(value - display) < 0.1 && round) {
-                    display = value;
-                }
+                if (Math.abs(value - display) < 0.1 && round) display = value;
                 return display;
             },
             force: (val) => {
                 display = value = val;
-            }
+            },
         };
     };
     global.Smoothbar = Smoothbar;
 
     function AdvancedSmoothBar(a, b, d = 3) {
         let value = a;
-        const speed = b;
-        const h = d;
+        let speed = b;
+        let h = d;
         let time = Date.now();
         let display;
         let S = display = a;
-        const set = (a) => {
+        let set = (a) => {
             value !== a &&
-            ((S = get()), (value = a), (time = Date.now()));
+                ((S = get()), (value = a), (time = Date.now()));
         };
-        const get = () => {
-            const a = (Date.now() - time) / 1e3;
+        let get = () => {
+            let a = (Date.now() - time) / 1e3;
             return (display =
                 a >= speed ? value : S + (value - S) * Math.pow(a / speed, 1 / h));
         };
@@ -758,83 +698,74 @@ const SIDE_BORDER = 0.5;
             get: () => get(),
             force: (val) => {
                 display = value = val;
-            }
-        };
+            },
+        }
     };
 
     // Prepare the player
     global.player = global.initPlayer();
     function calculateTarget() {
-        if (!global.canvas.mouseMoved) {
-            return;
-        }
+        if (!global.canvas.mouseMoved) return;
         global.target.x = global.mouse.x - (global.player.screenx / global.screenWidth * global.canvas.width + global.canvas.width / 2);
         global.target.y = global.mouse.y - (global.player.screeny / global.screenHeight * global.canvas.height + global.canvas.height / 2);
-        if (global.canvas.reverseDirection) {
-            global.reverseTank = -1;
-        } else {
-            global.reverseTank = 1;
-        }
+        if (global.canvas.reverseDirection) global.reverseTank = -1;
+        else global.reverseTank = 1;
         global.target.x *= global.screenWidth / global.canvas.width;
         global.target.y *= global.screenHeight / global.canvas.height;
         return global.target;
     };
 
-    const CalcScreenSize = () => Math.max(global.vscreenSize, (16 / 9) * global.vscreenSizey) / global.player.renderv;
-    const handleScreenDistance = (alpha, instance, fade = true) => {
-        const indexes = instance.index.split("-");
-        const m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
-        switch (fade) {
-            case true:
-                GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
-                (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
-                (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
-                break;
-            case false:
-                let size = instance.size;
-                size *= m.position.axis;
-                const realSize = size.toFixed(0);
-                alpha *= GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, parseInt(realSize));
-                break;
-        }
-        return alpha;
-    };
-    const GetScreenDistance = (a, b, d) => {
-        d += 6;
-        const e = 2 * CalcScreenSize();
-        return (
-            (a + d) * e > -global.vscreenSize &&
-            (a - d) * e < global.vscreenSize &&
-            (b + d) * e > -global.vscreenSizey &&
-            (b - d) * e < global.vscreenSizey
-        );
-    };
-    const GetScreenDistanceF = (a, b) => {
-        b += 6;
-        const d = 2 * CalcScreenSize();
-        return Math.max(
-            0,
-            Math.min(1, 2 + (-a + global.vscreenSize / d) / b, 2 + (a + global.vscreenSize / d) / b)
-        );
-    };
-    const GetScreenDistanceV = (a, b) => {
-        b += 6;
-        const d = 2 * CalcScreenSize();
-        return Math.max(
-            0,
-            Math.min(1, 2 + (a + global.vscreenSizey / d) / b, 2 + (-a + global.vscreenSizey / d) / b)
-        );
-    };
+    let CalcScreenSize = () => Math.max(global.vscreenSize, (16 / 9) * global.vscreenSizey) / global.player.renderv,
+        handleScreenDistance = (alpha, instance, fade = true) => {
+            let indexes = instance.index.split("-"),
+            m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
+            switch (fade) {
+                case true:
+                    GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
+                    (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
+                    (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
+                    break;
+                case false:
+                    let size = instance.size;
+                    size *= m.position.axis;
+                    let realSize = size.toFixed(0);
+                    alpha *= GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, parseInt(realSize));
+                    break;
+            }
+            return alpha;
+        },
+        GetScreenDistance = (a, b, d) => {
+            d += 6;
+            let e = 2 * CalcScreenSize();
+            return (
+                (a + d) * e > -global.vscreenSize &&
+                (a - d) * e < global.vscreenSize &&
+                (b + d) * e > -global.vscreenSizey &&
+                (b - d) * e < global.vscreenSizey
+            );
+        },
+        GetScreenDistanceF = (a, b) => {
+            b += 6;
+            let d = 2 * CalcScreenSize();
+            return Math.max(
+                0,
+                Math.min(1, 2 + (-a + global.vscreenSize / d) / b, 2 + (a + global.vscreenSize / d) / b)
+            );
+        },
+        GetScreenDistanceV = (a, b) => {
+            b += 6;
+            let d = 2 * CalcScreenSize();
+            return Math.max(
+                0,
+                Math.min(1, 2 + (a + global.vscreenSizey / d) / b, 2 + (-a + global.vscreenSizey / d) / b)
+            );
+        };
 
     function parseThemeV1(string) {
         const data = atob(string.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"));
-        if (!data.startsWith(THEME_V1_MAGIC)) {
-            return null;
-        }
+        if (!data.startsWith(THEME_V1_MAGIC)) return null;
         let off = 5;
-        if (data.charCodeAt(off++) !== 1) {
-            return null;
-        }
+        if (data.charCodeAt(off++) !== 1) return null;
         const nameLen = data.charCodeAt(off++);
         const name = data.slice(off, off + nameLen) || "Unknown Theme";
         off += nameLen;
@@ -855,17 +786,11 @@ const SIDE_BORDER = 0.5;
         }
         const border = data.charCodeAt(off++) / 0xff;
         const neon = data.charCodeAt(off) === 1;
-        if (!table.length) {
-            return null;
-        }
+        if (!table.length) return null;
         const content = { paletteSize: table.length, border, neon };
-        if (special.length) {
-            content.borderColor = `#${(special[0] & 0xffffff).toString(16).padStart(6, "0")}`;
-        }
+        if (special.length) content.borderColor = "#" + (special[0] & 0xffffff).toString(16).padStart(6, "0");
         THEME_PALETTE_KEYS.forEach((key, i) => {
-            if (i < table.length) {
-                content[key] = `#${(table[i] & 0xffffff).toString(16).padStart(6, "0")}`;
-            }
+            if (i < table.length) content[key] = "#" + (table[i] & 0xffffff).toString(16).padStart(6, "0");
         });
         return { name, author, content };
     }
@@ -873,44 +798,36 @@ const SIDE_BORDER = 0.5;
     function parseTheme(string, logError = true) {
         try {
             const v1 = parseThemeV1(string);
-            if (v1) {
-                return v1;
-            }
+            if (v1) return v1;
         } catch { }
         // Decode from base64
         try {
             var stripped = string.replace(/\s+/g, "");
             2 == stripped.length % 4 ? (stripped += "==") : 3 == stripped.length % 4 && (stripped += "=");
             let data = atob(stripped);
-            let name = "Unknown Theme";
-            let author = "";
+            let name = "Unknown Theme",
+                author = "";
             let index = data.indexOf("\x00");
-            if (index === -1) {
-                return null;
-            }
+            if (index === -1) return null;
             name = data.slice(0, index) || name;
             data = data.slice(index + 1);
             index = data.indexOf("\x00");
-            if (index === -1) {
-                return null;
-            }
+            if (index === -1) return null;
             author = data.slice(0, index) || author;
             data = data.slice(index + 1);
-            const border = data.charCodeAt(0) / 0xff;
+            let border = data.charCodeAt(0) / 0xff;
             data = data.slice(1);
-            const paletteSize = Math.floor(data.length / 3);
-            if (paletteSize < 2) {
-                return null;
-            }
-            const colorArray = [];
+            let paletteSize = Math.floor(data.length / 3);
+            if (paletteSize < 2) return null;
+            let colorArray = [];
             for (let i = 0; i < paletteSize; i++) {
-                const red = data.charCodeAt(i * 3);
-                const green = data.charCodeAt(i * 3 + 1);
-                const blue = data.charCodeAt(i * 3 + 2);
-                const color = (red << 16) | (green << 8) | blue;
-                colorArray.push(`#${color.toString(16).padStart(6, "0")}`);
+                let red = data.charCodeAt(i * 3)
+                let green = data.charCodeAt(i * 3 + 1)
+                let blue = data.charCodeAt(i * 3 + 2)
+                let color = (red << 16) | (green << 8) | blue
+                colorArray.push("#" + color.toString(16).padStart(6, "0"))
             }
-            const content = {
+            let content = {
                 teal: colorArray[0],
                 lgreen: colorArray[1],
                 orange: colorArray[2],
@@ -934,18 +851,17 @@ const SIDE_BORDER = 0.5;
                 guiblack: colorArray[19],
 
                 paletteSize,
-                border
-            };
+                border,
+            }
             return { name, author, content };
         } catch { }
         // Decode from JSON
         try {
-            const output = JSON.parse(string);
-            if (typeof output !== "object") {
+            let output = JSON.parse(string);
+            if (typeof output !== "object")
                 return null;
-            }
-            const { name = "Unknown Theme", author = "", content } = output;
-            for (const colorHex of [
+            let { name = "Unknown Theme", author = "", content } = output;
+            for (let colorHex of [
                 content.teal,
                 content.lgreen,
                 content.orange,
@@ -967,70 +883,60 @@ const SIDE_BORDER = 0.5;
                 content.grey,
                 content.dgrey,
                 content.white,
-                content.guiblack
+                content.guiblack,
             ]) {
                 if (!/^#[0-9a-fA-F]{6}$/.test(colorHex)) {
                     // Fallbacks for themes without these colours
-                    if (!content.aqua) {
-                        content.aqua = content.teal;
-                    }
-                    if (!content.lavender) {
-                        content.lavender = "#b58efd";
-                    }
+                    if (!content.aqua) content.aqua = content.teal;
+                    if (!content.lavender) content.lavender = "#b58efd";
 
                     if (logError) {
                         throw new Error("Unable to read the theme");
-                    } else {
-                        return {
-                            name: "Unknown Theme",
-                            author: "?",
-                            content: null
-                        };
+                    } else return {
+                        name: "Unknown Theme",
+                        author: "?",
+                        content: null,
                     }
                 };
             }
             return {
                 name: (typeof name === "string" && name) || "Unnamed Theme",
                 author: (typeof author === "string" && author) || "",
-                content
-            };
-        } catch (e) {
-            logError && alert("An error has accoured while reading your theme, it may be corrupted or outdated.");
-        }
+                content,
+            }
+        } catch (e) { logError && alert("An error has accoured while reading your theme, it may be corrupted or outdated."); }
 
         return {
             name: "Unknown Theme",
             author: "?",
-            content: null
+            content: null,
         };
     }
     function getThemeDisplayName(doc) {
         if (doc.value !== "") {
-            const {name, author, content} = parseTheme(doc.value);
+            let {name, author, content} = parseTheme(doc.value);
             if (content !== null) {
-                const displayName = name;
-                const displayAuthor = author === "" ? "" : author === "fan-made" || author === "Fan-made" || author === "Fan-Made" ? "(Fan-Made)" : `(by ${author})`;
+                let displayName = name;
+                let displayAuthor = author === "" ? "" : author === "fan-made" || author === "Fan-made" || author === "Fan-Made" ? "(Fan-Made)" : `(by ${author})`;
                 return {
                     name: displayName,
                     author: displayAuthor
-                };
+                }
             }
-        } else {
-            return {
-                name: null,
-                author: null
-            };
+        } else return {
+            name: null,
+            author: null,
         }
     }
     function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
-        const triggerChangelog = (() => {
-            const a = document.getElementById("changelogTabs");
-            let b = a.firstElementChild;
-            const d = document.getElementById("patchNotes");
-            const e = {};
+        let triggerChangelog = ( () => {
+            let a = document.getElementById("changelogTabs")
+            , b = a.firstElementChild
+            , d = document.getElementById("patchNotes")
+            , e = {};
             for (let g = 0; g < a.children.length; g++) {
-                const k = a.children[g];
-                const l = k.dataset.type;
+                let k = a.children[g]
+                , l = k.dataset.type;
                 e[l] = () => {
                     if (k !== b) {
                         var u = b.dataset.type;
@@ -1038,15 +944,15 @@ const SIDE_BORDER = 0.5;
                         k.classList.add("active");
                         d.classList.remove(u);
                         d.classList.add(l);
-                        b = k;
+                        b = k
                     }
                 }
                 ;
-                k.addEventListener("click", e[l]);
+                k.addEventListener("click", e[l])
             }
-            return e;
+            return e
         }
-        )();
+        )()
         var sa = document.getElementById("patchNotes");
         var c = b[0];
         if (c) {
@@ -1054,74 +960,64 @@ const SIDE_BORDER = 0.5;
             c = c.match(/^([A-Za-z ]+[A-Za-z])\s*\[([0-9\-]+)\]\s*(.+)?$/) || [
                 c,
                 c,
-                null
+                null,
             ];
             var h = c[1] ? {
-                "Announcement": "announcement",
-                "Balance": "balance",
-                "Balance Update": "balance-update",
-                "Balance Update Details": "balance",
-                "Event": "event",
-                "Event Poll": "poll",
-                "Gamemode": "event",
-                "Gamemode Poll": "poll",
-                "Patch": "patch",
-                "Poll": "poll",
-                "Update": "update"
-            } [c[1]] : null;
-            var d = document.createElement("div");
+                    "Announcement": "announcement",
+                    "Balance": "balance",
+                    "Balance Update": "balance-update",
+                    "Balance Update Details": "balance",
+                    "Event": "event",
+                    "Event Poll": "poll",
+                    "Gamemode": "event",
+                    "Gamemode Poll": "poll",
+                    "Patch": "patch",
+                    "Poll": "poll",
+                    "Update": "update",
+                } [c[1]] : null,
+                d = document.createElement("div");
             h && d.classList.add(h);
-            var y = document.createElement("b");
-            var f = [c[1]];
+            var y = document.createElement("b"),
+                f = [c[1]];
             if (c[2]) {
-                var e = +new Date(`${c[2]}T00:00:00Z`) + 252e5;
-                if (null != a && e + a < Date.now()) {
-                    return !1;
-                }
+                var e = +new Date(c[2] + "T00:00:00Z") + 252e5;
+                if (null != a && e + a < Date.now()) return !1;
                 f.push(new Date(e).toLocaleDateString("default", {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
                     timeZone: "UTC"
-                }));
+                }))
             }
-            if (c[1]) {
-                s = 1;
-            }
+            if (c[1]) s = 1;
             c[3] && f.push(c[3]);
             y.innerHTML = f.join(" - ");
             d.appendChild(y);
-            const g = document.createElement("ul");
+            let g = document.createElement("ul");
             let l;
-            for (const n of b.slice(s)) {
-                l = document.createElement("li"), l.innerHTML = n, g.appendChild(l);
-            }
+            for (let n of b.slice(s)) l = document.createElement("li"), l.innerHTML = n, g.appendChild(l);
             l = g.getElementsByTagName("a");
             for (a = 0; a < l.length; a++) {
-                const u = l[a];
-                if (!u.href) {
-                    continue;
-                }
+                let u = l[a];
+                if (!u.href) continue;
                 let p = u.href.lastIndexOf("#");
                 -1 !== p && (p = u.href.slice(p + 1),
-                "options-menu" === p ? h[a].addEventListener("click", (r) => {
+                "options-menu" === p ? h[a].addEventListener("click", r => {
                     r.preventDefault();
-                    tc();
+                    tc()
                 }
-                ) : triggerChangelog[p] && h[a].addEventListener("click", (r) => {
+                ) : triggerChangelog[p] && h[a].addEventListener("click", r => {
                     r.preventDefault();
-                    triggerChangelog[p]();
+                    triggerChangelog[p]()
                 }
-                ));
+                ))
             }
-            d.appendChild(g);
+            d.appendChild(g)
             a && d.appendChild(document.createElement("hr"));
-            sa.appendChild(d);
+            sa.appendChild(d)
 
             return d;
-        } else {
-            return true;
-        }
+        } else return true
     }
 
     function loadSettings() {
@@ -1215,10 +1111,10 @@ const SIDE_BORDER = 0.5;
         }
         global.refreshSecretThemes();
         util.submitToLocalStorage("optColors");
-        const a = document.getElementById("optColors").value;
+        let a = document.getElementById("optColors").value;
         color = colors[a === "" ? "normal" : a];
         if (a == "custom") {
-            const customTheme = document.getElementById("optCustom").value;
+            let customTheme = document.getElementById("optCustom").value;
             color = parseTheme(customTheme).content;
             util.submitToLocalStorage("optCustom");
         }
@@ -1226,20 +1122,15 @@ const SIDE_BORDER = 0.5;
         gameDraw.colorCache = {};
         global.refreshMonitorColoring(gameDraw);
         if (global.themeOverlay) {
-            if (a === "custom") {
-                global.themeOverlay._ov.colorsSel.value = "custom";
-            } else {
-                selectTheme(document.getElementById("optColors").selectedOptions[0]?.textContent.replace(/ \(by .*\)$/, ""));
-            }
+            if (a === "custom") global.themeOverlay._ov.colorsSel.value = "custom";
+            else selectTheme(document.getElementById("optColors").selectedOptions[0]?.textContent.replace(/ \(by .*\)$/, ""));
             syncThemeOverlay();
         }
     }
 
     function startGame() {
         // Set flag
-        if (global.gameLoading) {
-            return;
-        }
+        if (global.gameLoading) return;
         global.gameLoading = true;
         if (global.mobile) {
             var d = document.body;
@@ -1290,9 +1181,9 @@ const SIDE_BORDER = 0.5;
         loadSettings();
         global.optionsCheckboxes = undefined;
         // Other more important stuff
-        const optName = document.getElementById("optName");
-        const playerKeyInput = document.getElementById("playerKeyInput");
-        const autolevelUpInput = document.getElementById("autoLevelUp").checked;
+        let optName = document.getElementById("optName");
+        let playerKeyInput = document.getElementById("playerKeyInput");
+        let autolevelUpInput = document.getElementById("autoLevelUp").checked;
         global.autolvlUp = autolevelUpInput;
         // Name and keys
         util.submitToLocalStorage("optName");
@@ -1313,12 +1204,8 @@ const SIDE_BORDER = 0.5;
         // initialize canvas.
         global.canvas.socket = global.socket;
         global.socketMotionCycle = setInterval(() => moveCompensation.iterate(global.socket.cmd.getMotion()), 1e3 / 40);
-        if (!global.playerTotalInterval) {
-            global.playerTotalInterval = setInterval(() => util.pullTotalPlayers(), 20000);
-        }
-        if (!global.canvas.initalized) {
-            global.canvas.init();
-        }
+        if (!global.playerTotalInterval) global.playerTotalInterval = setInterval(() => util.pullTotalPlayers(), 20000);
+        if (!global.canvas.initalized) global.canvas.init();
         document.getElementById("gameAreaWrapper").style.display = "block";
         document.getElementById("gameCanvas").focus();
         window.onbeforeunload = () => (global.gameStart && !global.died && !global.disconnected ? true : null);
@@ -1332,7 +1219,7 @@ const SIDE_BORDER = 0.5;
     }
 
     // Start animation
-    window.requestAnimFrame = window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.msRequestAnimationFrame || ((callback) => setTimeout(callback, 1000 / 60));
+    window.requestAnimFrame = window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.msRequestAnimationFrame || (callback => setTimeout(callback, 1000 / 60));
     window.cancelAnimFrame = window.cancelAnimationFrame || window.mozCancelAnimationFrame;
     // Drawing states
     const statMenu = Smoothbar(0, 2, 0.1, 0.08, 0.025, true);
@@ -1351,9 +1238,9 @@ const SIDE_BORDER = 0.5;
                 data.splice(0, 1);
             }
             // Get scale
-            const min = Math.min(...data);
-            const max = Math.max(...data);
-            const range = max - min;
+            let min = Math.min(...data),
+                max = Math.max(...data),
+                range = max - min;
             // Draw zero
             if (max > 0 && min < 0) {
                 drawBar(x, x + w, y + (h * max) / range, 2, color.guiwhite);
@@ -1361,7 +1248,7 @@ const SIDE_BORDER = 0.5;
             // Draw points
             ctx[2].beginPath();
             let i = -1;
-            for (const p of data) {
+            for (let p of data) {
                 if (!++i) {
                     ctx[2].moveTo(x, y + (h * (max - p)) / range);
                 } else {
@@ -1376,7 +1263,7 @@ const SIDE_BORDER = 0.5;
 
     // Protected functions
     function interpolate(p1, p2, v1, v2, ts, tt) {
-        const k = Math.cos((1 + tt) * Math.PI);
+        let k = Math.cos((1 + tt) * Math.PI);
         return 0.5 * (((1 + tt) * v1 + p1) * (k + 1) + (-tt * v2 + p2) * (1 - k));
     }
 
@@ -1385,20 +1272,20 @@ const SIDE_BORDER = 0.5;
     }
 
     // Useful thing
-    const modulo = function(a, n) {
+    let modulo = function (a, n) {
         return ((a % n) + n) % n;
     };
     function angleDifference(sourceA, targetA) {
-        const a = targetA - sourceA;
+        let a = targetA - sourceA;
         return modulo(a + Math.PI, 2 * Math.PI) - Math.PI;
     }
 
     // Lag compensation functions
     const compensation = () => {
         // Protected vars
-        let t = 0;
-        let tt = 0;
-        let ts = 0;
+        let t = 0,
+            tt = 0,
+            ts = 0;
         // Methods
         return {
             set: (
@@ -1425,17 +1312,17 @@ const SIDE_BORDER = 0.5;
             },
             getPrediction: () => {
                 return t;
-            }
+            },
         };
     };
 
     // Make graphs
-    const timingGraph = graph();
-    const lagGraph = graph();
-    const gapGraph = graph();
+    const timingGraph = graph(),
+        lagGraph = graph(),
+        gapGraph = graph();
 
     // The skill bar dividers
-    const skas = [];
+    let skas = [];
     for (let i = 1; i <= 256; i++) { //if you want to have more skill levels than 255, then update this
         skas.push((i - 2) * 0.01 + Math.log(4 * (i / 9) + 1) / 1.513);
     }
@@ -1443,24 +1330,12 @@ const SIDE_BORDER = 0.5;
     const skaLevel = (fraction) => Math.max(0, skas.findIndex((value) => value > fraction));
 
     function truncateKeybind(key) {
-        if (key.startsWith("Alt")) {
-            return "⎇";
-        }
-        if (key.startsWith("Control")) {
-            return "⎈";
-        }
-        if (key.startsWith("Meta")) {
-            return "⌘";
-        }
-        if (key.startsWith("Shift")) {
-            return "⇧";
-        }
-        if (key.endsWith("Backslash")) {
-            return "\\";
-        }
-        if (key.endsWith("Equal")) {
-            return "=";
-        }
+        if (key.startsWith("Alt")) return "⎇";
+        if (key.startsWith("Control")) return "⎈";
+        if (key.startsWith("Meta")) return "⌘";
+        if (key.startsWith("Shift")) return "⇧";
+        if (key.endsWith("Backslash")) return "\\";
+        if (key.endsWith("Equal")) return "=";
 
         const map = {
             ArrowDown: "↓",
@@ -1497,7 +1372,7 @@ const SIDE_BORDER = 0.5;
             Semicolon: ";",
             Slash: "/",
             Space: "␣",
-            Tab: "↹"
+            Tab: "↹",
         };
         return map[key];
     };
@@ -1505,95 +1380,77 @@ const SIDE_BORDER = 0.5;
         const key = global[keybind];
 
         // Remove undefined keys
-        if (key == -1 || key == undefined || key.toLowerCase() === "undefined" || key.toLowerCase() === "unidentified") {
-            return null;
-        }
+        if (key == -1 || key == undefined || key.toLowerCase() === "undefined" || key.toLowerCase() === "unidentified") return null;
 
         // Truncate common keycodes
-        if (key.startsWith("F") && key.length <= 3) {
-            return key;
-        }
-        if (key.startsWith("Key") && key.length === 4) {
-            return config.graphical.oldUIStyle ? key[3].toLowerCase() : key[3];
-        }
-        if (key.startsWith("Digit") && key.length === 6) {
-            return key[5];
-        }
-        if (key.startsWith("Numpad") && key.length === 7) {
-            return key[6];
-        }
+        if (key.startsWith("F") && key.length <= 3) return key;
+        if (key.startsWith("Key") && key.length === 4) return config.graphical.oldUIStyle ? key[3].toLowerCase() : key[3]
+        if (key.startsWith("Digit") && key.length === 6) return key[5];
+        if (key.startsWith("Numpad") && key.length === 7) return key[6];
 
         // Return the raw keycode if it doesn't need to be truncated
         return truncateKeybind(key);
     };
 
-    let tiles;
-    let branches;
-    let tankTree;
-    const measureSize = (x, y, colorIndex, { index, tier = 0 }) => {
-        tiles.push({ x, y, colorIndex, index });
-        const { upgrades } = global.mockups[parseInt(index)];
-        const xStart = x;
-        let cumulativeWidth = 1;
-        let maxHeight = 1;
-        const hasUpgrades = [];
-        const noUpgrades = [];
-        for (let i = 0; i < upgrades.length; i++) {
-            const upgrade = upgrades[i];
-            if (global.mockups[upgrade.index].upgrades.length) {
-                hasUpgrades.push(upgrade);
-            } else {
-                noUpgrades.push(upgrade);
-            }
-        }
-        for (let i = 0; i < hasUpgrades.length; i++) {
-            const upgrade = hasUpgrades[i];
-            const spacing = 2 * Math.max(1, upgrade.tier - tier);
-            const measure = measureSize(x, y + spacing, upgrade.upgradeColor ?? i, upgrade);
-            branches.push([{ x, y: y + Math.sign(i) }, { x, y: y + spacing + 1 }]);
-            if (i === hasUpgrades.length - 1 && !noUpgrades.length) {
-                branches.push([{ x: xStart, y: y + 1 }, { x, y: y + 1 }]);
-            }
-            x += measure.width;
-            cumulativeWidth += measure.width;
-            if (maxHeight < measure.height) {
-                maxHeight = measure.height;
-            }
-        }
-        y++;
-        for (let i = 0; i < noUpgrades.length; i++) {
-            const upgrade = noUpgrades[i];
-            const height = 2 + upgrades.length;
-            measureSize(x, y + 1 + i + Math.sign(hasUpgrades.length) * 2, upgrade.upgradeColor ?? i, upgrade);
-            if (i === noUpgrades.length - 1) {
-                if (hasUpgrades.length > 1) {
-                    cumulativeWidth++;
+    let tiles,
+        branches,
+        tankTree,
+        measureSize = (x, y, colorIndex, { index, tier = 0 }) => {
+            tiles.push({ x, y, colorIndex, index });
+            let { upgrades } = global.mockups[parseInt(index)],
+                xStart = x,
+                cumulativeWidth = 1,
+                maxHeight = 1,
+                hasUpgrades = [],
+                noUpgrades = [];
+            for (let i = 0; i < upgrades.length; i++) {
+                let upgrade = upgrades[i];
+                if (global.mockups[upgrade.index].upgrades.length) {
+                    hasUpgrades.push(upgrade);
+                } else {
+                    noUpgrades.push(upgrade);
                 }
-                branches.push([{ x: xStart, y }, { x, y }]);
-                branches.push([{ x, y }, { x, y: y + noUpgrades.length + Math.sign(hasUpgrades.length) * 2 }]);
             }
-            if (maxHeight < height) {
-                maxHeight = height;
+            for (let i = 0; i < hasUpgrades.length; i++) {
+                let upgrade = hasUpgrades[i],
+                    spacing = 2 * Math.max(1, upgrade.tier - tier),
+                    measure = measureSize(x, y + spacing, upgrade.upgradeColor ?? i, upgrade);
+                branches.push([{ x, y: y + Math.sign(i) }, { x, y: y + spacing + 1 }]);
+                if (i === hasUpgrades.length - 1 && !noUpgrades.length) {
+                    branches.push([{ x: xStart, y: y + 1 }, { x, y: y + 1 }]);
+                }
+                x += measure.width;
+                cumulativeWidth += measure.width;
+                if (maxHeight < measure.height) maxHeight = measure.height;
             }
-        }
-        return {
-            width: cumulativeWidth,
-            height: 2 + maxHeight
+            y++;
+            for (let i = 0; i < noUpgrades.length; i++) {
+                let upgrade = noUpgrades[i],
+                    height = 2 + upgrades.length;
+                measureSize(x, y + 1 + i + Math.sign(hasUpgrades.length) * 2, upgrade.upgradeColor ?? i, upgrade);
+                if (i === noUpgrades.length - 1) {
+                    if (hasUpgrades.length > 1) cumulativeWidth++;
+                    branches.push([{ x: xStart, y }, { x, y }]);
+                    branches.push([{ x, y }, { x, y: y + noUpgrades.length + Math.sign(hasUpgrades.length) * 2 }]);
+                }
+                if (maxHeight < height) maxHeight = height;
+            }
+            return {
+                width: cumulativeWidth,
+                height: 2 + maxHeight,
+            };
         };
-    };
 
     function generateTankTree(indexes) {
         tiles = [];
         branches = [];
         tankTree = { width: 0, height: 0 };
         let rightmostSoFar = 0;
-        if (!Array.isArray(indexes)) {
-            indexes = [indexes];
-        }
-        for (const index of indexes) {
+        if (!Array.isArray(indexes)) indexes = [indexes];
+        for (let index of indexes) {
             rightmostSoFar += 3 + measureSize(rightmostSoFar, 0, 0, { index }).width;
         }
-        for (const { x, y } of tiles) {
+        for (let { x, y } of tiles) {
             tankTree.width = Math.max(tankTree.width, x);
             tankTree.height = Math.max(tankTree.height, y);
         }
@@ -1611,8 +1468,8 @@ const SIDE_BORDER = 0.5;
     const fontWidth = "bold";
     function measureText(text, fontSize, withHeight = false) {
         fontSize += config.graphical.fontSizeBoost;
-        ctx[2].font = `${fontWidth} ${fontSize}px Ubuntu`;
-        const measurement = ctx[2].measureText(arrayifyText(text).reduce((a, b, i) => (i & 1) ? a : a + b, ""));
+        ctx[2].font = fontWidth + " " + fontSize + "px Ubuntu";
+        let measurement = ctx[2].measureText(arrayifyText(text).reduce((a, b, i) => (i & 1) ? a : a + b, ""));
         return withHeight ? { width: measurement.width, height: fontSize } : measurement.width;
     }
 
@@ -1622,30 +1479,30 @@ const SIDE_BORDER = 0.5;
         // string with double §           txt   col   txt                      txt
         // "...§text§§text§..." => [..., "text", "", "text", ...] => [..., "text§text", ...]
         // this code is balanced on tight threads, holy shit
-        const textArrayRaw = rawText.split("§");
-        const textArray = [];
+        let textArrayRaw = rawText.split("§"),
+            textArray = [];
         if (!(textArrayRaw.length & 1)) {
             textArrayRaw.unshift("");
         }
         while (textArrayRaw.length) {
-            const first = textArrayRaw.shift();
+            let first = textArrayRaw.shift();
             if (!textArrayRaw.length) {
                 textArray.push(first);
             } else if (textArrayRaw[1]) {
                 textArray.push(first, textArrayRaw.shift());
             } else {
                 textArrayRaw.shift();
-                textArray.push(`${first}§${textArrayRaw.shift()}`, textArrayRaw.shift());
+                textArray.push(first + "§" + textArrayRaw.shift(), textArrayRaw.shift());
             }
         }
         return textArray;
     }
 
     function drawText(rawText, x, y, size, defaultFillStyle, align = "left", center = false, fade = 1, stroke = true, context = ctx[2]) {
-        const lines = (`${rawText}`).split(/\r?\n/);
+        let lines = ("" + rawText).split(/\r?\n/);
         if (lines.length > 1) {
-            const s = size + config.graphical.fontSizeBoost;
-            const lineHeight = s + 2 * (s / 5);
+            let s = size + config.graphical.fontSizeBoost,
+                lineHeight = s + 2 * (s / 5);
             for (let l = 0; l < lines.length; l++) {
                 drawText(lines[l], x, y + l * lineHeight, size, defaultFillStyle, align, center, fade, stroke, context);
             }
@@ -1653,19 +1510,19 @@ const SIDE_BORDER = 0.5;
         }
         size += config.graphical.fontSizeBoost;
         // Get text dimensions and resize/reset the canvas
-        const offset = size / 5;
-        const ratio = 1;
-        const textArray = arrayifyText(rawText);
-        const renderedFullText = textArray.reduce((a, b, i) => (i & 1) ? a : a + b, "");
+        let offset = size / 5,
+            ratio = 1,
+            textArray = arrayifyText(rawText),
+            renderedFullText = textArray.reduce((a, b, i) => (i & 1) ? a : a + b, "");
 
         if (ratio !== 1) {
             size *= ratio;
         }
-        context.font = `bold ${size}px Ubuntu`;
+        context.font = "bold " + size + "px Ubuntu";
 
-        let Xoffset = offset;
-        let Yoffset = (size + 2 * offset) / 2;
-        let alignMultiplier = 0;
+        let Xoffset = offset,
+            Yoffset = (size + 2 * offset) / 2,
+            alignMultiplier = 0;
 
         switch (align) {
             //case "left":
@@ -1682,7 +1539,7 @@ const SIDE_BORDER = 0.5;
         }
 
         // Draw it
-        const strokeRatio = typeof stroke === "number" ? stroke : config.graphical.fontStrokeRatio;
+        let strokeRatio = typeof stroke === "number" ? stroke : config.graphical.fontStrokeRatio;
         context.lineWidth = (size + 1) / strokeRatio;
         context.textAlign = "left";
         context.textBaseline = "middle";
@@ -1734,9 +1591,7 @@ const SIDE_BORDER = 0.5;
         ctx[0].scale(by, by);
         ctx[1].scale(by, by);
         ctx[2].scale(by, by);
-        if (!unset) {
-            ratio *= by;
-        }
+        if (!unset) ratio *= by;
     };
 
     function drawGuiRect(x, y, length, height, stroke = false) {
@@ -1768,9 +1623,7 @@ const SIDE_BORDER = 0.5;
         context.beginPath();
         context.lineCap = "round";
         context.lineWidth = width;
-        if (color) {
-            context.strokeStyle = color;
-        }
+        if (color) context.strokeStyle = color;
         context.moveTo(x1, y);
         context.lineTo(x2, y);
         context.stroke();
@@ -1797,12 +1650,10 @@ const SIDE_BORDER = 0.5;
     }
 
     function drawButton(x, y, width, height, alpha, type = "rect", text, textSize, color1, color2, color3, clickable = false, clickType, clickableRatio, options = {}) {
-        const index = options.index;
+        let index = options.index;        
 
         // If width is set to true, that means we want to calculate it on the text's length.
-        if (width == true) {
-            width = measureText(text, height);
-        }
+        if (width == true) width = measureText(text, height);
         // Set the clickable's position
         if (clickable) {
             switch (index) {
@@ -1815,17 +1666,12 @@ const SIDE_BORDER = 0.5;
             }
         }
         let hover = false;
-        if (clickable) {
-            hover = global.clickables[clickType].check({ x: global.mouse.x, y: global.mouse.y });
-        }
+        if (clickable) hover = global.clickables[clickType].check({ x: global.mouse.x, y: global.mouse.y });
         // Draw boxes
         ctx[2].globalAlpha = /*0.5 * */alpha;
         ctx[2].fillStyle = color1 ? color1 : color.grey;
-        if (type == "rect") {
-            drawGuiRect(x - width / 2, y, width, height);
-        } else if (type == "bar") {
-            drawBar(x - width / 2, x + width / 2, y + height / 2, height, color1 ? color1 : color.grey);
-        }
+        if (type == "rect") drawGuiRect(x - width / 2, y, width, height);
+        else if (type == "bar") drawBar(x - width / 2, x + width / 2, y + height / 2, height, color1 ? color1 : color.grey);
         ctx[2].globalAlpha = 0.2 * alpha;
         // Shaders
         if (clickable && (index !== false && hover == index) || hover === true) {
@@ -1836,68 +1682,53 @@ const SIDE_BORDER = 0.5;
                 ctx[2].globalAlpha = 0.15 * alpha;
                 ctx[2].fillStyle = color.guiwhite;
             }
-            if (type == "rect") {
-                drawGuiRect(x - width / 2, y, width, height);
-            } else if (type == "bar") {
-                drawBar(x - width / 2, x + width / 2, y + height / 2, height, false);
-            }
+            if (type == "rect") drawGuiRect(x - width / 2, y, width, height);
+            else if (type == "bar") drawBar(x - width / 2, x + width / 2, y + height / 2, height, false)
 
         }
         ctx[2].fillStyle = color2 ? color2 : color.black;
-        if (type == "rect") {
-            drawGuiRect(x - width / 2, y + height * 0.6, width, height * 0.4);
-        } else if (type == "bar") {
-            drawBar(x - width / 1.9, x + width / 1.9, y + height * 0.7, height * 0.6, color2 ? color2 : color.black);
-        }
+        if (type == "rect") drawGuiRect(x - width / 2, y + height * 0.6, width, height * 0.4);
+        else if (type == "bar") drawBar(x - width / 1.9, x + width / 1.9, y + height * 0.7, height * 0.6, color2 ? color2 : color.black);
         ctx[2].globalAlpha = 1 * alpha;
         ctx[2].fillStyle = color.guiwhite;
         ctx[2].strokeStyle = color.black;
 
         // Draw text
-        if (text) {
-            drawText(text, x, y + height * 0.5, textSize ? textSize : height * 0.6, color.guiwhite, "center", true, 1, options.textOutline ??= true);
-        }
+        if (text) drawText(text, x, y + height * 0.5, textSize ? textSize : height * 0.6, color.guiwhite, "center", true, 1, options.textOutline ??= true);
 
         // Draw the borders
         ctx[2].strokeStyle = color3 ? color3 : color.black;
         ctx[2].lineWidth = 3;
-        if (type == "rect") {
-            drawGuiRect(x - width / 2, y, width, height, true);
-        } else if (type == "bar") {
-            drawBarStroke(x - width / 2, y, width, color3 ? color3 : color.black, height);
-        }
+        if (type == "rect") drawGuiRect(x - width / 2, y, width, height, true);
+        else if (type == "bar") drawBarStroke(x - width / 2, y, width, color3 ? color3 : color.black, height);
     }
     // Entity drawing (this is a function that makes a function)
     const drawEntity = (() => {
-        const drawPolyImgs = [];
-        const drawPoly3D = new Map();
-        const drawPoly4D = new Map();
-        const outlineX = new Float32Array(384);
-        const outlineY = new Float32Array(384);
-        const outlineVis = new Uint8Array(384);
-        const cameraFor3dProjection = { x: 0, y: 0, z: -1 };
-        const cameraFor4dProjection = { x: 0, y: 0, z: 0, w: -1 };
-        const projectPoint3d = (p) => {
-            if (p.z == 0) {
-                return p;
-            }
+        let drawPolyImgs = [],
+        drawPoly3D = new Map(),
+        drawPoly4D = new Map(),
+        outlineX = new Float32Array(384),
+        outlineY = new Float32Array(384),
+        outlineVis = new Uint8Array(384),
+        cameraFor3dProjection = { x: 0, y: 0, z: -1 },
+        cameraFor4dProjection = { x: 0, y: 0, z: 0, w: -1 },
+        projectPoint3d = p => {
+            if (p.z == 0) return p;
             p.x /= p.z - cameraFor3dProjection.z;
             p.y /= p.z - cameraFor3dProjection.z;
             p.z = 0;
             return p;
-        };
-        const projectPoint4d = (p) => {
-            if (p.w == 0) {
-                return projectPoint3d(p);
-            }
+        },
+        projectPoint4d = p => {
+            if (p.w == 0) return projectPoint3d(p);
             p.x /= p.w - cameraFor4dProjection.w;
             p.y /= p.w - cameraFor4dProjection.w;
             p.z /= p.w - cameraFor4dProjection.w;
             p.w = 0;
             return projectPoint3d(p);
-        };
-        const rotatePointXY = (p, angle) => {
-            const q = {
+        },
+        rotatePointXY = (p, angle) => {
+            let q = {
                 x: 0,
                 y: 0,
                 z: 0
@@ -1909,9 +1740,9 @@ const SIDE_BORDER = 0.5;
             q.y = p.y * cos - q.z * sin;
             q.z = p.y * sin + q.z * cos;
             return q;
-        };
-        const rotatePointXYZ = (p, angle) => {
-            const q = {
+        },
+        rotatePointXYZ = (p, angle) => {
+            let q = {
                 x: 0,
                 y: 0,
                 z: 0,
@@ -1923,32 +1754,32 @@ const SIDE_BORDER = 0.5;
             q.z = -p.x * sin + p.z * cos;
             q.y = p.y * cos - q.z * sin;
             q.z = p.y * sin + q.z * cos;
-            const y = q.y;
+            let y = q.y;
             q.y = y * cos - p.w * sin;
             q.w = y * sin + p.w * cos;
-            const z = q.z;
+            let z = q.z;
             q.z = z * cos - p.w * sin;
             q.w = z * sin + p.w * cos;
             return q;
-        };
-        const distanceBetweenPointsSquared3d = (a, b) => {
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const dz = b.z - a.z;
+        },
+        distanceBetweenPointsSquared3d = (a, b) => {
+            let dx = b.x - a.x,
+                dy = b.y - a.y,
+                dz = b.z - a.z;
             return dx * dx + dy * dy + dz * dz;
-        };
-        const distanceBetweenPointsSquared4d = (a, b) => {
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const dz = b.z - a.z;
-            const dw = b.w - a.w;
+        },
+        distanceBetweenPointsSquared4d = (a, b) => {
+            let dx = b.x - a.x,
+                dy = b.y - a.y,
+                dz = b.z - a.z,
+                dw = b.w - a.w;
             return dx * dx + dy * dy + dz * dz + dw * dw;
-        };
-        const sortSides3d = (arr, a, b) => {
-            let aAvgZ = 0;
-            let bAvgZ = 0;
-            let aDist = 0;
-            let bDist = 0;
+        },
+        sortSides3d = (arr, a, b) => {
+            let aAvgZ = 0,
+                bAvgZ = 0,
+                aDist = 0,
+                bDist = 0;
             for (let i = 0; i < a.length; ++i) {
                 aAvgZ += arr[a[i]].z;
                 aDist += distanceBetweenPointsSquared3d(
@@ -1968,12 +1799,12 @@ const SIDE_BORDER = 0.5;
             aDist /= a.length * a.length;
             bDist /= b.length * b.length;
             return (bAvgZ - aAvgZ) * 1e3 + (bDist - aDist);
-        };
-        const sortSides4d = (arr, a, b) => {
-            let aAvgW = 0;
-            let bAvgW = 0;
-            let aDist = 0;
-            let bDist = 0;
+        },
+        sortSides4d = (arr, a, b) => {
+            let aAvgW = 0,
+                bAvgW = 0,
+                aDist = 0,
+                bDist = 0;
             for (let i = 0; i < a.length; ++i) {
                 aAvgW += arr[a[i]].w;
                 aDist += distanceBetweenPointsSquared4d(
@@ -1996,36 +1827,33 @@ const SIDE_BORDER = 0.5;
                 ((bAvgW - aAvgW) * 1e3 + (bDist - aDist)) * 1e3 +
                 sortSides3d(arr, a, b)
             );
-        };
-        const DEAIC = (assignedContext, Alpha, shape, glow, gunLength, turretsLength) => { // AKA: Draw entity as image check
+        },
+        DEAIC = (assignedContext, Alpha, shape, glow, gunLength, turretsLength) => { // AKA: Draw entity as image check
             if (global.gameUpdate && config.graphical.fancyAnimations && Alpha < 1 && assignedContext != ctx2) {
                 if (config.graphical.optimizeMode) {
-                    if (gunLength > 0 || turretsLength > 0 || glow.radius) {
-                        return true;
-                    }
+                    if (gunLength > 0 || turretsLength > 0 || glow.radius) return true;
                     return false;
                 } else if (shape !== 0 || gunLength > 0 || turretsLength > 0 || glow.radius) {
                     return true;
                 }
             }
             return false;
-        };
+        },
         // Draw body function, (AKA: drawPoly)
-        const drawBody = (context, centerX, centerY, radius, sides, angle = 0, borderless, fill, imageInterpolation, hasGlow = false) => {
+        drawBody = (context, centerX, centerY, radius, sides, angle = 0, borderless, fill, imageInterpolation, hasGlow = false) => {
             const wireframes = config.graphical.wireframes;
             fill = fill && !wireframes;
             try {
                 // Start drawing
                 context.beginPath();
                 if (sides instanceof Array) {
-                    const dx = Math.cos(angle);
-                    const dy = Math.sin(angle);
-                    for (const [x, y] of sides) {
+                    let dx = Math.cos(angle);
+                    let dy = Math.sin(angle);
+                    for (let [x, y] of sides)
                         context.lineTo(
                             centerX + radius * (x * dx - y * dy),
                             centerY + radius * (y * dx + x * dy)
                         );
-                    }
                 } else {
                     if ("string" === typeof sides) {
                         if (sides.startsWith("image=")) {
@@ -2036,14 +1864,14 @@ const SIDE_BORDER = 0.5;
                                 const onlineDirectory = sides.startsWith("image=https");
                                 img = drawPolyImgs[sides] = new Image();
                                 img.src =
-                                    defaultDirectory ?
-                                        `${sides.slice(6)}` :
-                                        clientRootDirectory || onlineDirectory ?
-                                            `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
-                                            missingTextureSrc;
+                                defaultDirectory ?
+                                `${sides.slice(6)}` :
+                                clientRootDirectory || onlineDirectory ?
+                                `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
+                                missingTextureSrc;
                                 img.onerror = function() {
                                     this.src = missingTextureSrc;
-                                };
+                                }
                             }
 
                             context.translate(centerX, centerY);
@@ -2059,12 +1887,10 @@ const SIDE_BORDER = 0.5;
                         if (sides.startsWith("3d=")) {
                             let polygon3d = drawPoly3D.get(sides);
                             if (!polygon3d) {
-                                const dividedParts = sides.slice(3).split("/");
-                                const vertexesRaw = dividedParts[0].split(",").map(Number);
-                                if (vertexesRaw.length % 3 != 0) {
-                                    throw new Error(`3D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 3}`);
-                                }
-                                const vertexes = Array(vertexesRaw.length / 3);
+                                let dividedParts = sides.slice(3).split("/");
+                                let vertexesRaw = dividedParts[0].split(",").map(Number);
+                                if (vertexesRaw.length % 3 != 0) throw new Error(`3D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 3}`);
+                                let vertexes = Array(vertexesRaw.length / 3);
                                 for (let i = 0; i < vertexesRaw.length; i += 3) {
                                     vertexes[i / 3] = {
                                         x: vertexesRaw[i],
@@ -2072,24 +1898,20 @@ const SIDE_BORDER = 0.5;
                                         z: vertexesRaw[i + 2]
                                     };
                                 }
-                                const indicesRaw = dividedParts[1].split(";");
-                                const indices = [];
+                                let indicesRaw = dividedParts[1].split(";");
+                                let indices = [];
                                 for (let i = 0; i < indicesRaw.length; ++i) {
                                     indices.push(indicesRaw[i].split(",").map(Number));
                                 }
                                 // Optional 4th "/" segment: one colour per face (e.g. "pureWhite,pureBlack,...").
                                 let faceColors = null;
                                 if (dividedParts[3]) {
-                                    faceColors = dividedParts[3].split(",").map((tok) => {
+                                    faceColors = dividedParts[3].split(",").map(tok => {
                                         tok = (tok || "").trim();
-                                        if (!tok) {
-                                            return null;
-                                        }
+                                        if (!tok) return null;
                                         try {
-                                            return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
-                                        } catch (e) {
-                                            return null;
-                                        }
+                                            return gameDraw.modifyColor(tok.includes(" ") ? tok : tok + " 0 1 0 false");
+                                        } catch (e) { return null; }
                                     });
                                 }
                                 polygon3d = {
@@ -2102,7 +1924,7 @@ const SIDE_BORDER = 0.5;
                             }
                             const rotated = polygon3d.vertexes
                                 .slice()
-                                .map((p) => rotatePointXY(p, angle));
+                                .map(p => rotatePointXY(p, angle));
                             const sortedSides = polygon3d.indices
                                 .slice()
                                 .sort((a, b) => sortSides3d(rotated, a, b));
@@ -2132,20 +1954,16 @@ const SIDE_BORDER = 0.5;
                                 context.fill();
                                 context.stroke();
                             }
-                            if (polygon3d.faceColors) {
-                                context.fillStyle = defaultFill;
-                            }
+                            if (polygon3d.faceColors) context.fillStyle = defaultFill;
                             return;
                         }
                         if (sides.startsWith("4d=")) {
                             let polygon4d = drawPoly4D.get(sides);
                             if (!polygon4d) {
-                                const dividedParts = sides.slice(3).split("/");
-                                const vertexesRaw = dividedParts[0].split(",").map(Number);
-                                if (vertexesRaw.length % 4 != 0) {
-                                    throw new Error(`4D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 4}`);
-                                }
-                                const vertexes = Array(vertexesRaw.length / 4);
+                                let dividedParts = sides.slice(3).split("/");
+                                let vertexesRaw = dividedParts[0].split(",").map(Number);
+                                if (vertexesRaw.length % 4 != 0) throw new Error(`4D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 4}`);
+                                let vertexes = Array(vertexesRaw.length / 4);
                                 for (let i = 0; i < vertexesRaw.length; i += 4) {
                                     vertexes[i / 4] = {
                                         x: vertexesRaw[i],
@@ -2154,23 +1972,19 @@ const SIDE_BORDER = 0.5;
                                         w: vertexesRaw[i + 3]
                                     };
                                 }
-                                const indicesRaw = dividedParts[1].split(";");
-                                const indices = [];
+                                let indicesRaw = dividedParts[1].split(";");
+                                let indices = [];
                                 for (let i = 0; i < indicesRaw.length; ++i) {
                                     indices.push(indicesRaw[i].split(",").map(Number));
                                 }
                                 let faceColors = null;
                                 if (dividedParts[3]) {
-                                    faceColors = dividedParts[3].split(",").map((tok) => {
+                                    faceColors = dividedParts[3].split(",").map(tok => {
                                         tok = (tok || "").trim();
-                                        if (!tok) {
-                                            return null;
-                                        }
+                                        if (!tok) return null;
                                         try {
-                                            return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
-                                        } catch (e) {
-                                            return null;
-                                        }
+                                            return gameDraw.modifyColor(tok.includes(" ") ? tok : tok + " 0 1 0 false");
+                                        } catch (e) { return null; }
                                     });
                                 }
                                 polygon4d = {
@@ -2183,7 +1997,7 @@ const SIDE_BORDER = 0.5;
                             }
                             const rotated = polygon4d.vertexes
                                 .slice()
-                                .map((p) => rotatePointXYZ(p, angle));
+                                .map(p => rotatePointXYZ(p, angle));
                             const sortedSides = polygon4d.indices
                                 .slice()
                                 .sort((a, b) => sortSides4d(rotated, a, b));
@@ -2213,24 +2027,18 @@ const SIDE_BORDER = 0.5;
                                 context.fill();
                                 context.stroke();
                             }
-                            if (polygon4d.faceColors) {
-                                context.fillStyle = defaultFill;
-                            }
+                            if (polygon4d.faceColors) context.fillStyle = defaultFill;
                             return;
                         }
-                        const path = new Path2D(sides);
+                        let path = new Path2D(sides);
                         context.save();
                         context.translate(centerX, centerY);
                         context.scale(radius, radius);
                         context.lineWidth /= radius;
                         context.rotate(angle);
                         context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-                        if (!borderless) {
-                            context.stroke(path);
-                        }
-                        if (fill) {
-                            context.fill(path);
-                        }
+                        if (!borderless) context.stroke(path);
+                        if (fill) context.fill(path);
                         context.restore();
                         return;
                     }
@@ -2238,34 +2046,29 @@ const SIDE_BORDER = 0.5;
                 }
                 if (!sides) {
                     // Circle
-                    const fillcolor = context.fillStyle;
-                    const strokecolor = context.strokeStyle;
-                    const borderRadius = context.globalAlpha < 1 ? 4 : 2;
+                    let fillcolor = context.fillStyle;
+                    let strokecolor = context.strokeStyle;
+                    let borderRadius = context.globalAlpha < 1 ? 4 : 2;
                     switch (hasGlow) {
                         case true:
                             context.arc(centerX, centerY, radius, 0, 2 * Math.PI);
                             context.fillStyle = strokecolor;
                             context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-                            if (!borderless) {
-                                context.stroke();
-                            }
+                            if (!borderless) context.stroke();
                             break;
                         default:
                             context.arc(centerX, centerY, radius + (wireframes ? 0 : context.lineWidth / borderRadius), 0, 2 * Math.PI);
                             context.fillStyle = strokecolor;
                             context.lineWidth /= 2; // Maintain constant border width
                             if (!borderless) {
-                                if (wireframes) {
-                                    context.stroke();
-                                } else {
-                                    switch (context.globalAlpha) {
-                                        case 1:
-                                            context.fill();
-                                            break;
-                                        default:
-                                            context.stroke();
-                                            break;
-                                    }
+                                if (wireframes) context.stroke();
+                                else switch (context.globalAlpha) {
+                                    case 1:
+                                        context.fill();
+                                        break;
+                                    default:
+                                        context.stroke();
+                                        break;
                                 }
                             }
                             break;
@@ -2274,29 +2077,25 @@ const SIDE_BORDER = 0.5;
                     context.beginPath();
                     context.fillStyle = fillcolor;
                     context.arc(centerX, centerY, radius * fill, 0, 2 * Math.PI);
-                    if (fill) {
-                        context.fill();
-                    }
+                    if (fill) context.fill();
                     context.closePath();
                     return;
                 } else if (0 > sides) {
                     // Star
-                    if (config.graphical.pointy) {
-                        context.lineJoin = "miter";
-                    }
+                    if (config.graphical.pointy) context.lineJoin = "miter";
                     sides = -sides;
                     angle += (sides % 1) * Math.PI * 2;
                     sides = Math.floor(sides);
-                    const dip = 1 - 6 / (sides ** 2);
+                    let dip = 1 - 6 / (sides ** 2);
                     context.moveTo(centerX + radius * Math.cos(angle), centerY + radius * Math.sin(angle));
                     context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
                     for (let i = 0; i < sides; i++) {
-                        const htheta = ((i + 0.5) / sides) * 2 * Math.PI + angle;
-                        const theta = ((i + 1) / sides) * 2 * Math.PI + angle;
-                        const cx = centerX + radius * dip * Math.cos(htheta);
-                        const cy = centerY + radius * dip * Math.sin(htheta);
-                        const px = centerX + radius * Math.cos(theta);
-                        const py = centerY + radius * Math.sin(theta);
+                        let htheta = ((i + 0.5) / sides) * 2 * Math.PI + angle,
+                            theta = ((i + 1) / sides) * 2 * Math.PI + angle,
+                            cx = centerX + radius * dip * Math.cos(htheta),
+                            cy = centerY + radius * dip * Math.sin(htheta),
+                            px = centerX + radius * Math.cos(theta),
+                            py = centerY + radius * Math.sin(theta);
                         if (config.graphical.curvyTraps) {
                             context.quadraticCurveTo(cx, cy, px, py);
                         } else {
@@ -2310,24 +2109,20 @@ const SIDE_BORDER = 0.5;
                     sides = Math.floor(sides);
                     context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
                     for (let i = 0; i < sides; i++) {
-                        const theta = (i / sides) * 2 * Math.PI + angle;
+                        let theta = (i / sides) * 2 * Math.PI + angle;
                         context.lineTo(centerX + radius * Math.cos(theta), centerY + radius * Math.sin(theta));
                     }
                 }
                 context.closePath();
-                if (!borderless) {
-                    context.stroke();
-                }
-                if (fill) {
-                    context.fill();
-                }
+                if (!borderless) context.stroke();
+                if (fill) context.fill();
                 context.lineJoin = "round";
             } catch (e) { // this actually prevents to panic the client. so we will just call "resizeEvent()".
                 resizeEvent();
                 console.error(`CanvasRenderingContext2D error: ${e}`);
             }
-        };
-        const outline = (x, y, radius, sides, angle) => {
+        },
+        outline = (x, y, radius, sides, angle) => {
             let n = 0;
             const push = (u, v) => {
                 outlineX[n] = x + u * radius;
@@ -2335,11 +2130,8 @@ const SIDE_BORDER = 0.5;
                 n++;
             };
             if (sides instanceof Array) {
-                const cosA = Math.cos(angle); const
-                    sinA = Math.sin(angle);
-                for (const [px, py] of sides) {
-                    push(px * cosA - py * sinA, py * cosA + px * sinA);
-                }
+                const cosA = Math.cos(angle), sinA = Math.sin(angle);
+                for (const [px, py] of sides) push(px * cosA - py * sinA, py * cosA + px * sinA);
                 return n;
             }
             if (!sides) { // circle: match the smooth body arc
@@ -2371,54 +2163,36 @@ const SIDE_BORDER = 0.5;
                 push(Math.cos(theta), Math.sin(theta));
             }
             return n;
-        };
-        const towardsPlayer = (x, y) => {
-            const px = global.screenWidth / 2 + (global.player.screenx || 0);
-            const py = global.screenHeight / 2 + (global.player.screeny || 0);
-            const dx = px - x; const dy = py - y; const
-                len = Math.hypot(dx, dy);
+        },
+        towardsPlayer = (x, y) => {
+            const px = global.screenWidth / 2 + (global.player.screenx || 0),
+                py = global.screenHeight / 2 + (global.player.screeny || 0),
+                dx = px - x, dy = py - y, len = Math.hypot(dx, dy);
             return len > 1 ? [dx / len, dy / len] : null;
-        };
-        const sweepSide = (context, x, y, radius, sides, angle, dx, dy, fill, stroke, width, alpha, borderless = false) => {
+        },
+        sweepSide = (context, x, y, radius, sides, angle, dx, dy, fill, stroke, width, alpha, borderless = false) => {
             const len = Math.sqrt(dx * dx + dy * dy);
-            if (len < 1.5 || typeof fill !== "string") {
-                return;
-            }
+            if (len < 1.5 || typeof fill !== "string") return;
             const n = outline(x, y, radius, sides, angle);
-            if (n < 3) {
-                return;
-            }
-            const ux = dx / len; const
-                uy = dy / len;
-            let area = 0; let visible = false; let minX = 1e9; let minY = 1e9; let maxX = -1e9; let
-                maxY = -1e9;
-            for (let i = 0, j = n - 1; i < n; j = i++) {
-                area += outlineX[j] * outlineY[i] - outlineX[i] * outlineY[j];
-            }
+            if (n < 3) return;
+            const ux = dx / len, uy = dy / len;
+            let area = 0, visible = false, minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+            for (let i = 0, j = n - 1; i < n; j = i++) area += outlineX[j] * outlineY[i] - outlineX[i] * outlineY[j];
             const flip = area > 0 ? 1 : -1; // outward normal = flip·(dy, -dx)
             for (let i = 0; i < n; i++) {
                 const j = i + 1 === n ? 0 : i + 1;
-                const ex = outlineX[j] - outlineX[i]; const
-                    ey = outlineY[j] - outlineY[i];
+                const ex = outlineX[j] - outlineX[i], ey = outlineY[j] - outlineY[i];
                 const facing = (flip * ey * ux - flip * ex * uy) / (Math.sqrt(ex * ex + ey * ey) || 1) > 0;
                 outlineVis[i] = facing ? 1 : 0;
-                if (facing) {
-                    visible = true;
-                }
+                if (facing) visible = true;
                 minX = Math.min(minX, outlineX[i]);
                 maxX = Math.max(maxX, outlineX[i]);
                 minY = Math.min(minY, outlineY[i]);
                 maxY = Math.max(maxY, outlineY[i]);
             }
-            if (!visible) {
-                return;
-            }
-            if (maxX + dx < 0 || minX + dx > context.canvas.width) {
-                return;
-            } // off screen
-            if (maxY + dy < 0 || minY + dy > context.canvas.height) {
-                return;
-            }
+            if (!visible) return;
+            if (maxX + dx < 0 || minX + dx > context.canvas.width) return; // off screen
+            if (maxY + dy < 0 || minY + dy > context.canvas.height) return;
 
             context.save();
             context.globalAlpha = alpha;
@@ -2429,9 +2203,7 @@ const SIDE_BORDER = 0.5;
 
             context.beginPath();
             for (let i = 0; i < n; i++) {
-                if (!outlineVis[i]) {
-                    continue;
-                }
+                if (!outlineVis[i]) continue;
                 const j = i + 1 === n ? 0 : i + 1;
                 context.moveTo(outlineX[i], outlineY[i]);
                 context.lineTo(outlineX[j], outlineY[j]);
@@ -2443,9 +2215,7 @@ const SIDE_BORDER = 0.5;
 
             if (!borderless) {
                 for (let i = 0; i < n; i++) {
-                    if (!outlineVis[i] || outlineVis[i === 0 ? n - 1 : i - 1]) {
-                        continue;
-                    }
+                    if (!outlineVis[i] || outlineVis[i === 0 ? n - 1 : i - 1]) continue;
                     context.beginPath();
                     context.moveTo(outlineX[i], outlineY[i]);
                     context.lineTo(outlineX[i] + dx, outlineY[i] + dy);
@@ -2458,12 +2228,10 @@ const SIDE_BORDER = 0.5;
                     context.lineTo(outlineX[e], outlineY[e]);
                     context.stroke();
                 }
-                if (len > 5 && (sides instanceof Array || Boolean(sides))) { // creases
+                if (len > 5 && (sides instanceof Array || !!sides)) { // creases
                     context.beginPath();
                     for (let i = 0; i < n; i++) {
-                        if (!outlineVis[i] || !outlineVis[i === 0 ? n - 1 : i - 1]) {
-                            continue;
-                        }
+                        if (!outlineVis[i] || !outlineVis[i === 0 ? n - 1 : i - 1]) continue;
                         context.moveTo(outlineX[i], outlineY[i]);
                         context.lineTo(outlineX[i] + dx, outlineY[i] + dy);
                     }
@@ -2471,17 +2239,17 @@ const SIDE_BORDER = 0.5;
                 }
             }
             context.restore();
-        };
+        },
         // Draw gun function, (AKA: drawTrapezoid)
-        const drawGun = (context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, dx = 0, dy = 0, sideContext = null) => {
+        drawGun = (context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, dx = 0, dy = 0, sideContext = null) => {
             let h = [];
             h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
             fill = fill && !config.graphical.wireframes;
 
             // Construct a trapezoid at angle 0
-            const points = [];
-            const sinT = Math.sin(angle);
-            const cosT = Math.cos(angle);
+            let points = [],
+                sinT = Math.sin(angle),
+                cosT = Math.cos(angle);
             points.push([-position, h[1]]);
             points.push([length * 2 - position, h[0]]);
             points.push([length * 2 - position, -h[0]]);
@@ -2493,47 +2261,37 @@ const SIDE_BORDER = 0.5;
             const world = points.map(([px, py]) => [px * cosT - py * sinT + x, px * sinT + py * cosT + y]);
             if ((dx !== 0 || dy !== 0) && fill) {
                 sweepSide(sideContext || context, 0, 0, 1, world, 0, dx, dy,
-                    context.fillStyle, context.strokeStyle, context.lineWidth, alpha, Boolean(borderless));
+                    context.fillStyle, context.strokeStyle, context.lineWidth, alpha, !!borderless);
             }
 
             context.beginPath();
-            for (const [px, py] of world) {
-                context.lineTo(px, py);
-            }
+            for (const [px, py] of world) context.lineTo(px, py);
             context.closePath();
-            if (!borderless) {
-                context.stroke();
-            }
+            if (!borderless) context.stroke();
             context.lineWidth /= fill ? 1 : 0.5; // Maintain constant border width
-            if (fill) {
-                context.fill();
-            }
+            if (fill) context.fill();
             context.globalAlpha = 1;
-        };
-        const drawGunBox = (context, x, y, length, height, aspect, angle, position, pad) => {
-            const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
-            const cos = Math.cos(angle);
-            const sin = Math.sin(angle);
-            const points = [[-position, h[1]], [length * 2 - position, h[0]], [length * 2 - position, -h[0]], [-position, -h[1]]]
-                .map(([a, b]) => [x + a * cos - b * sin, y + a * sin + b * cos]);
-            const xs = points.map((p) => p[0]);
-            const ys = points.map((p) => p[1]);
-            const left = Math.min(...xs) - pad;
-            const top = Math.min(...ys) - pad;
+        },
+        drawGunBox = (context, x, y, length, height, aspect, angle, position, pad) => {
+            const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect],
+                cos = Math.cos(angle),
+                sin = Math.sin(angle),
+                points = [[-position, h[1]], [length * 2 - position, h[0]], [length * 2 - position, -h[0]], [-position, -h[1]]]
+                    .map(([a, b]) => [x + a * cos - b * sin, y + a * sin + b * cos]),
+                xs = points.map(p => p[0]),
+                ys = points.map(p => p[1]),
+                left = Math.min(...xs) - pad,
+                top = Math.min(...ys) - pad;
             context.fillRect(left, top, Math.max(...xs) - left + pad, Math.max(...ys) - top + pad);
         };
         // The actual drawEntity function
         return (baseColor, x, y, instance, ratio, alpha = 1, scale = 1, lineWidthMult = 1, rot = 0, turretsObeyRot = false, assignedContext = false, turretInfo = false, render = instance.render, smoothsize = false, flat = false, shadow = null) => {
             // --- Fast early exit for invisible objects ---
             const fade = turretInfo ? 1 : render.status.getFade();
-            if (fade === 0 || alpha === 0) {
-                return;
-            }
+            if (fade === 0 || alpha === 0) return;
 
             const alphaFade = fade * alpha * (config.graphical.alphaLarge && !assignedContext ? Math.min(1, Math.max(0.2, 120 / instance.size)) : 1);
-            if (!global.gameUpdate && alphaFade < 0.5) {
-                return;
-            }
+            if (!global.gameUpdate && alphaFade < 0.5) return;
 
             // --- Context setup with minimal state changes ---
             let context = assignedContext || ctx[1];
@@ -2543,7 +2301,7 @@ const SIDE_BORDER = 0.5;
             const m = global.mockups[mockupIndex] || global.missingno[0];
             const dmcaDesign = config.game.dmcaMode && (m.censor & 2);
             const source = turretInfo === false ? instance : turretInfo;
-            const hasHighLayer = (m.turrets || []).some((t) => t.layer > 0) || (m.props || []).some((p) => p.layer > 0);
+            const hasHighLayer = (m.turrets || []).some(t => t.layer > 0) || (m.props || []).some(p => p.layer > 0);
             const skin = instance.nameplate && !hasHighLayer && skinShape(instance.name);
 
             // --- Size calculations with cached values ---
@@ -2555,36 +2313,27 @@ const SIDE_BORDER = 0.5;
                     (1 + 0.5 * (1 - fade)) :
                     (1 - 2 * (1 - fade));
 
-                if (drawSize < 0) {
-                    drawSize = scale * ratio * instSize;
-                }
+                if (drawSize < 0) drawSize = scale * ratio * instSize;
             }
 
             // --- Early optimization for small or distant objects ---
-            if (drawSize < 0.1) {
-                return;
-            }
+            if (drawSize < 0.1) return;
 
             // --- Find upper turrets and props with optimized loop ---
             const turrets = instance.isImage ? source.turrets : [...source.turrets, ...m.props];
-            if (m.props) {
-                turrets.sort((a, b) => a.layer - b.layer);
-            }
+            if (m.props) turrets.sort((a, b) => a.layer - b.layer);
 
             // --- Gun positions with single update ---
             source.guns.update();
 
             // --- Fancy canvas with reduced state setup ---
-            let xx = x; let
-                yy = y;
+            let xx = x, yy = y;
             // --- 3D mode ---
             const sizeRatio = (drawSize / m.size) * m.realSize;
             const isPlayer = instance.id === gui.playerid;
             let dir = null;
             if (config.graphical.threeDimensional && !flat && !dmcaDesign && !isPlayer && shadow !== false &&
-                (typeof m.shape === "number" || m.shape instanceof Array)) {
-                dir = shadow || towardsPlayer(x, y);
-            }
+                (typeof m.shape === "number" || m.shape instanceof Array)) dir = shadow || towardsPlayer(x, y);
             const depth = shadow && shadow.length > 2 ? shadow[2] : sizeRatio * SHADOW_DEPTH;
             const sideX = dir ? dir[0] * depth : 0;
             const sideY = dir ? dir[1] * depth : 0;
@@ -2623,9 +2372,7 @@ const SIDE_BORDER = 0.5;
             // --- Draw turrets beneath with cached values ---
             for (let i = 0; i < turrets.length; i++) {
                 let t = turrets[i];
-                if (t.isProp) {
-                    t = util.requestEntityImage(t);
-                }
+                if (t.isProp) t = util.requestEntityImage(t);
                 // Cache facing calculation
                 if (t.lerpedFacing === undefined) {
                     t.lerpedFacing = t.facing;
@@ -2700,7 +2447,7 @@ const SIDE_BORDER = 0.5;
                     }
 
                     // Minimize color calculations
-                    const gunColor = g.color == null ? color.grey : gameDraw.modifyColor(g.color, baseColor);
+                    let gunColor = g.color == null ? color.grey : gameDraw.modifyColor(g.color, baseColor);
                     const gunAlpha = g.alpha === undefined ? 1 : g.alpha;
                     let mixedColor = gameDraw.mixColors(gunColor, statusColor, blend);
                     global.gameUpdate && instance.invuln !== 0 && 100 > (Date.now() - instance.invuln) % 200 && ((mixedColor = gameDraw.mixColors(gunColor, gameDraw.getColor(6), 0.3)));
@@ -2788,23 +2535,19 @@ const SIDE_BORDER = 0.5;
                     if (dir && bodyFill) {
                         // drawBody halves the width for circles and unfilled bodies
                         const width = context.lineWidth * (!m.shape ? 0.5 : m.shape instanceof Array || bodyFill ? 1 : 0.5);
-                        if (global.probe) {
-                            global.probe[sideContext === ctx[0] ? 0 : 1]++;
-                        }
+                        if (global.probe) global.probe[sideContext === ctx[0] ? 0 : 1]++;
                         sweepSide(sideContext, xx, yy, sizeRatio, m.shape, rot, sideX, sideY,
                             bodyColor, gameDraw.getColorDark(bodyColor), width, sideAlpha, bodyBorderless);
                     }
                     drawBody(context, xx, yy, sizeRatio, m.shape, rot, bodyBorderless, bodyFill, m.imageInterpolation);
-                    if (skin) {
-                        drawBody(context, xx, yy, 0.9 * (drawSize - 3 * ratio), skin, 0, instance.isProp ? instance.borderless : m.borderless, instance.isProp ? instance.drawFill : m.drawFill, true);
-                    }
+                    if (skin) drawBody(context, xx, yy, 0.9 * (drawSize - 3 * ratio), skin, 0, instance.isProp ? instance.borderless : m.borderless, instance.isProp ? instance.drawFill : m.drawFill, true);
                 }
             }
 
             if (dmcaDesign) {
                 const textSize = 0.65 * sizeRatio;
                 context.save();
-                context.font = `bold ${textSize}px Ubuntu`;
+                context.font = "bold " + textSize + "px Ubuntu";
                 context.textAlign = "center";
                 context.textBaseline = "middle";
                 context.fillStyle = "#FFFFFF";
@@ -2817,9 +2560,7 @@ const SIDE_BORDER = 0.5;
             // --- Draw turrets above with cached trig values ---
             for (let i = 0; i < turrets.length; i++) {
                 let t = turrets[i];
-                if (t.isProp) {
-                    t = util.requestEntityImage(t);
-                }
+                if (t.isProp) t = util.requestEntityImage(t);
                 // Cache facing calculation
                 if (t.lerpedFacing === undefined) {
                     t.lerpedFacing = t.facing;
@@ -2886,7 +2627,7 @@ const SIDE_BORDER = 0.5;
                 context.lineCap = "round";
                 context.lineJoin = "round";
             }
-        };
+        }
     })();
 
     function getIconColor(index) {
@@ -2894,25 +2635,21 @@ const SIDE_BORDER = 0.5;
         return colors[index % colors.length].toString();
     }
     function colorBlend(color1, color2, d = 0.5) {
-        if (0 >= d) {
-            return color1;
-        }
-        if (1 <= d) {
-            return color2;
-        }
-        const e = 1 - d;
-        color1 = parseInt(color1.slice(1, 7), 16);
-        color2 = parseInt(color2.slice(1, 7), 16);
-        return (
-            `#${
-                (
-                    (((color1 & 16711680) * e + (color2 & 16711680) * d) & 16711680) |
-                    (((color1 & 65280) * e + (color2 & 65280) * d) & 65280) |
-                    (((color1 & 255) * e + (color2 & 255) * d) & 255)
-                )
-                    .toString(16)
-                    .padStart(6, "0")}`
-        );
+      if (0 >= d) return color1;
+      if (1 <= d) return color2;
+      let e = 1 - d;
+      color1 = parseInt(color1.slice(1, 7), 16);
+      color2 = parseInt(color2.slice(1, 7), 16);
+      return (
+        "#" +
+        (
+          (((color1 & 16711680) * e + (color2 & 16711680) * d) & 16711680) |
+          (((color1 & 65280) * e + (color2 & 65280) * d) & 65280) |
+          (((color1 & 255) * e + (color2 & 255) * d) & 255)
+        )
+          .toString(16)
+          .padStart(6, "0")
+      );
     }
     function getOldIconColor(index) {
         let color = gameDraw.getColor((index % 9) + 10);
@@ -2921,16 +2658,16 @@ const SIDE_BORDER = 0.5;
     }
 
     function drawEntityIcon(model, x, y, len, height, lineWidthMult, angle, alpha, colorIndex, upgradeKey, hover = false, extraScale = 1) {
-        const picture = (typeof model == "object") ? model : util.getEntityImageFromMockup(model, gui.color);
-        const position = picture.position;
-        const scale = (0.6 * len * extraScale) / position.axis;
-        let entityX = x + 0.5 * len;
-        let entityY = y + 0.5 * height;
-        const baseColor = picture.color;
+        let picture = (typeof model == "object") ? model : util.getEntityImageFromMockup(model, gui.color),
+            position = picture.position,
+            scale = (0.6 * len * extraScale) / position.axis,
+            entityX = x + 0.5 * len,
+            entityY = y + 0.5 * height,
+            baseColor = picture.color;
 
         // Find x and y shift for the entity image
-        const xShift = position.middle.x * Math.cos(angle) - position.middle.y * Math.sin(angle);
-        const yShift = position.middle.x * Math.sin(angle) + position.middle.y * Math.cos(angle);
+        let xShift = position.middle.x * Math.cos(angle) - position.middle.y * Math.sin(angle),
+            yShift = position.middle.x * Math.sin(angle) + position.middle.y * Math.cos(angle);
         entityX -= scale * xShift;
         entityY -= scale * yShift;
 
@@ -2973,7 +2710,7 @@ const SIDE_BORDER = 0.5;
 
     const HEXAGON = (function() {
         const SQRT3 = Math.sqrt(3);
-        const output = [];
+        let output = []
         for (let i = 0; i < Math.PI * 2; i += Math.PI / 3) {
             // rotated by 90deg
             output.push([Math.sin(i) / SQRT3, Math.cos(i) / SQRT3]);
@@ -2992,13 +2729,9 @@ const SIDE_BORDER = 0.5;
     }
     const bgImage = { url: "", image: null };
     function drawBackgroundImage(x, y, w, h) {
-        if (!config.graphical.backgroundImage) {
-            return;
-        }
+        if (!config.graphical.backgroundImage) return;
         const url = config.graphical.backgroundImageUrl.trim();
-        if (!url) {
-            return;
-        }
+        if (!url) return;
         if (url !== bgImage.url) {
             bgImage.url = url;
             bgImage.image = new Image();
@@ -3007,9 +2740,7 @@ const SIDE_BORDER = 0.5;
         }
         const img = bgImage.image;
         if (img.complete && img.naturalWidth && img.naturalHeight) {
-            try {
-                ctx[0].drawImage(img, x, y, w, h);
-            } catch { /* tainted */ }
+            try { ctx[0].drawImage(img, x, y, w, h); } catch { /* tainted */ }
         }
     }
 
@@ -3018,17 +2749,17 @@ const SIDE_BORDER = 0.5;
         clearScreen(color.white, 1, ctx[0]);
         clearScreen(color.guiblack, 0.1, ctx[0]);
 
-        const gameWidth = global.gameWidth = global.player.roomAnim.x.get(tick);
-        const gameHeight = global.gameHeight = global.player.roomAnim.y.get(tick);
+        let gameWidth = global.gameWidth = global.player.roomAnim.x.get(tick);
+        let gameHeight = global.gameHeight = global.player.roomAnim.y.get(tick);
 
         //loop through the entire room setup
         ctx[0].globalAlpha = 1;
         ctx[0].fillStyle = color.white;
         // Draw the room
-        const roomX = -px + global.screenWidth / 2 - ratio * gameWidth / 2;
-        const roomY = -py + global.screenHeight / 2 - ratio * gameHeight / 2;
-        const roomWidth = ratio * gameWidth;
-        const roomHeight = ratio * gameHeight;
+        let roomX = -px + global.screenWidth / 2 - ratio * gameWidth / 2,
+            roomY = -py + global.screenHeight / 2 - ratio * gameHeight / 2,
+            roomWidth = ratio * gameWidth,
+            roomHeight = ratio * gameHeight;
         if (global.advanced.roundArena) {
             ctx[0].save();
             ctx[0].beginPath();
@@ -3049,35 +2780,33 @@ const SIDE_BORDER = 0.5;
             ctx[0].fillRect(roomX + roomWidth / 3, roomY + roomHeight / 3, roomWidth / 3, roomHeight / 3);
         }
         if (global.roomSetup.length) {
-            const W = global.roomSetup[0].length;
-            const H = global.roomSetup.length;
+            let W = global.roomSetup[0].length,
+                H = global.roomSetup.length;
 
             for (let f = 0; f < H; f++) {
-                const e = global.roomSetup[f];
+                let e = global.roomSetup[f];
                 for (let h = 0; h < W; h++) {
-                    const tile = e[h];
-                    const top = ratio * h * gameWidth / W - px + global.screenWidth / 2 - ratio * gameWidth / 2;
-                    const bottom = ratio * f * gameHeight / H - py + global.screenHeight / 2 - ratio * gameHeight / 2;
-                    const left = ratio * (h + 1) * gameWidth / W - px + global.screenWidth / 2 - ratio * gameWidth / 2;
-                    const right = ratio * (f + 1) * gameHeight / H - py + global.screenHeight / 2 - ratio * gameHeight / 2;
+                    let tile = e[h];
+                    let top = ratio * h * gameWidth / W - px + global.screenWidth / 2 - ratio * gameWidth / 2,
+                        bottom = ratio * f * gameHeight / H - py + global.screenHeight / 2 - ratio * gameHeight / 2,
+                        left = ratio * (h + 1) * gameWidth / W - px + global.screenWidth / 2 - ratio * gameWidth / 2,
+                        right = ratio * (f + 1) * gameHeight / H - py + global.screenHeight / 2 - ratio * gameHeight / 2;
                     if (tile.image) { // if a tile is a image, then get the image and render it.
                         ctx[0].globalAlpha = 1;
                         if (!tile.renderImage) {
                             tile.renderImage = new Image();
                             tile.renderImage.src = `img/${tile.image}`;
                             tile.renderImage.onerror = () => {
-                                console.warn(`Failed to get ${tile.image}, using fallback texture.`);
+                                console.warn(`Failed to get ${tile.image}, using fallback texture.`)
                                 tile.renderImage.src = missingTextureSrc;
-                            };
+                            }
                         };
                         ctx[0].drawImage(tile.renderImage, top, bottom, left - top, right - bottom);
                     }
 
                     ctx[0].globalAlpha = 0.3;
-                    if (tile.color == "none") {
-                        tile.color = "border";
-                    }
-                    const tileColor = gameDraw.getColor(tile.color, true);
+                    if (tile.color == "none") tile.color = "border";
+                    let tileColor = gameDraw.getColor(tile.color, true);
                     // If not default tile color, draw that tile!
                     if (tileColor !== color.white) {
                         ctx[0].fillStyle = tileColor;
@@ -3098,7 +2827,7 @@ const SIDE_BORDER = 0.5;
             ctx[0].beginPath();
             gridsize *= config.graphical.gridDrawSize;
             if (config.graphical.hexaGrid) {
-                const ygridsize = 2 * gridsize / 1.1525;
+                let ygridsize = 2 * gridsize / 1.1525;
                 for (let x = (global.screenWidth / 2 - px) % gridsize - gridsize / 2; x < global.screenWidth; x += gridsize) {
                     for (let y = (global.screenHeight / 2 - py) % ygridsize - ygridsize; y < global.screenHeight + ygridsize; y += ygridsize) {
                         drawHexagon(x, y, gridsize);
@@ -3127,41 +2856,28 @@ const SIDE_BORDER = 0.5;
         }
     }
 
-    let wallGroups = null; let
-        wallGroupsAt = 0;
+    let wallGroups = null, wallGroupsAt = 0;
     function updateWallShadows(ratio) {
-        if (!config.graphical.threeDimensional) {
-            return;
-        }
+        if (!config.graphical.threeDimensional) return;
         if (!wallGroups || Date.now() - wallGroupsAt > 300) {
             wallGroupsAt = Date.now();
             wallGroups = [];
-            const blocks = global.entities.filter((e) => {
+            const blocks = global.entities.filter(e => {
                 const m = global.mockups[+String(e.index).split("-")[0]];
                 return m && e.id !== gui.playerid && (m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
             });
-            for (const entity of global.entities) {
-                entity.render.shadow3d = null;
-            }
+            for (const entity of global.entities) entity.render.shadow3d = null;
             const taken = new Set();
             for (const block of blocks) {
-                if (taken.has(block)) {
-                    continue;
-                }
+                if (taken.has(block)) continue;
                 taken.add(block);
                 const group = [block];
                 for (let i = 0; i < group.length; i++) {
                     const a = group[i];
                     for (const b of blocks) {
-                        if (taken.has(b)) {
-                            continue;
-                        }
-                        if (Math.abs(a.x - b.x) > a.size + b.size + 2) {
-                            continue;
-                        }
-                        if (Math.abs(a.y - b.y) > a.size + b.size + 2) {
-                            continue;
-                        }
+                        if (taken.has(b)) continue;
+                        if (Math.abs(a.x - b.x) > a.size + b.size + 2) continue;
+                        if (Math.abs(a.y - b.y) > a.size + b.size + 2) continue;
                         taken.add(b);
                         group.push(b);
                     }
@@ -3177,38 +2893,29 @@ const SIDE_BORDER = 0.5;
             }
         }
         for (const wall of wallGroups) {
-            const dx = global.player.renderx - wall.x; const dy = global.player.rendery - wall.y; const
-                len = Math.hypot(dx, dy);
-            if (len > 1) {
-                wall.shadow[0] = dx / len; wall.shadow[1] = dy / len;
-            }
+            const dx = global.player.renderx - wall.x, dy = global.player.rendery - wall.y, len = Math.hypot(dx, dy);
+            if (len > 1) { wall.shadow[0] = dx / len; wall.shadow[1] = dy / len; }
             wall.shadow[2] = ratio * SHADOW_DEPTH * wall.depth;
-            for (const entity of wall.blocks) {
-                entity.render.shadow3d = wall.shadow;
-            }
+            for (const entity of wall.blocks) entity.render.shadow3d = wall.shadow;
         }
     }
 
     function drawEntities(px, py, ratio, tick) {
         if (global.advanced.blackout.active) {
             document.getElementById("gameCanvas-background").style.display = "none";
-            const offsetX = (global.screenWidth - fullScreenWidth) / 2;
-            const offsetY = (global.screenHeight - fullScreenHeight) / 2;
+            const offsetX = (global.screenWidth - fullScreenWidth) / 2,
+                offsetY = (global.screenHeight - fullScreenHeight) / 2;
             ctx[1].drawImage(ctx[0].canvas, offsetX, offsetY, fullScreenWidth, fullScreenHeight);
-            if (global.glCanvas) {
-                ctx[1].drawImage(global.glCanvas, offsetX, offsetY, fullScreenWidth, fullScreenHeight);
-            }
-        } else if (document.getElementById("gameCanvas-background").style.display === "none") {
-            document.getElementById("gameCanvas-background").style.display = "block";
-        }
+            if (global.glCanvas) ctx[1].drawImage(global.glCanvas, offsetX, offsetY, fullScreenWidth, fullScreenHeight);
+        } else if (document.getElementById("gameCanvas-background").style.display === "none") document.getElementById("gameCanvas-background").style.display = "block";
         updateWallShadows(ratio);
         // Draw things
-        for (const instance of global.entities) {
+        for (let instance of global.entities) {
             if (!instance.render.draws) {
                 continue;
             }
-            const motion = compensation();
-            const rst = instance.render.status.getFade();
+            let motion = compensation();
+            let rst = instance.render.status.getFade();
             if (rst === 1) {
                 motion.set();
             } else {
@@ -3219,33 +2926,33 @@ const SIDE_BORDER = 0.5;
                 }
                 motion.set(instance.render.lastRender, instance.render.interval);
             }
-            const isize = instance.render.size.get(tick, 1 !== rst);
+            let isize = instance.render.size.get(tick, 1 !== rst);
             instance.render.x = !config.graphical.interpolation ?
                 motion.predict(instance.render.lastx, instance.x, instance.render.lastvx, instance.vx) :
                 config.graphical.lerpAnimations ?
-                    util.lerp(instance.render.x, Math.round(instance.x + instance.vx), 0.1, true) :
-                    instance.render.xAnim.get(tick, 1 !== rst);
+                util.lerp(instance.render.x, Math.round(instance.x + instance.vx), 0.1, true) :
+                instance.render.xAnim.get(tick, 1 !== rst);
 
             instance.render.y = !config.graphical.interpolation ?
                 motion.predict(instance.render.lasty, instance.y, instance.render.lastvy, instance.vy) :
                 config.graphical.lerpAnimations ?
-                    util.lerp(instance.render.y, Math.round(instance.y + instance.vy), 0.1, true) :
-                    instance.render.yAnim.get(tick, 1 !== rst);
+                util.lerp(instance.render.y, Math.round(instance.y + instance.vy), 0.1, true) :
+                instance.render.yAnim.get(tick, 1 !== rst);
 
             instance.render.f = !config.graphical.interpolation ?
                 motion.predictFacing(instance.render.lastf, instance.facing) :
                 instance.render.faceAnim.get(tick, 1 !== rst);
 
             instance.id === gui.playerid &&
-            !global.autoSpin &&
-            !global.syncingWithTank &&
-            !instance.twiggle &&
-            !global.died ?
-                instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank) : 0;
+                !global.autoSpin &&
+                !global.syncingWithTank &&
+                !instance.twiggle &&
+                !global.died ?
+                instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank) : 0
 
-            let x = ratio * instance.render.x - px;
-            let y = ratio * instance.render.y - py;
-            const baseColor = instance.color;
+            let x = ratio * instance.render.x - px,
+                y = ratio * instance.render.y - py,
+                baseColor = instance.color;
             if (instance.id === gui.playerid) {
                 const scoped = global.player.isScoping || getNow() < global.player.scopeSettle;
                 x = !config.graphical.smoothcamera && !scoped && config.graphical.shakeProperties.CameraShake.shakeStartTime == -1 && !global.died ? 0 : x;
@@ -3260,44 +2967,42 @@ const SIDE_BORDER = 0.5;
             alpha = handleScreenDistance(alpha, instance, false);
             drawEntity(baseColor, x, y, instance, ratio, instance.alpha * alpha, 1, 1, instance.render.f, false, false, false, instance.render, isize, false, instance.render.shadow3d || null);
         }
-        for (const instance of global.entities) {
+        for (let instance of global.entities) {
             let alpha = instance.id === gui.playerid ? 1 : instance.alpha;
             alpha = handleScreenDistance(alpha, instance);
-            const x = instance.id === gui.playerid ? global.player.screenx : ratio * instance.render.x - px;
-            const y = instance.id === gui.playerid ? global.player.screeny : ratio * instance.render.y - py;
+            let x = instance.id === gui.playerid ? global.player.screenx : ratio * instance.render.x - px,
+                y = instance.id === gui.playerid ? global.player.screeny : ratio * instance.render.y - py;
             drawHealth(x, y, instance, ratio, gui.visibleEntities ? 1 : alpha, instance.size);
             drawName(x, y, instance, ratio, gui.visibleEntities ? alpha * 0.75 + 0.25 : alpha, instance.size);
             drawChatMessages(x, false, py, instance, ratio, gui.visibleEntities ? 1 : alpha, instance.size, px, py);
             drawChatInput(x, y, instance, ratio, instance.size);
         }
         if (global.advanced.blackout.active) {
-            const entity = global.entities.find((u) => u.id === gui.playerid);
+            let entity = global.entities.find((u) => u.id === gui.playerid);
             if (entity) {
                 ctx[1].beginPath();
-                const x = global.screenWidth / 2 - px + ratio * 0;
-                const y = global.screenHeight / 2 - py + ratio * 0;
-                const kt = ratio * global.gameWidth;
-                const ky = ratio * global.gameHeight;
-                const G = global.roomSetup[0].length;
-                const L = global.roomSetup.length;
+                let x = global.screenWidth / 2 - px + ratio * 0,
+                    y = global.screenHeight / 2 - py + ratio * 0,
+                    kt = ratio * global.gameWidth,
+                    ky = ratio * global.gameHeight,
+                    G = global.roomSetup[0].length,
+                    L = global.roomSetup.length
 
-                for (let S = 0; S < L; S++) {
-                    for (let ea = 0; ea < G; ea++) {
-                        const Pc = x + ((ea + 0.5) / G) * kt - kt / 2;
-                        const Qc = y + ((S + 0.5) / L) * ky - ky / 2;
-                        const tile = global.roomSetup[S][ea];
+                for (let S = 0; S < L; S++) for (let ea = 0; ea < G; ea++) {
+                    let Pc = x + ((ea + 0.5) / G) * kt - kt / 2,
+                        Qc = y + ((S + 0.5) / L) * ky - ky / 2,
+                        tile = global.roomSetup[S][ea];
 
-                        if (tile.visibleOnBlackout) {
-                            ctx[1].moveTo(Pc + ((0.5) / G) * kt, Qc);
-                            ctx[1].arc(Pc, Qc, ((0.5) / G) * kt, 0, 2 * Math.PI);
-                        }
+                    if (tile.visibleOnBlackout) {
+                        ctx[1].moveTo(Pc + ((0.5) / G) * kt, Qc);
+                        ctx[1].arc(Pc, Qc, ((0.5) / G) * kt, 0, 2 * Math.PI);
                     }
                 }
-                for (const entity of global.entities) {
-                    let x = ratio * entity.render.x - px;
-                    let y = ratio * entity.render.y - py;
-                    const indexes = entity.index.split("-");
-                    const m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
+                for (let entity of global.entities) {
+                    let x = ratio * entity.render.x - px,
+                        y = ratio * entity.render.y - py,
+                        indexes = entity.index.split("-"),
+                        m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
 
                     x += global.screenWidth / 2;
                     y += global.screenHeight / 2;
@@ -3308,15 +3013,15 @@ const SIDE_BORDER = 0.5;
                     if (entity.id === gui.playerid) {
                         if (!global.died) {
                             ctx[1].moveTo(x, y);
-                            const na = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank);
+                            let na = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank);
                             ctx[1].arc(x, y, entity.size * ratio * 24, na - 0.3, na + 0.3);
                         }
-                        for (const gun of m.guns) {
-                            const facing = entity.render.f;
-                            const tx = x + gun.offset * Math.cos(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.cos(gun.angle + facing);
-                            const ty = y + gun.offset * Math.sin(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.sin(gun.angle + facing);
+                        for (let gun of m.guns) {
+                            let facing = entity.render.f,
+                                tx = x + gun.offset * Math.cos(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.cos(gun.angle + facing),
+                                ty = y + gun.offset * Math.sin(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.sin(gun.angle + facing);
                             ctx[1].moveTo(tx, ty);
-                            const Ia = facing + gun.angle;
+                            let Ia = facing + gun.angle;
                             ctx[1].arc(tx, ty, entity.size * ratio * gun.length * 6, Ia - 0.3, Ia + 0.3);
                         }
                     }
@@ -3339,7 +3044,7 @@ const SIDE_BORDER = 0.5;
     global.scrollX = global.scrollY = global.fixedScrollX = global.fixedScrollY = -1;
     global.scrollVelocityY = global.scrollVelocityX = 0;
     let lastGuiType = null;
-    const classTreeDrag = {
+    let classTreeDrag = {
         isDragging: false,
         startX: 0,
         startY: 0,
@@ -3351,13 +3056,13 @@ const SIDE_BORDER = 0.5;
     // Search functionality - OPTIMIZED
     let searchResults = [];
     let filteredTiles = null;
-    const searchCache = new Map(); // Cache search results
+    let searchCache = new Map(); // Cache search results
 
     // Optimize rendering with culling
     const SHOW_NAMES_ZOOM_THRESHOLD = 1.5;
     const CULL_MARGIN = 200;
 
-    const tankNameCache = new Map();
+    let tankNameCache = new Map();
     global.searchQuery = "";
     function searchTankByName(query) {
         if (!query || query.trim() === "") {
@@ -3393,7 +3098,7 @@ const SIDE_BORDER = 0.5;
         searchResults = [];
         const matchingIndexes = new Set();
 
-        for (const [index, name] of tankNameCache) {
+        for (let [index, name] of tankNameCache) {
             if (name.includes(lowerQuery)) {
                 searchResults.push(global.mockups[index]);
                 matchingIndexes.add(index);
@@ -3406,20 +3111,16 @@ const SIDE_BORDER = 0.5;
 
             // Helper function to check if a tank leads to any search result
             const leadsToSearchResult = (tankIndex, visited = new Set()) => {
-                if (visited.has(tankIndex)) {
-                    return false;
-                }
+                if (visited.has(tankIndex)) return false;
                 visited.add(tankIndex);
 
                 // Check if this tank is in search results
-                if (matchingIndexes.has(parseInt(tankIndex))) {
-                    return true;
-                }
+                if (matchingIndexes.has(parseInt(tankIndex))) return true;
 
                 // Check if any of its upgrades lead to search results
                 const mockup = global.mockups[parseInt(tankIndex)];
                 if (mockup && mockup.upgrades) {
-                    for (const upgrade of mockup.upgrades) {
+                    for (let upgrade of mockup.upgrades) {
                         if (leadsToSearchResult(upgrade.index, visited)) {
                             return true;
                         }
@@ -3429,7 +3130,7 @@ const SIDE_BORDER = 0.5;
             };
 
             // Include all tiles that either match or lead to matching tanks
-            for (const tile of tiles) {
+            for (let tile of tiles) {
                 const tileIndex = parseInt(tile.index);
                 if (matchingIndexes.has(tileIndex) || leadsToSearchResult(tile.index)) {
                     filteredTiles.push(tile);
@@ -3437,7 +3138,7 @@ const SIDE_BORDER = 0.5;
             }
         } else {
             // Show only basic if no results found
-            filteredTiles = tiles.filter((tile) => {
+            filteredTiles = tiles.filter(tile => {
                 const mockup = global.mockups[parseInt(tile.index)];
                 return mockup && mockup.className === "basic";
             });
@@ -3454,12 +3155,12 @@ const SIDE_BORDER = 0.5;
     function drawUpgradeTree(spacing, alcoveSize) {
         if (lastGuiType != gui.type || global.generateTankTree) {
             try {
-                const m = util.requestEntityImage(gui.type);
-                const rootName = m.rerootUpgradeTree;
-                const rootIndex = [];
-                for (const name of rootName) {
-                    const mockup = global.mockups.find((i) => i && i.className === name);
-                    const ind = name == undefined || !mockup ? -1 : mockup.index;
+                let m = util.requestEntityImage(gui.type),
+                    rootName = m.rerootUpgradeTree,
+                    rootIndex = [];
+                for (let name of rootName) {
+                    let mockup = global.mockups.find(i => i && i.className === name);
+                    let ind = name == undefined || !mockup ? -1 : mockup.index;
                     rootIndex.push(ind);
                 }
                 if (!rootIndex.includes(-1)) {
@@ -3487,14 +3188,14 @@ const SIDE_BORDER = 0.5;
 
         // Render the class tree if ready.
         if (global.renderTankTree) {
-            const tileSize = alcoveSize / 2;
-            const size = tileSize - 4;
-            const spaceBetween = 10;
-            const screenDivisor = (spaceBetween + tileSize) * 2 * global.treeScale;
-            const padding = tileSize / screenDivisor;
-            const dividedWidth = global.screenWidth / screenDivisor;
-            const dividedHeight = global.screenHeight / screenDivisor;
-            const treeFactor = 1 + spaceBetween / tileSize;
+            let tileSize = alcoveSize / 2,
+                size = tileSize - 4,
+                spaceBetween = 10,
+                screenDivisor = (spaceBetween + tileSize) * 2 * global.treeScale,
+                padding = tileSize / screenDivisor,
+                dividedWidth = global.screenWidth / screenDivisor,
+                dividedHeight = global.screenHeight / screenDivisor,
+                treeFactor = 1 + spaceBetween / tileSize;
 
             // Apply momentum decay with optimization
             if (!classTreeDrag.isDragging) {
@@ -3503,12 +3204,8 @@ const SIDE_BORDER = 0.5;
                 classTreeDrag.momentum.y *= friction;
 
                 // Stop momentum if very small
-                if (Math.abs(classTreeDrag.momentum.x) < 0.1) {
-                    classTreeDrag.momentum.x = 0;
-                }
-                if (Math.abs(classTreeDrag.momentum.y) < 0.1) {
-                    classTreeDrag.momentum.y = 0;
-                }
+                if (Math.abs(classTreeDrag.momentum.x) < 0.1) classTreeDrag.momentum.x = 0;
+                if (Math.abs(classTreeDrag.momentum.y) < 0.1) classTreeDrag.momentum.y = 0;
             }
 
             // Update scroll position with momentum
@@ -3554,17 +3251,15 @@ const SIDE_BORDER = 0.5;
             ctx[2].lineWidth = 2 * global.treeScale;
             ctx[2].beginPath();
 
-            for (const [start, end] of branches) {
-                const sx = ((start.x - global.scrollX) * tileSpacing + 1 + halfSize) * global.treeScale + halfWidth;
-                const sy = ((start.y - global.scrollY) * tileSpacing + 1 + halfSize) * global.treeScale + halfHeight;
-                const ex = ((end.x - global.scrollX) * tileSpacing + 1 + halfSize) * global.treeScale + halfWidth;
-                const ey = ((end.y - global.scrollY) * tileSpacing + 1 + halfSize) * global.treeScale + halfHeight;
+            for (let [start, end] of branches) {
+                let sx = ((start.x - global.scrollX) * tileSpacing + 1 + halfSize) * global.treeScale + halfWidth,
+                    sy = ((start.y - global.scrollY) * tileSpacing + 1 + halfSize) * global.treeScale + halfHeight,
+                    ex = ((end.x - global.scrollX) * tileSpacing + 1 + halfSize) * global.treeScale + halfWidth,
+                    ey = ((end.y - global.scrollY) * tileSpacing + 1 + halfSize) * global.treeScale + halfHeight;
 
                 // Culling check with margin
                 if (ex < -CULL_MARGIN || sx > global.screenWidth + CULL_MARGIN ||
-                    ey < -CULL_MARGIN || sy > global.screenHeight + CULL_MARGIN) {
-                    continue;
-                }
+                    ey < -CULL_MARGIN || sy > global.screenHeight + CULL_MARGIN) continue;
 
                 ctx[2].moveTo(sx, sy);
                 ctx[2].lineTo(ex, ey);
@@ -3572,18 +3267,16 @@ const SIDE_BORDER = 0.5;
             ctx[2].stroke();
 
             // Draw tank icons (optimized with culling)
-            const angle = -Math.PI / 4;
+            let angle = -Math.PI / 4;
             const scaledTileSize = tileSize * global.treeScale;
 
-            for (const { x, y, colorIndex, index } of tilesToRender) {
-                const ax = (x - global.scrollX) * scaledSpacing + halfWidth;
-                const ay = (y - global.scrollY) * scaledSpacing + halfHeight;
+            for (let { x, y, colorIndex, index } of tilesToRender) {
+                let ax = (x - global.scrollX) * scaledSpacing + halfWidth,
+                    ay = (y - global.scrollY) * scaledSpacing + halfHeight;
 
                 // Culling check with margin
                 if (ax < -scaledTileSize - CULL_MARGIN || ax > global.screenWidth + CULL_MARGIN ||
-                    ay < -scaledTileSize - CULL_MARGIN || ay > global.screenHeight + CULL_MARGIN) {
-                    continue;
-                }
+                    ay < -scaledTileSize - CULL_MARGIN || ay > global.screenHeight + CULL_MARGIN) continue;
 
                 drawEntityIcon(index.toString(), ax, ay, scaledTileSize, scaledTileSize, global.treeScale, angle, 1, colorIndex, false, false, 1);
             }
@@ -3731,8 +3424,8 @@ const SIDE_BORDER = 0.5;
 
     function drawMessages(spacing, alcoveSize) {
         // Draw messages
-        const height = 18;
-        const x = global.screenWidth / 2;
+        let height = 18;
+        let x = global.screenWidth / 2;
         let y = spacing + 5;
         if (global.mobile) {
             if (global.canUpgrade) {
@@ -3746,26 +3439,24 @@ const SIDE_BORDER = 0.5;
         var Bd = Date.now();
         var yy = config.animationSettings.ScaleBar;
         for (let i = global.messages.length - 1; i >= 0; i--) {
-            const msg = global.messages[i];
-            const txt = msg.text;
-            const time = Bd - msg.time;
-            const duration = msg.duration - time;
-            const text = txt;
+            let msg = global.messages[i],
+                txt = msg.text,
+                time = Bd - msg.time,
+                duration = msg.duration - time,
+                text = txt;
 
             if (0 >= duration) {
-                global.messages.splice(i, 1);
-                continue;
+                 global.messages.splice(i, 1);
+                 continue;
             }
 
-            const K = Math.max(0, Math.min(1, time / 300, duration / 300));
+            let K = Math.max(0, Math.min(1, time / 300, duration / 300));
             if (msg.textJSON) { // If a message is like a big ass box then draw this instead.
                 let len = 0;
                 // Give it a textobj if it doesn't have one
                 msg.textJSON.forEach((txt) => {
-                    if (len < measureText(txt, height - 4.25, false)) {
-                        len = measureText(txt, height - 4.25, false);
-                    }
-                });
+                    if (len < measureText(txt, height - 4.25, false)) len = measureText(txt, height - 4.25, false)
+                })
                 ctx[2].globalAlpha = 0.5 * K;
                 // Draw the background
                 drawBarAdvanced(x - len / 2, x + len / 2, y + yy / 2, height, color.black, 17.5 * (msg.textJSON.length) - 17.5 + 1);
@@ -3773,15 +3464,13 @@ const SIDE_BORDER = 0.5;
                 // Draw the text
                 msg.textobjs = [];
                 msg.textJSON.forEach((txt) => {
-                    msg.textobjs[msg.textobjs.length] = function() { }; // For some reason this fixes the text's location i guess.
+                    msg.textobjs[msg.textobjs.length] = function () { }; // For some reason this fixes the text's location i guess.
                     drawText(txt, x - len / 2 + 2, y + 16 + 17.5 * (msg.textobjs.length - 1), height - 4.3, color.guiwhite, "left", false, 1, 5.5);
-                });
+                })
                 y += 23 * K + 17.5 * (3 - 2 * K) * (msg.textJSON.length - 1) * K * K;
             } else {
                 // Give it a textobj if it doesn't have one
-                if (msg.len == null) {
-                    msg.len = measureText(text, height - 4.3);
-                }
+                if (msg.len == null) msg.len = measureText(text, height - 4.3);
                 // Draw the background
                 ctx[2].globalAlpha = 0.5 * K;
                 drawBar(x - msg.len / 2, x + msg.len / 2, y + yy / 2, height + 2, color.black);
@@ -3795,20 +3484,14 @@ const SIDE_BORDER = 0.5;
     }
 
     function drawChatMessages(x, y, py, instance, ratio, alpha, isize) {
-        if (!global.GUIStatus.renderChatMessages) {
-            return;
-        }
-        if (!(instance.id === gui.playerid) && instance.alpha < 0.25) {
-            return;
-        }
-        const size = isize * ratio;
-        const g = Math.max(20, size);
+        if (!global.GUIStatus.renderChatMessages) return;
+        if (!(instance.id === gui.playerid) && instance.alpha < 0.25) return;
+        let size = isize * ratio,
+            g = Math.max(20, size);
 
-        if (!y) {
-            y = instance.id === gui.playerid
-                ? global.player.screeny - 1 * global.showChatGlide * g
-                : ratio * instance.render.y - py;
-        }
+        if (!y) y = instance.id === gui.playerid
+            ? global.player.screeny - 1 * global.showChatGlide * g
+            : ratio * instance.render.y - py;
         //put chat msg above name
         let fade = instance.render.status.getFade();
         fade *= fade;
@@ -3816,25 +3499,21 @@ const SIDE_BORDER = 0.5;
 
         x += global.screenWidth / 2;
         y += global.screenHeight / 2;
-        if (instance.id !== gui.playerid && instance.nameplate) {
-            y -= 8 * ratio;
-        }
-        const messages = global.chats[instance.id];
-        if (!messages) {
-            return;
-        }
+        if (instance.id !== gui.playerid && instance.nameplate) y -= 8 * ratio;
+        let messages = global.chats[instance.id];
+        if (!messages) return;
 
         const messageSpacing = 25 * 0.04 * g;
 
         // Draw all the messages
         for (let i = 0; i < messages.length; i++) {
-            const chatIndex = messages.length - 1 - i;
-            const chat = messages[chatIndex];
-            const text = censorChat(chat.text, document.getElementById("optNames").value);
-            const msgLengthHalf = measureText(text, 0.5 * g) / 2;
-            const barScale = global.GUIStatus.renderPlayerScores ? 2.66 : 2.26;
-            const textScale = global.GUIStatus.renderPlayerScores ? 2.45 : 2.05;
-            const valpha = chat.alpha.get();
+            let chatIndex = messages.length - 1 - i;
+            let chat = messages[chatIndex],
+                text = censorChat(chat.text, document.getElementById("optNames").value),
+                msgLengthHalf = measureText(text, 0.5 * g) / 2,
+                barScale = global.GUIStatus.renderPlayerScores ? 2.66 : 2.26,
+                textScale = global.GUIStatus.renderPlayerScores ? 2.45 : 2.05,
+                valpha = chat.alpha.get();
 
             if (chat.erased && valpha === 0) {
                 util.remove(global.chats[instance.id], chatIndex); // Remove the chat object
@@ -3842,17 +3521,15 @@ const SIDE_BORDER = 0.5;
             }
             if (chat.targetY === undefined) {
                 chat.targetY = i * messageSpacing;
-                chat.currentY = i === 0 ? 0 : (i - 1) * messageSpacing;
+                chat.currentY = i === 0 ? 0 : (i-1) * messageSpacing;
             }
             chat.targetY = i * messageSpacing;
             const animationSpeed = 10;
             chat.currentY += (chat.targetY - chat.currentY) * animationSpeed / global.metrics.rendertime;
-            const slideOffset = chat.currentY;
+            let slideOffset = chat.currentY;
 
             // Skip rendering if completely faded out
-            if (valpha <= 0) {
-                continue;
-            }
+            if (valpha <= 0) continue;
 
             ctx[1].globalAlpha = 0.5 * valpha * alpha * alpha * fade;
             drawBar(x - msgLengthHalf, x + msgLengthHalf, y - g * (instance.id === gui.playerid ? 2.26 : barScale) - slideOffset, 0.75 * g, gameDraw.getColorDark(gameDraw.getColor(instance.color.split(" ")[0])), ctx[1]);
@@ -3870,51 +3547,45 @@ const SIDE_BORDER = 0.5;
             fade *= fade;
             ctx[1].globalAlpha = fade;
 
-            const size = isize * ratio;
-            const indexes = instance.index.split("-");
-            let m = global.mockups[parseInt(indexes[0])];
-            if (!m) {
-                m = global.missingno[0];
-            }
-            const realSize = (size / m.size) * m.realSize;
+            let size = isize * ratio,
+                indexes = instance.index.split("-"),
+                m = global.mockups[parseInt(indexes[0])];
+            if (!m) m = global.missingno[0];
+            let realSize = (size / m.size) * m.realSize;
 
             if (instance.drawsHealth) {
-                const health = instance.render.health.get();
-                const shield = instance.render.shield.get();
+                let health = instance.render.health.get(),
+                    shield = instance.render.shield.get();
 
                 x += global.screenWidth / 2;
                 y += global.screenHeight / 2;
 
                 if (health < 0.99 || shield < 0.99 && global.GUIStatus.renderhealth) {
-                    const col = config.graphical.coloredHealthbars ? gameDraw.mixColors(gameDraw.modifyColor(instance.color), color.guiwhite, 0.5) : color.lgreen;
-                    const yy = y + realSize + 14.3 * ratio;
-                    const barWidth = 1 * ratio;
-                    const barChunk = (config.graphical.barChunk || 0) * ratio;
-                    const seperated = config.graphical.separatedHealthbars;
+                    let col = config.graphical.coloredHealthbars ? gameDraw.mixColors(gameDraw.modifyColor(instance.color), color.guiwhite, 0.5) : color.lgreen;
+                    let yy = y + realSize + 14.3 * ratio;
+                    let barWidth = 1 * ratio;
+                    let barChunk = (config.graphical.barChunk || 0) * ratio;
+                    let seperated = config.graphical.separatedHealthbars;
 
                     ctx[1].globalAlpha = alpha * alpha * fade;
 
                     // Background bar
-                    drawBar(x - size, x + size, yy, seperated ? barWidth + barChunk * 1.6 : barWidth + barChunk, color.black, ctx[1]);
+                    drawBar(x - size, x + size, yy, seperated ? barWidth + barChunk * 1.6 : barWidth + barChunk, color.black, ctx[1])
 
                     // HP bar
-                    drawBar(x - size, x - size + 2 * size * health, seperated ? yy + barWidth * 1.45 : yy, barWidth + barChunk * 0.35, col, ctx[1]);
+                    drawBar(x - size, x - size + 2 * size * health, seperated ? yy + barWidth * 1.45 : yy, barWidth + barChunk * 0.35, col, ctx[1])
 
                     if (shield || seperated) {
-                        if (!seperated) {
-                            ctx[1].globalAlpha *= 0.7;
-                        }
+                        if (!seperated) ctx[1].globalAlpha *= 0.7;
                         ctx[1].globalAlpha *= 0.3 + 0.3 * shield;
-                        drawBar(x - size, x - size + 2 * size * shield, seperated ? yy - barWidth * 1.45 : yy, barWidth + barChunk * 0.35, config.graphical.coloredHealthbars ? gameDraw.mixColors(col, color.guiblack, 0.25) : color.teal, ctx[1]);
+                        drawBar(x - size, x - size + 2 * size * shield, seperated ? yy - barWidth * 1.45 : yy, barWidth + barChunk * 0.35, config.graphical.coloredHealthbars ? gameDraw.mixColors(col, color.guiblack, 0.25) : color.teal, ctx[1])
                     }
-                    if (gui.showhealthtext) {
-                        drawText(`${Math.round(instance.healthN)}/${Math.round(instance.maxHealthN)}`, x, yy + barWidth * 2 + barWidth * config.graphical.separatedHealthbars * 2 + 10, 12 * ratio, color.guiwhite, "center");
-                    }
+                    if (gui.showhealthtext) drawText(Math.round(instance.healthN) + "/" + Math.round(instance.maxHealthN), x, yy + barWidth * 2 + barWidth * config.graphical.separatedHealthbars * 2 + 10, 12 * ratio, color.guiwhite, "center");
                     if (config.game.healthPercentages && global.GUIStatus.renderhealth) {
                         const percent = Math.max(0, Math.min(100, Math.round(health * 100)));
-                        const label = `${percent}%`;
+                        const label = percent + "%";
                         ctx[1].globalAlpha = alpha * alpha * fade;
-                        ctx[1].font = `bold ${7 * ratio}px Ubuntu`;
+                        ctx[1].font = "bold " + 7 * ratio + "px Ubuntu";
                         ctx[1].textAlign = "center";
                         ctx[1].textBaseline = "middle";
                         ctx[1].lineWidth = 2 * ratio;
@@ -3935,7 +3606,7 @@ const SIDE_BORDER = 0.5;
             fade *= fade;
             ctx[2].globalAlpha = fade;
 
-            const size = isize * ratio;
+            let size = isize * ratio;
             x += global.screenWidth / 2;
             y += global.screenHeight / 2;
 
@@ -3943,13 +3614,9 @@ const SIDE_BORDER = 0.5;
                 var name = instance.name.substring(7, instance.name.length + 1);
                 var namecolor = instance.name.substring(0, 7);
                 ctx[1].globalAlpha = alpha * alpha * fade;
-                const g = Math.max(20, size);
-                if (global.GUIStatus.renderPlayerNames) {
-                    drawText(name, x, y - g * (global.GUIStatus.renderPlayerScores ? 1.9 : 1.45), 0.55 * g, namecolor == "#FFFFFF" ? color.guiwhite : namecolor, "center", false, 1, true, ctx[1]);
-                }
-                if (global.GUIStatus.renderPlayerScores || typeof instance.score === "string") {
-                    drawText(typeof instance.score === "string" ? instance.score : util.handleLargeNumber(instance.score, 1), x, y - 1.45 * g, 0.3 * g, namecolor == "#FFFFFF" ? color.guiwhite : namecolor, "center", false, 1, true, ctx[1]);
-                }
+                let g = Math.max(20, size);
+                if (global.GUIStatus.renderPlayerNames) drawText(name, x, y - g * (global.GUIStatus.renderPlayerScores ? 1.9 : 1.45), 0.55 * g, namecolor == "#FFFFFF" ? color.guiwhite : namecolor, "center", false, 1, true, ctx[1]);
+                if (global.GUIStatus.renderPlayerScores || typeof instance.score === "string") drawText(typeof instance.score === "string" ? instance.score : util.handleLargeNumber(instance.score, 1), x, y - 1.45 * g, 0.3 * g, namecolor == "#FFFFFF" ? color.guiwhite : namecolor, "center", false, 1, true, ctx[1]);
                 ctx[1].globalAlpha = 1;
             }
         }
@@ -3957,20 +3624,18 @@ const SIDE_BORDER = 0.5;
 
     function drawSkillBars(spacing, alcoveSize) {
         // Draw skill bars
-        if (global.mobile) {
-            return drawMobileSkillUpgrades(spacing, alcoveSize);
-        }
-        statMenu.set(0 + (global.died || global.statHover || (global.canSkill && !gui.skills.every((skill) => skill.cap === skill.amount))));
+        if (global.mobile) return drawMobileSkillUpgrades(spacing, alcoveSize);
+        statMenu.set(0 + (global.died || global.statHover || (global.canSkill && !gui.skills.every(skill => skill.cap === skill.amount))));
         const hovered = global.clickables.stat.check(global.mouse);
         global.skillClickLevel = 0;
         global.clickables.stat.hide();
 
-        const vspacing = 5;
-        const height = 14;
-        const gap = 44.5;
+        let vspacing = 5;
+        let height = 14;
+        let gap = 44.5;
         let len = alcoveSize - 10; // * global.screenWidth; // The 30 is for the value modifiers
-        const save = len;
-        const x = spacing + 3 + (statMenu.get() - 1) * (height + 50 + len * ska(gui.skills.reduce((largest, skill) => Math.max(largest, skill.cap), 0)));
+        let save = len;
+        let x = spacing + 3 + (statMenu.get() - 1) * (height + 50 + len * ska(gui.skills.reduce((largest, skill) => Math.max(largest, skill.cap), 0)));
         let y = global.screenHeight - spacing - 5.5 - height;
         let ticker = 11;
         let namedata;
@@ -3979,26 +3644,24 @@ const SIDE_BORDER = 0.5;
         } catch (e) {
             namedata = gui.getStatNames(global.missingno[0].statnames);
         }
-        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        let clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
 
         for (let i = 0; i < gui.skills.length; i++) {
             ticker--;
             //information about the bar
-            const skill = gui.skills[i];
-            const name = namedata[ticker - 1];
-            const level = skill.amount;
-            const col = color[skill.color];
-            const cap = skill.softcap;
-            const maxLevel = skill.cap;
+            let skill = gui.skills[i],
+                name = namedata[ticker - 1],
+                level = skill.amount,
+                col = color[skill.color],
+                cap = skill.softcap,
+                maxLevel = skill.cap;
 
-            if (!cap) {
-                continue;
-            }
+            if (!cap) continue;
 
             len = save;
-            let max = 0;
-            const extension = cap > max;
-            const blocking = cap < maxLevel;
+            let max = 0,
+                extension = cap > max,
+                blocking = cap < maxLevel;
             if (extension) {
                 max = cap;
             }
@@ -4007,9 +3670,7 @@ const SIDE_BORDER = 0.5;
             const preview = hovered === ticker - 1 && global.canSkill && !global.upgradingClass && gui.points && level < cap
                 ? Math.max(level + 1, Math.min(skaLevel(hoverX), cap, level + gui.points))
                 : 0;
-            if (preview > level) {
-                global.skillClickLevel = preview - level;
-            }
+            if (preview > level) global.skillClickLevel = preview - level;
 
             //bar fills
             drawBar(x + height / 2, x - height / 2 + len * ska(cap) - 14, y + height / 2, height - 2.8 + config.graphical.barChunk, color.black);
@@ -4040,7 +3701,7 @@ const SIDE_BORDER = 0.5;
 
             // Skill name
             len = save * ska(max);
-            const textcolor = level == maxLevel ? col : !gui.points || (cap !== maxLevel && level == cap) ? color.grey : color.guiwhite;
+            let textcolor = level == maxLevel ? col : !gui.points || (cap !== maxLevel && level == cap) ? color.grey : color.guiwhite;
             drawText(name, Math.round(x + len / 2) - 5.5, y + height / 2, height - 4.1, textcolor, "center", true);
 
             // Skill key
@@ -4052,7 +3713,7 @@ const SIDE_BORDER = 0.5;
 
             // Skill value
             if (preview || level) {
-                drawText(`+${preview || level}`, Math.round(x + len + 4) - 5.5, y + height / 2, height - 5, preview ? color.guiwhite : col, "left", true);
+                drawText("+" + (preview || level), Math.round(x + len + 4) - 5.5, y + height / 2, height - 5, preview ? color.guiwhite : col, "left", true);
             }
 
             // Move on
@@ -4062,21 +3723,19 @@ const SIDE_BORDER = 0.5;
         global.clickables.hover.place(0, 0, y * clickableRatio, 0.8 * len * clickableRatio, (global.screenHeight - y) * clickableRatio);
         if (gui.points !== 0) {
             // Draw skillpoints to spend
-            drawText(`x${gui.points}`, Math.round(x + len - 2) - 13, Math.round(y + height - 4) + 2, 18.5, color.guiwhite, "right");
+            drawText("x" + gui.points, Math.round(x + len - 2) - 13, Math.round(y + height - 4) + 2, 18.5, color.guiwhite, "right");
         }
     }
 
     function drawSelfInfo(max) {
-        if (global.died) {
-            return;
-        }
+        if (global.died) return;
         //rendering information
-        let width = 440;
-        let scorewidth = 70;
-        let scorelength = 0;
-        let height = 25.5;
-        let x = (global.screenWidth - width) / 2;
-        let y = global.screenHeight - 22 - height;
+        let width = 440,
+            scorewidth = 70,
+            scorelength = 0,
+            height = 25.5,
+            x = (global.screenWidth - width) / 2,
+            y = global.screenHeight - 22 - height;
         if (config.graphical.oldUIStyle) {
             y += 2.5;
             width -= 90;
@@ -4090,7 +3749,7 @@ const SIDE_BORDER = 0.5;
         drawBar(x, x + width, y + height / 2, height - 3, color.grey);
         drawBar(x, x + width * gui.__s.getProgress(), y + height / 2, height - 3.5, color.gold);
         const censorClass = config.game.dmcaMode && typeof gui.type === "string" && (global.mockups[parseInt(gui.type)]?.censor & 1);
-        drawText(`Level ${gui.__s.getLevel()} ${censorClass ? censorText(gui.class) : gui.class}`, x + width / 2, config.graphical.oldUIStyle ? y + height / 2 + 8 : y + height / 2 + 9, config.graphical.oldUIStyle ? 20.5 : 21, color.guiwhite, "center", false, 6);
+        drawText("Level " + gui.__s.getLevel() + " " + (censorClass ? censorText(gui.class) : gui.class), x + width / 2, config.graphical.oldUIStyle ? y + height / 2 + 8 : y + height / 2 + 9, config.graphical.oldUIStyle ? 20.5 : 21, color.guiwhite, "center", false, 6);
         height = 17;
         y -= height + 5;
         if (config.graphical.oldUIStyle) {
@@ -4108,7 +3767,7 @@ const SIDE_BORDER = 0.5;
             drawBar(x + scorewidth - scorelength, x + width - scorewidth - scorelength, y + height / 2, height - extraHeight, color.grey);
             drawBar(x + scorewidth - scorelength, x - scorelength + width * ((scorewidth / width) + ((width - scorewidth * 2) / width) * (1 ? Math.min(1, gui.__s.getKills()[0] / 1) : 1)), y + height / 2, height - extraHeight - 0.5, (gui.__s.getScore() / gui.__s.getKills()[0] <= 40000) ? color.teal : color.purple);
             extraHeight = config.graphical.oldUIStyle ? 5 : 6;
-            drawText(`Kills: ${util.formatKills(...gui.__s.getKills())}`, x + width / 2 - scorelength, y + height / 2 + extraHeight, config.graphical.oldUIStyle ? 12 : 13, color.guiwhite, "center");
+            drawText("Kills: " + util.formatKills(...gui.__s.getKills()), x + width / 2 - scorelength, y + height / 2 + extraHeight, config.graphical.oldUIStyle ? 12 : 13, color.guiwhite, "center");
             extraHeight = config.graphical.oldUIStyle ? 5 : 3;
             scorelength = 72.5;
             scorewidth = 120;
@@ -4121,52 +3780,36 @@ const SIDE_BORDER = 0.5;
         drawBar(x + scorewidth - scorelength, x + width - scorewidth - scorelength, y + height / 2, height - extraHeight, color.grey);
         drawBar(x + scorewidth - scorelength, x - scorelength + width * ((scorewidth / width) + ((width - scorewidth * 2) / width) * (max ? Math.min(1, gui.__s.getScore() / max) : 1)), y + height / 2, height - extraHeight - 0.5, color.green);
         extraHeight = config.graphical.oldUIStyle ? 6 : 6;
-        drawText(`Score: ${util.formatLargeNumber(Math.round(gui.__s.getScore()))}`, x + width / 2 - scorelength, y + height / 2 + extraHeight, config.graphical.oldUIStyle ? 12.5 : 13, color.guiwhite, "center");
+        drawText("Score: " + util.formatLargeNumber(Math.round(gui.__s.getScore())), x + width / 2 - scorelength, y + height / 2 + extraHeight, config.graphical.oldUIStyle ? 12.5 : 13, color.guiwhite, "center");
         ctx[2].lineWidth = 4;
         var name = global.player.name.substring(7, global.player.name.length + 1);
         drawText(name, Math.round(x + width / 2) + 1.5, Math.round(y - 10 - 4) - 1, 31, global.nameColor == "#FFFFFF" ? color.guiwhite : global.nameColor, "center");
     }
 
     function handleSpeedMonitor() {
-        if ((100 * gui.fps) < 100) {
-            global.serverStats.lag_color = color.orange;
-        } else {
-            global.serverStats.lag_color = color.guiwhite;
-        }
-        if (global.metrics.rendertime < 10) {
-            global.metrics.rendertime_color = color.orange;
-        } else {
-            global.metrics.rendertime_color = color.guiwhite;
-        }
+        if ((100 * gui.fps) < 100) global.serverStats.lag_color = color.orange; else global.serverStats.lag_color = color.guiwhite;
+        if (global.metrics.rendertime < 10) global.metrics.rendertime_color = color.orange; else global.metrics.rendertime_color = color.guiwhite;
         if (global.serverStats.mspt > 28.0) {
             global.serverStats.mspt_color = color.red;
         } else if (global.serverStats.mspt > 20.0) {
             global.serverStats.mspt_color = color.orange;
-        } else {
-            global.serverStats.mspt_color = color.guiwhite;
-        }
+        } else global.serverStats.mspt_color = color.guiwhite;
     }
     const xc = { cc: 0, dc: 0 };
     function drawKeyboardDisplay(spacing, alcoveSize) {
-        if (!config.game.keyboardDisplay || global.mobile) {
-            return;
-        }
-        const cmd = global.socket && global.socket.cmd;
-        if (!cmd || !cmd.getInputs) {
-            return;
-        }
-        const inputs = cmd.getInputs();
+        if (!config.game.keyboardDisplay || global.mobile) return;
+        let cmd = global.socket && global.socket.cmd;
+        if (!cmd || !cmd.getInputs) return;
+        let inputs = cmd.getInputs();
 
-        const keySize = 37;
-        const gap = 7;
-        const width = keySize * 3 + gap * 2;
+        let keySize = 37;
+        let gap = 7;
+        let width = keySize * 3 + gap * 2;
         let x = global.screenWidth - spacing - alcoveSize - width - 28;
-        const y = global.screenHeight - spacing - width - 5;
-        if (x < 5) {
-            x = 5;
-        }
+        let y = global.screenHeight - spacing - width - 5;
+        if (x < 5) x = 5;
 
-        const keys = [
+        let keys = [
             [1, 0, "↑", inputs.up],
             [0, 1, "←", inputs.left],
             [1, 1, "↓", inputs.down],
@@ -4177,12 +3820,12 @@ const SIDE_BORDER = 0.5;
         ];
 
         for (let i = 0; i < keys.length; i++) {
-            const col = keys[i][0];
-            const row = keys[i][1];
-            const label = keys[i][2];
-            const active = keys[i][3];
-            const kx = x + col * (keySize + gap);
-            const ky = y + row * (keySize + gap);
+            let col = keys[i][0],
+                row = keys[i][1],
+                label = keys[i][2],
+                active = keys[i][3],
+                kx = x + col * (keySize + gap),
+                ky = y + row * (keySize + gap);
 
             ctx[2].globalAlpha = active ? 0.85 : 0.55;
             ctx[2].fillStyle = active ? color.green : color.grey;
@@ -4197,9 +3840,9 @@ const SIDE_BORDER = 0.5;
     function drawMinimapAndDebug(spacing, alcoveSize, GRAPHDATA) {
         // Draw minimap and FPS monitors
         // Minimap stuff starts here
-        const len = alcoveSize; // * global.screenWidth;
-        const height = (len / global.gameWidth) * global.gameHeight;
-        const upgradeColumns = Math.ceil(gui.upgrades.length / 9);
+        let len = alcoveSize; // * global.screenWidth;
+        let height = (len / global.gameWidth) * global.gameHeight;
+        let upgradeColumns = Math.ceil(gui.upgrades.length / 9);
         let x = global.mobile ? spacing : global.screenWidth - spacing - len - 5;
         let y = global.mobile ? spacing : global.screenHeight - height - spacing - 5;
         if (config.graphical.oldUIStyle) {
@@ -4213,8 +3856,8 @@ const SIDE_BORDER = 0.5;
             }
 
             // Calculate minimap center if needed
-            const centerX = x + len / 2;
-            const centerY = y + height / 2;
+            let centerX = x + len / 2;
+            let centerY = y + height / 2;
 
             ctx[2].globalAlpha = 0.4;
             ctx[2].save();
@@ -4225,39 +3868,37 @@ const SIDE_BORDER = 0.5;
             ctx[2].clip();
 
             if (global.roomSetup.length) {
-                const W = global.roomSetup[0].length;
-                const H = global.roomSetup.length;
-                let i = 0;
+                let W = global.roomSetup[0].length,
+                    H = global.roomSetup.length,
+                    i = 0;
 
                 // Use the rendered camera, not the unsmoothed position.
-                const playerWorldX = global.player.camX;
-                const playerWorldY = global.player.camY;
+                let playerWorldX = global.player.camX;
+                let playerWorldY = global.player.camY;
 
                 for (let ycell = 0; ycell < H; ycell++) {
                     let j = 0;
                     for (let xcell = 0; xcell < W; xcell++) {
-                        const cell = global.roomSetup[ycell][xcell];
+                        let cell = global.roomSetup[ycell][xcell];
                         // Calculate cell world position
-                        const cellWorldX = (xcell / W - 0.5) * global.gameWidth;
-                        const cellWorldY = (ycell / H - 0.5) * global.gameHeight;
+                        let cellWorldX = (xcell / W - 0.5) * global.gameWidth;
+                        let cellWorldY = (ycell / H - 0.5) * global.gameHeight;
 
                         // Calculate relative position to player
-                        const relX = cellWorldX - playerWorldX;
-                        const relY = cellWorldY - playerWorldY;
+                        let relX = cellWorldX - playerWorldX;
+                        let relY = cellWorldY - playerWorldY;
 
                         // Convert to minimap coordinates
-                        const minimapX = config.game.centeredMinimap ? centerX + (relX / global.gameWidth) * len : x + (j * len) / W;
-                        const minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (i * height) / H;
-                        const cellWidth = len / W;
-                        const cellHeight = height / H;
+                        let minimapX = config.game.centeredMinimap ? centerX + (relX / global.gameWidth) * len : x + (j * len) / W;
+                        let minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (i * height) / H;
+                        let cellWidth = len / W;
+                        let cellHeight = height / H;
                         if (!cell) {
                             ctx[2].fillStyle = gameDraw.getColor("border", true);
                             drawGuiRect(minimapX, minimapY, cellWidth, cellHeight);
                         } else {
-                            const color = cell.color;
-                            if (color == "none") {
-                                cell.color = "pureBlack";
-                            }
+                            let color = cell.color;
+                            if (color == "none") cell.color = "pureBlack";
                             if (cell.renderImage) {
                                 ctx[2].globalAlpha = 1;
                                 ctx[2].drawImage(cell.renderImage, minimapX, minimapY, cellWidth, cellHeight);
@@ -4274,28 +3915,28 @@ const SIDE_BORDER = 0.5;
                 }
             }
             ctx[2].globalAlpha = 1;
-            for (const entity of minimap.get()) {
+            for (let entity of minimap.get()) {
                 ctx[2].fillStyle = gameDraw.mixColors(gameDraw.modifyColor(entity.color), color.black, 0.3);
                 ctx[2].globalAlpha = entity.alpha;
 
                 // Calculate entity position relative to player
-                const relX = entity.x - global.player.camX;
-                const relY = entity.y - global.player.camY;
+                let relX = entity.x - global.player.camX;
+                let relY = entity.y - global.player.camY;
 
                 // Convert to minimap coordinates
-                const minimapX = config.game.centeredMinimap ? centerX + (relX / global.gameWidth) * len : x + (entity.x / global.gameWidth + 0.5) * len;
-                const minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (entity.y / global.gameHeight + 0.5) * height;
+                let minimapX = config.game.centeredMinimap ? centerX + (relX / global.gameWidth) * len : x + (entity.x / global.gameWidth + 0.5) * len;
+                let minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (entity.y / global.gameHeight + 0.5) * height;
 
                 switch (entity.type) {
                     case 2:
                         // Draw wall entities
-                        const trueSize = (entity.size + 2) / 1.1283791671;
-                        const sizeOnMap = (trueSize / global.gameWidth) * len;
+                        let trueSize = (entity.size + 2) / 1.1283791671;
+                        let sizeOnMap = (trueSize / global.gameWidth) * len;
                         drawGuiRect(minimapX - sizeOnMap, minimapY - sizeOnMap, sizeOnMap * 2, sizeOnMap * 2);
                         break;
                     case 1:
                         // Draw rock/other entities
-                        const entitySize = (entity.size / global.gameWidth) * len;
+                        let entitySize = (entity.size / global.gameWidth) * len;
                         drawGuiCircle(minimapX, minimapY, entitySize);
                         break;
                     case 0:
@@ -4332,80 +3973,66 @@ const SIDE_BORDER = 0.5;
         }
         // Minimap stuff ends here
         // Debug stuff
-        if (!global.showDebug) {
-            y += 13 * 3;
-        }
+        if (!global.showDebug) y += 13 * 3;
         // Text
         handleSpeedMonitor();
 
-        if (!global.metrics.latency.length) {
-            global.metrics.latency.push(0);
-        }
-        const ping = global.metrics.latency.reduce((b, a) => b + a, 1) / global.metrics.latency.length - 1;
-        const xloc = global.player.renderx / 30;
-        const yloc = global.player.rendery / 30;
-        const watermarkText = "Open Source Arras";
-        const versionLength = (measureText(global.version ?? "v?", 32)) / 2;
-        const length = Math.max(measureText(watermarkText, 32)) / 16;
-        const gradientTransition = global.showDebug ? 4.1 : 2;
-        const watermarkTextPos1 = Math.round(x + len / gradientTransition) + 0.5;
-        const watermarkColor = gameDraw.getColor({gradient: true, asset: [{color: `${color.blue}`}, {color: `${color.green}`}]}, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
+        if (!global.metrics.latency.length) global.metrics.latency.push(0);
+        let ping = global.metrics.latency.reduce((b, a) => b + a, 1) / global.metrics.latency.length - 1;
+        let xloc = global.player.renderx / 30;
+        let yloc = global.player.rendery / 30;
+        let watermarkText = "Open Source Arras";
+        let versionLength = (measureText(global.version ?? "v?", 32)) / 2;
+        let length = Math.max(measureText(watermarkText, 32)) / 16;
+        let gradientTransition = global.showDebug ? 4.1 : 2;
+        let watermarkTextPos1 = Math.round(x + len / gradientTransition) + 0.5;
+        let watermarkColor = gameDraw.getColor({gradient: true, asset: [{color: `${color.blue}`}, {color: `${color.green}`}]}, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
         if (global.showDebug) {
-            const getRenderingInfo = (data, isTurret) => {
+            let getRenderingInfo = (data, isTurret) => {
                 isTurret ? global.renderingInfo.turretEntities += data.length : global.renderingInfo.entities += data.length;
-                for (const instance of data) {
-                    if (instance.name && instance.id !== gui.playerid) {
-                        global.renderingInfo.entitiesWithName++;
-                    }
-                    if (instance.turrets.length) {
-                        getRenderingInfo(instance.turrets, true);
-                    }
+                for (let instance of data) {
+                    if (instance.name && instance.id !== gui.playerid) global.renderingInfo.entitiesWithName++;
+                    if (instance.turrets.length) getRenderingInfo(instance.turrets, true);
                 };
             };
             getRenderingInfo(global.entities, false);
-            if (!global.tankSpeedHistory) {
-                global.tankSpeedHistory = [];
-            }
+            if (!global.tankSpeedHistory) global.tankSpeedHistory = [];
             const HISTORY_LENGTH = 5;
             let rawSpeed = Math.sqrt(global.player.vx * global.player.vx + global.player.vy * global.player.vy) * config.roomSpeed;
             rawSpeed = rawSpeed * 0.765;
             global.tankSpeedHistory.push(rawSpeed);
-            if (global.tankSpeedHistory.length > HISTORY_LENGTH) {
-                global.tankSpeedHistory.shift();
-            }
-            const tankSpeed = global.tankSpeedHistory.reduce((sum, val) => sum + val, 0) / global.tankSpeedHistory.length;
-            const fmtData = (n) => n >= 1073741824 ? `${(n / 1073741824).toFixed(2)} GB` : n >= 1048576 ? `${(n / 1048576).toFixed(2)} MB` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`;
-            const lastPacketMs = global.metrics.lastPacketTime ? Math.max(0, Date.now() - global.metrics.lastPacketTime) : 0;
+            if (global.tankSpeedHistory.length > HISTORY_LENGTH) global.tankSpeedHistory.shift();
+            let tankSpeed = global.tankSpeedHistory.reduce((sum, val) => sum + val, 0) / global.tankSpeedHistory.length;
+            let fmtData = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : n >= 1048576 ? (n / 1048576).toFixed(2) + " MB" : n >= 1024 ? (n / 1024).toFixed(1) + " KB" : n + " B";
+            let lastPacketMs = global.metrics.lastPacketTime ? Math.max(0, Date.now() - global.metrics.lastPacketTime) : 0;
             drawText(watermarkText, x + len - versionLength - 4, y - 50 - 12 * 14 - 2, 15, watermarkColor, "right");
             drawText(global.version ?? "v?", x + len, y - 50 - 12 * 14 - 2, 15, color.guiwhite, "right");
-            drawText(`§${global.serverStats.lag_color}§ ${(100 * gui.fps).toFixed(2)}% §reset§/ ${global.serverStats.players} player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 50 - 11 * 14, 10, color.guiwhite, "right");
+            drawText(`§${global.serverStats.lag_color}§ ${(100 * gui.fps).toFixed(2)}% §reset§/ ` + global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 50 - 11 * 14, 10, color.guiwhite, "right");
             drawText(`Coordinates: (${xloc.toFixed(2)}, ${yloc.toFixed(2)})`, x + len, y - 50 - 10 * 14, 10, color.guiwhite, "right");
-            drawText(`Speed: ${tankSpeed.toFixed(2)} gu/s`, x + len, y - 50 - 9 * 14, 10, color.guiwhite, "right");
-            drawText(`Memory: ${global.metrics.rendergap.toFixed(1)} MiB`, x + len, y - 50 - 8 * 14, 10, color.guiwhite, "right");
+            drawText("Speed: " + tankSpeed.toFixed(2) + " gu/s", x + len, y - 50 - 9 * 14, 10, color.guiwhite, "right");
+            drawText("Memory: " + global.metrics.rendergap.toFixed(1) + " MiB", x + len, y - 50 - 8 * 14, 10, color.guiwhite, "right");
             drawText(`Rendering: e ${global.renderingInfo.entities} t: ${global.renderingInfo.turretEntities} n: ${global.renderingInfo.entitiesWithName}`, x + len, y - 50 - 7 * 14, 10, color.guiwhite, "right");
             drawText(`WS sent: ${fmtData(global.bandwidth.totalHa)}`, x + len, y - 50 - 6 * 14, 10, color.guiwhite, "right");
             drawText(`WS received: ${fmtData(global.bandwidth.totalFa)}`, x + len, y - 50 - 5 * 14, 10, color.guiwhite, "right");
-            drawText(`Update Rate: ${global.metrics.updatetime}Hz`, x + len, y - 50 - 4 * 14, 10, color.guiwhite, "right");
-            drawText(`Prediction: ${Math.round(GRAPHDATA)}ms`, x + len, y - 50 - 3 * 14, 10, color.guiwhite, "right");
-            drawText(`Last packet: ${lastPacketMs}ms ago`, x + len, y - 50 - 2 * 14, 10, color.guiwhite, "right");
+            drawText("Update Rate: " + global.metrics.updatetime + "Hz", x + len, y - 50 - 4 * 14, 10, color.guiwhite, "right");
+            drawText("Prediction: " + Math.round(GRAPHDATA) + "ms", x + len, y - 50 - 3 * 14, 10, color.guiwhite, "right");
+            drawText("Last packet: " + lastPacketMs + "ms ago", x + len, y - 50 - 2 * 14, 10, color.guiwhite, "right");
             drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt : ${global.metrics.mspt.toFixed(1)} gmspt`, x + len, y - 50 - 1 * 14, 10, color.guiwhite, "right");
-            drawText(`${ping.toFixed(1)} ms  ${global.serverStats.serverGamemodeName} ${global.locationHash}`, x + len, y - 50, 10, color.guiwhite, "right");
+            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 50, 10, color.guiwhite, "right");
         } else if (!global.GUIStatus.minimapReducedInfo) {
             drawText(watermarkText, x + len, y - 50 - 3 * 14 - 2, 15, watermarkColor, "right");
-            drawText(`${global.serverStats.players} player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 50 - 2 * 14, 10, color.guiwhite, "right");
+            drawText(global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 50 - 2 * 14, 10, color.guiwhite, "right");
             drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt`, x + len, y - 50 - 1 * 14, 10, color.guiwhite, "right");
-            drawText(`${ping.toFixed(1)} ms  ${global.serverStats.serverGamemodeName} ${global.locationHash}`, x + len, y - 50, 10, color.guiwhite, "right");
-        } else {
-            drawText(watermarkText, x + len, y - 22 - 2 * 14 - 2, 15, watermarkColor, "right");
-        }
+            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 50, 10, color.guiwhite, "right");
+        } else drawText(watermarkText, x + len, y - 22 - 2 * 14 - 2, 15, watermarkColor, "right");
     }
 
     function drawLeaderboard(spacing, alcoveSize, max) {
         // Draw leaderboard
-        const lb = leaderboard.get();
-        const vspacing = 4;
-        const len = alcoveSize; // * global.screenWidth;
-        const height = 14;
+        let lb = leaderboard.get();
+        let vspacing = 4;
+        let len = alcoveSize; // * global.screenWidth;
+        let height = 14;
         let x = global.screenWidth - spacing - 10;
         let y = spacing + height + 13;
         if (config.graphical.oldUIStyle) {
@@ -4413,11 +4040,11 @@ const SIDE_BORDER = 0.5;
             y -= 5;
         }
         lbGlide.set(0 + lb.data.length > 0);
-        const glide = lbGlide.get();
+        let glide = lbGlide.get();
         x -= lb.data.length ? len * glide : len * glide;
 
         // Animation things
-        const mobileGlide = mobileUpgradeGlide.get();
+        let mobileGlide = mobileUpgradeGlide.get();
         if (global.mobile) {
             if (global.canUpgrade && 2 * 20 + gui.upgrades.length * (6.5 * 23 + 17) > 1.4 * x) {
                 y += (alcoveSize / 1.4) * mobileGlide;
@@ -4428,7 +4055,7 @@ const SIDE_BORDER = 0.5;
         y += 7;
 
         for (let i = 0; i < lb.data.length; i++) {
-            const entry = lb.data[i];
+            let entry = lb.data[i];
             let lbEntry = leaderboardEntries[entry.id];
             if (!lbEntry) {
                 lbEntry = leaderboardEntries[entry.id] = {
@@ -4442,9 +4069,7 @@ const SIDE_BORDER = 0.5;
                     targetY: i
                 };
             }
-            if (lbEntry.y !== i && lbEntry.targetY !== i) {
-                lbEntry.targetY = i;
-            }
+            if (lbEntry.y !== i && lbEntry.targetY !== i) lbEntry.targetY = i;
 
             lbEntry.image = entry.image;
             lbEntry.position = entry.position;
@@ -4455,14 +4080,10 @@ const SIDE_BORDER = 0.5;
             lbEntry.visible = true;
             lbEntry.update = leaderboardUpdate;
         }
-        for (const id in leaderboardEntries) {
-            const entry = leaderboardEntries[id];
-            if (entry.update !== leaderboardUpdate && entry.targetX !== 0) {
-                entry.targetX = 0;
-            }
-            if (entry.update === leaderboardUpdate && entry.targetX === 0) {
-                entry.targetX = 1;
-            }
+        for (let id in leaderboardEntries) {
+            let entry = leaderboardEntries[id];
+            if (entry.update !== leaderboardUpdate && entry.targetX !== 0) entry.targetX = 0;
+            if (entry.update === leaderboardUpdate && entry.targetX === 0) entry.targetX = 1;
             if (entry.animX.get() > 0.999) {
                 entry.animX.force(0);
                 entry.x = entry.targetX;
@@ -4475,43 +4096,35 @@ const SIDE_BORDER = 0.5;
                 entry.animY.force(0);
                 entry.y = entry.targetY;
             }
-            if (entry.x !== entry.targetX) {
-                entry.animX.set(1);
-            }
-            if (entry.y !== entry.targetY) {
-                entry.animY.set(1);
-            }
+            if (entry.x !== entry.targetX) entry.animX.set(1);
+            if (entry.y !== entry.targetY) entry.animY.set(1);
 
             if (entry.visible) {
-                const scale = height / entry.position.axis;
-                const fullX = global.screenWidth + 1.5 * height + scale * entry.position.middle.x * Math.SQRT1_2 + 10;
+                let scale = height / entry.position.axis;
+                let fullX = global.screenWidth + 1.5 * height + scale * entry.position.middle.x * Math.SQRT1_2 + 10;
                 let entryX = entry.x ? x : fullX;
-                if (entry.x !== entry.targetX) {
-                    entryX = entryX + entry.animX.get() * ((entry.targetX ? x : fullX) - entryX);
-                }
+                if (entry.x !== entry.targetX) entryX = entryX + entry.animX.get() * ((entry.targetX ? x : fullX) - entryX);
                 let entryPos = entry.y;
-                if (entry.y !== entry.targetY) {
-                    entryPos = entry.y + entry.animY.get() * (entry.targetY - entry.y);
-                }
-                const entryY = y + (vspacing + height) * entryPos;
+                if (entry.y !== entry.targetY) entryPos = entry.y + entry.animY.get() * (entry.targetY - entry.y);
+                let entryY = y + (vspacing + height) * entryPos;
 
                 drawBar(entryX, entryX + len, entryY + height / 2 - .7, height - 3 + config.graphical.barChunk, color.black);
                 drawBar(entryX, entryX + len, entryY + height / 2 - .7, height - 3, color.grey);
-                const shift = Math.min(1, entry.score / max);
+                let shift = Math.min(1, entry.score / max);
                 drawBar(entryX, entryX + len * shift, entryY + height / 2 - .7, height - 3.5, gameDraw.modifyColor(entry.barColor, "mirror 0 1 0 false"));
 
                 // Leadboard name + score
-                const nameColor = entry.nameColor || "#FFFFFF";
-                const overwritelabel = entry.label.includes("#")
+                let nameColor = entry.nameColor || "#FFFFFF";
+                let overwritelabel = entry.label.includes("#")
                     ? entry.label.replace("##", Math.round(entry.score).toString()).replace("#s", 1 === Math.round(entry.score) ? "" : "s")
                     : false;
-                drawText(overwritelabel ? overwritelabel : `${entry.label}: ${util.handleLargeNumber(Math.round(entry.score))}`, entryX + len / 2, entryY + height / 2, height - 4.5, nameColor == "#FFFFFF" ? color.guiwhite : nameColor, "center", true);
+                drawText(overwritelabel ? overwritelabel : entry.label + (": " + util.handleLargeNumber(Math.round(entry.score))), entryX + len / 2, entryY + height / 2, height - 4.5, nameColor == "#FFFFFF" ? color.guiwhite : nameColor, "center", true);
 
                 // Mini-image
                 if (entry.renderEntity) {
-                    const xx = entryX - 1.5 * height - scale * entry.position.middle.x * Math.SQRT1_2;
-                    const yy = entryY + 0.5 * height - scale * entry.position.middle.y * Math.SQRT1_2;
-                    const baseColor = entry.color;
+                    let xx = entryX - 1.5 * height - scale * entry.position.middle.x * Math.SQRT1_2,
+                        yy = entryY + 0.5 * height - scale * entry.position.middle.y * Math.SQRT1_2,
+                        baseColor = entry.color;
                     drawEntity(baseColor, xx, yy, entry.image, 1 / scale, 1, (scale * scale) / entry.image.size, (scale * scale) / entry.image.size / 8.5, -Math.PI / 4, true, ctx[2], false, entry.image.render, false, true);
                 }
             }
@@ -4521,50 +4134,46 @@ const SIDE_BORDER = 0.5;
 
     function drawAvailableUpgrades(spacing, alcoveSize) {
         // Draw upgrade menu
-        if (global.optionsMenu_Anim.isOpened) {
-            global.clickables.upgrade.hide();
-        }
+        if (global.optionsMenu_Anim.isOpened) global.clickables.upgrade.hide();
         global.clickables.dailyTankUpgrade.hide();
         global.clickables.dailyTankAd.hide();
         if (gui.upgrades.length > 0) {
-            const internalSpacing = 15;
-            const len = alcoveSize / 2;
-            const height = len;
+            let internalSpacing = 15;
+            let len = alcoveSize / 2;
+            let height = len;
 
             // Animation processing
             global.columnCount = Math.max(global.mobile ? 9 : 3, Math.floor(gui.upgrades.length ** 0.55));
             if (!global.canUpgrade) {
-                upgradeMenu.force(-global.columnCount * 3);
+                upgradeMenu.force(-global.columnCount * 3)
                 global.canUpgrade = true;
             } else
                 if (global.pullUpgradeMenu) {
                     upgradeMenu.set(-global.columnCount * 3);
-                } else {
-                    upgradeMenu.set(0);
-                }
-            const glide = upgradeMenu.get();
+                } else upgradeMenu.set(0);
+            let glide = upgradeMenu.get();
 
             upgradeSpin = Date.now() * 0.0005;
             upgradeSpin = upgradeSpin - (Math.floor(upgradeSpin / Math.PI / 2) * Math.PI * 2);
 
             let x = glide * 2 * spacing + spacing + 5;
             let y = spacing - height - 2.8 * internalSpacing + 5;
-            const xStart = x;
-            const initialX = x;
+            let xStart = x;
+            let initialX = x;
             let rowWidth = 0;
             let initialY = y;
             let ticker = 0;
             let upgradeNum = 0;
             let colorIndex = 0;
-            const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+            let clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
             let lastBranch = -1;
-            const upgradeHoverIndex = global.clickables.upgrade.check({ x: global.mouse.x, y: global.mouse.y });
+            let upgradeHoverIndex = global.clickables.upgrade.check({ x: global.mouse.x, y: global.mouse.y });
 
             for (let i = 0; i < gui.upgrades.length; i++) {
-                const upgrade = gui.upgrades[i];
-                const upgradeBranch = upgrade[0];
-                const upgradeBranchLabel = upgrade[1] == "undefined" ? "" : upgrade[1];
-                const model = upgrade[2];
+                let upgrade = gui.upgrades[i];
+                let upgradeBranch = upgrade[0];
+                let upgradeBranchLabel = upgrade[1] == "undefined" ? "" : upgrade[1];
+                let model = upgrade[2];
 
                 // Draw either in the next row or next column
                 if (ticker === global.columnCount || upgradeBranch != lastBranch) {
@@ -4572,7 +4181,7 @@ const SIDE_BORDER = 0.5;
                     y += height + internalSpacing;
                     if (upgradeBranch != lastBranch) {
                         if (upgradeBranchLabel.length > 0) {
-                            drawText(` ${upgradeBranchLabel}`, xStart, y + internalSpacing * 2, internalSpacing * 2.3, color.guiwhite, "left", false);
+                            drawText(" " + upgradeBranchLabel, xStart, y + internalSpacing * 2, internalSpacing * 2.3, color.guiwhite, "left", false);
                             y += 3 * internalSpacing;
                         }
                         y += 1.8 * internalSpacing;
@@ -4584,9 +4193,7 @@ const SIDE_BORDER = 0.5;
                     x += len + internalSpacing;
                 }
 
-                if (y > initialY) {
-                    initialY = y;
-                }
+                if (y > initialY) initialY = y;
                 rowWidth = x;
                 !global.optionsMenu_Anim.isOpened && global.clickables.upgrade.place(i, x * clickableRatio, y * clickableRatio, len * clickableRatio, height * clickableRatio);
 
@@ -4597,20 +4204,20 @@ const SIDE_BORDER = 0.5;
             }
 
             // Draw dont upgrade button
-            const h = 20;
-            const textScale = (h - 0.9) - 6;
-            const msg = "Don't Upgrade";
-            const m = measureText(msg, textScale);
-            const buttonX = initialX + (rowWidth + len - initialX) / 2;
-            const buttonY = initialY + height + internalSpacing - 5;
+            let h = 20,
+                textScale = (h - 0.9) - 6,
+                msg = "Don't Upgrade",
+                m = measureText(msg, textScale),
+                buttonX = initialX + (rowWidth + len - initialX) / 2,
+                buttonY = initialY + height + internalSpacing - 5;
 
             drawButton(buttonX, buttonY, m, h, 1, config.graphical.oldUIStyle ? "bar" : "rect", msg, textScale - 3.3, color.vlgrey, false, false, true, "skipUpgrades", clickableRatio, {
                 index: 0
             });
 
             if (gui.dailyTank && gui.dailyTank.tank) {
-                const image = util.requestEntityImage(gui.dailyTank.tank, gui.color);
-                const hover = global.clickables.dailyTankUpgrade.check({ x: global.mouse.x, y: global.mouse.y });
+                let image = util.requestEntityImage(gui.dailyTank.tank, gui.color);
+                let hover = global.clickables.dailyTankUpgrade.check({ x: global.mouse.x, y: global.mouse.y });
                 image.upgradeColor = "rainbow 0 1 0 false";
                 drawEntityIcon(image, xStart, initialY + height + internalSpacing + 50, len, height, 1, upgradeSpin, 0.4, 10, false, hover);
                 drawText("Daily Tank!", xStart + 50, initialY + height + internalSpacing + 67, 12, gameDraw.animatedColor.rainbow, "center");
@@ -4622,19 +4229,17 @@ const SIDE_BORDER = 0.5;
 
             // Upgrade tooltip
             if (upgradeHoverIndex > -1 && upgradeHoverIndex < gui.upgrades.length && !global.mobile) {
-                const picture = gui.upgrades[upgradeHoverIndex][2];
+                let picture = gui.upgrades[upgradeHoverIndex][2];
                 if (picture.upgradeTooltip.length > 0) {
-                    let boxWidth = measureText(picture.name, alcoveSize / 10);
-                    const boxX = global.mouse.x * global.screenWidth / global.canvas.width + 2;
-                    const boxY = global.mouse.y * global.screenHeight / global.canvas.height + 2;
-                    const boxPadding = 6;
-                    const splitTooltip = picture.upgradeTooltip.split("\n");
-                    let textY = boxY + boxPadding + alcoveSize / 10;
+                    let boxWidth = measureText(picture.name, alcoveSize / 10),
+                        boxX = global.mouse.x * global.screenWidth / global.canvas.width + 2,
+                        boxY = global.mouse.y * global.screenHeight / global.canvas.height + 2,
+                        boxPadding = 6,
+                        splitTooltip = picture.upgradeTooltip.split("\n"),
+                        textY = boxY + boxPadding + alcoveSize / 10;
 
                     // Tooltip box width
-                    for (const line of splitTooltip) {
-                        boxWidth = Math.max(boxWidth, measureText(line, alcoveSize / 15));
-                    }
+                    for (let line of splitTooltip) boxWidth = Math.max(boxWidth, measureText(line, alcoveSize / 15));
 
                     // Draw tooltip box
                     gameDraw.setColor(ctx[2], color.dgrey);
@@ -4644,8 +4249,8 @@ const SIDE_BORDER = 0.5;
                     ctx[2].lineWidth *= 1.5;
                     drawText(picture.name, boxX + boxPadding * 1.5, textY, alcoveSize / 10, color.guiwhite);
 
-                    for (const t of splitTooltip) {
-                        textY += boxPadding + alcoveSize / 15;
+                    for (let t of splitTooltip) {
+                        textY += boxPadding + alcoveSize / 15
                         drawText(t, boxX + boxPadding * 1.5, textY, alcoveSize / 15, color.guiwhite);
                     }
                 }
@@ -4661,7 +4266,7 @@ const SIDE_BORDER = 0.5;
     // MOBILE UI FUNCTIONS
     function drawMobileJoysticks() {
         // Draw the joysticks.
-        const radius = Math.min(
+        let radius = Math.min(
             global.mobileStatus.useBigJoysticks ? global.screenWidth * 0.8 : global.screenWidth * 0.6,
             global.mobileStatus.useBigJoysticks ? global.screenHeight * 0.16 : global.screenHeight * 0.12
         );
@@ -4729,71 +4334,67 @@ const SIDE_BORDER = 0.5;
     }
     //this operator mobile keyboard took me hours like glitches, goofy buttons and settings cant click bug ;-; (Mehmet303j)
     function drawOperatorKeyboard(spacing, alcoveSize) {
-        global.clickables.operatorKeys.hide();
-        if (!global.hasOperator) {
-            return;
+    global.clickables.operatorKeys.hide();
+    if (!global.hasOperator) return;
+
+    let index = 1;
+    let clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+    let upgradeColumns = Math.ceil(gui.upgrades.length / 9);
+
+    let yOffset = 0;
+    yOffset += global.canUpgrade ? (alcoveSize / 1.5) * mobileUpgradeGlide.get() * upgradeColumns / 1.5 + spacing * (upgradeColumns + 1.55) + -17.5 : 0;
+    yOffset += global.canSkill || global.showSkill ? statMenu.get() * alcoveSize / 2.6 + spacing / 0.75 : 0;
+
+    let baseSize = (alcoveSize - spacing * 2) / 3;
+    const toggleSize = baseSize;
+    const toggleX = alcoveSize + spacing * 2 + baseSize + spacing;
+    const toggleY = yOffset + spacing;
+
+    // Toggle butonu, operatorKeys grubunda ama index 0 sabit (tuşlar 1'den başlıyor, çakışmıyor)
+    global.clickables.operatorKeys.place(0, toggleX * clickableRatio, toggleY * clickableRatio, toggleSize * clickableRatio, toggleSize * clickableRatio);
+
+    ctx[2].fillStyle = global.operatorKeyboard.open ? color.guiwhite : color.grey;
+    drawGuiRect(toggleX, toggleY, toggleSize, toggleSize);
+    ctx[2].globalAlpha = 1;
+    drawText("`", toggleX + toggleSize / 2, toggleY + toggleSize / 2, toggleSize * 0.6, color.guiwhite, "center", true);
+    ctx[2].strokeStyle = color.black;
+    ctx[2].lineWidth = 3;
+    drawGuiRect(toggleX, toggleY, toggleSize, toggleSize, true);
+
+    if (!global.operatorKeyboard.open) return;
+
+    const columns = 12;
+    const startX = toggleX + toggleSize + spacing;
+    const startY = toggleY;
+    const keySize = Math.min(38, (global.screenWidth - startX - spacing) / columns - spacing);
+    const rowHeight = keySize + spacing;
+
+    for (let row = 0; row < global.operatorKeyboardRows.length; row++) {
+        const keys = global.operatorKeyboardRows[row];
+        for (let col = 0; col < keys.length; col++) {
+            const key = keys[col];
+            const x = startX + col * (keySize + spacing);
+            const y = startY + row * rowHeight;
+
+            global.clickables.operatorKeys.place(index, x * clickableRatio, y * clickableRatio, keySize * clickableRatio, keySize * clickableRatio);
+
+            const armed = key.prefix && global.operatorKeyboard.prefix === key.prefix;
+            const usable = key.code || key.prefix || (global.operatorKeyboard.prefix && key[global.operatorKeyboard.prefix]);
+            ctx[2].globalAlpha = usable ? 0.5 : 0.2;
+            ctx[2].fillStyle = armed ? color.guiwhite : color.grey;
+            drawGuiRect(x, y, keySize, keySize);
+            ctx[2].globalAlpha = usable ? 1 : 0.4;
+            drawText(key.label, x + keySize / 2, y + keySize / 2, keySize * 0.55, armed ? color.black : color.guiwhite, "center", true);
+            ctx[2].strokeStyle = color.black;
+            ctx[2].lineWidth = 2;
+            drawGuiRect(x, y, keySize, keySize, true);
+            index++;
         }
-
-        let index = 1;
-        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
-        const upgradeColumns = Math.ceil(gui.upgrades.length / 9);
-
-        let yOffset = 0;
-        yOffset += global.canUpgrade ? (alcoveSize / 1.5) * mobileUpgradeGlide.get() * upgradeColumns / 1.5 + spacing * (upgradeColumns + 1.55) + -17.5 : 0;
-        yOffset += global.canSkill || global.showSkill ? statMenu.get() * alcoveSize / 2.6 + spacing / 0.75 : 0;
-
-        const baseSize = (alcoveSize - spacing * 2) / 3;
-        const toggleSize = baseSize;
-        const toggleX = alcoveSize + spacing * 2 + baseSize + spacing;
-        const toggleY = yOffset + spacing;
-
-        // Toggle butonu, operatorKeys grubunda ama index 0 sabit (tuşlar 1'den başlıyor, çakışmıyor)
-        global.clickables.operatorKeys.place(0, toggleX * clickableRatio, toggleY * clickableRatio, toggleSize * clickableRatio, toggleSize * clickableRatio);
-
-        ctx[2].fillStyle = global.operatorKeyboard.open ? color.guiwhite : color.grey;
-        drawGuiRect(toggleX, toggleY, toggleSize, toggleSize);
-        ctx[2].globalAlpha = 1;
-        drawText("`", toggleX + toggleSize / 2, toggleY + toggleSize / 2, toggleSize * 0.6, color.guiwhite, "center", true);
-        ctx[2].strokeStyle = color.black;
-        ctx[2].lineWidth = 3;
-        drawGuiRect(toggleX, toggleY, toggleSize, toggleSize, true);
-
-        if (!global.operatorKeyboard.open) {
-            return;
-        }
-
-        const columns = 12;
-        const startX = toggleX + toggleSize + spacing;
-        const startY = toggleY;
-        const keySize = Math.min(38, (global.screenWidth - startX - spacing) / columns - spacing);
-        const rowHeight = keySize + spacing;
-
-        for (let row = 0; row < global.operatorKeyboardRows.length; row++) {
-            const keys = global.operatorKeyboardRows[row];
-            for (let col = 0; col < keys.length; col++) {
-                const key = keys[col];
-                const x = startX + col * (keySize + spacing);
-                const y = startY + row * rowHeight;
-
-                global.clickables.operatorKeys.place(index, x * clickableRatio, y * clickableRatio, keySize * clickableRatio, keySize * clickableRatio);
-
-                const armed = key.prefix && global.operatorKeyboard.prefix === key.prefix;
-                const usable = key.code || key.prefix || (global.operatorKeyboard.prefix && key[global.operatorKeyboard.prefix]);
-                ctx[2].globalAlpha = usable ? 0.5 : 0.2;
-                ctx[2].fillStyle = armed ? color.guiwhite : color.grey;
-                drawGuiRect(x, y, keySize, keySize);
-                ctx[2].globalAlpha = usable ? 1 : 0.4;
-                drawText(key.label, x + keySize / 2, y + keySize / 2, keySize * 0.55, armed ? color.black : color.guiwhite, "center", true);
-                ctx[2].strokeStyle = color.black;
-                ctx[2].lineWidth = 2;
-                drawGuiRect(x, y, keySize, keySize, true);
-                index++;
-            }
-        }
-        ctx[2].globalAlpha = 1;
     }
+    ctx[2].globalAlpha = 1;
+}
     function drawMobileButtons(spacing, alcoveSize) {
-        const makeButton = (index, x, y, width, height, text, clickableRatio) => {
+        let makeButton = (index, x, y, width, height, text, clickableRatio) => {
             // Set the clickable's position
             global.clickables.mobileButtons.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, height * clickableRatio);
 
@@ -4813,11 +4414,10 @@ const SIDE_BORDER = 0.5;
             ctx[2].strokeStyle = color.black;
             ctx[2].lineWidth = 3;
             drawGuiRect(x, y, width, height, true);
-        };
+        }
 
-        const makeButtons = (buttons, startX, startY, baseSize, clickableRatio, spacing) => {
-            let x = startX; let y = startY; let
-                index = 0;
+        let makeButtons = (buttons, startX, startY, baseSize, clickableRatio, spacing) => {
+            let x = startX, y = startY, index = 0;
 
             for (let row = 0; row < buttons.length; row++) {
                 for (let col = 0; col < buttons[row].length; col++) {
@@ -4827,15 +4427,11 @@ const SIDE_BORDER = 0.5;
                 }
 
                 x = startX;
-                y += Math.max(...buttons[row].map((b) => baseSize * (b[2] ?? 1))) + spacing;
+                y += Math.max(...buttons[row].map(b => baseSize * (b[2] ?? 1))) + spacing;
             }
-        };
-        if (global.clickables.mobileButtons.active == null) {
-            global.clickables.mobileButtons.active = false;
         }
-        if (global.clickables.mobileButtons.altFire == null) {
-            global.clickables.mobileButtons.altFire = false;
-        }
+        if (global.clickables.mobileButtons.active == null) global.clickables.mobileButtons.active = false;
+        if (global.clickables.mobileButtons.altFire == null) global.clickables.mobileButtons.altFire = false;
 
         // Hide the buttons
         global.clickables.mobileButtons.hide();
@@ -4844,67 +4440,63 @@ const SIDE_BORDER = 0.5;
         mobileUpgradeGlide.set(0 + (global.canUpgrade || global.upgradeHover));
 
         // Some sizing variables
-        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
-        const upgradeColumns = Math.ceil(gui.upgrades.length / 9);
+        let clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        let upgradeColumns = Math.ceil(gui.upgrades.length / 9);
         let yOffset = 0;
         if (global.mobile) {
             yOffset += global.canUpgrade ? (alcoveSize / 1.5 /*+ spacing * 2*/) * mobileUpgradeGlide.get() * upgradeColumns / 1.5 + spacing * (upgradeColumns + 1.55) + -17.5 : 0;
             yOffset += global.canSkill || global.showSkill ? statMenu.get() * alcoveSize / 2.6 + spacing / 0.75 : 0;
         }
         let buttons;
-        const baseSize = (alcoveSize - spacing * 2) / 3;
+        let baseSize = (alcoveSize - spacing * 2) / 3;
 
         if (global.mobile) {
             buttons = global.clickables.mobileButtons.active ? [
                 [[global.clickables.mobileButtons.active ? "-" : "+"], [`Alt ${global.clickables.mobileButtons.altFire ? "Manual" : "Disabled"}`, 6], [`${!document.fullscreenElement ? "Full" : "Exit Full"} Screen`, 5]],
                 [["Autofire", 3.5], ["Reverse", 3.5], ["Self-Destruct", 5]],
                 [["Autospin", 3.5], ["Override", 3.5], ["Level Up", 5]],
-                [["Action", 3.5], ["Special", 3.5], ["Chat", 5]]
+                [["Action", 3.5], ["Special", 3.5], ["Chat", 5]],
             ] : [
-                [[global.clickables.mobileButtons.active ? "-" : "+"]]
+                [[global.clickables.mobileButtons.active ? "-" : "+"]],
             ];
         }
-        if (global.clickables.mobileButtons.altFire) {
-            buttons.push([["\u2756", 2, 2]]);
-        }
+        if (global.clickables.mobileButtons.altFire) buttons.push([["\u2756", 2, 2]]);
 
-        const len = alcoveSize;
+        let len = alcoveSize;
         makeButtons(buttons, len + spacing * 2, yOffset + spacing, baseSize, clickableRatio, spacing);
     }
 
     function drawMobileSkillUpgrades(spacing, alcoveSize) {
-        global.canSkill = gui.points > 0 && gui.skills.some((s) => s.amount < s.cap) && !global.canUpgrade;
+        global.canSkill = gui.points > 0 && gui.skills.some(s => s.amount < s.cap) && !global.canUpgrade;
         global.showSkill = !global.canUpgrade && !global.canSkill && global.died;
         statMenu.set(global.canSkill || global.showSkill || global.disconnected ? 1 : 0);
-        const n = statMenu.get();
+        let n = statMenu.get();
         global.clickables.stat.hide();
-        const t = alcoveSize / 2;
-        const q = alcoveSize / 3;
-        let x = 2 * n * spacing - spacing;
-        let statNames;
-        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        let t = alcoveSize / 2,
+            q = alcoveSize / 3,
+            x = 2 * n * spacing - spacing,
+            statNames,
+            clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
 
-        try {
-            statNames = gui.getStatNames(global.mockups[parseInt(gui.type.split("-")[0])].statnames);
-        } catch (e) {
-            statNames = gui.getStatNames(global.missingno[0].statnames);
-        }
+            try {
+                statNames = gui.getStatNames(global.mockups[parseInt(gui.type.split("-")[0])].statnames);
+            } catch (e) {
+                statNames = gui.getStatNames(global.missingno[0].statnames);
+            }
 
         if (global.canSkill || global.showSkill) {
             for (let i = 0; i < gui.skills.length; i++) {
-                const skill = gui.skills[i];
-                const softcap = skill.softcap;
+                let skill = gui.skills[i],
+                    softcap = skill.softcap;
 
-                if (softcap <= 0) {
-                    continue;
-                }
+                if (softcap <= 0) continue;
 
-                const amount = skill.amount;
-                const skillColor = color[skill.color];
-                const cap = skill.cap;
-                const name = statNames[9 - i].split(/\s+/);
-                const halfNameLength = Math.floor(name.length / 2);
-                const [name1, name2] = name.length === 1 ? [name[0], null] : [name.slice(0, halfNameLength).join(" "), name.slice(halfNameLength).join(" ")];
+                let amount = skill.amount,
+                    skillColor = color[skill.color],
+                    cap = skill.cap,
+                    name = statNames[9 - i].split(/\s+/),
+                    halfNameLength = Math.floor(name.length / 2),
+                    [name1, name2] = name.length === 1 ? [name[0], null] : [name.slice(0, halfNameLength).join(" "), name.slice(halfNameLength).join(" ")];
 
                 ctx[2].globalAlpha = 0.5;
                 ctx[2].fillStyle = skillColor;
@@ -4924,7 +4516,7 @@ const SIDE_BORDER = 0.5;
                 ctx[2].strokeStyle = color.black;
                 ctx[2].lineWidth = 1;
                 for (let j = 1; j < cap; j++) {
-                    const width = x + j / softcap * t;
+                    let width = x + j / softcap * t;
                     drawGuiLine(width, spacing + q * 2 / 3, width, spacing + q);
                 }
 
@@ -4958,20 +4550,14 @@ const SIDE_BORDER = 0.5;
 
     let ichatInput = 0;
     function drawChatInput(x, y, instance, ratio, isize) {
-        if (global.showChat === 0 || !global.canvas.chatBox) {
-            return;
-        }
+        if (global.showChat === 0 || !global.canvas.chatBox) return;
         if (instance.id === gui.playerid) {
-            const size = isize * ratio;
-            const g = Math.max(20, size);
+            let size = isize * ratio,
+                g = Math.max(20, size);
 
             if (!global.showChat) {
-                if (ichatInput === 0) {
-                    chatInput.force(0);
-                }
-                if (ichatInput >= 200) {
-                    return;
-                }
+                if (ichatInput === 0) chatInput.force(0);
+                if (ichatInput >= 200) return;
                 ichatInput++;
             } else if (ichatInput) {
                 ichatInput = 0;
@@ -4981,48 +4567,44 @@ const SIDE_BORDER = 0.5;
                 global.canvas.chatBox.blur();
                 global.canvas.cv.focus();
                 global.showChat = false;
-                if (global.canvas.chatBox.value) {
-                    global.canvas.chatBox.value = "";
-                }
+                if (global.canvas.chatBox.value) global.canvas.chatBox.value = "";
             }
 
             chatInput.set(1);
             global.showChatGlide = global.showChat ? chatInput.get() : 1 - chatInput.get();
             x += global.screenWidth / 2;
             y += global.screenHeight / 2;
-            const boxLengthHalf = (10.49 * g) / 2;
+            let boxLengthHalf = (10.49 * g) / 2;
             global.canvas.chatBox.loadedProperly = true;
             // Box drawing
             global.canvas.chatBox.style.color = color.black;
             global.canvas.chatBox.style.backgroundColor = color.guiwhite;
             global.canvas.chatBox.style.borderColor = color.black;
-            global.canvas.chatBox.style.borderWidth = `${0.1 * g}px`;
+            global.canvas.chatBox.style.borderWidth = 0.1 * g + "px";
             global.canvas.chatBox.style.opacity = global.showChatGlide;
-            global.canvas.chatBox.style.width = `${(boxLengthHalf * 2 + 0.75 * g) / global.screenWidth * 100}%`;
-            global.canvas.chatBox.style.height = `${0.95 * g}px`;
-            global.canvas.chatBox.style.left = `${(x - boxLengthHalf - 0.75 * g / 2) / global.screenWidth * 100}%`;
-            global.canvas.chatBox.style.top =  `${(y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth}px`;
+            global.canvas.chatBox.style.width = (boxLengthHalf * 2 + 0.75 * g) / global.screenWidth * 100 + `%`;
+            global.canvas.chatBox.style.height = 0.95 * g + "px";
+            global.canvas.chatBox.style.left = (x - boxLengthHalf - 0.75 * g / 2) / global.screenWidth * 100 + `%`;
+            global.canvas.chatBox.style.top =  (y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth + "px";
             // Input
             global.canvas.chatInput.style.opacity = global.showChatGlide;
-            global.canvas.chatInput.style["font-size"] = `${0.5 * g}px`;
+            global.canvas.chatInput.style["font-size"] = 0.5 * g + "px";
             global.canvas.chatInput.style.color = color.black;
-            global.canvas.chatInput.style.width = `${(boxLengthHalf * 2 + 0.35 * g) / global.screenWidth * 100}%`;
-            global.canvas.chatInput.style.height = `${0.95 * g}px`;
-            global.canvas.chatInput.style.left = `${(x - boxLengthHalf - 0.35 * g / 2) / global.screenWidth * 100}%`;
-            global.canvas.chatInput.style.top =  `${(y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth}px`;
-            if (global.canvas.chatBox && global.showChatGlide < 0.005 && !global.showChat) {
-                chatInput.force(0), global.canvas.chatInput.remove(), global.canvas.chatBox.remove(), global.canvas.chatBox = false;
-            }
+            global.canvas.chatInput.style.width = (boxLengthHalf * 2 + 0.35 * g) / global.screenWidth * 100 + `%`;
+            global.canvas.chatInput.style.height = 0.95 * g + "px";
+            global.canvas.chatInput.style.left = (x - boxLengthHalf - 0.35 * g / 2) / global.screenWidth * 100 + `%`;
+            global.canvas.chatInput.style.top =  (y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth + "px";
+            if (global.canvas.chatBox && global.showChatGlide < 0.005 && !global.showChat) chatInput.force(0), global.canvas.chatInput.remove(), global.canvas.chatBox.remove(), global.canvas.chatBox = false;
         }
     }
-    const drawAdScreen = () => {
+    let drawAdScreen = () => {
         gameDraw.setColor(ctx[2], "#000");
         ctx[2].globalAlpha = 0.8;
         drawGuiRect(0, 0, global.screenWidth, global.screenHeight);
-        const width = global.dailyTankAd.width;
-        const height = global.dailyTankAd.height;
-        const x = (global.screenWidth - width) / 2;
-        const y = (global.screenHeight - height) / 2;
+        let width = global.dailyTankAd.width;
+        let height = global.dailyTankAd.height;
+        let x = (global.screenWidth - width) / 2;
+        let y = (global.screenHeight - height) / 2;
         ctx[2].globalAlpha = 1;
         gameDraw.setColor(ctx[2], "#000");
         drawGuiRect(x, y, width, height);
@@ -5048,7 +4630,7 @@ const SIDE_BORDER = 0.5;
                     global.dailyTankAd.closebtnAnim = AdvancedSmoothBar(0, 0.3, 1);
                     setTimeout(() => {
                         global.dailyTankAd.closebtnAnim.set(1);
-                    }, 1000);
+                    }, 1000)
                 }
                 drawButton(x + width - 25, y + 7, 35, 35, global.dailyTankAd.closebtnAnim.get(), "rect", "✕", 24, color.red, color.red, false, true, "dailyTankCloseAd", global.canvas.height / global.screenHeight / global.ratio, {
                     index: false
@@ -5057,32 +4639,31 @@ const SIDE_BORDER = 0.5;
         } else {
             drawText("Loading...", global.screenWidth / 2, global.screenHeight / 2, 40, "#fff", "center", false, 1, false);
         }
-        const wwidth = global.dailyTankAd.width + 2;
-        const hheight = 35;
+        let wwidth = global.dailyTankAd.width + 2;
+        let hheight = 35;
         gameDraw.setColor(ctx[2], "#828282");
         ctx[2].globalAlpha = 0.5;
         drawGuiRect(x - 1.5, y + height + 10, wwidth, hheight);
         ctx[2].globalAlpha = 1;
         drawText("Watch this ad to get your reward!", x + wwidth / 2, y + height + 34, 20, "#fff", "center", false, 1, false);
-    };
+    }
 
-    const getKills = () => {
-        const finalKills = {
+    let getKills = () => {
+        let finalKills = {
             " kills": [Math.round(global.finalKills[0].get()), 1],
             " assists": [Math.round(global.finalKills[1].get()), 0.5],
             " visitors defeated": [Math.round(global.finalKills[2].get()), 3],
-            " polygons destroyed": [Math.round(global.finalKills[3].get()), 0.05]
-        };
-        const killCountTexts = [];
+            " polygons destroyed": [Math.round(global.finalKills[3].get()), 0.05],
+        }, killCountTexts = [];
         let destruction = 0;
-        for (const key in finalKills) {
+        for (let key in finalKills) {
             if (finalKills[key][0]) {
                 destruction += finalKills[key][0] * finalKills[key][1];
                 killCountTexts.push(finalKills[key][0] + key);
             }
         }
         return (
-            `${destruction === 0 ? "🌼"
+            (destruction === 0 ? "🌼"
                 : destruction < 4 ? "🎯"
                     : destruction < 8 ? "💥"
                         : destruction < 15 ? "💢"
@@ -5090,18 +4671,18 @@ const SIDE_BORDER = 0.5;
                                 : destruction < 50 ? "💣"
                                     : destruction < 75 ? "👺"
                                         : destruction < 100 ? "🌶️" : "💯"
-            } ${!killCountTexts.length ? "A true pacifist" :
+            ) + " " + (!killCountTexts.length ? "A true pacifist" :
                 killCountTexts.length == 1 ? killCountTexts.join(" and ") :
-                    `${killCountTexts.slice(0, -1).join(", ")} and ${killCountTexts[killCountTexts.length - 1]}`}`
+                    killCountTexts.slice(0, -1).join(", ") + " and " + killCountTexts[killCountTexts.length - 1])
         );
     };
 
-    const getDeath = () => {
+    let getDeath = () => {
         let txt = "";
         if (global.finalKillers.length) {
             txt = "🔪 Succumbed to";
-            for (const e of global.finalKillers) {
-                txt += ` ${util.addArticle(util.getEntityImageFromMockup(e).name)} and`;
+            for (let e of global.finalKillers) {
+                txt += " " + util.addArticle(util.getEntityImageFromMockup(e).name) + " and";
             }
             txt = txt.slice(0, -4);
         } /*else if () { //todo: check for self-destruct
@@ -5112,7 +4693,7 @@ const SIDE_BORDER = 0.5;
         return txt;
     };
 
-    const getTips = () => {
+    let getTips = () => {
         let txt = "❓ ";
         if (global.finalKillers.length) {
             txt += "lol you died";
@@ -5125,30 +4706,30 @@ const SIDE_BORDER = 0.5;
     };
 
     const gameDrawDead = () => {
-        const glide = global.deathAnimation.get();
-        const x = global.screenWidth / 2;
-        const y = Math.min(global.screenHeight / 2 - 60, global.screenHeight - 500) - 800 * (1 - global.lerp(0, 1, glide));
-        const len = 140;
-        const position = global.mockups[parseInt(gui.type.split("-")[0])].position;
-        const scale = len / position.axis;
-        const xx = global.screenWidth / 2 - scale * position.middle.x * 0.707;
-        const yy = y + scale * position.middle.y * Math.SQRT1_2;
-        const picture = util.getEntityImageFromMockup(gui.type, gui.color);
-        const baseColor = picture.color;
-        const name = global.player.name.substring(7, global.player.name.length + 1);
-        const timestamp = Math.floor(global.deathTimestamp || Date.now());
+        let glide = global.deathAnimation.get();
+        let x = global.screenWidth / 2,
+            y = Math.min(global.screenHeight / 2 - 60, global.screenHeight - 500) - 800 * (1 - global.lerp(0, 1, glide)),
+            len = 140,
+            position = global.mockups[parseInt(gui.type.split("-")[0])].position,
+            scale = len / position.axis,
+            xx = global.screenWidth / 2 - scale * position.middle.x * 0.707,
+            yy = y + scale * position.middle.y * Math.SQRT1_2,
+            picture = util.getEntityImageFromMockup(gui.type, gui.color),
+            baseColor = picture.color,
+            name = global.player.name.substring(7, global.player.name.length + 1),
+            timestamp = Math.floor(global.deathTimestamp || Date.now());
 
         clearScreen(color.black, 0.1 + 0.15 * global.lerp(0, 0.5, glide), ctx[2]);
-        const ratio = util.getScreenRatio();
+        let ratio = util.getScreenRatio();
         scaleScreenRatio(ratio, true);
         drawEntity(baseColor, (xx - 191 - len / 2 + 0.5) | 0, (yy - -26 + 0.5) | 0, picture, 1.5, 1, (0.5 * scale) / picture.realSize, 1, -Math.PI / 4, true, ctx[2], false, picture.render, false, true);
-        drawText(`Level ${gui.__s.getLevel()}`, x - 270, y + 100, 12, color.guiwhite, "center");
+        drawText("Level " + gui.__s.getLevel(), x - 270, y + 100, 12, color.guiwhite, "center");
         drawText(picture.name, x - 270, y + 125, 18, color.guiwhite, "center");
-        drawText(`${new Date(timestamp).toISOString()}`, x, y - 164, 8.125, color.guiwhite, "center");
-        drawText(name == "" ? "Your Score: " : `${name}'s Score: `, x - 170, y - 50, 23.75, color.guiwhite);
+        drawText(new Date(timestamp).toISOString() + "", x, y - 164, 8.125, color.guiwhite, "center");
+        drawText(name == "" ? "Your Score: " : name + "'s Score: ", x - 170, y - 50, 23.75, color.guiwhite);
         drawText(util.formatLargeNumber(Math.round(global.finalScore.get())), x - 170, y + 11, 48, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(1, 1.25, glide);
-        drawText(`⌚ Survived for ${util.timeForHumans(Math.round(global.finalLifetime.get()))}`, x - 170, y + 50, 14, color.guiwhite);
+        drawText("⌚ Survived for " + util.timeForHumans(Math.round(global.finalLifetime.get())), x - 170, y + 50, 14, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(1.25, 1.5, glide);
         drawText(getKills(), x - 170, y + 75, 14, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(1.5, 1.75, glide);
@@ -5156,20 +4737,18 @@ const SIDE_BORDER = 0.5;
         ctx[2].globalAlpha = global.lerp(1.75, 2, glide);
         drawText(getDeath(), x - 170, y + 125, 14, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(2, 2.25, glide);
-        drawText(`📋 The server was ${(100 * gui.fps).toFixed(0)}%` + " active", x - 170, y + 150, 14, color.guiwhite);
+        drawText("📋 The server was " + (100 * gui.fps).toFixed(0) + "%" + " active", x - 170, y + 150, 14, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(3, 3.25, glide);
-        if (global.cannotRespawn || global.mobile || global.gamepadMode) {
-            drawText(global.cannotRespawn ?
-                global.respawnTimeout ?
-                    `(you may respawn in ${global.respawnTimeout} second` + `${global.respawnTimeout <= 1 ? "" : "s"}` + ")"
-                    : "(you cannot respawn)"
-                : global.mobile ?
-                    "(tap to respawn)"
-                    : global.gamepadMode ?
-                        "(Press RT or R2 button to respawn)"
-                        : "",
+        if (global.cannotRespawn || global.mobile || global.gamepadMode) drawText(global.cannotRespawn ?
+            global.respawnTimeout ?
+            "(you may respawn in " + global.respawnTimeout + " second" + `${global.respawnTimeout <= 1 ? "" : "s"}` + ")"
+            : "(you cannot respawn)"
+            : global.mobile ?
+            "(tap to respawn)"
+            : global.gamepadMode ?
+            "(Press RT or R2 button to respawn)"
+            : "",
             x, y + 189, 16, color.guiwhite, "center");
-        }
         if (!global.disconnected && !global.cannotRespawn) {
             if (!global.mobile && !global.gamepadMode) {
                 drawButton(x - 75, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Back", 14, false, false, false, true, "exitGame", global.canvas.height / global.screenHeight / global.ratio, {
@@ -5178,21 +4757,17 @@ const SIDE_BORDER = 0.5;
                 drawButton(x + 75, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Respawn", 14, false, false, false, true, "deathRespawn", global.canvas.height / global.screenHeight / global.ratio, {
                     index: 0
                 });
-            } else {
-                drawButton(x, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Back", 18, false, false, false, true, "exitGame", global.canvas.height / global.screenHeight / global.ratio, {
-                    index: 0
-                });
-            }
+            } else drawButton(x, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Back", 18, false, false, false, true, "exitGame", global.canvas.height / global.screenHeight / global.ratio, {
+                index: 0
+            });
         }
     };
 
     const applyScreenShake = (type = "camera", returnOption = false) => {
-        const properties = type == "gui" ? config.graphical.shakeProperties.UIShake : config.graphical.shakeProperties.CameraShake;
+        let properties = type == "gui" ? config.graphical.shakeProperties.UIShake : config.graphical.shakeProperties.CameraShake;
         var cdx = 0;
         var cdy = 0;
-        if (properties.shakeStartTime == -1) {
-            return;
-        }
+        if (properties.shakeStartTime == -1) return;
         var dt = Date.now() - properties.shakeStartTime;
         if (dt > properties.shakeDuration) {
             properties.shakeStartTime = -1;
@@ -5204,34 +4779,28 @@ const SIDE_BORDER = 0.5;
         var easing = Math.pow(easingCoef - 1, 3);
         cdx = easing * (Math.cos(dt * 0.1) + Math.cos(dt * 0.3115)) * Math.random() * properties.shakeAmount;
         cdy = easing * (Math.sin(dt * 0.05) + Math.sin(dt * 0.3115)) * Math.random() * properties.shakeAmount;
-        if (properties.keepShake && dt > 100) {
-            properties.shakeStartTime = Date.now();
-        }
-        if (cdx == 0 && cdy == 0) {
-            return;
-        }
-        if (returnOption) {
-            return {
-                dx: cdx,
-                dy: cdy
-            };
+        if (properties.keepShake && dt > 100) properties.shakeStartTime = Date.now();
+        if (cdx == 0 && cdy == 0) return;
+        if (returnOption) return {
+            dx: cdx,
+            dy: cdy,
         }
         global.player.renderx += cdx;
         global.player.rendery += cdy;
-    };
+    }
     const drawGameplay = (tick, ratio) => {
         // Prep stuff
         global.metrics.rendertimes++;
         global.GRAPHDATA = 0;
-        const tickMotion = lasttick ? tick - lasttick : null;
+        let tickMotion = lasttick ? tick - lasttick : null;
         lasttick = tick;
-        const motion = compensation();
+        let motion = compensation();
         motion.set();
         global.GRAPHDATA = motion.getPrediction();
         // Move the camera
         // Don't move the camera if you're dead. This helps with jitter issues
-        const playerx = global.player.animX.get(tick);
-        const playery = global.player.animY.get(tick);
+        let playerx = global.player.animX.get(tick);
+        let playery = global.player.animY.get(tick);
         // Scope changes teleport the camera; restart the prediction so the
         // predictor doesn't extrapolate the world from the old position.
         if (global.player.isScoping !== global.player.isAiming) {
@@ -5246,7 +4815,7 @@ const SIDE_BORDER = 0.5;
             global.player.renderx = util.lerp(global.player.renderx, global.player.cx.x, 0.1, true);
             global.player.rendery = util.lerp(global.player.rendery, global.player.cy.y, 0.1, true);
         } else if ((config.graphical.smoothcamera || global.player.isScoping || getNow() < global.player.scopeSettle) && config.graphical.shakeProperties.CameraShake.shakeStartTime == -1) {
-            const n = null == tickMotion ? 0 : config.graphical.smoothcamera ? 0.99 ** tickMotion : Math.exp(-tickMotion / 55);
+            let n = null == tickMotion ? 0 : config.graphical.smoothcamera ? 0.99 ** tickMotion : Math.exp(-tickMotion / 55);
             global.player.renderx = global.player.renderx * n + playerx * (1 - n);
             global.player.rendery = global.player.rendery * n + playery * (1 - n);
         } else if (!config.graphical.interpolation) {
@@ -5256,16 +4825,14 @@ const SIDE_BORDER = 0.5;
             global.player.renderx = playerx;
             global.player.rendery = playery;
         }
-        if (config.graphical.shakeProperties.CameraShake.shakeStartTime !== -1) {
-            applyScreenShake();
-        }
+        if (config.graphical.shakeProperties.CameraShake.shakeStartTime !== -1) applyScreenShake();
         // Use the camera the world is drawn with for the minimap so the two can't desync.
         global.player.cx.animX = global.player.camX = global.player.renderx;
         global.player.cy.animY = global.player.camY = global.player.rendery;
-        const px = ratio * global.player.renderx;
-        const py = ratio * global.player.rendery;
+        let px = ratio * global.player.renderx,
+            py = ratio * global.player.rendery;
 
-        const spacing = 20;
+        let spacing = 20;
         //draw the in game stuff
         drawFloor(px, py, ratio, tick);
         drawEntities(px, py, ratio, tick, spacing);
@@ -5273,64 +4840,48 @@ const SIDE_BORDER = 0.5;
 
     const drawGUI = (tick, scaleRatio) => {
         scaleScreenRatio(scaleRatio, true);
-        const ratio = util.getScreenRatio();
+        let ratio = util.getScreenRatio();
         //draw hud
-        const spacing = 20;
-        const alcoveSize = 200 / ratio; // drawRatio * global.screenWidth;
+        let spacing = 20;
+        let alcoveSize = 200 / ratio; // drawRatio * global.screenWidth;
         gui.__s.update();
-        const lb = leaderboard.get();
-        const max = lb.max;
-        global.canSkill = Boolean(gui.points) && !global.showTree && !global.pullSkillBar;
+        let lb = leaderboard.get();
+        let max = lb.max;
+        global.canSkill = !!gui.points && !global.showTree && !global.pullSkillBar;
         let shake = false;
-        if (config.graphical.shakeProperties.UIShake.shakeStartTime !== -1) {
-            shake = applyScreenShake("gui", true);
-        }
-        if (shake) {
-            ctx[2].translate(shake.dx, shake.dy);
-        }
-        if (global.mobile) { // MOBILE UI
+        if (config.graphical.shakeProperties.UIShake.shakeStartTime !== -1) shake = applyScreenShake("gui", true);
+        if (shake) ctx[2].translate(shake.dx, shake.dy);
+       if (global.mobile) { // MOBILE UI
             drawMobileJoysticks();
             drawMobileButtons(spacing, alcoveSize);
             drawOperatorKeyboard(spacing, alcoveSize); // ` button + sandbox keyboard for sandbox etc.
         }
-        if (global.gamepadMode) {
-            drawCrosshair();
-        }
+        if (global.gamepadMode) drawCrosshair();
         drawMessages(spacing, alcoveSize);
-        if (global.GUIStatus.renderUpgrades) {
-            drawSkillBars(spacing, alcoveSize);
-        }
-        if (global.GUIStatus.renderPlayerBars) {
-            drawSelfInfo(max);
-        }
+        if (global.GUIStatus.renderUpgrades) drawSkillBars(spacing, alcoveSize);
+        if (global.GUIStatus.renderPlayerBars) drawSelfInfo(max);
         drawMinimapAndDebug(spacing, alcoveSize, global.GRAPHDATA, tick);
         drawKeyboardDisplay(spacing, alcoveSize);
-        if (global.GUIStatus.renderLeaderboard) {
-            drawLeaderboard(spacing, alcoveSize, max);
-        }
-        if (global.GUIStatus.renderUpgrades) {
-            drawAvailableUpgrades(spacing, alcoveSize);
-        }
+        if (global.GUIStatus.renderLeaderboard) drawLeaderboard(spacing, alcoveSize, max);
+        if (global.GUIStatus.renderUpgrades) drawAvailableUpgrades(spacing, alcoveSize);
         if (global.showTree) {
             drawUpgradeTree(spacing, alcoveSize);
         }
-        if (shake) {
-            ctx[2].translate(-shake.dx, -shake.dy);
-        }
+        if (shake) ctx[2].translate(-shake.dx, -shake.dy);
         global.metrics.lastrender = getNow();
-    };
+    }
 
     function optionsMenu_drawRoundedRect(x, y, w, h, r, context = ctx[2]) {
         context.beginPath();
-        context.moveTo(x + r, y);
-        context.lineTo(x + w - r, y);
-        context.quadraticCurveTo(x + w, y, x + w, y + r);
-        context.lineTo(x + w, y + h - r);
-        context.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        context.lineTo(x + r, y + h);
-        context.quadraticCurveTo(x, y + h, x, y + h - r);
-        context.lineTo(x, y + r);
-        context.quadraticCurveTo(x, y, x + r, y);
+        context.moveTo(x+r, y);
+        context.lineTo(x+w-r, y);
+        context.quadraticCurveTo(x+w, y, x+w, y+r);
+        context.lineTo(x+w, y+h-r);
+        context.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+        context.lineTo(x+r, y+h);
+        context.quadraticCurveTo(x, y+h, x, y+h-r);
+        context.lineTo(x, y+r);
+        context.quadraticCurveTo(x, y, x+r, y);
         context.closePath();
     }
 
@@ -5356,20 +4907,12 @@ const SIDE_BORDER = 0.5;
             const splitTooltip = cb.tooltipService.text.split("\n");
 
             let textW = cb.tooltipService.text.length;
-            for (const line of splitTooltip) {
-                textW = Math.max(textW, measureText(line, 13.5));
-            }
+            for (let line of splitTooltip) textW = Math.max(textW, measureText(line, 13.5));
             const textH = 16; // font size
             const boxW = textW + paddingX * 2;
             let boxH = 0;
-            if (splitTooltip.length === 1) {
-                boxH = textH + paddingY * 2.5;
-            }
-            if (splitTooltip.length !== 1) {
-                for (const line of splitTooltip) {
-                    boxH += textH;
-                }
-            }
+            if (splitTooltip.length === 1) boxH = textH + paddingY * 2.5;
+            if (splitTooltip.length !== 1) for (let line of splitTooltip) boxH += textH;
             // convert from screen → canvas
             const tipX = cb.tooltipService.x / clickableRatio;
             const tipY = cb.tooltipService.y / clickableRatio;
@@ -5386,8 +4929,8 @@ const SIDE_BORDER = 0.5;
 
             // Text
             for (let i = 0; i < splitTooltip.length; i++) {
-                const text = splitTooltip[i];
-                const increaseLength = splitTooltip.length === 1 ? 22 : 17.6;
+                let text = splitTooltip[i];
+                let increaseLength = splitTooltip.length === 1 ? 22 : 17.6;
                 textY += increaseLength;
                 drawText(text, bx + paddingX, splitTooltip.length === 1 ? textY : textY + 3, 13.5, color.guiwhite, "left", false, 1, true, context);
             }
@@ -5402,33 +4945,29 @@ const SIDE_BORDER = 0.5;
         const canvasHeight = global.canvas.height || global.screenHeight;
         return {
             x: pointer.x * (global.screenWidth || canvasWidth) / canvasWidth,
-            y: pointer.y * (global.screenHeight || canvasHeight) / canvasHeight
+            y: pointer.y * (global.screenHeight || canvasHeight) / canvasHeight,
         };
     }
 
     function optionsMenu_getUserInterfaceOptions() {
-        const doc = document.getElementById("optUiScale");
-        if (!doc) {
-            return [];
-        }
+        let doc = document.getElementById("optUiScale");
+        if (!doc) return [];
         return Array.from(doc.options).filter((option) => option.value).map((option) => ({
             value: option.value,
-            label: option.textContent.replace("UI Scale", "").replace("(", "").replace(")", "").replace(" ", "")
-        }));
+            label: option.textContent.replace("UI Scale", "").replace("(", "").replace(")", "").replace(" ", ""),
+        }))
     }
     function optionsMenu_getGraphicsOptions() {
-        const doc = document.getElementById("optGraphics");
-        if (!doc) {
-            return [];
-        }
+        let doc = document.getElementById("optGraphics");
+        if (!doc) return [];
         console.log(Array.from(doc.options).filter((option) => option.value).map((option) => ({
             value: option.value,
-            label: option.textContent
-        })));
+            label: option.textContent,
+        })))
         return Array.from(doc.options).filter((option) => option.value).map((option) => ({
             value: option.value,
-            label: option.textContent
-        }));
+            label: option.textContent,
+        }))
     }
 
     const THEME_SWATCHES = [
@@ -5451,24 +4990,17 @@ const SIDE_BORDER = 0.5;
         ["pink", "Crashers", "Crashers (ID 5)"],
         ["guiblack", "Grid", "The map's grid and edges, as well as the color of your minimap dot (ID 19)\nNote: It's highly recommended for this color to contrast the background color.\nTip: If you want to remove the background grid, you can do that in the options tab."],
         ["guiwhite", "Text", "Text color, as well as the flash blend color (ID 8)\nNote: It's highly recommended for this color to be a light color and contrast the border color."],
-        ["black", "Borders", "The borders of all text, bars, and other UI elements, as well as the color of shells (ID 9)\nNote: It's highly recommended for this color to be a dark color and contrast the text color."]
+        ["black", "Borders", "The borders of all text, bars, and other UI elements, as well as the color of shells (ID 9)\nNote: It's highly recommended for this color to be a dark color and contrast the text color."],
     ];
 
-    const OV_ROW1 = 41; const OV_ROW2 = 81; const
-        OV_ROW3 = 121;
-    const OV_COLORS_HEAD = 183; const OV_GRID_TOP = 201; const
-        OV_GRID_PITCH = 40;
-    const OV_BORDERS_HEAD = 503; const OV_SLIDER_TOP = 524; const
-        OV_NEON_TOP = 561;
-    const OV_CTRL_H = 28; const OV_SWATCH = 28; const OV_GAP = 13; const OV_COL_PITCH = 145; const
-        OV_BADGE = 26;
-    const OV_INSET_L = 24; const OV_INSET_R = 18; const OV_CODE_GAP = 11; const
-        OV_REMOVE_W = 98;
-    const OV_SLIDER_W = 152; const
-        OV_TITLE_TOP = 30;
+    const OV_ROW1 = 41, OV_ROW2 = 81, OV_ROW3 = 121;
+    const OV_COLORS_HEAD = 183, OV_GRID_TOP = 201, OV_GRID_PITCH = 40;
+    const OV_BORDERS_HEAD = 503, OV_SLIDER_TOP = 524, OV_NEON_TOP = 561;
+    const OV_CTRL_H = 28, OV_SWATCH = 28, OV_GAP = 13, OV_COL_PITCH = 145, OV_BADGE = 26;
+    const OV_INSET_L = 24, OV_INSET_R = 18, OV_CODE_GAP = 11, OV_REMOVE_W = 98;
+    const OV_SLIDER_W = 152, OV_TITLE_TOP = 30;
     const THEME_PANEL_H = 608;
-    const KB_ROW_TOP = 47; const
-        KB_ROW_PITCH = 39;
+    const KB_ROW_TOP = 47, KB_ROW_PITCH = 39;
     const SECRET_PANEL_H = global.optionsMenu_Anim.tabs[3][1];
     const BG_IMAGE_SECTION_H = 2 * 40;
     const secretPanelHeight = () => SECRET_PANEL_H + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
@@ -5476,7 +5008,7 @@ const SIDE_BORDER = 0.5;
     const SECRET_SECTION_LAYOUT = {
         secret: { title: "Secret Options",       titleY: 30  },
         beta:   { title: "Beta Options",         titleY: 390 },
-        legacy: { title: "Legacy Options",       titleY: 510 }
+        legacy: { title: "Legacy Options",       titleY: 510 },
     };
     const isSecretSection = (section) => section === "secret" || section === "beta" || section === "legacy";
 
@@ -5490,7 +5022,7 @@ const SIDE_BORDER = 0.5;
                 paletteSize: theme.paletteSize,
                 border: theme.border,
                 neon: theme.neon,
-                legacy: Boolean(theme.legacy)
+                legacy: !!theme.legacy,
             })));
         }
         return _themeList;
@@ -5499,29 +5031,21 @@ const SIDE_BORDER = 0.5;
     const PERSONAL_THEMES_KEY = "personalThemes";
     function loadPersonalThemes() {
         let list = [];
-        try {
-            list = JSON.parse(localStorage.getItem(PERSONAL_THEMES_KEY) || "[]");
-        } catch { }
+        try { list = JSON.parse(localStorage.getItem(PERSONAL_THEMES_KEY) || "[]"); } catch { }
         return Array.isArray(list) ? list.filter((t) => t && t.content) : [];
     }
     function savePersonalThemes(list) {
-        try {
-            localStorage.setItem(PERSONAL_THEMES_KEY, JSON.stringify(list));
-        } catch { }
+        try { localStorage.setItem(PERSONAL_THEMES_KEY, JSON.stringify(list)); } catch { }
     }
 
     let _keybindEntries = null;
     function getKeybindEntries() {
-        if (_keybindEntries) {
-            return _keybindEntries;
-        }
+        if (_keybindEntries) return _keybindEntries;
         const out = [];
         document.querySelectorAll("#controlSettings tr:not(.hidden)").forEach((tr) => {
             tr.querySelectorAll("td").forEach((td) => {
                 const b = td.querySelector("b");
-                if (!b) {
-                    return;
-                }
+                if (!b) return;
                 const label = td.textContent.replace(b.textContent, "").replace(/^[\s-]+/, "").trim()
                     .replace(/[a-z]+/g, (wd) => wd.charAt(0).toUpperCase() + wd.slice(1));
                 out.push({ el: b, label });
@@ -5537,11 +5061,7 @@ const SIDE_BORDER = 0.5;
 
     function themeCode(palette, name, author) {
         const bytes = [0x6a, 0xba, 0xda, 0xb3, 0xf0, 1];
-        const push = (str) => {
-            bytes.push(str.length); for (const c of str) {
-                bytes.push(c.charCodeAt(0));
-            }
-        };
+        const push = (str) => { bytes.push(str.length); for (const c of str) bytes.push(c.charCodeAt(0)); };
         push(name || "");
         push(author || "");
         bytes.push(THEME_PALETTE_KEYS.length);
@@ -5559,36 +5079,28 @@ const SIDE_BORDER = 0.5;
         bytes.push(blend >= 1 ? 255 : blend <= 0 ? 0 : Math.floor(blend * 0x100));
         bytes.push(palette.neon ? 1 : 0);
         let bin = "";
-        for (const b of bytes) {
-            bin += String.fromCharCode(b);
-        }
+        for (const b of bytes) bin += String.fromCharCode(b);
         return btoa(bin).replace(/=+$/, "");
     }
 
     const OV_BASE = "position:absolute;box-sizing:border-box;margin:0;border:3px solid #484848;border-radius:0;outline:none;pointer-events:auto";
     const OV_STROKE = "color:#fff;-webkit-text-stroke:3px #484848;paint-order:stroke fill";
-    const OV_INPUT = `${OV_BASE};background:#fff;color:#000;text-align:left;font:14px Ubuntu,sans-serif;padding:0 7px`;
+    const OV_INPUT = OV_BASE + ";background:#fff;color:#000;text-align:left;font:14px Ubuntu,sans-serif;padding:0 7px";
     const OV_ARROW = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M0 0l6 7 6-7z' fill='%23484848'/%3E%3C/svg%3E\")";
-    const OV_SELECT = `${OV_BASE};appearance:none;-webkit-appearance:none;background-color:#fff;background-image:${
-        OV_ARROW};background-repeat:no-repeat;background-position:calc(100% - 9px) center;background-size:12px 7px;${
-        OV_STROKE};text-align:left;font:bold 14px Ubuntu,sans-serif;padding:0 24px 0 7px;cursor:pointer`;
-    const OV_BTN = `${OV_BASE};background:#8f8f8f;${OV_STROKE};font:bold 14px Ubuntu,sans-serif;cursor:pointer`;
-    const OV_COLOR = `${OV_BASE};width:27px;height:27px;padding:0;background:none;cursor:pointer`;
+    const OV_SELECT = OV_BASE + ";appearance:none;-webkit-appearance:none;background-color:#fff;background-image:" +
+        OV_ARROW + ";background-repeat:no-repeat;background-position:calc(100% - 9px) center;background-size:12px 7px;" +
+        OV_STROKE + ";text-align:left;font:bold 14px Ubuntu,sans-serif;padding:0 24px 0 7px;cursor:pointer";
+    const OV_BTN = OV_BASE + ";background:#8f8f8f;" + OV_STROKE + ";font:bold 14px Ubuntu,sans-serif;cursor:pointer";
+    const OV_COLOR = OV_BASE + ";width:27px;height:27px;padding:0;background:none;cursor:pointer";
 
     function themeBlend() {
         const c = gameDraw.color;
-        if (!c) {
-            return 0.65;
-        }
-        if (typeof c.border !== "number") {
-            c.border = 0.65;
-        }
+        if (!c) return 0.65;
+        if (typeof c.border !== "number") c.border = 0.65;
         return Math.max(0, Math.min(1, c.border));
     }
     global.ingameThemeSetBlend = (t) => {
-        if (!gameDraw.color) {
-            return;
-        }
+        if (!gameDraw.color) return;
         gameDraw.color.border = Math.max(0, Math.min(1, t));
         gameDraw.colorCache = {};
         markThemeCustom();
@@ -5596,18 +5108,14 @@ const SIDE_BORDER = 0.5;
     };
     global.ingameThemeToggleNeon = () => {
         const wrap = global.themeOverlay;
-        if (!wrap) {
-            return;
-        }
+        if (!wrap) return;
         const sel = wrap._ov.bordersSel;
         sel.value = sel.value === "neon" ? "normal" : "neon";
         sel.dispatchEvent(new Event("change"));
     };
 
     function ensureThemeOverlay() {
-        if (global.themeOverlay) {
-            return global.themeOverlay;
-        }
+        if (global.themeOverlay) return global.themeOverlay;
         const wrap = document.createElement("div");
         wrap.id = "ingameThemeOverlay";
         wrap.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;display:none;z-index:20;pointer-events:none;font-family:Ubuntu,sans-serif";
@@ -5622,9 +5130,7 @@ const SIDE_BORDER = 0.5;
         const mk = (tag, css, id) => {
             const e = document.createElement(tag);
             e.style.cssText = css;
-            if (id) {
-                e.id = id;
-            }
+            if (id) e.id = id;
             wrap.appendChild(e);
             return e;
         };
@@ -5654,14 +5160,8 @@ const SIDE_BORDER = 0.5;
             y: 0
         };
         const bindHover = (el, i) => {
-            el.addEventListener("mouseenter", () => {
-                wrap._colorHover = i;
-            });
-            el.addEventListener("mouseleave", () => {
-                if (wrap._colorHover === i) {
-                    wrap._colorHover = -1;
-                }
-            });
+            el.addEventListener("mouseenter", () => { wrap._colorHover = i; });
+            el.addEventListener("mouseleave", () => { if (wrap._colorHover === i) wrap._colorHover = -1; });
         };
         [...swatches, borderColor].forEach((inp, i) => {
             inp.style.opacity = "0";
@@ -5702,34 +5202,24 @@ const SIDE_BORDER = 0.5;
                 return;
             }
             const theme = selectedTheme();
-            if (theme) {
-                applyTheme(theme);
-            }
+            if (theme) applyTheme(theme);
         });
         bordersSel.addEventListener("change", () => {
             config.graphical.darkBorders = bordersSel.value === "dark" || bordersSel.value === "neon";
             config.graphical.neon = bordersSel.value === "neon" || bordersSel.value === "glass";
-            if (gameDraw.color) {
-                gameDraw.color.neon = config.graphical.neon; gameDraw.colorCache = {};
-            }
+            if (gameDraw.color) { gameDraw.color.neon = config.graphical.neon; gameDraw.colorCache = {}; }
             const src = document.getElementById("optBorders");
-            if (src) {
-                src.value = bordersSel.value;
-            }
+            if (src) src.value = bordersSel.value;
             refreshThemeCode();
         });
         borderColor.addEventListener("input", (e) => {
-            if (gameDraw.color) {
-                gameDraw.color.borderColor = e.target.value; gameDraw.colorCache = {};
-            }
+            if (gameDraw.color) { gameDraw.color.borderColor = e.target.value; gameDraw.colorCache = {}; }
             markThemeCustom();
             refreshThemeCode();
         });
         swatches.forEach((inp) => {
             inp.addEventListener("input", () => {
-                if (gameDraw.color) {
-                    gameDraw.color[inp.dataset.key] = inp.value; gameDraw.colorCache = {};
-                }
+                if (gameDraw.color) { gameDraw.color[inp.dataset.key] = inp.value; gameDraw.colorCache = {}; }
                 markThemeCustom();
                 refreshThemeCode();
             });
@@ -5755,18 +5245,14 @@ const SIDE_BORDER = 0.5;
                 syncThemeOverlay();
             }
         });
-        name.addEventListener("input", () => {
-            markThemeCustom(); refreshThemeCode();
-        });
-        author.addEventListener("input", () => {
-            markThemeCustom(); refreshThemeCode();
-        });
+        name.addEventListener("input", () => { markThemeCustom(); refreshThemeCode(); });
+        author.addEventListener("input", () => { markThemeCustom(); refreshThemeCode(); });
         code.addEventListener("change", () => {
             const parsed = parseTheme(code.value);
             if (parsed && parsed.content) {
                 const c = Object.assign({}, colors["normal"], parsed.content);
                 c.border = parsed.content.border;
-                c.neon = Boolean(parsed.content.neon);
+                c.neon = !!parsed.content.neon;
                 gameDraw.color = c;
                 gameDraw.colorCache = {};
                 global.currentColors = c;
@@ -5779,9 +5265,7 @@ const SIDE_BORDER = 0.5;
 
     function rebuildThemeSelect() {
         const wrap = global.themeOverlay;
-        if (!wrap) {
-            return;
-        }
+        if (!wrap) return;
         const o = wrap._ov;
         const previous = o.colorsSel.value;
         o.colorsSel.textContent = "";
@@ -5793,53 +5277,39 @@ const SIDE_BORDER = 0.5;
         };
         const legacyEnabled = localStorage.getItem("optLegacyThemesChecked") === "true";
         (wrap._themes || []).forEach((theme, i) => {
-            if (!theme.legacy || legacyEnabled) {
-                add(`t${i}`, theme.name);
-            }
+            if (!theme.legacy || legacyEnabled) add("t" + i, theme.name);
         });
-        (wrap._personal || []).forEach((theme, i) => add(`p${i}`, theme.name));
+        (wrap._personal || []).forEach((theme, i) => add("p" + i, theme.name));
         add("custom", "Custom");
-        if (previous && o.colorsSel.querySelector(`option[value="${previous}"]`)) {
-            o.colorsSel.value = previous;
-        }
+        if (previous && o.colorsSel.querySelector(`option[value="${previous}"]`)) o.colorsSel.value = previous;
         updateThemeButton();
     }
 
     function selectedTheme() {
         const wrap = global.themeOverlay;
-        if (!wrap) {
-            return null;
-        }
+        if (!wrap) return null;
         const match = /^([tp])(\d+)$/.exec(wrap._ov.colorsSel.value);
-        if (!match) {
-            return null;
-        }
+        if (!match) return null;
         const list = match[1] === "t" ? wrap._themes : wrap._personal;
         return (list && list[parseInt(match[2], 10)]) || null;
     }
 
     function selectTheme(name) {
         const wrap = global.themeOverlay;
-        if (!wrap || !wrap._themes) {
-            return;
-        }
+        if (!wrap || !wrap._themes) return;
         const index = wrap._themes.findIndex((theme) => theme.name === name);
-        wrap._ov.colorsSel.value = index === -1 ? "t0" : `t${index}`;
+        wrap._ov.colorsSel.value = index === -1 ? "t0" : "t" + index;
     }
 
     function updateThemeButton() {
         const wrap = global.themeOverlay;
-        if (!wrap) {
-            return;
-        }
+        if (!wrap) return;
         wrap._ov.remove.textContent = wrap._ov.colorsSel.value === "custom" ? "Add" : "Remove";
     }
 
     function addCustomTheme() {
         const wrap = global.themeOverlay;
-        if (!wrap || !gameDraw.color) {
-            return;
-        }
+        if (!wrap || !gameDraw.color) return;
         const o = wrap._ov;
         const c = gameDraw.color;
         const content = {};
@@ -5847,20 +5317,18 @@ const SIDE_BORDER = 0.5;
             const v = c[key];
             content[key] = typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : "#000000";
         });
-        if (!wrap._personal) {
-            wrap._personal = [];
-        }
+        if (!wrap._personal) wrap._personal = [];
         wrap._personal.push({
             name: o.name.value.trim() || "Custom",
             author: o.author.value.trim(),
             content,
             paletteSize: THEME_PALETTE_KEYS.length,
             border: typeof c.border === "number" ? c.border : 0.6,
-            neon: Boolean(c.neon)
+            neon: !!c.neon,
         });
         savePersonalThemes(wrap._personal);
         rebuildThemeSelect();
-        o.colorsSel.value = `p${wrap._personal.length - 1}`;
+        o.colorsSel.value = "p" + (wrap._personal.length - 1);
         updateThemeButton();
     }
 
@@ -5879,16 +5347,14 @@ const SIDE_BORDER = 0.5;
         if (parsed && parsed.content) {
             const c = Object.assign({}, colors["normal"], parsed.content);
             c.border = parsed.content.border;
-            c.neon = Boolean(parsed.content.neon);
+            c.neon = !!parsed.content.neon;
             gameDraw.color = c;
             gameDraw.colorCache = {};
             global.currentColors = c;
-            config.graphical.darkBorders = Boolean(parsed.content.neon);
-            config.graphical.neon = Boolean(parsed.content.neon);
+            config.graphical.darkBorders = !!parsed.content.neon;
+            config.graphical.neon = !!parsed.content.neon;
             const wrap = global.themeOverlay;
-            if (wrap) {
-                wrap._ov.bordersSel.value = parsed.content.neon ? "neon" : "normal";
-            }
+            if (wrap) wrap._ov.bordersSel.value = parsed.content.neon ? "neon" : "normal";
             syncThemeOverlay(parsed.name, parsed.author);
         } else {
             syncThemeOverlay();
@@ -5896,70 +5362,50 @@ const SIDE_BORDER = 0.5;
     }
 
     function applyTheme(theme) {
-        if (!theme || !theme.content) {
-            return;
-        }
+        if (!theme || !theme.content) return;
         const c = Object.assign({}, colors["normal"], theme.content);
         c.paletteSize = theme.paletteSize || THEME_PALETTE_KEYS.length;
         c.border = typeof theme.border === "number" ? theme.border : 0.6;
-        c.neon = Boolean(theme.neon);
+        c.neon = !!theme.neon;
         gameDraw.color = c;
         gameDraw.colorCache = {};
         global.currentColors = c;
-        config.graphical.darkBorders = Boolean(theme.neon);
-        config.graphical.neon = Boolean(theme.neon);
+        config.graphical.darkBorders = !!theme.neon;
+        config.graphical.neon = !!theme.neon;
         const wrap = global.themeOverlay;
-        if (wrap) {
-            wrap._ov.bordersSel.value = theme.neon ? "neon" : "normal";
-        }
+        if (wrap) wrap._ov.bordersSel.value = theme.neon ? "neon" : "normal";
         const src = document.getElementById("optBorders");
-        if (src) {
-            src.value = theme.neon ? "neon" : "normal";
-        }
+        if (src) src.value = theme.neon ? "neon" : "normal";
         syncThemeOverlay(theme.name, theme.author);
     }
 
     function refreshThemeCode() {
         const wrap = global.themeOverlay;
-        if (!wrap || !gameDraw.color) {
-            return;
-        }
+        if (!wrap || !gameDraw.color) return;
         const o = wrap._ov;
         const name = o.name.value || "Custom";
         const author = o.author.value || "";
-        if (document.activeElement !== o.code) {
-            o.code.value = themeCode(gameDraw.color, name, author);
-        }
+        if (document.activeElement !== o.code) o.code.value = themeCode(gameDraw.color, name, author);
     }
 
     function syncThemeOverlay(name, author) {
         const wrap = global.themeOverlay;
-        if (!wrap || !gameDraw.color) {
-            return;
-        }
+        if (!wrap || !gameDraw.color) return;
         const o = wrap._ov;
         const c = gameDraw.color;
         o.swatches.forEach((inp) => {
             const v = c[inp.dataset.key];
-            if (typeof v === "string" && /^#/.test(v) && inp.value.toLowerCase() !== v.toLowerCase()) {
-                inp.value = v;
-            }
+            if (typeof v === "string" && /^#/.test(v) && inp.value.toLowerCase() !== v.toLowerCase()) inp.value = v;
         });
         const borderColor = c.borderColor || c.black;
-        if (typeof borderColor === "string" && /^#/.test(borderColor)) {
-            o.borderColor.value = borderColor;
-        }
+        if (typeof borderColor === "string" && /^#/.test(borderColor)) o.borderColor.value = borderColor;
         if (name === undefined) {
             const theme = selectedTheme();
             name = theme ? theme.name : o.name.value;
             author = theme ? theme.author : o.author.value;
         }
-        if (document.activeElement !== o.name) {
-            o.name.value = name || "";
-        }
-        if (document.activeElement !== o.author) {
-            o.author.value = author || "";
-        }
+        if (document.activeElement !== o.name) o.name.value = name || "";
+        if (document.activeElement !== o.author) o.author.value = author || "";
         updateThemeButton();
         refreshThemeCode();
     }
@@ -5967,20 +5413,17 @@ const SIDE_BORDER = 0.5;
     function drawThemeTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio) {
         const wrap = global.themeOverlay || ensureThemeOverlay();
         const o = wrap._ov;
-        if (wrap.style.display !== "block") {
-            syncThemeOverlay();
-        }
+        if (wrap.style.display !== "block") syncThemeOverlay();
         wrap.style.display = "block";
         const r = clickableRatio;
-        const L = PANEL_X + OV_INSET_L; const W = PANEL_WIDTH - OV_INSET_L - OV_INSET_R; const
-            T = PANEL_Y - scrollY;
+        const L = PANEL_X + OV_INSET_L, W = PANEL_WIDTH - OV_INSET_L - OV_INSET_R, T = PANEL_Y - scrollY;
         const hw = (W - OV_GAP) / 2;
         const put = (el, x, y, w, h) => {
-            el.style.left = `${x * r}px`;
-            el.style.top = `${y * r}px`;
-            el.style.width = `${w * r}px`;
-            el.style.height = `${h * r}px`;
-            el.style.borderWidth = `${3 * r}px`;
+            el.style.left = (x * r) + "px";
+            el.style.top = (y * r) + "px";
+            el.style.width = (w * r) + "px";
+            el.style.height = (h * r) + "px";
+            el.style.borderWidth = (3 * r) + "px";
         };
         put(o.name, L, T + OV_ROW1, hw, OV_CTRL_H);
         put(o.author, L + hw + OV_GAP, T + OV_ROW1, hw, OV_CTRL_H);
@@ -5988,15 +5431,12 @@ const SIDE_BORDER = 0.5;
         put(o.remove, L + W - OV_REMOVE_W, T + OV_ROW2, OV_REMOVE_W, OV_CTRL_H);
         put(o.colorsSel, L, T + OV_ROW3, hw, OV_CTRL_H);
         put(o.bordersSel, L + hw + OV_GAP, T + OV_ROW3, hw, OV_CTRL_H);
-        const bcx = L + 2 * OV_COL_PITCH; const
-            bcy = T + OV_SLIDER_TOP - 2;
+        const bcx = L + 2 * OV_COL_PITCH, bcy = T + OV_SLIDER_TOP - 2;
         put(o.borderColor, bcx, bcy, OV_SWATCH, OV_SWATCH);
         put(o.borderHit, bcx + OV_SWATCH, bcy, 9 + measureText("Borders", 13.5), OV_SWATCH);
         o.swatches.forEach((inp, i) => {
-            const col = i % 3; const
-                row = (i / 3) | 0;
-            const x = L + col * OV_COL_PITCH; const
-                y = T + OV_GRID_TOP + row * OV_GRID_PITCH;
+            const col = i % 3, row = (i / 3) | 0;
+            const x = L + col * OV_COL_PITCH, y = T + OV_GRID_TOP + row * OV_GRID_PITCH;
             put(inp, x, y, OV_SWATCH, OV_SWATCH);
             put(o.hits[i], x + OV_SWATCH, y, 9 + measureText(THEME_SWATCHES[i][1], 13.5), OV_SWATCH);
             ctx[2].fillStyle = inp.value;
@@ -6016,8 +5456,7 @@ const SIDE_BORDER = 0.5;
         drawText("Colors", cx, T + OV_COLORS_HEAD, 15.5, color.guiwhite, "center", true);
         drawText("Borders", cx, T + OV_BORDERS_HEAD, 15.5, color.guiwhite, "center", true);
 
-        const sx = L; const sy = T + OV_SLIDER_TOP; const SW = OV_SLIDER_W; const
-            SH = 20;
+        const sx = L, sy = T + OV_SLIDER_TOP, SW = OV_SLIDER_W, SH = 20;
         const sv = themeBlend();
         ctx[2].fillStyle = color.guiwhite;
         drawGuiRect(sx, sy + 2.5, SW, SH);
@@ -6037,9 +5476,8 @@ const SIDE_BORDER = 0.5;
         drawText("Blend Ratio", sx + SW + 8, midY, 13.5, color.guiwhite, "left", true);
         drawText("Borders", sx + 2 * OV_COL_PITCH + OV_SWATCH + 9, midY, 13.5, color.guiwhite, "left", true);
 
-        const nx = L; const
-            ny = T + OV_NEON_TOP;
-        const on = Boolean(config.graphical.neon);
+        const nx = L, ny = T + OV_NEON_TOP;
+        const on = !!config.graphical.neon;
         ctx[2].lineWidth = 3;
         gameDraw.setColor(ctx[2], on ? color.green : color.guiwhite);
         drawGuiRect(nx, ny, OV_SWATCH, OV_SWATCH);
@@ -6064,8 +5502,7 @@ const SIDE_BORDER = 0.5;
             ts.x = bcx * r;
             ts.y = (bcy + OV_SWATCH + 10) * r;
         } else if (hover >= 0) {
-            const col = hover % 3; const
-                row = (hover / 3) | 0;
+            const col = hover % 3, row = (hover / 3) | 0;
             ts.text = THEME_SWATCHES[hover][2];
             ts.x = (L + col * OV_COL_PITCH) * r;
             ts.y = (T + OV_GRID_TOP + row * OV_GRID_PITCH + OV_SWATCH + 10) * r;
@@ -6078,13 +5515,10 @@ const SIDE_BORDER = 0.5;
     }
 
     function drawKeybindsTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio) {
-        if (global.themeOverlay) {
-            global.themeOverlay.style.display = "none";
-        }
+        if (global.themeOverlay) global.themeOverlay.style.display = "none";
         global.ingameThemeSlider = null;
         global.ingameThemeNeon = null;
-        const L = PANEL_X + 22; const
-            W = PANEL_WIDTH - 44;
+        const L = PANEL_X + 22, W = PANEL_WIDTH - 44;
         const T = PANEL_Y - scrollY;
         const cr = clickableRatio * global.ratio;
         const colW = W / 2;
@@ -6095,8 +5529,7 @@ const SIDE_BORDER = 0.5;
 
         const rects = [];
         entries.forEach((e, i) => {
-            const col = i % 2; const
-                row = (i / 2) | 0;
+            const col = i % 2, row = (i / 2) | 0;
             const x = L + col * colW;
             const y = T + KB_ROW_TOP + row * KB_ROW_PITCH;
             const td = e.el.closest("td");
@@ -6123,44 +5556,32 @@ const SIDE_BORDER = 0.5;
 
     global.refreshBrainrotOption = () => {
         const select = document.getElementById("optNames");
-        if (!select) {
-            return;
-        }
+        if (!select) return;
         const enabled = localStorage.getItem("optBrainrotFilterChecked") === "true";
-        const option = select.querySelector("option[value=\"brainrot\"]");
+        const option = select.querySelector('option[value="brainrot"]');
         if (enabled && !option) {
             const created = document.createElement("option");
             created.value = "brainrot";
-            created.textContent = "Filter \"Brainrot\" Words";
+            created.textContent = 'Filter "Brainrot" Words';
             select.appendChild(created);
         } else if (!enabled && option) {
-            if (select.value === "brainrot") {
-                select.value = "none";
-            }
+            if (select.value === "brainrot") select.value = "none";
             option.remove();
         }
-        const cb = (global.optionsCheckboxes || []).find((cb) => cb.id === "optNames");
-        if (!cb) {
-            return;
-        }
-        cb.optionData = Array.from(select.options).map((option) => ({ value: option.value, label: option.textContent }));
-        if (cb.optionService) {
-            cb.optionService.selected = select.selectedOptions[0]?.textContent || "";
-        }
+        const cb = (global.optionsCheckboxes || []).find(cb => cb.id === "optNames");
+        if (!cb) return;
+        cb.optionData = Array.from(select.options).map(option => ({ value: option.value, label: option.textContent }));
+        if (cb.optionService) cb.optionService.selected = select.selectedOptions[0]?.textContent || "";
     };
     global.refreshBrainrotOption();
     global.refreshSecretThemes = () => {
         const select = document.getElementById("optColors");
-        if (!select) {
-            return;
-        }
+        if (!select) return;
         const enabled = localStorage.getItem("optLegacyThemesChecked") === "true";
         for (const option of select.querySelectorAll("option[data-secret-theme]")) {
             option.hidden = option.disabled = !enabled;
         }
-        if (!enabled && select.selectedOptions[0]?.hidden) {
-            select.value = "normal";
-        }
+        if (!enabled && select.selectedOptions[0]?.hidden) select.value = "normal";
         rebuildThemeSelect();
     };
     global.applyCrosshairCursor = () => {
@@ -6170,13 +5591,11 @@ const SIDE_BORDER = 0.5;
     global.applyCrosshairCursor();
 
     function backgroundImageInput() {
-        if (global.backgroundImageInput) {
-            return global.backgroundImageInput;
-        }
+        if (global.backgroundImageInput) return global.backgroundImageInput;
         const input = document.createElement("input");
         input.type = "text";
         input.placeholder = "Image URL (site must allow cross-origin embedding)";
-        input.style.cssText = `${OV_INPUT};position:fixed;display:none;z-index:20;border-radius:0`;
+        input.style.cssText = OV_INPUT + ";position:fixed;display:none;z-index:20;border-radius:0";
         input.value = localStorage.getItem("backgroundImageUrl") || "";
         input.addEventListener("input", () => {
             config.graphical.backgroundImageUrl = input.value;
@@ -6188,9 +5607,7 @@ const SIDE_BORDER = 0.5;
     }
 
     function drawSecretTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio, mpos, fadeSecret) {
-        if (global.themeOverlay) {
-            global.themeOverlay.style.display = "none";
-        }
+        if (global.themeOverlay) global.themeOverlay.style.display = "none";
         global.ingameThemeSlider = null;
         global.ingameThemeNeon = null;
         global.ingameKeybindRects = null;
@@ -6209,7 +5626,7 @@ const SIDE_BORDER = 0.5;
                 },
                 { type: "checkbox", id: "optRainbowTeamColors",   label: "Rainbow Team Colors",     column: 1, row: 0, section: "secret", tooltip: "Replace the colors of the teams with colors of the rainbow.",
                     trigger: (cb) => {
-                        config.game.rainbowTeamColors = Boolean(cb.value);
+                        config.game.rainbowTeamColors = !!cb.value;
                     }
                 },
                 { type: "checkbox", id: "optCopyScreenshots",     label: "Copy Screenshots",        column: 0, row: 1, section: "secret", tooltip: "Copy screenshots to the clipboard instead of downloading them." },
@@ -6222,7 +5639,7 @@ const SIDE_BORDER = 0.5;
                 },
                 { type: "checkbox", id: "optRenderOldNest",       label: "Render Old Nest",         column: 0, row: 3, section: "secret", tooltip: "Color the middle third of the arena purple.\nNote: This does not accurately show where the nest is.",
                     trigger: (cb) => {
-                        config.graphical.renderOldNest = Boolean(cb.value);
+                        config.graphical.renderOldNest = !!cb.value;
                     }
                 },
                 { type: "checkbox", id: "optWireframes",          label: "Wireframes",              column: 1, row: 3, section: "secret", tooltip: "Skip entity fills, leaving only their borders." },
@@ -6234,17 +5651,17 @@ const SIDE_BORDER = 0.5;
                 },
                 { type: "checkbox", id: "optDebugHitboxes",       label: "Debug Hitboxes",          column: 0, row: 5, section: "secret", tooltip: "Show hitboxes." },
                 { type: "checkbox", id: "optBackgroundImage",     label: "Background Image",        column: 1, row: 5, section: "secret", tooltip: "Display the configured custom background image.\nNote: The site hosting the image must allow cross-origin embedding, such as Discord or Imgur." },
-                { type: "checkbox", id: "optHealthPercent",       label: "Health Percentages",      column: 0, row: 6, section: "secret", tooltip: "Show the health percentages on health bars." },
-                { type: "checkbox", id: "optKeyboardDisplay",     label: "Keyboard Display",        column: 1, row: 6, section: "secret", tooltip: "Display movement and mouse control inputs beside the minimap." },
-                { type: "checkbox", id: "optDirectNetwork",       label: "Direct Network",          column: 0, row: 7, section: "secret", placeholder: true, tooltip: "[WIP] Connect to game servers directly.\nNote: This option may cause connections to fail depending on server firewall settings." },
-                { type: "checkbox", id: "optMovementTimeout",     label: "Movement Timeout",        column: 1, row: 7, section: "secret", placeholder: true, tooltip: "[WIP] Stop moving when you're lagging instead of continuing to move in the same direction." },
+                { type: "checkbox", id: "optHealthPercent",       label: "Health Percentages",      column: 0, row: 6, section: "secret", tooltip: "Show the health percentages on health bars.", },
+                { type: "checkbox", id: "optKeyboardDisplay",     label: "Keyboard Display",        column: 1, row: 6, section: "secret", tooltip: "Display movement and mouse control inputs beside the minimap.", },
+                { type: "checkbox", id: "optDirectNetwork",       label: "Direct Network",          column: 0, row: 7, section: "secret", placeholder: true, tooltip: "[WIP] Connect to game servers directly.\nNote: This option may cause connections to fail depending on server firewall settings.", },
+                { type: "checkbox", id: "optMovementTimeout",     label: "Movement Timeout",        column: 1, row: 7, section: "secret", placeholder: true, tooltip: "[WIP] Stop moving when you're lagging instead of continuing to move in the same direction.", },
 
                 // Beta
                 { type: "checkbox", id: "optPlayerList",    label: "Player List",    column: 0, row: 0, section: "beta", placeholder: true, tooltip: "[WIP] Display a list of players you have recently interacted with." },
                 { type: "checkbox", id: "optServerUptime",  label: "Server Uptime",  column: 1, row: 0, section: "beta", tooltip: "Show how long each server has been up for.",
                     trigger: (cb) => {
                         global.loadServerSelector(global.servers);
-                    }
+                    } 
                 },
                 { type: "checkbox", id: "optAnonymousMode", label: "Anonymous Mode", column: 0, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Prevent other players from seeing which account you logged in as\nNote: This option is enabled by default to protect the privacy of users without access to the secret options menu." },
                 { type: "checkbox", id: "optStealthMode",   label: "Stealth Mode",   column: 1, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Hide you on your teammates' maps." },
@@ -6254,43 +5671,37 @@ const SIDE_BORDER = 0.5;
                 { type: "checkbox", id: "optLegacyThemes",          label: "Legacy Themes",            column: 1, row: 0, section: "legacy", tooltip: "Display legacy themes in the options menu.",
                     trigger: (cb) => {
                         global.refreshSecretThemes();
-                    }
+                    }  
                 },
                 { type: "checkbox", id: "optUncappedFrameRate",     label: "Uncapped Frame Rate",      column: 0, row: 1, section: "legacy", tooltip: "Attempt to render as many frames as possible, regardless of your monitor FPS.\nNote that this option is unlikely to actually improve game performance, and may cause crashes or significant lag on weaker devices." },
                 { type: "checkbox", id: "optUnscaledOldSpawnPanel", label: "Unscaled Old Spawn Panel", column: 1, row: 1, section: "legacy", placeholder: true, tooltip: "[WIP] Scale the original spawn panel to look the same regardless of display size." },
                 { type: "checkbox", id: "optDmcaMode",              label: "DMCA Mode",                column: 0, row: 2, section: "legacy", tooltip: "Censor the names and designs of all tanks which also appear in diep.io to comply with 3AM Experiences LLC's DMCA notices." },
                 { type: "checkbox", id: "optShowLocalhost",         label: "Show Localhost",           column: 1, row: 2, section: "legacy", tooltip: "Display wss://localhost:5000 as one of the servers.",
                     trigger: (cb) => {
-                        if (cb.value) {
-                            global.servers.unshift({
-                                id: "x",
-                                ip: "localhost:5000",
-                                players: 0,
-                                maxPlayers: 80,
-                                featured: false,
-                                hidden: false,
-                                private: false,
-                                region: "Local",
-                                location: "Localhost",
-                                gameMode: "Private"
-                            });
-                        } else {
-                            global.servers = global.servers.filter((s) => s.id !== "localhost");
-                        }
+                        if (cb.value) global.servers.unshift({
+                            id: "x",
+                            ip: "localhost:5000",
+                            players: 0,
+                            maxPlayers: 80,
+                            featured: false,
+                            hidden: false,
+                            private: false,
+                            region: "Local",
+                            location: "Localhost",
+                            gameMode: "Private"
+                        });
+                        else global.servers = global.servers.filter(s => s.id !== "localhost");
                         global.loadServerSelector(global.servers);
                     }
                 },
                 { type: "checkbox", id: "optDebugBoxes",            label: "Debug Boxes",              column: 0, row: 3, section: "legacy", placeholder: true, tooltip: "[WIP] Show debug boxes.\nNote: This option only works when debug assertions are enabled." },
-                { type: "checkbox", id: "optUnreleasedFeatures",    label: "Additional Unreleased Features", column: 1, row: 3, section: "legacy", placeholder: true, tooltip: "[WIP] Enable the experimental server selector and changelog." }
-            ];
+                { type: "checkbox", id: "optUnreleasedFeatures",    label: "Additional Unreleased Features", column: 1, row: 3, section: "legacy", placeholder: true, tooltip: "[WIP] Enable the experimental server selector and changelog." },
+            ]
             for (const cb of global.optionsSecretCheckboxes) {
                 if (cb.type === "checkbox") {
-                    const doc = document.getElementById(cb.id);
-                    if (doc) {
-                        cb.value = doc.checked, cb.lastValue = cb.value;
-                    } else {
-                        cb.value = localStorage.getItem(`${cb.id}Checked`) === "true", cb.lastValue = cb.value;
-                    }
+                    let doc = document.getElementById(cb.id);
+                    if (doc) cb.value = doc.checked, cb.lastValue = cb.value;
+                    else cb.value = localStorage.getItem(cb.id + "Checked") === "true", cb.lastValue = cb.value;
                 }
             }
         }
@@ -6302,19 +5713,16 @@ const SIDE_BORDER = 0.5;
         if (config.graphical.backgroundImage) {
             const r = clickableRatio;
             const titleY = SECRET_SECTION_LAYOUT.legacy.titleY;
-            const ix = PANEL_X + 20; const
-                iy = PANEL_Y - scrollY + titleY + 15;
+            const ix = PANEL_X + 20, iy = PANEL_Y - scrollY + titleY + 15;
             drawText("Background Image", PANEL_X + PANEL_WIDTH / 2, PANEL_Y + titleY, 15.5, color.guiwhite, "center");
             input.style.display = "block";
-            input.style.left = `${ix * r}px`;
-            input.style.top = `${iy * r}px`;
-            input.style.width = `${(PANEL_WIDTH - 40) * r}px`;
-            input.style.height = `${25 * r}px`;
-            input.style.borderWidth = `${3 * r}px`;
+            input.style.left = ix * r + "px";
+            input.style.top = iy * r + "px";
+            input.style.width = (PANEL_WIDTH - 40) * r + "px";
+            input.style.height = 25 * r + "px";
+            input.style.borderWidth = 3 * r + "px";
             input.style.opacity = fadeSecret;
-        } else {
-            input.style.display = "none";
-        }
+        } else input.style.display = "none";
     }
 
     function optionsMenu_drawOptions(theArray, PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, PANEL_HEIGHT, BOX_SIZE, LINE_HEIGHT, clickableRatio, fadeOptions, mpos) {
@@ -6322,21 +5730,11 @@ const SIDE_BORDER = 0.5;
             const cb = theArray[i];
 
             let baseY = PANEL_Y + 45;
-            if (cb.section === "ui")    {
-                baseY = PANEL_Y + 365;
-            }
-            if (cb.section === "extra") {
-                baseY = PANEL_Y + 525;
-            }
-            if (cb.section === "perf")  {
-                baseY = PANEL_Y + 725;
-            }
-            if (cb.section === "beta")  {
-                baseY = PANEL_Y + 405;
-            }
-            if (cb.section === "legacy")  {
-                baseY = PANEL_Y + 525 + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
-            }
+            if (cb.section === "ui")    baseY = PANEL_Y + 365;
+            if (cb.section === "extra") baseY = PANEL_Y + 525;
+            if (cb.section === "perf")  baseY = PANEL_Y + 725;
+            if (cb.section === "beta")  baseY = PANEL_Y + 405;
+            if (cb.section === "legacy")  baseY = PANEL_Y + 525 + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
 
             const baseXLeft  = PANEL_X + 20;
             const baseXRight = PANEL_X + PANEL_WIDTH / 2 + 7.5;
@@ -6345,7 +5743,7 @@ const SIDE_BORDER = 0.5;
             const y = baseY + cb.row * LINE_HEIGHT;
             const hitX = x * clickableRatio;
             const hitY = y * clickableRatio;
-            const hitYCalc = hitY - scrollY * clickableRatio;
+            let hitYCalc = hitY - scrollY * clickableRatio;
             if (!cb.tooltipService) {
                 cb.tooltipService = {
                     text: cb.tooltip,
@@ -6353,38 +5751,34 @@ const SIDE_BORDER = 0.5;
                     alpha: Smoothbar(0, 2, 3, 0.06, 0.025, true),
                     x: 0,
                     y: 0
-                };
+                }
             }
             if (cb.type === "option") {
                 cb.tooltipService.x = hitX;
                 cb.tooltipService.y = hitY + 33 - scrollY * clickableRatio;
                 cb.tooltipService.targetAlpha = 0;
-                if (!cb.optionService) {
-                    cb.optionService = {
-                        opened: false,
-                        smoothbar: Smoothbar(0, 2, 3, 0.07, 0.025, true),
-                        selected: "",
-                        x: x,
-                        y: y,
-                        hitX: hitX,
-                        hitY: hitY,
-                        hitYCalc: hitYCalc
-                    };
-                }
+                if (!cb.optionService) cb.optionService = {
+                    opened: false,
+                    smoothbar: Smoothbar(0, 2, 3, 0.07, 0.025, true),
+                    selected: "",
+                    x: x,
+                    y: y,
+                    hitX: hitX,
+                    hitY: hitY,
+                    hitYCalc: hitYCalc
+                };
                 if (!cb.optionService.selected) {
                     if (cb.order) {
-                        const sorted = [];
-                        for (const e of cb.order) {
-                            for (const o of cb.optionData) {
-                                if (o.value === e) {
-                                    sorted.push(o);
-                                }
+                        let sorted = [];
+                        for (let e of cb.order) {
+                            for (let o of cb.optionData) {
+                                if (o.value === e) sorted.push(o);
                             }
                         }
                         cb.optionData = sorted;
                     }
-                    const doc = document.getElementById(cb.id);
-                    const fd = cb.optionData.find((o) => o.value === doc.value);
+                    let doc = document.getElementById(cb.id);
+                    let fd = cb.optionData.find(o => o.value === doc.value);
                     if (fd) {
                         cb.optionService.selected = fd.label;
                     }
@@ -6425,7 +5819,7 @@ const SIDE_BORDER = 0.5;
                 cb.tooltipService.y = hitY + 35 - scrollY * clickableRatio;
                 cb.tooltipService.targetAlpha = 0;
                 cb.bounds = {x: x, width: 150};
-                const listFolder = config[cb.listTarget];
+                let listFolder = config[cb.listTarget];
                 const rawStrokeValue = listFolder[cb.target] ?? 0;
                 const strokeValue = Math.max(cb.maxLowestValue, Math.min(cb.maxValue, rawStrokeValue));
                 const renderRange = cb.maxValue - cb.maxLowestValue;
@@ -6456,32 +5850,25 @@ const SIDE_BORDER = 0.5;
                 cb.tooltipService.x = hitX;
                 cb.tooltipService.y = hitY + hitSize + 10 - scrollY * clickableRatio;
                 if (fadeOptions > 0.2 && global.clickables.optionsMenu.optionBoxes.check(mpos) === -1) {
-                    if (!cb.placeholder) {
-                        global.clickables.optionsMenu.toggleBoxes.place(i, hitX, hitYCalc, hitSize, hitSize);
-                    }
+                    if (!cb.placeholder) global.clickables.optionsMenu.toggleBoxes.place(i, hitX, hitYCalc, hitSize, hitSize);
                     global.clickables.optionsMenu.HoverBoxes.place(i, hitX, hitYCalc, hitSize + (10.5 + measureText(cb.label, BOX_SIZE) * 0.65 + 1) * clickableRatio, hitSize);
                 } else {
                     global.clickables.optionsMenu.toggleBoxes.hide();
                     global.clickables.optionsMenu.HoverBoxes.hide();
                 }
-                const clickHover = global.clickables.optionsMenu.toggleBoxes.check(mpos);
-                const hovered = global.clickables.optionsMenu.HoverBoxes.check(mpos);
+                let clickHover = global.clickables.optionsMenu.toggleBoxes.check(mpos);
+                let hovered = global.clickables.optionsMenu.HoverBoxes.check(mpos);
 
                 if (hovered !== -1) {
                     theArray[hovered].tooltipService.targetAlpha = 1;
-                } else {
-                    theArray[i].tooltipService.targetAlpha = 0;
-                }
+                } else theArray[i].tooltipService.targetAlpha = 0;
 
                 if (!cb.placeholder && cb.lastValue !== cb.value) {
                     cb.lastValue = cb.value;
                     loadSettings();
-                    if (cb.id === "optBackgroundImage" && global.optionsMenu_Anim.activeTab === 3) {
+                    if (cb.id === "optBackgroundImage" && global.optionsMenu_Anim.activeTab === 3)
                         global.optionsMenu_Anim.mainMenuHeight.set(secretPanelHeight());
-                    }
-                    if (cb.id === "optLowResolution") {
-                        resizeEvent();
-                    }
+                    if (cb.id === "optLowResolution") resizeEvent();
                 }
 
                 const isOn = !cb.placeholder && ((cb.reverseCheck && !cb.value) || (!cb.reverseCheck && cb.value));
@@ -6517,7 +5904,7 @@ const SIDE_BORDER = 0.5;
             if (cb.type === "option" && cb.optionService) {
                 let above = cb.location === "top";
                 let height = 0;
-                for (const box of cb.optionData) {
+                for (let box of cb.optionData) {
                     height += 25;
                 }
                 const bottomPos = cb.optionService.y + 25 + height;
@@ -6544,8 +5931,8 @@ const SIDE_BORDER = 0.5;
                         ctx[2].rect(cbp.x - 3, cbp.y - cb.optionData.length * 25 - 3, cb.width + 6, cb.optionData.length * 25 + 3);
                         ctx[2].clip();
                         for (let i = 0; i < cb.optionData.length; i++) {
-                            const box = cb.optionData[i];
-                            const hover = global.clickables.optionsMenu.optionBoxes.check(mpos);
+                            let box = cb.optionData[i];
+                            let hover = global.clickables.optionsMenu.optionBoxes.check(mpos);
                             ctx[2].fillStyle = color.guiwhite;
                             drawGuiRect(cbp.x, yy, cb.width, 25);
                             if (hover === i) {
@@ -6558,11 +5945,7 @@ const SIDE_BORDER = 0.5;
                             ctx[2].lineWidth = 3;
                             drawGuiRect(cbp.x, yy, cb.width, 25, true);
                             drawText(box.label, cbp.x + 13, yy + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
-                            if (cbp.opened && cbp.canClick) {
-                                global.clickables.optionsMenu.optionBoxes.place(i, cbp.x * clickableRatio, yy * clickableRatio, cb.width * clickableRatio, 25 * clickableRatio);
-                            } else {
-                                global.clickables.optionsMenu.optionBoxes.hide();
-                            }
+                            if (cbp.opened && cbp.canClick) global.clickables.optionsMenu.optionBoxes.place(i, cbp.x * clickableRatio, yy * clickableRatio, cb.width * clickableRatio, 25 * clickableRatio); else global.clickables.optionsMenu.optionBoxes.hide();
                             yy += 25;
                         }
                         ctx[2].restore();
@@ -6575,8 +5958,8 @@ const SIDE_BORDER = 0.5;
                         ctx[2].rect(cbp.x, yy, cb.width, heightCalc);
                         ctx[2].clip();
                         for (let i = 0; i < cb.optionData.length; i++) {
-                            const box = cb.optionData[i];
-                            const hover = global.clickables.optionsMenu.optionBoxes.check(mpos);
+                            let box = cb.optionData[i];
+                            let hover = global.clickables.optionsMenu.optionBoxes.check(mpos);
                             ctx[2].fillStyle = color.guiwhite;
                             drawGuiRect(cbp.x, yy, cb.width, 25);
                             if (hover === i) {
@@ -6589,11 +5972,7 @@ const SIDE_BORDER = 0.5;
                             ctx[2].lineWidth = 3;
                             drawGuiRect(cbp.x, yy, cb.width, 25, true);
                             drawText(box.label, cbp.x + 13, yy + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
-                            if (cbp.opened) {
-                                global.clickables.optionsMenu.optionBoxes.place(i, cbp.x * clickableRatio, yy * clickableRatio, cb.width * clickableRatio, 25 * clickableRatio);
-                            } else {
-                                global.clickables.optionsMenu.optionBoxes.hide();
-                            }
+                            if (cbp.opened) global.clickables.optionsMenu.optionBoxes.place(i, cbp.x * clickableRatio, yy * clickableRatio, cb.width * clickableRatio, 25 * clickableRatio); else global.clickables.optionsMenu.optionBoxes.hide();
                             yy += 25;
                         }
                         ctx[2].restore();
@@ -6628,7 +6007,7 @@ const SIDE_BORDER = 0.5;
         const clickableRatio = global.canvas ? global.canvas.height / global.screenHeight / global.ratio : 1;
         const animValue = global.optionsMenu_Anim.optionsButtonProgress.get();
         // Check hover state
-        const mpos = {
+        let mpos = {
             x: global.mouse.x,
             y: global.mouse.y
         };
@@ -6638,12 +6017,10 @@ const SIDE_BORDER = 0.5;
         if (global.clickables && global.clickables.optionsMenu.switchButton) {
             if (global.optionsMenu_Anim.isOpened) {
                 global.clickables.optionsMenu.switchButton.hide();
-            } else {
-                global.clickables.optionsMenu.switchButton.place(0, BTN_X * clickableRatio - 4, BTN_Y * clickableRatio, currentWidth * clickableRatio + 4, BTN_SIZE * clickableRatio);
-            }
+            } else global.clickables.optionsMenu.switchButton.place(0, BTN_X * clickableRatio - 4, BTN_Y * clickableRatio, currentWidth * clickableRatio + 4, BTN_SIZE * clickableRatio);
         }
 
-        const hover = global.clickables && global.clickables.optionsMenu.switchButton ? global.clickables.optionsMenu.switchButton.check(mpos) === 0 : false;
+        let hover = global.clickables && global.clickables.optionsMenu.switchButton ? global.clickables.optionsMenu.switchButton.check(mpos) === 0 : false;
 
         // Change value to activate animation
         if (hover) {
@@ -6723,12 +6100,8 @@ const SIDE_BORDER = 0.5;
 
         const mainMenuAnim = global.optionsMenu_Anim.mainMenu.get();
         if (mainMenuAnim < -470) { // fully hidden
-            if (global.themeOverlay && global.themeOverlay.style.display !== "none") {
-                global.themeOverlay.style.display = "none";
-            }
-            if (global.backgroundImageInput && global.backgroundImageInput.style.display !== "none") {
-                global.backgroundImageInput.style.display = "none";
-            }
+            if (global.themeOverlay && global.themeOverlay.style.display !== "none") global.themeOverlay.style.display = "none";
+            if (global.backgroundImageInput && global.backgroundImageInput.style.display !== "none") global.backgroundImageInput.style.display = "none";
             return;
         }
         const extraLeftX = config.graphical.oldUIStyle ? 5 : 0;
@@ -6748,8 +6121,8 @@ const SIDE_BORDER = 0.5;
             keybindsPanelHeight(),
             secretPanelHeight()
         ];
-        const secretBox = (global.optionsCheckboxes || []).find((cb) => cb.id === "optSecretOptions");
-        const secretUnlocked = secretBox ? Boolean(secretBox.value) : localStorage.getItem("optSecretOptionsChecked") === "true";
+        const secretBox = (global.optionsCheckboxes || []).find(cb => cb.id === "optSecretOptions");
+        const secretUnlocked = secretBox ? !!secretBox.value : localStorage.getItem("optSecretOptionsChecked") === "true";
         global.clickables.optionsMenu.mainMenuIdle.set(PANEL_X * clickableRatio, PANEL_Y * clickableRatio, PANEL_WIDTH * clickableRatio, PANEL_HEIGHT * clickableRatio);
         if (!secretUnlocked && (global.optionsMenu_Anim.activeTab || 0) === 3) {
             global.optionsMenu_Anim.activeTab = 0;
@@ -6761,12 +6134,10 @@ const SIDE_BORDER = 0.5;
         const contentH = TAB_CONTENT_HEIGHTS[activeTab];
         const maxScroll = Math.max(0, contentH - PANEL_HEIGHT);
 
-        if (global.optionsMenu_Anim.scrollTarget < 0) {
+        if (global.optionsMenu_Anim.scrollTarget < 0)
             global.optionsMenu_Anim.scrollTarget = 0;
-        }
-        if (global.optionsMenu_Anim.scrollTarget > maxScroll) {
+        if (global.optionsMenu_Anim.scrollTarget > maxScroll)
             global.optionsMenu_Anim.scrollTarget = maxScroll;
-        }
 
         scrollOffsetAnim.set(global.optionsMenu_Anim.scrollTarget);
         const scrollY = scrollOffsetAnim.get();
@@ -6778,9 +6149,7 @@ const SIDE_BORDER = 0.5;
         global.optionsMenu_Anim._panelH = PANEL_HEIGHT;
         if (global.optionsMenu_Anim.isOpened && global.optionsMenu_Anim._wheelHandler === undefined) {
             global.optionsMenu_Anim._wheelHandler = (e) => {
-                if (!global.clickables.optionsMenu.mainMenuIdle.check({x: global.mouse.x, y: global.mouse.y})) {
-                    return;
-                }
+                if (!global.clickables.optionsMenu.mainMenuIdle.check({x: global.mouse.x, y: global.mouse.y})) return;
                 global.optionsMenu_Anim.scrollTarget = global.optionsMenu_Anim.scrollTarget + e.deltaY * 0.8;
             };
             window.addEventListener("wheel", global.optionsMenu_Anim._wheelHandler, { passive: true });
@@ -6905,22 +6274,22 @@ const SIDE_BORDER = 0.5;
                     //{ type: "checkbox",   id: "coloredHealthbars",      label: "Colored Health Bars",   column: 0, row: 5, section: "appearance", tooltip: "Make the health and shield bar(s) of entities match their body color." },
                     { type: "checkbox",   id: "optSecretOptions",       label: "Secret Options",        column: 0, row: 5, section: "appearance", tooltip: "Unlock the secret options tab.\n" + "Note: Some of these options are hidden for a reason. They can cause glitches, and may get removed at any time." },
                     { type: "slidingBar", id: "strokeThickness",        label: "Border Thickness",      column: 0, row: 6, section: "appearance", tooltip: "Choose the thickness of the borders of entities.",
-                        maxValue: 6, maxLowestValue: 0.7, listTarget: "graphical", target: "borderChunk",
-                        trigger: (mouse, data) => {
-                            const pointer = optionsMenu_getPointer();
-                            if (data.bounds) {
-                                const listFolder = config[data.listTarget];
-                                const knobWidth = 12.2;
-                                const halfKnob = knobWidth / 2;
-                                const adjustedX = data.bounds.x + halfKnob;
-                                const adjustedWidth = data.bounds.width - knobWidth;
-                                const ratio = Math.max(0, Math.min(1, (pointer.x - adjustedX) / adjustedWidth));
-                                const range = data.maxValue - data.maxLowestValue;
-                                const value = (ratio * range) + data.maxLowestValue;
-                                listFolder[data.target] = value;
-                                localStorage.setItem(`${data.id}Value`, value);
-                            }
+                      maxValue: 6, maxLowestValue: 0.7, listTarget: "graphical", target: "borderChunk",
+                      trigger: (mouse, data) => {
+                        let pointer = optionsMenu_getPointer();
+                        if (data.bounds) {
+                            let listFolder = config[data.listTarget];
+                            const knobWidth = 12.2;
+                            const halfKnob = knobWidth / 2;
+                            const adjustedX = data.bounds.x + halfKnob;
+                            const adjustedWidth = data.bounds.width - knobWidth;
+                            const ratio = Math.max(0, Math.min(1, (pointer.x - adjustedX) / adjustedWidth));
+                            const range = data.maxValue - data.maxLowestValue;
+                            let value = (ratio * range) + data.maxLowestValue;
+                            listFolder[data.target] = value;
+                            localStorage.setItem(data.id + "Value", value);
                         }
+                      }
                     },
 
                     { type: "checkbox", id: "optChatMessages",        label: "Chat Messages",         column: 1, row: 0, section: "appearance", tooltip: "Show chat messages." },
@@ -6942,29 +6311,29 @@ const SIDE_BORDER = 0.5;
 
                     // Extra
                     { type: "option",    id: "optUiScale",             label: "",                      column: 0, row: 0, section: "extra", tooltip: "Configure the size of the user interface.",
-                        optionData: optionsMenu_getUserInterfaceOptions(),
-                        width: 202.5,
-                        location: "auto",
-                        trigger: (data, theChosenOne) => {
-                            const doc = document.getElementById(data.id);
-                            doc.value = theChosenOne.value;
-                            util.submitToLocalStorage(data.id);
-                            data.optionService.opened = false;
-                            data.optionService.selected = data.label;
-                            loadSettings();
-                        }
+                      optionData: optionsMenu_getUserInterfaceOptions(),
+                      width: 202.5,
+                      location: "auto",
+                      trigger: (data, theChosenOne) => {
+                        let doc = document.getElementById(data.id);
+                        doc.value = theChosenOne.value;
+                        util.submitToLocalStorage(data.id);
+                        data.optionService.opened = false;
+                        data.optionService.selected = data.label;
+                        loadSettings();
+                      }
                     },
                     { type: "option",    id: "optNames",               label: "",                      column: 1, row: 0, section: "extra", tooltip: "Select what word filter to use.\nEach tier includes the tiers above it. Inappropriate is the default.",
-                        optionData: Array.from(document.getElementById("optNames").options).map((option) => ({ value: option.value, label: option.textContent })),
-                        width: 202.5,
-                        location: "auto",
-                        trigger: (data, theChosenOne) => {
-                            const doc = document.getElementById(data.id);
-                            doc.value = theChosenOne.value;
-                            util.submitToLocalStorage(data.id);
-                            data.optionService.opened = false;
-                            data.optionService.selected = data.label;
-                        }
+                      optionData: Array.from(document.getElementById("optNames").options).map((option) => ({ value: option.value, label: option.textContent })),
+                      width: 202.5,
+                      location: "auto",
+                      trigger: (data, theChosenOne) => {
+                        let doc = document.getElementById(data.id);
+                        doc.value = theChosenOne.value;
+                        util.submitToLocalStorage(data.id);
+                        data.optionService.opened = false;
+                        data.optionService.selected = data.label;
+                      }
                     },
                     { type: "checkbox",  id: "smoothCamera",           label: "Smooth Camera",         column: 0, row: 1, section: "extra", tooltip: "Make the camera follow your tank instead of being fixed at it." },
                     { type: "checkbox",  id: "autoLevelUp",            label: "Auto-Level Up",         column: 0, row: 2, section: "extra", tooltip: "Automatically level you up to level 45 upon joining the game." },
@@ -6975,28 +6344,25 @@ const SIDE_BORDER = 0.5;
 
                     // Performance
                     { type: "option",    id: "optCanvas",              label: "",                      column: 0, row: 0, section: "perf", tooltip: "[WIP] Select which canvas rendering driver to use.\nMay affect the frame rate.",
-                        optionData: Array.from(document.getElementById("optCanvas").options).map((option) => ({ value: option.value, label: option.textContent })),
-                        width: 202.5,
-                        location: "auto",
-                        trigger: (data, theChosenOne) => {
-                            const doc = document.getElementById(data.id);
-                            doc.value = theChosenOne.value;
-                            util.submitToLocalStorage(data.id);
-                            data.optionService.opened = false;
-                            data.optionService.selected = data.label;
-                        }
+                      optionData: Array.from(document.getElementById("optCanvas").options).map((option) => ({ value: option.value, label: option.textContent })),
+                      width: 202.5,
+                      location: "auto",
+                      trigger: (data, theChosenOne) => {
+                        let doc = document.getElementById(data.id);
+                        doc.value = theChosenOne.value;
+                        util.submitToLocalStorage(data.id);
+                        data.optionService.opened = false;
+                        data.optionService.selected = data.label;
+                      }
                     },
-                    { type: "checkbox",  id: "optLowResolution",       label: "Low Resolution",         column: 1, row: 0, section: "perf", tooltip: "Lower the game's resolution.\nMay help to improve the frame rate." }
+                    { type: "checkbox",  id: "optLowResolution",       label: "Low Resolution",         column: 1, row: 0, section: "perf", tooltip: "Lower the game's resolution.\nMay help to improve the frame rate." },
                 ];
 
                 for (const cb of global.optionsCheckboxes) {
                     if (cb.type === "checkbox") {
-                        const doc = document.getElementById(cb.id);
-                        if (doc) {
-                            cb.value = doc.checked, cb.lastValue = cb.value;
-                        } else {
-                            cb.value = localStorage.getItem(`${cb.id}Checked`) === "true", cb.lastValue = cb.value;
-                        }
+                        let doc = document.getElementById(cb.id);
+                        if (doc) cb.value = doc.checked, cb.lastValue = cb.value;
+                        else cb.value = localStorage.getItem(cb.id + "Checked") === "true", cb.lastValue = cb.value;
                     }
                 }
             }
@@ -7007,7 +6373,7 @@ const SIDE_BORDER = 0.5;
         }
         ctx[2].restore();
 
-        optionsMenu_drawRest(global.optionsCheckboxes, mpos, clickableRatio); // `Rest` it means we draw the rest of it
+        optionsMenu_drawRest(global.optionsCheckboxes, mpos, clickableRatio) // `Rest` it means we draw the rest of it
 
         ctx[2].save();
         ctx[2].globalAlpha *= fadeTheme;
@@ -7026,9 +6392,7 @@ const SIDE_BORDER = 0.5;
         ctx[2].restore();
         ctx[2].restore();
 
-        if (fadeTheme > 0.01 && activeTab === 1 && global.themeOverlay) {
-            drawToolip(global.themeOverlay);
-        }
+        if (fadeTheme > 0.01 && activeTab === 1 && global.themeOverlay) drawToolip(global.themeOverlay);
 
         ctx[2].save();
         ctx[2].globalAlpha *= fadeKeybinds;
@@ -7057,7 +6421,7 @@ const SIDE_BORDER = 0.5;
         ctx[2].restore();
         ctx[2].restore();
 
-        optionsMenu_drawRest(global.optionsSecretCheckboxes ?? [], mpos, clickableRatio); // `Rest` it means we draw the rest of it
+        optionsMenu_drawRest(global.optionsSecretCheckboxes ?? [], mpos, clickableRatio) // `Rest` it means we draw the rest of it
 
         // Close button
         const CLOSE_SIZE = 30;
@@ -7103,7 +6467,7 @@ const SIDE_BORDER = 0.5;
     }
 
     function runSecondary() {
-        const pingAttempt = setInterval(() => {
+        let pingAttempt = setInterval(() => {
             if (global.gameUpdate && !global.disconnected) {
                 clearInterval(pingAttempt);
                 resizeEvent();
@@ -7112,8 +6476,8 @@ const SIDE_BORDER = 0.5;
         }, 500);
     }
 
-    const drawConnectingScreen = () => {
-        const ratio = util.getScreenRatio();
+    let drawConnectingScreen = () => {
+        let ratio = util.getScreenRatio();
         scaleScreenRatio(ratio, true);
         clearScreen(color.white, 1, ctx[2]);
         drawText("Connecting...", global.screenWidth / 2, global.screenHeight / 2, 30, color.guiwhite, "center");
@@ -7122,14 +6486,12 @@ const SIDE_BORDER = 0.5;
     };
 
     const drawDisconnectedScreen = () => {
-        const ratio = util.getScreenRatio();
+        let ratio = util.getScreenRatio();
         scaleScreenRatio(ratio, true);
         clearScreen(gameDraw.mixColors(color.red, color.guiblack, 0.3), global.gameStart ? 0.25 : 1, ctx[2]);
         drawText("Disconnected", global.screenWidth / 2, global.screenHeight / 2, 30, color.guiwhite, "center");
-        if (global.message === "") {
-            global.message = "The connection closed due to an error.\nTry reloading and clearing your cache, or joining another server.";
-        }
-        drawText(`${new Date(global.disconnectTimestamp || Date.now()).toISOString()}`, global.screenWidth / 2, global.screenHeight / 2 - 224, 8.125, color.guiwhite, "center");
+        if (global.message === "") global.message = "The connection closed due to an error.\nTry reloading and clearing your cache, or joining another server.";
+        drawText(new Date(global.disconnectTimestamp || Date.now()).toISOString() + "", global.screenWidth / 2, global.screenHeight / 2 - 224, 8.125, color.guiwhite, "center");
         drawText(global.message, global.screenWidth / 2, global.screenHeight / 2 + 30, 15, color.orange, "center");
         lastPing = 0;
         drawButton(global.screenWidth / 2 - 75, global.screenHeight / 2 + 138, 120, 30, 1, "rect", "Back", 14, false, false, false, true, "exitGame", global.canvas.height / global.screenHeight / global.ratio, {
@@ -7146,7 +6508,7 @@ const SIDE_BORDER = 0.5;
     };
 
     const drawResyncScreen = () => {
-        const ratio = util.getScreenRatio();
+        let ratio = util.getScreenRatio();
         scaleScreenRatio(ratio, true);
         clearScreen(gameDraw.mixColors(color.black, color.guiblack, 0.3), 0.25, ctx[2]);
         drawText("Out of sync!", global.screenWidth / 2, global.screenHeight / 2 - 10, 30, color.red, "center");
@@ -7156,9 +6518,7 @@ const SIDE_BORDER = 0.5;
 
     let errorDialogShown = false;
     const showErrorDialog = (error) => {
-        if (errorDialogShown) {
-            return;
-        }
+        if (errorDialogShown) return;
         errorDialogShown = true;
         prompt("The game may have crashed, refresh the page to recover from error.\n\nError information:", JSON.stringify({
             message: error.message,
@@ -7169,15 +6529,13 @@ const SIDE_BORDER = 0.5;
         }));
     };
 
-    const animationFrame =
-        (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&
-            window.requestAnimationFrame) ||
-            ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
+    let animationFrame =
+    (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&
+      window.requestAnimationFrame) ||
+    ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
     function isUncappedFrameRateEnabled() {
-        const cb = global.optionsCheckboxes?.find((cb) => cb.id === "optUncappedFrameRate");
-        if (cb) {
-            return Boolean(cb.value);
-        }
+        const cb = global.optionsCheckboxes?.find(cb => cb.id === "optUncappedFrameRate");
+        if (cb) return !!cb.value;
         return localStorage.getItem("optUncappedFrameRateChecked") === "true";
     }
     function animloop(tick) {
@@ -7185,17 +6543,14 @@ const SIDE_BORDER = 0.5;
             setTimeout(() => animloop(performance.now()), 200); // Slow down when tab is hidden
             return;
         }
-        if (isUncappedFrameRateEnabled()) {
-            setTimeout(() => animloop(performance.now()), 0);
-        } else {
-            animationFrame(animloop);
-        }
+        if (isUncappedFrameRateEnabled()) setTimeout(() => animloop(performance.now()), 0);
+        else animationFrame(animloop);
         if (global.gameStart) {
             // Update fov
-            const fovtickMotion = fovlasttick ? tick - fovlasttick : null;
+            let fovtickMotion = fovlasttick ? tick - fovlasttick : null;
             fovlasttick = tick;
-            const renderv = null == fovtickMotion ? 0 : config.graphical.slowerFOV ? 0.98 : 0.99 ** fovtickMotion;
-            const renderfov = global.player.animv.get(tick);
+            let renderv = null == fovtickMotion ? 0 : config.graphical.slowerFOV ? 0.98 : 0.99 ** fovtickMotion;
+            let renderfov = global.player.animv.get(tick);
             global.player.renderv = global.player.renderv * renderv + renderfov * (1 - renderv);
             // Reset collected rendering info (DEBUG)
             global.renderingInfo.entities = 0;
@@ -7205,7 +6560,7 @@ const SIDE_BORDER = 0.5;
 
         // Set the drawing style
         gameDraw.reanimateColors();
-        for (const context of ctx) {
+        for (let context of ctx) {
             context.lineCap = "round";
             context.lineJoin = "round";
             context.clearRect(0, 0, global.screenWidth, global.screenHeight);
@@ -7240,26 +6595,20 @@ const SIDE_BORDER = 0.5;
                 global.bandwidth.finalFa = global.bandwidth.currentFa;
                 global.bandwidth.currentHa = 0;
                 global.bandwidth.currentFa = 0;
-                if (!global.secondaryLoop) {
-                    global.secondaryLoop = true, runSecondary();
-                }
+                if (!global.secondaryLoop) global.secondaryLoop = true, runSecondary();
             }
             global.metrics.lag = global.time - global.player.time;
         }
-        if (global.GUIStatus.fullHDMode) {
-            ctx[2].translate(0.5, 0.5);
-        }
+        if (global.GUIStatus.fullHDMode) ctx[2].translate(0.5, 0.5);
 
-        if (!global.mobile && !global.gamepadMode) {
-            calculateTarget();
-        }
+        if (!global.mobile && !global.gamepadMode) calculateTarget();
         fullScreenWidth = global.screenWidth;
         fullScreenHeight = global.screenHeight;
         const force169 = config.graphical.force169AspectRatio;
-        const viewHeight = force169 ? Math.min(fullScreenHeight, fullScreenWidth * 9 / 16) : fullScreenHeight;
-        const viewWidth = force169 ? viewHeight * 16 / 9 : fullScreenWidth;
-        const viewX = (fullScreenWidth - viewWidth) / 2;
-        const viewY = (fullScreenHeight - viewHeight) / 2;
+        const viewHeight = force169 ? Math.min(fullScreenHeight, fullScreenWidth * 9 / 16) : fullScreenHeight,
+            viewWidth = force169 ? viewHeight * 16 / 9 : fullScreenWidth,
+            viewX = (fullScreenWidth - viewWidth) / 2,
+            viewY = (fullScreenHeight - viewHeight) / 2;
         if (force169) {
             ctx[0].globalAlpha = 1;
             ctx[0].fillStyle = color.grey;
@@ -7276,15 +6625,13 @@ const SIDE_BORDER = 0.5;
         }
 
         var ratio = config.graphical.screenshotMode ? 2 : util.getRatio();
-        const p = performance.now();
+        let p = performance.now();
         try {
             try {
                 drawGameplay(tick, ratio);
             } finally {
                 if (force169) {
-                    for (const context of [ctx[0], ctx[1]]) {
-                        context.restore();
-                    }
+                    for (const context of [ctx[0], ctx[1]]) context.restore();
                     global.screenWidth = global.vscreenSize = fullScreenWidth;
                     global.screenHeight = global.vscreenSizey = fullScreenHeight;
                 }
@@ -7296,33 +6643,25 @@ const SIDE_BORDER = 0.5;
             if (global.died) {
                 gameDrawDead();
             }
-            if (isNaN(global.time)) {
-                drawResyncScreen();
-            }
+            if (isNaN(global.time)) drawResyncScreen();
             if (global.disconnected) {
                 drawDisconnectedScreen();
             }
-            if (global.dailyTankAd.renderUI) {
-                drawAdScreen();
-            }
+            if (global.dailyTankAd.renderUI) drawAdScreen();
             drawOptionsMenu(tick, 20, util.getScreenRatio());
-            if (global.GUIStatus.fullHDMode) {
-                ctx[2].translate(-0.5, -0.5);
-            }
+            if (global.GUIStatus.fullHDMode) ctx[2].translate(-0.5, -0.5);
 
             //oh no we need to throw an error!
         } catch (e) {
 
             //hold on....
             showErrorDialog(e); // Show the crash dialog.
-            if (global.GUIStatus.fullHDMode) {
-                ctx[2].translate(-0.5, -0.5);
-            }
+            if (global.GUIStatus.fullHDMode) ctx[2].translate(-0.5, -0.5);
 
             //okay, NOW throw the error!
             throw e;
         }
-        const t = performance.now();
+        let t = performance.now();
         global.metrics.mspt = t - p;
     }
-})(util, global, config, Canvas, colors, gameDraw, socketStuff, keybinderHandler);
+})(util, global, config, Canvas, colors, gameDraw, socketStuff, keybinderHandler)

@@ -1,15 +1,13 @@
 /*global DataTable*/
 // Permission panel client. Same origin as the panel api, loopback only,
 // plus the panel key from .env, kept for the tab lifetime.
-const errorBox = document.getElementById("error");
+let errorBox = document.getElementById("error");
 let panelKey = sessionStorage.getItem("panelKey");
 
 function showLogin(message) {
     document.getElementById("login").style.display = "block";
     document.getElementById("panelMain").style.display = "none";
-    if (message) {
-        showError(message);
-    }
+    if (message) showError(message);
 }
 
 function hideLogin() {
@@ -35,17 +33,15 @@ function showError(message) {
 }
 
 async function api(method, route, body = null) {
-    const headers = body ? { "Content-Type": "application/json" } : {};
-    if (panelKey) {
-        headers.Authorization = `Bearer ${panelKey}`;
-    }
-    const response = await fetch(route, {
+    let headers = body ? { "Content-Type": "application/json" } : {};
+    if (panelKey) headers.Authorization = "Bearer " + panelKey;
+    let response = await fetch(route, {
         method,
         headers,
         body: body ? JSON.stringify(body) : null
     });
     if (response.status === 401) {
-        const hadKey = Boolean(panelKey);
+        let hadKey = !!panelKey;
         forgetKey();
         throw Object.assign(new Error(hadKey ? "wrong panel key, try again" : "panel key required"), { status: 401 });
     }
@@ -56,7 +52,7 @@ async function api(method, route, body = null) {
         throw Object.assign(new Error("control server is stale, restart it"), { status: response.status });
     }
     if (!response.ok || !json.ok) {
-        throw Object.assign(new Error((json && (json.detail || json.error)) || (`HTTP ${response.status}`)), { status: response.status });
+        throw Object.assign(new Error((json && (json.detail || json.error)) || ("HTTP " + response.status)), { status: response.status });
     }
     return json;
 }
@@ -66,37 +62,27 @@ function time(ts) {
 }
 
 function shortHash(hash) {
-    return `${hash.slice(0, 12)}…`;
+    return hash.slice(0, 12) + "…";
 }
 
 function flagLabel(flag) {
-    if (flag === "*") {
-        return "*";
-    }
-    if (flag.startsWith("action.")) {
-        return flag.slice("action.".length);
-    }
-    if (flag.startsWith("perms.")) {
-        return flag.slice("perms.".length);
-    }
-    if (flag === "list.players") {
-        return "player list";
-    }
+    if (flag === "*") return "*";
+    if (flag.startsWith("action.")) return flag.slice("action.".length);
+    if (flag.startsWith("perms.")) return flag.slice("perms.".length);
+    if (flag === "list.players") return "player list";
     return flag;
 }
 
 function buildFlagEditor() {
-    const editor = document.getElementById("flagEditor");
+    let editor = document.getElementById("flagEditor");
     editor.innerHTML = "<legend>Flags</legend>";
-    for (const group of FLAG_GROUPS) {
-        const box = document.createElement("div");
+    for (let group of FLAG_GROUPS) {
+        let box = document.createElement("div");
         box.className = "flagGroup";
-        for (const flag of group) {
-            const label = document.createElement("label");
-            if (flag === "*") {
-                label.className = "danger";
-            }
-            const check = document.createElement("input");
+        for (let flag of group) {
+            let label = document.createElement("label");
+            if (flag === "*") label.className = "danger";
+            let check = document.createElement("input");
             check.type = "checkbox";
             check.value = flag;
             label.appendChild(check);
@@ -105,7 +91,7 @@ function buildFlagEditor() {
         }
         editor.appendChild(box);
     }
-    const extra = document.createElement("div");
+    let extra = document.createElement("div");
     extra.id = "extraFlags";
     extra.className = "flagGroup";
     editor.appendChild(extra);
@@ -113,10 +99,10 @@ function buildFlagEditor() {
 }
 
 function renderExtraFlags() {
-    const extra = document.getElementById("extraFlags");
+    let extra = document.getElementById("extraFlags");
     extra.innerHTML = "";
-    for (const flag of extraFlags) {
-        const pill = document.createElement("span");
+    for (let flag of extraFlags) {
+        let pill = document.createElement("span");
         pill.className = "pill";
         pill.textContent = flagLabel(flag);
         extra.appendChild(pill);
@@ -124,13 +110,13 @@ function renderExtraFlags() {
 }
 
 function collectFlags() {
-    const flags = [...document.querySelectorAll("#flagEditor input[type=checkbox]:checked")].map((box) => box.value);
+    let flags = [...document.querySelectorAll("#flagEditor input[type=checkbox]:checked")].map((box) => box.value);
     return [...new Set([...flags, ...extraFlags])];
 }
 
 function fillFlags(flags) {
-    const wanted = new Set(flags || []);
-    for (const box of document.querySelectorAll("#flagEditor input[type=checkbox]")) {
+    let wanted = new Set(flags || []);
+    for (let box of document.querySelectorAll("#flagEditor input[type=checkbox]")) {
         box.checked = wanted.has(box.value);
     }
     extraFlags = (flags || []).filter((flag) => ![...document.querySelectorAll("#flagEditor input[type=checkbox]")].some((box) => box.value === flag));
@@ -151,10 +137,10 @@ let usersTable = null;
 let lastUsers = [];
 
 async function loadUsers() {
-    const { users } = await api("GET", "/panel/users");
+    let { users } = await api("GET", "/panel/users");
     lastUsers = users;
-    const rows = users.map((user) => {
-        const flags = user.flags || [];
+    let rows = users.map((user) => {
+        let flags = user.flags || [];
         return {
             discordId: user.discordId,
             type: user.type,
@@ -168,9 +154,7 @@ async function loadUsers() {
             data: rows,
             pageLength: 15,
             createdRow(row, data) {
-                if (data.state === "revoked") {
-                    row.classList.add("revoked");
-                }
+                if (data.state === "revoked") row.classList.add("revoked");
             },
             columns: [
                 { data: "discordId", title: "Discord id" },
@@ -179,12 +163,8 @@ async function loadUsers() {
                     data: "flagsText",
                     title: "Flags",
                     render(data, type, row) {
-                        if (type !== "display") {
-                            return data;
-                        }
-                        if (row.flags.length === 0) {
-                            return "-";
-                        }
+                        if (type !== "display") return data;
+                        if (row.flags.length === 0) return "-";
                         return row.flags.map((flag) => `<span class="pill">${esc(flagLabel(flag))}</span>`).join("");
                     }
                 },
@@ -195,9 +175,7 @@ async function loadUsers() {
                     orderable: false,
                     searchable: false,
                     render(data, type) {
-                        if (type !== "display") {
-                            return "";
-                        }
+                        if (type !== "display") return "";
                         return `<button data-command="edit" data-id="${esc(data)}">Edit</button>` +
                             `<button data-command="code" data-id="${esc(data)}" title="Mint a 3 minute $auth code">Code</button>`;
                     }
@@ -211,17 +189,13 @@ async function loadUsers() {
     usersTable.draw();
 }
 
-document.querySelector("#users tbody").addEventListener("click", async (event) => {
-    const button = event.target.closest("button[data-command]");
-    if (!button) {
-        return;
-    }
-    const user = lastUsers.find((u) => u.discordId === button.dataset.id);
-    if (!user) {
-        return;
-    }
+document.querySelector("#users tbody").addEventListener("click", async(event) => {
+    let button = event.target.closest("button[data-command]");
+    if (!button) return;
+    let user = lastUsers.find((u) => u.discordId === button.dataset.id);
+    if (!user) return;
     if (button.dataset.command === "edit") {
-        const form = document.getElementById("userForm");
+        let form = document.getElementById("userForm");
         form.discordId.value = user.discordId;
         form.type.value = user.type;
         form.allowEditor.checked = !!user.allowEditor;
@@ -230,35 +204,35 @@ document.querySelector("#users tbody").addEventListener("click", async (event) =
         return;
     }
     try {
-        const minted = await api("POST", "/panel/auth/code", { discordId: user.discordId });
+        let minted = await api("POST", "/panel/auth/code", { discordId: user.discordId });
         showError("");
         document.getElementById("codeOut").textContent = `Code ${minted.code} for ${user.discordId}, single use, expires in 3 minutes. Type $auth ${minted.code} in game chat.`;
-    } catch (err) {
+    } catch(err) {
         showError(err.message);
     }
 });
 
 async function loadSecrets() {
-    const { secrets } = await api("GET", "/panel/secrets");
-    const body = document.querySelector("#secrets tbody");
+    let { secrets } = await api("GET", "/panel/secrets");
+    let body = document.querySelector("#secrets tbody");
     body.innerHTML = "";
-    for (const secret of secrets) {
-        const row = document.createElement("tr");
-        const cells = [shortHash(secret.hash), secret.discordId, time(secret.createdAt), secret.lastUsedAt ? time(secret.lastUsedAt) : "never"];
-        for (const text of cells) {
-            const cell = document.createElement("td");
+    for (let secret of secrets) {
+        let row = document.createElement("tr");
+        let cells = [shortHash(secret.hash), secret.discordId, time(secret.createdAt), secret.lastUsedAt ? time(secret.lastUsedAt) : "never"];
+        for (let text of cells) {
+            let cell = document.createElement("td");
             cell.textContent = text;
             row.appendChild(cell);
         }
-        const actions = document.createElement("td");
-        const button = document.createElement("button");
+        let actions = document.createElement("td");
+        let button = document.createElement("button");
         button.textContent = "Revoke";
-        button.addEventListener("click", async () => {
+        button.addEventListener("click", async() => {
             try {
                 await api("POST", "/panel/auth/revoke", { hash: secret.hash });
                 showError("");
                 await loadSecrets();
-            } catch (err) {
+            } catch(err) {
                 showError(err.message);
             }
         });
@@ -269,30 +243,28 @@ async function loadSecrets() {
 }
 
 async function loadTypes() {
-    const { types } = await api("GET", "/panel/types");
-    const body = document.querySelector("#types tbody");
+    let { types } = await api("GET", "/panel/types");
+    let body = document.querySelector("#types tbody");
     body.innerHTML = "";
-    for (const type of types) {
-        const row = document.createElement("tr");
-        for (const text of [type.name, type.rank]) {
-            const cell = document.createElement("td");
+    for (let type of types) {
+        let row = document.createElement("tr");
+        for (let text of [type.name, type.rank]) {
+            let cell = document.createElement("td");
             cell.textContent = text;
             row.appendChild(cell);
         }
         body.appendChild(row);
     }
-    const select = document.getElementById("userForm").type;
-    const current = select.value;
+    let select = document.getElementById("userForm").type;
+    let current = select.value;
     select.innerHTML = "";
-    for (const type of types) {
-        const option = document.createElement("option");
+    for (let type of types) {
+        let option = document.createElement("option");
         option.value = type.id;
         option.textContent = `${type.name} (${type.rank})`;
         select.appendChild(option);
     }
-    if ([...select.options].some((option) => option.value === current)) {
-        select.value = current;
-    }
+    if ([...select.options].some((option) => option.value === current)) select.value = current;
 }
 
 async function refresh() {
@@ -301,9 +273,9 @@ async function refresh() {
     await loadSecrets();
 }
 
-document.getElementById("userForm").addEventListener("submit", async (event) => {
+document.getElementById("userForm").addEventListener("submit", async(event) => {
     event.preventDefault();
-    const form = event.target;
+    let form = event.target;
     try {
         await api("POST", "/panel/users", {
             discordId: form.discordId.value.trim(),
@@ -314,26 +286,26 @@ document.getElementById("userForm").addEventListener("submit", async (event) => 
         showError("");
         form.reset();
         await refresh();
-    } catch (err) {
+    } catch(err) {
         showError(err.message);
     }
 });
 
-document.getElementById("mintForm").addEventListener("submit", async (event) => {
+document.getElementById("mintForm").addEventListener("submit", async(event) => {
     event.preventDefault();
-    const form = event.target;
+    let form = event.target;
     try {
-        const minted = await api("POST", "/panel/auth/code", { discordId: form.mintId.value.trim() });
+        let minted = await api("POST", "/panel/auth/code", { discordId: form.mintId.value.trim() });
         showError("");
         document.getElementById("codeOut").textContent = `Code ${minted.code} for ${form.mintId.value.trim()}, single use, expires in 3 minutes. Type $auth ${minted.code} in game chat.`;
-    } catch (err) {
+    } catch(err) {
         showError(err.message);
     }
 });
 
 async function main() {
     buildFlagEditor();
-    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+    document.getElementById("loginForm").addEventListener("submit", async(event) => {
         event.preventDefault();
         panelKey = event.target.key.value;
         sessionStorage.setItem("panelKey", panelKey);
@@ -343,7 +315,7 @@ async function main() {
         try {
             await refresh();
             document.getElementById("status").textContent = "Connected.";
-        } catch (err) {
+        } catch(err) {
             showError(err.message);
         }
     });
@@ -356,13 +328,10 @@ async function main() {
         await refresh();
         hideLogin();
         document.getElementById("status").textContent = "Connected.";
-    } catch (err) {
+    } catch(err) {
         document.getElementById("status").textContent = "Unreachable.";
-        if (err.status === 401) {
-            showLogin(err.message);
-        } else {
-            showError(err.message);
-        }
+        if (err.status === 401) showLogin(err.message);
+        else showError(err.message);
     }
 }
 
