@@ -174,6 +174,11 @@ class ControlClient {
         return frame.data;
     }
 
+    async totalPlayers() {
+        let frame = await this.call("totalPlayers", {});
+        return frame.data;
+    }
+
     async close() {
         this.closed = true;
         this.failPending("closing");

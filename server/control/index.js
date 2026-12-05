@@ -12,6 +12,7 @@ let { createAuth } = require("./auth.js");
 let { createCommandBus } = require("./commands.js");
 let { createHub, WS_PATH } = require("./hub.js");
 let { createPanel } = require("./panel.js");
+let { totalPlayers } = require("./serverList.js");
 
 function isLoopback(bind) {
     return bind === "localhost" || bind === "127.0.0.1" || bind === "::1" ||
@@ -117,6 +118,12 @@ async function startControl(options = {}) {
         hub.attach(server);
     } else {
         server = http.createServer((req, res) => {
+            if ((req.url || "").split("?")[0] === "/getTotalPlayers") {
+                let body = JSON.stringify(totalPlayers(registry.snapshot()));
+                res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+                res.end(body);
+                return;
+            }
             res.writeHead(404);
             res.end("Not found");
         });

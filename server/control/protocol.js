@@ -11,9 +11,9 @@ const NODE_IN = ["hello", "heartbeat", "event", "resolveKey", "authCode", "revok
 // Frames control may send to a game node.
 const NODE_OUT = ["helloAck", "command", "banlist", "revokeKey", "resolveKeyResult", "authCodeResult", "revokeSecretResult", "error"];
 // Frames the discord bot may send after hello.
-const CLIENT_IN = ["hello", "query", "mintCode"];
+const CLIENT_IN = ["hello", "query", "mintCode", "totalPlayers"];
 // Frames control may send to the bot.
-const CLIENT_OUT = ["helloAck", "queryResult", "commandResult", "mintCodeResult", "error"];
+const CLIENT_OUT = ["helloAck", "queryResult", "commandResult", "mintCodeResult", "totalPlayersResult", "error"];
 
 // Compare fixed-length digests so neither length nor prefix leaks.
 function keyOk(provided, expected) {

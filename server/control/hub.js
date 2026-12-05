@@ -10,6 +10,7 @@ let { evaluate, PLAYER_ACTIONS } = require("./pipeline/eval.js");
 let format = require("./pipeline/format.js");
 let { parseActionArgs } = require("./pipeline/actions.js");
 let { newBanId, normalizeBanId } = require("../lib/banId.js");
+let { totalPlayers } = require("./serverList.js");
 
 const WS_PATH = "/control";
 const COMMAND_TYPES = {
@@ -367,6 +368,10 @@ function createHub(deps) {
     }
 
     async function onClientFrame(ws, conn, type, id, data) {
+        if (type === "totalPlayers") {
+            send(ws, "totalPlayersResult", { totalPlayers: totalPlayers(registry.snapshot()) }, id);
+            return;
+        }
         if (type === "mintCode") {
             // The discord bot mints $auth codes on behalf of its users. One
             // socket asserts many ids, so the target rides in the frame.
