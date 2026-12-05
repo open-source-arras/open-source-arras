@@ -1,6 +1,6 @@
 import { combineStats, weaponArray } from "../../facilitators.js";
 import { base } from "../../constants.js";
-import { drone, nestKeeper, trap, setTrap, constructor, basic, pounder, destroyer, swarm, launcher } from "../../gunvals.js";
+import { drone, nestKeeper, trap, setTrap, construct, basic, pounder, destroyer, swarm, launcher } from "../../gunvals.js";
 import { Class } from "../../../../loaders/global.js";
 
 Class.nester = {
