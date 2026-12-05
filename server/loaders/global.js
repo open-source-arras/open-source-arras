@@ -12,6 +12,7 @@ import { ioTypes } from "../miscFiles/controllers.js";
 import { buildMockup } from "../miscFiles/mockups.js";
 import { gameManager } from "../game.js";
 import { defeatedTeams } from "../game/gamemodes/scripts/mothership.js";
+import { choose } from "../lib/random.js";
 
 const Events = new EventEmitter();
 
@@ -84,7 +85,7 @@ function getSpawnableArea(team, gameManager) {
     let loc;
     let attempts = 20;
     do {
-        loc = ran.choose(spawnables).randomInside();
+        loc = choose(spawnables).randomInside();
     } while (attempts-- && dirtyCheck(loc, 0));
     return loc;
 };
@@ -191,7 +192,7 @@ function getWeakestTeam() {
     return parseInt(
         !entries.length
             ? -Math.ceil(Math.random() * Config.teams)
-            : ran.choose(entries)[0]
+            : choose(entries)[0]
     );
 };
 
