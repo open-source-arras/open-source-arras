@@ -15,7 +15,7 @@ export class DefinitionCombiner {
         }
 
         // Load all the groups
-        this.loadGroups(this.groupLoc, log);
+        await this.loadGroups(this.groupLoc, log);
 
         const definitionGroupsLoadEnd = performance.now();
         if (Config.verbose_logs && log) {
@@ -26,7 +26,7 @@ export class DefinitionCombiner {
         if (Config.verbose_logs && log) {
             console.log("Loading group addons...");
         }
-        this.loadAddons(this.tankAddonLoc, log);
+        await this.loadAddons(this.tankAddonLoc, log);
 
         // Calculate the length.
         definitionCount = Object.keys(Class).length;
@@ -90,8 +90,8 @@ export class DefinitionCombiner {
         }
         return total;
     }
-    loadGroups(directory, log) {
-    // Take the folder
+    async loadGroups(directory, log) {
+        // Take the folder
         const folder = readdirSync(directory);
         for (const filename of folder) {
             // Create this file it's own filepath
@@ -108,7 +108,8 @@ export class DefinitionCombiner {
             if (Config.verbose_logs && log) {
                 console.log(`Loading group: ${filename}`);
             }
-            import(filepath);
+            console.log("Loading group:", filepath);
+            await import(filepath);
         }
     }
     async loadAddons(directory, logs = true, overrideLoadTextLog = false) {

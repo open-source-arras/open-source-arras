@@ -3,7 +3,6 @@ import { base, smshskl, statnames } from "../../constants.js";
 import { basic, desmos, trap, setTrap, twin, sniper, rifle, blunderbuss, drone, commander, pounder, destroyer, flankGuard, triAngle, thruster, weak, gunner, hexaTrapper, artillery, spreadshot, launcher, rocketeer, pelleter, lowPower, machineGun, cyclone, swarm, bee, dustStorm, spam, doubleTwin, tripleTwin, hewnDouble, minigun } from "../../gunvals.js";
 import { placeholder } from "../../presets.js";
 import { Class } from "../../../../loaders/global.js";
-import "./main.js";
 
 // Tier 1 (Level 15)
 Class.desmos = {

@@ -3,9 +3,9 @@ import { base, dfltskl, statnames } from "../../constants.js";
 import { satellite, drone, overseer, trap, setTrap, bigBalls, basic, twin, gunner, cyclone, spam, op, machineShot, sniper, assassin, pounder, destroyer, annihilator, flankGuard, triAngle, thruster, swarm, pelleter, artillery, minigun, power, weak, honcho, bigCheese, triplet, quintuplet, worstTank, destroyerDominator, gunnerDominator, trapperDominator, healer, mothership, fake } from "../../gunvals.js";
 import { shape, makeAuto as _makeAuto } from "../../presets.js";
 import { key, entities } from "../../../../loaders/global.js";
+import "./main.js";
 import { Class } from "../../../../loaders/global.js";
 import { gameManager } from "../../../../game.js";
-import "./main.js";
 
 // Admin Tanks
 Class.aeolus = {
@@ -201,12 +201,9 @@ Class.aeolus = {
     })()
 };
 Class.alas = {
-    PARENT: "genericTank",
+    PARENT: "manager",
     LABEL: "Alas",
     DANGER: 9,
-    STAT_NAMES: statnames.drone,
-    BODY: Class.manager.BODY,
-    INVISIBLE: [0.08, 0.03],
     GUNS: [
         {
             POSITION: {
@@ -244,12 +241,8 @@ Class.alas = {
     ]
 };
 Class.average4tdmScore = {
-    PARENT: "genericTank",
+    PARENT: "overlord",
     LABEL: "Average 4TDM Score",
-    DANGER: 7,
-    STAT_NAMES: statnames.drone,
-    BODY: Class.overlord.BODY,
-    MAX_CHILDREN: 8,
     GUNS: [
         ...weaponArray({
             POSITION: {
@@ -326,13 +319,9 @@ Class.average4tdmScore = {
     ]
 };
 Class.averageL39Hunt = {
-    PARENT: "genericTank",
+    PARENT: "overlord",
     LABEL: "Average L-39 Hunt",
     NAME: "[L-39] overprot?",
-    DANGER: 7,
-    STAT_NAMES: statnames.drone,
-    BODY: Class.overlord.BODY,
-    MAX_CHILDREN: 8,
     GUNS: [
         ...weaponArray({
             POSITION: {
@@ -439,11 +428,9 @@ Class.beeman = {
     ]
 };
 Class.bigBalls = {
-    PARENT: "genericTank",
+    PARENT: "overseer",
     LABEL: "BIG Balls",
     DANGER: 7,
-    STAT_NAMES: statnames.drone,
-    BODY: Class.overseer.BODY,
     GUNS: weaponArray({
         POSITION: {
             LENGTH: 14,
@@ -463,10 +450,9 @@ Class.bigBalls = {
     }, 2)
 };
 Class.cocogoat = { // WIP!!
-    PARENT: "genericTank",
+    PARENT: "basic",
     LABEL: "Cocogoat",
     COLOR: "#A2BCD2",
-    GUNS: Class.basic.GUNS,
     TURRETS: [
         {
             TYPE: ["cocoHorn1", { MIRROR_MASTER_ANGLE: true }],

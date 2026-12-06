@@ -5,25 +5,27 @@ import { defineConfig } from "eslint/config";
 
 const IDENTIFIER_IGNORE_PATTERN = "^_+$";
 
-const BANNED_IDENTIFIERS = [
-    ["global", "Do not use the global object, use ES6 imports and exports instead."],
-    ["require", "Do not use CommonJS imports, use ES6 imports instead."],
-    ["module", "Do not use CommonJS exports, use ES6 exports instead."],
-    ["__dirname", "Do not use '__dirname', use 'path.dirname()' instead."]
-];
+/// const BANNED_IDENTIFIERS = [
+///     ["global", "Do not use the global object, use ES6 imports and exports instead."],
+///     ["require", "Do not use CommonJS imports, use ES6 imports instead."],
+///     ["module", "Do not use CommonJS exports, use ES6 exports instead."],
+///     ["__dirname", "Do not use '__dirname', use 'path.dirname()' instead."]
+/// ];
 
 export default defineConfig([{
-    files: ["server/**/*.{js,mjs,ts}"],
-    rules: {
-        "no-restricted-syntax": [
-            "error",
-            ...BANNED_IDENTIFIERS.map(([name, message]) => ({
-                selector: `Identifier[name='${name}']`, // https://astexplorer.net/
-                message
-            }))
-        ]
-    }
-}, {
+    // all of these are now GONE,
+    // but I will keep the rule in case I want to ban something sometime
+//     files: ["server/**/*.{js,mjs,ts}"],
+//     rules: {
+//         "no-restricted-syntax": [
+//             "error",
+//             ...BANNED_IDENTIFIERS.map(([name, message]) => ({
+//                 selector: `Identifier[name='${name}']`, // https://astexplorer.net/
+//                 message
+//             }))
+//         ]
+//     }
+// }, {
     files: ["**/*.{js,mjs,ts}"],
     plugins: {
         js,
