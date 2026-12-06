@@ -17,6 +17,7 @@ import {
     actionLine
 } from "./pipeline/format.js";
 import { BlockList } from "net";
+import { totalPlayers } from "./serverList.js";
 
 export const WS_PATH = "/control";
 const COMMAND_TYPES = {
@@ -393,6 +394,12 @@ export function createHub(deps) {
     }
 
     async function onClientFrame(ws, conn, type, id, data) {
+        if (type === "totalPlayers") {
+            send(ws, "totalPlayersResult", {
+                totalPlayers: totalPlayers(registry.snapshot())
+            }, id);
+            return;
+        }
         if (type === "mintCode") {
             // The discord bot mints $auth codes on behalf of its users. One
             // socket asserts many ids, so the target rides in the frame.

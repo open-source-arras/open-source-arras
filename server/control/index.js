@@ -13,6 +13,7 @@ import { createCommandBus } from "./commands.js";
 import { createHub, WS_PATH } from "./hub.js";
 import { createPanel } from "./panel.js";
 import { fileURLToPath } from "url";
+import { totalPlayers } from "./serverList.js";
 
 function isLoopback(bind) {
     return bind === "localhost" || bind === "127.0.0.1" || bind === "::1" ||
@@ -132,6 +133,12 @@ export async function startControl(options = {}) {
         hub.attach(server);
     } else {
         server = createServer((req, res) => {
+            if ((req.url || "").split("?")[0] === "/getTotalPlayers") {
+                const body = JSON.stringify(totalPlayers(registry.snapshot()));
+                res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+                res.end(body);
+                return;
+            }
             res.writeHead(404);
             res.end("Not found");
         });

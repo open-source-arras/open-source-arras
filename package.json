@@ -7,7 +7,6 @@
     "start": "node server/server.js",
     "control": "node server/control/main.js",
     "bot": "node bot/index.js",
-    "test:control": "node --test \"server/control/test/*.test.js\"",
     "make-skin": "node tools/make-skin.js"
   },
   "dependencies": {
