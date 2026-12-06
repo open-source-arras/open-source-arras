@@ -54,7 +54,7 @@ Class.nestWarden = {
         }, {
             POSITION: [1.5, 7, 1.2, 10.7, 0, 36, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, { speed: 1.2 }, setTrap, constructor, {size: 0.7}]),
+                SHOOT_SETTINGS: combineStats([trap, { speed: 1.2 }, setTrap, construct, {size: 0.7}]),
                 TYPE: "unsetTrap",
                 STAT_CALCULATOR: "block"
             }
@@ -155,7 +155,7 @@ Class.nestDeacon = {
         }, {
             POSITION: [1.5, 8, 1.2, 10.7, 0, 36, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, { speed: 1.2 }, setTrap, constructor, pounder]),
+                SHOOT_SETTINGS: combineStats([trap, { speed: 1.2 }, setTrap, construct, pounder]),
                 TYPE: "unsetTrap",
                 STAT_CALCULATOR: "block"
             }
