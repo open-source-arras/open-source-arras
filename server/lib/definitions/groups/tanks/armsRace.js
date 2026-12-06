@@ -6777,12 +6777,12 @@ Class.prodigyGuard = {
     SHAPE: 8,
     BODY: Class.underseer.BODY,
     GUNS: [
-        ...weaponArray({
+        ...weaponMirror({
             POSITION: {
                 LENGTH: 14,
                 WIDTH: 7,
                 ASPECT: 1.6,
-                ANGLE: 45
+                ANGLE: 135
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
@@ -6792,9 +6792,10 @@ Class.prodigyGuard = {
                 STAT_CALCULATOR: "necro",
                 WAIT_TO_CYCLE: true,
                 DELAY_SPAWN: false,
-                MAX_CHILDREN: 2
+                MAX_CHILDREN: 2,
+				HAS_NO_RECOIL: true,
             }
-        }, 4, {delayIncrement: 1 / 4}),
+        }, {delayIncrement: 1 / 3}),
         ...weaponMirror([
             {
                 POSITION: {
@@ -6847,6 +6848,26 @@ Class.prodigyGuard = {
                 SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: "bullet"
             }
+        },
+		{
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 7,
+                ASPECT: 1.6,
+                ANGLE: 0,
+				DELAY: 1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.sunchip, {reload: 0.5, size: 2, damage: 0.95}]),
+                TYPE: "sunchip",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "necro",
+                WAIT_TO_CYCLE: true,
+                DELAY_SPAWN: false,
+                MAX_CHILDREN: 2,
+				HAS_NO_RECOIL: true,
+            }
         }
     ]
 };
@@ -6860,9 +6881,77 @@ Class.septaProdigy = {
     STAT_NAMES: statnames.mixed,
     SHAPE: 7.5,
     BODY: Class.underseer.BODY,
+	HAS_NO_RECOIL: true,
     GUNS: [
-        ...weaponArray([
+        ...weaponMirror([
+			{
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9,
+					ANGLE: 360/7
+                }
+            },
             {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14,
+					ANGLE: 360/7,
+					DELAY: 1/4
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            },
+			{
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9,
+					ANGLE: 720/7
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14,
+					ANGLE: 720/7,
+					DELAY: 2/4
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            },
+			{
+                POSITION: {
+                    LENGTH: 14,
+                    WIDTH: 9,
+					ANGLE: 1080/7
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 4,
+                    WIDTH: 9,
+                    ASPECT: 1.5,
+                    X: 14,
+					ANGLE: 1080/7,
+					DELAY: 3/4
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, { range: 0.5, speed: 0.7, maxSpeed: 0.7 }]),
+                    TYPE: "trap",
+                    STAT_CALCULATOR: "trap"
+                }
+            },
+        ]),
+		            {
                 POSITION: {
                     LENGTH: 14,
                     WIDTH: 9
@@ -6880,8 +6969,8 @@ Class.septaProdigy = {
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
-            }
-        ], 7),
+            },
+		
         ...weaponMirror({
             POSITION: {
                 LENGTH: 14,
@@ -6899,11 +6988,12 @@ Class.septaProdigy = {
                 DELAY_SPAWN: false,
                 MAX_CHILDREN: 2
             }
-        }),
+        }, {delayIncrement: 1/3}),
         {
             POSITION: {
                 LENGTH: 14,
                 WIDTH: 7,
+				DELAY: 1,
                 ASPECT: 1.6
             },
             PROPERTIES: {
