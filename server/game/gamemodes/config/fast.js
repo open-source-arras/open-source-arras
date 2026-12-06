@@ -1,3 +1,1 @@
-module.exports = {
-    game_speed: 1.5
-};
+export const game_speed = 1.5;

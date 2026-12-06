@@ -1,10 +1,10 @@
 {
   "name": "open-source-arras",
   "version": "3.0.0",
+  "type": "module",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
-    "make-skin": "node tools/make-skin.js",
     "control": "node server/control/main.js",
     "bot": "node bot/index.js",
     "make-skin": "node tools/make-skin.js"
@@ -20,13 +20,14 @@
   "devDependencies": {
     "@eslint/js": "latest",
     "@stylistic/eslint-plugin": "latest",
+    "@types/ws": "^8.18.2",
     "eslint": "latest",
     "globals": "latest",
     "sharp": "latest"
   },
   "allowScripts": {
     "better-sqlite3@13.0.3": true,
-    "globals": "^17.12.0",
-    "sharp": "^0.35.5"
+    "globals": true,
+    "sharp": true
   }
 }
