@@ -1,12 +1,13 @@
 import { combineStats, removeUpgrades, makeAuto, makeBattle, makeBird, makeCap, makeDrive, makeFlank, makeFore, makeGuard, makeGunner, makeOver, makeRadialAuto, makeStorm, makeVortex, weaponArray, weaponMirror, weaponStack } from "../../facilitators.js";
 import { base, statnames } from "../../constants.js";
 import { basic, machineGun, diesel, drone, doper, honcho as _honcho, trapSpray, trap, pen, twin, swarm, gunner, minigun, tripleShot, minion, spawner as _spawner, flankGuard, sniper, assassin, hunter, hunterSecondary, overseer as _overseer, doubleTwin, rifle, lowPower, pelleter, jalopy, megaTrap, cyclone, sunchip, productionist, triAngle, thruster, artillery, pounder, destroyer, railgun, power, launcher, rocketeer, healer, spam, tripleTwin, nailgun, single, gatlingGun, central, hewnDouble, hexaTrapper, spreadshot, spreadshotMain, battleship, carrier, dustStorm, maleficitor, setTrap, triplet, quintuplet } from "../../gunvals.js";
-import { makeAuto as _makeAuto, hybrid, makeFore as _makeFore, placeholder as _placeholder, tooltip } from "../../presets.js";
+import { makeAuto as _makeAuto, hybrid, makeFore as _makeFore, tooltip } from "../../presets.js";
 import { Class, Config, key } from "../../../../loaders/global.js";
 import { makeBomber, makeDope } from "../../facilitators.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 
+// TODO: MAKE THIS A CONVAR
 // Set the below variable to true to disable the Level 60 requirement for Tier 4, like arras.io.
 const free_tier_4 = true;
 
@@ -19,12 +20,6 @@ const fix_names = true;
 
 // Set the variable below to true to fix upgrade orders.
 const fix_upgrades = true;
-
-// Placeholder Marker
-const placeholder = {
-    UPGRADE_COLOR: "black",
-    UPGRADE_TOOLTIP: "PLACEHOLDER MOCKUP"
-};
 
 // Tier 2 (Level 30)
 Class.diesel = {
@@ -2950,7 +2945,7 @@ Class.conjurer = {
     SHAPE: 6,
     MAX_CHILDREN: 15,
     BODY: Class.underseer.BODY,
-    ..._placeholder,
+    ...preset.placeholder,
     GUNS: weaponArray([
         {
             POSITION: {
@@ -3434,7 +3429,7 @@ Class.doctor = {
     PARENT: "genericHealer",
     LABEL: "Doctor",
     STAT_NAMES: statnames.drone,
-    ..._placeholder,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -5562,7 +5557,7 @@ Class.vulcan = {
     BODY: {
         FOV: base.FOV * 1.1
     },
-    ..._placeholder,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -7098,12 +7093,12 @@ if(!fix_names) {
     Class.cobblerdrive.LABEL = "cobblerdrive";
 };
 
-Object.keys(Class).forEach((type) => {
-    if (Class[type].UPGRADES_TIER_4) {
-        Class[type].UPGRADES_TIER_3 ??= [];
-        Class[type].UPGRADES_TIER_3.push(...Class[type].UPGRADES_TIER_4);
-        Class[type].UPGRADES_TIER_4 = [];
-    }
-});
-
-
+if (free_tier_4) {
+    Object.keys(Class).forEach((type) => {
+        if (Class[type].UPGRADES_TIER_4) {
+            Class[type].UPGRADES_TIER_3 ??= [];
+            Class[type].UPGRADES_TIER_3.push(...Class[type].UPGRADES_TIER_4);
+            Class[type].UPGRADES_TIER_4 = [];
+        }
+    });
+}
