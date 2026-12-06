@@ -108,7 +108,6 @@ export class DefinitionCombiner {
             if (Config.verbose_logs && log) {
                 console.log(`Loading group: ${filename}`);
             }
-            console.log("Loading group:", filepath);
             await import(filepath);
         }
     }
