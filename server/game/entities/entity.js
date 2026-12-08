@@ -910,7 +910,7 @@ class Entity extends EventEmitter {
 
     upgrade(number, branchId, skipDelay = false, dailyTankRequest = false) {
     // Account for upgrades that are too high level for the player to access
-        if (!skipDelay && this.isPlayer && this.socket && !this.socket.permissions && Config.upgrade_delay !== 0) {
+        if (!skipDelay && this.isPlayer && this.socket && !this.socket.permissions && !this.socket.sandboxOwner && Config.upgrade_delay !== 0) {
             let now = Date.now();
             let lastAction = Math.max(this.lastMovementTime, this.lastFiredTime);
             if (!this.inBase() && now - lastAction < Config.upgrade_delay) {

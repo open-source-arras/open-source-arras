@@ -321,6 +321,7 @@ class socketManager {
         util.remove(this.clients, this.clients.indexOf(socket));
         if (Config.sandbox && this.clients.length && !this.clients.some((c) => c.status.permissionLevel >= 3)) {
             setPermissionLevel(this.clients[0], 3);
+            this.clients[0].sandboxOwner = true;
             this.clients[0].talk("m", 8_000, `You have inherited the sandbox. Press ${key("sandbox")} + ¹ or ${key("sandbox")} + ${key("help")} for help.`);
         }
         if (!global.gameManager.parentPort) {
@@ -1280,6 +1281,7 @@ class socketManager {
                 if (socket.status.permissionLevel < 3) {
                     setPermissionLevel(socket, 3);
                 };
+                socket.sandboxOwner = true;
                 socket.talk("m", 8_000, `You have created a new sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
             } else {
                 socket.talk("m", 8_000, "You have joined a sandbox.");
