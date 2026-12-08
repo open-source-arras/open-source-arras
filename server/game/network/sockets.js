@@ -320,7 +320,9 @@ class socketManager {
         // Remove the socket
         util.remove(this.clients, this.clients.indexOf(socket));
         if (Config.sandbox && this.clients.length && !this.clients.some((c) => c.status.permissionLevel >= 3)) {
-            setPermissionLevel(this.clients[0], 3);
+            if (this.clients[0].status.permissionLevel < 3) {
+                setPermissionLevel(this.clients[0], 3);
+            };
             this.clients[0].sandboxOwner = true;
             this.clients[0].talk("m", 8_000, `You have inherited the sandbox. Press ${key("sandbox")} + ¹ or ${key("sandbox")} + ${key("help")} for help.`);
         }
