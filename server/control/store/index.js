@@ -1,7 +1,7 @@
+import { SqliteStore } from "./sqlite.js";
+
 // SQLite in the data dir. One driver, one file, shared by standalone and
 // embedded control.
-function openStore(options = {}) {
-    return require("./sqlite.js").openSqlite(options.filename || ":memory:");
+export function openStore(options = {}) {
+    return new SqliteStore(options.filename || ":memory:");
 }
-
-module.exports = { openStore };

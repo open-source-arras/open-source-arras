@@ -1,3 +1,1 @@
-module.exports = {
-    groups: 2
-};
+export const groups = 2;

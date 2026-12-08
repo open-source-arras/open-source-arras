@@ -1,7 +1,7 @@
-const { combineStats, removeUpgrades, weaponArray, weaponMirror, weaponStack, makeAuto, makeBattle, makeBird, makeCap, makeFore, makeGuard, makeGunner, makeOver } = require("../../facilitators.js");
-const { base } = require("../../constants.js");
-const g = require("../../gunvals.js");
-const preset = require("../../presets.js");
+import { Class, Config } from "../../../../loaders/global.js";
+import { combineStats, weaponMirror, makeBird } from "../../facilitators.js";
+import { basic, pelleter, artillery } from "../../gunvals.js";
+import { placeholder, turret } from "../../presets.js";
 
 // Tier 2 (Level 30)
 Class.crossfire = {
@@ -9,7 +9,7 @@ Class.crossfire = {
     LABEL: "Crossfire",
     DANGER: 6,
     BODY: Class.sniper.BODY,
-    ...preset.placeholder,
+    ...placeholder,
     GUNS: [
         {
             POSITION: {
@@ -52,8 +52,8 @@ Class.fusion = {
     PARENT: "genericTank",
     LABEL: "Fusion",
     DANGER: 6,
-    TURRETS: preset.turret.assemblerHat,
-    ...preset.placeholder,
+    TURRETS: turret.assemblerHat,
+    ...placeholder,
     GUNS: [
         {
             POSITION: {
@@ -78,8 +78,8 @@ Class.concussor = {
     PARENT: "genericTank",
     LABEL: "Concussor",
     DANGER: 7,
-    TURRETS: preset.turret.assemblerHat,
-    ...preset.placeholder,
+    TURRETS: turret.assemblerHat,
+    ...placeholder,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -90,7 +90,7 @@ Class.concussor = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.artillery]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, artillery]),
                 TYPE: "bullet",
                 LABEL: "Secondary"
             }
@@ -116,8 +116,8 @@ Class.nexus = {
     PARENT: "genericTank",
     LABEL: "Nexus",
     DANGER: 7,
-    TURRETS: preset.turret.doubleAssemblerHat,
-    ...preset.placeholder,
+    TURRETS: turret.doubleAssemblerHat,
+    ...placeholder,
     GUNS: [
         {
             POSITION: {
@@ -139,8 +139,8 @@ Class.payload = {
     PARENT: "genericTank",
     LABEL: "Payload",
     DANGER: 7,
-    TURRETS: preset.turret.assemblerHat,
-    ...preset.placeholder,
+    TURRETS: turret.assemblerHat,
+    ...placeholder,
     GUNS: [
         {
             POSITION: {
@@ -169,8 +169,8 @@ Class.slugger = {
     PARENT: "genericTank",
     LABEL: "Slugger",
     DANGER: 7,
-    TURRETS: preset.turret.assemblerHat,
-    ...preset.placeholder,
+    TURRETS: turret.assemblerHat,
+    ...placeholder,
     GUNS: [
         {
             POSITION: {
@@ -190,10 +190,8 @@ Class.slugger = {
 };
 
 // Existing Upgrade Management
-const enable_missing_tanks = require("../../groups/tanks/armsRace.js");
-if (!enable_missing_tanks) return;
-
-if (Config.arms_race) {
+import enable_missing_tanks from "../../groups/tanks/armsRace.js";
+if (enable_missing_tanks && Config.arms_race) {
     Class.pounder.UPGRADES_TIER_2.push("fusion");
     Class.sniper.UPGRADES_TIER_2.push("crossfire");
-};
+}

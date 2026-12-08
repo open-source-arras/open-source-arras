@@ -1,7 +1,7 @@
 // Public server list from a registry snapshot, shape expected by the
 // client menu (getInfo in server/game.js). Hidden dropped, unlisted kept.
 function connectIp(row) {
-    let host = (row.host || "").toString();
+    const host = (row.host || "").toString();
     if (!host) {
         return "";
     }
@@ -11,8 +11,8 @@ function connectIp(row) {
     return host;
 }
 
-function snapshotToList(snapshot) {
-    let nodes = (snapshot && snapshot.nodes) || [];
+export function snapshotToList(snapshot) {
+    const nodes = (snapshot && snapshot.nodes) || [];
     return nodes
         .filter((row) => row && !row.hidden)
         .map((row) => ({
@@ -21,9 +21,9 @@ function snapshotToList(snapshot) {
             players: row.players || 0,
             maxPlayers: row.maxPlayers || 0,
             id: row.nodeId,
-            featured: !!row.featured,
-            unlisted: !!row.unlisted,
-            private: !!row.private,
+            featured: Boolean(row.featured),
+            unlisted: Boolean(row.unlisted),
+            private: Boolean(row.private),
             region: row.region || "",
             serverhost: row.serverhost || "",
             location: row.location || "",
@@ -31,9 +31,7 @@ function snapshotToList(snapshot) {
         }));
 }
 
-function totalPlayers(snapshot) {
-    let nodes = (snapshot && snapshot.nodes) || [];
+export function totalPlayers(snapshot) {
+    const nodes = (snapshot && snapshot.nodes) || [];
     return nodes.reduce((sum, row) => sum + ((row && row.players) || 0), 0);
 }
-
-module.exports = { snapshotToList, totalPlayers };

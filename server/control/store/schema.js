@@ -1,6 +1,6 @@
 // Shared schema. One dialect: TEXT primary keys (no autoincrement),
 // TEXT/INTEGER columns only, JSON in TEXT, ms timestamps, ? placeholders.
-const SCHEMA = `
+export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
     discord_id TEXT PRIMARY KEY,
     type TEXT DEFAULT 'player',
@@ -40,9 +40,9 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 `;
 
-async function migrateStore(store) {
-    let versionRow = store.get("SELECT value FROM kv WHERE key = 'schema_version'");
-    let version = versionRow ? Number(versionRow.value) : 0;
+export async function migrateStore(store) {
+    const versionRow = store.get("SELECT value FROM kv WHERE key = 'schema_version'");
+    let version = versionRow ? parseInt(versionRow.value) : 0;
     if (version < 1) {
         // Display names are no longer stored, drop the column where it exists.
         try {
@@ -107,5 +107,3 @@ async function migrateStore(store) {
         store.run("INSERT INTO kv (key, value) VALUES ('schema_version', '7') ON CONFLICT(key) DO UPDATE SET value = '7'");
     }
 }
-
-module.exports = { SCHEMA, migrateStore };
