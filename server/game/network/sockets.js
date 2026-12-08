@@ -1280,7 +1280,7 @@ class socketManager {
                 if (socket.status.permissionLevel < 3) {
                     setPermissionLevel(socket, 3);
                 };
-                socket.talk("m", 8_000, `You have created a new sandbox. Press ${key("sandbox")} + ¹ or ${key("sandbox")} + ${key("help")} for help.`);
+                socket.talk("m", 8_000, `You have created a new sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
             } else {
                 socket.talk("m", 8_000, "You have joined a sandbox.");
             }

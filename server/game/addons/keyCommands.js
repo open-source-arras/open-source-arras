@@ -205,7 +205,7 @@ function init() {
         {
             name: "Help",
             description: "Shows this command list",
-            keys: [[["KEY_SPECIAL_HELP", "?"]], [["KEY_SPECIAL_HELP_ALT", "F1"]]],
+            keys: [[["KEY_SPECIAL_HELP", "/"]], [["KEY_SPECIAL_HELP_ALT", "F1"]]],
             permissionLevel: 1,
             hidden: true,
             run: ({ socket }) => {
@@ -1042,7 +1042,7 @@ function init() {
             run: ({ socket }) => {
                 if (!socket.status.givenOperatorTips) {
                     socket.status.givenOperatorTips = true;
-                    socket.talk("m", 10_000, `Press ${key("sandbox")} + ¹ or ${key("sandbox")} + ${key("help")} for help.`);
+                    socket.talk("m", 10_000, `Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
                 }
             }
         }
