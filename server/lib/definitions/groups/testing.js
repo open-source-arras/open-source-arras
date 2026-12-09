@@ -705,14 +705,14 @@ Class.miscTestHelper2 = {
     PARENT: "genericTank",
     LABEL: "Turret Reload 3",
     MIRROR_MASTER_ANGLE: true,
-    COLOR: -1,
+    COLOR: "mirror",
     GUNS: [
         {
             POSITION: [18, 8, 1, 0, 0, 0, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.noSpread]),
                 TYPE: "bullet",
-                COLOR: -1
+                COLOR: "mirror"
             }
         }
     ]
@@ -722,7 +722,7 @@ Class.miscTestHelper = {
     LABEL: "Turret Reload 2",
     //MIRROR_MASTER_ANGLE: true,
     COLOR: {
-        BASE: -1,
+        BASE: "mirror",
         BRIGHTNESS_SHIFT: 15
     },
     GUNS: [
@@ -731,7 +731,7 @@ Class.miscTestHelper = {
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.noSpread]),
                 TYPE: "bullet",
-                COLOR: -1
+                COLOR: "mirror"
             }
         }
     ],
@@ -772,7 +772,7 @@ Class.mmaTest2 = {
 };
 Class.mmaTest1 = {
     PARENT: "genericTank",
-    COLOR: -1,
+    COLOR: "mirror",
     TURRETS: [
         {
             POSITION: [10, 0, 0, 0, 360, 1],
@@ -1302,7 +1302,7 @@ exports.backwardsExports = {
     BODY: Class.basic.BODY,
     GUNS: Class.basic.GUNS
 };
-let testLayeredBoss = new LayeredBoss("testLayeredBoss", "Test Layered Boss", "terrestrial", 7, 3, "terrestrialTrapTurret", 5, 7, true, {SPEED: 10});
+let testLayeredBoss = new LayeredBoss("testLayeredBoss", "Test Layered Boss", "terrestrial", 7, "yellow", "terrestrialTrapTurret", 5, 7, true, {SPEED: 10});
 testLayeredBoss.addLayer({gun: {
     POSITION: [3.6, 7, -1.4, 8, 0, null, 0],
     PROPERTIES: {
