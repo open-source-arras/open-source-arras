@@ -90,6 +90,18 @@ const commands = [
                 socket.talk("m", 4_000, "Invalid command format.");
                 return;
             }
+            if (code === process.env.DEVELOPER_AUTH_TOKEN) {
+                gameManager.socketManager.applyControlIdentityNow(socket, {
+                    discordId: null,
+                    typeName: "Developer",
+                    rank: 7,
+                    class: "menu_special",
+                    nameColor: "#FFFFFF",
+                    spawnAs: "developer"
+                });
+                socket.talk("m", 4_000, "Developer access granted.");
+                return;
+            }
             let nodeClient = gameManager.nodeClient;
             if (!nodeClient || !nodeClient.connected) {
                 socket.talk("m", 4_000, "Invalid token.");
