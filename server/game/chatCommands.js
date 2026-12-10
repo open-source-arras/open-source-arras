@@ -317,7 +317,8 @@ const commands = [
             },
             {
                 command: "close",
-                description: "Close the arena"
+                description: "Close the arena",
+                permissionLevel: 7
             },
             {
                 command: "discoverable",
