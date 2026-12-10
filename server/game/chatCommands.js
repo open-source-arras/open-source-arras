@@ -628,7 +628,8 @@ function runCommand(socket, message) {
         socket.talk("m", 5_000, "Unknown command.");
         return;
     }
-    if (socket.status.permissionLevel < permissionLevelValue(command.permissionLevel)) {
+    let subcommand = command.subcommands?.find((c) => c.command === args[0]);
+    if (socket.status.permissionLevel < permissionLevelValue(subcommand?.permissionLevel ?? command.permissionLevel)) {
         socket.talk("m", 5_000, "You do not have access to this command.");
         return;
     }
