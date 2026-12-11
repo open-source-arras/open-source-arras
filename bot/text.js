@@ -144,6 +144,8 @@ function controlErrorToReason(error, detail) {
             return "Unknown save code";
         case "used":
             return "This code has already been used";
+        case "not_used":
+            return "Code is not used";
         case "not_found":
             return "Player not found";
         case "bad_query":
