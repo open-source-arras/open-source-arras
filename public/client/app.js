@@ -4739,7 +4739,7 @@ const SIDE_BORDER = 0.5;
         ctx[2].globalAlpha = global.lerp(2, 2.25, glide);
         drawText("📋 The server was " + (100 * gui.fps).toFixed(0) + "%" + " active", x - 170, y + 150, 14, color.guiwhite);
         if (global.finalSaveCode) {
-            let label = "$ claim (" + global.finalSaveCode + ")";
+            let label = "$ claim `(" + global.finalSaveCode + ")`";
             let boxWidth = Math.min(global.screenWidth - 20, 930);
             let boxX = x - boxWidth / 2;
             let boxTop = 20;
