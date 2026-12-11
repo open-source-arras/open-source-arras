@@ -1718,21 +1718,19 @@ Class.AEMKShipBoss = {
                 WAIT_TO_CYCLE: true,
                 NO_LIMITATIONS: true
             };
-            t % 2 == 0 &&
-                (E.NO_LIMITATIONS = true),
-                (E.TYPE = [
-                    "MKDrone",
-                    {
-                        AI: {
-                            skynet: true
-                        },
-                        INDEPENDENT: true,
-                        LAYER: 10,
-                        BODY: {
-                            FOV: 2
-                        }
+            if (t % 2 == 0) {
+                E.NO_LIMITATIONS = true;
+                E.TYPE = ["MKDrone", {
+                    AI: {
+                        skynet: true
+                    },
+                    INDEPENDENT: true,
+                    LAYER: 10,
+                    BODY: {
+                        FOV: 2
                     }
-                ]);
+                }];
+            }
             const O = {
                 POSITION: [4.3, 3.1, 1.2, 8, 0, S, T[t]],
                 PROPERTIES: E

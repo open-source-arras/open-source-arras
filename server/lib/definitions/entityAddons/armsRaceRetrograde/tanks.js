@@ -1,6 +1,6 @@
 import { combineStats, weaponMirror, attachTank, makeAuto, makeRadialAuto, makeBattle, makeCap, makeDrive, makeFlank, makeFore, makeGunner, makeOver } from "../../facilitators.js";
-import { doubleTwin, tripleTwin, basic, machineGun, gatlingGun, central, blaster, blasterFix, pelleter, lowPower } from "../../gunvals.js";
-import { makeAuto as _makeAuto, hybrid, makeFore as _makeFore } from "../../presets.js";
+import * as g from "../../gunvals.js";
+import * as preset from "../../presets.js";
 import { label_correction } from "../../groups/tanks/retrograde.js";
 import "./turrets.js";
 import { Class, Config } from "../../../../loaders/global.js";
@@ -17,8 +17,8 @@ for (const type of autoTanksT3) {
     if (!alreadyDefined) {
         Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type);
     }
-    Class[`megaAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Mega Auto-${Class[type].LABEL}`, _makeAuto.mega);
-    Class[`tripleAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Triple Auto-${Class[type].LABEL}`, _makeAuto.triple);
+    Class[`megaAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Mega Auto-${Class[type].LABEL}`, preset.makeAuto.mega);
+    Class[`tripleAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Triple Auto-${Class[type].LABEL}`, preset.makeAuto.triple);
 
     if (Config.arms_race || !alreadyDefined) {
         Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`].UPGRADES_TIER_4 = ["mega", "triple"].map((x) => `${x}Auto${type.charAt(0).toUpperCase() + type.slice(1)}`);
@@ -39,16 +39,16 @@ for (const type of doubleTanksT3) {
     const truncatedType = type.replace(/Gun$/, "");
     const truncatedLabel = Class[type].LABEL.replace(/\s+Gun$/, "");
 
-    Class[`double${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`] = makeFlank(type, 2, `Double ${truncatedLabel}`, { extraStats: [doubleTwin] });
-    Class[`triple${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`] = makeFlank(type, 3, `Triple ${truncatedLabel}`, { extraStats: [doubleTwin, tripleTwin], danger: Class[type].DANGER + 2 });
+    Class[`double${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`] = makeFlank(type, 2, `Double ${truncatedLabel}`, { extraStats: [g.doubleTwin] });
+    Class[`triple${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`] = makeFlank(type, 3, `Triple ${truncatedLabel}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: Class[type].DANGER + 2 });
 
     Class[`double${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`].UPGRADES_TIER_4 = ["triple"].map((x) => `${x}${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`);
 };
 
 const hybridTanksT3 = [
     // Base Tank    //Director  //Cruiser   //Spawner       //Honcho       //Overseer      //Directordrive
-    ["blaster",     "Ripoff",   "Pirate",   "Sweatshop",    "Bootleg"],
-    ["gatlingGun",  "Gator",    "Alagarto", "Caiman",       "Crocodile",   "Overgatling"]
+    ["blaster", "Ripoff", "Pirate", "Sweatshop", "Bootleg"],
+    ["gatlingGun", "Gator", "Alagarto", "Caiman", "Crocodile", "Overgatling"]
     // The last two are optional and will be filled out automatically so long as the Base Tank and Director are defined.
 ];
 for (let i = 0; i < hybridTanksT3.length; i++) {
@@ -57,11 +57,11 @@ for (let i = 0; i < hybridTanksT3.length; i++) {
         return x.charAt(0).toLowerCase() + x.slice(1).replace(/[\s-]+/g, "");
     };
 
-    const director      = hybridTanksT3[i][1];
-    const cruiser       = hybridTanksT3[i][2];
-    const spawner       = hybridTanksT3[i][3];
-    const honcho        = hybridTanksT3[i][4];
-    const overseer      = hybridTanksT3[i][5] ??= `Over${Class[type].LABEL.charAt(0).toLowerCase() + Class[type].LABEL.slice(1)}`;
+    const director = hybridTanksT3[i][1];
+    const cruiser = hybridTanksT3[i][2];
+    const spawner = hybridTanksT3[i][3];
+    const honcho = hybridTanksT3[i][4];
+    const overseer = hybridTanksT3[i][5] ??= `Over${Class[type].LABEL.charAt(0).toLowerCase() + Class[type].LABEL.slice(1)}`;
     const directordrive = hybridTanksT3[i][6] ??= `${director}drive`;
 
     const typeDirector = typeify(director);
@@ -74,12 +74,12 @@ for (let i = 0; i < hybridTanksT3.length; i++) {
     const alreadyDefined = Class[typeDirector] ? true : false;
 
     if (!alreadyDefined) {
-        Class[typeDirector] = makeOver(type, director, hybrid);
+        Class[typeDirector] = makeOver(type, director, preset.hybrid);
     }
     Class[typeOverseer] = makeOver(type, overseer);
-    Class[typeCruiser] = makeBattle(type, cruiser, hybrid);
-    Class[typeSpawner] = makeCap(type, spawner, hybrid);
-    Class[typeHoncho] = makeFore(type, honcho, _makeFore.hybrid);
+    Class[typeCruiser] = makeBattle(type, cruiser, preset.hybrid);
+    Class[typeSpawner] = makeCap(type, spawner, preset.hybrid);
+    Class[typeHoncho] = makeFore(type, honcho, preset.makeFore.hybrid);
     Class[typeDirectordrive] = makeDrive(typeDirector, directordrive);
 
     if (Config.arms_race || !alreadyDefined) {
@@ -103,7 +103,7 @@ Class.chainGun = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, gatlingGun, central]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.gatlingGun, g.central]),
                 TYPE: "bullet"
             }
         },
@@ -132,7 +132,7 @@ Class.spudger = {
                 X: 4
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, blaster, blasterFix, gatlingGun]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.blaster, g.blasterFix, g.gatlingGun]),
                 TYPE: "bullet"
             }
         }
@@ -172,12 +172,12 @@ const doubleTanksT4 = [
 ];
 for (const type of doubleTanksT4) {
     const truncatedType = type.replace(/Gun$/, "");
-    Class[`double${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`] = makeFlank(type, 2, `Double ${Class[type].LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [doubleTwin] });
+    Class[`double${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`] = makeFlank(type, 2, `Double ${Class[type].LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
 };
 
 const hybridTanksT4 = [
     // Base Tank    //Director
-    ["accurator",   "Accugator"]
+    ["accurator", "Accugator"]
 ];
 for (let i = 0; i < hybridTanksT4.length; i++) {
     const type = hybridTanksT4[i][0];
@@ -188,7 +188,7 @@ for (let i = 0; i < hybridTanksT4.length; i++) {
     };
     const typeDirector = typeify(director);
 
-    Class[typeDirector] = makeOver(type, director, hybrid);
+    Class[typeDirector] = makeOver(type, director, preset.hybrid);
 };
 
 //Class.ak47 = attachTank("rimfire", "blaster", "AK-47");
@@ -215,7 +215,7 @@ Class.gatling3 = makeRadialAuto("gatlingAutoTankGun", { isTurret: true, danger: 
 
 Class.gator.UPGRADES_TIER_4.push("mizzler", "accugator", "overnailer");
 
-Class.machineQuadruple = makeFlank("machineGun", 4, "Machine Quadruple", { extraStats: [doubleTwin, tripleTwin], danger: 8 });
+Class.machineQuadruple = makeFlank("machineGun", 4, "Machine Quadruple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 8 });
 Class.pneumonicGun = attachTank("nailgun", "blaster", "Pneumonic Gun");
 Class.slicer = attachTank("accurator", "blaster", "Slicer");
 
@@ -236,7 +236,7 @@ Class.thirdNTwoThirds = {
                 ANGLE: 120
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, blaster, blasterFix, doubleTwin]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.blaster, g.blasterFix, g.doubleTwin]),
                 TYPE: "bullet"
             }
         }),
@@ -248,7 +248,7 @@ Class.thirdNTwoThirds = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, gatlingGun, doubleTwin]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.gatlingGun, g.doubleTwin]),
                 TYPE: "bullet"
             }
         }
@@ -269,7 +269,7 @@ Class.twoThirdsNThird = {
                 X: 4
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, blaster, blasterFix, doubleTwin]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.blaster, g.blasterFix, g.doubleTwin]),
                 TYPE: "bullet"
             }
         },
@@ -282,7 +282,7 @@ Class.twoThirdsNThird = {
                 ANGLE: 120
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, gatlingGun, doubleTwin]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.gatlingGun, g.doubleTwin]),
                 TYPE: "bullet"
             }
         })
@@ -312,7 +312,7 @@ Class.winder = {
                 WIDTH: 7
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pelleter, lowPower, machineGun, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.lowPower, g.machineGun, { recoil: 1.15 }]),
                 TYPE: "bullet"
             }
         },
@@ -324,7 +324,7 @@ Class.winder = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, gatlingGun]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.gatlingGun]),
                 TYPE: "speedBullet"
             }
         }

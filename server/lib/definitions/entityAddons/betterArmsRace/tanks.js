@@ -1,7 +1,7 @@
 import { Class, Config } from "../../../../loaders/global.js";
 import { combineStats, weaponMirror, makeBird } from "../../facilitators.js";
-import { basic, pelleter, artillery } from "../../gunvals.js";
-import { placeholder, turret } from "../../presets.js";
+import * as g from "../../gunvals.js";
+import * as preset from "../../presets.js";
 
 // Tier 2 (Level 30)
 Class.crossfire = {
@@ -9,7 +9,7 @@ Class.crossfire = {
     LABEL: "Crossfire",
     DANGER: 6,
     BODY: Class.sniper.BODY,
-    ...placeholder,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -52,8 +52,8 @@ Class.fusion = {
     PARENT: "genericTank",
     LABEL: "Fusion",
     DANGER: 6,
-    TURRETS: turret.assemblerHat,
-    ...placeholder,
+    TURRETS: preset.turret.assemblerHat,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -78,8 +78,8 @@ Class.concussor = {
     PARENT: "genericTank",
     LABEL: "Concussor",
     DANGER: 7,
-    TURRETS: turret.assemblerHat,
-    ...placeholder,
+    TURRETS: preset.turret.assemblerHat,
+    ...preset.placeholder,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -90,11 +90,11 @@ Class.concussor = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pelleter, artillery]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.artillery]),
                 TYPE: "bullet",
                 LABEL: "Secondary"
             }
-        }, {delayIncrement: 0.5}),
+        }, { delayIncrement: 0.5 }),
         {
             POSITION: {
                 LENGTH: 19,
@@ -116,8 +116,8 @@ Class.nexus = {
     PARENT: "genericTank",
     LABEL: "Nexus",
     DANGER: 7,
-    TURRETS: turret.doubleAssemblerHat,
-    ...placeholder,
+    TURRETS: preset.turret.doubleAssemblerHat,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -139,8 +139,8 @@ Class.payload = {
     PARENT: "genericTank",
     LABEL: "Payload",
     DANGER: 7,
-    TURRETS: turret.assemblerHat,
-    ...placeholder,
+    TURRETS: preset.turret.assemblerHat,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -169,8 +169,8 @@ Class.slugger = {
     PARENT: "genericTank",
     LABEL: "Slugger",
     DANGER: 7,
-    TURRETS: turret.assemblerHat,
-    ...placeholder,
+    TURRETS: preset.turret.assemblerHat,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {

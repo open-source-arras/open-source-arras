@@ -3161,8 +3161,8 @@ function mergeHexnoughtWeaponV2(weapon1, weapon2) {
     if (name1) {
         weaponName = name1;
     } else if (name2) {
-        weaponName = name2,
-            orientationId = 1;
+        weaponName = name2;
+        orientationId = 1;
     }
     const LABEL = weaponName;
     const className = `${weapon1.LABEL.toLowerCase() + weapon2.LABEL + orientationId}_dreadsV2`;
