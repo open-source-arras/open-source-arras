@@ -1,6 +1,6 @@
 import { combineStats, weaponArray } from "../../facilitators.js";
 import { base } from "../../constants.js";
-import { basic, pounder, destroyer, trap, setTrap, swarm, battleship, drone, twin, gunner, launcher, fake } from "../../gunvals.js";
+import * as g from "../../gunvals.js";
 import { Class } from "../../../../loaders/global.js";
 
 Class.elite = {
@@ -28,7 +28,7 @@ Class.eliteDestroyer = {
     GUNS: weaponArray({
         POSITION: [5, 16, 1, 6, 0, 60, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, pounder, pounder, destroyer]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.pounder, g.destroyer]),
             TYPE: "bullet",
             LABEL: "Devastator"
         }
@@ -56,7 +56,7 @@ Class.eliteGunner = {
         }, {
             POSITION: [4, 16, 1.5, 14, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, setTrap, pounder, {speed: 1.5, range: 0.3}]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, g.pounder, { speed: 1.5, range: 0.3 }]),
                 TYPE: "unsetPillbox",
                 NO_LIMITATIONS: true,
                 STAT_CALCULATOR: "trap"
@@ -92,10 +92,10 @@ Class.eliteSprayer = {
         ...weaponArray([
             {
                 POSITION: [9, 6, -5, 60, 130, 0],
-                TYPE: ["sprayer", { COLOR: "grey", GUN_STAT_SCALE: {damage: 0.9, resist: 0.95} }]
+                TYPE: ["sprayer", { COLOR: "grey", GUN_STAT_SCALE: { damage: 0.9, resist: 0.95 } }]
             }, {
                 POSITION: [9, 6, 5, 60, 130, 0],
-                TYPE: ["sprayer", { COLOR: "grey", GUN_STAT_SCALE: {damage: 0.9, resist: 0.95} }]
+                TYPE: ["sprayer", { COLOR: "grey", GUN_STAT_SCALE: { damage: 0.9, resist: 0.95 } }]
             }
         ], 3)
     ]
@@ -118,21 +118,21 @@ Class.eliteBattleship = {
         {
             POSITION: [4, 6, 0.6, 7, -8, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, {speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, { speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05 }]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [4, 6, 0.6, 7, 0, 60, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, {speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, { speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05 }]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [4, 6, 0.6, 7, 8, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, {speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, { speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05 }]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
@@ -161,7 +161,7 @@ Class.eliteSpawner = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, {reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, heath: 1.35}]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, heath: 1.35 }]),
                 TYPE: "sentrySwarmMinion",
                 NO_LIMITATIONS: true,
                 SYNCS_SKILLS: true,
@@ -171,7 +171,7 @@ Class.eliteSpawner = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, {reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, heath: 1.35}]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, heath: 1.35 }]),
                 TYPE: "sentryTrapMinion",
                 NO_LIMITATIONS: true,
                 SYNCS_SKILLS: true,
@@ -181,7 +181,7 @@ Class.eliteSpawner = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 300, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, {reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, heath: 1.35}]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, heath: 1.35 }]),
                 TYPE: "sentryGunMinion",
                 NO_LIMITATIONS: true,
                 SYNCS_SKILLS: true,
@@ -208,7 +208,7 @@ Class.eliteTrapGuard = {
         }, {
             POSITION: [3, 6, 1.7, 10.5, 0, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, {speed: 1.1, maxSpeed: 1.1, reload: 1.5, damage: 1.6}]),
+                SHOOT_SETTINGS: combineStats([g.trap, { speed: 1.1, maxSpeed: 1.1, reload: 1.5, damage: 1.6 }]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -222,10 +222,10 @@ Class.eliteTrapGuard = {
         ...weaponArray([
             {
                 POSITION: [5, 8, -7, 60, 160, 0],
-                TYPE: ["autoTurret", { INDEPENDENT: false, GUN_STAT_SCALE: {health: 1.1} }]
+                TYPE: ["autoTurret", { INDEPENDENT: false, GUN_STAT_SCALE: { health: 1.1 } }]
             }, {
                 POSITION: [5, 8, 7, 60, 160, 0],
-                TYPE: ["autoTurret", { INDEPENDENT: false, GUN_STAT_SCALE: {health: 1.1} }]
+                TYPE: ["autoTurret", { INDEPENDENT: false, GUN_STAT_SCALE: { health: 1.1 } }]
             }
         ], 3)
     ]
@@ -235,24 +235,24 @@ Class.eliteSpinner = {
     UPGRADE_LABEL: "Elite Spinner",
     UPGRADE_COLOR: "pink",
     AI: { STRAFE: false },
-    FACING_TYPE: ["spin", {speed: 0.16}],
+    FACING_TYPE: ["spin", { speed: 0.16 }],
     GUNS: weaponArray([
         {
             POSITION: [9.5, 2, 1, -1.5, 11.5, 10, 2 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.5, maxSpeed: 1.25 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.5, maxSpeed: 1.25 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [9.5, 2, 1, 3.5, 6.5, 10, 1 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.5, maxSpeed: 1.25 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.5, maxSpeed: 1.25 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [9.5, 2, 1, 8.5, 1.5, 10, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.5, maxSpeed: 1.25 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.5, maxSpeed: 1.25 }]),
                 TYPE: "bullet"
             }
         }, {
@@ -262,7 +262,7 @@ Class.eliteSpinner = {
     TURRETS: [
         {
             POSITION: [9.5, 0, 0, 0, 360, 1],
-            TYPE: ["eliteSpinnerCyclone", {COLOR: -1}]
+            TYPE: ["eliteSpinnerCyclone", { COLOR: -1 }]
         }
     ]
 };
@@ -290,7 +290,7 @@ Class.deltaDestroyer = {
         ...weaponArray({
             POSITION: [7, 10.5, -1.4, 6, 0, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, pounder, destroyer, launcher, fake, {damage: 1.1, speed: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.pounder, g.destroyer, g.launcher, g.fake, { damage: 1.1, speed: 1.05 }]),
                 TYPE: "launcherMissile",
                 LABEL: "Devastator",
                 NO_LIMITATIONS: true,
@@ -300,7 +300,7 @@ Class.deltaDestroyer = {
         ...weaponArray({
             POSITION: [5, 16, 1, 6, 0, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, pounder, destroyer, launcher, {damage: 1.1, speed: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.pounder, g.destroyer, g.launcher, { damage: 1.1, speed: 1.05 }]),
                 TYPE: "launcherMissile",
                 LABEL: "Devastator",
                 NO_LIMITATIONS: true
@@ -310,11 +310,11 @@ Class.deltaDestroyer = {
     TURRETS: [
         ...weaponArray({
             POSITION: [11, 0, 0, 60, 360, 0],
-            TYPE: ["crasherSpawner", {GUN_STAT_SCALE: {health: 1.1, damage: 1.2, size: 1.1}}]
+            TYPE: ["crasherSpawner", { GUN_STAT_SCALE: { health: 1.1, damage: 1.2, size: 1.1 } }]
         }, 3),
         {
             POSITION: [11, 0, 0, 0, 360, 1],
-            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: -1, GUN_STAT_SCALE: {health: 1.2, damage: 1.1} }]
+            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: -1, GUN_STAT_SCALE: { health: 1.2, damage: 1.1 } }]
         }
     ]
 };
@@ -331,7 +331,7 @@ Class.deltaGunner = {
         }, {
             POSITION: [4, 16, 1.5, 14, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, setTrap, pounder, {speed: 1.5, range: 0.3, size: 0.6}]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, g.pounder, { speed: 1.5, range: 0.3, size: 0.6 }]),
                 TYPE: "legionaryPillbox",
                 STAT_CALCULATOR: "trap",
                 NO_LIMITATIONS: true
@@ -347,10 +347,10 @@ Class.deltaGunner = {
     TURRETS: [
         {
             POSITION: [14, 8, 0, 60, 180, 0],
-            TYPE: ["bigauto4gun", {GUN_STAT_SCALE: {damage:1.05}}]
+            TYPE: ["bigauto4gun", { GUN_STAT_SCALE: { damage: 1.05 } }]
         }, {
             POSITION: [14, 8, 0, 300, 180, 0],
-            TYPE: ["bigauto4gun", {GUN_STAT_SCALE: {damage:1.05}}]
+            TYPE: ["bigauto4gun", { GUN_STAT_SCALE: { damage: 1.05 } }]
         }
     ]
 };
@@ -386,28 +386,28 @@ Class.deltaBattleship = {
         {
             POSITION: [4, 6, 0.6, 7, 3.5, 60, 1 / 4],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, {speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, { speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05 }]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [4, 6, 0.6, 7, -3.5, 60, 2 / 4],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, {speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, { speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05 }]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [4, 6, 0.6, 7, -10, 60, 3 / 4],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, {speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, { speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05 }]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [4, 6, 0.6, 7, 10, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, {speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, { speed: 0.95, maxSpeed: 0.95, health: 1.1, resist: 1.05 }]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
@@ -433,7 +433,7 @@ Class.destroyerLegion = {
     GUNS: weaponArray({
         POSITION: [5, 16, 1, 6, 0, 60, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, pounder, pounder, destroyer, {health: 1.1}]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.pounder, g.destroyer, { health: 1.1 }]),
             TYPE: "bullet",
             LABEL: "Devastator"
         }
@@ -441,11 +441,11 @@ Class.destroyerLegion = {
     TURRETS: [
         ...weaponArray({
             POSITION: [11, 0, 0, 60, 360, 0],
-            TYPE: ["crasherSpawner", {GUN_STAT_SCALE: {health: 1.1}}]
+            TYPE: ["crasherSpawner", { GUN_STAT_SCALE: { health: 1.1 } }]
         }, 3),
         {
             POSITION: [11, 0, 0, 0, 360, 1],
-            TYPE: ["bigauto4gun", { GUN_STAT_SCALE: {health: 1.1}, INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["bigauto4gun", { GUN_STAT_SCALE: { health: 1.1 }, INDEPENDENT: true, COLOR: -1 }]
         }
     ]
 };
@@ -466,7 +466,7 @@ Class.gunnerLegion = {
         }, {
             POSITION: [4, 16, 1.5, 14, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, setTrap, pounder, {health: 1.1, speed: 1.5, range: 0.3}]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, g.pounder, { health: 1.1, speed: 1.5, range: 0.3 }]),
                 TYPE: "unsetPillbox",
                 STAT_CALCULATOR: "trap"
             }
@@ -479,10 +479,10 @@ Class.gunnerLegion = {
     TURRETS: [
         {
             POSITION: [14, 8, 0, 60, 180, 0],
-            TYPE: ["auto4gun", {GUN_STAT_SCALE: {health: 1.15}}]
+            TYPE: ["auto4gun", { GUN_STAT_SCALE: { health: 1.15 } }]
         }, {
             POSITION: [14, 8, 0, 300, 180, 0],
-            TYPE: ["auto4gun", {GUN_STAT_SCALE: {health: 1.15}}]
+            TYPE: ["auto4gun", { GUN_STAT_SCALE: { health: 1.15 } }]
         }
     ]
 };
@@ -500,7 +500,7 @@ Class.sprayerLegion = {
     },
     TURRETS: weaponArray({
         POSITION: [14, 6, 0, 60, 190, 0],
-        TYPE: ["machineGun", {GUN_STAT_SCALE: {health: 1.1, damage: 1.2, speed: 1.2, resist: 1.05}, COLOR: -1}]
+        TYPE: ["machineGun", { GUN_STAT_SCALE: { health: 1.1, damage: 1.2, speed: 1.2, resist: 1.05 }, COLOR: -1 }]
     }, 3)
 };
 Class.battleshipLegion = {
@@ -517,21 +517,21 @@ Class.battleshipLegion = {
         {
             POSITION: [4, 6, 0.6, 7, -8, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, {speed: 1.05, maxSpeed: 1.05, health: 1.2, resist: 1.1}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, { speed: 1.05, maxSpeed: 1.05, health: 1.2, resist: 1.1 }]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [4, 6, 0.6, 7, 0, 60, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, {speed: 1.05, maxSpeed: 1.05, health: 1.2, resist: 1.1}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, { speed: 1.05, maxSpeed: 1.05, health: 1.2, resist: 1.1 }]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [4, 6, 0.6, 7, 8, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, {speed: 1.05, maxSpeed: 1.05, health: 1.2, resist: 1.1}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, { speed: 1.05, maxSpeed: 1.05, health: 1.2, resist: 1.1 }]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
@@ -539,7 +539,7 @@ Class.battleshipLegion = {
     ], 3),
     TURRETS: weaponArray({
         POSITION: [5, 7, 0, 0, 360, 1],
-        TYPE: ["autoTankGun", { GUN_STAT_SCALE: {health: 1.1}, INDEPENDENT: true, COLOR: -1 }]
+        TYPE: ["autoTankGun", { GUN_STAT_SCALE: { health: 1.1 }, INDEPENDENT: true, COLOR: -1 }]
     }, 3)
 };
 Class.spawnerLegion = {
@@ -562,7 +562,7 @@ Class.spawnerLegion = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, {reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, heath: 1.5}]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, heath: 1.5 }]),
                 TYPE: "sentrySwarmMinion",
                 SYNCS_SKILLS: true,
                 AUTOFIRE: true,
@@ -571,7 +571,7 @@ Class.spawnerLegion = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, {reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, heath: 1.5}]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, heath: 1.5 }]),
                 TYPE: "sentryTrapMinion",
                 SYNCS_SKILLS: true,
                 AUTOFIRE: true,
@@ -580,7 +580,7 @@ Class.spawnerLegion = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 300, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, {reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, heath: 1.5}]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, heath: 1.5 }]),
                 TYPE: "sentryGunMinion",
                 SYNCS_SKILLS: true,
                 AUTOFIRE: true,
@@ -591,7 +591,7 @@ Class.spawnerLegion = {
     TURRETS: [
         {
             POSITION: [11, 0, 0, 0, 360, 1],
-            TYPE: ["auto4gun", { GUN_STAT_SCALE: {health: 1.15}, INDEPENDENT: false, COLOR: -1 }]
+            TYPE: ["auto4gun", { GUN_STAT_SCALE: { health: 1.15 }, INDEPENDENT: false, COLOR: -1 }]
         }
     ]
 };
@@ -607,7 +607,7 @@ Class.legionaryCrasherTop = {
         {
             POSITION: [4, 9.5, 0.7, 7, 5, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, pounder, { speed: 2, maxSpeed: 1.7, size: 0.6, range: 2.8}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.pounder, { speed: 2, maxSpeed: 1.7, size: 0.6, range: 2.8 }]),
                 TYPE: ["swarm", { INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm",
                 AUTOFIRE: true
@@ -616,7 +616,7 @@ Class.legionaryCrasherTop = {
         }, {
             POSITION: [4, 9.5, 0.7, 7, -5, 60, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, pounder, { speed: 2, maxSpeed: 1.7, size: 0.6, range: 2.8}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.pounder, { speed: 2, maxSpeed: 1.7, size: 0.6, range: 2.8 }]),
                 TYPE: ["swarm", { INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm",
                 AUTOFIRE: true
@@ -625,7 +625,7 @@ Class.legionaryCrasherTop = {
     ], 3),
     TURRETS: weaponArray({
         POSITION: [9.5, 10, 0, 0, 190, 0],
-        TYPE: ["auto4gun", {GUN_STAT_SCALE: {damage: 1.4, health: 1.1, speed: 1.2, maxSpeed: 1.2, resist: 1.1, range: 1.3}}]
+        TYPE: ["auto4gun", { GUN_STAT_SCALE: { damage: 1.4, health: 1.1, speed: 1.2, maxSpeed: 1.2, resist: 1.1, range: 1.3 } }]
     }, 3)
 };
 Class.legionaryCrasherSpawner = {
@@ -636,7 +636,7 @@ Class.legionaryCrasherSpawner = {
         POSITION: [0, 10, 0, 0, 0, 0, 10],
         PROPERTIES: {
             TYPE: "destroyerLegion",
-            SHOOT_SETTINGS: combineStats([{reload: 0.1}]),
+            SHOOT_SETTINGS: combineStats([{ reload: 0.1 }]),
             NO_LIMITATIONS: true,
             INDEPENDENT_CHILDREN: true,
             MAX_CHILDREN: 3,
@@ -672,7 +672,7 @@ Class.legionaryCrasher = {
             }, {
                 POSITION: [3, 13, 1.7, 14.5, 0, 0, 0],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([trap, setTrap, pounder, { reload: 2, speed: 2, size: 0.65, maxSpeed: 2, range: 0.65 }]),
+                    SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, g.pounder, { reload: 2, speed: 2, size: 0.65, maxSpeed: 2, range: 0.65 }]),
                     TYPE: "legionaryPillbox",
                     NO_LIMITATIONS: true,
                     STAT_CALCULATOR: "trap"
@@ -690,7 +690,7 @@ Class.legionaryCrasher = {
         },
         ...weaponArray({
             POSITION: [14, 8, 0, 60, 180, 0],
-            TYPE: ["sprayer", { GUN_STAT_SCALE: {speed: 1.3, health: 1.5, damage: 1.4, resist: 1.2}, COLOR: -1 }]
+            TYPE: ["sprayer", { GUN_STAT_SCALE: { speed: 1.3, health: 1.5, damage: 1.4, resist: 1.2 }, COLOR: -1 }]
         }, 3),
         {
             POSITION: [12, 0, 0, 0, 0, 0],
@@ -706,7 +706,7 @@ Class.legionaryCrasherSpawnerFix = {
         POSITION: [0, 10, 0, 0, 0, 0, 10],
         PROPERTIES: {
             TYPE: "destroyerLegion",
-            SHOOT_SETTINGS: combineStats([{reload: 0.1, size: 0.75}]),
+            SHOOT_SETTINGS: combineStats([{ reload: 0.1, size: 0.75 }]),
             NO_LIMITATIONS: true,
             INDEPENDENT_CHILDREN: false,
             MAX_CHILDREN: 3,
@@ -742,7 +742,7 @@ Class.legionaryCrasherFix = {
             }, {
                 POSITION: [3, 13, 1.7, 14.5, 0, 0, 0],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([trap, setTrap, pounder, { reload: 2, speed: 2, size: 0.65, maxSpeed: 2, range: 0.65 }]),
+                    SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, g.pounder, { reload: 2, speed: 2, size: 0.65, maxSpeed: 2, range: 0.65 }]),
                     TYPE: "legionaryPillbox",
                     NO_LIMITATIONS: true,
                     STAT_CALCULATOR: "trap"
@@ -760,7 +760,7 @@ Class.legionaryCrasherFix = {
         },
         ...weaponArray({
             POSITION: [14, 8, 0, 60, 180, 0],
-            TYPE: ["sprayer", { GUN_STAT_SCALE: {speed: 1.3, health: 1.5, damage: 1.4, resist: 1.2}, COLOR: -1 }]
+            TYPE: ["sprayer", { GUN_STAT_SCALE: { speed: 1.3, health: 1.5, damage: 1.4, resist: 1.2 }, COLOR: -1 }]
         }, 3),
         {
             POSITION: [12, 0, 0, 0, 0, 0],

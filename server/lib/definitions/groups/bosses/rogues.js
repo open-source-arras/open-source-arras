@@ -1,15 +1,20 @@
 import { combineStats, makeMenu, weaponArray } from "../../facilitators.js";
 import { base } from "../../constants.js";
-import { minion, pounder, basic, machineGun, shotgun, fake } from "../../gunvals.js";
+import * as g from "../../gunvals.js";
 import { Class } from "../../../../loaders/global.js";
 
-Class.menu_rogues = makeMenu("Rogues", {upgrades: [
-    "roguePalisade",
-    "rogueArmada",
-    "julius",
-    "genghis",
-    "napoleon"
-], color: "darkGrey", boxColor: "darkGrey", shape: 6});
+Class.menu_rogues = makeMenu("Rogues", {
+    upgrades: [
+        "roguePalisade",
+        "rogueArmada",
+        "julius",
+        "genghis",
+        "napoleon"
+    ],
+    color: "darkGrey",
+    boxColor: "darkGrey",
+    shape: 6
+});
 
 Class.roguePalisade = {
     PARENT: "miniboss",
@@ -31,8 +36,8 @@ Class.roguePalisade = {
     GUNS: weaponArray({
         POSITION: [4, 6, -1.6, 8, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([minion, pounder, { reload: 2, damage: 0.7, density: 0.6 }]),
-            TYPE: ["minion", {INDEPENDENT: true}],
+            SHOOT_SETTINGS: combineStats([g.minion, g.pounder, { reload: 2, damage: 0.7, density: 0.6 }]),
+            TYPE: ["minion", { INDEPENDENT: true }],
             STAT_CALCULATOR: "drone",
             AUTOFIRE: true,
             MAX_CHILDREN: 3,
@@ -42,7 +47,7 @@ Class.roguePalisade = {
     }, 6),
     TURRETS: weaponArray({
         POSITION: [5, 10, 0, 30, 110, 0],
-        TYPE: ["baseTrapTurret", {GUN_STAT_SCALE: {health: 0.7, damage: 0.8}}]
+        TYPE: ["baseTrapTurret", { GUN_STAT_SCALE: { health: 0.7, damage: 0.8 } }]
     }, 6)
 };
 Class.rogueArmada = {
@@ -66,55 +71,55 @@ Class.rogueArmada = {
         {
             POSITION: [8, 2, 1, 0, -2, 360 / 14, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, pounder, {reload: 2, damage: 1.5, health: 1.5, resist: 1.25}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.pounder, { reload: 2, damage: 1.5, health: 1.5, resist: 1.25 }]),
                 TYPE: "casing"
             }
         }, {
             POSITION: [8, 2, 1, 0, -1.5, 360 / 14, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, pounder, {reload: 2, damage: 1.5, health: 1.5, resist: 1.25}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.pounder, { reload: 2, damage: 1.5, health: 1.5, resist: 1.25 }]),
                 TYPE: "casing"
             }
         }, {
             POSITION: [8, 2, 1, 0, -1, 360 / 14, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, pounder, {reload: 2, damage: 1.5, health: 1.5, resist: 1.25}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.pounder, { reload: 2, damage: 1.5, health: 1.5, resist: 1.25 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [8, 3, 1, 0, 0.5, 360 / 14, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, pounder, {reload: 2, damage: 1.5, health: 1.5, resist: 1.25}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.pounder, { reload: 2, damage: 1.5, health: 1.5, resist: 1.25 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [8, 3, 1, 0, 0, 360 / 14, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, pounder, {reload: 2, damage: 1.5, health: 1.5, resist: 1.25}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.pounder, { reload: 2, damage: 1.5, health: 1.5, resist: 1.25 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [8, 3, 1, 0, 0.5, 360 / 14, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, pounder, {reload: 2, damage: 1.5, health: 1.5, resist: 1.25}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.pounder, { reload: 2, damage: 1.5, health: 1.5, resist: 1.25 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [8, 4, 1, 0, 1, 360 / 14, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, pounder, {reload: 2, damage: 1.5, health: 1.5, resist: 1.25}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.pounder, { reload: 2, damage: 1.5, health: 1.5, resist: 1.25 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [8, 4, 1, 0, 1.5, 360 / 14, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, pounder, {reload: 2, damage: 1.5, health: 1.5, resist: 1.25}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.pounder, { reload: 2, damage: 1.5, health: 1.5, resist: 1.25 }]),
                 TYPE: "casing"
             }
         }, {
             POSITION: [8.5, 6, 1, 4, 0, 360 / 14, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, pounder, {reload: 2}, fake]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.pounder, { reload: 2 }, g.fake]),
                 TYPE: "casing"
             }
         }, {

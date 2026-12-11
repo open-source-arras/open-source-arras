@@ -1,6 +1,6 @@
 import { combineStats, makeAuto, weaponArray, makeTurret } from "../../facilitators.js";
 import { smshskl, base } from "../../constants.js";
-import { basic, pelleter, power, turret, flankGuard, healer, sniper, drone, overseer, trap, assassin, rifle, machineGun, twin, pounder, destroyer, triplet, minion, swarm, carrier, setTrap } from "../../gunvals.js";
+import * as g from "../../gunvals.js";
 import { forcePush } from "../../../util.js";
 import { Class, ensureIsClass, TEAM_ROOM } from "../../../../loaders/global.js";
 
@@ -63,16 +63,16 @@ function portalRings(color = "#1c3766") {
     return [
         {
             POSITION: [22, 0, 0, 0, 1],
-            TYPE: ["portalRing1_dreadsV1", {COLOR: color}]
+            TYPE: ["portalRing1_dreadsV1", { COLOR: color }]
         }, {
             POSITION: [20.5, 0, 0, -45, 1],
-            TYPE: ["portalRing2_dreadsV1", {COLOR: color}]
+            TYPE: ["portalRing2_dreadsV1", { COLOR: color }]
         }, {
             POSITION: [20.5, 0, 0, 135, 1],
-            TYPE: ["portalRing3_dreadsV1", {COLOR: color}]
+            TYPE: ["portalRing3_dreadsV1", { COLOR: color }]
         }, {
             POSITION: [21.2, 0, 0, 0, 1],
-            TYPE: ["portalRing4_dreadsV1", {COLOR: color}]
+            TYPE: ["portalRing4_dreadsV1", { COLOR: color }]
         }
     ];
 }
@@ -83,17 +83,17 @@ Class.portalRing1_dreadsV1 = {
 };
 Class.portalRing2_dreadsV1 = {
     SHAPE: "M -0.707 0.707 A 1 1 0 0 1 -0.707 -0.707 A 1 1.225 0 0 0 -0.707 0.707 Z",
-    COLOR: {BASE: "#1c3766", BRIGHTNESS_SHIFT: 16, SATURATION_SHIFT: 0.7},
+    COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: 16, SATURATION_SHIFT: 0.7 },
     BORDERLESS: true
 };
 Class.portalRing3_dreadsV1 = {
     SHAPE: "M -0.5 0.866 A 1 1 0 0 1 -0.5 -0.866 A 1 1.1 0 0 0 -0.5 0.866 Z",
-    COLOR: {BASE: "#1c3766", BRIGHTNESS_SHIFT: -6, SATURATION_SHIFT: 1.1},
+    COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: -6, SATURATION_SHIFT: 1.1 },
     BORDERLESS: true
 };
 Class.portalRing4_dreadsV1 = {
     SHAPE: "M -0.92 0 A 0.92 0.92 90 0 0 0.92 0 L 0.84 0 A 0.84 0.84 90 0 1 -0.84 0 Z M -0.92 0 A 0.92 0.92 90 0 1 0.92 0 L 0.84 0 A 0.84 0.84 90 0 0 -0.84 0 Z",
-    COLOR: {BASE: "#1c3766", BRIGHTNESS_SHIFT: 7, SATURATION_SHIFT: 0.9},
+    COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: 7, SATURATION_SHIFT: 0.9 },
     BORDERLESS: true
 };
 Class.portal_dreadsV1 = {
@@ -122,17 +122,17 @@ Class.portal_dreadsV1 = {
 Class.spikyPortalSpikes_dreadsV1 = {
     SHAPE: "",
     INDEPENDENT: true,
-    FACING_TYPE: ["spin", {speed: 0.07}],
+    FACING_TYPE: ["spin", { speed: 0.07 }],
     GUNS: weaponArray({
         POSITION: [30, 8, 0.001, 0, 0, 0, 0],
-        PROPERTIES: {COLOR: "veryLightGrey"}
+        PROPERTIES: { COLOR: "veryLightGrey" }
     }, 5)
 };
 Class.spikyPortalBumps_dreadsV1 = {
     SHAPE: "M 1 0 L 0.666 0.216 L 0.566 0.41 L 0.41 0.566 L 0.309 0.951 L 0 0.7 L -0.215 0.665 L -0.412 0.565 L -0.809 0.588 L -0.666 0.217 L -0.699 0.001 L -0.664 -0.217 L -0.809 -0.588 L -0.412 -0.566 L -0.217 -0.664 L 0.001 -0.699 L 0.309 -0.951 L 0.411 -0.567 L 0.565 -0.412 L 0.665 -0.215 Z",
     COLOR: "veryLightGrey",
     INDEPENDENT: true,
-    FACING_TYPE: ["spin", {speed: 0.12}]
+    FACING_TYPE: ["spin", { speed: 0.12 }]
 };
 Class.spikyPortal_dreadsV1 = {
     PARENT: "portal_dreadsV1",
@@ -148,7 +148,7 @@ Class.spikyPortal_dreadsV1 = {
     PROPS: [
         {
             POSITION: [20, 0, 0, 0, 1],
-            TYPE: ["egg", {COLOR: "#212121"}]
+            TYPE: ["egg", { COLOR: "#212121" }]
         },
         ...portalRings("#1c1c1c")
     ]
@@ -158,7 +158,7 @@ Class.bluePortal_dreadsV1 = {
     PROPS: [
         {
             POSITION: [20, 0, 0, 0, 1],
-            TYPE: ["egg", {COLOR: "black"}]
+            TYPE: ["egg", { COLOR: "black" }]
         },
         ...portalRings()
     ]
@@ -168,7 +168,7 @@ Class.greenPortal_dreadsV1 = {
     PROPS: [
         {
             POSITION: [20, 0, 0, 0, 1],
-            TYPE: ["egg", {COLOR: "black"}]
+            TYPE: ["egg", { COLOR: "black" }]
         },
         ...portalRings("#1c6620")
     ]
@@ -194,15 +194,15 @@ Class.dreadv1BodyTurret = makeTurret({
     GUNS: [{
         POSITION: [22, 10, 1, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, pelleter, power, { recoil: 0.7 }, turret, { size: 0.8, damage: 1.05, speed: 0.4, maxSpeed: 0.4, reload: 0.7 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, { recoil: 0.7 }, g.turret, { size: 0.8, damage: 1.05, speed: 0.4, maxSpeed: 0.4, reload: 0.7 }]),
             TYPE: "bullet"
         }
     }]
-}, {limitFov: true, fov: 0.8, independent: true, label: "Turret", extraStats: []});
+}, { limitFov: true, fov: 0.8, independent: true, label: "Turret", extraStats: [] });
 Class.medicareTurret = {
     PARENT: "genericTank",
     LABEL: "Turret",
-    FACING_TYPE: ["spin", {speed: 0.04}],
+    FACING_TYPE: ["spin", { speed: 0.04 }],
     INDEPENDENT: true,
     COLOR: "grey",
     GUNS: weaponArray([
@@ -211,7 +211,7 @@ Class.medicareTurret = {
         }, {
             POSITION: [18, 10, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, flankGuard, healer]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.flankGuard, g.healer]),
                 TYPE: "healerBullet",
                 AUTOFIRE: true
             }
@@ -225,7 +225,7 @@ Class.medicareTurret = {
 Class.medicaidTurret = {
     PARENT: "genericTank",
     LABEL: "Turret",
-    FACING_TYPE: ["spin", {speed: 0.04}],
+    FACING_TYPE: ["spin", { speed: 0.04 }],
     INDEPENDENT: true,
     COLOR: "grey",
     GUNS: weaponArray([
@@ -234,7 +234,7 @@ Class.medicaidTurret = {
         }, {
             POSITION: [18, 10, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, flankGuard, flankGuard, healer]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.flankGuard, g.flankGuard, g.healer]),
                 TYPE: "healerBullet",
                 AUTOFIRE: true
             }
@@ -245,7 +245,7 @@ Class.medicaidTurret = {
         TYPE: "healerHat"
     }]
 };
-Class.turretedTrap = makeAuto("trap", "Auto-Trap", {size: 7.5, type: "droneAutoTurret"});
+Class.turretedTrap = makeAuto("trap", "Auto-Trap", { size: 7.5, type: "droneAutoTurret" });
 Class.turretedTrap.BODY.RECOIL_MULTIPLIER = 0;
 
 // T0
@@ -264,7 +264,7 @@ Class.sword_dreadsV1 = {
     GUNS: weaponArray({
         POSITION: [20, 7, 1, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, dreadv1Generic, dreadv1Sniper]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, dreadv1Generic, dreadv1Sniper]),
             TYPE: "bullet"
         }
     }, 3)
@@ -277,7 +277,7 @@ Class.pacifier_dreadsV1 = {
     GUNS: weaponArray({
         POSITION: [15.5, 7.25, 1, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, dreadv1Generic, dreadv1Slow]),
+            SHOOT_SETTINGS: combineStats([g.basic, dreadv1Generic, dreadv1Slow]),
             TYPE: "bullet"
         }
     }, 3)
@@ -290,7 +290,7 @@ Class.invader_dreadsV1 = {
     GUNS: weaponArray({
         POSITION: [5.5, 7.5, 1.3, 7.5, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, overseer, dreadv1Drone]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.overseer, dreadv1Drone]),
             TYPE: "drone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -311,8 +311,8 @@ Class.centaur_dreadsV1 = {
         }, {
             POSITION: [3, 7, 1.5, 13, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, dreadv1Generic, dreadv1Slow, dreadv1Trap]),
-                TYPE: ["trap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, dreadv1Generic, dreadv1Slow, dreadv1Trap]),
+                TYPE: ["trap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "trap"
             }
         }
@@ -330,7 +330,7 @@ Class.automation_dreadsV1 = {
         }, 6),
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["dreadv1BodyTurret", {GUN_STAT_SCALE: {damage: 1.6}}]
+            TYPE: ["dreadv1BodyTurret", { GUN_STAT_SCALE: { damage: 1.6 } }]
         }
     ]
 };
@@ -369,7 +369,7 @@ Class.sabre_dreadsV1 = {
         {
             POSITION: [27, 7, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, assassin, dreadv1Generic, dreadv1Sniper]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, dreadv1Generic, dreadv1Sniper]),
                 TYPE: "bullet"
             }
         }, {
@@ -387,7 +387,7 @@ Class.gladius_dreadsV1 = {
         }, {
             POSITION: [20, 6, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, dreadv1Generic, dreadv1Sniper, {damage: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, dreadv1Generic, dreadv1Sniper, { damage: 1.05 }]),
                 TYPE: "bullet"
             }
         }
@@ -402,13 +402,13 @@ Class.appeaser_dreadsV1 = {
         {
             POSITION: [8.5, 8.875, 1.25, 7, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, twin, dreadv1Generic, dreadv1Slow, {health: 1.13, shudder: 1.2, speed: 0.9, maxSpeed: 0.7, range: 0.7, size: 0.6}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.twin, dreadv1Generic, dreadv1Slow, { health: 1.13, shudder: 1.2, speed: 0.9, maxSpeed: 0.7, range: 0.7, size: 0.6 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [8.5, 7.875, 1.2, 9, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, twin, dreadv1Generic, dreadv1Slow, {health: 1.13, shudder: 1.2, speed: 0.9, maxSpeed: 0.7, range: 0.7, size: 0.6 * 8.5 / 7.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.twin, dreadv1Generic, dreadv1Slow, { health: 1.13, shudder: 1.2, speed: 0.9, maxSpeed: 0.7, range: 0.7, size: 0.6 * 8.5 / 7.5 }]),
                 TYPE: "bullet"
             }
         }
@@ -421,7 +421,7 @@ Class.peacekeeper_dreadsV1 = {
     GUNS: weaponArray({
         POSITION: [17.5, 9, 1, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, dreadv1Generic, dreadv1Slow, {reload: 1.3, health: 1.2, range: 1.1}]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, dreadv1Generic, dreadv1Slow, { reload: 1.3, health: 1.2, range: 1.1 }]),
             TYPE: "bullet"
         }
     }, 3)
@@ -434,19 +434,19 @@ Class.diplomat_dreadsV1 = {
         {
             POSITION: [15.25, 4.75, 1, 0, 3, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, dreadv1Generic, dreadv1Slow, {range: 0.9}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, dreadv1Generic, dreadv1Slow, { range: 0.9 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [15.25, 4.75, 1, 0, -3, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, dreadv1Generic, dreadv1Slow, {range: 0.9}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, dreadv1Generic, dreadv1Slow, { range: 0.9 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [16.25, 4.75, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, dreadv1Generic, dreadv1Slow, {range: 0.9}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, dreadv1Generic, dreadv1Slow, { range: 0.9 }]),
                 TYPE: "bullet"
             }
         }
@@ -460,7 +460,7 @@ Class.inquisitor_dreadsV1 = {
     GUNS: weaponArray({
         POSITION: [7, 7.5, 1.3, 7.5, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, overseer, dreadv1Drone, {speed: 0.95, maxSpeed: 0.95, damage: 0.93, health: 0.92}]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.overseer, dreadv1Drone, { speed: 0.95, maxSpeed: 0.95, damage: 0.93, health: 0.92 }]),
             TYPE: "drone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -480,8 +480,8 @@ Class.assailant_dreadsV1 = {
         }, {
             POSITION: [1.5, 10, 1, 14.25, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([minion, overseer, dreadv1Drone, {damage: 0.45}]),
-                TYPE: ["minion", {GUN_STAT_SCALE: {reload: 1.5, health: 0.75, speed: 0.8, maxSpeed: 0.8}}],
+                SHOOT_SETTINGS: combineStats([g.minion, g.overseer, dreadv1Drone, { damage: 0.45 }]),
+                TYPE: ["minion", { GUN_STAT_SCALE: { reload: 1.5, health: 0.75, speed: 0.8, maxSpeed: 0.8 } }],
                 STAT_CALCULATOR: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -501,21 +501,21 @@ Class.infiltrator_dreadsV1 = {
         {
             POSITION: [7, 6, 0.6, 5.5, 2.8, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [7, 6, 0.6, 5.5, -2.8, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [7, 6, 0.6, 8, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -533,8 +533,8 @@ Class.cerberus_dreadsV1 = {
         }, {
             POSITION: [1.75, 2.25, 1.7, 13.25, 4, 0, 2 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
-                TYPE: ["trap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
+                TYPE: ["trap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "trap"
             }
         }, {
@@ -542,8 +542,8 @@ Class.cerberus_dreadsV1 = {
         }, {
             POSITION: [1.75, 2.25, 1.7, 13.25, -4, 0, 1 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
-                TYPE: ["trap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
+                TYPE: ["trap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "trap"
             }
         }, {
@@ -551,8 +551,8 @@ Class.cerberus_dreadsV1 = {
         }, {
             POSITION: [2, 3, 1.7, 14.75, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
-                TYPE: ["trap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
+                TYPE: ["trap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "trap"
             }
         }
@@ -568,8 +568,8 @@ Class.minotaur_dreadsV1 = {
         }, {
             POSITION: [3, 9.5, 1.6, 13, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, setTrap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { damage: 0.9, reload: 1.55, range: 0.93, health: 1.55 }]),
-                TYPE: ["unsetTrap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { damage: 0.9, reload: 1.55, range: 0.93, health: 1.55 }]),
+                TYPE: ["unsetTrap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "block"
             }
         }
@@ -585,8 +585,8 @@ Class.siren_dreadsV1 = {
         }, {
             POSITION: [3, 7, 1.5, 13, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, dreadv1Generic, dreadv1Slow, dreadv1Trap]),
-                TYPE: ["turretedTrap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, dreadv1Generic, dreadv1Slow, dreadv1Trap]),
+                TYPE: ["turretedTrap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "trap",
                 NO_LIMITATIONS: true
             }
@@ -601,11 +601,11 @@ Class.mechanism_dreadsV1 = {
     TURRETS: [
         ...weaponArray({
             POSITION: [4, 8.25, 0, 30, 180, 1],
-            TYPE: ["dreadv1BodyTurret", {GUN_STAT_SCALE: {damage: 1.12}}]
+            TYPE: ["dreadv1BodyTurret", { GUN_STAT_SCALE: { damage: 1.12 } }]
         }, 6),
         {
             POSITION: [9.5, 0, 0, 0, 360, 1],
-            TYPE: ["dreadv1BodyTurret", {GUN_STAT_SCALE: {damage: 1.8}}]
+            TYPE: ["dreadv1BodyTurret", { GUN_STAT_SCALE: { damage: 1.8 } }]
         }
     ]
 };

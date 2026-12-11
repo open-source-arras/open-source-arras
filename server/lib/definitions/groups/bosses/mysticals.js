@@ -1,6 +1,6 @@
 import { combineStats, weaponArray } from "../../facilitators.js";
 import { base } from "../../constants.js";
-import { drone, summoner, machineGun, machineGunner, destroyer } from "../../gunvals.js";
+import * as g from "../../gunvals.js";
 import { Class, Config } from "../../../../loaders/global.js";
 
 const mystical_gun_position = {
@@ -29,7 +29,7 @@ Class.sorcerer = {
     GUNS: weaponArray({
         POSITION: mystical_gun_position,
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, summoner, machineGun, machineGunner, { damage: 1.8, size: 0.4, spray: 150, speed: 2, shudder: 1.75 }]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.summoner, g.machineGun, g.machineGunner, { damage: 1.8, size: 0.4, spray: 150, speed: 2, shudder: 1.75 }]),
             TYPE: "sorcererDrone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -57,7 +57,7 @@ Class.summoner = {
     GUNS: weaponArray({
         POSITION: mystical_gun_position,
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, summoner, { size: 0.8 }]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.summoner, { size: 0.8 }]),
             TYPE: "summonerDrone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -85,7 +85,7 @@ Class.enchantress = {
     GUNS: weaponArray({
         POSITION: mystical_gun_position,
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, summoner, { size: 0.9, damage: 1.1 }]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.summoner, { size: 0.9, damage: 1.1 }]),
             TYPE: "enchantressDrone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -113,14 +113,14 @@ Class.exorcistor = {
     GUNS: weaponArray({
         POSITION: mystical_gun_position,
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, summoner, destroyer, { maxSpeed: 1.2, reload: 5, size: 1.15, damage: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.summoner, g.destroyer, { maxSpeed: 1.2, reload: 5, size: 1.15, damage: 4 }]),
             TYPE: "exorcistorDrone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
             STAT_CALCULATOR: "drone",
             WAIT_TO_CYCLE: true
         }
-    }, 5, {delayIncrement: 1 / 5})
+    }, 5, { delayIncrement: 1 / 5 })
 };
 Class.shaman = {
     PARENT: "miniboss",
@@ -141,14 +141,14 @@ Class.shaman = {
     GUNS: weaponArray({
         POSITION: mystical_gun_position,
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, summoner, destroyer, { size: 1.25, maxSpeed: 1.2, reload: 3, damage: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.summoner, g.destroyer, { size: 1.25, maxSpeed: 1.2, reload: 3, damage: 4 }]),
             TYPE: "shamanDrone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
             STAT_CALCULATOR: "drone",
             WAIT_TO_CYCLE: true
         }
-    }, 6, {delayIncrement: 1 / 6})
+    }, 6, { delayIncrement: 1 / 6 })
 };
 
 if (Config.classic_food) {

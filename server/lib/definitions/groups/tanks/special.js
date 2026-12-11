@@ -1,7 +1,7 @@
 import { combineStats, skillSet, makeAuto, makeRadialAuto, weaponArray, weaponMirror, weaponStack } from "../../facilitators.js";
 import { base, dfltskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { shape, makeAuto as _makeAuto } from "../../presets.js";
+import * as preset from "../../presets.js";
 import { key, entities } from "../../../../loaders/global.js";
 import "./main.js";
 import { Class } from "../../../../loaders/global.js";
@@ -266,7 +266,7 @@ Class.average4tdmScore = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{reload: 20}]),
+                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
                 TYPE: "average4tdmScoreOctoTank",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -280,7 +280,7 @@ Class.average4tdmScore = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{reload: 20}]),
+                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
                 TYPE: "average4tdmScoreSpike",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -294,7 +294,7 @@ Class.average4tdmScore = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{reload: 20}]),
+                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
                 TYPE: "average4tdmScoreCyclone",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -308,7 +308,7 @@ Class.average4tdmScore = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{reload: 20}]),
+                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
                 TYPE: "average4tdmScorePentaShot",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -345,7 +345,7 @@ Class.averageL39Hunt = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{reload: 20}]),
+                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
                 TYPE: "averageL39HuntOctoTank",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -359,7 +359,7 @@ Class.averageL39Hunt = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{reload: 20}]),
+                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
                 TYPE: "averageL39HuntSidewinder",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -373,7 +373,7 @@ Class.averageL39Hunt = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{reload: 20}]),
+                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
                 TYPE: "averageL39HuntMegaSmasher",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -387,7 +387,7 @@ Class.averageL39Hunt = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{reload: 20}]),
+                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
                 TYPE: "averageL39HuntSeptaTrapper",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -401,7 +401,7 @@ Class.averageL39Hunt = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{reload: 20}]),
+                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
                 TYPE: "averageL39HuntSurfer",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -499,7 +499,7 @@ Class.cxATMG = {
     LABEL: "CX-ATMG",
     UPGRADE_LABEL: "CX-ATMG",
     COLOR: Class.cube.COLOR,
-    SHAPE: shape.flatCube,
+    SHAPE: preset.shape.flatCube,
     SIZE: 12,
     BODY: {
         RESIST: 2,
@@ -519,28 +519,28 @@ Class.cxATMG = {
         {
             POSITION: [15, 2.5, 1, 0, 2, 0, 0.2],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.5 }]),
                 TYPE: "cxATMGBullet"
             }
         },
         {
             POSITION: [15, 2.5, 1, 0, -2, 0, 0.2],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.5 }]),
                 TYPE: "cxATMGBullet"
             }
         },
         {
             POSITION: [1, 2.5, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.5 }]),
                 TYPE: "cxATMGBullet"
             }
         },
         {
             POSITION: [16.5, 3.5, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.5 }]),
                 TYPE: "cxATMGBullet"
             }
         },
@@ -579,7 +579,7 @@ Class.damoclone = {
             SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone, g.spam]),
             TYPE: "bullet"
         }
-    }, 24, {delayIncrement: 1 / 24})
+    }, 24, { delayIncrement: 1 / 24 })
 };
 Class.developer = {
     PARENT: "genericTank",
@@ -625,7 +625,7 @@ Class.developer = {
                 ASPECT: -1.4
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.2, spray: 0, speed: 3, damage: 3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, { reload: 0.2, spray: 0, speed: 3, damage: 3 }]),
                 TYPE: "developerBullet"
             }
         }
@@ -634,7 +634,7 @@ Class.developer = {
 Class.fat456 = makeRadialAuto("architectGun", { isTurret: true, danger: 7, size: 12, label: "Fat456", body: { FOV: base.FOV * 1.15, SPEED: base.SPEED * 4 } });
 Class.fat456.COLOR = "#654321";
 Class.fat456.SIZE = 30;
-Class.heptaAutoBasic = makeAuto("basic", "Hepta Auto-Basic", _makeAuto.hepta);
+Class.heptaAutoBasic = makeAuto("basic", "Hepta Auto-Basic", preset.makeAuto.hepta);
 Class.literallyAMachineGun = {
     PARENT: "genericTank",
     LABEL: "Literally a Machine Gun",
@@ -661,7 +661,7 @@ Class.literallyAMachineGun = {
                 DELAY: 2
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{spray: 0, recoil: 0, shudder: 0, reload: 2, speed: 5, maxSpeed: 5}]),
+                SHOOT_SETTINGS: combineStats([{ spray: 0, recoil: 0, shudder: 0, reload: 2, speed: 5, maxSpeed: 5 }]),
                 TYPE: "bullet",
                 FIXED_RELOAD: true
             }
@@ -839,7 +839,7 @@ Class.schoolShooter = {
                 Y: 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.op, {damage: 1e6, reload: 0.3, spray: 0, speed: 2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, { damage: 1e6, reload: 0.3, spray: 0, speed: 2 }]),
                 TYPE: "developerBullet",
                 ALPHA: 0
             }
@@ -963,7 +963,7 @@ Class.theAmalgamation = makeAuto({
                 SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
                 TYPE: "bullet"
             }
-        }, 3, {lengthOffset: 2, delayIncrement: 1 / 3}),
+        }, 3, { lengthOffset: 2, delayIncrement: 1 / 3 }),
         {
             POSITION: [19, 2, 1, 0, -2.5, 0, 0],
             PROPERTIES: {
@@ -1067,7 +1067,7 @@ Class.theConglomerate = {
         {
             POSITION: [24, 5, 1, 0, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, {speed: 2, reload: 2}]), // not sure about damage/penetration/health stats
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, { speed: 2, reload: 2 }]), // not sure about damage/penetration/health stats
                 TYPE: "bullet"
             }
         },
@@ -1138,7 +1138,7 @@ Class.theConglomerate = {
                 SHOOT_SETTINGS: combineStats([g.basic, g.twin]),
                 TYPE: "bullet"
             }
-        }, {delayIncrement: 0.5}),
+        }, { delayIncrement: 0.5 }),
         {
             POSITION: [22, 10, 1, 0, 0, 0, 0],
             PROPERTIES: {
@@ -1187,10 +1187,10 @@ Class.theConglomerate = {
         },
         ...weaponMirror({
             POSITION: [13, 8, 0, -90, 190, 0],
-            TYPE: ["sniper3gun", {INDEPENDENT: true}]
+            TYPE: ["sniper3gun", { INDEPENDENT: true }]
         }),
         {
-            TYPE: ["triangleHat", {COLOR: "grey"}],
+            TYPE: ["triangleHat", { COLOR: "grey" }],
             POSITION: { SIZE: 6, LAYER: 1 }
         }
     ]
@@ -1310,7 +1310,7 @@ Class.worstTank = {
                 SHOOT_SETTINGS: combineStats([g.basic, g.worstTank]),
                 TYPE: "bullet"
             }
-        }], {delayIncrement: 0.2}),
+        }], { delayIncrement: 0.2 }),
         {
             POSITION: {
                 LENGTH: 14,
@@ -1419,7 +1419,7 @@ Class.gunnerDominator = {
 Class.trapperDominator = {
     PARENT: "dominator",
     UPGRADE_LABEL: "Trapper",
-    FACING_TYPE: ["spin", {speed: 0.02}],
+    FACING_TYPE: ["spin", { speed: 0.02 }],
     GUNS: weaponArray([
         {
             POSITION: [4, 3.75, 1, 8, 0, 0, 0]
@@ -1444,7 +1444,7 @@ Class.sanctuary = {
     DISPLAY_SCORE: false,
     LEVEL: 45,
     SIZE: 20,
-    FACING_TYPE: ["spin", {speed: 0.025}],
+    FACING_TYPE: ["spin", { speed: 0.025 }],
     SKILL: skillSet({
         rld: 1.25,
         dam: 1.25,
@@ -1469,7 +1469,7 @@ const sancHealerTiers = [2, 3, 4];
 for (const tier of sancHealerTiers) {
     Class[`sanctuaryHealerTier${sancHealerTiers.indexOf(tier) + 1}`] = {
         PARENT: "sanctuaryHealer",
-        FACING_TYPE: ["spin", {speed: -0.06}],
+        FACING_TYPE: ["spin", { speed: -0.06 }],
         GUNS: weaponArray([
             {
                 POSITION: {
@@ -1503,12 +1503,12 @@ for (const tier of sancTiers) {
         UPGRADE_LABEL: `Tier ${sancIndex + 1}`,
         GUNS: weaponArray([
             {
-                POSITION: {LENGTH: 12, WIDTH: 4}
+                POSITION: { LENGTH: 12, WIDTH: 4 }
             }, {
-                POSITION: {LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12},
+                POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, {shudder: 0.15, health: 7, reload: 1.5, speed: 1}]),
-                    TYPE: ["trap", {BODY: {PUSHABILITY: 0.5}}],
+                    SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]),
+                    TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }],
                     STAT_CALCULATOR: "trap",
                     AUTOFIRE: true
                 }
@@ -1548,35 +1548,35 @@ Class.mothership = {
     },
     HITS_OWN_TYPE: "pushOnlyTeam",
     GUNS:
-    weaponArray([
-        {
-            POSITION: [4.3, 3.1, 1.2, 8, 0, 22.5, 0],
-            PROPERTIES: {
-                MAX_CHILDREN: 2,
-                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
-                TYPE: "drone",
-                AUTOFIRE: true,
-                SYNCS_SKILLS: true,
-                STAT_CALCULATOR: "drone",
-                WAIT_TO_CYCLE: true
+        weaponArray([
+            {
+                POSITION: [4.3, 3.1, 1.2, 8, 0, 22.5, 0],
+                PROPERTIES: {
+                    MAX_CHILDREN: 2,
+                    SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
+                    TYPE: "drone",
+                    AUTOFIRE: true,
+                    SYNCS_SKILLS: true,
+                    STAT_CALCULATOR: "drone",
+                    WAIT_TO_CYCLE: true
+                }
+            }, {
+                POSITION: [4.3, 3.1, 1.2, 8, 0, 45, 1 / 32],
+                PROPERTIES: {
+                    MAX_CHILDREN: 2,
+                    SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
+                    TYPE: ["drone", {
+                        AI: { skynet: true },
+                        INDEPENDENT: true,
+                        BODY: { FOV: 2 }
+                    }],
+                    AUTOFIRE: true,
+                    SYNCS_SKILLS: true,
+                    STAT_CALCULATOR: "drone",
+                    WAIT_TO_CYCLE: true
+                }
             }
-        }, {
-            POSITION: [4.3, 3.1, 1.2, 8, 0, 45, 1 / 32],
-            PROPERTIES: {
-                MAX_CHILDREN: 2,
-                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
-                TYPE: ["drone", {
-                    AI: {skynet: true},
-                    INDEPENDENT: true,
-                    BODY: {FOV: 2}
-                }],
-                AUTOFIRE: true,
-                SYNCS_SKILLS: true,
-                STAT_CALCULATOR: "drone",
-                WAIT_TO_CYCLE: true
-            }
-        }
-    ], 8, {delayIncrement: 1 / 16})
+        ], 8, { delayIncrement: 1 / 16 })
 };
 Class.flagship = {
     PARENT: "mothership",
@@ -1723,7 +1723,8 @@ Class.turkey = {
                 WAIT_TO_CYCLE: true
             }
         },
-        {   POSITION: [4, 5, 1, 10, 0, -105, 0],
+        {
+            POSITION: [4, 5, 1, 10, 0, -105, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
@@ -1808,7 +1809,7 @@ Class.spectator = {
             WIDTH: 0
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.2}, g.fake]),
+            SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.2 }, g.fake]),
             TYPE: "bullet",
             ALPHA: 0,
             IDENTIFIER: "spectatorSelect"
@@ -1880,13 +1881,13 @@ Class.guillotine = {
                 X: 35,
                 LAYER: 1
             },
-            TYPE: ["circleHat", {COLOR: "grey"}]
+            TYPE: ["circleHat", { COLOR: "grey" }]
         }
     ],
     ON: [
         {
             event: "control",
-            handler: ({body}) => {
+            handler: ({ body }) => {
                 const s = body.store;
                 if (!s.selectedEntity) {
                     return;
@@ -1903,17 +1904,17 @@ Class.banHammer = {
     CAN_SELECT_SELF: false,
     TOOLTIP: `Use left click to inspect players and middle click to inspect any entity. Right click to teleport. Press ${key("ability")} to ban the selected player.`,
     GUNS: [
-        {POSITION: [30, 7, 1.3, 0, 0, 0, 0]},
-        {POSITION: [3, 11, 0.75, 7.5, -36, 90, 0]},
-        {POSITION: [3, 11, 0.75, 7.5, 36, -90, 0]},
-        {POSITION: [11, 14, 1, 30.5, 0, 0, 0]},
-        {POSITION: [13, 10.5, -1.2, 0, 0, 0, 0]},
+        { POSITION: [30, 7, 1.3, 0, 0, 0, 0] },
+        { POSITION: [3, 11, 0.75, 7.5, -36, 90, 0] },
+        { POSITION: [3, 11, 0.75, 7.5, 36, -90, 0] },
+        { POSITION: [11, 14, 1, 30.5, 0, 0, 0] },
+        { POSITION: [13, 10.5, -1.2, 0, 0, 0, 0] },
         ...Class.spectator.GUNS
     ],
     ON: [
         {
             event: "control",
-            handler: ({body}) => {
+            handler: ({ body }) => {
                 const selected = body.store.selectedEntity;
                 if (!selected || !selected.isPlayer || !selected.socket) {
                     return;
@@ -1940,7 +1941,7 @@ Class.antiTankMachineGun = {
     PARENT: "dominator",
     LABEL: "Anti-Tank Machine Gun",
     UPGRADE_LABEL: "A.T.M.G.",
-    CONTROLLERS: [["spin", {onlyWhenIdle: true}], "nearestDifferentMaster"],
+    CONTROLLERS: [["spin", { onlyWhenIdle: true }], "nearestDifferentMaster"],
     LEVEL: 45,
     SIZE: 32,
     BODY: {
@@ -1961,21 +1962,21 @@ Class.antiTankMachineGun = {
         {
             POSITION: { LENGTH: 15, WIDTH: 3.0000001192092896, X: -6.556708751634699e-8, Y: 1.5000000596046434, ANGLE: 0 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, { reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: { LENGTH: 15, WIDTH: 3.0000001192092896, X: -6.556708770004402e-8, Y: -1.5000000596046434, ANGLE: 0 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, { reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: { LENGTH: 17.000000476837158, WIDTH: 3.0000001192092896, X: 0, Y: 0, ANGLE: 0 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, { reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2 }]),
                 TYPE: "bullet"
             }
         },
@@ -2016,7 +2017,7 @@ Class.arenaCloser = {
         FOV: 10,
         SPEED: 4
     },
-    SKILL: skillSet({rld: 1, dam: 1, pen: 1, str: 1, spd: 1, atk: 1, hlt: 1, shi: 1, rgn: 1, mob: 1}),
+    SKILL: skillSet({ rld: 1, dam: 1, pen: 1, str: 1, spd: 1, atk: 1, hlt: 1, shi: 1, rgn: 1, mob: 1 }),
     DRAW_HEALTH: false,
     HITS_OWN_TYPE: "never",
     ARENA_CLOSER: true,
@@ -2028,8 +2029,8 @@ Class.arenaCloser = {
                 WIDTH: 10
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.8, recoil: 0.25, health: 1e3, damage: 1e3, pen: 1e3, speed: 3, maxSpeed: 1, range: 1.8, density: 4, spray: 0.25}]),
-                TYPE: ["bullet", {LAYER: 12}]
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.8, recoil: 0.25, health: 1e3, damage: 1e3, pen: 1e3, speed: 3, maxSpeed: 1, range: 1.8, density: 4, spray: 0.25 }]),
+                TYPE: ["bullet", { LAYER: 12 }]
             }
         }
     ]
@@ -2070,7 +2071,7 @@ Class.baseProtector = {
         RESIST: 10000,
         HETERO: 0
     },
-    FACING_TYPE: ["spin", {speed: 0.04}],
+    FACING_TYPE: ["spin", { speed: 0.04 }],
     TURRETS: [
         {
             POSITION: [25, 0, 0, 0, 360, 0],
@@ -2120,7 +2121,7 @@ Class.baseProtector_diep = {
         RESIST: 10000,
         HETERO: 0
     },
-    FACING_TYPE: ["spin", {speed: 0.04}],
+    FACING_TYPE: ["spin", { speed: 0.04 }],
     ALPHA: 0,
     GUNS: [
         {
@@ -2158,7 +2159,7 @@ Class.manager_special = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { reload: 0.05, speed: 2, maxSpeed: 2, damage: 100}]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { reload: 0.05, speed: 2, maxSpeed: 2, damage: 100 }]),
                 TYPE: ["drone", { ARENA_CLOSER: false }],
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",

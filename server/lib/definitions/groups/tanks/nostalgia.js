@@ -1,7 +1,7 @@
 import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, makeRadialAuto, makeWhirlwind, weaponArray, weaponMirror } from "../../facilitators.js";
 import { base, smshskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { placeholder } from "../../presets.js";
+import * as preset from "../../presets.js";
 import { Class } from "../../../../loaders/global.js";
 
 // Tier 1 (Level 15)
@@ -885,7 +885,7 @@ Class.oldRattler = {
     PARENT: "genericTank",
     LABEL: "Old Rattler",
     DANGER: 8,
-    ...placeholder,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {

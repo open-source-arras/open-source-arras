@@ -1,7 +1,7 @@
 import { combineStats, makeAuto, makeTurret, weaponArray, weaponMirror, skillSet } from "../facilitators.js";
 import { base } from "../constants.js";
 import * as g from "../gunvals.js";
-import { shape } from "../presets.js";
+import * as preset from "../presets.js";
 import { Class } from "../../../loaders/global.js";
 
 // Radial Auto Guns
@@ -1054,7 +1054,7 @@ Class.antiTankMachineGunArm = {
 Class.cxATMGArm = {
     PARENT: "genericTank",
     COLOR: Class.cube.COLOR,
-    SHAPE: shape.flatCube,
+    SHAPE: preset.shape.flatCube,
     SKILL_CAP: Array(10).fill(15),
     SKILL: Array(10).fill(15),
     GUNS: [

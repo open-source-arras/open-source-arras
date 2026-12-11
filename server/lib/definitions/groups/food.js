@@ -1,6 +1,6 @@
 import { makeCrasher, makeLaby, makePolychoron, makePolyhedron, makePresent, makeRarities, makeRelic } from "../facilitators.js";
 import { basePolygonDamage, basePolygonHealth } from "../constants.js";
-import { shape } from "../presets.js";
+import * as preset from "../presets.js";
 import { Class } from "../../../loaders/global.js";
 
 // Set the below variable to true to enable the flat 3D shapes from Old Dreadnoughts.
@@ -294,12 +294,12 @@ makeRarities([
     "nonagon"
 ]);
 
-let cube_shape = shape.flatCube;
-let tetrahedron_shape = shape.flatTetrahedron;
-let octahedron_shape = shape.flatOctahedron;
-let dodecahedron_shape = shape.flatDodecahedron;
-let icosahedron_shape = shape.flatIcosahedron;
-let tesseract_shape = shape.flatTesseract;
+let cube_shape = preset.shape.flatCube;
+let tetrahedron_shape = preset.shape.flatTetrahedron;
+let octahedron_shape = preset.shape.flatOctahedron;
+let dodecahedron_shape = preset.shape.flatDodecahedron;
+let icosahedron_shape = preset.shape.flatIcosahedron;
+let tesseract_shape = preset.shape.flatTesseract;
 if (!classic_3D_shapes) {
     const phi = (1 + Math.sqrt(5)) / 2;
     cube_shape = makePolyhedron({
@@ -335,7 +335,7 @@ if (!classic_3D_shapes) {
         VERTEXES_SCALE: 0.1
     });
     octahedron_shape = makePolyhedron({
-        FACES: (function() {
+        FACES: (function () {
             const x = 3 / (2 * Math.sqrt(2));
             const y = 3 / 2;
             return [
@@ -353,7 +353,7 @@ if (!classic_3D_shapes) {
         VERTEXES_SCALE: 0.1
     });
     dodecahedron_shape = makePolyhedron({
-        FACES: (function() {
+        FACES: (function () {
             let x = 1;
             let y = 1 / phi;
             let z = 2 - phi;
@@ -453,7 +453,7 @@ if (!classic_3D_shapes) {
         VERTEXES_SCALE: 0.1
     });
     icosahedron_shape = makePolyhedron({
-        FACES: (function() {
+        FACES: (function () {
             let x = 1 / 2;
             let y = 1 / (2 * phi);
             x *= 3;
@@ -567,12 +567,12 @@ if (!classic_3D_shapes) {
     });
     tesseract_shape = makePolychoron({
         VERTEXES: [
-            [-1, 1, 1, 1],   [1, 1, 1, 1],
-            [1, -1, 1, 1],   [-1, -1, 1, 1],
-            [-1, 1, -1, 1],  [1, 1, -1, 1],
-            [1, -1, -1, 1],  [-1, -1, -1, 1],
-            [-1, 1, 1, -1],  [1, 1, 1, -1],
-            [1, -1, 1, -1],  [-1, -1, 1, -1],
+            [-1, 1, 1, 1], [1, 1, 1, 1],
+            [1, -1, 1, 1], [-1, -1, 1, 1],
+            [-1, 1, -1, 1], [1, 1, -1, 1],
+            [1, -1, -1, 1], [-1, -1, -1, 1],
+            [-1, 1, 1, -1], [1, 1, 1, -1],
+            [1, -1, 1, -1], [-1, -1, 1, -1],
             [-1, 1, -1, -1], [1, 1, -1, -1],
             [1, -1, -1, -1], [-1, -1, -1, -1]
         ],

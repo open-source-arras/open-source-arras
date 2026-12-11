@@ -1,7 +1,7 @@
 import { combineStats, makeAuto, weaponArray, weaponMirror } from "../facilitators.js";
 import { base } from "../constants.js";
 import * as g from "../gunvals.js";
-import { shape } from "../presets.js";
+import * as preset from "../presets.js";
 import { Entity } from "../../../game/entities/entity.js";
 import { clamp } from "../../util.js";
 import { entities, Class } from "../../../loaders/global.js";
@@ -12,7 +12,7 @@ Class.casing = {
     LABEL: "Shell",
     TYPE: "swarm"
 };
-Class.developerBullet = {PARENT: "bullet", SHAPE: [[-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]]};
+Class.developerBullet = { PARENT: "bullet", SHAPE: [[-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]] };
 Class.flare = {
     PARENT: "growBullet",
     LABEL: "Flare",
@@ -20,11 +20,11 @@ Class.flare = {
 };
 Class.growBullet = {
     PARENT: "bullet",
-    MOTION_TYPE: ["grow", {speed: 0.75}]
+    MOTION_TYPE: ["grow", { speed: 0.75 }]
 };
 Class.masterBullet = {
     PARENT: "missile",
-    FACING_TYPE: ["spin", {speed: 2}],
+    FACING_TYPE: ["spin", { speed: 2 }],
     MOTION_TYPE: "motor",
     HAS_NO_RECOIL: false,
     DIE_AT_RANGE: false,
@@ -79,7 +79,7 @@ Class.masterBullet = {
 Class.satelliteBullet = {
     PARENT: "bullet",
     ANGLE: 90,
-    CONTROLLERS: [["whirlwind", {useOwnMaster: true}]],
+    CONTROLLERS: [["whirlwind", { useOwnMaster: true }]],
     HAS_NO_RECOIL: true,
     AI: {
         SPEED: 2
@@ -88,10 +88,10 @@ Class.satelliteBullet = {
         const output = [];
         for (let i = 0; i < 2; i++) {
             output.push({
-                POSITION: {WIDTH: 16, LENGTH: 1, DELAY: 0},
+                POSITION: { WIDTH: 16, LENGTH: 1, DELAY: 0 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.satellite, {reload: 0}]),
-                    TYPE: ["satellite", {ANGLE: i * 180, INDEPENDENT: true}],
+                    SHOOT_SETTINGS: combineStats([g.satellite, { reload: 0 }]),
+                    TYPE: ["satellite", { ANGLE: i * 180, INDEPENDENT: true }],
                     MAX_CHILDREN: 1,
                     AUTOFIRE: true,
                     SYNCS_SKILLS: false,
@@ -104,7 +104,7 @@ Class.satelliteBullet = {
 };
 Class.speedBullet = {
     PARENT: "bullet",
-    MOTION_TYPE: ["glide", {damp: -0.0125}]
+    MOTION_TYPE: ["glide", { damp: -0.0125 }]
 };
 Class.spiralBulletSegment = {
     PARENT: "bullet",
@@ -115,7 +115,7 @@ Class.spiralBullet = {
     ON: [
         {
             event: "tick",
-            handler: ({body}) => {
+            handler: ({ body }) => {
                 const numOfSegments = 4;
                 const segmentClass = "spiralBulletSegment";
 
@@ -158,7 +158,7 @@ Class.pythonBullet = {
     ON: [
         {
             event: "tick",
-            handler: ({body}) => {
+            handler: ({ body }) => {
                 const numOfSegments = 8;
                 const segmentClass = "spiralBulletSegment";
 
@@ -216,7 +216,7 @@ Class.undertowBullet = {
                             instance.velocity.x += clamp(body.x - instance.x, -90, 90) * instance.damp * forceMulti;//0.05
                             instance.velocity.y += clamp(body.y - instance.y, -90, 90) * instance.damp * forceMulti;//0.05
                             if (instance.type != "undertowEffect" && instance.type != "bullet" && instance.type != "swarm" && instance.type != "drone" && instance.type != "trap" && instance.type != "dominator") {
-                                const o = new Entity({x: instance.x, y: instance.y});
+                                const o = new Entity({ x: instance.x, y: instance.y });
                                 o.define("undertowEffect");
                                 o.team = body.team;
                                 o.color = instance.color;
@@ -266,7 +266,7 @@ Class.assemblerEffect = {
 };
 Class.cxATMGBullet = {
     PARENT: "bullet",
-    SHAPE: shape.flatCube
+    SHAPE: preset.shape.flatCube
 };
 
 // Missiles
@@ -280,7 +280,7 @@ Class.missile = {
             POSITION: [14, 6, 1, 0, -2, 130, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {speed: 1.3, maxSpeed: 1.3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { speed: 1.3, maxSpeed: 1.3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster",
                 WAIT_TO_CYCLE: true
@@ -290,7 +290,7 @@ Class.missile = {
             POSITION: [14, 6, 1, 0, 2, 230, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {speed: 1.3, maxSpeed: 1.3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { speed: 1.3, maxSpeed: 1.3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster",
                 WAIT_TO_CYCLE: true
@@ -305,7 +305,7 @@ Class.hypermissile = {
             POSITION: [14, 6, 1, 0, -2, 150, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster"
             }
@@ -314,7 +314,7 @@ Class.hypermissile = {
             POSITION: [14, 6, 1, 0, 2, 210, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster"
             }
@@ -323,7 +323,7 @@ Class.hypermissile = {
             POSITION: [14, 6, 1, 0, -2, 90, 0.5],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }]
             }
         },
@@ -331,7 +331,7 @@ Class.hypermissile = {
             POSITION: [14, 6, 1, 0, 2, 270, 0.5],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }]
             }
         }
@@ -353,12 +353,12 @@ Class.launcherMissile = {
 };
 Class.spinmissile = {
     PARENT: "missile",
-    FACING_TYPE: ["spin", {speed: 0.2}],
+    FACING_TYPE: ["spin", { speed: 0.2 }],
     GUNS: weaponArray({
         POSITION: [14, 8, 1, 0, 0, 0, 0.5],
         PROPERTIES: {
             AUTOFIRE: true,
-            SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {reload: 0.6, size: 1.1, shudder: 0.3}]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { reload: 0.6, size: 1.1, shudder: 0.3 }]),
             TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
             STAT_CALCULATOR: "thruster",
             WAIT_TO_CYCLE: true
@@ -371,7 +371,7 @@ Class.hyperspinmissile = {
         POSITION: [14, 8, 1, 0, 0, 0, 0],
         PROPERTIES: {
             AUTOFIRE: true,
-            SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {size: 1.1}]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { size: 1.1 }]),
             TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
             STAT_CALCULATOR: "thruster"
         }
@@ -398,7 +398,7 @@ Class.hive = {
             STAT_CALCULATOR: "swarm",
             AUTOFIRE: true
         }
-    }, 5, {delayIncrement: 0.2})
+    }, 5, { delayIncrement: 0.2 })
 };
 Class.protoHive = {
     PARENT: "bullet",
@@ -419,7 +419,7 @@ Class.protoHive = {
             STAT_CALCULATOR: "swarm",
             AUTOFIRE: true
         }
-    }, 3, {delayIncrement: 1 / 3})
+    }, 3, { delayIncrement: 1 / 3 })
 };
 Class.hyperHive = {
     PARENT: "bullet",
@@ -440,7 +440,7 @@ Class.hyperHive = {
             STAT_CALCULATOR: "swarm",
             AUTOFIRE: true
         }
-    }, 7, {delayIncrement: 1 / 7})
+    }, 7, { delayIncrement: 1 / 7 })
 };
 Class.snake = {
     PARENT: "missile",
@@ -536,7 +536,7 @@ Class.kronosMissile = {
             POSITION: [4, 6, 1.6, 13, 0, 90, 0.5],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.trap, g.lowPower, {reload: 2, speed: 1.3, maxSpeed: 1.3, range: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.lowPower, { reload: 2, speed: 1.3, maxSpeed: 1.3, range: 0.5 }]),
                 TYPE: ["trap", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "trap"
             }
@@ -544,7 +544,7 @@ Class.kronosMissile = {
             POSITION: [4, 6, 1.6, 13, 0, -90, 0.5],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.trap, g.lowPower, {reload: 2, speed: 1.3, maxSpeed: 1.3, range: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.lowPower, { reload: 2, speed: 1.3, maxSpeed: 1.3, range: 0.5 }]),
                 TYPE: ["trap", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "trap"
             }
@@ -552,7 +552,7 @@ Class.kronosMissile = {
             POSITION: [14, 6, 1, 0, -2, 150, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {speed: 1.3, maxSpeed: 1.3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { speed: 1.3, maxSpeed: 1.3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster"
             }
@@ -560,7 +560,7 @@ Class.kronosMissile = {
             POSITION: [14, 6, 1, 0, 2, 210, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {speed: 1.3, maxSpeed: 1.3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { speed: 1.3, maxSpeed: 1.3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster"
             }
@@ -630,7 +630,7 @@ Class.healerSanctuaryBullet = {
 };
 
 // Drones
-Class.bigBall = {PARENT: "drone", SHAPE: 8};
+Class.bigBall = { PARENT: "drone", SHAPE: 8 };
 Class.sunchip = {
     PARENT: "drone",
     SHAPE: 4,
@@ -645,15 +645,15 @@ Class.sunchip = {
     },
     DRAW_HEALTH: false
 };
-Class.eggchip = {PARENT: "sunchip", NECRO: [0], SHAPE: 0};
-Class.pentachip = {PARENT: "sunchip", NECRO: [5], SHAPE: 5};
+Class.eggchip = { PARENT: "sunchip", NECRO: [0], SHAPE: 0 };
+Class.pentachip = { PARENT: "sunchip", NECRO: [5], SHAPE: 5 };
 
 // Mystical Drones
-Class.summonerDrone = {PARENT: "sunchip", NECRO: false};
-Class.sorcererDrone = {...Class.summonerDrone, SHAPE: 0};
-Class.enchantressDrone = {...Class.summonerDrone, SHAPE: 3};
-Class.exorcistorDrone = {...Class.summonerDrone, SHAPE: 5};
-Class.shamanDrone = {...Class.summonerDrone, SHAPE: 6};
+Class.summonerDrone = { PARENT: "sunchip", NECRO: false };
+Class.sorcererDrone = { ...Class.summonerDrone, SHAPE: 0 };
+Class.enchantressDrone = { ...Class.summonerDrone, SHAPE: 3 };
+Class.exorcistorDrone = { ...Class.summonerDrone, SHAPE: 5 };
+Class.shamanDrone = { ...Class.summonerDrone, SHAPE: 6 };
 
 // Minions
 Class.genericMinion = {
@@ -721,7 +721,7 @@ Class.tinyMinion = {
         PUSHABILITY: 0.5,
         FOV: 1.5
     },
-    AI: {BLIND: true},
+    AI: { BLIND: true },
     GUNS: [
         {
             POSITION: [17, 9, 1, 0, 0, 0, 0],
@@ -771,7 +771,7 @@ Class.desmosMinion = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.desmos]),
-                TYPE: ["bullet", {CONTROLLERS: ["snake"]}]
+                TYPE: ["bullet", { CONTROLLERS: ["snake"] }]
             }
         },
         ...weaponMirror({
@@ -791,7 +791,7 @@ Class.wranglerMinion = {
     ON: [
         {
             event: "tick",
-            handler: ({body}) => {
+            handler: ({ body }) => {
                 const numOfSegments = 2;
                 const segmentClass = "genericEntity";
 
@@ -842,7 +842,7 @@ Class.satellite_old = {
 Class.squareSatellite = { PARENT: "satellite", SHAPE: 4 };
 
 // Traps
-Class.autoTrap = makeAuto("trap", "Auto-Trap", {type: "droneAutoTurret"}); //sorta counts
+Class.autoTrap = makeAuto("trap", "Auto-Trap", { type: "droneAutoTurret" }); //sorta counts
 Class.satelliteTrap = {
     PARENT: "trap",
     ANGLE: 60,
@@ -855,10 +855,10 @@ Class.satelliteTrap = {
         const output = [];
         for (let i = 0; i < 3; i++) {
             output.push({
-                POSITION: {WIDTH: 16, LENGTH: 1, DELAY: 0},
+                POSITION: { WIDTH: 16, LENGTH: 1, DELAY: 0 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.satellite, {reload: 0}]),
-                    TYPE: ["satellite", {ANGLE: i * 120, INDEPENDENT: true}],
+                    SHOOT_SETTINGS: combineStats([g.satellite, { reload: 0 }]),
+                    TYPE: ["satellite", { ANGLE: i * 120, INDEPENDENT: true }],
                     MAX_CHILDREN: 1,
                     AUTOFIRE: true,
                     SYNCS_SKILLS: false,
@@ -1190,7 +1190,7 @@ const averageMinionStats = {
         SPEED: 1.8,
         ACCELERATION: 0.5
     },
-    AI: {BLIND: true},
+    AI: { BLIND: true },
     CLEAR_ON_MASTER_UPGRADE: true,
     GIVE_KILL_MESSAGE: false,
     CONTROLLERS: [
@@ -1209,7 +1209,7 @@ Class.average4tdmScoreOctoTank = {
     FACING_TYPE: "spin",
     LABEL: "Octo Tank",
     GUNS: weaponArray([
-    // Must be kept like this to preserve visual layering
+        // Must be kept like this to preserve visual layering
         {
             POSITION: {
                 LENGTH: 18,
@@ -1247,8 +1247,8 @@ Class.average4tdmScoreSpike = {
     },
     ...averageMinionStats,
     TURRETS: weaponArray([{
-        TYPE: ["triangleHat_spin", {COLOR: "black"}],
-        POSITION: {SIZE: 18}
+        TYPE: ["triangleHat_spin", { COLOR: "black" }],
+        POSITION: { SIZE: 18 }
     }], 4)
 };
 Class.average4tdmScoreCyclone = {
@@ -1410,7 +1410,7 @@ Class.averageL39HuntMegaSmasher = {
     ...averageMinionStats,
     TURRETS: [
         {
-            TYPE: ["hexagonHat_spin", {COLOR: "black"}],
+            TYPE: ["hexagonHat_spin", { COLOR: "black" }],
             POSITION: { SIZE: 25 }
         }
     ]
@@ -1519,7 +1519,7 @@ Class.averageL39HuntSeptaTrapper = {
                     AUTOFIRE: true
                 }
             }
-        ], {delayOverflow: true})
+        ], { delayOverflow: true })
     ]
 };
 Class.averageL39HuntSurfer = {
