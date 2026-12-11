@@ -157,7 +157,11 @@ async function handleCommand(input) {
         return single(embed);
     }
     if (first === "saves") {
-        let rows = saves.listByUser(authorId);
+        let list = await saveOp(control, "list", { discordId: authorId });
+        if (!list.ok) {
+            return saveFailed(authorName, "saves", list);
+        }
+        let rows = list.saves || [];
         let n = rows.length;
         let header = n === 1 ? "You have 1 claimed code:" : `You have ${n} claimed codes:`;
         if (n === 0) {
