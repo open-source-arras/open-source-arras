@@ -212,21 +212,28 @@ async function handleCommand(input) {
         );
         return single(embed);
     }
-    if (first === "discard" || first === "reinstate") {
+    if (first === "discard") {
         let inner = text.normalizeCode(tokens.slice(1).join(" "));
         if (!inner || !text.validCode(inner)) {
-            return single(embeds.errorEmbed(authorName, "Invalid code format", first));
+            return single(embeds.errorEmbed(authorName, "Invalid code format", "discard"));
+        }
+        let result = await saveOp(control, "discard", { code: inner, discordId: authorId });
+        if (!result.ok) {
+            return saveFailed(authorName, "discard", result);
+        }
+        return single(embeds.base(authorName).setDescription("Code discarded successfully!"));
+    }
+    if (first === "reinstate") {
+        let inner = text.normalizeCode(tokens.slice(1).join(" "));
+        if (!inner || !text.validCode(inner)) {
+            return single(embeds.errorEmbed(authorName, "Invalid code format", "reinstate"));
         }
         let row = saves.get(text.codeHash(inner));
         if (!row) {
-            return single(embeds.errorEmbed(authorName, "Unknown save code", first));
+            return single(embeds.errorEmbed(authorName, "Unknown save code", "reinstate"));
         }
         if (row.discord_id !== authorId) {
-            return denied(authorName, first);
-        }
-        if (first === "discard") {
-            saves.discard(row.code_hash);
-            return single(embeds.base(authorName).setDescription("Code discarded successfully!"));
+            return denied(authorName, "reinstate");
         }
         if (!row.used) {
             return single(embeds.errorEmbed(authorName, "Code is not used", "reinstate"));
