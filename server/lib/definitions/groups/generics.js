@@ -1,6 +1,6 @@
 import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "../facilitators.js";
 import { base, dfltskl, smshskl, statnames } from "../constants.js";
-import { basic } from "../gunvals.js";
+import * as g from "../gunvals.js";
 import { clamp } from "../../util.js";
 import { Config, entities, Class } from "../../../loaders/global.js";
 
@@ -727,7 +727,7 @@ for (let i = 0; i < 60; i++) {
         },
         PROPERTIES: {
             SHOOT_SETTINGS: combineStats([
-                basic,
+                g.basic,
                 { shudder: 0, speed: 2.7, spray: 0, reload: 0.8, recoil: 0, range: 0.15 }
             ]),
             SYNCS_SKILLS: true,
@@ -770,7 +770,7 @@ for (let i = 0; i < 2; i++) {
             DELAY: i
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, {damage: 0, speed: 0, maxSpeed: 0, reload: 0.4, recoil: 0, size: 3}]),
+            SHOOT_SETTINGS: combineStats([g.basic, {damage: 0, speed: 0, maxSpeed: 0, reload: 0.4, recoil: 0, size: 3}]),
             TYPE: "portalAura",
             SYNCS_SKILLS: true,
             AUTOFIRE: true,

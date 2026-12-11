@@ -1,8 +1,7 @@
 import { combineStats, makeMenu, removeUpgrades } from "../../facilitators.js";
 import { base } from "../../constants.js";
-import { basic } from "../../gunvals.js";
-import { Config } from "../../../../loaders/global.js";
-import { Class } from "../../../../loaders/global.js";
+import * as g from "../../gunvals.js";
+import { Config, Class } from "../../../../loaders/global.js";
 
 let dreadnought = "dreadnought_dreadsV2";
 if (Config.classic_food) {
@@ -111,7 +110,7 @@ Class.menu_healers = makeMenu("Healer Menu", {
                 ASPECT: -1.4
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic]),
+                SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: ["bullet", {
                     TURRETS: [
                         {
@@ -478,7 +477,7 @@ Class.menu_youtuber = {
     },
     PROPS: [
         {
-            TYPE: ["triangleHat", {COLOR: "pureWhite"}],
+            TYPE: ["triangleHat", { COLOR: "pureWhite" }],
             POSITION: {
                 SIZE: 6,
                 LAYER: 1,
@@ -495,8 +494,8 @@ Class.menu_youtuber = {
                 ASPECT: 1
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic]),
-                TYPE: ["bullet", {COLOR: "#FFFFFF"}]
+                SHOOT_SETTINGS: combineStats([g.basic]),
+                TYPE: ["bullet", { COLOR: "#FFFFFF" }]
             }
         }
     ]
@@ -523,7 +522,7 @@ Class.menu_miscRetrograde = makeMenu("Misc Retrograde", {
     ]
 });
 if (Config.retrograde && enable_retrograde_menu) {
-    Config.daily_tank =  {
+    Config.daily_tank = {
         tank: "menu_retrograde",
         tier: 3,
         ads: false
@@ -554,19 +553,22 @@ Class.menu_armsRace = makeMenu("Special AR Tanks", {
     ]
 });
 Class.menu_editedArmsRace = makeMenu("Edited AR Tanks",
-    { boxLabel: "Edited AR",
+    {
+        boxLabel: "Edited AR",
         upgrades: ["oldBand", "oldHewnTriple"]
     }
 );
 
 Class.menu_changedArmsRace = makeMenu("Old AR Tank Designs",
-    { boxLabel: "Old AR",
+    {
+        boxLabel: "Old AR",
         upgrades: [/*"oldDustStorm", "oldGrazer",*/"oldRattler"]
     }
 );
 
 Class.menu_removedArmsRace = makeMenu("Removed AR Tanks",
-    { boxLabel: "Unused AR",
+    {
+        boxLabel: "Unused AR",
         upgrades: ["aeronaut", "autoProdigy", "duster", "shikra", "virago"]
     }
 );

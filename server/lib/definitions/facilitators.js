@@ -2,7 +2,7 @@ import { Entity } from "../../game/entities/entity.js";
 import { ensureIsClass, Class, Config } from "../../loaders/global.js";
 import { getReversedJackpot } from "../util.js";
 import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./constants.js";
-import { swarm, battleship, basic, flankGuard, triAngle, thruster, trap, triAngleFront, minion, spawner, drone, honcho, pelleter, power, twin, overseer, satellite, autoTurret, aura, doper } from "./gunvals.js";
+import * as g from "./gunvals.js";
 const skcnv = {
     atk: 6,
     spd: 4,
@@ -452,13 +452,13 @@ export function makeBattle(type, name = -1, options = {}) {
 
     const spawners = [];
     const guidedSpawnerProperties = {
-        SHOOT_SETTINGS: combineStats([swarm, battleship, ...stats]),
+        SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, ...stats]),
         TYPE: ["swarm", {INDEPENDENT: independent}],
         STAT_CALCULATOR: "swarm",
         LABEL: "Guided"
     };
     const autoSpawnerProperties = {
-        SHOOT_SETTINGS: combineStats([swarm, ...stats]),
+        SHOOT_SETTINGS: combineStats([g.swarm, ...stats]),
         TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
         STAT_CALCULATOR: "swarm",
         LABEL: "Autonomous"
@@ -532,7 +532,7 @@ export function makeBird(type, name = -1, options = {}) {
                 DELAY: 0.1
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster, { recoil: backRecoil }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster, { recoil: backRecoil }]),
                 TYPE: "bullet",
                 LABEL: "thruster"
             }
@@ -556,7 +556,7 @@ export function makeBird(type, name = -1, options = {}) {
                     ANGLE: 180
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster, trap, { recoil: backRecoil }]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster, g.trap, { recoil: backRecoil }]),
                     TYPE: "trap",
                     LABEL: "thruster"
                 }
@@ -570,7 +570,7 @@ export function makeBird(type, name = -1, options = {}) {
                     DELAY: 0.6
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster, { recoil: backRecoil }]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster, { recoil: backRecoil }]),
                     TYPE: "bullet",
                     LABEL: "thruster"
                 }
@@ -586,7 +586,7 @@ export function makeBird(type, name = -1, options = {}) {
                 DELAY: 0.6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster, { recoil: backRecoil }/*, g.bitsmall*/]), // leaked jimmy (bird crowbar) code has "g.bitsmall" (whatever that does) on the side birds
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster, { recoil: backRecoil }/*, g.bitsmall*/]), // leaked jimmy (bird crowbar) code has "g.bitsmall" (whatever that does) on the side birds
                 TYPE: "bullet",
                 LABEL: "thruster"
             }
@@ -603,7 +603,7 @@ export function makeBird(type, name = -1, options = {}) {
                 ANGLE: -90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm]),
+                SHOOT_SETTINGS: combineStats([g.swarm]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
@@ -618,7 +618,7 @@ export function makeBird(type, name = -1, options = {}) {
                 ANGLE: 90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, triAngleFront]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
                 TYPE: "bullet",
                 LABEL: "Side"
             }
@@ -637,7 +637,7 @@ export function makeBird(type, name = -1, options = {}) {
             gun.PROPERTIES.ALT_FIRE = true;
             // Nerf front barrels
             if (gun.PROPERTIES.SHOOT_SETTINGS) {
-                gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, flankGuard, triAngle, triAngleFront, {recoil: frontRecoilFactor}]);
+                gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, g.flankGuard, g.triAngle, g.triAngleFront, {recoil: frontRecoilFactor}]);
             }
         }
     }
@@ -670,7 +670,7 @@ export function makeCap(type, name = -1, options = {}) {
 
     const spawners = [];
     const spawnerProperties = {
-        SHOOT_SETTINGS: combineStats([minion, spawner]),
+        SHOOT_SETTINGS: combineStats([g.minion, g.spawner]),
         TYPE: ["minion", {INDEPENDENT: independent}],
         STAT_CALCULATOR: "drone",
         AUTOFIRE: true,
@@ -843,7 +843,7 @@ export function makeFore(type, name = -1, options = {}) {
     ];
     const spawners = [];
     const spawnerProperties = {
-        SHOOT_SETTINGS: combineStats([drone, honcho, ...stats]),
+        SHOOT_SETTINGS: combineStats([g.drone, g.honcho, ...stats]),
         TYPE: [droneType, {INDEPENDENT: independent}],
         AUTOFIRE: true,
         SYNCS_SKILLS: true,
@@ -924,7 +924,7 @@ export function makeGuard(type, name = -1, options = {}) {
                     X: 13
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([trap]),
+                    SHOOT_SETTINGS: combineStats([g.trap]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -958,7 +958,7 @@ export function makeGuard(type, name = -1, options = {}) {
         for (const gun of output.GUNS) {
             if (gun.PROPERTIES) {
                 if (gun.PROPERTIES.SHOOT_SETTINGS) {
-                    gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, flankGuard, flankGuard]);
+                    gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, g.flankGuard, g.flankGuard]);
                 }
             }
         }
@@ -988,7 +988,7 @@ export function makeGunner(type, name = -1, options  = {}) {
                 ANGLE: 180
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, {recoil: 4}, {recoil: 1.8}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, g.twin, {recoil: 4}, {recoil: 1.8}]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5})
@@ -1034,7 +1034,7 @@ export function makeOver(type, name = -1, options = {}) {
 
     const spawners = [];
     const spawnerProperties = {
-        SHOOT_SETTINGS: combineStats([drone, overseer, ...stats]),
+        SHOOT_SETTINGS: combineStats([g.drone, g.overseer, ...stats]),
         TYPE: ["drone", {INDEPENDENT: independent}],
         AUTOFIRE: true,
         SYNCS_SKILLS: true,
@@ -1268,7 +1268,7 @@ export function makeWhirlwind(type, options = {}) {
         satellites.push({
             POSITION: {WIDTH: options.satelliteSize ??= 6, LENGTH: 1},
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([satellite, ...options.extraStats ??= [{}], {recoil: 0}]),
+                SHOOT_SETTINGS: combineStats([g.satellite, ...options.extraStats ??= [{}], {recoil: 0}]),
                 TYPE: [options.satelliteType ??= "satellite", {ANGLE: i * (360 / options.satellites)}],
                 MAX_CHILDREN: 1,
                 AUTOFIRE: true,
@@ -1282,7 +1282,7 @@ export function makeWhirlwind(type, options = {}) {
             satellites.push({
                 POSITION: {WIDTH: options.satelliteSize ??= 6, LENGTH: 1},
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([satellite, ...options.extraStats ??= [{}], {recoil: 0}]),
+                    SHOOT_SETTINGS: combineStats([g.satellite, ...options.extraStats ??= [{}], {recoil: 0}]),
                     TYPE: [options.satelliteType ??= "satellite", {ANGLE: i * (360 / options.satellites), CONTROLLERS: [["orbit", {invert: true}]]}],
                     MAX_CHILDREN: 1,
                     AUTOFIRE: true,
@@ -1348,7 +1348,7 @@ export function makeMenu(name = -1, options = {}) {
                     ASPECT: -1.4
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic]),
+                    SHOOT_SETTINGS: combineStats([g.basic]),
                     TYPE: "bullet"
                 }
             }
@@ -1413,7 +1413,7 @@ export function makeRadialAuto(type, options = {}) {
                 continue;
             }
 
-            gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, autoTurret, ...extraStats]);
+            gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, g.autoTurret, ...extraStats]);
         }
     }
 
@@ -1492,7 +1492,7 @@ export function makeAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraCo
                     WIDTH: 20
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([aura, { size: sizeFactor, damage: damageFactor }]),
+                    SHOOT_SETTINGS: combineStats([g.aura, { size: sizeFactor, damage: damageFactor }]),
                     TYPE: [auraType, {COLOR: auraColor, ALPHA: opacity}],
                     MAX_CHILDREN: 1,
                     AUTOFIRE: true,
@@ -1564,7 +1564,7 @@ export function makeTurret(type, options = {}) {
     }
 
     const GUNS = type.GUNS;
-    let extraStats = options.extraStats ?? [autoTurret];
+    let extraStats = options.extraStats ?? [g.autoTurret];
     if (!Array.isArray(extraStats)) {
         extraStats = [extraStats];
     }
@@ -2138,7 +2138,7 @@ export function makeDope(type, name = -1, options = {}) {
 
     const spawners = [];
     const spawnerProperties = {
-        SHOOT_SETTINGS: combineStats([drone, doper]),
+        SHOOT_SETTINGS: combineStats([g.drone, g.doper]),
         TYPE: ["drone", {INDEPENDENT: independent}],
         STAT_CALCULATOR: "drone",
         AUTOFIRE: true,
@@ -2228,7 +2228,7 @@ export function makeBomber(baseTank, newName, options = {}) {
                 DELAY: 0.1
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
                 TYPE: "bullet",
                 LABEL: "Wing"
             }
@@ -2242,7 +2242,7 @@ export function makeBomber(baseTank, newName, options = {}) {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, triAngleFront]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
                 TYPE: "bullet",
                 LABEL: "Front"
             }

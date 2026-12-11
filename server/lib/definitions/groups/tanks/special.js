@@ -1,6 +1,6 @@
 import { combineStats, skillSet, makeAuto, makeRadialAuto, weaponArray, weaponMirror, weaponStack } from "../../facilitators.js";
 import { base, dfltskl, statnames } from "../../constants.js";
-import { satellite, drone, overseer, trap, setTrap, bigBalls, basic, twin, gunner, cyclone, spam, op, machineShot, sniper, assassin, pounder, destroyer, annihilator, flankGuard, triAngle, thruster, swarm, pelleter, artillery, minigun, power, weak, honcho, bigCheese, triplet, quintuplet, worstTank, destroyerDominator, gunnerDominator, trapperDominator, healer, mothership, fake } from "../../gunvals.js";
+import * as g from "../../gunvals.js";
 import { shape, makeAuto as _makeAuto } from "../../presets.js";
 import { key, entities } from "../../../../loaders/global.js";
 import "./main.js";
@@ -31,7 +31,7 @@ Class.aeolus = {
                 output.push({
                     POSITION: { WIDTH: 4, LENGTH: 1, DELAY: 0, ANGLE: i * 40 },
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([satellite, { reload: 14 }]),
+                        SHOOT_SETTINGS: combineStats([g.satellite, { reload: 14 }]),
                         TYPE: ["satellite", {
                             ANGLE: 45 * i + (j * 40), CAN_GO_OUTSIDE_ROOM: true, CONTROLLERS: [["advancedOrbit", {
                                 offset: 1, invertRotation: false, spinMulti: 0.25, invertDistance: false, gradualSpin: 0.5, ovalLengthMulti: 1, ovalWidthMulti: 1, rotation: -45 * i
@@ -50,7 +50,7 @@ Class.aeolus = {
                 output.push({
                     POSITION: { WIDTH: 4, LENGTH: 1, DELAY: 0, ANGLE: i * (360 / 11) },
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([satellite, { reload: 14 }]),
+                        SHOOT_SETTINGS: combineStats([g.satellite, { reload: 14 }]),
                         TYPE: ["satellite", {
                             ANGLE: 45 * i + (j * (360 / 11)), CAN_GO_OUTSIDE_ROOM: true, CONTROLLERS: [["advancedOrbit", {
                                 offset: 5 / 3, invertRotation: false, spinMulti: -0.25, invertDistance: false, gradualSpin: -0.625, ovalLengthMulti: 1, ovalWidthMulti: 1, rotation: -45 * i
@@ -69,7 +69,7 @@ Class.aeolus = {
                 output.push({
                     POSITION: { WIDTH: 4, LENGTH: 1, DELAY: 0, ANGLE: i * (360 / 13) },
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([satellite, { reload: 14 }]),
+                        SHOOT_SETTINGS: combineStats([g.satellite, { reload: 14 }]),
                         TYPE: ["satellite", {
                             ANGLE: 45 * i + (j * (360 / 13)), CAN_GO_OUTSIDE_ROOM: true, CONTROLLERS: [["advancedOrbit", {
                                 offset: 7 / 3, invertRotation: false, spinMulti: 0.25, invertDistance: false, gradualSpin: 0.75, ovalLengthMulti: 1, ovalWidthMulti: 1, rotation: -45 * i
@@ -88,7 +88,7 @@ Class.aeolus = {
                 output.push({
                     POSITION: { WIDTH: 4, LENGTH: 1, DELAY: 0, ANGLE: i * (360 / 15) },
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([satellite, { reload: 14 }]),
+                        SHOOT_SETTINGS: combineStats([g.satellite, { reload: 14 }]),
                         TYPE: ["satellite", {
                             ANGLE: 45 * i + (j * (360 / 15)), CAN_GO_OUTSIDE_ROOM: true, CONTROLLERS: [["advancedOrbit", {
                                 offset: 9 / 3, invertRotation: false, spinMulti: -0.25, invertDistance: false, gradualSpin: -0.875, ovalLengthMulti: 1, ovalWidthMulti: 1, rotation: -45 * i
@@ -107,7 +107,7 @@ Class.aeolus = {
                 output.push({
                     POSITION: { WIDTH: 4, LENGTH: 1, DELAY: 0, ANGLE: i * (360 / 17) },
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([satellite, { reload: 14 }]),
+                        SHOOT_SETTINGS: combineStats([g.satellite, { reload: 14 }]),
                         TYPE: ["satellite", {
                             ANGLE: 45 * i + (j * (360 / 17)), CAN_GO_OUTSIDE_ROOM: true, CONTROLLERS: [["advancedOrbit", {
                                 offset: 11 / 3, invertRotation: false, spinMulti: 0.25, invertDistance: false, gradualSpin: 1, ovalLengthMulti: 1, ovalWidthMulti: 1, rotation: -45 * i
@@ -126,7 +126,7 @@ Class.aeolus = {
                 output.push({
                     POSITION: { WIDTH: 4, LENGTH: 1, DELAY: 0, ANGLE: i * (360 / 19) },
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([satellite, { reload: 14 }]),
+                        SHOOT_SETTINGS: combineStats([g.satellite, { reload: 14 }]),
                         TYPE: ["satellite", {
                             ANGLE: 45 * i + (j * (360 / 19)), CAN_GO_OUTSIDE_ROOM: true, CONTROLLERS: [["advancedOrbit", {
                                 offset: 13 / 3, invertRotation: false, spinMulti: -0.25, invertDistance: false, gradualSpin: -1.125, ovalLengthMulti: 1, ovalWidthMulti: 1, rotation: -45 * i
@@ -145,7 +145,7 @@ Class.aeolus = {
                 output.push({
                     POSITION: { WIDTH: 4, LENGTH: 1, DELAY: 0, ANGLE: i * (360 / 21) },
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([satellite, { reload: 14 }]),
+                        SHOOT_SETTINGS: combineStats([g.satellite, { reload: 14 }]),
                         TYPE: ["satellite", {
                             ANGLE: 45 * i + (j * (360 / 21)), CAN_GO_OUTSIDE_ROOM: true, CONTROLLERS: [["advancedOrbit", {
                                 offset: 15 / 3, invertRotation: false, spinMulti: 0.25, invertDistance: false, gradualSpin: 1.25, ovalLengthMulti: 1, ovalWidthMulti: 1, rotation: -45 * i
@@ -164,7 +164,7 @@ Class.aeolus = {
                 output.push({
                     POSITION: { WIDTH: 4, LENGTH: 1, DELAY: 0, ANGLE: i * (360 / 23) },
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([satellite, { reload: 14 }]),
+                        SHOOT_SETTINGS: combineStats([g.satellite, { reload: 14 }]),
                         TYPE: ["satellite", {
                             ANGLE: 45 * i + (j * (360 / 23)), CAN_GO_OUTSIDE_ROOM: true, CONTROLLERS: [["advancedOrbit", {
                                 offset: 17 / 3, invertRotation: false, spinMulti: -0.25, invertDistance: false, gradualSpin: -1.375, ovalLengthMulti: 1, ovalWidthMulti: 1, rotation: -45 * i
@@ -183,7 +183,7 @@ Class.aeolus = {
                 output.push({
                     POSITION: { WIDTH: 4, LENGTH: 1, DELAY: 0, ANGLE: i * (360 / 25) },
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([satellite, { reload: 14 }]),
+                        SHOOT_SETTINGS: combineStats([g.satellite, { reload: 14 }]),
                         TYPE: ["satellite", {
                             ANGLE: 45 * i + (j * (360 / 25)), CAN_GO_OUTSIDE_ROOM: true, CONTROLLERS: [["advancedOrbit", {
                                 offset: 19 / 3, invertRotation: false, spinMulti: 0.25, invertDistance: false, gradualSpin: 1.5, ovalLengthMulti: 1, ovalWidthMulti: 1, rotation: -45 * i
@@ -213,7 +213,7 @@ Class.alas = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, { reload: 0.5, speed: 2, maxSpeed: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { reload: 0.5, speed: 2, maxSpeed: 2 }]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -252,7 +252,7 @@ Class.average4tdmScore = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -331,7 +331,7 @@ Class.averageL39Hunt = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -421,7 +421,7 @@ Class.beeman = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, setTrap, { reload: 0.5, range: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, { reload: 0.5, range: 0.5 }]),
                 TYPE: "beemanTrap"
             }
         }
@@ -439,7 +439,7 @@ Class.bigBalls = {
             ANGLE: 90
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, overseer, bigBalls]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.bigBalls]),
             TYPE: "bigBall",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -519,28 +519,28 @@ Class.cxATMG = {
         {
             POSITION: [15, 2.5, 1, 0, 2, 0, 0.2],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, {reload: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
                 TYPE: "cxATMGBullet"
             }
         },
         {
             POSITION: [15, 2.5, 1, 0, -2, 0, 0.2],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, {reload: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
                 TYPE: "cxATMGBullet"
             }
         },
         {
             POSITION: [1, 2.5, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, {reload: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
                 TYPE: "cxATMGBullet"
             }
         },
         {
             POSITION: [16.5, 3.5, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, {reload: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
                 TYPE: "cxATMGBullet"
             }
         },
@@ -576,7 +576,7 @@ Class.damoclone = {
             WIDTH: 4
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone, spam]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone, g.spam]),
             TYPE: "bullet"
         }
     }, 24, {delayIncrement: 1 / 24})
@@ -625,7 +625,7 @@ Class.developer = {
                 ASPECT: -1.4
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, op, {reload: 0.2, spray: 0, speed: 3, damage: 3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.2, spray: 0, speed: 3, damage: 3}]),
                 TYPE: "developerBullet"
             }
         }
@@ -690,7 +690,7 @@ Class.machineShot = {
                 DELAY: 2 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([machineShot]),
+                SHOOT_SETTINGS: combineStats([g.machineShot]),
                 TYPE: "bullet"
             }
         },
@@ -703,7 +703,7 @@ Class.machineShot = {
                 DELAY: 1 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([machineShot]),
+                SHOOT_SETTINGS: combineStats([g.machineShot]),
                 TYPE: "bullet"
             }
         }]),
@@ -713,7 +713,7 @@ Class.machineShot = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([machineShot]),
+                SHOOT_SETTINGS: combineStats([g.machineShot]),
                 TYPE: "bullet"
             }
         }
@@ -734,7 +734,7 @@ Class.meDoingYourMom = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, assassin, { recoil: 0.01, reload: 0.01 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, { recoil: 0.01, reload: 0.01 }]),
                 FIXED_RELOAD: true,
                 TYPE: "bullet"
             }
@@ -760,7 +760,7 @@ Class.meOnMyWayToDoYourMom = {
                 WIDTH: 19.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, annihilator, { reload: 0.01, recoil: 10, spray: 1 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.annihilator, { reload: 0.01, recoil: 10, spray: 1 }]),
                 TYPE: "bullet"
             }
         }
@@ -797,7 +797,7 @@ Class.rapture = {
                 WIDTH: 19.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, annihilator]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.annihilator]),
                 TYPE: "speedBullet"
             }
         },
@@ -839,7 +839,7 @@ Class.schoolShooter = {
                 Y: 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, op, {damage: 1e6, reload: 0.3, spray: 0, speed: 2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, {damage: 1e6, reload: 0.3, spray: 0, speed: 2}]),
                 TYPE: "developerBullet",
                 ALPHA: 0
             }
@@ -860,7 +860,7 @@ Class.tetraGunner = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2, size: 0.75 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2, size: 0.75 }]),
                 TYPE: "bullet"
             }
         }),
@@ -870,7 +870,7 @@ Class.tetraGunner = {
                 WIDTH: 3.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
         }
@@ -888,7 +888,7 @@ Class.theAmalgamation = makeAuto({
             POSITION: [6, 12, 1.2, 8, 0, 0, 0],
             PROPERTIES: {
                 MAX_CHILDREN: 4,
-                SHOOT_SETTINGS: combineStats([drone, overseer, { reload: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { reload: 0.5 }]),
                 TYPE: ["drone", {
                     AI: { skynet: true },
                     INDEPENDENT: true,
@@ -903,7 +903,7 @@ Class.theAmalgamation = makeAuto({
             {
                 POSITION: [16, 8, 1, 0, 0, -90, 0.1],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster]),
                     TYPE: "bullet",
                     LABEL: "thruster"
                 }
@@ -911,7 +911,7 @@ Class.theAmalgamation = makeAuto({
             {
                 POSITION: [7, 7.5, 0.6, 7, 0, -90, 0],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([swarm]),
+                    SHOOT_SETTINGS: combineStats([g.swarm]),
                     TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                     STAT_CALCULATOR: "swarm"
                 }
@@ -919,14 +919,14 @@ Class.theAmalgamation = makeAuto({
             {
                 POSITION: [18, 8, 1, 0, 0, -130, 0.1],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
                     TYPE: "bullet"
                 }
             },
             {
                 POSITION: [13, 8, 1, 0, 1, -135, 0.6],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster]),
                     TYPE: "bullet",
                     LABEL: "thruster"
                 }
@@ -934,7 +934,7 @@ Class.theAmalgamation = makeAuto({
             {
                 POSITION: [16, 8, 1, 0, 0, -145, 0.1],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster]),
                     TYPE: "bullet",
                     LABEL: "thruster"
                 }
@@ -942,14 +942,14 @@ Class.theAmalgamation = makeAuto({
             {
                 POSITION: [13.5, 3, 1, 0, -8.5, -10, 0.6],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, pelleter, artillery, twin]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.artillery, g.twin]),
                     TYPE: "bullet"
                 }
             },
             {
                 POSITION: [17.3, 3, 1, 0, -7, -7, 0.2],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, pelleter, artillery, twin]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.artillery, g.twin]),
                     TYPE: "bullet"
                 }
             }
@@ -960,21 +960,21 @@ Class.theAmalgamation = makeAuto({
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
                 TYPE: "bullet"
             }
         }, 3, {lengthOffset: 2, delayIncrement: 1 / 3}),
         {
             POSITION: [19, 2, 1, 0, -2.5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, { recoil: 4 }, { recoil: 1.8 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, g.twin, { recoil: 4 }, { recoil: 1.8 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [19, 2, 1, 0, 2.5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, { recoil: 4 }, { recoil: 1.8 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, g.twin, { recoil: 4 }, { recoil: 1.8 }]),
                 TYPE: "bullet"
             }
         },
@@ -984,7 +984,7 @@ Class.theAmalgamation = makeAuto({
         {
             POSITION: [20.5, 19.5, 1, 0, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, annihilator]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.annihilator]),
                 TYPE: "bullet"
             }
         }
@@ -1002,7 +1002,7 @@ Class.theConglomerate = {
         {
             POSITION: [30, 2, 1, 0, 4, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
         },
@@ -1012,28 +1012,28 @@ Class.theConglomerate = {
         {
             POSITION: [30, 2, 1, 0, -4, 180, 0.8],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [30, 2, 1, 0, 2.25, 180, 0.2],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [30, 2, 1, 0, -2.25, 180, 0.6],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [30, 2, 1, 0, 0, 180, 0.4],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
         },
@@ -1044,7 +1044,7 @@ Class.theConglomerate = {
             {
                 POSITION: [14, 8, 1, 0, 1, -140, 0.6],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster]),
                     TYPE: "bullet",
                     LABEL: "thruster"
                 }
@@ -1052,7 +1052,7 @@ Class.theConglomerate = {
             {
                 POSITION: [16, 8, 1, 0, 0, -150, 0.1],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster]),
                     TYPE: "bullet",
                     LABEL: "thruster"
                 }
@@ -1067,14 +1067,14 @@ Class.theConglomerate = {
         {
             POSITION: [24, 5, 1, 0, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, assassin, {speed: 2, reload: 2}]), // not sure about damage/penetration/health stats
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, {speed: 2, reload: 2}]), // not sure about damage/penetration/health stats
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [20, 16, 1, 0, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic]),
+                SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: "masterBullet",
                 MAX_CHILDREN: 4,
                 DESTROY_OLDEST_CHILD: true,
@@ -1088,7 +1088,7 @@ Class.theConglomerate = {
             {
                 POSITION: [2, 7, 1.1, 15, 0, -60, 0],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([trap, setTrap, weak]),
+                    SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, g.weak]),
                     TYPE: "setTrap"
                 }
             }
@@ -1096,7 +1096,7 @@ Class.theConglomerate = {
         {
             POSITION: [16, 16, 1.4, 0, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, honcho, bigCheese]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.honcho, g.bigCheese]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1107,70 +1107,70 @@ Class.theConglomerate = {
         {
             POSITION: [16, 10, 1, 0, 5, 0, 2 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, quintuplet]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, g.quintuplet]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [19, 10, 1, 0, 3, 0, 1 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, quintuplet]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, g.quintuplet]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [16, 10, 1, 0, -5, 0, 2 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, quintuplet]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, g.quintuplet]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [19, 10, 1, 0, -3, 0, 1 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, quintuplet]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, g.quintuplet]),
                 TYPE: "bullet"
             }
         },
         ...weaponMirror({
             POSITION: [12, 5, 1, 0, -6, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin]),
                 TYPE: "bullet"
             }
         }, {delayIncrement: 0.5}),
         {
             POSITION: [22, 10, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, quintuplet]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, g.quintuplet]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [22, 7, -1.5, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [20, 7.5, -1.5, 0, 0, 0, 1 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, { size: 7 / 7.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 7.5 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [18, 8, -1.5, 0, 0, 0, 2 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, { size: 7 / 8 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 8 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [7, 7.5, 0.6, 7, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm]),
+                SHOOT_SETTINGS: combineStats([g.swarm]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -1264,7 +1264,7 @@ Class.wifeBeater = {
     GUNS: weaponArray({
         POSITION: [6, 12, 1.2, 8, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, overseer, op]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.op]),
             TYPE: "drone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -1294,7 +1294,7 @@ Class.worstTank = {
                 DELAY: 0.6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, worstTank]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.worstTank]),
                 TYPE: "bullet"
             }
         },
@@ -1307,7 +1307,7 @@ Class.worstTank = {
                 DELAY: 0.2
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, worstTank]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.worstTank]),
                 TYPE: "bullet"
             }
         }], {delayIncrement: 0.2}),
@@ -1319,7 +1319,7 @@ Class.worstTank = {
                 X: 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, worstTank]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.worstTank]),
                 TYPE: "bullet"
             }
         }
@@ -1377,7 +1377,7 @@ Class.destroyerDominator = {
         {
             POSITION: [15.25, 6.75, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, destroyerDominator]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.destroyerDominator]),
                 TYPE: "bullet"
             }
         },
@@ -1393,21 +1393,21 @@ Class.gunnerDominator = {
         {
             POSITION: [14.25, 3, 1, 0, -2, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, gunnerDominator]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.gunnerDominator]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [14.25, 3, 1, 0, 2, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, gunnerDominator]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.gunnerDominator]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [15.85, 3, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, gunnerDominator]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.gunnerDominator]),
                 TYPE: "bullet"
             }
         },
@@ -1427,7 +1427,7 @@ Class.trapperDominator = {
         {
             POSITION: [1.25, 3.75, 1.7, 12, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, trapperDominator]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.trapperDominator]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap",
                 AUTOFIRE: true
@@ -1486,7 +1486,7 @@ for (const tier of sancHealerTiers) {
                     X: 10
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, { range: 0.5, reload: 1.1, speed: 0.80 }, healer]),
+                    SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]),
                     SPAWN_OFFSET: 0,
                     TYPE: "healerSanctuaryBullet",
                     AUTOFIRE: true
@@ -1507,7 +1507,7 @@ for (const tier of sancTiers) {
             }, {
                 POSITION: {LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12},
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([trap, {shudder: 0.15, health: 7, reload: 1.5, speed: 1}]),
+                    SHOOT_SETTINGS: combineStats([g.trap, {shudder: 0.15, health: 7, reload: 1.5, speed: 1}]),
                     TYPE: ["trap", {BODY: {PUSHABILITY: 0.5}}],
                     STAT_CALCULATOR: "trap",
                     AUTOFIRE: true
@@ -1553,7 +1553,7 @@ Class.mothership = {
             POSITION: [4.3, 3.1, 1.2, 8, 0, 22.5, 0],
             PROPERTIES: {
                 MAX_CHILDREN: 2,
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1564,7 +1564,7 @@ Class.mothership = {
             POSITION: [4.3, 3.1, 1.2, 8, 0, 45, 1 / 32],
             PROPERTIES: {
                 MAX_CHILDREN: 2,
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: ["drone", {
                     AI: {skynet: true},
                     INDEPENDENT: true,
@@ -1649,7 +1649,7 @@ Class.turkey = {
         {
             POSITION: [18, 4.69, 1, 0, 0, 135, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1660,7 +1660,7 @@ Class.turkey = {
         {
             POSITION: [20.96, 6.69, 1, 0, 0, 157.5, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1671,7 +1671,7 @@ Class.turkey = {
         {
             POSITION: [18, 4.69, 1, 0, 0, 225, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1682,7 +1682,7 @@ Class.turkey = {
         {
             POSITION: [20.96, 6.69, 1, 0, 0, 202.5, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1693,7 +1693,7 @@ Class.turkey = {
         {
             POSITION: [24.09, 8.69, 1, 0, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1704,7 +1704,7 @@ Class.turkey = {
         {
             POSITION: [24.09, 8.69, 1, 0, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1715,7 +1715,7 @@ Class.turkey = {
         {
             POSITION: [4, 5, 1, 10, 0, 105, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1725,7 +1725,7 @@ Class.turkey = {
         },
         {   POSITION: [4, 5, 1, 10, 0, -105, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1808,7 +1808,7 @@ Class.spectator = {
             WIDTH: 0
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, {reload: 0.2}, fake]),
+            SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.2}, g.fake]),
             TYPE: "bullet",
             ALPHA: 0,
             IDENTIFIER: "spectatorSelect"
@@ -1819,7 +1819,7 @@ Class.spectator = {
             WIDTH: 0
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, { reload: 0.25 }, fake]),
+            SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.25 }, g.fake]),
             TYPE: "bullet",
             ALPHA: 0,
             ALT_FIRE: true
@@ -1961,21 +1961,21 @@ Class.antiTankMachineGun = {
         {
             POSITION: { LENGTH: 15, WIDTH: 3.0000001192092896, X: -6.556708751634699e-8, Y: 1.5000000596046434, ANGLE: 0 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: { LENGTH: 15, WIDTH: 3.0000001192092896, X: -6.556708770004402e-8, Y: -1.5000000596046434, ANGLE: 0 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: { LENGTH: 17.000000476837158, WIDTH: 3.0000001192092896, X: 0, Y: 0, ANGLE: 0 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
                 TYPE: "bullet"
             }
         },
@@ -2028,7 +2028,7 @@ Class.arenaCloser = {
                 WIDTH: 10
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, {reload: 0.8, recoil: 0.25, health: 1e3, damage: 1e3, pen: 1e3, speed: 3, maxSpeed: 1, range: 1.8, density: 4, spray: 0.25}]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.8, recoil: 0.25, health: 1e3, damage: 1e3, pen: 1e3, speed: 3, maxSpeed: 1, range: 1.8, density: 4, spray: 0.25}]),
                 TYPE: ["bullet", {LAYER: 12}]
             }
         }
@@ -2131,7 +2131,7 @@ Class.baseProtector_diep = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, { reload: 1 / 3, size: 2 / 3 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { reload: 1 / 3, size: 2 / 3 }]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -2158,7 +2158,7 @@ Class.manager_special = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, overseer, { reload: 0.05, speed: 2, maxSpeed: 2, damage: 100}]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { reload: 0.05, speed: 2, maxSpeed: 2, damage: 100}]),
                 TYPE: ["drone", { ARENA_CLOSER: false }],
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
