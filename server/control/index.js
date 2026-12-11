@@ -9,6 +9,7 @@ let { createRegistry } = require("./registry.js");
 let { createBans } = require("./bans.js");
 let { createPermissions } = require("./permissions.js");
 let { createAuth } = require("./auth.js");
+let { createSaves } = require("./saves.js");
 let { createCommandBus } = require("./commands.js");
 let { createHub, WS_PATH } = require("./hub.js");
 let { createPanel } = require("./panel.js");
@@ -98,6 +99,7 @@ async function startControl(options = {}) {
     let bans = createBans(store, { now });
     let perms = createPermissions(store, { now });
     let auth = createAuth(store, pepper, { now, codeTtlMs: options.codeTtlMs, perms });
+    let saves = createSaves(store, pepper, { now, codeTtlMs: options.saveCodeTtlMs });
 
     let hub = null;
     let bus = createCommandBus({
@@ -108,7 +110,7 @@ async function startControl(options = {}) {
         dedupeMs: options.dedupeMs
     });
     hub = createHub({
-        registry, bus, bans, perms, auth, keys,
+        registry, bus, bans, perms, auth, saves, keys,
         options: { now, controlStartedAt, logFile: path.join(dataDir, "control.log"), ...options.hub }
     });
 
@@ -196,6 +198,7 @@ async function startControl(options = {}) {
         bans,
         perms,
         auth,
+        saves,
         bus,
         hub
     };

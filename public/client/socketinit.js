@@ -1314,6 +1314,8 @@ let incoming = async function(message, socket) {
             for (let i = 0; i < m[7]; i++) {
                 global.finalKillers.push(String(m[8 + i]));
             }
+            global.finalSaveCode = m[8 + m[7]] || "";
+            global.saveCodeCopied = false;
             global.canvas.reverseDirection = false;
             global.died = true;
             global.autoSpin = false;

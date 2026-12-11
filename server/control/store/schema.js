@@ -34,6 +34,16 @@ CREATE TABLE IF NOT EXISTS bans (
     created_at INTEGER,
     expires_at INTEGER
 );
+CREATE TABLE IF NOT EXISTS save_codes (
+    code_hash TEXT PRIMARY KEY,
+    code TEXT NOT NULL,
+    discord_id TEXT,
+    score INTEGER,
+    created_at INTEGER,
+    expires_at INTEGER,
+    used_at INTEGER,
+    expired INTEGER DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS kv (
     key TEXT PRIMARY KEY,
     value TEXT
@@ -105,6 +115,12 @@ async function migrateStore(store) {
             // Fresh databases already have the column.
         }
         store.run("INSERT INTO kv (key, value) VALUES ('schema_version', '7') ON CONFLICT(key) DO UPDATE SET value = '7'");
+        version = 7;
+    }
+    if (version < 8) {
+        // Save codes moved from the bot's local file to control so expiry
+        // survives bot restarts and a node can keep saving while it is down.
+        store.run("INSERT INTO kv (key, value) VALUES ('schema_version', '8') ON CONFLICT(key) DO UPDATE SET value = '8'");
     }
 }
 

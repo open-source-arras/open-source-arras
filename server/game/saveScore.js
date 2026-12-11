@@ -1,0 +1,81 @@
+const MIN_SCORE = 750_000;
+const IDLE_MS = 10000;//;
+
+const NORMAL_MODES = new Set([
+    "ffa", "tdm", "open_tdm", "duos", "trios", "squads", "clan_wars",
+    "nexus", "classic", "fast", "diep"
+]);
+
+function formatRemaining(ms) {
+    let seconds = Math.max(1, Math.ceil(ms / 1000));
+    let minutes = Math.floor(seconds / 60);
+    seconds %= 60;
+    let parts = [];
+    if (minutes > 0) parts.push(minutes + " minute" + (minutes === 1 ? "" : "s"));
+    if (seconds > 0 || minutes === 0) parts.push(seconds + " second" + (seconds === 1 ? "" : "s"));
+    return parts.join(" and ");
+}
+
+function saveScore(socket) {
+    let body = socket && socket.player && socket.player.body;
+    if (!body || body.isDead()) return;
+
+    socket.talk("Em", 15_000, JSON.stringify([
+        "Announcement:",
+        "- Save code expiry is changing!",
+        "- Unregistered save codes now expire after 24 hours.",
+        "- Register your codes immediately using the Discord bot to prevent expiry."
+    ]));
+
+    let game = global.gameManager;
+    let modes = game.gamemode || [];
+    if (Config.sandbox || Config.growth || Config.arms_race || modes.length === 0 || !modes.every((mode) => NORMAL_MODES.has(mode))) {
+        socket.talk("m", 5_000, "You cannot save your score in this mode.");
+        return;
+    }
+
+    let score = Math.floor(body.skill.score);
+    if (!Number.isFinite(score) || score < MIN_SCORE) {
+        socket.talk("m", 8_000, "Your score is not high enough to be saved. The minimum requirement to save your score in this mode is 750k.");
+        return;
+    }
+
+    let idleFor = Date.now() - Math.max(body.lastMovementTime || 0, body.lastFiredTime || 0);
+    if (idleFor < IDLE_MS) {
+        socket.talk("m", 8_000, `You must stay still for another ${formatRemaining(IDLE_MS - idleFor)} to pause your score.`);
+        return;
+    }
+
+    if (socket.status.savingScore) return;
+    let node = game.nodeClient;
+    if (!node || !node.connected) {
+        socket.talk("m", 5_000, "Score saving is unavailable right now.");
+        return;
+    }
+
+    socket.status.savingScore = true;
+    node.saveScore({
+        serverId: "#" + String(game.webProperties.id).replace(/[^A-Za-z0-9_-]/g, ""),
+        mode: modes.join(","),
+        tank: body.label || "Basic",
+        build: body.skill.raw,
+        score
+    }).then((result) => {
+        if (!result || !result.ok || !result.code) {
+            socket.status.savingScore = false;
+            socket.talk("m", 5_000, "Score saving is unavailable right now.");
+            return;
+        }
+        if (socket.player && socket.player.body !== body) return;
+        if (body.isDead()) return;
+        socket.status.saveCode = result.code;
+        socket.talk("m", 8_000, "You have self destructed.");
+        body.dontSendDeathMessage = true;
+        body.kill();
+    }, () => {
+        socket.status.savingScore = false;
+        socket.talk("m", 5_000, "Score saving is unavailable right now.");
+    });
+}
+
+module.exports = { saveScore };

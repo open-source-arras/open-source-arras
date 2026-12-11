@@ -273,6 +273,13 @@ class NodeClient {
         );
     }
 
+    saveScore(data) {
+        return this.request("saveScore", data, 10_000).then(
+            (result) => result || { ok: false, error: "bad_response" },
+            () => ({ ok: false, error: "offline" })
+        );
+    }
+
     revokeSecret(secret) {
         this.resolveCache.delete(secret);
         return this.request("revokeSecret", { secret }).then(
@@ -309,7 +316,8 @@ class NodeClient {
             }
             case "resolveKeyResult":
             case "authCodeResult":
-            case "revokeSecretResult": {
+            case "revokeSecretResult":
+            case "saveScoreResult": {
                 let entry = this.pending.get(frame.id);
                 if (entry) {
                     clearTimeout(entry.timer);

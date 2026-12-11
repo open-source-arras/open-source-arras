@@ -42,17 +42,19 @@ function normalizeCode(raw) {
     if (typeof raw !== "string") {
         return null;
     }
-    let text = raw.trim().replace(/`/g, "").trim();
+    let text = raw.trim();
+    if (text.startsWith("`") && text.endsWith("`")) {
+        text = text.slice(1, -1).trim();
+    }
     if (text.startsWith("(") && text.endsWith(")") && text.length >= 2) {
         text = text.slice(1, -1).trim();
     }
     return text || null;
 }
 
-// First segment is 16 hex chars, then colon segments of code alphabet.
-// Format check only, ownership is checked in the store.
+// Shape check only: tank names may contain spaces, control verifies the signature.
 function validCode(inner) {
-    if (typeof inner !== "string" || inner.length > 512) {
+    if (typeof inner !== "string" || inner.length > 1024) {
         return false;
     }
     if (!/^[0-9a-f]{16}:/i.test(inner)) {
@@ -62,7 +64,7 @@ function validCode(inner) {
     if (segments.length < 6) {
         return false;
     }
-    return segments.every((seg) => seg.length > 0 && /^[A-Za-z0-9_#.\-/+=]+$/.test(seg));
+    return segments.every((seg) => !/[()\r\n]/.test(seg));
 }
 
 function codeHash(inner) {
@@ -136,6 +138,14 @@ function controlErrorToReason(error, detail) {
             return "Server is offline";
         case "unsupported":
             return "Unsupported command";
+        case "expired":
+            return "Expired code";
+        case "unknown":
+            return "Unknown save code";
+        case "used":
+            return "This code has already been used";
+        case "not_found":
+            return "Player not found";
         case "bad_query":
         case "empty_query":
         case "unterminated_quote":

@@ -7,13 +7,13 @@ const MAX_FRAME_BYTES = 256 * 1024;
 const MAX_TYPE_LENGTH = 64;
 
 // Frames a game node may send after hello.
-const NODE_IN = ["hello", "heartbeat", "event", "resolveKey", "authCode", "revokeSecret", "commandAck"];
+const NODE_IN = ["hello", "heartbeat", "event", "resolveKey", "authCode", "revokeSecret", "saveScore", "commandAck"];
 // Frames control may send to a game node.
-const NODE_OUT = ["helloAck", "command", "banlist", "revokeKey", "resolveKeyResult", "authCodeResult", "revokeSecretResult", "error"];
+const NODE_OUT = ["helloAck", "command", "banlist", "revokeKey", "resolveKeyResult", "authCodeResult", "revokeSecretResult", "saveScoreResult", "error"];
 // Frames the discord bot may send after hello.
-const CLIENT_IN = ["hello", "query", "mintCode", "totalPlayers"];
+const CLIENT_IN = ["hello", "query", "mintCode", "saveOp", "totalPlayers"];
 // Frames control may send to the bot.
-const CLIENT_OUT = ["helloAck", "queryResult", "commandResult", "mintCodeResult", "totalPlayersResult", "error"];
+const CLIENT_OUT = ["helloAck", "queryResult", "commandResult", "mintCodeResult", "saveOpResult", "totalPlayersResult", "error"];
 
 // Compare fixed-length digests so neither length nor prefix leaks.
 function keyOk(provided, expected) {
