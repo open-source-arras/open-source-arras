@@ -54,6 +54,21 @@ function queryFailed(requestedBy, command, result) {
     return single(embeds.errorEmbed(requestedBy, text.controlErrorToReason(result.error, result.detail), command));
 }
 
+async function saveOp(control, op, data) {
+    try {
+        return await control.saveOp(op, data);
+    } catch(err) {
+        return { ok: false, error: err.message, detail: err.data && err.data.detail };
+    }
+}
+
+function saveFailed(requestedBy, command, result) {
+    if (result.error === "taken") {
+        return single(embeds.errorEmbed(requestedBy, `This code has already been claimed by <@${result.discordId}>`, command));
+    }
+    return queryFailed(requestedBy, command, result);
+}
+
 // Resolve the player rows a pipeline points at, so actions can name ids.
 // Appends a player terminal when the text does not end in one already.
 async function resolvePlayers(control, leftText, authorId) {
@@ -134,12 +149,10 @@ async function handleCommand(input) {
         if (!inner || !text.validCode(inner)) {
             return single(embeds.errorEmbed(authorName, "Invalid code format", "claim"));
         }
-        let hash = text.codeHash(inner);
-        let existing = saves.get(hash);
-        if (existing) {
-            return single(embeds.errorEmbed(authorName, `This code has already been claimed by <@${existing.discord_id}>`, "claim"));
+        let result = await saveOp(control, "claim", { code: inner, discordId: authorId });
+        if (!result.ok) {
+            return saveFailed(authorName, "claim", result);
         }
-        saves.claim(hash, inner, authorId, now());
         let embed = embeds.base(authorName).setDescription("Code claimed successfully!");
         return single(embed);
     }
@@ -245,25 +258,22 @@ async function handleCommand(input) {
         if (resolved.rows.length > 1) {
             return single(embeds.errorEmbed(authorName, "Too many players in scope, pick one with #id", "restore"));
         }
-        let row = saves.get(text.codeHash(inner));
-        if (!row) {
-            return single(embeds.errorEmbed(authorName, "Unknown save code", "restore"));
-        }
-        if (row.discord_id !== targetId) {
-            return single(embeds.errorEmbed(authorName, `Code is not claimed by <@${targetId}>`, "restore"));
-        }
-        if (row.discarded) {
-            return single(embeds.errorEmbed(authorName, "This code has been discarded", "restore"));
-        }
-        if (row.used) {
-            return single(embeds.errorEmbed(authorName, "This code has already been used", "restore"));
-        }
-        // OSA has no game-side save apply yet, so restore records the use.
-        // A future player.restore command hooks in right here.
-        saves.markUsed(row.code_hash, now());
         let player = resolved.rows[0];
+        let result = await saveOp(control, "restore", {
+            code: inner,
+            discordId: authorId,
+            targetDiscordId: targetId,
+            nodeId: player.nodeId,
+            playerId: player.playerId
+        });
+        if (!result.ok) {
+            if (result.error === "forbidden") {
+                return single(embeds.errorEmbed(authorName, `Code is not claimed by <@${targetId}>`, "restore"));
+            }
+            return saveFailed(authorName, "restore", result);
+        }
         let embed = embeds.base(authorName)
-            .setDescription(`Restored save on player #${player.playerId} named ${player.name} successfully!`);
+            .setDescription(`Restored score to ${result.score} on player \`#${player.playerId}\` named \`${player.name}\` successfully!`);
         return single(embed);
     }
 

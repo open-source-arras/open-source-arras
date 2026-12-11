@@ -2,6 +2,7 @@ let crypto = require("crypto"),
     net = require("net"),
     fs = require("fs");
 const { handleChatCommand } = require("../chatCommands.js");
+const { saveScore } = require("../saveScore.js");
 const { newBanId, banMessage } = require("../../lib/banId.js");
 PERMABAN_FILE = "./server/permanentBans.json";
 let bans = global.bans || (global.bans = []);
@@ -937,8 +938,7 @@ class socketManager {
                 socket.status.forceNewBroadcast = true;
             } break;
             case "G": {
-                // TODO: Actually make this do something
-                socket.talk("m", Config.popup_message_duration, "Score saving is WIP.");
+                saveScore(socket);
             } break;
             default: {
                 console.log("Unknown packet type: " + packetType);
@@ -1278,6 +1278,8 @@ class socketManager {
         };
         // Bring to life
         socket.status.deceased = false;
+        socket.status.saveCode = null;
+        socket.status.savingScore = false;
         if (Config.sandbox && !socket.status.hasSpawned) {
             if (!this.players.length) {
                 if (socket.status.permissionLevel < 3) {
@@ -1487,17 +1489,21 @@ class socketManager {
         // Set up the recording commands
         if (!doNotTakeAction.dontOverrideRecords) {
             let begin = util.time();
-            player.records = () => [
-                player.body.skill.score,
-                Math.floor((util.time() - begin) / 1000),
-                Config.respawn_delay,
-                player.body.killCount.solo,
-                player.body.killCount.assists,
-                player.body.killCount.bosses,
-                player.body.killCount.polygons,
-                player.body.killCount.killers.length,
-                ...player.body.killCount.killers
-            ];
+            player.records = () => {
+                let saveCode = (player.socket && player.socket.status && player.socket.status.saveCode) || "";
+                return [
+                    player.body.skill.score,
+                    Math.floor((util.time() - begin) / 1000),
+                    Config.respawn_delay,
+                    player.body.killCount.solo,
+                    player.body.killCount.assists,
+                    player.body.killCount.bosses,
+                    player.body.killCount.polygons,
+                    player.body.killCount.killers.length,
+                    ...player.body.killCount.killers,
+                    saveCode
+                ];
+            };
         }
         // Set up the player's gui
         player.gui = this.newgui(player);
@@ -1988,6 +1994,7 @@ class socketManager {
                             if (Config.clan_wars) Config.clan_wars_ft.remove(player.body);
                             // Let the client know it died
                             socket.talk("F", ...player.records());
+                            socket.status.saveCode = null;
                             purge(); // Call the function so it can remove the body.
                             // Start the timeout
                             socket.timeout.start();
@@ -2610,6 +2617,8 @@ class socketManager {
             hasOperator: false,
             permissionLevel: 0,
             readyToBroadcast: false,
+            saveCode: null,
+            savingScore: false,
             mockupData: socket.initMockupList(),
             lastHeartbeat: util.time()
         };  

@@ -24,7 +24,7 @@ const COMMAND_TYPES = {
 };
 
 function createHub(deps) {
-    let { registry, bus, bans, perms, auth } = deps;
+    let { registry, bus, bans, perms, auth, saves } = deps;
     let options = deps.options || {};
     let keys = deps.keys || {};
     let now = options.now || (() => Date.now());
@@ -330,6 +330,12 @@ function createHub(deps) {
                 send(ws, "revokeSecretResult", { ok: revoked }, id);
                 break;
             }
+            case "saveScore": {
+                let saved = saves.insert(data);
+                if (saved.ok) log(`node "${conn.nodeId}" saved a score code`);
+                send(ws, "saveScoreResult", saved, id);
+                break;
+            }
             case "commandAck": {
                 bus.onAck(data.commandId, conn.nodeId, data);
                 break;
@@ -397,6 +403,13 @@ function createHub(deps) {
             send(ws, "mintCodeResult", minted, id);
             return;
         }
+        if (type === "saveOp") {
+            let target = (data.discordId || conn.discordId || "").toString() || null;
+            let result = await saveOperation(conn, data, target);
+            log(`save ${data.op || "?"} ${target || "?"} -> ${result.ok ? "ok" : result.error}`);
+            send(ws, "saveOpResult", result, id);
+            return;
+        }
         if (type === "query") {
             // Bot connections assert the acting Discord user per query.
             let identity = conn.identity;
@@ -459,6 +472,41 @@ function createHub(deps) {
             }
         }
         return true;
+    }
+
+    async function saveOperation(conn, data, discordId) {
+        let op = data.op;
+        if (op === "restore") return restoreSave(conn, data, discordId);
+        if (!discordId) return { ok: false, error: "bad_args" };
+        if (!checkCommandRate(actorKey(conn.kind, discordId))) return { ok: false, error: "rate_limited" };
+        if (op === "claim") return saves.claim(data.code, discordId);
+        return { ok: false, error: "bad_op" };
+    }
+
+    async function restoreSave(conn, data, discordId) {
+        if (!discordId) return { ok: false, error: "bad_args" };
+        let found = saves.read(data.code);
+        if (!found.ok) return found;
+        let row = found.save;
+        let target = String(data.targetDiscordId || discordId);
+        if (row.expired) return { ok: false, error: "expired" };
+        if (row.used_at) return { ok: false, error: "used" };
+        if (row.discord_id !== target) return { ok: false, error: "forbidden" };
+        if (!data.nodeId || data.playerId === undefined) return { ok: false, error: "bad_args" };
+        if (!checkCommandRate(actorKey(conn.kind, discordId))) return { ok: false, error: "rate_limited" };
+
+        let summary = await bus.dispatch({
+            type: "player.restore",
+            targets: { [data.nodeId]: [data.playerId] },
+            args: { score: row.score },
+            actor: { source: "bot", user: discordId }
+        });
+        if (!summary.ok) {
+            let failed = summary.results.find((result) => !result.ok);
+            return { ok: false, error: (failed && failed.error) || "failed" };
+        }
+        saves.markUsed(row.code_hash);
+        return { ok: true, score: row.score };
     }
 
     function needsPlayers(ast) {
@@ -759,6 +807,7 @@ function createHub(deps) {
         auth.pruneCodes().catch(() => {
             // Gone with the next sweep anyway, retry then.
         });
+        saves.expireDue();
     }
 
     function close() {

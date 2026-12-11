@@ -61,6 +61,17 @@ let handlers = {
         for (let { body } of found) body.kill();
         return { ok: true, result: `killed ${found.length}/${target.playerIds.length}` };
     }),
+    "player.restore": ({ gameManager, target, args }) => onTick(() => {
+        let found = bodies(gameManager, target.playerIds).filter(({ body }) => !body.isDead());
+        if (found.length === 0) return { ok: false, error: "not_found" };
+        let score = Math.floor(Number(args && args.score));
+        if (!Number.isSafeInteger(score) || score < 0) return { ok: false, error: "bad_args" };
+        let body = found[0].body;
+        body.skill.score = score;
+        body.skill.maintain();
+        body.refreshBodyAttributes();
+        return { ok: true, result: `restored ${body.name || body.id}` };
+    }),
     "player.kick": ({ gameManager, target, args }) => onTick(() => {
         let found = targets(gameManager, target.playerIds);
         let message = args && args.banId ? banMessage(args.banId) : null;
