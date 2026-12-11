@@ -476,10 +476,14 @@ function createHub(deps) {
 
     async function saveOperation(conn, data, discordId) {
         let op = data.op;
+        if (op === "get") return saves.read(data.code);
+        if (op === "list") return saves.list(discordId);
         if (op === "restore") return restoreSave(conn, data, discordId);
         if (!discordId) return { ok: false, error: "bad_args" };
         if (!checkCommandRate(actorKey(conn.kind, discordId))) return { ok: false, error: "rate_limited" };
         if (op === "claim") return saves.claim(data.code, discordId);
+        if (op === "discard") return saves.discard(data.code, discordId);
+        if (op === "reinstate") return saves.reinstate(data.code, discordId);
         return { ok: false, error: "bad_op" };
     }
 
@@ -490,6 +494,7 @@ function createHub(deps) {
         let row = found.save;
         let target = String(data.targetDiscordId || discordId);
         if (row.expired) return { ok: false, error: "expired" };
+        if (row.discarded) return { ok: false, error: "discarded" };
         if (row.used_at) return { ok: false, error: "used" };
         if (row.discord_id !== target) return { ok: false, error: "forbidden" };
         if (!data.nodeId || data.playerId === undefined) return { ok: false, error: "bad_args" };
