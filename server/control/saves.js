@@ -71,11 +71,38 @@ function createSaves(store, pepper, options = {}) {
         if (!found.ok) return found;
         let row = found.save;
         if (row.expired) return { ok: false, error: "expired" };
+        if (row.discarded) return { ok: false, error: "discarded" };
         if (row.used_at) return { ok: false, error: "used" };
         if (row.discord_id && row.discord_id !== discordId) return { ok: false, error: "taken", discordId: row.discord_id };
         if (!row.discord_id) {
-            store.run("UPDATE save_codes SET discord_id = ? WHERE code_hash = ?", [discordId, row.code_hash]);
+            store.run("UPDATE save_codes SET discord_id = ?, claimed_at = ? WHERE code_hash = ?", [discordId, now(), row.code_hash]);
         }
+        return { ok: true };
+    }
+
+    function list(discordId) {
+        if (!discordId) return { ok: true, saves: [] };
+        return { ok: true, saves: store.all("SELECT * FROM save_codes WHERE discord_id = ? ORDER BY claimed_at ASC", [discordId]) };
+    }
+
+    function discard(value, discordId) {
+        let found = read(value);
+        if (!found.ok) return found;
+        let row = found.save;
+        if (row.expired) return { ok: false, error: "expired" };
+        if (!row.discord_id || row.discord_id !== discordId) return { ok: false, error: "forbidden" };
+        store.run("UPDATE save_codes SET discarded = 1 WHERE code_hash = ?", [row.code_hash]);
+        return { ok: true };
+    }
+
+    function reinstate(value, discordId) {
+        let found = read(value);
+        if (!found.ok) return found;
+        let row = found.save;
+        if (row.expired) return { ok: false, error: "expired" };
+        if (!row.discord_id || row.discord_id !== discordId) return { ok: false, error: "forbidden" };
+        if (!row.used_at) return { ok: false, error: "not_used" };
+        store.run("UPDATE save_codes SET used_at = NULL WHERE code_hash = ?", [row.code_hash]);
         return { ok: true };
     }
 
@@ -87,7 +114,7 @@ function createSaves(store, pepper, options = {}) {
         store.run("UPDATE save_codes SET expired = 1 WHERE expired = 0 AND discord_id IS NULL AND expires_at <= ?", [now()]);
     }
 
-    return { insert, read, claim, markUsed, expireDue };
+    return { insert, read, claim, list, discard, reinstate, markUsed, expireDue };
 }
 
 module.exports = { createSaves };

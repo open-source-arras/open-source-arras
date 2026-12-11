@@ -41,9 +41,12 @@ CREATE TABLE IF NOT EXISTS save_codes (
     score INTEGER,
     created_at INTEGER,
     expires_at INTEGER,
+    claimed_at INTEGER,
     used_at INTEGER,
+    discarded INTEGER DEFAULT 0,
     expired INTEGER DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS idx_save_codes_user ON save_codes (discord_id, claimed_at);
 CREATE TABLE IF NOT EXISTS kv (
     key TEXT PRIMARY KEY,
     value TEXT
