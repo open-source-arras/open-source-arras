@@ -97,7 +97,7 @@ const commands = [
                     rank: 7,
                     class: "menu_special",
                     nameColor: "#FFFFFF",
-                    spawnAs: "developer"
+                    //spawnAs: "developer"
                 });
                 socket.talk("m", 4_000, "Developer access granted.");
                 return;
