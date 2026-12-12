@@ -82,7 +82,7 @@ function createSaves(store, pepper, options = {}) {
 
     function list(discordId) {
         if (!discordId) return { ok: true, saves: [] };
-        return { ok: true, saves: store.all("SELECT * FROM save_codes WHERE discord_id = ? ORDER BY claimed_at ASC", [discordId]) };
+        return { ok: true, saves: store.all("SELECT * FROM save_codes WHERE discord_id = ? AND used_at IS NULL ORDER BY claimed_at ASC", [discordId]) };
     }
 
     function discard(value, discordId) {
