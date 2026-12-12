@@ -26,7 +26,7 @@ try {
     console.warn("Missing server/.env; using defaults (copy server/.env.example to configure).");
 }
 
-process.env.DEVELOPER_AUTH_TOKEN ??= crypto.randomBytes(10).toString("hex");
+if (Config.default_dev_token) process.env.DEVELOPER_AUTH_TOKEN ??= crypto.randomBytes(10).toString("hex");
 
 // Load all necessary modules and files via the loader
 const GLOBAL = require("./loaders/loader.js");
