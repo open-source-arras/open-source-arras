@@ -171,7 +171,7 @@ async function handleCommand(input) {
         let page = text.paginate(rows, Number.isInteger(wanted) ? wanted : 1, config.savesPerPage);
         let lines = [header];
         for (let row of page.rows) {
-            lines.push(isDM ? text.fullCode(row.code) : text.redactCode(row.code));
+            lines.push(`- ${isDM ? text.fullCode(row.code) : text.redactCode(row.code)}`);
         }
         if (!isDM) {
             lines.push("(run the command in a direct message channel to view the full code)");
@@ -185,7 +185,7 @@ async function handleCommand(input) {
                 let slice = text.paginate(rows, p, config.savesPerPage);
                 let desc = [header];
                 for (let row of slice.rows) {
-                    desc.push(isDM ? text.fullCode(row.code) : text.redactCode(row.code));
+                    desc.push(`- ${isDM ? text.fullCode(row.code) : text.redactCode(row.code)}`);
                 }
                 if (!isDM) {
                     desc.push("(run the command in a direct message channel to view the full code)");
