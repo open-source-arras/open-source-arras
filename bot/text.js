@@ -128,6 +128,8 @@ function controlErrorToReason(error, detail) {
             return "Permission denied";
         case "not_owner":
             return "You are not the owner of this code";
+        case "not_used":
+            return "Code is not used";
         case "rate_limited":
             return "Rate limited, slow down";
         case "no_last_result":

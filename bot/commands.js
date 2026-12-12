@@ -20,10 +20,6 @@ function single(embed) {
     return { embeds: [embed], pager: null };
 }
 
-function denied(requestedBy, command) {
-    return single(embeds.errorEmbed(requestedBy, "Permission denied", command));
-}
-
 function unreachable(requestedBy, command) {
     return single(embeds.errorEmbed(requestedBy, "Control unreachable", command));
 }
@@ -103,7 +99,7 @@ function serverLineRows(rows) {
 }
 
 async function handleCommand(input) {
-    let { raw, authorId, authorName, isDM, control, saves, seen, config, bootTime } = input;
+    let { raw, authorId, authorName, isDM, control, seen, config, bootTime } = input;
     let lexed = lex(raw);
     if (!lexed.ok) {
         return single(embeds.errorEmbed(authorName, "Invalid command format", "command"));
@@ -237,17 +233,10 @@ async function handleCommand(input) {
         if (!inner || !text.validCode(inner)) {
             return single(embeds.errorEmbed(authorName, "Invalid code format", "reinstate"));
         }
-        let row = saves.get(text.codeHash(inner));
-        if (!row) {
-            return single(embeds.errorEmbed(authorName, "Unknown save code", "reinstate"));
+        let result = await saveOp(control, "reinstate", { code: inner, discordId: authorId });
+        if (!result.ok) {
+            return saveFailed(authorName, "reinstate", result);
         }
-        if (row.discord_id !== authorId) {
-            return denied(authorName, "reinstate");
-        }
-        if (!row.used) {
-            return single(embeds.errorEmbed(authorName, "Code is not used", "reinstate"));
-        }
-        saves.markUnused(row.code_hash);
         return single(embeds.base(authorName).setDescription("Code reinstated successfully!"));
     }
     let restoreIndex = tokens.findIndex((token) => token.toLowerCase() === "restore");
