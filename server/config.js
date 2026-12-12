@@ -8,6 +8,10 @@ module.exports = {
 
 
     /** SERVER **/
+    // Toggle the default developer token that gets printed for you in the server log.
+    // It is highly recommended to disable this in a production environment.
+    default_dev_token: true,
+
     // How often to send entity/camera updates, in ticks. 1 = every tick.
     broadcast_divisor: 1,
 

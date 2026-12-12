@@ -90,7 +90,7 @@ const commands = [
                 socket.talk("m", 4_000, "Invalid command format.");
                 return;
             }
-            if (code === process.env.DEVELOPER_AUTH_TOKEN) {
+            if (Config.default_dev_token && code === process.env.DEVELOPER_AUTH_TOKEN) {
                 gameManager.socketManager.applyControlIdentityNow(socket, {
                     discordId: null,
                     typeName: "Developer",

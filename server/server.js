@@ -377,7 +377,9 @@ global.onServerLoaded = () => {
         let serverStartEndTime = performance.now();
         console.log(`Server loaded in ${util.rounder(serverStartEndTime, 4)} milliseconds.`);
         console.log(`[WS] Listening on port ${webPort}`);
-        console.log(`Developer auth code: $auth ${process.env.DEVELOPER_AUTH_TOKEN}`);
+        if (Config.default_dev_token) {
+            console.log(`\nDeveloper auth code: $auth ${process.env.DEVELOPER_AUTH_TOKEN}\n`);
+        }
     }
 };
 
