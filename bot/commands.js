@@ -165,7 +165,7 @@ async function handleCommand(input) {
         let n = rows.length;
         let header = n === 1 ? "You have 1 claimed code:" : `You have ${n} claimed codes:`;
         if (n === 0) {
-            return single(embeds.base(authorName).setDescription(header));
+            return single(embeds.base(authorName).setDescription("You have 0 claimed codes."));
         }
         let wanted = tokens[1] ? Number(tokens[1]) : 1;
         let page = text.paginate(rows, Number.isInteger(wanted) ? wanted : 1, config.savesPerPage);
