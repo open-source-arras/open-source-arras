@@ -75,9 +75,9 @@ function codeHash(inner) {
 function redactCode(inner) {
     let index = inner.lastIndexOf(":");
     if (index === -1) {
-        return "(invalid)";
+        return "`(invalid)`";
     }
-    return `(${inner.slice(0, index + 1)}[REDACTED])`;
+    return `\`(${inner.slice(0, index + 1)}\`||\`[REDACTED]\`||\`)\``;
 }
 
 function fullCode(inner) {
