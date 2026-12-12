@@ -430,7 +430,7 @@ class Canvas {
                     }
                 }
             } else if (global.canSkill && skill >= 0 && !global.upgradingClass) {
-                this.socket.talk("x", skill, global.statMaxing ? 255 : -1);
+                this.socket.talk("x", skill, global.statMaxing ? 255 : -1); // TODO: Make the applied skill random if brain damage mode is activated
             }
             // todo: map below to require a KEY_UPGRADE_CLASS press
             const upgradeMap = {
