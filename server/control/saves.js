@@ -91,7 +91,7 @@ function createSaves(store, pepper, options = {}) {
         let row = found.save;
         if (row.expired) return { ok: false, error: "expired" };
         if (!row.discord_id || row.discord_id !== discordId) return { ok: false, error: "not_owner" };
-        store.run("UPDATE save_codes SET discarded = 1 WHERE code_hash = ?", [row.code_hash]);
+        store.run("DELETE FROM save_codes WHERE code_hash = ?", [row.code_hash]);
         return { ok: true };
     }
 
