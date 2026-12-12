@@ -202,14 +202,23 @@ async function handleCommand(input) {
         if (!inner || !text.validCode(inner)) {
             return single(embeds.errorEmbed(authorName, "Invalid code format", "view"));
         }
-        let row = saves.get(text.codeHash(inner));
-        if (!row) {
-            return single(embeds.errorEmbed(authorName, "Unknown save code", "view"));
+        let found = await saveOp(control, "get", { code: inner });
+        if (!found.ok) {
+            return saveFailed(authorName, "view", found);
         }
-        let status = row.discarded ? "Discarded" : (row.used ? "Used" : "Available");
-        let embed = embeds.base(authorName).setDescription(
-            `${isDM ? text.fullCode(row.code) : text.redactCode(row.code)}\nClaimed by <@${row.discord_id}>\nStatus: ${status}`
-        );
+        let row = found.save;
+        let registered = `<t:${Math.floor(row.created_at / 1000)}>`;
+        let detail;
+        if (row.used_at) {
+            detail = row.discord_id
+                ? `It cannot be used because it was used by <@${row.discord_id}>.`
+                : "It cannot be used because it was used.";
+        } else {
+            detail = row.discord_id
+                ? `It has not been used and is claimed by <@${row.discord_id}>.`
+                : "It has not been used and is not claimed.";
+        }
+        let embed = embeds.base(authorName).setDescription(`This code was registered at ${registered}.\n${detail}`);
         return single(embed);
     }
     if (first === "discard" || first === "reinstate") {
