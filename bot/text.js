@@ -126,6 +126,8 @@ function controlErrorToReason(error, detail) {
     switch (error) {
         case "forbidden":
             return "Permission denied";
+        case "not_owner":
+            return "You are not the owner of this code";
         case "rate_limited":
             return "Rate limited, slow down";
         case "no_last_result":
