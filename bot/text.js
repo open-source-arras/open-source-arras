@@ -81,7 +81,7 @@ function redactCode(inner) {
 }
 
 function fullCode(inner) {
-    return `(${inner})`;
+    return `\`(${inner})\``;
 }
 
 // 1-based pages for display, clamped so buttons can never fall off.
