@@ -659,6 +659,7 @@ class Canvas {
                 let respawnCheck = global.clickables.deathRespawn.check(mpos);
                 let exitGame = global.clickables.exitGame.check(mpos);
                 let copySaveCode = global.clickables.copySaveCode.check(mpos);
+                let closeSaveCode = global.clickables.closeSaveCode.check(mpos);
                 let reconnectCheck = global.clickables.reconnect.check(mpos);
                 let optionsMenu_Switch = global.clickables.optionsMenu.switchButton.check(mpos);
                 let optionsMenu_toggleBox = global.clickables.optionsMenu.toggleBoxes.check(mpos);
@@ -762,9 +763,12 @@ class Canvas {
                 } else {
                     global.searchBarActive = false;
                 }
+                if (closeSaveCode !== -1 && global.died && global.finalSaveCode) {
+                    global.saveCodeDismissed = true;
+                } else
                 if (copySaveCode !== -1 && global.died && global.finalSaveCode) {
                     if (navigator.clipboard) {
-                        navigator.clipboard.writeText(`$ claim (${global.finalSaveCode})`).then(
+                        navigator.clipboard.writeText(`$ claim \`(${global.finalSaveCode})\``).then(
                             () => global.saveCodeCopied = true,
                             () => {}
                         );
