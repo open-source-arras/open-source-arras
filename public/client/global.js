@@ -387,6 +387,7 @@ handleOperatorKeyDown: function (key) {
         exitGame: Region(1),
         deathRespawn: Region(1),
         copySaveCode: Region(1),
+        closeSaveCode: Region(1),
         reconnect: Region(1),
         classTreeZoomOut: Region(2),
         classTreeZoomIn: Region(2),

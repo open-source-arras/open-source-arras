@@ -1316,6 +1316,7 @@ let incoming = async function(message, socket) {
             }
             global.finalSaveCode = m[8 + m[7]] || "";
             global.saveCodeCopied = false;
+            global.saveCodeDismissed = false;
             global.canvas.reverseDirection = false;
             global.died = true;
             global.autoSpin = false;
