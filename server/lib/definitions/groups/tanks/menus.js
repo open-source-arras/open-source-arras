@@ -15,7 +15,7 @@ if (Config.arms_race) {
 // Set the below variable to true to enable the Retrograde menu in Retrograde.
 const enable_retrograde_menu = false;
 
-// Set the below variable to true to re-enable removed shit.
+// Set the below variable to true to re-enable removed special tanks.
 const unremove = true;
 
 // Menus
