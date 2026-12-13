@@ -32,6 +32,7 @@ function createSaves(store, options = {}) {
 
     function decorate(row) {
         row.build = JSON.parse(row.build);
+        row.tank_defs = row.tank_defs ? JSON.parse(row.tank_defs) : null;
         return Object.assign(row, render(row));
     }
 
@@ -39,7 +40,11 @@ function createSaves(store, options = {}) {
         let score = Math.floor(Number(data.score));
         let server = String(data.serverId || "").replace(/:/g, "").slice(0, 32);
         let mode = String(data.mode || "").replace(/:/g, "").slice(0, 96);
-        let label = String(data.tank || "Basic").replace(/:/g, "").slice(0, 64);
+        let label = String(data.tankLabel || data.tank || "Basic").replace(/:/g, "").slice(0, 64);
+        let defs = (Array.isArray(data.tankDefs) ? data.tankDefs : [])
+            .map((key) => String(key).replace(/:/g, "").slice(0, 96))
+            .filter(Boolean)
+            .slice(0, 8);
         let build = (Array.isArray(data.build) ? data.build : []).map((n) => Math.max(0, Math.floor(Number(n) || 0))).slice(0, 10);
         if (!server || !mode || build.length !== 10) return { ok: false, error: "bad_args" };
         if (!Number.isFinite(score) || score < 750_000) return { ok: false, error: "bad_args" };
@@ -50,13 +55,14 @@ function createSaves(store, options = {}) {
             server,
             mode,
             tank_label: label,
+            tank_defs: defs.length ? JSON.stringify(defs) : null,
             build,
             score,
             created_at: createdAt
         };
         store.run(
-            "INSERT INTO save_codes (secret, server, mode, tank_label, build, score, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            [row.secret, row.server, row.mode, row.tank_label, JSON.stringify(row.build), row.score, row.created_at, createdAt + ttl]
+            "INSERT INTO save_codes (secret, server, mode, tank_label, tank_defs, build, score, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [row.secret, row.server, row.mode, row.tank_label, row.tank_defs, JSON.stringify(row.build), row.score, row.created_at, createdAt + ttl]
         );
         return { ok: true, ...render(row), expiresAt: createdAt + ttl };
     }

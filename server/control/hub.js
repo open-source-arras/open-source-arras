@@ -502,7 +502,7 @@ function createHub(deps) {
         let summary = await bus.dispatch({
             type: "player.restore",
             targets: { [data.nodeId]: [data.playerId] },
-            args: { score: row.score },
+            args: { score: row.score, tank: row.tank_label, tankDefs: row.tank_defs, build: row.build },
             actor: { source: "bot", user: discordId }
         });
         if (!summary.ok) {
