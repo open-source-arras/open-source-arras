@@ -4,7 +4,6 @@
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
-    "make-skin": "node tools/make-skin.js",
     "control": "node server/control/main.js",
     "bot": "node bot/index.js",
     "make-skin": "node tools/make-skin.js"
