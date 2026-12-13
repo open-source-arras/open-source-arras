@@ -768,7 +768,7 @@ class Canvas {
                 } else
                 if (copySaveCode !== -1 && global.died && global.finalSaveCode) {
                     if (navigator.clipboard) {
-                        navigator.clipboard.writeText(`$ claim \`(${global.finalSaveCode})\``).then(
+                        navigator.clipboard.writeText(`$ claim \`${global.finalSaveCode}\``).then(
                             () => global.saveCodeCopied = true,
                             () => {}
                         );
