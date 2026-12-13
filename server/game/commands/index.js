@@ -31,6 +31,13 @@ function onTick(fn) {
     });
 }
 
+function tankKey(label) {
+    return Object.keys(Class).find((key) => {
+        let def = flatten({}, Class[key]);
+        return def.TYPE === "tank" && def.LABEL === label;
+    });
+}
+
 let handlers = {
     "player.resetScore": ({ gameManager, target }) => onTick(() => {
         let found = targets(gameManager, target.playerIds);
@@ -67,6 +74,12 @@ let handlers = {
         let score = Math.floor(Number(args && args.score));
         if (!Number.isSafeInteger(score) || score < 0) return { ok: false, error: "bad_args" };
         let body = found[0].body;
+        let defs = Array.isArray(args.tankDefs) && args.tankDefs.length ? args.tankDefs : (args.tank && tankKey(args.tank));
+        if (defs) {
+            body.define({ RESET_UPGRADES: true, BATCH_UPGRADES: false });
+            body.define(Array.isArray(defs) ? defs : [defs]);
+        }
+        body.skill.set(args.build);
         body.skill.score = score;
         body.skill.maintain();
         body.refreshBodyAttributes();

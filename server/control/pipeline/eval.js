@@ -215,7 +215,7 @@ function evaluate(ast, snapshot, ctx = {}) {
                 }
             }
             if (SINGLE_TARGET_ACTIONS.includes(terminal.action) && playerTargets.length > 1) {
-                return { ok: false, error: "too_many_targets", detail: "pick one player" };
+                return { ok: false, error: "too_many_targets", detail: "Input element must be a single player" };
             }
             let total = playerTargets.length + (PLAYER_ACTIONS.includes(terminal.action) ? 0 : serverIds.length);
             if (total > MAX_ROWS) {

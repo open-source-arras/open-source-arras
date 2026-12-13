@@ -1,6 +1,5 @@
 // Pure text helpers for the bot: durations, save code handling, pagination,
 // error phrasing. No discord.js, no network, so node --test covers it.
-let crypto = require("crypto");
 
 // The green bar from the live arras embeds: hsla(84, 49.8%, 49.2%, 1).
 const GREEN = 0x8ABC3F;
@@ -24,6 +23,14 @@ function fmtDuration(ms) {
     }
     parts.push(seconds + "s");
     return parts.join(" ");
+}
+
+const DURATION_UNITS = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000 };
+
+// "1h" -> 3600000, the duration shape $restore-ban takes.
+function parseDuration(raw) {
+    let match = (raw || "").toLowerCase().match(/^(\d+)([smhdw])$/);
+    return match ? Number(match[1]) * DURATION_UNITS[match[2]] : null;
 }
 
 // "21 September 2026 at 09:58", the $all oldest restart shape.
@@ -52,36 +59,16 @@ function normalizeCode(raw) {
     return text || null;
 }
 
-// Shape check only: tank names may contain spaces, control verifies the signature.
+// Shape check only; control looks up the last field.
 function validCode(inner) {
     if (typeof inner !== "string" || inner.length > 1024) {
         return false;
     }
-    if (!/^[0-9a-f]{16}:/i.test(inner)) {
-        return false;
-    }
     let segments = inner.split(":");
-    if (segments.length < 6) {
+    if (segments.length < 7 || !segments[segments.length - 1]) {
         return false;
     }
     return segments.every((seg) => !/[()\r\n]/.test(seg));
-}
-
-function codeHash(inner) {
-    return crypto.createHash("sha256").update(inner).digest("hex");
-}
-
-// The secret tail never leaves DMs. Everything after the last colon goes.
-function redactCode(inner) {
-    let index = inner.lastIndexOf(":");
-    if (index === -1) {
-        return "(invalid)";
-    }
-    return `(${inner.slice(0, index + 1)}[REDACTED])`;
-}
-
-function fullCode(inner) {
-    return `(${inner})`;
 }
 
 // 1-based pages for display, clamped so buttons can never fall off.
@@ -126,6 +113,12 @@ function controlErrorToReason(error, detail) {
     switch (error) {
         case "forbidden":
             return "Permission denied";
+        case "not_owner":
+            return "You are not the owner of this code";
+        case "not_used":
+            return "Code is not used";
+        case "restore_banned":
+            return "This user is restore banned";
         case "rate_limited":
             return "Rate limited, slow down";
         case "no_last_result":
@@ -285,6 +278,7 @@ module.exports = {
     RED,
     fmtDuration,
     fmtDurationDays,
+    parseDuration,
     discordTimestamp,
     padMode,
     serverLink,
@@ -294,9 +288,6 @@ module.exports = {
     formatRestartDate,
     normalizeCode,
     validCode,
-    codeHash,
-    redactCode,
-    fullCode,
     paginate,
     chunkLines,
     errorText,

@@ -7,7 +7,8 @@ let text = require("./text.js");
 
 const KNOWN = ["help", "modes", "uptime", "servers", "s", "ping", "p", "all", "a",
     "players", "l", "verbose", "v", "view", "claim", "discard", "saves", "%",
-    "login", "restore", "reinstate", "reset", "kill", "kick", "ban", "unban", "restart", "broadcast"];
+    "login", "restore", "reinstate", "reset", "kill", "kick", "ban", "unban", "restart", "broadcast",
+    "restore-ban"];
 const PLAYER_ACTIONS = ["reset", "kill", "kick", "ban"];
 const ACTION_VERBS = {
     reset: "Reset score on player",
@@ -18,10 +19,6 @@ const ACTION_VERBS = {
 
 function single(embed) {
     return { embeds: [embed], pager: null };
-}
-
-function denied(requestedBy, command) {
-    return single(embeds.errorEmbed(requestedBy, "Permission denied", command));
 }
 
 function unreachable(requestedBy, command) {
@@ -88,10 +85,7 @@ function actionSuccessLine(action, row) {
         return `Restarted server #${row.nodeId} successfully!`;
     }
     let verb = ACTION_VERBS[action] || action;
-    if (action === "reset") {
-        return `${verb} #${row.playerId} named ${row.name} successfully!`;
-    }
-    return `${verb} #${row.playerId} named ${row.name} successfully!`;
+    return `${verb} \`#${row.playerId}\` named \`${row.name}\` successfully!`;
 }
 
 function serverLineRows(rows) {
@@ -103,7 +97,7 @@ function serverLineRows(rows) {
 }
 
 async function handleCommand(input) {
-    let { raw, authorId, authorName, isDM, control, saves, seen, config, bootTime } = input;
+    let { raw, authorId, authorName, isDM, control, seen, config, bootTime } = input;
     let lexed = lex(raw);
     if (!lexed.ok) {
         return single(embeds.errorEmbed(authorName, "Invalid command format", "command"));
@@ -165,13 +159,13 @@ async function handleCommand(input) {
         let n = rows.length;
         let header = n === 1 ? "You have 1 claimed code:" : `You have ${n} claimed codes:`;
         if (n === 0) {
-            return single(embeds.base(authorName).setDescription(header));
+            return single(embeds.base(authorName).setDescription("You have 0 claimed codes."));
         }
         let wanted = tokens[1] ? Number(tokens[1]) : 1;
         let page = text.paginate(rows, Number.isInteger(wanted) ? wanted : 1, config.savesPerPage);
         let lines = [header];
         for (let row of page.rows) {
-            lines.push(isDM ? text.fullCode(row.code) : text.redactCode(row.code));
+            lines.push(`- ${isDM ? `\`${row.code}\`` : row.publicCode}`);
         }
         if (!isDM) {
             lines.push("(run the command in a direct message channel to view the full code)");
@@ -185,7 +179,7 @@ async function handleCommand(input) {
                 let slice = text.paginate(rows, p, config.savesPerPage);
                 let desc = [header];
                 for (let row of slice.rows) {
-                    desc.push(isDM ? text.fullCode(row.code) : text.redactCode(row.code));
+                    desc.push(`- ${isDM ? `\`${row.code}\`` : row.publicCode}`);
                 }
                 if (!isDM) {
                     desc.push("(run the command in a direct message channel to view the full code)");
@@ -202,37 +196,71 @@ async function handleCommand(input) {
         if (!inner || !text.validCode(inner)) {
             return single(embeds.errorEmbed(authorName, "Invalid code format", "view"));
         }
-        let row = saves.get(text.codeHash(inner));
-        if (!row) {
-            return single(embeds.errorEmbed(authorName, "Unknown save code", "view"));
+        let found = await saveOp(control, "get", { code: inner });
+        if (!found.ok) {
+            return saveFailed(authorName, "view", found);
         }
-        let status = row.discarded ? "Discarded" : (row.used ? "Used" : "Available");
-        let embed = embeds.base(authorName).setDescription(
-            `${isDM ? text.fullCode(row.code) : text.redactCode(row.code)}\nClaimed by <@${row.discord_id}>\nStatus: ${status}`
-        );
+        let row = found.save;
+        let registered = `<t:${Math.floor(row.created_at / 1000)}>`;
+        let detail;
+        if (row.used_at) {
+            detail = row.discord_id
+                ? `It cannot be used because it was used by <@${row.discord_id}>.`
+                : "It cannot be used because it was used.";
+        } else {
+            detail = row.discord_id
+                ? `It has not been used and is claimed by <@${row.discord_id}>.`
+                : "It has not been used and is not claimed.";
+        }
+        let embed = embeds.base(authorName).setDescription(`This code was registered at ${registered}.\n${detail}`);
         return single(embed);
     }
-    if (first === "discard" || first === "reinstate") {
+    if (first === "discard") {
         let inner = text.normalizeCode(tokens.slice(1).join(" "));
         if (!inner || !text.validCode(inner)) {
-            return single(embeds.errorEmbed(authorName, "Invalid code format", first));
+            return single(embeds.errorEmbed(authorName, "Invalid code format", "discard"));
         }
-        let row = saves.get(text.codeHash(inner));
-        if (!row) {
-            return single(embeds.errorEmbed(authorName, "Unknown save code", first));
+        let result = await saveOp(control, "discard", { code: inner, discordId: authorId });
+        if (!result.ok) {
+            return saveFailed(authorName, "discard", result);
         }
-        if (row.discord_id !== authorId) {
-            return denied(authorName, first);
+        return single(embeds.base(authorName).setDescription("Code discarded successfully!"));
+    }
+    if (first === "reinstate") {
+        let inner = text.normalizeCode(tokens.slice(1).join(" "));
+        if (!inner || !text.validCode(inner)) {
+            return single(embeds.errorEmbed(authorName, "Invalid code format", "reinstate"));
         }
-        if (first === "discard") {
-            saves.discard(row.code_hash);
-            return single(embeds.base(authorName).setDescription("Code discarded successfully!"));
+        let result = await saveOp(control, "reinstate", { code: inner, discordId: authorId });
+        if (!result.ok) {
+            return saveFailed(authorName, "reinstate", result);
         }
-        if (!row.used) {
-            return single(embeds.errorEmbed(authorName, "Code is not used", "reinstate"));
-        }
-        saves.markUnused(row.code_hash);
         return single(embeds.base(authorName).setDescription("Code reinstated successfully!"));
+    }
+    if (first === "restore-ban") {
+        if (tokens.length < 2) {
+            return single(embeds.errorEmbed(authorName, "At least 1 argument required", "restore-ban"));
+        }
+        let targetId = text.parseRestoreTarget([tokens[1]]).id;
+        if (!targetId) {
+            return single(embeds.errorEmbed(authorName, "Invalid command format", "restore-ban"));
+        }
+        let durationMs = text.parseDuration(tokens[2]);
+        let reason = tokens.slice(3).join(" ");
+        let result = await saveOp(control, "restoreBan", {
+            discordId: authorId,
+            targetDiscordId: targetId,
+            durationMs,
+            reason
+        });
+        if (!result.ok) {
+            return saveFailed(authorName, "restore-ban", result);
+        }
+        if (result.pardoned) {
+            return single(embeds.base(authorName).setDescription(`Pardoned the restore ban for <@${targetId}>.`));
+        }
+        return single(embeds.base(authorName)
+            .setDescription(`<@${targetId}> is restore-banned by <@${authorId}> for ${text.fmtDuration(durationMs)} with the following reason: ${reason}`));
     }
     let restoreIndex = tokens.findIndex((token) => token.toLowerCase() === "restore");
     if (restoreIndex !== -1) {
@@ -260,9 +288,12 @@ async function handleCommand(input) {
             return single(embeds.errorEmbed(authorName, "No players in scope", "restore"));
         }
         if (resolved.rows.length > 1) {
-            return single(embeds.errorEmbed(authorName, "Too many players in scope, pick one with #id", "restore"));
+            return single(embeds.errorEmbed(authorName, "Input element must be a single player", "restore"));
         }
         let player = resolved.rows[0];
+        if ((player.score || 0) >= 750000) {
+            return single(embeds.errorEmbed(authorName, "The player's current score is too high", "restore"));
+        }
         let result = await saveOp(control, "restore", {
             code: inner,
             discordId: authorId,

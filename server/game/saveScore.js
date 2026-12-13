@@ -57,7 +57,8 @@ function saveScore(socket) {
     node.saveScore({
         serverId: "#" + String(game.webProperties.id).replace(/[^A-Za-z0-9_-]/g, ""),
         mode: modes.join(","),
-        tank: body.label || "Basic",
+        tankLabel: body.label || "Basic",
+        tankDefs: (body.defs || []).map((def) => Object.keys(Class).find((key) => Class[key] === def) || def),
         build: body.skill.raw,
         score
     }).then((result) => {

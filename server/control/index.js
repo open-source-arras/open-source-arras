@@ -99,7 +99,7 @@ async function startControl(options = {}) {
     let bans = createBans(store, { now });
     let perms = createPermissions(store, { now });
     let auth = createAuth(store, pepper, { now, codeTtlMs: options.codeTtlMs, perms });
-    let saves = createSaves(store, pepper, { now, codeTtlMs: options.saveCodeTtlMs });
+    let saves = createSaves(store, { now, codeTtlMs: options.saveCodeTtlMs });
 
     let hub = null;
     let bus = createCommandBus({
