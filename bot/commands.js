@@ -265,6 +265,9 @@ async function handleCommand(input) {
             return single(embeds.errorEmbed(authorName, "Too many players in scope, pick one with #id", "restore"));
         }
         let player = resolved.rows[0];
+        if ((player.score || 0) >= 750000) {
+            return single(embeds.errorEmbed(authorName, "The player's current score is too high", "restore"));
+        }
         let result = await saveOp(control, "restore", {
             code: inner,
             discordId: authorId,
