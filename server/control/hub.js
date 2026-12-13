@@ -10,6 +10,7 @@ let { evaluate, PLAYER_ACTIONS } = require("./pipeline/eval.js");
 let format = require("./pipeline/format.js");
 let { parseActionArgs } = require("./pipeline/actions.js");
 let { newBanId, normalizeBanId } = require("../lib/banId.js");
+let { totalPlayers } = require("./serverList.js");
 
 const WS_PATH = "/control";
 const COMMAND_TYPES = {
@@ -23,7 +24,7 @@ const COMMAND_TYPES = {
 };
 
 function createHub(deps) {
-    let { registry, bus, bans, perms, auth } = deps;
+    let { registry, bus, bans, perms, auth, saves } = deps;
     let options = deps.options || {};
     let keys = deps.keys || {};
     let now = options.now || (() => Date.now());
@@ -329,6 +330,12 @@ function createHub(deps) {
                 send(ws, "revokeSecretResult", { ok: revoked }, id);
                 break;
             }
+            case "saveScore": {
+                let saved = saves.insert(data);
+                if (saved.ok) log(`node "${conn.nodeId}" saved a score code`);
+                send(ws, "saveScoreResult", saved, id);
+                break;
+            }
             case "commandAck": {
                 bus.onAck(data.commandId, conn.nodeId, data);
                 break;
@@ -367,6 +374,10 @@ function createHub(deps) {
     }
 
     async function onClientFrame(ws, conn, type, id, data) {
+        if (type === "totalPlayers") {
+            send(ws, "totalPlayersResult", { totalPlayers: totalPlayers(registry.snapshot()) }, id);
+            return;
+        }
         if (type === "mintCode") {
             // The discord bot mints $auth codes on behalf of its users. One
             // socket asserts many ids, so the target rides in the frame.
@@ -390,6 +401,13 @@ function createHub(deps) {
             }
             log(`mint ${target} -> ok`);
             send(ws, "mintCodeResult", minted, id);
+            return;
+        }
+        if (type === "saveOp") {
+            let target = (data.discordId || conn.discordId || "").toString() || null;
+            let result = await saveOperation(conn, data, target);
+            log(`save ${data.op || "?"} ${target || "?"} -> ${result.ok ? "ok" : result.error}`);
+            send(ws, "saveOpResult", result, id);
             return;
         }
         if (type === "query") {
@@ -454,6 +472,58 @@ function createHub(deps) {
             }
         }
         return true;
+    }
+
+    async function saveOperation(conn, data, discordId) {
+        let op = data.op;
+        if (op === "get") return saves.read(data.code);
+        if (op === "list") return saves.list(discordId);
+        if (op === "restore") return restoreSave(conn, data, discordId);
+        if (op === "restoreBan") return restoreBanOperation(conn, data, discordId);
+        if (!discordId) return { ok: false, error: "bad_args" };
+        if (!checkCommandRate(actorKey(conn.kind, discordId))) return { ok: false, error: "rate_limited" };
+        if (op === "claim") return saves.claim(data.code, discordId);
+        if (op === "discard") return saves.discard(data.code, discordId);
+        if (op === "reinstate") return saves.reinstate(data.code, discordId);
+        return { ok: false, error: "bad_op" };
+    }
+
+    async function restoreBanOperation(conn, data, discordId) {
+        if (!discordId) return { ok: false, error: "bad_args" };
+        if (!checkCommandRate(actorKey(conn.kind, discordId))) return { ok: false, error: "rate_limited" };
+        let identity = await perms.identityFor(discordId);
+        let allowed = perms.canRun(identity, "restore-ban");
+        if (!allowed.ok) return { ok: false, error: "forbidden", detail: allowed.reason };
+        let target = String(data.targetDiscordId || "").trim();
+        if (!target) return { ok: false, error: "bad_args" };
+        return saves.toggleRestoreBan(target, discordId, String(data.reason || "").slice(0, 256), data.durationMs);
+    }
+
+    async function restoreSave(conn, data, discordId) {
+        if (!discordId) return { ok: false, error: "bad_args" };
+        let found = saves.read(data.code);
+        if (!found.ok) return found;
+        let row = found.save;
+        let target = String(data.targetDiscordId || discordId);
+        if (row.expired) return { ok: false, error: "expired" };
+        if (row.used_at) return { ok: false, error: "used" };
+        if (row.discord_id !== target) return { ok: false, error: "forbidden" };
+        if (saves.isRestoreBanned(target)) return { ok: false, error: "restore_banned" };
+        if (!data.nodeId || data.playerId === undefined) return { ok: false, error: "bad_args" };
+        if (!checkCommandRate(actorKey(conn.kind, discordId))) return { ok: false, error: "rate_limited" };
+
+        let summary = await bus.dispatch({
+            type: "player.restore",
+            targets: { [data.nodeId]: [data.playerId] },
+            args: { score: row.score, tank: row.tank_label, tankDefs: row.tank_defs, build: row.build },
+            actor: { source: "bot", user: discordId }
+        });
+        if (!summary.ok) {
+            let failed = summary.results.find((result) => !result.ok);
+            return { ok: false, error: (failed && failed.error) || "failed" };
+        }
+        saves.markUsed(row.secret);
+        return { ok: true, score: row.score };
     }
 
     function needsPlayers(ast) {
@@ -754,6 +824,7 @@ function createHub(deps) {
         auth.pruneCodes().catch(() => {
             // Gone with the next sweep anyway, retry then.
         });
+        saves.expireDue();
     }
 
     function close() {

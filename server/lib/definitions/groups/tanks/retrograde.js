@@ -56,7 +56,6 @@ Class.machineFlank.UPGRADES_TIER_3 = ["machineTriple", "halfNHalf"];
 Class.rifle_old = {
     PARENT: "genericTank",
     LABEL: "Rifle",
-    UPGRADE_LABEL: "Old Rifle",
     DANGER: 6,
     BODY: Class.rifle.BODY,
     GUNS: [

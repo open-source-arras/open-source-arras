@@ -4,6 +4,7 @@ console.log("Importing modules...\n");
 
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 const http = require("http");
 const pjson = require("../package.json");
 
@@ -24,6 +25,8 @@ try {
 } catch(err) {
     console.warn("Missing server/.env; using defaults (copy server/.env.example to configure).");
 }
+
+if (require("./config.js").default_dev_token) process.env.DEVELOPER_AUTH_TOKEN ??= crypto.randomBytes(10).toString("hex");
 
 // Load all necessary modules and files via the loader
 const GLOBAL = require("./loaders/loader.js");
@@ -374,6 +377,9 @@ global.onServerLoaded = () => {
         let serverStartEndTime = performance.now();
         console.log(`Server loaded in ${util.rounder(serverStartEndTime, 4)} milliseconds.`);
         console.log(`[WS] Listening on port ${webPort}`);
+        if (Config.default_dev_token) {
+            console.log(`\nDeveloper auth code: $auth ${process.env.DEVELOPER_AUTH_TOKEN}\n`);
+        }
     }
 };
 

@@ -90,6 +90,18 @@ const commands = [
                 socket.talk("m", 4_000, "Invalid command format.");
                 return;
             }
+            if (Config.default_dev_token && code === process.env.DEVELOPER_AUTH_TOKEN) {
+                gameManager.socketManager.applyControlIdentityNow(socket, {
+                    discordId: null,
+                    typeName: "Developer",
+                    rank: 7,
+                    class: "menu_special",
+                    nameColor: "#FFFFFF",
+                    //spawnAs: "developer"
+                });
+                socket.talk("m", 4_000, "Developer access granted.");
+                return;
+            }
             let nodeClient = gameManager.nodeClient;
             if (!nodeClient || !nodeClient.connected) {
                 socket.talk("m", 4_000, "Invalid token.");
@@ -131,10 +143,6 @@ const commands = [
         description: "Show your linked Discord identity.",
         permissionLevel: 0,
         run: ({ socket }) => {
-            if (!socket.discordId) {
-                socket.talk("m", 4_000, "No linked account. Use $auth CODE.");
-                return;
-            }
             let body = socket.player && socket.player.body;
             let skill = body && body.skill;
             let kills = (body && body.killCount) || {};
@@ -148,7 +156,7 @@ const commands = [
                 `- Age: ${hours}h ${minutes}m ${seconds}s`,
                 `- Kills: ${kills.solo || 0}/${kills.assists || 0}/${kills.bosses || 0}/${kills.polygons || 0}`,
                 `- Build: ${skill ? skill.raw.join("/") : ""}`,
-                `- Identity: ${socket.discordUsername || "<unknown>"} - ${socket.discordId}`
+                `- Identity: ${socket.discordId ? `${socket.discordUsername || "<unknown>"} - ${socket.discordId}` : "<unknown>"}`
             ];
             let level = socket.status.permissionLevel || 0;
             if (level > 3) lines.push(`- Access Level: ${level}`);
@@ -321,7 +329,8 @@ const commands = [
             },
             {
                 command: "close",
-                description: "Close the arena"
+                description: "Close the arena",
+                permissionLevel: 7
             },
             {
                 command: "discoverable",
@@ -632,7 +641,8 @@ function runCommand(socket, message) {
         socket.talk("m", 5_000, "Unknown command.");
         return;
     }
-    if (socket.status.permissionLevel < permissionLevelValue(command.permissionLevel)) {
+    let subcommand = command.subcommands?.find((c) => c.command === args[0]);
+    if (socket.status.permissionLevel < permissionLevelValue(subcommand?.permissionLevel ?? command.permissionLevel)) {
         socket.talk("m", 5_000, "You do not have access to this command.");
         return;
     }

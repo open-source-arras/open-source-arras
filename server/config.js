@@ -8,6 +8,10 @@ module.exports = {
 
 
     /** SERVER **/
+    // Toggle the default developer token that gets printed for you in the server log.
+    // It is highly recommended to ONLY enable this in a non-production environment (like localhost).
+    default_dev_token: false,
+
     // How often to send entity/camera updates, in ticks. 1 = every tick.
     broadcast_divisor: 1,
 
@@ -456,25 +460,15 @@ module.exports = {
             amount: [5, 5, 4, 2, 1], chance: 2, nameType: "a"
         },
         {
-            bosses: ["roguePalisade"],
-            amount: [4, 1], chance: 1, nameType: "castle",
-            message: "A strange trembling..."
-        },
-        {
             bosses: ["summoner", "eliteSkimmer", "nestKeeper"],
             amount: [2, 2, 1], chance: 1, nameType: "a",
             message: "A strange trembling..."
-        }
-        /*{
-            bosses: ["paladin", "freyja", "zaphkiel", "nyx", "theia"],
-            amount: [1], chance: 0.01,
-            message: "The world tremors as the celestials are reborn anew!",
         },
         {
-            bosses: ["julius", "genghis", "napoleon"],
-            amount: [1], chance: 0.1,
-            message: "The darkness arrives as the realms are torn apart!",
-        }*/
+            bosses: ["sorcerer", "summoner", "enchantress", "exorcistor"],
+            amount: [2, 2, 1], chance: 1, nameType: "a",
+            message: "A strange trembling..."
+        }
     ],
 
     // How many members a team can have in comparison to an unweighed team.

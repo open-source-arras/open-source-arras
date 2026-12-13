@@ -816,6 +816,26 @@ Class.droneAutoTurret = makeTurret({
         }
     ]
 }, {label: "Turret", fov: 0.8, extraStats: []});
+Class.droneHybridTurret = makeTurret({
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 7,
+                WIDTH: 13,
+                ASPECT: 1.2,
+                X: 8
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, {size: 1.15}]),
+                TYPE: ["drone", {INDEPENDENT: true}],
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                MAX_CHILDREN: 3
+            }
+        }
+    ]
+}, {label: "Turret", fov: 0.8, extraStats: []});
 Class.bulletAutoTurret = makeTurret({
     GUNS: [
         {

@@ -23,7 +23,7 @@ function normalizeBanId(input) {
 }
 
 // Message shown to the banned player
-function banMessage(banId) {
+function banMessage(banId, reason = "No reason specified") {
     switch ((banId || "").charAt(0)) {
         case "B":
             return `You have been temporarily banned from the game.\nYou will be able to rejoin after a server restart.\nBan ID: ${banId}`;
@@ -32,7 +32,7 @@ function banMessage(banId) {
         case "M":
             return `You have been temporarily banned by a game moderator.\nYou will be able to rejoin after a server restart.\nBan ID: ${banId}`;
         case "U":
-            return `You have been permanently banned from the game.\nReason: PLACEHOLDER\nBan ID: ${banId}`;
+            return `You have been banned from the game.\nReason: ${reason}\nBan ID: ${banId}`; // TODO: Check if "permanently" still exists in the ban msg since it used the same ID as this ("U-{banId}"), and find a new way to check for this case if so
         default:
             return `Invalid or unknown Ban ID format detected.\nPlease contact the server owner for more details regarding your punishment.\nBan ID: ${banId}`;
     }

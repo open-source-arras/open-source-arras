@@ -70,8 +70,8 @@ function sweepPagers() {
 
 async function presence() {
     try {
-        let data = await control.query("servers ping", null);
-        let players = (data.rows || []).reduce((sum, row) => sum + (row.players || 0), 0);
+        let data = await control.totalPlayers();
+        let players = data.totalPlayers || 0;
         client.user.setActivity(`${players} player${players === 1 ? "" : "s"} online`, { type: ActivityType.Watching });
     } catch {
         // Presence is best effort, the next tick retries.

@@ -4685,9 +4685,7 @@ const SIDE_BORDER = 0.5;
                 txt += " " + util.addArticle(util.getEntityImageFromMockup(e).name) + " and";
             }
             txt = txt.slice(0, -4);
-        } /*else if () { //todo: check for self-destruct
-            txt += "💣 Self-destruct completed";
-        }*/ else {
+        } else {
             txt += "⛈  Vanished into thin air";
         }
         return txt;
@@ -4738,6 +4736,50 @@ const SIDE_BORDER = 0.5;
         drawText(getDeath(), x - 170, y + 125, 14, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(2, 2.25, glide);
         drawText("📋 The server was " + (100 * gui.fps).toFixed(0) + "%" + " active", x - 170, y + 150, 14, color.guiwhite);
+        if (global.finalSaveCode && !global.saveCodeDismissed) {
+            let label = "$ claim `" + global.finalSaveCode + "`";
+            let boxWidth = Math.min(global.screenWidth - 20, 528);
+            let boxX = x - boxWidth / 2;
+            let boxTop = 20;
+            let boxHeight = 60;
+            let buttonY = boxTop + 13;
+            let buttonHeight = 34;
+            let xWidth = 35;
+            let copyWidth = 98;
+            let copyX = boxX + boxWidth - 12 - copyWidth;
+            let fieldX = boxX + 63;
+            let fieldWidth = copyX - 16 - fieldX;
+            let maxWidth = fieldWidth - 16;
+            while (label.length > 20 && measureText(label, 15) > maxWidth) {
+                label = label.slice(0, -1);
+            }
+            ctx[2].globalAlpha = 1;
+            ctx[2].fillStyle = "#3c3c3c";
+            ctx[2].fillRect(boxX, boxTop, boxWidth, boxHeight);
+            ctx[2].strokeStyle = color.guiblack;
+            ctx[2].lineWidth = 3;
+            ctx[2].strokeRect(boxX, boxTop, boxWidth, boxHeight);
+            ctx[2].fillStyle = color.guiwhite;
+            ctx[2].fillRect(fieldX, buttonY, fieldWidth, buttonHeight);
+            ctx[2].strokeStyle = color.guiblack;
+            ctx[2].lineWidth = 3;
+            ctx[2].strokeRect(fieldX, buttonY, fieldWidth, buttonHeight);
+            drawText(label, fieldX + 8, buttonY + buttonHeight / 2 + 5, 15, color.black, "left", false, 1, false);
+            drawButton(copyX + copyWidth / 2, buttonY, copyWidth, buttonHeight, 1, "rect", global.saveCodeCopied ? "Copied!" : "Copy", 16, "#7c7c81", color.guiblack, color.guiblack, true, "copySaveCode", global.canvas.height / global.screenHeight / global.ratio, { index: 0 });
+            drawButton(boxX + 12 + xWidth / 2, buttonY, xWidth, buttonHeight, 1, "rect", "", 0, color.red, color.red, color.guiblack, true, "closeSaveCode", global.canvas.height / global.screenHeight / global.ratio, { index: 0 });
+            let xCenter = boxX + 12 + xWidth / 2,
+                yCenter = buttonY + buttonHeight / 2;
+            ctx[2].strokeStyle = color.guiwhite;
+            ctx[2].lineWidth = 5;
+            ctx[2].lineCap = "round";
+            ctx[2].beginPath();
+            ctx[2].moveTo(xCenter - 7, yCenter - 7);
+            ctx[2].lineTo(xCenter + 7, yCenter + 7);
+            ctx[2].moveTo(xCenter + 7, yCenter - 7);
+            ctx[2].lineTo(xCenter - 7, yCenter + 7);
+            ctx[2].stroke();
+            ctx[2].lineCap = "butt";
+        }
         ctx[2].globalAlpha = global.lerp(3, 3.25, glide);
         if (global.cannotRespawn || global.mobile || global.gamepadMode) drawText(global.cannotRespawn ?
             global.respawnTimeout ?
