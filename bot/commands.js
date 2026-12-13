@@ -262,7 +262,7 @@ async function handleCommand(input) {
             return single(embeds.errorEmbed(authorName, "No players in scope", "restore"));
         }
         if (resolved.rows.length > 1) {
-            return single(embeds.errorEmbed(authorName, "Too many players in scope, pick one with #id", "restore"));
+            return single(embeds.errorEmbed(authorName, "Input element must be a single player", "restore"));
         }
         let player = resolved.rows[0];
         if ((player.score || 0) >= 750000) {
