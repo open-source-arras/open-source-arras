@@ -84,10 +84,7 @@ function actionSuccessLine(action, row) {
         return `Restarted server #${row.nodeId} successfully!`;
     }
     let verb = ACTION_VERBS[action] || action;
-    if (action === "reset") {
-        return `${verb} #${row.playerId} named ${row.name} successfully!`;
-    }
-    return `${verb} #${row.playerId} named ${row.name} successfully!`;
+    return `${verb} \`#${row.playerId}\` named \`${row.name}\` successfully!`;
 }
 
 function serverLineRows(rows) {
