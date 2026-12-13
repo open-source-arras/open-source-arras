@@ -82,6 +82,7 @@ Class.menu_specialTanks = makeMenu("Special Tanks Menu", {
         "menu_dominators",
         "menu_sanctuaries",
         "arenaCloser",
+        "bacteria",
         "literallyAMachineGun",
         "manager_special",
         mothership,
@@ -515,5 +516,5 @@ Class.menu_removedArmsRace = makeMenu("Removed AR Tanks",
 
 if (!unremove) {
     removeUpgrades("menu_misc2", 0, ["meOnMyWayToDoYourMom", "meDoingYourMom", "bigBalls", "machineShot"]);
-    removeUpgrades("menu_specialTanks", 0, ["manager_special"])
+    removeUpgrades("menu_specialTanks", 0, ["bacteria", "manager_special"])
 };
