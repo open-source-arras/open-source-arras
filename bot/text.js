@@ -25,6 +25,14 @@ function fmtDuration(ms) {
     return parts.join(" ");
 }
 
+const DURATION_UNITS = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000 };
+
+// "1h" -> 3600000, the duration shape $restore-ban takes.
+function parseDuration(raw) {
+    let match = (raw || "").toLowerCase().match(/^(\d+)([smhdw])$/);
+    return match ? Number(match[1]) * DURATION_UNITS[match[2]] : null;
+}
+
 // "21 September 2026 at 09:58", the $all oldest restart shape.
 function formatRestartDate(ts) {
     let date = new Date(ts);
@@ -109,6 +117,8 @@ function controlErrorToReason(error, detail) {
             return "You are not the owner of this code";
         case "not_used":
             return "Code is not used";
+        case "restore_banned":
+            return "This user is restore banned";
         case "rate_limited":
             return "Rate limited, slow down";
         case "no_last_result":
@@ -268,6 +278,7 @@ module.exports = {
     RED,
     fmtDuration,
     fmtDurationDays,
+    parseDuration,
     discordTimestamp,
     padMode,
     serverLink,

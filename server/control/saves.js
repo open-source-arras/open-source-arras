@@ -125,11 +125,31 @@ function createSaves(store, options = {}) {
         store.run("UPDATE save_codes SET used_at = ? WHERE secret = ?", [now(), secret]);
     }
 
+    function isRestoreBanned(discordId) {
+        return !!store.get("SELECT 1 FROM restore_bans WHERE discord_id = ? AND expires_at > ?", [discordId, now()]);
+    }
+
+    function toggleRestoreBan(target, actor, reason, durationMs) {
+        if (isRestoreBanned(target)) {
+            store.run("DELETE FROM restore_bans WHERE discord_id = ?", [target]);
+            return { ok: true, pardoned: true };
+        }
+        durationMs = Math.floor(Number(durationMs));
+        if (!Number.isFinite(durationMs) || durationMs <= 0) return { ok: false, error: "bad_args" };
+        let createdAt = now();
+        let expiresAt = createdAt + durationMs;
+        store.run(
+            "INSERT OR REPLACE INTO restore_bans (discord_id, actor, reason, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
+            [target, actor, reason, createdAt, expiresAt]
+        );
+        return { ok: true, expiresAt };
+    }
+
     function expireDue() {
         store.run("UPDATE save_codes SET expired = 1 WHERE expired = 0 AND discord_id IS NULL AND expires_at <= ?", [now()]);
     }
 
-    return { insert, read, claim, list, discard, reinstate, markUsed, expireDue };
+    return { insert, read, claim, list, discard, reinstate, markUsed, expireDue, isRestoreBanned, toggleRestoreBan };
 }
 
 module.exports = { createSaves };

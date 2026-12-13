@@ -2,7 +2,7 @@
 // in-game power only. Flags are Discord bot power only.
 const fs = require("fs");
 const path = require("path");
-const BOT_ACTIONS = ["reset", "kill", "broadcast", "kick", "ban", "unban", "restart"];
+const BOT_ACTIONS = ["reset", "kill", "broadcast", "kick", "ban", "unban", "restart", "restore-ban"];
 const DEFAULT_TYPE = "player";
 const TYPES_FILE = path.join(__dirname, "types.json");
 

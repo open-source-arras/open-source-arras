@@ -54,6 +54,13 @@ CREATE TABLE IF NOT EXISTS bans (
     expires_at INTEGER
 );
 ${SAVE_CODES}
+CREATE TABLE IF NOT EXISTS restore_bans (
+    discord_id TEXT PRIMARY KEY,
+    actor TEXT,
+    reason TEXT,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS kv (
     key TEXT PRIMARY KEY,
     value TEXT

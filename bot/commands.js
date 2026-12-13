@@ -7,7 +7,8 @@ let text = require("./text.js");
 
 const KNOWN = ["help", "modes", "uptime", "servers", "s", "ping", "p", "all", "a",
     "players", "l", "verbose", "v", "view", "claim", "discard", "saves", "%",
-    "login", "restore", "reinstate", "reset", "kill", "kick", "ban", "unban", "restart", "broadcast"];
+    "login", "restore", "reinstate", "reset", "kill", "kick", "ban", "unban", "restart", "broadcast",
+    "restore-ban"];
 const PLAYER_ACTIONS = ["reset", "kill", "kick", "ban"];
 const ACTION_VERBS = {
     reset: "Reset score on player",
@@ -235,6 +236,31 @@ async function handleCommand(input) {
             return saveFailed(authorName, "reinstate", result);
         }
         return single(embeds.base(authorName).setDescription("Code reinstated successfully!"));
+    }
+    if (first === "restore-ban") {
+        if (tokens.length < 2) {
+            return single(embeds.errorEmbed(authorName, "At least 1 argument required", "restore-ban"));
+        }
+        let targetId = text.parseRestoreTarget([tokens[1]]).id;
+        if (!targetId) {
+            return single(embeds.errorEmbed(authorName, "Invalid command format", "restore-ban"));
+        }
+        let durationMs = text.parseDuration(tokens[2]);
+        let reason = tokens.slice(3).join(" ");
+        let result = await saveOp(control, "restoreBan", {
+            discordId: authorId,
+            targetDiscordId: targetId,
+            durationMs,
+            reason
+        });
+        if (!result.ok) {
+            return saveFailed(authorName, "restore-ban", result);
+        }
+        if (result.pardoned) {
+            return single(embeds.base(authorName).setDescription(`Pardoned the restore ban for <@${targetId}>.`));
+        }
+        return single(embeds.base(authorName)
+            .setDescription(`<@${targetId}> is restore-banned by <@${authorId}> for ${text.fmtDuration(durationMs)} with the following reason: ${reason}`));
     }
     let restoreIndex = tokens.findIndex((token) => token.toLowerCase() === "restore");
     if (restoreIndex !== -1) {
