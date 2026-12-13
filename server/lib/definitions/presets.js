@@ -84,6 +84,9 @@ module.exports = {
 
     // Function-Specific Presets
     makeAuto: {
+        hybrid: {
+            type: "droneHybridTurret", size: 14
+        },
         mega: {
             type: "megaAutoTurret", size: 12
         },
