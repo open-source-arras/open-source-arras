@@ -13,7 +13,94 @@ let { createSaves } = require("./saves.js");
 let { createCommandBus } = require("./commands.js");
 let { createHub, WS_PATH } = require("./hub.js");
 let { createPanel } = require("./panel.js");
-let { totalPlayers } = require("./serverList.js");
+let { snapshotToList, totalPlayers } = require("./serverList.js");
+
+const PUBLIC_PATHS = new Set([
+    "/getServers.json",
+    "/getTotalPlayers",
+    "/getSkins.json",
+    "/version",
+    "/isOnline",
+    "/api/getAddonAuthors"
+]);
+
+function createPublicHandler(registry, auth) {
+    let version = require("../../package.json").version + (require("../config.js").dev_build ? "-dev" : "");
+
+    function json(res, body) {
+        res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+        res.end(JSON.stringify(body));
+    }
+
+    function skins() {
+        try {
+            return fs.readdirSync(path.join(__dirname, "../../public/img/skins"))
+                .filter((file) => file.endsWith(".png"))
+                .map((file) => file.slice(0, -4))
+                .sort();
+        } catch {
+            return [];
+        }
+    }
+
+    function addonAuthors() {
+        let addons = [];
+        let walk = (dir) => {
+            for (let entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                let file = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(file);
+                else if (entry.name === "addon.json") {
+                    try {
+                        addons.push(JSON.parse(fs.readFileSync(file, "utf8")));
+                    } catch { /* skip malformed metadata */ }
+                }
+            }
+        };
+        try {
+            walk(path.join(__dirname, "../lib/definitions/entityAddons"));
+        } catch { /* no addons directory */ }
+        return addons;
+    }
+
+    return (req, res) => {
+        let url = req.url || "";
+        if (req.method !== "GET") return false;
+        switch (url.split("?")[0]) {
+            case "/getServers.json":
+                json(res, snapshotToList(registry.snapshot()));
+                return true;
+            case "/getTotalPlayers":
+                json(res, totalPlayers(registry.snapshot()));
+                return true;
+            case "/getSkins.json":
+                json(res, skins());
+                return true;
+            case "/version":
+                json(res, { ver: version });
+                return true;
+            case "/isOnline":
+                res.writeHead(200, { "Content-Type": "text/plain" });
+                res.end("true");
+                return true;
+            case "/api/getAddonAuthors": {
+                let token = new URL(url, "http://localhost").searchParams.get("token") || "";
+                auth.resolveSecret(token).then((identity) => {
+                    if (!identity || !identity.allowEditor) {
+                        res.writeHead(403);
+                        res.end("Forbidden");
+                        return;
+                    }
+                    json(res, addonAuthors());
+                }, () => {
+                    res.writeHead(500);
+                    res.end("Error");
+                });
+                return true;
+            }
+        }
+        return false;
+    };
+}
 
 function isLoopback(bind) {
     return bind === "localhost" || bind === "127.0.0.1" || bind === "::1" ||
@@ -100,6 +187,7 @@ async function startControl(options = {}) {
     let perms = createPermissions(store, { now });
     let auth = createAuth(store, pepper, { now, codeTtlMs: options.codeTtlMs, perms });
     let saves = createSaves(store, { now, codeTtlMs: options.saveCodeTtlMs });
+    let publicHandler = createPublicHandler(registry, auth);
 
     let hub = null;
     let bus = createCommandBus({
@@ -120,12 +208,7 @@ async function startControl(options = {}) {
         hub.attach(server);
     } else {
         server = http.createServer((req, res) => {
-            if ((req.url || "").split("?")[0] === "/getTotalPlayers") {
-                let body = JSON.stringify(totalPlayers(registry.snapshot()));
-                res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-                res.end(body);
-                return;
-            }
+            if (publicHandler(req, res)) return;
             res.writeHead(404);
             res.end("Not found");
         });
@@ -194,6 +277,7 @@ async function startControl(options = {}) {
         panelPort: panelAddress ? panelAddress.port : null,
         panelUrl: panelAddress ? `http://127.0.0.1:${panelAddress.port}` : null,
         panelHandler: (req, res) => panel.handler(req, res),
+        publicHandler,
         registry,
         bans,
         perms,
@@ -212,4 +296,4 @@ function resolvePanelKey(env = process.env) {
     return key;
 }
 
-module.exports = { startControl, resolveKeysFromEnv, resolvePanelKey };
+module.exports = { startControl, resolveKeysFromEnv, resolvePanelKey, PUBLIC_PATHS };
