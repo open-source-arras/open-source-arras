@@ -332,7 +332,10 @@ global.onServerLoaded = () => {
 
 // Start the HTTP Server & Load Game Servers
 server.listen(webPort, () => {
-    if (webOnly) return;
+    if (webOnly) {
+        console.warn("The built-in webserver is intended for development and split-setup testing only. For production, serve the static files with nginx or a similar reverse proxy and forward the dynamic routes to control.");
+        return;
+    }
     startEmbeddedControl();
     Config.servers.forEach(server => {
         // Load all of the servers.
