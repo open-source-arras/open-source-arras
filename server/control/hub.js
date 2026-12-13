@@ -494,7 +494,6 @@ function createHub(deps) {
         let row = found.save;
         let target = String(data.targetDiscordId || discordId);
         if (row.expired) return { ok: false, error: "expired" };
-        if (row.discarded) return { ok: false, error: "discarded" };
         if (row.used_at) return { ok: false, error: "used" };
         if (row.discord_id !== target) return { ok: false, error: "forbidden" };
         if (!data.nodeId || data.playerId === undefined) return { ok: false, error: "bad_args" };
@@ -510,7 +509,7 @@ function createHub(deps) {
             let failed = summary.results.find((result) => !result.ok);
             return { ok: false, error: (failed && failed.error) || "failed" };
         }
-        saves.markUsed(row.code_hash);
+        saves.markUsed(row.secret);
         return { ok: true, score: row.score };
     }
 

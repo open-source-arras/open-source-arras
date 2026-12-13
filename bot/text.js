@@ -1,6 +1,5 @@
 // Pure text helpers for the bot: durations, save code handling, pagination,
 // error phrasing. No discord.js, no network, so node --test covers it.
-let crypto = require("crypto");
 
 // The green bar from the live arras embeds: hsla(84, 49.8%, 49.2%, 1).
 const GREEN = 0x8ABC3F;
@@ -52,36 +51,16 @@ function normalizeCode(raw) {
     return text || null;
 }
 
-// Shape check only: tank names may contain spaces, control verifies the signature.
+// Shape check only; control looks up the last field.
 function validCode(inner) {
     if (typeof inner !== "string" || inner.length > 1024) {
         return false;
     }
-    if (!/^[0-9a-f]{16}:/i.test(inner)) {
-        return false;
-    }
     let segments = inner.split(":");
-    if (segments.length < 6) {
+    if (segments.length < 7 || !segments[segments.length - 1]) {
         return false;
     }
     return segments.every((seg) => !/[()\r\n]/.test(seg));
-}
-
-function codeHash(inner) {
-    return crypto.createHash("sha256").update(inner).digest("hex");
-}
-
-// The secret tail never leaves DMs. Everything after the last colon goes.
-function redactCode(inner) {
-    let index = inner.lastIndexOf(":");
-    if (index === -1) {
-        return "`(invalid)`";
-    }
-    return `\`(${inner.slice(0, index + 1)}\`||\`[REDACTED]\`||\`)\``;
-}
-
-function fullCode(inner) {
-    return `\`(${inner})\``;
 }
 
 // 1-based pages for display, clamped so buttons can never fall off.
@@ -298,9 +277,6 @@ module.exports = {
     formatRestartDate,
     normalizeCode,
     validCode,
-    codeHash,
-    redactCode,
-    fullCode,
     paginate,
     chunkLines,
     errorText,

@@ -1,5 +1,24 @@
 // Shared schema. One dialect: TEXT primary keys (no autoincrement),
 // TEXT/INTEGER columns only, JSON in TEXT, ms timestamps, ? placeholders.
+const SAVE_CODES = `
+CREATE TABLE IF NOT EXISTS save_codes (
+    secret TEXT PRIMARY KEY,
+    server TEXT NOT NULL,
+    mode TEXT NOT NULL,
+    tank_label TEXT NOT NULL,
+    tank_defs TEXT,
+    build TEXT NOT NULL,
+    score INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    discord_id TEXT,
+    claimed_at INTEGER,
+    used_at INTEGER,
+    expired INTEGER DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_save_codes_user ON save_codes (discord_id, claimed_at);
+`;
+
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
     discord_id TEXT PRIMARY KEY,
@@ -34,19 +53,7 @@ CREATE TABLE IF NOT EXISTS bans (
     created_at INTEGER,
     expires_at INTEGER
 );
-CREATE TABLE IF NOT EXISTS save_codes (
-    code_hash TEXT PRIMARY KEY,
-    code TEXT NOT NULL,
-    discord_id TEXT,
-    score INTEGER,
-    created_at INTEGER,
-    expires_at INTEGER,
-    claimed_at INTEGER,
-    used_at INTEGER,
-    discarded INTEGER DEFAULT 0,
-    expired INTEGER DEFAULT 0
-);
-CREATE INDEX IF NOT EXISTS idx_save_codes_user ON save_codes (discord_id, claimed_at);
+${SAVE_CODES}
 CREATE TABLE IF NOT EXISTS kv (
     key TEXT PRIMARY KEY,
     value TEXT
@@ -124,6 +131,27 @@ async function migrateStore(store) {
         // Save codes moved from the bot's local file to control so expiry
         // survives bot restarts and a node can keep saving while it is down.
         store.run("INSERT INTO kv (key, value) VALUES ('schema_version', '8') ON CONFLICT(key) DO UPDATE SET value = '8'");
+    }
+    if (version < 9) {
+        // Codes keep their fields apart now. Reuse the old signature as the
+        // secret so codes already handed out keep working.
+        let hasCodeHash = store.all("PRAGMA table_info(save_codes)").some((column) => column.name === "code_hash");
+        if (hasCodeHash) {
+            let rows = store.all("SELECT * FROM save_codes WHERE discarded = 0");
+            store.run("DROP TABLE save_codes");
+            store.exec(SAVE_CODES);
+            for (let row of rows) {
+                let parts = String(row.code || "").split(":");
+                let secret = parts[parts.length - 1];
+                if (!secret) continue;
+                let build = String(parts[4] || "").split("/").map(Number).filter(Number.isFinite);
+                store.run(
+                    "INSERT INTO save_codes (secret, server, mode, tank_label, tank_defs, build, score, created_at, expires_at, discord_id, claimed_at, used_at, expired) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    [secret, parts[1] || "", parts[2] || "", parts[3] || "", null, JSON.stringify(build), row.score, row.created_at, row.expires_at, row.discord_id, row.claimed_at, row.used_at, row.expired || 0]
+                );
+            }
+        }
+        store.run("INSERT INTO kv (key, value) VALUES ('schema_version', '9') ON CONFLICT(key) DO UPDATE SET value = '9'");
     }
 }
 
