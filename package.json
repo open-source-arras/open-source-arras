@@ -4,6 +4,7 @@
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
+    "webserver": "node server/server.js --webserver",
     "control": "node server/control/main.js",
     "game": "node server/gameNode.js",
     "bot": "node bot/index.js",

@@ -10,6 +10,14 @@ const { PUBLIC_PATHS } = require("./control/index.js");
 
 const { Worker } = require("worker_threads");
 
+const webOnly = process.argv.includes("--webserver");
+
+function controlBaseUrl() {
+    let url = new URL(process.env.CONTROL_URL || (Config.control || {}).url || "ws://127.0.0.1:4000/control");
+    url.protocol = url.protocol === "wss:" ? "https:" : "http:";
+    return url.origin;
+}
+
 // Increase the stack trace limit for better debugging
 Error.stackTraceLimit = Infinity;
 
@@ -30,18 +38,21 @@ if (require("./config.js").default_dev_token) process.env.DEVELOPER_AUTH_TOKEN ?
 
 // Load all necessary modules and files via the loader
 const GLOBAL = require("./loaders/loader.js");
+const controlBase = webOnly ? controlBaseUrl() : null;
 
 // Load definitions and tile definitions
-new definitionCombiner(
-    {
-        groups: path.join(__dirname, "./lib/definitions/groups"),
-        addonsFolder: path.join(__dirname, "./lib/definitions/entityAddons")
-    }
-).loadDefinitions();
-GLOBAL.loadRooms(true);
+if (!webOnly) {
+    new definitionCombiner(
+        {
+            groups: path.join(__dirname, "./lib/definitions/groups"),
+            addonsFolder: path.join(__dirname, "./lib/definitions/entityAddons")
+        }
+    ).loadDefinitions();
+    GLOBAL.loadRooms(true);
 
-// Optionally load all mockups if enabled in configuration
-if (Config.load_all_mockups) global.loadAllMockups();
+    // Optionally load all mockups if enabled in configuration
+    if (Config.load_all_mockups) global.loadAllMockups();
+}
 
 // Log loader information including creation date and time
 console.log("Successfully loaded all files.");
@@ -138,6 +149,16 @@ server = http.createServer((req, res) => {
     // Dynamic data belongs to control. The all-in-one build delegates to the
     // embedded instance instead of duplicating these endpoints here.
     if (PUBLIC_PATHS.has(pathname)) {
+        if (webOnly) {
+            fetch(controlBase + req.url).then(async (response) => {
+                res.writeHead(response.status, { "Content-Type": response.headers.get("content-type") || "application/json" });
+                res.end(Buffer.from(await response.arrayBuffer()));
+            }, () => {
+                res.writeHead(502);
+                res.end("Bad Gateway");
+            });
+            return;
+        }
         if (!global.controlHandle) {
             res.writeHead(503);
             res.end("Control not ready");
@@ -311,6 +332,7 @@ global.onServerLoaded = () => {
 
 // Start the HTTP Server & Load Game Servers
 server.listen(webPort, () => {
+    if (webOnly) return;
     startEmbeddedControl();
     Config.servers.forEach(server => {
         // Load all of the servers.
@@ -328,7 +350,8 @@ server.listen(webPort, () => {
     });
 });
 // Idle listener does not pin the process, live connections still do.
-server.unref();
+// The web-only role has nothing else keeping it alive, so it stays referenced.
+if (!webOnly) server.unref();
 
 // Boot control in this process. Shares the web server: /control upgrades
 // go to the hub, /panel/* and /ext/admin serve the permission panel.
@@ -355,6 +378,10 @@ async function startEmbeddedControl() {
 
 // Upgrade HTTP connections to WebSocket connections if applicable
 server.on("upgrade", (req, socket, head) => {
+    if (webOnly) {
+        socket.destroy();
+        return;
+    }
     if ((req.url || "").split("?")[0] === "/control") return; // Hub handles this path
     wsServer.handleUpgrade(req, socket, head, (ws) => {
         if (global.launchedOnMainServer) {
