@@ -471,7 +471,7 @@ Class.menu_miscRetrograde = makeMenu("Misc Retrograde", {
     ]
 });
 if (Config.retrograde && enable_retrograde_menu) {
-    if (!Class.basic.UPGRADES_TIER_3) Class.basic.UPGRADES_TIER_3 = [];
+    Class.basic.UPGRADES_TIER_3 ??= [];
     Class.basic.UPGRADES_TIER_3.push("menu_retrograde");
 };
 
