@@ -101,12 +101,12 @@ const useOldPhotosphere = false;
 const hexnoughtScaleFactor = 0.9;
 
 // Generics
-Class.genericDreadnought_dreadsV2 = {
+export const genericDreadnought_dreadsV2 = {
     PARENT: "genericTank",
     SKILL_CAP: Array(10).fill(smshskl),
     REROOT_UPGRADE_TREE: ["dreadWeapon_dreadsV2", "dreadBody_dreadsV2"]
 };
-Class.genericEggnought = {
+export const genericEggnought = {
     PARENT: "genericDreadnought_dreadsV2",
     BODY: eggnoughtBody,
     SHAPE: 0,
@@ -114,7 +114,7 @@ Class.genericEggnought = {
     SIZE: 16,
     DANGER: 8
 };
-Class.genericSquarenought = {
+export const genericSquarenought = {
     PARENT: "genericDreadnought_dreadsV2",
     BODY: squarenoughtBody,
     SHAPE: 4,
@@ -122,7 +122,7 @@ Class.genericSquarenought = {
     SIZE: 20,
     DANGER: 9
 };
-Class.genericTrinought = {
+export const genericTrinought = {
     PARENT: "genericDreadnought_dreadsV2",
     BODY: trinoughtBody,
     SHAPE: 3.5,
@@ -130,7 +130,7 @@ Class.genericTrinought = {
     SIZE: 23,
     DANGER: 10
 };
-Class.genericPentanought = {
+export const genericPentanought = {
     PARENT: "genericDreadnought_dreadsV2",
     BODY: pentanoughtBody,
     SHAPE: 5.5,
@@ -138,7 +138,7 @@ Class.genericPentanought = {
     SIZE: 25,
     DANGER: 11
 };
-Class.genericHexnought = {
+export const genericHexnought = {
     PARENT: "genericDreadnought_dreadsV2",
     BODY: hexnoughtBody,
     SHAPE: 6,
@@ -148,7 +148,7 @@ Class.genericHexnought = {
 };
 
 // Turrets
-Class.byteTurret_dreadsV2 = {
+export const byteTurret_dreadsV2 = {
     PARENT: "autoTankGun",
     INDEPENDENT: true,
     GUNS: [
@@ -164,7 +164,7 @@ Class.byteTurret_dreadsV2 = {
         }
     ]
 };
-Class.dropperTurret_dreadsV2 = {
+export const dropperTurret_dreadsV2 = {
     PARENT: "genericTank",
     CONTROLLERS: [["spin", { speed: -0.035 }]],
     INDEPENDENT: true,
@@ -178,7 +178,7 @@ Class.dropperTurret_dreadsV2 = {
         }
     }, 2)
 };
-Class.gigabyteTurret_dreadsV2 = {
+export const gigabyteTurret_dreadsV2 = {
     PARENT: "autoTankGun",
     INDEPENDENT: true,
     GUNS: [
@@ -194,7 +194,7 @@ Class.gigabyteTurret_dreadsV2 = {
         }
     ]
 };
-Class.kilobyteTurret_dreadsV2 = {
+export const kilobyteTurret_dreadsV2 = {
     PARENT: "autoTankGun",
     INDEPENDENT: true,
     GUNS: [
@@ -210,7 +210,7 @@ Class.kilobyteTurret_dreadsV2 = {
         }
     ]
 };
-Class.megabyteTurret_dreadsV2 = {
+export const megabyteTurret_dreadsV2 = {
     PARENT: "autoTankGun",
     INDEPENDENT: true,
     GUNS: [
@@ -226,7 +226,7 @@ Class.megabyteTurret_dreadsV2 = {
         }
     ]
 };
-Class.showerTurret_dreadsV2 = {
+export const showerTurret_dreadsV2 = {
     PARENT: "genericTank",
     LABEL: "",
     BODY: {
@@ -250,7 +250,7 @@ Class.showerTurret_dreadsV2 = {
         }
     ]
 };
-Class.spamAutoTurret = {
+export const spamAutoTurret = {
     PARENT: "autoTankGun",
     INDEPENDENT: true,
     GUNS: [
@@ -268,7 +268,7 @@ Class.spamAutoTurret = {
 };
 
 // Projectiles
-Class.aggressorMinion_dreadsV2 = {
+export const aggressorMinion_dreadsV2 = {
     PARENT: "minion",
     SHAPE: 3.5,
     COLOR: "orange",
@@ -281,7 +281,7 @@ Class.aggressorMinion_dreadsV2 = {
         }
     }, 3)
 };
-Class.assailantMinion_dreadsV2 = {
+export const assailantMinion_dreadsV2 = {
     PARENT: "minion",
     SHAPE: 4,
     COLOR: "gold",
@@ -294,7 +294,7 @@ Class.assailantMinion_dreadsV2 = {
         }
     }, 4)
 };
-Class.betadrone = {
+export const betadrone = {
     PARENT: "drone",
     PROPS: [
         {
@@ -303,13 +303,13 @@ Class.betadrone = {
         }
     ]
 };
-Class.gladiatorGenericMinion_dreadsV2 = {
+export const gladiatorGenericMinion_dreadsV2 = {
     PARENT: "minion",
     SHAPE: 3.5,
     COLOR: "pink",
     GUNS: []
 };
-Class.gladiatorTritankMinion_dreadsV2 = {
+export const gladiatorTritankMinion_dreadsV2 = {
     PARENT: "gladiatorGenericMinion_dreadsV2",
     GUNS: weaponArray({
         POSITION: [15, 8.5, 1, 0, 0, 0, 0],
@@ -320,7 +320,7 @@ Class.gladiatorTritankMinion_dreadsV2 = {
         }
     }, 3)
 };
-Class.gladiatorTritrapMinion_dreadsV2 = {
+export const gladiatorTritrapMinion_dreadsV2 = {
     PARENT: "gladiatorGenericMinion_dreadsV2",
     GUNS: weaponArray([
         {
@@ -335,7 +335,7 @@ Class.gladiatorTritrapMinion_dreadsV2 = {
         }
     ], 3)
 };
-Class.gladiatorTriswarmMinion_dreadsV2 = {
+export const gladiatorTriswarmMinion_dreadsV2 = {
     PARENT: "gladiatorGenericMinion_dreadsV2",
     GUNS: weaponArray({
         POSITION: [7, 8.5, -1.5, 7, 0, 0, 0],
@@ -346,10 +346,10 @@ Class.gladiatorTriswarmMinion_dreadsV2 = {
         }
     }, 3)
 };
-Class.gladiatorAutoMinion_dreadsV2 = makeAuto({
+export const gladiatorAutoMinion_dreadsV2 = makeAuto({
     PARENT: "gladiatorGenericMinion_dreadsV2"
 }, "Minion", { size: 12, angle: 0 });
-Class.gladiatorAuraMinion_dreadsV2 = {
+export const gladiatorAuraMinion_dreadsV2 = {
     PARENT: "gladiatorGenericMinion_dreadsV2",
     TURRETS: [
         {
@@ -358,7 +358,7 @@ Class.gladiatorAuraMinion_dreadsV2 = {
         }
     ]
 };
-Class.gladiatorHealAuraMinion_dreadsV2 = {
+export const gladiatorHealAuraMinion_dreadsV2 = {
     PARENT: "gladiatorGenericMinion_dreadsV2",
     TURRETS: [
         {
@@ -367,7 +367,7 @@ Class.gladiatorHealAuraMinion_dreadsV2 = {
         }
     ]
 };
-Class.spotterRadar_dreadsV2 = {
+export const spotterRadar_dreadsV2 = {
     PARENT: "genericTank",
     CONTROLLERS: [["spin", { speed: 0.02 }]],
     INDEPENDENT: true,
@@ -380,7 +380,7 @@ Class.spotterRadar_dreadsV2 = {
         }
     ]
 };
-Class.supermissile = {
+export const supermissile = {
     PARENT: "bullet",
     LABEL: "Missile",
     INDEPENDENT: true,
@@ -416,10 +416,10 @@ Class.supermissile = {
 };
 
 // Bodies
-Class.colossusBody_dreadsV2 = makeHat([[0.8838834762573242, 0.8838834762573242], [0, 1.25], [-0.8838834762573242, 0.8838834762573242], [-1.25, 0], [-0.8838834762573242, -0.8838834762573242], [0, -1.25], [0.8838834762573242, -0.8838834762573242], [1.25, 0]], { color: "black" });
+export const colossusBody_dreadsV2 = makeHat([[0.8838834762573242, 0.8838834762573242], [0, 1.25], [-0.8838834762573242, 0.8838834762573242], [-1.25, 0], [-0.8838834762573242, -0.8838834762573242], [0, -1.25], [0.8838834762573242, -0.8838834762573242], [1.25, 0]], { color: "black" });
 
 // Miscellaneous
-Class.hexagonLeviathanTop_dreadsV2 = {
+export const hexagonLeviathanTop_dreadsV2 = {
     PARENT: "genericHexnought",
     LABEL: "Leviathan",
     GUNS: weaponArray({
@@ -427,7 +427,7 @@ Class.hexagonLeviathanTop_dreadsV2 = {
         PROPERTIES: { COLOR: "black" }
     }, 6)
 };
-Class.hexagonLeviathanBottom_dreadsV2 = {
+export const hexagonLeviathanBottom_dreadsV2 = {
     PARENT: "genericHexnought",
     LABEL: "Leviathan",
     GUNS: weaponArray({
@@ -435,7 +435,7 @@ Class.hexagonLeviathanBottom_dreadsV2 = {
         PROPERTIES: { COLOR: "black" }
     }, 6)
 };
-Class.pentagonLeviathanTop_dreadsV2 = {
+export const pentagonLeviathanTop_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Leviathan",
     GUNS: weaponArray({
@@ -443,7 +443,7 @@ Class.pentagonLeviathanTop_dreadsV2 = {
         PROPERTIES: { COLOR: "black" }
     }, 5)
 };
-Class.pentagonLeviathanBottom_dreadsV2 = {
+export const pentagonLeviathanBottom_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Leviathan",
     GUNS: weaponArray({
@@ -451,7 +451,7 @@ Class.pentagonLeviathanBottom_dreadsV2 = {
         PROPERTIES: { COLOR: "black" }
     }, 5)
 };
-Class.titanTop_dreadsV2 = {
+export const titanTop_dreadsV2 = {
     PARENT: "genericTrinought",
     GUNS: weaponArray({
         POSITION: [5, 26, 0.001, 8, 0, 0, 0],
@@ -460,24 +460,24 @@ Class.titanTop_dreadsV2 = {
 };
 
 // Auras
-Class.atmosphereAura_dreadsV2 = makeAura(1, 1, 0.25);
-Class.coronaAura_dreadsV2 = makeAura(1.15, 0.8, 0.25);
-Class.trinoughtBigAura = makeAura(0.7, 1.5);
-Class.trinoughtSmallAura = makeAura(0.7, 2.1, 0.25);
-Class.pentanoughtBigAura = makeAura(1.2, 1.45);
-Class.pentanoughtSmallAura = makeAura(1.2, 1.6, 0.25);
+export const atmosphereAura_dreadsV2 = makeAura(1, 1, 0.25);
+export const coronaAura_dreadsV2 = makeAura(1.15, 0.8, 0.25);
+export const trinoughtBigAura = makeAura(0.7, 1.5);
+export const trinoughtSmallAura = makeAura(0.7, 2.1, 0.25);
+export const pentanoughtBigAura = makeAura(1.2, 1.45);
+export const pentanoughtSmallAura = makeAura(1.2, 1.6, 0.25);
 if (useOldPhotosphere) {
-    Class.photosphereSmallAura_dreadsV2 = makeAura(1.25, 1.85, 0.15);
-    Class.photosphereBigAura_dreadsV2 = makeAura(0.25, 4);
+    export const photosphereSmallAura_dreadsV2 = makeAura(1.25, 1.85, 0.15);
+    export const photosphereBigAura_dreadsV2 = makeAura(0.25, 4);
 }
-Class.gladiatorAuraMinionAura_dreadsV2 = makeAura(1 / 3, 1.2);
+export const gladiatorAuraMinionAura_dreadsV2 = makeAura(1 / 3, 1.2);
 
-Class.thermosphereAura_dreadsV2 = makeAura(-1, 1.5);
-Class.trinoughtBigHealAura = makeAura(-0.7, 1.5);
-Class.trinoughtSmallHealAura = makeAura(-0.7, 2.1, 0.15);
-Class.pentanoughtBigHealAura = makeAura(-0.8, 1.45);
-Class.pentanoughtSmallHealAura = makeAura(-0.8, 1.6, 0.15);
-Class.gladiatorHealAuraMinionAura_dreadsV2 = makeAura(-1 / 3, 1.2);
+export const thermosphereAura_dreadsV2 = makeAura(-1, 1.5);
+export const trinoughtBigHealAura = makeAura(-0.7, 1.5);
+export const trinoughtSmallHealAura = makeAura(-0.7, 2.1, 0.15);
+export const pentanoughtBigHealAura = makeAura(-0.8, 1.45);
+export const pentanoughtSmallHealAura = makeAura(-0.8, 1.6, 0.15);
+export const gladiatorHealAuraMinionAura_dreadsV2 = makeAura(-1 / 3, 1.2);
 
 // gStat turret modifiers
 const triSecondaryAuto = { reload: 1.1, health: 0.83 };
@@ -486,26 +486,26 @@ const triKilobyte = { reload: 1.05, health: 0.9, speed: 0.95, maxSpeed: 0.95 };
 const pentaMegabyte = { reload: 1.05, health: 0.95, speed: 0.9, maxSpeed: 0.9 };
 
 // T0
-Class.dreadnought_dreadsV2 = {
+export const dreadnought_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Dreadnought",
     //UPGRADE_LABEL: "Dreads V2",
     //LEVEL: 90,
     EXTRA_SKILL: 18
 };
-Class.dreadWeapon_dreadsV2 = {
+export const dreadWeapon_dreadsV2 = {
     LABEL: "",
     COLOR: "veryLightGrey",
     REROOT_UPGRADE_TREE: "dreadWeapon_dreadsV2"
 };
-Class.dreadBody_dreadsV2 = {
+export const dreadBody_dreadsV2 = {
     LABEL: "",
     COLOR: "veryLightGrey",
     REROOT_UPGRADE_TREE: "dreadBody_dreadsV2"
 };
 
 // T1 Weapons
-Class.centaur_dreadsV2 = {
+export const centaur_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Centaur",
     GUNS: weaponArray([
@@ -530,7 +530,7 @@ Class.centaur_dreadsV2 = {
         }
     ], 2)
 };
-Class.invader_dreadsV2 = {
+export const invader_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Invader",
     BODY: {
@@ -555,7 +555,7 @@ Class.invader_dreadsV2 = {
         }
     }, 2)
 };
-Class.pacifier_dreadsV2 = {
+export const pacifier_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Pacifier",
     GUNS: weaponArray({
@@ -569,7 +569,7 @@ Class.pacifier_dreadsV2 = {
         }
     }, 2)
 };
-Class.peacekeeper_dreadsV2 = {
+export const peacekeeper_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Peacekeeper",
     GUNS: weaponArray({
@@ -583,7 +583,7 @@ Class.peacekeeper_dreadsV2 = {
         }
     }, 2)
 };
-Class.sword_dreadsV2 = {
+export const sword_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Sword",
     BODY: {
@@ -602,7 +602,7 @@ Class.sword_dreadsV2 = {
 };
 
 // T1 Bodies
-Class.atmosphere_dreadsV2 = {
+export const atmosphere_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Atmosphere",
     TURRETS: [
@@ -624,7 +624,7 @@ Class.atmosphere_dreadsV2 = {
         }
     ]
 };
-Class.byte_dreadsV2 = {
+export const byte_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Byte",
     TURRETS: [
@@ -646,7 +646,7 @@ Class.byte_dreadsV2 = {
         }
     ]
 };
-Class.dropper_dreadsV2 = {
+export const dropper_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Dropper",
     GUNS: [
@@ -682,7 +682,7 @@ Class.dropper_dreadsV2 = {
         }
     ]
 };
-Class.juggernaut_dreadsV2 = {
+export const juggernaut_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Juggernaut",
     BODY: hpBuffBodyStats[0],
@@ -702,7 +702,7 @@ Class.juggernaut_dreadsV2 = {
         }
     ]
 };
-Class.shower_dreadsV2 = {
+export const shower_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Shower",
     BODY: {
@@ -728,7 +728,7 @@ Class.shower_dreadsV2 = {
         }
     ]
 };
-Class.spotter_dreadsV2 = {
+export const spotter_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Spotter",
     BODY: {
@@ -758,7 +758,7 @@ Class.spotter_dreadsV2 = {
         }
     ]
 };
-Class.stomper_dreadsV2 = {
+export const stomper_dreadsV2 = {
     PARENT: "genericEggnought",
     LABEL: "Stomper",
     SIZE: 1.2,
@@ -790,7 +790,7 @@ Class.stomper_dreadsV2 = {
 };
 
 // T2 Weapons
-Class.assailant_dreadsV2 = {
+export const assailant_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Assailant",
     BODY: {
@@ -829,7 +829,7 @@ Class.assailant_dreadsV2 = {
         }
     ], 4)
 };
-Class.daemon_dreadsV2 = {
+export const daemon_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Daemon",
     GUNS: weaponArray(weaponMirror([
@@ -856,7 +856,7 @@ Class.daemon_dreadsV2 = {
         }
     ], { delayIncrement: 0.5 }), 4)
 };
-Class.enforcer_dreadsV2 = {
+export const enforcer_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Enforcer",
     GUNS: weaponArray({
@@ -870,7 +870,7 @@ Class.enforcer_dreadsV2 = {
         }
     }, 4)
 };
-Class.executor_dreadsV2 = {
+export const executor_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Executor",
     GUNS: weaponArray([
@@ -894,7 +894,7 @@ Class.executor_dreadsV2 = {
         }
     ], 4)
 };
-Class.gladius_dreadsV2 = {
+export const gladius_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Gladius",
     BODY: {
@@ -919,7 +919,7 @@ Class.gladius_dreadsV2 = {
         }
     ], 4)
 };
-Class.inquisitor_dreadsV2 = {
+export const inquisitor_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Inquisitor",
     BODY: {
@@ -944,7 +944,7 @@ Class.inquisitor_dreadsV2 = {
         }
     }, 4)
 };
-Class.mediator_dreadsV2 = {
+export const mediator_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Mediator",
     GUNS: weaponArray(weaponMirror({
@@ -959,7 +959,7 @@ Class.mediator_dreadsV2 = {
         }
     }, { delayIncrement: 0.5 }), 4)
 };
-Class.minotaur_dreadsV2 = {
+export const minotaur_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Minotaur",
     GUNS: weaponArray([
@@ -984,7 +984,7 @@ Class.minotaur_dreadsV2 = {
         }
     ], 4)
 };
-Class.negotiator_dreadsV2 = {
+export const negotiator_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Negotiator",
     GUNS: weaponArray({
@@ -999,7 +999,7 @@ Class.negotiator_dreadsV2 = {
         }
     }, 4)
 };
-Class.sabre_dreadsV2 = {
+export const sabre_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Sabre",
     BODY: {
@@ -1027,7 +1027,7 @@ Class.sabre_dreadsV2 = {
         }
     ], 4)
 };
-Class.sling_dreadsV2 = {
+export const sling_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Sling",
     CONTROLLERS: [["zoom", { distance: 300 }]],
@@ -1058,7 +1058,7 @@ Class.sling_dreadsV2 = {
 };
 
 // T2 Bodies
-Class.automation_dreadsV2 = {
+export const automation_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Automation",
     TURRETS: weaponArray({
@@ -1081,7 +1081,7 @@ Class.automation_dreadsV2 = {
         }
     ]
 };
-Class.colossus_dreadsV2 = {
+export const colossus_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Colossus",
     BODY: speedBuffBodyStats[0],
@@ -1109,7 +1109,7 @@ Class.colossus_dreadsV2 = {
         }
     ]
 };
-Class.corona_dreadsV2 = {
+export const corona_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Corona",
     TURRETS: [
@@ -1131,7 +1131,7 @@ Class.corona_dreadsV2 = {
         }
     ]
 };
-Class.jumbo_dreadsV2 = {
+export const jumbo_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Jumbo",
     BODY: hpBuffBodyStats[1],
@@ -1151,7 +1151,7 @@ Class.jumbo_dreadsV2 = {
         }
     ]
 };
-Class.kilobyte_dreadsV2 = {
+export const kilobyte_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Kilobyte",
     TURRETS: [
@@ -1174,7 +1174,7 @@ Class.kilobyte_dreadsV2 = {
         }
     ]
 };
-Class.thermosphere_dreadsV2 = {
+export const thermosphere_dreadsV2 = {
     PARENT: "genericSquarenought",
     LABEL: "Thermosphere",
     BODY: healerBodyStats[0],
@@ -1200,7 +1200,7 @@ Class.thermosphere_dreadsV2 = {
 };
 
 // T3 Weapons
-Class.aggressor_dreadsV2 = {
+export const aggressor_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Aggressor",
     BODY: {
@@ -1239,7 +1239,7 @@ Class.aggressor_dreadsV2 = {
         }
     ], 3)
 };
-Class.appeaser_dreadsV2 = {
+export const appeaser_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Appeaser",
     GUNS: weaponArray([
@@ -1267,7 +1267,7 @@ Class.appeaser_dreadsV2 = {
         }
     ], 3)
 };
-Class.atlatl_dreadsV2 = {
+export const atlatl_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Atlatl",
     CONTROLLERS: [["zoom", { distance: 500 }]],
@@ -1304,7 +1304,7 @@ Class.atlatl_dreadsV2 = {
         }
     ], 3)
 };
-Class.bayonet_dreadsV2 = {
+export const bayonet_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Bayonet",
     BODY: {
@@ -1332,7 +1332,7 @@ Class.bayonet_dreadsV2 = {
         }
     ], 3)
 };
-Class.beelzebub_dreadsV2 = {
+export const beelzebub_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Beelzebub",
     GUNS: weaponArray([
@@ -1357,7 +1357,7 @@ Class.beelzebub_dreadsV2 = {
         }
     ], 3)
 };
-Class.blade_dreadsV2 = {
+export const blade_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Blade",
     BODY: {
@@ -1383,7 +1383,7 @@ Class.blade_dreadsV2 = {
         }, { delayIncrement: 0.5 })
     ], 3)
 };
-Class.hydra_dreadsV2 = {
+export const hydra_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Hydra",
     GUNS: weaponArray([
@@ -1430,7 +1430,7 @@ Class.hydra_dreadsV2 = {
         }
     ], 3)
 };
-Class.infiltrator_dreadsV2 = {
+export const infiltrator_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Infiltrator",
     BODY: {
@@ -1475,7 +1475,7 @@ Class.infiltrator_dreadsV2 = {
         }
     ], 3)
 };
-Class.inhibitor_dreadsV2 = {
+export const inhibitor_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Inhibitor",
     GUNS: weaponArray([
@@ -1499,7 +1499,7 @@ Class.inhibitor_dreadsV2 = {
         }
     ], 3)
 };
-Class.mitigator_dreadsV2 = {
+export const mitigator_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Mitigator",
     GUNS: weaponArray(weaponMirror({
@@ -1515,7 +1515,7 @@ Class.mitigator_dreadsV2 = {
         }
     }, { delayIncrement: 0.5 }), 3)
 };
-Class.suppressor_dreadsV2 = {
+export const suppressor_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Suppressor",
     GUNS: weaponArray({
@@ -1531,7 +1531,7 @@ Class.suppressor_dreadsV2 = {
 };
 
 // T3 Bodies
-Class.binary_dreadsV2 = {
+export const binary_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Binary",
     TURRETS: [
@@ -1565,7 +1565,7 @@ Class.binary_dreadsV2 = {
         }
     ]
 };
-Class.chromosphere_dreadsV2 = {
+export const chromosphere_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Chromosphere",
     TURRETS: [
@@ -1597,7 +1597,7 @@ Class.chromosphere_dreadsV2 = {
         }
     ]
 };
-Class.exosphere_dreadsV2 = {
+export const exosphere_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Exosphere",
     BODY: healerBodyStats[0],
@@ -1631,7 +1631,7 @@ Class.exosphere_dreadsV2 = {
         }
     ]
 };
-Class.fusion_dreadsV2 = {
+export const fusion_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Fusion",
     TURRETS: [
@@ -1664,7 +1664,7 @@ Class.fusion_dreadsV2 = {
         }
     ]
 };
-Class.goliath_dreadsV2 = {
+export const goliath_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Goliath",
     BODY: hpBuffBodyStats[2],
@@ -1686,7 +1686,7 @@ Class.goliath_dreadsV2 = {
         }
     ]
 };
-Class.hardware_dreadsV2 = {
+export const hardware_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Hardware",
     BODY: healerBodyStats[0],
@@ -1719,7 +1719,7 @@ Class.hardware_dreadsV2 = {
         }
     ]
 };
-Class.harpy_dreadsV2 = {
+export const harpy_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Harpy",
     BODY: combineBodyStats(speedBuffBodyStats[0], healerBodyStats[0]),
@@ -1751,7 +1751,7 @@ Class.harpy_dreadsV2 = {
 };
 
 // up to here
-Class.mechanism_dreadsV2 = {
+export const mechanism_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Mechanism",
     TURRETS: weaponArray([
@@ -1770,7 +1770,7 @@ Class.mechanism_dreadsV2 = {
         }
     ]
 };
-Class.megabyte_dreadsV2 = {
+export const megabyte_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Megabyte",
     TURRETS: [
@@ -1786,7 +1786,7 @@ Class.megabyte_dreadsV2 = {
         }
     ]
 };
-Class.mesosphere_dreadsV2 = {
+export const mesosphere_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Mesosphere",
     BODY: healerBodyStats[1],
@@ -1807,7 +1807,7 @@ Class.mesosphere_dreadsV2 = {
         }
     ]
 };
-Class.moon_dreadsV2 = {
+export const moon_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Moon",
     BODY: combineBodyStats(hpBuffBodyStats[1], healerBodyStats[0]),
@@ -1825,7 +1825,7 @@ Class.moon_dreadsV2 = {
         }
     ]
 };
-Class.planet_dreadsV2 = {
+export const planet_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Planet",
     BODY: hpBuffBodyStats[1],
@@ -1843,7 +1843,7 @@ Class.planet_dreadsV2 = {
         }
     ]
 };
-Class.siren_dreadsV2 = {
+export const siren_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Siren",
     BODY: speedBuffBodyStats[0],
@@ -1861,7 +1861,7 @@ Class.siren_dreadsV2 = {
         }
     ]
 };
-Class.titan_dreadsV2 = {
+export const titan_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Titan",
     BODY: speedBuffBodyStats[1],
@@ -1875,7 +1875,7 @@ Class.titan_dreadsV2 = {
         }
     ]
 };
-Class.trojan_dreadsV2 = {
+export const trojan_dreadsV2 = {
     PARENT: "genericTrinought",
     LABEL: "Trojan",
     TURRETS: [
@@ -1897,7 +1897,7 @@ Class.trojan_dreadsV2 = {
 };
 
 // T4 Weapons
-Class.arbitrator_dreadsV2 = {
+export const arbitrator_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Arbitrator",
     GUNS: weaponArray([
@@ -1936,7 +1936,7 @@ Class.arbitrator_dreadsV2 = {
         }
     ], 5)
 };
-Class.cerberus_dreadsV2 = {
+export const cerberus_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Cerberus",
     GUNS: weaponArray([
@@ -1987,7 +1987,7 @@ Class.cerberus_dreadsV2 = {
         }
     ], 5)
 };
-Class.diplomat_dreadsV2 = {
+export const diplomat_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Diplomat",
     GUNS: weaponArray([
@@ -2015,7 +2015,7 @@ Class.diplomat_dreadsV2 = {
         }
     ], 5)
 };
-Class.gladiator_dreadsV2 = {
+export const gladiator_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Gladiator",
     BODY: {
@@ -2057,7 +2057,7 @@ let minionIndex = 0;
 for (const gun of Class.gladiator_dreadsV2.GUNS) {
     minionIndex = setGladiatorMinion(gun, minionIndex);
 }
-Class.javelin_dreadsV2 = {
+export const javelin_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Javelin",
     BODY: {
@@ -2085,7 +2085,7 @@ Class.javelin_dreadsV2 = {
         }
     ], 5)
 };
-Class.lucifer_dreadsV2 = {
+export const lucifer_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Lucifer",
     GUNS: weaponArray([
@@ -2110,7 +2110,7 @@ Class.lucifer_dreadsV2 = {
         }
     ], 5)
 };
-Class.raider_dreadsV2 = {
+export const raider_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Raider",
     BODY: {
@@ -2155,7 +2155,7 @@ Class.raider_dreadsV2 = {
         }
     ], 5)
 };
-Class.rapier_dreadsV2 = {
+export const rapier_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Rapier",
     BODY: {
@@ -2181,7 +2181,7 @@ Class.rapier_dreadsV2 = {
         }, { delayIncrement: 0.5 })
     ], 5)
 };
-Class.retardant_dreadsV2 = {
+export const retardant_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Retardant",
     GUNS: weaponArray({
@@ -2195,7 +2195,7 @@ Class.retardant_dreadsV2 = {
         }
     }, 5)
 };
-Class.tyrant_dreadsV2 = {
+export const tyrant_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Tyrant",
     GUNS: weaponArray([
@@ -2219,7 +2219,7 @@ Class.tyrant_dreadsV2 = {
         }
     ], 5)
 };
-Class.woomera_dreadsV2 = {
+export const woomera_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Woomera",
     CONTROLLERS: [["zoom", { distance: 450 }]],
@@ -2268,7 +2268,7 @@ Class.woomera_dreadsV2 = {
 };
 
 // T4 Bodies
-Class.astronomic_dreadsV2 = {
+export const astronomic_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Astronomic",
     BODY: hpBuffBodyStats[2],
@@ -2286,7 +2286,7 @@ Class.astronomic_dreadsV2 = {
         }
     ]
 };
-Class.behemoth_dreadsV2 = {
+export const behemoth_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Behemoth",
     BODY: hpBuffBodyStats[3],
@@ -2300,7 +2300,7 @@ Class.behemoth_dreadsV2 = {
         }
     ]
 };
-Class.cipher_dreadsV2 = {
+export const cipher_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Cipher",
     TURRETS: [
@@ -2320,7 +2320,7 @@ Class.cipher_dreadsV2 = {
         }
     ]
 };
-Class.gigabyte_dreadsV2 = {
+export const gigabyte_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Gigabyte",
     TURRETS: [
@@ -2336,7 +2336,7 @@ Class.gigabyte_dreadsV2 = {
         }
     ]
 };
-Class.grandiose_dreadsV2 = {
+export const grandiose_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Grandiose",
     BODY: combineBodyStats(hpBuffBodyStats[2], healerBodyStats[1]),
@@ -2354,7 +2354,7 @@ Class.grandiose_dreadsV2 = {
         }
     ]
 };
-Class.interstellar_dreadsV2 = {
+export const interstellar_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Interstellar",
     BODY: healerBodyStats[1],
@@ -2375,7 +2375,7 @@ Class.interstellar_dreadsV2 = {
         }
     ]
 };
-Class.leviathan_dreadsV2 = {
+export const leviathan_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Leviathan",
     BODY: speedBuffBodyStats[2],
@@ -2389,7 +2389,7 @@ Class.leviathan_dreadsV2 = {
         }
     ]
 };
-Class.malware_dreadsV2 = {
+export const malware_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Malware",
     TURRETS: [
@@ -2409,7 +2409,7 @@ Class.malware_dreadsV2 = {
         }
     ]
 };
-Class.pegasus_dreadsV2 = {
+export const pegasus_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Pegasus",
     BODY: combineBodyStats(speedBuffBodyStats[1], healerBodyStats[1]),
@@ -2427,7 +2427,7 @@ Class.pegasus_dreadsV2 = {
         }
     ]
 };
-Class.photosphere_dreadsV2 = {
+export const photosphere_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Photosphere",
     PROPS: [
@@ -2473,7 +2473,7 @@ if (useOldPhotosphere) {
         }
     ];
 }
-Class.skynet_dreadsV2 = {
+export const skynet_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Skynet",
     TURRETS: [
@@ -2493,7 +2493,7 @@ Class.skynet_dreadsV2 = {
         }
     ]
 };
-Class.software_dreadsV2 = {
+export const software_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Software",
     BODY: healerBodyStats[1],
@@ -2514,7 +2514,7 @@ Class.software_dreadsV2 = {
         }
     ]
 };
-Class.stratosphere_dreadsV2 = {
+export const stratosphere_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Stratosphere",
     BODY: healerBodyStats[2],
@@ -2535,7 +2535,7 @@ Class.stratosphere_dreadsV2 = {
         }
     ]
 };
-Class.supernova_dreadsV2 = {
+export const supernova_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Supernova",
     TURRETS: [
@@ -2555,7 +2555,7 @@ Class.supernova_dreadsV2 = {
         }
     ]
 };
-Class.valrayvn_dreadsV2 = {
+export const valrayvn_dreadsV2 = {
     PARENT: "genericPentanought",
     LABEL: "Valrayvn",
     BODY: speedBuffBodyStats[1],

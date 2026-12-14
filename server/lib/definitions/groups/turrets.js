@@ -5,7 +5,7 @@ import * as preset from "../presets.js";
 import { Class } from "../../../loaders/global.js";
 
 // Radial Auto Guns
-Class.autoTankGun = makeTurret({
+export const autoTankGun = makeTurret({
     GUNS: [
         {
             POSITION: [22, 10, 1, 0, 0, 0, 0],
@@ -16,7 +16,7 @@ Class.autoTankGun = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, fov: 3 });
-Class.bigAutoTankGun = makeTurret({
+export const bigAutoTankGun = makeTurret({
     GUNS: [
         {
             POSITION: [22, 12, 1, 0, 0, 0, 0],
@@ -27,7 +27,7 @@ Class.bigAutoTankGun = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, fov: 3 });
-Class.bansheegun = makeTurret({
+export const bansheegun = makeTurret({
     GUNS: [
         {
             POSITION: [26, 10, 1, 0, 0, 0, 0],
@@ -38,7 +38,7 @@ Class.bansheegun = makeTurret({
         }
     ]
 }, { limitFov: true, independent: true });
-Class.auto4gun = makeTurret({
+export const auto4gun = makeTurret({
     GUNS: [
         {
             POSITION: [16, 4, 1, 0, -3.5, 0, 0],
@@ -56,7 +56,7 @@ Class.auto4gun = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true });
-Class.bigauto4gun = makeTurret({
+export const bigauto4gun = makeTurret({
     GUNS: [
         {
             POSITION: [14, 5, 1, 0, -4.5, 0, 0],
@@ -81,7 +81,7 @@ Class.bigauto4gun = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, fov: 3 });
-Class.megaAutoTankGun = makeTurret({
+export const megaAutoTankGun = makeTurret({
     GUNS: [
         {
             POSITION: [22, 14, 1, 0, 0, 0, 0],
@@ -92,7 +92,7 @@ Class.megaAutoTankGun = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true });
-Class.ultraAutoTankGun = makeTurret({
+export const ultraAutoTankGun = makeTurret({
     GUNS: [
         {
             POSITION: [22, 19.5, 1, 0, 0, 0, 0],
@@ -103,7 +103,7 @@ Class.ultraAutoTankGun = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true });
-Class.sniper3gun = makeTurret({
+export const sniper3gun = makeTurret({
     GUNS: [
         {
             POSITION: [27, 9, 1, 0, 0, 0, 0],
@@ -117,7 +117,7 @@ Class.sniper3gun = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, fov: 5 });
-Class.architectGun = makeTurret({
+export const architectGun = makeTurret({
     GUNS: [
         {
             POSITION: [20, 16, 1, 0, 0, 0, 0]
@@ -134,7 +134,7 @@ Class.architectGun = makeTurret({
 }, { canRepel: true, forceOverride: true, fov: 3 });
 
 // NPC turrets
-Class.trapTurret = makeTurret({
+export const trapTurret = makeTurret({
     GUNS: [
         {
             POSITION: [16, 14, 1, 0, 0, 0, 0]
@@ -149,7 +149,7 @@ Class.trapTurret = makeTurret({
         }
     ]
 }, { limitFov: true, aiSettings: { SKYNET: true, FULL_VIEW: true, independent: true, extraStats: [] } });
-Class.megaTrapTurret = makeTurret({
+export const megaTrapTurret = makeTurret({
     GUNS: [
         {
             POSITION: [16, 18, 1, 0, 0, 0, 0]
@@ -164,7 +164,7 @@ Class.megaTrapTurret = makeTurret({
         }
     ]
 }, { limitFov: true, aiSettings: { SKYNET: true, FULL_VIEW: true, independent: true, extraStats: [] } });
-Class.baseTrapTurret = makeTurret({
+export const baseTrapTurret = makeTurret({
     GUNS: [
         {
             POSITION: [16, 14, 1, 0, 0, 0, 0]
@@ -179,8 +179,8 @@ Class.baseTrapTurret = makeTurret({
         }
     ]
 }, { independent: true, hasAI: false, extraStats: [] });
-Class.baseMechTurretTrap = makeAuto("trap");
-Class.baseMechTurret = makeTurret({
+export const baseMechTurretTrap = makeAuto("trap");
+export const baseMechTurret = makeTurret({
     GUNS: [
         {
             POSITION: [14, 14, 1, 0, 0, 0, 0]
@@ -198,7 +198,7 @@ Class.baseMechTurret = makeTurret({
         }
     ]
 }, { independent: true, hasAI: false, extraStats: [] });
-Class.terrestrialTrapTurret = makeTurret({
+export const terrestrialTrapTurret = makeTurret({
     GUNS: [
         {
             POSITION: [13, 14, 1, 0, 0, 0, 0]
@@ -219,7 +219,7 @@ const shottrapTurretProperties = {
     TYPE: "shotTrapBox",
     STAT_CALCULATOR: "block"
 };
-Class.shottrapTurret = makeTurret({
+export const shottrapTurret = makeTurret({
     GUNS: [{
         POSITION: [4, 1.5, 1, 11, -3, 0, 0], PROPERTIES: shottrapTurretProperties
     }, {
@@ -256,7 +256,7 @@ Class.shottrapTurret = makeTurret({
         }
     }]
 }, { limitFov: true, aiSettings: { SKYNET: true, FULL_VIEW: true, independent: true, extraStats: [] } });
-Class.machineTripleTurret = {
+export const machineTripleTurret = {
     PARENT: "genericTank",
     LABEL: "Snowstorm",
     FACING_TYPE: ["spin", { speed: 0.06 }],
@@ -271,10 +271,10 @@ Class.machineTripleTurret = {
         }
     }, 3)
 };
-Class.cycloneTurret = makeTurret("cyclone", { hasAI: false });
-Class.launcherTurret = makeTurret("launcher", { canRepel: true, limitFov: true, extraStats: [] });
-Class.skimmerTurret = makeTurret("skimmer", { canRepel: true, limitFov: true, extraStats: [], color: "mirror" });
-Class.hyperSkimmerTurret = makeTurret({
+export const cycloneTurret = makeTurret("cyclone", { hasAI: false });
+export const launcherTurret = makeTurret("launcher", { canRepel: true, limitFov: true, extraStats: [] });
+export const skimmerTurret = makeTurret("skimmer", { canRepel: true, limitFov: true, extraStats: [], color: "mirror" });
+export const hyperSkimmerTurret = makeTurret({
     GUNS: [
         {
             POSITION: {
@@ -297,7 +297,7 @@ Class.hyperSkimmerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [], color: "mirror" });
-Class.kronosSkimmerTurret = makeTurret({
+export const kronosSkimmerTurret = makeTurret({
     GUNS: [
         {
             POSITION: [8, 20, -0.25, 11, 0, 0, 0]
@@ -311,7 +311,7 @@ Class.kronosSkimmerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, fov: 10, independent: true, color: "mirror", extraStats: [] });
-Class.autoSmasherLauncherTurret = makeTurret({
+export const autoSmasherLauncherTurret = makeTurret({
     GUNS: [
         {
             POSITION: [4, 12, 1.2, 16, 0, 0, 0]
@@ -325,8 +325,8 @@ Class.autoSmasherLauncherTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, fov: 10, independent: true, extraStats: [] });
-Class.twisterTurret = makeTurret("twister", { canRepel: true, limitFov: true, color: "mirror", extraStats: [{ speed: 1.3, maxSpeed: 1.3 }] });
-Class.hyperTwisterTurret = makeTurret({
+export const twisterTurret = makeTurret("twister", { canRepel: true, limitFov: true, color: "mirror", extraStats: [{ speed: 1.3, maxSpeed: 1.3 }] });
+export const hyperTwisterTurret = makeTurret({
     GUNS: [
         {
             POSITION: {
@@ -350,7 +350,7 @@ Class.hyperTwisterTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, color: "mirror", extraStats: [] });
-Class.rocketeerTurret = makeTurret({
+export const rocketeerTurret = makeTurret({
     PARENT: "genericTank",
     LABEL: "Rocketeer",
     DANGER: 7,
@@ -379,8 +379,8 @@ Class.rocketeerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true });
-Class.boomerTurret = makeTurret("boomer", { canRepel: true, limitFov: true, color: "mirror", extraStats: [] });
-Class.ultraBoomerTurret = makeTurret({
+export const boomerTurret = makeTurret("boomer", { canRepel: true, limitFov: true, color: "mirror", extraStats: [] });
+export const ultraBoomerTurret = makeTurret({
     GUNS: [
         {
             POSITION: [5, 12, 1, 11, 0, 0, 0]
@@ -398,7 +398,7 @@ Class.ultraBoomerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, color: "mirror", extraStats: [] });
-Class.triTrapGuardTurret = {
+export const triTrapGuardTurret = {
     PARENT: "genericTank",
     COLOR: -1,
     FACING_TYPE: ["spin", { independent: true }],
@@ -421,7 +421,7 @@ Class.triTrapGuardTurret = {
         }
     ], 3)
 };
-Class.eliteSpinnerCyclone = {
+export const eliteSpinnerCyclone = {
     PARENT: "genericTank",
     COLOR: -1,
     FACING_TYPE: ["spin", { speed: -0.1, independent: true }],
@@ -456,8 +456,8 @@ Class.eliteSpinnerCyclone = {
         }
     ], 3)
 };
-Class.barricadeTurret = makeTurret("barricade", { aiSettings: { SKYNET: true, FULL_VIEW: true, independent: true, extraStats: [] } });
-Class.ultraBarricadeTurret = makeTurret({
+export const barricadeTurret = makeTurret("barricade", { aiSettings: { SKYNET: true, FULL_VIEW: true, independent: true, extraStats: [] } });
+export const ultraBarricadeTurret = makeTurret({
     GUNS: [
         {
             POSITION: [24, 8, 1, 0, 0, 0, 0]
@@ -496,9 +496,9 @@ Class.ultraBarricadeTurret = makeTurret({
         }
     ]
 }, { aiSettings: { SKYNET: true, FULL_VIEW: true, independent: true, extraStats: [] } });
-Class.artilleryTurret = makeTurret("artillery", { canRepel: true, limitFov: true, extraStats: [] });
-Class.nailgunTurret = makeTurret("nailgun", { canRepel: true, limitFov: true, extraStats: [] });
-Class.crowbarTurret = makeTurret({
+export const artilleryTurret = makeTurret("artillery", { canRepel: true, limitFov: true, extraStats: [] });
+export const nailgunTurret = makeTurret("nailgun", { canRepel: true, limitFov: true, extraStats: [] });
+export const crowbarTurret = makeTurret({
     GUNS: [
         {
             POSITION: [37, 6.5, 1, 0, 0, 0, 0]
@@ -519,7 +519,7 @@ Class.crowbarTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.wrenchTurret = makeTurret({
+export const wrenchTurret = makeTurret({
     GUNS: [
         {
             POSITION: [67, 6.5, 1, 0, 0, 0, 0]
@@ -540,7 +540,7 @@ Class.wrenchTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.protoSwarmerTurret = makeTurret({
+export const protoSwarmerTurret = makeTurret({
     GUNS: [
         {
             POSITION: [10, 14, -1.2, 5, 0, 0, 0],
@@ -553,7 +553,7 @@ Class.protoSwarmerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.hyperSwarmerTurret = makeTurret({
+export const hyperSwarmerTurret = makeTurret({
     GUNS: [
         {
             POSITION: [10, 14, -1.2, 5, 0, 0, 0],
@@ -568,7 +568,7 @@ Class.hyperSwarmerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.swarmTurret = makeTurret({
+export const swarmTurret = makeTurret({
     GUNS: [
         {
             POSITION: [7, 7.5, 0.6, 7, 0, 0, 0],
@@ -580,7 +580,7 @@ Class.swarmTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.crasherSpawner = makeTurret({
+export const crasherSpawner = makeTurret({
     MAX_CHILDREN: 4,
     GUNS: [
         {
@@ -601,7 +601,7 @@ Class.crasherSpawner = makeTurret({
         }
     ]
 }, { independent: true, aiSettings: { chase: true }, label: "Spawned", color: "pink" });
-Class.genghisLowerTurret = makeTurret({
+export const genghisLowerTurret = makeTurret({
     MAX_CHILDREN: 4,
     GUNS: [
         {
@@ -617,9 +617,9 @@ Class.genghisLowerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.cruiserTurret = makeTurret("cruiser", { canRepel: true, limitFov: true });
-Class.carrierTurret = makeTurret("carrier", { canRepel: true, limitFov: true });
-Class.napoleonLowerTurret = makeTurret({
+export const cruiserTurret = makeTurret("cruiser", { canRepel: true, limitFov: true });
+export const carrierTurret = makeTurret("carrier", { canRepel: true, limitFov: true });
+export const napoleonLowerTurret = makeTurret({
     GUNS: [
         {
             POSITION: [8, 8, 0.6, 6, 0, 30, 0],
@@ -638,7 +638,7 @@ Class.napoleonLowerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.gunnerCruiserTurret = makeTurret({
+export const gunnerCruiserTurret = makeTurret({
     GUNS: [
         {
             POSITION: [4, 7.5, 0.6, 6, 4.5, 0, 0],
@@ -669,7 +669,7 @@ Class.gunnerCruiserTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, independent: true, fov: 10, extraStats: [] });
-Class.juliusLowerTurret = makeTurret({
+export const juliusLowerTurret = makeTurret({
     MAX_CHILDREN: 3,
     GUNS: [
         {
@@ -682,8 +682,8 @@ Class.juliusLowerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.swarmerTurret = makeTurret("swarmer", { canRepel: true, limitFov: true, extraStats: [] });
-Class.basicTurret = makeTurret({
+export const swarmerTurret = makeTurret("swarmer", { canRepel: true, limitFov: true, extraStats: [] });
+export const basicTurret = makeTurret({
     GUNS: [
         {
             POSITION: [18, 8, 1, 0, 0, 0, 0],
@@ -694,7 +694,7 @@ Class.basicTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.kronosTripletTurret = makeTurret({
+export const kronosTripletTurret = makeTurret({
     GUNS: [
         {
             POSITION: [18, 10, 1, 0, 5, 0, 0.5],
@@ -717,8 +717,8 @@ Class.kronosTripletTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, color: "mirror", extraStats: [] });
-Class.napoleonUpperTurretBullet = makeAuto("bullet", "Auto-Bullet", { type: "bulletAutoTurret", size: 14, color: "veryLightGrey", angle: 0 });
-Class.napoleonUpperTurret = makeTurret({
+export const napoleonUpperTurretBullet = makeAuto("bullet", "Auto-Bullet", { type: "bulletAutoTurret", size: 14, color: "veryLightGrey", angle: 0 });
+export const napoleonUpperTurret = makeTurret({
     GUNS: [
         {
             POSITION: [12, 17, -0.6, 0, 0, 0, 0]
@@ -731,7 +731,7 @@ Class.napoleonUpperTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.gadgetGunTripleTurret = {
+export const gadgetGunTripleTurret = {
     PARENT: "genericTank",
     FACING_TYPE: ["spin", { speed: 0.06 }],
     INDEPENDENT: true,
@@ -751,7 +751,7 @@ Class.gadgetGunTripleTurret = {
 };
 
 // Mounted Turrets
-Class.autoTurret = makeTurret({
+export const autoTurret = makeTurret({
     GUNS: [
         {
             POSITION: [22, 10, 1, 0, 0, 0, 0],
@@ -762,7 +762,7 @@ Class.autoTurret = makeTurret({
         }
     ]
 }, { label: "Turret", fov: 0.8, extraStats: [] });
-Class.machineAutoTurret = makeTurret({
+export const machineAutoTurret = makeTurret({
     GUNS: [
         {
             POSITION: [14, 11, 1.3, 8, 0, 0, 0],
@@ -773,7 +773,7 @@ Class.machineAutoTurret = makeTurret({
         }
     ]
 }, { label: "Turret", fov: 0.8, extraStats: [] });
-Class.megaAutoTurret = makeTurret({
+export const megaAutoTurret = makeTurret({
     GUNS: [
         {
             POSITION: [22, 14, 1, 0, 0, 0, 0],
@@ -784,7 +784,7 @@ Class.megaAutoTurret = makeTurret({
         }
     ]
 }, { label: "Turret", fov: 0.8, extraStats: [] });
-Class.ultraAutoTurret = makeTurret({
+export const ultraAutoTurret = makeTurret({
     GUNS: [
         {
             POSITION: [22, 19.5, 1, 0, 0, 0, 0],
@@ -795,10 +795,10 @@ Class.ultraAutoTurret = makeTurret({
         }
     ]
 }, { label: "Turret", fov: 0.8, extraStats: [] });
-Class.driveAutoTurret = { PARENT: "autoTurret", SHAPE: 4 };
-Class.swarmdriveAutoTurret = { PARENT: "autoTurret", SHAPE: 3 };
-Class.driveMegaAutoTurret = { PARENT: "megaAutoTurret", SHAPE: 4 };
-Class.stormAutoTurret = {
+export const driveAutoTurret = { PARENT: "autoTurret", SHAPE: 4 };
+export const swarmdriveAutoTurret = { PARENT: "autoTurret", SHAPE: 3 };
+export const driveMegaAutoTurret = { PARENT: "megaAutoTurret", SHAPE: 4 };
+export const stormAutoTurret = {
     PARENT: "autoTurret",
     SHAPE: 4,
     GUNS: [
@@ -806,7 +806,7 @@ Class.stormAutoTurret = {
         ...Class.stormHat.GUNS
     ]
 };
-Class.droneAutoTurret = makeTurret({
+export const droneAutoTurret = makeTurret({
     GUNS: [
         {
             POSITION: [22, 10, 1, 0, 0, 0, 0],
@@ -817,7 +817,7 @@ Class.droneAutoTurret = makeTurret({
         }
     ]
 }, { label: "Turret", fov: 0.8, extraStats: [] });
-Class.bulletAutoTurret = makeTurret({
+export const bulletAutoTurret = makeTurret({
     GUNS: [
         {
             POSITION: [22, 10, 1, 0, 0, 0, 0],
@@ -828,7 +828,7 @@ Class.bulletAutoTurret = makeTurret({
         }
     ]
 }, { label: "Turret", fov: 0.8, extraStats: [] });
-Class.autoSmasherTurret = makeTurret({
+export const autoSmasherTurret = makeTurret({
     GUNS: weaponMirror({
         POSITION: [20, 6, 1, 0, 5, 0, 0],
         PROPERTIES: {
@@ -838,7 +838,7 @@ Class.autoSmasherTurret = makeTurret({
         }
     }, { delayIncrement: 0.5 })
 }, { label: "Turret", fov: 0.8, extraStats: [] });
-Class.pillboxTurret = makeTurret({
+export const pillboxTurret = makeTurret({
     HAS_NO_RECOIL: true,
     GUNS: [
         {
@@ -851,7 +851,7 @@ Class.pillboxTurret = makeTurret({
         }
     ]
 }, { independent: true, extraStats: [] });
-Class.autoSmasherMissileTurret = makeTurret({
+export const autoSmasherMissileTurret = makeTurret({
     HAS_NO_RECOIL: true,
     GUNS: [
         {
@@ -870,7 +870,7 @@ Class.autoSmasherMissileTurret = makeTurret({
         }
     ]
 }, { fov: 5, independent: true, aiSettings: { SKYNET: true, BLIND: true }, extraStats: [] });
-Class.legionaryTwin = makeTurret({
+export const legionaryTwin = makeTurret({
     GUNS: [
         {
             POSITION: [18, 7, 1, 0, 5, 0, 0],
@@ -888,7 +888,7 @@ Class.legionaryTwin = makeTurret({
         }
     ]
 }, { fov: 5, independent: true, extraStats: [] });
-Class.stormTurret = makeTurret({
+export const stormTurret = makeTurret({
     GUNS: weaponMirror({
         POSITION: {
             LENGTH: 9,
@@ -904,7 +904,7 @@ Class.stormTurret = makeTurret({
         }
     })
 }, { label: "Storm Turret", fov: 0.8, extraStats: [] });
-Class.vortexTurret = makeTurret({
+export const vortexTurret = makeTurret({
     GUNS: weaponArray({
         POSITION: {
             LENGTH: 9,
@@ -919,14 +919,14 @@ Class.vortexTurret = makeTurret({
         }
     }, 4)
 }, { label: "Vortex Turret", fov: 0.8, extraStats: [] });
-Class.aeronautMissileTurret = {
+export const aeronautMissileTurret = {
     SHAPE: 1,
     FACING_TYPE: ["spin", { speed: 0.2 }],
     GUNS: Class.spinmissile.GUNS
 };
 
 // Healer turrets
-Class.sanctuaryHealer = {
+export const sanctuaryHealer = {
     PARENT: "genericTank",
     LABEL: "",
     COLOR: "grey",
@@ -939,7 +939,7 @@ Class.sanctuaryHealer = {
         TYPE: ["healerHat", { FACING_TYPE: ["noFacing", { angle: Math.PI / 2 }] }]
     }]
 };
-Class.medkitTurret = {
+export const medkitTurret = {
     PARENT: "genericTank",
     LABEL: "",
     COLOR: "grey",
@@ -962,7 +962,7 @@ Class.medkitTurret = {
 };
 
 // RCS (for space)
-Class.rcs = {
+export const rcs = {
     PARENT: "genericTank",
     LABEL: "RCS Thruster",
     INDEPENDENT: true,
@@ -991,7 +991,7 @@ Class.rcs = {
 };
 
 // Miscellaneous
-Class.baseSwarmTurret = makeTurret({
+export const baseSwarmTurret = makeTurret({
     GUNS: [
         {
             POSITION: [5, 4.5, 0.6, 7, 2, 0, 0],
@@ -1018,7 +1018,7 @@ Class.baseSwarmTurret = makeTurret({
         }
     ]
 }, { label: "Protector", independent: true, fov: 0.8, aiSettings: { NO_LEAD: true, CHASE: true, IGNORE_SHAPES: true } });
-Class.antiTankMachineGunArm = {
+export const antiTankMachineGunArm = {
     PARENT: "genericTank",
     COLOR: "grey",
     CONTROLLERS: ["mapTargetToGoal"],
@@ -1051,7 +1051,7 @@ Class.antiTankMachineGunArm = {
         }
     ]
 };
-Class.cxATMGArm = {
+export const cxATMGArm = {
     PARENT: "genericTank",
     COLOR: Class.cube.COLOR,
     SHAPE: preset.shape.flatCube,
@@ -1091,7 +1091,7 @@ Class.cxATMGArm = {
         }
     ]
 };
-Class.flagshipTurret = {
+export const flagshipTurret = {
     MAX_CHILDREN: 16,
     SHAPE: 8,
     INDEPENDENT: true,
@@ -1214,7 +1214,7 @@ Class.flagshipTurret = {
         }
     ]
 };
-Class.tracker3gun = makeTurret({
+export const tracker3gun = makeTurret({
     GUNS: [
         {
             POSITION: [24, 10, 1, 0, 0, 0, 0]
@@ -1226,13 +1226,13 @@ Class.tracker3gun = makeTurret({
 }, { canRepel: true, limitFov: true, fov: 3, independent: true, color: "#1AFF00" });
 
 // FLAIL!!!
-Class.flailBallSpike = {
+export const flailBallSpike = {
     PARENT: "genericTank",
     COLOR: "black",
     SHAPE: 6,
     INDEPENDENT: true
 };
-Class.flailBall = {
+export const flailBall = {
     PARENT: "genericTank",
     COLOR: "grey",
     HITS_OWN_TYPE: "hard",
@@ -1275,7 +1275,7 @@ Class.flailBall = {
         }
     ]
 };
-Class.flailBolt1 = {
+export const flailBolt1 = {
     PARENT: "genericTank",
     COLOR: "grey",
     INDEPENDENT: true,
@@ -1287,7 +1287,7 @@ Class.flailBolt1 = {
         TYPE: "flailBall"
     }]
 };
-Class.flailBolt2 = {
+export const flailBolt2 = {
     PARENT: "genericTank",
     COLOR: "grey",
     INDEPENDENT: true,
@@ -1299,7 +1299,7 @@ Class.flailBolt2 = {
         TYPE: "flailBolt1"
     }]
 };
-Class.flailBolt3 = {
+export const flailBolt3 = {
     PARENT: "genericTank",
     COLOR: "grey",
     GUNS: [{
@@ -1311,13 +1311,13 @@ Class.flailBolt3 = {
     }]
 };
 
-Class.maceBallSpike = {
+export const maceBallSpike = {
     PARENT: "genericTank",
     COLOR: "black",
     SHAPE: 3,
     INDEPENDENT: true
 };
-Class.maceBall = {
+export const maceBall = {
     PARENT: "genericTank",
     COLOR: "grey",
     HITS_OWN_TYPE: "hard",
@@ -1360,7 +1360,7 @@ Class.maceBall = {
         }
     ]
 };
-Class.maceBolt1 = {
+export const maceBolt1 = {
     PARENT: "genericTank",
     COLOR: "grey",
     INDEPENDENT: true,
@@ -1372,7 +1372,7 @@ Class.maceBolt1 = {
         TYPE: "maceBall"
     }]
 };
-Class.maceBolt2 = {
+export const maceBolt2 = {
     PARENT: "genericTank",
     COLOR: "grey",
     INDEPENDENT: true,
@@ -1385,7 +1385,7 @@ Class.maceBolt2 = {
     }
     ]
 };
-Class.maceBolt3 = {
+export const maceBolt3 = {
     PARENT: "genericTank",
     COLOR: "grey",
     GUNS: [{
@@ -1397,7 +1397,7 @@ Class.maceBolt3 = {
     }]
 };
 
-Class.mamaBolt1 = {
+export const mamaBolt1 = {
     PARENT: "genericTank",
     COLOR: "grey",
     INDEPENDENT: true,
@@ -1410,7 +1410,7 @@ Class.mamaBolt1 = {
     }
     ]
 };
-Class.mamaBolt2 = {
+export const mamaBolt2 = {
     PARENT: "genericTank",
     COLOR: "grey",
     INDEPENDENT: true,
@@ -1423,7 +1423,7 @@ Class.mamaBolt2 = {
     }
     ]
 };
-Class.mamaBolt3 = {
+export const mamaBolt3 = {
     PARENT: "genericTank",
     COLOR: "grey",
     INDEPENDENT: true,
@@ -1437,7 +1437,7 @@ Class.mamaBolt3 = {
     ]
 };
 
-Class.ihdtiBall = {
+export const ihdtiBall = {
     PARENT: "genericTank",
     COLOR: "grey",
     HITS_OWN_TYPE: "hard",
@@ -1483,7 +1483,7 @@ Class.ihdtiBall = {
         }
     ]
 };
-Class.ihdtiBolt1 = {
+export const ihdtiBolt1 = {
     PARENT: "genericTank",
     COLOR: "grey",
     INDEPENDENT: true,
@@ -1496,7 +1496,7 @@ Class.ihdtiBolt1 = {
     }
     ]
 };
-Class.ihdtiBolt2 = {
+export const ihdtiBolt2 = {
     PARENT: "genericTank",
     COLOR: "grey",
     INDEPENDENT: true,
@@ -1509,7 +1509,7 @@ Class.ihdtiBolt2 = {
     }
     ]
 };
-Class.ihdtiBolt3 = {
+export const ihdtiBolt3 = {
     PARENT: "genericTank",
     COLOR: "grey",
     GUNS: [{
@@ -1523,7 +1523,7 @@ Class.ihdtiBolt3 = {
 };
 
 // thing for later
-Class.crowbarTurretTank = {
+export const crowbarTurretTank = {
     PARENT: "genericTank",
     LABEL: "",
     CONTROLLERS: ["onlyAcceptInArc", "nearestDifferentMaster"],
@@ -1544,40 +1544,40 @@ Class.crowbarTurretTank = {
 };
 
 // Arras celestial leaks
-Class.desmosTurret = makeTurret("desmos", { canRepel: true, limitFov: true, extraStats: [] });
-Class.undertowTurret = makeTurret("undertow", { canRepel: true, limitFov: true, extraStats: [] });
-Class.forkTurret = makeTurret("fork", { canRepel: true, limitFov: true, extraStats: [] });
-Class.destroyerTurret = makeTurret("destroyer", { canRepel: true, limitFov: true, extraStats: [] });
-Class.rifleTurret = makeTurret("rifle", { canRepel: true, limitFov: true, extraStats: [] });
-Class.streamlinerTurret = makeTurret("streamliner", { canRepel: true, limitFov: true, extraStats: [] });
-Class.gunnerTurret = makeTurret("gunner", { canRepel: true, limitFov: true, extraStats: [] });
-Class.singleTurret = makeTurret("single", { canRepel: true, limitFov: true, extraStats: [] });
-Class.sprayerTurret = makeTurret("sprayer", { canRepel: true, limitFov: true, extraStats: [] });
-Class.crossbowTurret = makeTurret("crossbow", { canRepel: true, limitFov: true, extraStats: [] });
-Class.machineGunTurret = makeTurret("machineGun", { canRepel: true, limitFov: true, extraStats: [] });
-Class.tripleShotTurret = makeTurret("tripleShot", { canRepel: true, limitFov: true, extraStats: [] });
-Class.constructorTurret = makeTurret("construct", { canRepel: true, limitFov: true, extraStats: [] });
-Class.musketTurret = makeTurret("musket", { canRepel: true, limitFov: true, extraStats: [] });
-Class.builderTurret = makeTurret("builder", { canRepel: true, limitFov: true, extraStats: [] });
-Class.trapperTurret = makeTurret("trapper", { canRepel: true, limitFov: true, extraStats: [] });
-Class.spreadshotTurret = makeTurret("spreadshot", { canRepel: true, limitFov: true, extraStats: [] });
-Class.minigunTurret = makeTurret("minigun", { canRepel: true, limitFov: true, extraStats: [] });
-Class.rangerTurret = makeTurret("ranger", { canRepel: true, limitFov: true, extraStats: [] });
-Class.sniperTurret = makeTurret("sniper", { canRepel: true, limitFov: true, extraStats: [] });
-Class.pentaShotTurret = makeTurret("pentaShot", { canRepel: true, limitFov: true, extraStats: [] });
-Class.dualTurret = makeTurret("dual", { canRepel: true, limitFov: true, extraStats: [] });
-Class.predatorTurret = makeTurret("predator", { canRepel: true, limitFov: true, extraStats: [] });
-Class.fieldGunTurret = makeTurret("fieldGun", { canRepel: true, limitFov: true, extraStats: [] });
-Class.beekeeperTurret = makeTurret("beekeeper", { canRepel: true, limitFov: true, extraStats: [] });
-Class.annihilatorTurret = makeTurret("annihilator", { canRepel: true, limitFov: true, extraStats: [] });
-Class.mortarTurret = makeTurret("mortar", { canRepel: true, limitFov: true, extraStats: [] });
-Class.ordnanceTurret = makeTurret("ordnance", { canRepel: true, limitFov: true, extraStats: [] });
-Class.focalTurret = makeTurret("focal", { canRepel: true, limitFov: true, extraStats: [] });
-Class.undertowTurret = makeTurret("undertow", { canRepel: true, limitFov: true, extraStats: [] });
-Class.forkTurret = makeTurret("fork", { canRepel: true, limitFov: true, extraStats: [] });
-Class.hunterTurret = makeTurret("hunter", { canRepel: true, limitFov: true, extraStats: [] });
-Class.tripletTurret = makeTurret("triplet", { canRepel: true, limitFov: true, extraStats: [] });
-Class.heavyTurret = makeTurret({
+export const desmosTurret = makeTurret("desmos", { canRepel: true, limitFov: true, extraStats: [] });
+export const undertowTurret = makeTurret("undertow", { canRepel: true, limitFov: true, extraStats: [] });
+export const forkTurret = makeTurret("fork", { canRepel: true, limitFov: true, extraStats: [] });
+export const destroyerTurret = makeTurret("destroyer", { canRepel: true, limitFov: true, extraStats: [] });
+export const rifleTurret = makeTurret("rifle", { canRepel: true, limitFov: true, extraStats: [] });
+export const streamlinerTurret = makeTurret("streamliner", { canRepel: true, limitFov: true, extraStats: [] });
+export const gunnerTurret = makeTurret("gunner", { canRepel: true, limitFov: true, extraStats: [] });
+export const singleTurret = makeTurret("single", { canRepel: true, limitFov: true, extraStats: [] });
+export const sprayerTurret = makeTurret("sprayer", { canRepel: true, limitFov: true, extraStats: [] });
+export const crossbowTurret = makeTurret("crossbow", { canRepel: true, limitFov: true, extraStats: [] });
+export const machineGunTurret = makeTurret("machineGun", { canRepel: true, limitFov: true, extraStats: [] });
+export const tripleShotTurret = makeTurret("tripleShot", { canRepel: true, limitFov: true, extraStats: [] });
+export const constructorTurret = makeTurret("construct", { canRepel: true, limitFov: true, extraStats: [] });
+export const musketTurret = makeTurret("musket", { canRepel: true, limitFov: true, extraStats: [] });
+export const builderTurret = makeTurret("builder", { canRepel: true, limitFov: true, extraStats: [] });
+export const trapperTurret = makeTurret("trapper", { canRepel: true, limitFov: true, extraStats: [] });
+export const spreadshotTurret = makeTurret("spreadshot", { canRepel: true, limitFov: true, extraStats: [] });
+export const minigunTurret = makeTurret("minigun", { canRepel: true, limitFov: true, extraStats: [] });
+export const rangerTurret = makeTurret("ranger", { canRepel: true, limitFov: true, extraStats: [] });
+export const sniperTurret = makeTurret("sniper", { canRepel: true, limitFov: true, extraStats: [] });
+export const pentaShotTurret = makeTurret("pentaShot", { canRepel: true, limitFov: true, extraStats: [] });
+export const dualTurret = makeTurret("dual", { canRepel: true, limitFov: true, extraStats: [] });
+export const predatorTurret = makeTurret("predator", { canRepel: true, limitFov: true, extraStats: [] });
+export const fieldGunTurret = makeTurret("fieldGun", { canRepel: true, limitFov: true, extraStats: [] });
+export const beekeeperTurret = makeTurret("beekeeper", { canRepel: true, limitFov: true, extraStats: [] });
+export const annihilatorTurret = makeTurret("annihilator", { canRepel: true, limitFov: true, extraStats: [] });
+export const mortarTurret = makeTurret("mortar", { canRepel: true, limitFov: true, extraStats: [] });
+export const ordnanceTurret = makeTurret("ordnance", { canRepel: true, limitFov: true, extraStats: [] });
+export const focalTurret = makeTurret("focal", { canRepel: true, limitFov: true, extraStats: [] });
+export const undertowTurret = makeTurret("undertow", { canRepel: true, limitFov: true, extraStats: [] });
+export const forkTurret = makeTurret("fork", { canRepel: true, limitFov: true, extraStats: [] });
+export const hunterTurret = makeTurret("hunter", { canRepel: true, limitFov: true, extraStats: [] });
+export const tripletTurret = makeTurret("triplet", { canRepel: true, limitFov: true, extraStats: [] });
+export const heavyTurret = makeTurret({
     GUNS: [
         {
             POSITION: [19, 9, 1, 0, 0, 0, 0],
@@ -1591,7 +1591,7 @@ Class.heavyTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, color: "grey", extraStats: [{ health: 1.1, damage: 1.1 }] });
-Class.engineerTurret = makeTurret({
+export const engineerTurret = makeTurret({
     GUNS: [
         {
             POSITION: [5, 11, 1, 10.5, 0, 0, 0]
@@ -1616,7 +1616,7 @@ Class.engineerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.warkTurret = makeTurret({
+export const warkTurret = makeTurret({
     GUNS: weaponMirror([
         {
             POSITION: [14, 7, 1, 0, -5.5, -5, 0]
@@ -1631,7 +1631,7 @@ Class.warkTurret = makeTurret({
         }
     ], { delayIncrement: 0.5 })
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.ullrLowerTurret = makeTurret({
+export const ullrLowerTurret = makeTurret({
     GUNS: weaponMirror([
         {
             POSITION: [4.5, 6, 1, 10.5, -5.5, 0, 0]
@@ -1652,7 +1652,7 @@ Class.ullrLowerTurret = makeTurret({
         }
     ], { delayIncrement: 0.5 })
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.isisLowerTurret = makeTurret({
+export const isisLowerTurret = makeTurret({
     GUNS: [
         {
             POSITION: [20, 12, 1, 0, 0, 0, 0],
@@ -1670,7 +1670,7 @@ Class.isisLowerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.blunderbussTurret = makeTurret({
+export const blunderbussTurret = makeTurret({
     GUNS: [
         {
             POSITION: [13, 4, 1, 0, -3, -9, 0.3],
@@ -1756,7 +1756,7 @@ Class.blunderbussTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.bentBuilderTurret = makeTurret({
+export const bentBuilderTurret = makeTurret({
     GUNS: weaponMirror([
         {
             POSITION: [16, 11, 1, 0, -2, -35, 0]
@@ -1771,7 +1771,7 @@ Class.bentBuilderTurret = makeTurret({
         }
     ], { delayIncrement: 0.5 })
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.volleyTurret = makeTurret({
+export const volleyTurret = makeTurret({
     GUNS: [
         {
             POSITION: [12, 5.5, 1, 0, 7.25, 0, 0.5],
@@ -1803,7 +1803,7 @@ Class.volleyTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-Class.rimflakTurret = makeTurret({
+export const rimflakTurret = makeTurret({
     GUNS: [
         {
             POSITION: [7, 7.5, 1, 0, 0, 0, 0]
@@ -1840,7 +1840,7 @@ Class.rimflakTurret = makeTurret({
 }, { canRepel: true, limitFov: true, extraStats: [] });
 
 // LAMG
-Class.lamgSpinnerTurret = {
+export const lamgSpinnerTurret = {
     PARENT: "genericTank",
     FACING_TYPE: ["spinOnFire", { speed: 0.5 }],
     LABEL: "Spinner Turret",
@@ -1851,7 +1851,7 @@ Class.lamgSpinnerTurret = {
 };
 
 // i
-Class.eyeTurret = {
+export const eyeTurret = {
     PARENT: "genericEntity",
     COLOR: "pureBlack",
     SHAPE: [[0.7222222089767456, 0], [0.7044034600257874, 0.1604112833738327], [0.6533481478691101, 0.31666800379753113], [0.5757527351379395, 0.4647231698036194], [0.48120468854904175, 0.6007422804832458], [0.38019800186157227, 0.7212024331092834], [0.28201842308044434, 0.8229838609695435], [0.19297508895397186, 0.9034504294395447], [0.11537414789199829, 0.9605181217193604], [0.047459136694669724, 0.9927088618278503], [-0.015680737793445587, 0.999189019203186], [-0.0804554671049118, 0.9797906279563904], [-0.15276512503623962, 0.9350162148475647], [-0.2361111044883728, 0.8660253882408142], [-0.3302743136882782, 0.7746049761772156], [-0.4308764636516571, 0.6631226539611816], [-0.5299378037452698, 0.5344658493995667], [-0.6173150539398193, 0.3919666111469269], [-0.6826998591423035, 0.23931565880775452], [-0.7177289724349976, 0.08046656847000122], [-0.7177289724349976, -0.08046656847000122], [-0.6826998591423035, -0.23931565880775452], [-0.6173150539398193, -0.3919666111469269], [-0.5299378037452698, -0.5344658493995667], [-0.4308764636516571, -0.6631226539611816], [-0.3302743136882782, -0.7746049761772156], [-0.2361111044883728, -0.8660253882408142], [-0.15276512503623962, -0.9350162148475647], [-0.0804554671049118, -0.9797906279563904], [-0.015680737793445587, -0.999189019203186], [0.047459136694669724, -0.9927088618278503], [0.11537414789199829, -0.9605181217193604], [0.19297508895397186, -0.9034504294395447], [0.28201842308044434, -0.8229838609695435], [0.38019800186157227, -0.7212024331092834], [0.48120468854904175, -0.6007422804832458], [0.5757527351379395, -0.4647231698036194], [0.6533481478691101, -0.31666800379753113], [0.7044034600257874, -0.1604112833738327]],
@@ -1862,7 +1862,7 @@ Class.eyeTurret = {
         }
     ]
 };
-Class.hwEye = {
+export const hwEye = {
     PARENT: "spectator",
     COLOR: "red",
     DRAW_FILL: false,

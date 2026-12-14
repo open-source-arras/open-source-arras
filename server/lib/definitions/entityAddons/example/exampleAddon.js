@@ -55,7 +55,7 @@ while (next.length && limit--) {
 }
 
 // This adds the tank to the definitions and to the addons menu
-Class.abomination = {
+export const abomination = {
     PARENT: "genericTank",
     LABEL: "The Abomination",
     SKILL_CAP: Array(10).fill(15),
@@ -77,6 +77,6 @@ Class.abomination = {
     EXTRA_SKILL: 28,
     MAX_CHILDREN, GUNS, TURRETS
 };
-Class.exampleAddon = makeMenu("Example Addon");
+export const exampleAddon = makeMenu("Example Addon");
 Class.exampleAddon.UPGRADES_TIER_0 = ["abomination"];
 Class.menu_addons.UPGRADES_TIER_0.push("exampleAddon");

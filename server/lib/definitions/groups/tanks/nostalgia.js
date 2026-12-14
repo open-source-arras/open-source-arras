@@ -5,7 +5,7 @@ import * as preset from "../../presets.js";
 import { Class } from "../../../../loaders/global.js";
 
 // Tier 1 (Level 15)
-Class.desmos = {
+export const desmos = {
     PARENT: "genericTank",
     LABEL: "Desmos",
     GUNS: [
@@ -35,7 +35,7 @@ Class.desmos = {
 };
 
 // Tier 2 (Level 30)
-Class.repeater = {
+export const repeater = {
     PARENT: "genericTank",
     LABEL: "Repeater",
     DANGER: 6,
@@ -76,7 +76,7 @@ Class.repeater = {
     ],
     UPGRADES_TIER_3: ["iterator", "duplicator"]
 };
-Class.spiral = {
+export const spiral = {
     PARENT: "genericTank",
     LABEL: "Spiral",
     DANGER: 6,
@@ -111,13 +111,13 @@ Class.spiral = {
     ],
     UPGRADES_TIER_3: ["coil", "python"]
 };
-Class.whirlwind_old = makeWhirlwind("genericTank", { hat: "circleHat", hatSize: 24, hatLayer: 0, satellites: 6, satelliteType: "satellite_old", label: "Whirlwind" });
+export const whirlwind_old = makeWhirlwind("genericTank", { hat: "circleHat", hatSize: 24, hatLayer: 0, satellites: 6, satelliteType: "satellite_old", label: "Whirlwind" });
 Class.whirlwind_old.UPGRADE_LABEL = "Old Whirlwind";
 Class.whirlwind_old.UPGRADES_TIER_3 = ["monsoon", "maelstrom", "tornado_old", "typhoon_old", "vortex_old"];
 
 // Tier 3 (Level 45)
-Class.oldArmsman = makeGuard("rifle", "Old Armsman");
-Class.oldBentBoomer = {
+export const oldArmsman = makeGuard("rifle", "Old Armsman");
+export const oldBentBoomer = {
     PARENT: "genericTank",
     LABEL: "Bent Boomer",
     DANGER: 7,
@@ -139,7 +139,7 @@ Class.oldBentBoomer = {
         }
     ], { delayIncrement: 0.5 })
 };
-Class.blunderbuss = {
+export const blunderbuss = {
     PARENT: "genericTank",
     LABEL: "Blunderbuss",
     DANGER: 7,
@@ -204,7 +204,7 @@ Class.blunderbuss = {
         }
     ]
 };
-Class.oldCommander = {
+export const oldCommander = {
     PARENT: "genericTank",
     LABEL: "Old Commander",
     DANGER: 7,
@@ -249,7 +249,7 @@ Class.oldCommander = {
         })
     ]
 };
-Class.oldDeathStar = {
+export const oldDeathStar = {
     PARENT: "genericTank",
     LABEL: "Old Death Star",
     DANGER: 7,
@@ -278,9 +278,9 @@ Class.oldDeathStar = {
         }
     ], 3)
 };
-Class.gunner3 = makeRadialAuto("auto4gun", { isTurret: true, danger: 7, size: 13, x: 6, label: "Gunner-3", count: 3 });
-Class.maelstrom = makeAuto("whirlwind_old", "Maelstrom");
-Class.master = {
+export const gunner3 = makeRadialAuto("auto4gun", { isTurret: true, danger: 7, size: 13, x: 6, label: "Gunner-3", count: 3 });
+export const maelstrom = makeAuto("whirlwind_old", "Maelstrom");
+export const master = {
     PARENT: "genericTank",
     LABEL: "Master",
     DANGER: 7,
@@ -332,7 +332,7 @@ Class.master = {
         ])
     ]
 };
-Class.monsoon = makeWhirlwind({
+export const monsoon = makeWhirlwind({
     PARENT: "genericTank",
     STAT_NAMES: statnames.satellite,
     TURRETS: [
@@ -342,7 +342,7 @@ Class.monsoon = makeWhirlwind({
         }
     ]
 }, { hat: "circleHat", hatSize: 24, hatLayer: 0, satellites: 6, satelliteType: "satellite_old", label: "Monsoon", danger: 7 });
-Class.quadBuilder = {
+export const quadBuilder = {
     PARENT: "genericTank",
     LABEL: "Quad-Builder",
     DANGER: 7,
@@ -374,7 +374,7 @@ Class.quadBuilder = {
         }
     ], 4)
 };
-Class.oldRimfire = {
+export const oldRimfire = {
     PARENT: "genericTank",
     LABEL: "Old Rimfire",
     DANGER: 7,
@@ -405,8 +405,8 @@ Class.oldRimfire = {
         }
     ], { delayIncrement: 0.25 })
 };
-Class.oldSeptaTrapper = makeFlank("trapper", 7, "Old Septa Trapper", { extraStats: [g.hexaTrapper], delayIncrement: 4 / 7, danger: 7, noRecoil: true });
-Class.weirdSpike = {
+export const oldSeptaTrapper = makeFlank("trapper", 7, "Old Septa Trapper", { extraStats: [g.hexaTrapper], delayIncrement: 4 / 7, danger: 7, noRecoil: true });
+export const weirdSpike = {
     PARENT: "genericSmasher",
     LABEL: "Weird Spike",
     DANGER: 7,
@@ -443,7 +443,7 @@ Class.weirdSpike = {
         }
     ]
 };
-Class.oldSpreadshot = {
+export const oldSpreadshot = {
     PARENT: "genericTank",
     LABEL: "Old Spreadshot",
     DANGER: 7,
@@ -533,12 +533,12 @@ Class.oldSpreadshot = {
         }
     ]
 };
-Class.tornado_old = makeWhirlwind("genericTank", { hat: "circleHat", hatSize: 30, hatLayer: 0, satellites: 1, satelliteSize: 16, satelliteType: "satellite_old", extraStats: [g.pounder, g.destroyer], label: "Tornado", danger: 7 });
-Class.typhoon_old = makeWhirlwind("genericTank", { dualLayer: true, hat: "circleHat", hatSize: 28, hatLayer: 0, hat2: "circleHat", hat2Size: 24, hat2Layer: 0, satellites: 6, satelliteType: "satellite_old", label: "Typhoon" });
-Class.vortex_old = makeWhirlwind("genericTank", { enableHat2: true, hat: "pentagonHat_spin", hatSize: 21.5, hatLayer: 0, hat2: "pentagonHat_spin", hat2Size: 21.5, hat2Layer: 0, satellites: 10, satelliteType: "satellite_old", label: "Vortex" });
+export const tornado_old = makeWhirlwind("genericTank", { hat: "circleHat", hatSize: 30, hatLayer: 0, satellites: 1, satelliteSize: 16, satelliteType: "satellite_old", extraStats: [g.pounder, g.destroyer], label: "Tornado", danger: 7 });
+export const typhoon_old = makeWhirlwind("genericTank", { dualLayer: true, hat: "circleHat", hatSize: 28, hatLayer: 0, hat2: "circleHat", hat2Size: 24, hat2Layer: 0, satellites: 6, satelliteType: "satellite_old", label: "Typhoon" });
+export const vortex_old = makeWhirlwind("genericTank", { enableHat2: true, hat: "pentagonHat_spin", hatSize: 21.5, hatLayer: 0, hat2: "pentagonHat_spin", hat2Size: 21.5, hat2Layer: 0, satellites: 10, satelliteType: "satellite_old", label: "Vortex" });
 
 // Tier 4 (Level 60)
-Class.aeronaut = {
+export const aeronaut = {
     PARENT: "genericTank",
     LABEL: "Aeronaut",
     DANGER: 8,
@@ -580,8 +580,8 @@ Class.aeronaut = {
         }
     ]
 };
-Class.autoProdigy = makeAuto("prodigy");
-Class.duster = {
+export const autoProdigy = makeAuto("prodigy");
+export const duster = {
     PARENT: "genericTank",
     LABEL: "Duster",
     DANGER: 8,
@@ -622,7 +622,7 @@ Class.duster = {
         }
     ]
 };
-Class.oldBand = makeAuto({
+export const oldBand = makeAuto({
     PARENT: "genericTank",
     DANGER: 7,
     STAT_NAMES: statnames.mixed,
@@ -657,7 +657,7 @@ Class.oldBand = makeAuto({
         }
     }, 3)
 }, "Old Band");
-Class.oldDustStorm = {
+export const oldDustStorm = {
     PARENT: "genericTank",
     LABEL: "Old Dust Storm",
     DANGER: 8,
@@ -851,7 +851,7 @@ Class.oldDustStorm = {
         }
     ]
 };
-Class.oldHewnTriple = {
+export const oldHewnTriple = {
     PARENT: "genericTank",
     LABEL: "Old Hewn Triple",
     DANGER: 8,
@@ -881,7 +881,7 @@ Class.oldHewnTriple = {
         }, { delayIncrement: 0.5 }), 3)
     ]
 };
-Class.oldRattler = {
+export const oldRattler = {
     PARENT: "genericTank",
     LABEL: "Old Rattler",
     DANGER: 8,
@@ -920,7 +920,7 @@ Class.oldRattler = {
         }
     ]
 };
-Class.shikra = makeBird({
+export const shikra = makeBird({
     PARENT: "genericTank",
     DANGER: 7,
     BODY: Class.minigun.BODY,
@@ -962,4 +962,4 @@ Class.shikra = makeBird({
         }
     ]
 }, "Shikra", { surfer: true });
-Class.virago = makeGunner("eagle", "Virago", { gunLength: 20, renderBehind: true });
+export const virago = makeGunner("eagle", "Virago", { gunLength: 20, renderBehind: true });

@@ -8,7 +8,7 @@ import { Class } from "../../../../loaders/global.js";
 import { gameManager } from "../../../../game.js";
 
 // Admin Tanks
-Class.aeolus = {
+export const aeolus = {
     PARENT: "genericTank",
     LABEL: "Aeolus",
     ANGLE: 60,
@@ -200,7 +200,7 @@ Class.aeolus = {
         return output;
     })()
 };
-Class.alas = {
+export const alas = {
     PARENT: "manager",
     LABEL: "Alas",
     DANGER: 9,
@@ -240,7 +240,7 @@ Class.alas = {
         }
     ]
 };
-Class.average4tdmScore = {
+export const average4tdmScore = {
     PARENT: "overlord",
     LABEL: "Average 4TDM Score",
     GUNS: [
@@ -318,7 +318,7 @@ Class.average4tdmScore = {
         }
     ]
 };
-Class.averageL39Hunt = {
+export const averageL39Hunt = {
     PARENT: "overlord",
     LABEL: "Average L-39 Hunt",
     NAME: "[L-39] overprot?",
@@ -411,7 +411,7 @@ Class.averageL39Hunt = {
         }
     ]
 };
-Class.beeman = {
+export const beeman = {
     PARENT: "genericTank",
     LABEL: "Beeman",
     GUNS: [
@@ -427,7 +427,7 @@ Class.beeman = {
         }
     ]
 };
-Class.bigBalls = {
+export const bigBalls = {
     PARENT: "overseer",
     LABEL: "BIG Balls",
     DANGER: 7,
@@ -449,7 +449,7 @@ Class.bigBalls = {
         }
     }, 2)
 };
-Class.cocogoat = { // WIP!!
+export const cocogoat = { // WIP!!
     PARENT: "basic",
     LABEL: "Cocogoat",
     COLOR: "#A2BCD2",
@@ -494,7 +494,7 @@ Class.cocogoat = { // WIP!!
         }
     ]
 };
-Class.cxATMG = {
+export const cxATMG = {
     PARENT: "dominator",
     LABEL: "CX-ATMG",
     UPGRADE_LABEL: "CX-ATMG",
@@ -565,7 +565,7 @@ Class.cxATMG = {
         TYPE: ["dominationBody"]
     }]
 };
-Class.damoclone = {
+export const damoclone = {
     PARENT: "genericTank",
     LABEL: "Damoclone",
     COLOR: "trans",
@@ -581,7 +581,7 @@ Class.damoclone = {
         }
     }, 24, { delayIncrement: 1 / 24 })
 };
-Class.developer = {
+export const developer = {
     PARENT: "genericTank",
     LABEL: "Developer",
     BODY: {
@@ -631,11 +631,11 @@ Class.developer = {
         }
     ]
 };
-Class.fat456 = makeRadialAuto("architectGun", { isTurret: true, danger: 7, size: 12, label: "Fat456", body: { FOV: base.FOV * 1.15, SPEED: base.SPEED * 4 } });
+export const fat456 = makeRadialAuto("architectGun", { isTurret: true, danger: 7, size: 12, label: "Fat456", body: { FOV: base.FOV * 1.15, SPEED: base.SPEED * 4 } });
 Class.fat456.COLOR = "#654321";
 Class.fat456.SIZE = 30;
-Class.heptaAutoBasic = makeAuto("basic", "Hepta Auto-Basic", preset.makeAuto.hepta);
-Class.literallyAMachineGun = {
+export const heptaAutoBasic = makeAuto("basic", "Hepta Auto-Basic", preset.makeAuto.hepta);
+export const literallyAMachineGun = {
     PARENT: "genericTank",
     LABEL: "Literally a Machine Gun",
     UPGRADE_LABEL: "L.a.M.G.",
@@ -674,7 +674,7 @@ Class.literallyAMachineGun = {
         }
     ]
 };
-Class.machineShot = {
+export const machineShot = {
     PARENT: "genericTank",
     LABEL: "Machine Shot",
     DANGER: 7,
@@ -719,7 +719,7 @@ Class.machineShot = {
         }
     ]
 };
-Class.meDoingYourMom = {
+export const meDoingYourMom = {
     PARENT: "genericTank",
     LABEL: "Me doing your mom",
     UPGRADE_LABEL: "M.D.Y.M.",
@@ -748,7 +748,7 @@ Class.meDoingYourMom = {
         }
     ]
 };
-Class.meOnMyWayToDoYourMom = {
+export const meOnMyWayToDoYourMom = {
     PARENT: "genericTank",
     LABEL: "Me on my way to do your mom",
     UPGRADE_LABEL: "MOMWTDYM",
@@ -766,7 +766,7 @@ Class.meOnMyWayToDoYourMom = {
         }
     ]
 };
-Class.quadCyclone = {
+export const quadCyclone = {
     PARENT: "genericTank",
     LABEL: "Quad-Cyclone",
     DANGER: 7,
@@ -786,7 +786,7 @@ Class.quadCyclone = {
         }
     }, 4)
 };
-Class.rapture = {
+export const rapture = {
     PARENT: "genericTank",
     LABEL: "Rapture",
     DANGER: 7,
@@ -818,7 +818,7 @@ Class.rapture = {
         }
     ]
 };
-Class.schoolShooter = {
+export const schoolShooter = {
     PARENT: "genericTank",
     LABEL: "School Shooter",
     SHAPE: "m 7.93294,0.3852 c -0.0125,-0.025 -0.01,-0.2325 -0.01,-0.2325 l -0.0025,-0.105 -0.1025,0.0025 -0.095,0.2025 -0.095,0.145 c 0,0 -0.37496,0.0082 -0.535,0.005 -0.25,-0.005 -0.3925,-0.1425 -0.3925,-0.1425 l -0.0075,-0.095 -0.815,-0.005 c 0,0 0.005,-0.035 -0.015,-0.04 -0.02,-0.005 -0.99,-0.0025 -0.99,-0.0025 l -0.015,-0.0325 c 0,0 -0.1625,0 -0.2025,0.0025 -0.04,0.0025 -0.0875,0.055 -0.12,0.06 -0.0325,0.005 -0.1125,0.0025 -0.1125,0.0025 L 4.42044,0.0127 4.29794,0.0102 c 0,0 -0.005,0.05 0,0.115 -0.215,0 -1.80008,0.0032 -1.8775,0.0075 -0.045,0.0025 -0.09184,0.0296 -0.11302,0.05188 -0.02356,0.02476 -0.03814,0.06458 -0.03948,0.08562 -0.0675,0.005 -0.0825,0.0175 -0.12,0.055 -0.0375,0.0375 -0.03,0.125 -0.03,0.125 0,0 -0.57478,0.07816 -0.625,0.08 -0.16482,0.00598 -0.1125,-0.07 -0.3025,-0.05 -0.1014,0.01066 -1.09,0.125 -1.115,0.125 -0.025,0 -0.08438,0.01132 -0.0625,0.075 0.08812,0.25652 0.11084,0.58902 0.1025,0.69 -0.01078,0.13054 0.4025,-0.06 0.9225,-0.215 0.52,-0.155 1.095,-0.37 1.095,-0.37 0,0 0.05824,0.03246 0.0875,0.1025 0.02988,0.07156 0.0225,0.1575 0.0225,0.1575 0,0 -0.19,0.445 -0.24,0.52 -0.05,0.075 0.03,0.08 0.03,0.08 l 0.34,0.0925 c 0.035,0.00836 0.05582,-0.0025 0.06582,-0.03832 0.01532,-0.05488 0.02336,-0.27168 0.06336,-0.33168 0.04,-0.06 0.2175,-0.2675 0.2175,-0.2675 h 0.75832 l -0.00082,-0.31168 c 0,0 0.0025,0.01168 0.04914,0.005 0,0.80296 0.67824,1.48692 0.89502,1.59918 0.05768,0.02988 0.075,-0.005 0.09,-0.0325 0.015,-0.0275 0.18832,-0.30664 0.215,-0.36 0.02666,-0.05332 0.05332,-0.07332 -0.02668,-0.12664 C 4.0857,1.46426 4.10294,0.7702 4.10294,0.7702 c 0,0 0.285,-0.005 0.3175,-0.0025 0.0325,0.0025 0.13982,0.09734 0.1975,0.0975 0.23206,0.00074 0.2725,-0.1125 0.4475,-0.115 0.08006,-0.00114 0.9275,0 0.9275,0 v -0.1475 l 2.0025,0.0025 0.0025,-0.1975 c 0,0 -0.0525,0.0025 -0.065,-0.0225 z m -5.17634,0.66116 0.00134,-0.25164 0.5175,0.0025 c -0.02058,0.00796 0.0225,0.245 0.0225,0.245 l -0.54134,0.00414 z",
@@ -846,8 +846,8 @@ Class.schoolShooter = {
         }
     ]
 };
-Class.smasher3 = makeRadialAuto("flailBall", { isTurret: true, danger: 8, label: "Smasher-3" });
-Class.tetraGunner = {
+export const smasher3 = makeRadialAuto("flailBall", { isTurret: true, danger: 8, label: "Smasher-3" });
+export const tetraGunner = {
     PARENT: "genericTank",
     LABEL: "Tetra Gunner",
     DANGER: 7,
@@ -876,7 +876,7 @@ Class.tetraGunner = {
         }
     ], 4)
 };
-Class.theAmalgamation = makeAuto({
+export const theAmalgamation = makeAuto({
     PARENT: "genericTank",
     DANGER: 12,
     STAT_NAMES: statnames.mixed,
@@ -990,7 +990,7 @@ Class.theAmalgamation = makeAuto({
         }
     ]
 }, "The Amalgamation");
-Class.theConglomerate = {
+export const theConglomerate = {
     PARENT: "genericTank",
     LABEL: "The Conglomerate",
     DANGER: 13,
@@ -1195,8 +1195,8 @@ Class.theConglomerate = {
         }
     ]
 };
-Class.tracker3 = makeRadialAuto("tracker3gun", { isTurret: true, danger: 7, label: "Tracker-3" });
-Class.undercoverCop = {
+export const tracker3 = makeRadialAuto("tracker3gun", { isTurret: true, danger: 7, label: "Tracker-3" });
+export const undercoverCop = {
     PARENT: "genericTank",
     LABEL: "Undercover Cop",
     BODY: {
@@ -1240,7 +1240,7 @@ Class.undercoverCop = {
         }
     ]
 };
-Class.unknownClass = {
+export const unknownClass = {
     PARENT: "genericTank",
     SHAPE: 0, // custom "wobbly" circle
     SIZE: 1,
@@ -1249,7 +1249,7 @@ Class.unknownClass = {
         FOV: base.FOV * 5
     }
 };
-Class.wifeBeater = {
+export const wifeBeater = {
     PARENT: "overlord",
     LABEL: "Wife Beater",
     DANGER: 8,
@@ -1273,7 +1273,7 @@ Class.wifeBeater = {
         }
     }, 4)
 };
-Class.worstTank = {
+export const worstTank = {
     PARENT: "genericTank",
     LABEL: "Worst Tank",
     DANGER: 7,
@@ -1327,7 +1327,7 @@ Class.worstTank = {
 };
 
 // Dominators
-Class.dominator = {
+export const dominator = {
     PARENT: "genericTank",
     LABEL: "Dominator",
     UPGRADE_LABEL: "Unknown",
@@ -1370,7 +1370,7 @@ Class.dominator = {
     ACCEPTS_SCORE: false,
     HITS_OWN_TYPE: "pushOnlyTeam"
 };
-Class.destroyerDominator = {
+export const destroyerDominator = {
     PARENT: "dominator",
     UPGRADE_LABEL: "Destroyer",
     GUNS: [
@@ -1386,7 +1386,7 @@ Class.destroyerDominator = {
         }
     ]
 };
-Class.gunnerDominator = {
+export const gunnerDominator = {
     PARENT: "dominator",
     UPGRADE_LABEL: "Gunner",
     GUNS: [
@@ -1416,7 +1416,7 @@ Class.gunnerDominator = {
         }
     ]
 };
-Class.trapperDominator = {
+export const trapperDominator = {
     PARENT: "dominator",
     UPGRADE_LABEL: "Trapper",
     FACING_TYPE: ["spin", { speed: 0.02 }],
@@ -1437,7 +1437,7 @@ Class.trapperDominator = {
 };
 
 // Sanctuaries
-Class.sanctuary = {
+export const sanctuary = {
     PARENT: "dominator",
     LABEL: "Sanctuary",
     DISPLAY_NAME: false,
@@ -1525,7 +1525,7 @@ for (const tier of sancTiers) {
 };
 
 // Motherships
-Class.mothership = {
+export const mothership = {
     PARENT: "genericTank",
     LABEL: "Mothership",
     NAME: "Mothership",
@@ -1578,7 +1578,7 @@ Class.mothership = {
             }
         ], 8, { delayIncrement: 1 / 16 })
 };
-Class.flagship = {
+export const flagship = {
     PARENT: "mothership",
     LABEL: "Flagship",
     NAME: "Flagship",
@@ -1593,12 +1593,12 @@ Class.flagship = {
         }
     ]
 };
-Class.turkeyNose = {
+export const turkeyNose = {
     COLOR: "pureBlack",
     LABEL: "",
     SIZE: 6.45
 };
-Class.turkeyEye = {
+export const turkeyEye = {
     COLOR: "white",
     LABEL: "",
     TURRETS: [
@@ -1608,7 +1608,7 @@ Class.turkeyEye = {
         }
     ]
 };
-Class.turkeyHead = {
+export const turkeyHead = {
     LABEL: "Turkey",
     SIZE: 26.9,
     GUNS: [
@@ -1628,7 +1628,7 @@ Class.turkeyHead = {
         }
     ]
 };
-Class.turkey = {
+export const turkey = {
     PARENT: "genericTank",
     LABEL: "Turkey",
     NAME: "Turkey",
@@ -1775,7 +1775,7 @@ function spectatorSelect(body, playersOnly, canSelectSelf) {
     body.socket.talk("Em", 20_000, JSON.stringify(message));
     body.store.selectedEntity = closest;
 }
-Class.spectator = {
+export const spectator = {
     PARENT: "genericTank",
     LABEL: "Spectator",
     ALPHA: 0,
@@ -1842,7 +1842,7 @@ Class.spectator = {
         }
     }]
 };
-Class.guillotine = {
+export const guillotine = {
     PARENT: "spectator",
     LABEL: "Guillotine",
     CAN_SELECT_SELF: false,
@@ -1898,7 +1898,7 @@ Class.guillotine = {
         }
     ]
 };
-Class.banHammer = {
+export const banHammer = {
     PARENT: "spectator",
     LABEL: "Ban Hammer",
     CAN_SELECT_SELF: false,
@@ -1937,7 +1937,7 @@ Class.banHammer = {
 };
 
 // Other
-Class.antiTankMachineGun = {
+export const antiTankMachineGun = {
     PARENT: "dominator",
     LABEL: "Anti-Tank Machine Gun",
     UPGRADE_LABEL: "A.T.M.G.",
@@ -2001,7 +2001,7 @@ Class.antiTankMachineGun = {
         TYPE: ["dominationBody"]
     }]
 };
-Class.arenaCloser = {
+export const arenaCloser = {
     PARENT: "genericTank",
     LABEL: "Arena Closer",
     DISPLAY_NAME: false,
@@ -2035,14 +2035,14 @@ Class.arenaCloser = {
         }
     ]
 };
-Class.arrasPolice = {
+export const arrasPolice = {
     PARENT: "undercoverCop",
     LABEL: "ARRAS POLICE",
     SIZE: 60,
     COLOR: "grey",
     UPGRADE_COLOR: "flashBlueRed"
 };
-Class.baseProtector = {
+export const baseProtector = {
     PARENT: "genericTank",
     LABEL: "Base",
     ON_MINIMAP: false,
@@ -2091,7 +2091,7 @@ Class.baseProtector = {
         }
     ], 4)
 };
-Class.baseProtector_diep = {
+export const baseProtector_diep = {
     PARENT: "genericTank",
     LABEL: "Base",
     STAT_NAMES: statnames.drone,
@@ -2144,7 +2144,7 @@ Class.baseProtector_diep = {
         }
     ]
 };
-Class.manager_special = {
+export const manager_special = {
     PARENT: "spectator",
     LABEL: "Manager",
     MIDDLE_FIRE: false,

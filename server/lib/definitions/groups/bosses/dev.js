@@ -7,11 +7,11 @@ import { gameManager } from "../../../../game.js";
 import "../generics.js";
 
 // Taureon
-Class.taureonCoreBase = {
+export const taureonCoreBase = {
     SHAPE: 4,
     COLOR: "#00A2E8"
 };
-Class.taureonCore = {
+export const taureonCore = {
     PARENT: "genericTank",
     LABEL: "Core Turret",
     SHAPE: 4.5,
@@ -33,18 +33,18 @@ Class.taureonCore = {
         TYPE: "taureonCoreBase"
     }]
 };
-Class.taureonBase = {
+export const taureonBase = {
     SHAPE: 4.5,
     COLOR: "#161B54",
     MIRROR_MASTER_ANGLE: true
 };
 const d = 1 / 4;
-Class.taureonStar = {
+export const taureonStar = {
     SHAPE: [[0, 1], [d, d], [1, 0], [d, -d], [0, -1], [-d, -d], [-1, 0], [-d, d]],
     COLOR: "#3F48CC",
     MIRROR_MASTER_ANGLE: true
 };
-Class.taureonRailgunTurret = {
+export const taureonRailgunTurret = {
     PARENT: "genericTank",
     COLOR: "grey",
     LABEL: "Railgun Turret",
@@ -62,7 +62,7 @@ Class.taureonRailgunTurret = {
         POSITION: [5, 7.5, -1.6, 8, 0, 0, 0]
     }]
 };
-Class.taureonThruster = {
+export const taureonThruster = {
     PARENT: "genericTank",
     COLOR: "grey",
     LABEL: "Thruster",
@@ -81,7 +81,7 @@ Class.taureonThruster = {
         }
     }]
 };
-Class.taureonMissile = {
+export const taureonMissile = {
     PARENT: "bullet",
     LABEL: "Missile",
     FACING_TYPE: "smoothToTarget",
@@ -120,7 +120,7 @@ Class.taureonMissile = {
         }
     }))]
 };
-Class.taureonBoss = {
+export const taureonBoss = {
     PARENT: "miniboss",
     LABEL: "Diamond Marauder",
     NAME: "Taureon",
@@ -199,7 +199,7 @@ Class.taureonBoss = {
 };
 
 // TGS
-Class.tgsSunchip = {
+export const tgsSunchip = {
     PARENT: "drone",
     LABEL: "Omega Sunchip",
     SHAPE: 4,
@@ -222,7 +222,7 @@ Class.tgsSunchip = {
         TYPE: "squareHat"
     }]
 };
-Class.tgsEggchip = {
+export const tgsEggchip = {
     PARENT: "drone",
     LABEL: "Beta Sunchip",
     SHAPE: 0,
@@ -244,7 +244,7 @@ Class.tgsEggchip = {
         }
     ]
 };
-Class.tgsBoss = {
+export const tgsBoss = {
     PARENT: "miniboss",
     LABEL: "Shiny Omega Thaumaturge",
     NAME: "TGS",
@@ -314,12 +314,12 @@ Class.tgsBoss = {
 };
 
 // DogeisCut
-Class.dogeiscutBody = {
+export const dogeiscutBody = {
     PARENT: "genericTank",
     COLOR: "grey",
     SHAPE: [[1, 0], [-0.7, 0.7], [-0.35, 0], [-0.7, -0.7]]
 };
-Class.dogeiscutTurret = {
+export const dogeiscutTurret = {
     PARENT: "genericTank",
     COLOR: "grey",
     GUNS: [{
@@ -397,21 +397,21 @@ function createDogeiscutMissile(color) {
         ]
     };
 }
-Class.dogeiscutMissileTurret_red = createDogeiscutMissileTurret("red");
-Class.dogeiscutMissile_red = createDogeiscutMissile("red");
-Class.dogeiscutMissileTurret_orange = createDogeiscutMissileTurret("orange");
-Class.dogeiscutMissile_orange = createDogeiscutMissile("orange");
-Class.dogeiscutMissileTurret_yellow = createDogeiscutMissileTurret("yellow");
-Class.dogeiscutMissile_yellow = createDogeiscutMissile("yellow");
-Class.dogeiscutMissileTurret_green = createDogeiscutMissileTurret("green");
-Class.dogeiscutMissile_green = createDogeiscutMissile("green");
-Class.dogeiscutMissileTurret_cyan = createDogeiscutMissileTurret("cyan");
-Class.dogeiscutMissile_cyan = createDogeiscutMissile("cyan");
-Class.dogeiscutMissileTurret_blue = createDogeiscutMissileTurret("blue");
-Class.dogeiscutMissile_blue = createDogeiscutMissile("blue");
-Class.dogeiscutMissileTurret_purple = createDogeiscutMissileTurret("purple");
-Class.dogeiscutMissile_purple = createDogeiscutMissile("purple");
-Class.dogeiscutBomb = {
+export const dogeiscutMissileTurret_red = createDogeiscutMissileTurret("red");
+export const dogeiscutMissile_red = createDogeiscutMissile("red");
+export const dogeiscutMissileTurret_orange = createDogeiscutMissileTurret("orange");
+export const dogeiscutMissile_orange = createDogeiscutMissile("orange");
+export const dogeiscutMissileTurret_yellow = createDogeiscutMissileTurret("yellow");
+export const dogeiscutMissile_yellow = createDogeiscutMissile("yellow");
+export const dogeiscutMissileTurret_green = createDogeiscutMissileTurret("green");
+export const dogeiscutMissile_green = createDogeiscutMissile("green");
+export const dogeiscutMissileTurret_cyan = createDogeiscutMissileTurret("cyan");
+export const dogeiscutMissile_cyan = createDogeiscutMissile("cyan");
+export const dogeiscutMissileTurret_blue = createDogeiscutMissileTurret("blue");
+export const dogeiscutMissile_blue = createDogeiscutMissile("blue");
+export const dogeiscutMissileTurret_purple = createDogeiscutMissileTurret("purple");
+export const dogeiscutMissile_purple = createDogeiscutMissile("purple");
+export const dogeiscutBomb = {
     PARENT: "trap",
     LABEL: "Bomb",
     SHAPE: 0,
@@ -444,7 +444,7 @@ Class.dogeiscutBomb = {
         }
     ]
 };
-Class.dogeiscutBoss = {
+export const dogeiscutBoss = {
     PARENT: "miniboss",
     LABEL: "DOG",
     NAME: "DogeisCut",
@@ -616,8 +616,8 @@ Class.dogeiscutBoss = {
 };
 
 // Trioplane
-Class.trplnrBossAuraBulletAura = makeAura(1, 0.8);
-Class.trplnrBossAuraBullet = {
+export const trplnrBossAuraBulletAura = makeAura(1, 0.8);
+export const trplnrBossAuraBullet = {
     PARENT: "genericTank",
     LABEL: "Nest",
     SHAPE: -4,
@@ -675,7 +675,7 @@ const trplnrBossDecor = {
         TYPE: ["triangle", { COLOR: "black", MIRROR_MASTER_ANGLE: true }]
     }]
 };
-Class.trplnrBoss = {
+export const trplnrBoss = {
     PARENT: "miniboss",
     ...trplnrBossDecor,
     NO_SIZE_ANIMATION: true,
@@ -774,7 +774,7 @@ Class.trplnrBoss = {
         ], 3)
     ]
 };
-Class.trplnrBossBulletHellFormPentagonsAuraBullet = {
+export const trplnrBossBulletHellFormPentagonsAuraBullet = {
     PARENT: "bullet",
     PERSISTS_AFTER_DEATH: true,
     TURRETS: [{
@@ -782,7 +782,7 @@ Class.trplnrBossBulletHellFormPentagonsAuraBullet = {
         TYPE: "trplnrBossAuraBulletAura"
     }]
 };
-Class.trplnrBossBulletHellFormPentagons = {
+export const trplnrBossBulletHellFormPentagons = {
     PARENT: "bullet",
     LABEL: "Pentagon",
     SHAPE: -5,
@@ -800,7 +800,7 @@ Class.trplnrBossBulletHellFormPentagons = {
         }
     }, 5)
 };
-Class.trplnrBossBulletHellForm = {
+export const trplnrBossBulletHellForm = {
     PARENT: "miniboss",
     ...trplnrBossDecor,
     LABEL: "Lavender - Bullet Hell Form",
@@ -896,7 +896,7 @@ Class.trplnrBossBulletHellForm = {
         }
     ]
 };
-Class.trplnrBossVulnerableForm = {
+export const trplnrBossVulnerableForm = {
     PARENT: "miniboss",
     ...trplnrBossDecor,
     LABEL: "Lavender - Vulnerable Form",
@@ -948,7 +948,7 @@ Class.trplnrBossVulnerableForm = {
 };
 
 // Frostbyte
-Class.frostAuraSmall = {
+export const frostAuraSmall = {
     PARENT: "aura",
     LAYER: 30,
     FACING_TYPE: ["spin", { speed: -0.04 }],
@@ -959,7 +959,7 @@ Class.frostAuraSmall = {
         TYPE: "frostAuraSmallOutline"
     }]
 };
-Class.frostAuraSmallOutline = {
+export const frostAuraSmallOutline = {
     PARENT: "aura",
     MIRROR_MASTER_ANGLE: true,
     DRAW_FILL: false,
@@ -967,7 +967,7 @@ Class.frostAuraSmallOutline = {
         "L 0.309 0.951 L -0.809 0.588 L -0.809 -0.588 L 0.309 -0.951 L 1 0" +
         "L 0 0 L 0.309 0.951 M 0 0 L -0.809 0.588 M 0 0 L -0.809 -0.588 M 0 0 L 0.309 -0.951"
 };
-Class.frostAuraLarge = {
+export const frostAuraLarge = {
     PARENT: "aura",
     LAYER: 30,
     FACING_TYPE: ["spin", { speed: -0.04 }],
@@ -978,7 +978,7 @@ Class.frostAuraLarge = {
         TYPE: "frostAuraLargeOutline"
     }]
 };
-Class.frostAuraLargeOutline = {
+export const frostAuraLargeOutline = {
     PARENT: "aura",
     MIRROR_MASTER_ANGLE: true,
     DRAW_FILL: false,
@@ -994,7 +994,7 @@ Class.frostAuraLargeOutline = {
         "L -0.236 0.171 L -0.236 -0.171 L 0.09 -0.277 L 0.292 0 M 0 0 L 0.949 0" +
         "M 0 0 L 0.293 0.902 M 0 0 L -0.768 0.558 M 0 0 L -0.768 -0.558 M 0 0 L 0.293 -0.902"
 };
-Class.frostAuraSymbol = {
+export const frostAuraSymbol = {
     PARENT: "genericTank",
     CONTROLLERS: [["spin", { speed: -0.04 }]],
     INDEPENDENT: true,
@@ -1006,7 +1006,7 @@ Class.frostAuraSymbol = {
         TYPE: "frostAuraSymbolOutline"
     }]
 };
-Class.frostAuraSymbolOutline = {
+export const frostAuraSymbolOutline = {
     PARENT: "genericTank",
     MIRROR_MASTER_ANGLE: true,
     DRAW_FILL: false,
@@ -1040,12 +1040,12 @@ function addIcosphereAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraS
         ]
     };
 }
-Class.frostAuraBlockTop = {
+export const frostAuraBlockTop = {
     SHAPE: "M -1.3 -0.15 L -1.3 0.15 L -0.3 0.3 L -0.15 1.3 L 0.15 1.3 L 0.3 0.3 L 1.3 0.15 L 1.3 -0.15 L 0.3 -0.3 L 0.15 -1.3 L -0.15 -1.3 L -0.3 -0.3 Z",
     COLOR: { BASE: 17, BRIGHTNESS_SHIFT: 5 },
     MIRROR_MASTER_ANGLE: true
 };
-Class.frostAuraBlockTurret = {
+export const frostAuraBlockTurret = {
     PARENT: "genericTank",
     INDEPENDENT: true,
     COLOR: "darkGrey",
@@ -1080,8 +1080,8 @@ Class.frostAuraBlockTurret = {
         }
     ]
 };
-Class.frostAuraBlockAura = addIcosphereAura(0.25, 1.6, 0.15, "Small");
-Class.frostAuraBlock = {
+export const frostAuraBlockAura = addIcosphereAura(0.25, 1.6, 0.15, "Small");
+export const frostAuraBlock = {
     PARENT: "unsetTrap",
     TURRETS: [
         {
@@ -1096,8 +1096,8 @@ Class.frostAuraBlock = {
         }
     ]
 };
-Class.frostBossBigAura = addIcosphereAura(1.5, 1.45, 0.3, "Large");
-Class.frostBossAutoTurret = {
+export const frostBossBigAura = addIcosphereAura(1.5, 1.45, 0.3, "Large");
+export const frostBossAutoTurret = {
     PARENT: "autoTankGun",
     INDEPENDENT: true,
     COLOR: "darkGrey",
@@ -1132,7 +1132,7 @@ Class.frostBossAutoTurret = {
         }
     ]
 };
-Class.frostBossBaseDeco = {
+export const frostBossBaseDeco = {
     SHAPE: "M -1.1 0 L -0.956 0.292 L -0.669 0.205 L -0.669 -0.205 L -0.956 -0.292 Z" +
         "M -0.55 0.952 L -0.225 0.974 L -0.157 0.682 L -0.512 0.477 L -0.731 0.682 Z" +
         "M -0.55 -0.952 L -0.225 -0.974 L -0.157 -0.682 L -0.512 -0.477 L -0.731 -0.682 Z" +
@@ -1151,7 +1151,7 @@ Class.frostBossBaseDeco = {
         }
     ], 6)
 };
-Class.frostBossBaseDeco2 = {
+export const frostBossBaseDeco2 = {
     COLOR: { BASE: -1, BRIGHTNESS_SHIFT: 7.5 },
     GUNS: weaponArray([
         {
@@ -1165,7 +1165,7 @@ Class.frostBossBaseDeco2 = {
 };
 const trebuchetStats = [g.basic, g.sniper, g.predator, g.predator, g.predator, g.predator, { speed: 0.93, maxSpeed: 0.93, reload: 2, health: 1.7, damage: 1.4, size: 2 }];
 const hielamanStats = [g.trap, g.setTrap, g.hexaTrapper, { reload: 2.85, health: 3.2, range: 1.2 }];
-Class.frostBoss = {
+export const frostBoss = {
     PARENT: "miniboss",
     LABEL: "Extrasolar",
     NAME: "Frostbyte",
@@ -1297,7 +1297,7 @@ Class.frostBoss = {
 };
 
 // Toothless
-Class.toothlessBase = {
+export const toothlessBase = {
     PARENT: "genericTank",
     LABEL: "Absolute Solver",
     UPGRADE_TOOLTIP: "Easier to assimilate than explain",
@@ -1333,13 +1333,13 @@ Class.toothlessBase = {
         return 0;
     }
 };
-Class.toothlessBossDeco = {
+export const toothlessBossDeco = {
     PARENT: "genericTank",
     SHAPE: "m-.4239.5982c.009-.0756.0238-.1433.0314-.1504.0071-.0063.028-.0104.0457-.0071.0614.0077.0757-.0071.1363-.1361.0307-.0631.0534-.1204.0512-.1286C-.1611.1691-.1824.1279-.2071.0848l-.0449-.0802.0457-.0891c.0249-.0491.0456-.0949.0447-.1035C-.163-.2177-.2684-.4171-.2878-.4295-.2991-.436-.3262-.4389-.347-.437-.3682-.4343-.389-.4382-.3953-.4453-.4065-.4599-.4424-.7358-.4339-.7505c.006-.0104.0435.0147.169.1172l.0786.0639-.0249.0491c-.0133.027-.0236.0568-.021.0664.0033.0204.1304.2162.1451.2247.0061.0035.0507.0062.1004.006s.0978.0045.1082.0105.0385.0453.0632.0885.0494.0805.0554.084c.0147.0085.2479.0207.2671.0133.0096-.0026.0303-.0264.047-.0514l.0301-.0461.0946.0361c.1704.0649.193.0757.1855.0886-.008.0139-.2498.1167-.2768.1173C.5735.1187.5646.1101.5528.0825.5432.0631.5257.0414.5136.0344.4946.0234.2664.0326.2401.0462.2341.0485.2048.0893.1747.1355l-.0543.0841-.0919.0012c-.0511.0005-.0997.0048-.1077.0106-.0083.0044-.0458.0533-.084.1074C-.2408.451-.2454.4691-.2114.5142c.0121.0151.0202.0371.0181.0486-.0032.0155-.1795.1608-.2253.1863C-.4404.7607-.4418.7253-.4239.5982",
     LABEL: "",
     COLOR: "purple"
 };
-Class.absoluteSolver = {
+export const absoluteSolver = {
     PARENT: "toothlessBossDeco",
     FACING_TYPE: ["manual", { angle: 0 }],
     MOTION_TYPE: "withMaster",
@@ -1375,7 +1375,7 @@ Class.absoluteSolver = {
         }
     ]
 };
-Class.toothlessBossTurret = {
+export const toothlessBossTurret = {
     PARENT: "genericTank",
     LABEL: "",
     BODY: {
@@ -1437,7 +1437,7 @@ Class.toothlessBossTurret = {
         }
     ]
 };
-Class.toothlessBoss = {
+export const toothlessBoss = {
     PARENT: "toothlessBase",
     UPGRADE_COLOR: "magenta",
     TURRETS: [
@@ -1462,12 +1462,12 @@ Class.toothlessBoss = {
 };
 
 // AESports
-Class.MKAura = makeAura(5, 0, 0.1, "aeBoss_magenta");
-Class.MKDoneAura = makeAura(2, 1, 0.3, "#ff1000");
-Class.MKFactoryAura = makeAura(2.6, 1, 0.3, "trans");
-Class.MKCarrierAura = makeAura(2.1, 1, 0.3, 1);
-Class.MKMinionAura = makeAura(1.1, 1, 0.3, "#ff1000");
-Class.MKDrone = {
+export const MKAura = makeAura(5, 0, 0.1, "aeBoss_magenta");
+export const MKDoneAura = makeAura(2, 1, 0.3, "#ff1000");
+export const MKFactoryAura = makeAura(2.6, 1, 0.3, "trans");
+export const MKCarrierAura = makeAura(2.1, 1, 0.3, 1);
+export const MKMinionAura = makeAura(1.1, 1, 0.3, "#ff1000");
+export const MKDrone = {
     PARENT: "drone",
     LABEL: "MKShip Drone",
     TURRETS: [
@@ -1477,7 +1477,7 @@ Class.MKDrone = {
         }
     ]
 };
-Class.MKMinion = {
+export const MKMinion = {
     PARENT: "minion",
     LABEL: "MKShip Minion",
     TURRETS: [
@@ -1487,7 +1487,7 @@ Class.MKMinion = {
         }
     ]
 };
-Class.MKTurretFactoryWithController = {
+export const MKTurretFactoryWithController = {
     PARENT: "MKTurretFactory",
     CONTROLLERS: ["nearestDifferentMaster"],
     INDEPENDENT: true,
@@ -1501,7 +1501,7 @@ Class.MKTurretFactoryWithController = {
         }
     ]
 };
-Class.MKTurretFactory = {
+export const MKTurretFactory = {
     PARENT: "genericTank",
     LABEL: "MKTurret factory",
     SKILL: [12, 12, 12, 12, 12, 12, 12, 12, 12, 12],
@@ -1528,7 +1528,7 @@ Class.MKTurretFactory = {
         }
     ]
 };
-Class.MKTurretCarrier = {
+export const MKTurretCarrier = {
     PARENT: "carrier",
     LABEL: "MKTurret carrier",
     FACING_TYPE: "toTarget",
@@ -1563,7 +1563,7 @@ Class.MKTurretCarrier = {
     IGNORED_BY_AI: true,
     DAMAGE_EFFECTS: false
 };
-Class.MKTurretCarrierWithController = {
+export const MKTurretCarrierWithController = {
     PARENT: "MKTurretCarrier",
     CONTROLLERS: ["nearestDifferentMaster"],
     INDEPENDENT: true,
@@ -1577,7 +1577,7 @@ Class.MKTurretCarrierWithController = {
         }
     ]
 };
-Class.MKTurretThruster = {
+export const MKTurretThruster = {
     PARENT: "genericTank",
     LABEL: "MKTurret Thruster",
     FACING_TYPE: "toTarget",
@@ -1598,7 +1598,7 @@ Class.MKTurretThruster = {
         }
     }]
 };
-Class.MKTurret = {
+export const MKTurret = {
     PARENT: "genericTank",
     FACING_TYPE: "toTarget",
     IGNORED_BY_AI: true,
@@ -1654,7 +1654,7 @@ Class.MKTurret = {
         }
     ]
 };
-Class.AEMKShipBoss = {
+export const AEMKShipBoss = {
     PARENT: "genericTank",
     LABEL: "MKShip",
     NAME: "Æ🚫Sports",
@@ -1742,8 +1742,8 @@ Class.AEMKShipBoss = {
 };
 
 // Helena
-Class.helenaBossBaseAura = makeAura(2, 2, 0);
-Class.helenaBossBase = {
+export const helenaBossBaseAura = makeAura(2, 2, 0);
+export const helenaBossBase = {
     PARENT: "genericTank",
     COLOR: "pink",
     UPGRADE_COLOR: "pink",
@@ -1778,9 +1778,9 @@ Class.helenaBossBase = {
         }
     ]
 };
-Class.helenaDpProp = makeHat(3.5, { color: "pink" });
-Class.helenaBossDpProp2 = makeHat(3.5, { color: "black" });
-Class.helenaBossDpPropArmed = {
+export const helenaDpProp = makeHat(3.5, { color: "pink" });
+export const helenaBossDpProp2 = makeHat(3.5, { color: "black" });
+export const helenaBossDpPropArmed = {
     PARENT: "genericTank",
     COLOR: "pink",
     SHAPE: 3,
@@ -1793,11 +1793,11 @@ Class.helenaBossDpPropArmed = {
         }, 3
     )
 };
-Class.helenaBossProp = makeHat(3.5, { color: "darkGrey" });
-Class.helenaBossPropMiddle = makeHat(3.5, { color: "white" });
-Class.helenaBossProp2 = makeHat(3.5, { color: "pink" });
-Class.helenaBossMinionProp = makeHat(3.5, { color: "black" });
-Class.helenaBossMinion = {
+export const helenaBossProp = makeHat(3.5, { color: "darkGrey" });
+export const helenaBossPropMiddle = makeHat(3.5, { color: "white" });
+export const helenaBossProp2 = makeHat(3.5, { color: "pink" });
+export const helenaBossMinionProp = makeHat(3.5, { color: "black" });
+export const helenaBossMinion = {
     PARENT: "minion",
     LABEL: "CMM-64-XX", // CrasherMachinery Minion 64-bit Xtra Xtra
     SHAPE: 3.5,
@@ -1831,8 +1831,8 @@ Class.helenaBossMinion = {
         )
     ]
 };
-Class.helenaBossAuraBulletAura = makeAura(0.32, 1.5, 0.3, "pink");
-Class.helenaBossAuraBullet = {
+export const helenaBossAuraBulletAura = makeAura(0.32, 1.5, 0.3, "pink");
+export const helenaBossAuraBullet = {
     PARENT: "swarm",
     SHAPE: 0,
     INDEPENDENT: true,
@@ -1857,7 +1857,7 @@ Class.helenaBossAuraBullet = {
         }
     ]
 };
-Class.helenaBossChip = {
+export const helenaBossChip = {
     PARENT: "drone",
     LABEL: "CMD-16-XX", //CrasherMachinery Dorito 16-bit Xtra Xtra
     COLOR: "darkGrey",
@@ -1869,7 +1869,7 @@ Class.helenaBossChip = {
         }
     ]
 };
-Class.helenaBoss = {
+export const helenaBoss = {
     PARENT: "helenaBossBase",
     UPGRADE_TOOLTIP: "CrasherMachinery's Top Secret project. A crasher that will return glory to the crasher race.\nEngineered with binary-system weapons for a faster and faultless combat experience.\nProject name: \"Helena\".\nModel name: \"CrasherMachinery X 2048-bit Xtra Xtra\".\nPlease report all sightings to CrasherMachinery Corp.!",
     CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "minion"],
@@ -1999,16 +1999,16 @@ Class.helenaBoss = {
 };
 
 // ZyraFAQ
-Class.zyrafaqBossAura = makeAura(2.5, 1.2, 0.3, "#226ef6");
-Class.zyrafaqBossMiniAura = makeAura(1.2, 0.5, 0.3, "#226ef6");
-Class.zyrafaqBossHexagon = {
+export const zyrafaqBossAura = makeAura(2.5, 1.2, 0.3, "#226ef6");
+export const zyrafaqBossMiniAura = makeAura(1.2, 0.5, 0.3, "#226ef6");
+export const zyrafaqBossHexagon = {
     PARENT: "genericTank",
     SHAPE: 6,
     COLOR: "mirror",
     MIRROR_MASTER_ANGLE: true,
     CONTROLLERS: [["spin", { speed: 0.04, independent: true }]]
 };
-Class.zyrafaqBossTurret = {
+export const zyrafaqBossTurret = {
     PARENT: "genericTank",
     COLOR: "#fff",
     BORDERLESS: true,
@@ -2018,14 +2018,14 @@ Class.zyrafaqBossTurret = {
         PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.op]), TYPE: "developerBullet" }
     }]
 };
-Class.zyrafaqBossDrone = {
+export const zyrafaqBossDrone = {
     PARENT: "drone",
     SHAPE: [[-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]],
     COLOR: "#226ef6",
     BODY: { FOV: 1.5, SPEED: 2.5 * base.SPEED },
     TURRETS: [{ POSITION: [13, 0, 0, 0, 360, 1], TYPE: "zyrafaqBossMiniAura" }]
 };
-Class.zyrafaqBoss = {
+export const zyrafaqBoss = {
     PARENT: "miniboss",
     LABEL: "Developer",
     NAME: "ZyraFAQ",

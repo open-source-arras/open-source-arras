@@ -17,7 +17,7 @@ const shapeGeneratorUpgrades = [
     [null, "sentryTrap", "shinySentryTrap"]
 ].map((array) => array.map((x) => x + suffix));
 
-Class.genBody = {
+export const genBody = {
     PARENT: "spectator",
     BODY: {
         SPEED: 25
@@ -27,11 +27,11 @@ Class.genBody = {
     ON: [],
     RESET_EVENTS: true
 };
-Class.genWall = {
+export const genWall = {
     PARENT: "wall",
     SIZE: Class.wall.SIZE * 2
 };
-Class.genCrasher = {
+export const genCrasher = {
     TYPE: [],
     PARENT: "crasher",
     ACCEPTS_SCORE: false
@@ -104,11 +104,11 @@ Class[`rainbowBetaPentagon${suffix}`] = makeGenerator("rainbowBetaPentagon", "be
 Class[`transBetaPentagon${suffix}`] = makeGenerator("transBetaPentagon", "betaPentagon", 1, 40);
 //alpha
 Class[`alphaPentagon${suffix}`] = makeGenerator("alphaPentagon", null, 1, 25);
-Class[`shinyAlphaPentagon${suffix}`]  = makeGenerator("shinyAlphaPentagon", "alphaPentagon", 1, 31);
-Class[`legendaryAlphaPentagon${suffix}`]  = makeGenerator("legendaryAlphaPentagon", "alphaPentagon", 1, 37);
-Class[`shadowAlphaPentagon${suffix}`]  = makeGenerator("shadowAlphaPentagon", "alphaPentagon", 1, 43);
-Class[`rainbowAlphaPentagon${suffix}`]  = makeGenerator("rainbowAlphaPentagon", "alphaPentagon", 1, 49);
-Class[`transAlphaPentagon${suffix}`]  = makeGenerator("transAlphaPentagon", "alphaPentagon", 1, 55);
+Class[`shinyAlphaPentagon${suffix}`] = makeGenerator("shinyAlphaPentagon", "alphaPentagon", 1, 31);
+Class[`legendaryAlphaPentagon${suffix}`] = makeGenerator("legendaryAlphaPentagon", "alphaPentagon", 1, 37);
+Class[`shadowAlphaPentagon${suffix}`] = makeGenerator("shadowAlphaPentagon", "alphaPentagon", 1, 43);
+Class[`rainbowAlphaPentagon${suffix}`] = makeGenerator("rainbowAlphaPentagon", "alphaPentagon", 1, 49);
+Class[`transAlphaPentagon${suffix}`] = makeGenerator("transAlphaPentagon", "alphaPentagon", 1, 55);
 //MISC GENERATORS
 
 Class[`gem${suffix}`] = makeGenerator("gem", null, 0, 0);
@@ -124,14 +124,14 @@ Class[`gaybabyjail${suffix}`] = {
     COLOR: "lightGrey",
     SIZE: 24,
     UPGRADES_TIER_0: [],
-    BODY: {FOV: base.FOV * 1.5},
+    BODY: { FOV: base.FOV * 1.5 },
     TURRETS: [ // bug, should be props
         ...weaponArray({
-            POSITION: {SIZE: 6, X: -6, LAYER: 1, ANGLE: 60},
+            POSITION: { SIZE: 6, X: -6, LAYER: 1, ANGLE: 60 },
             TYPE: `gaybabyjail${suffix}arrow`
         }, 3),
         {
-            POSITION: {SIZE: 15, LAYER: 1},
+            POSITION: { SIZE: 15, LAYER: 1 },
             TYPE: `gaybabyjail${suffix}ring`
         }
     ],
@@ -151,7 +151,7 @@ Class[`gaybabyjail${suffix}`] = {
                         reload: 6,
                         size: Class.genWall.SIZE / 5.5
                     }]),
-                    TYPE: ["genWall", {INDEPENDENT: true}],
+                    TYPE: ["genWall", { INDEPENDENT: true }],
                     NO_LIMITATIONS: true
                 }
             },
@@ -180,7 +180,7 @@ Class[`gaybabyjail${suffix}`] = {
                         reload: 6,
                         size: Class.genWall.SIZE / 5.5
                     }]),
-                    TYPE: ["genWall", {INDEPENDENT: true}],
+                    TYPE: ["genWall", { INDEPENDENT: true }],
                     NO_LIMITATIONS: true
                 }
             },
@@ -210,7 +210,7 @@ Class[`gaybabyjail${suffix}`] = {
                         reload: 6,
                         size: Class.genWall.SIZE / 5.5
                     }]),
-                    TYPE: ["genWall", {INDEPENDENT: true}],
+                    TYPE: ["genWall", { INDEPENDENT: true }],
                     NO_LIMITATIONS: true
                 }
             },
@@ -225,7 +225,7 @@ Class[`gaybabyjail${suffix}`] = {
             }
         ], 4),
         ...weaponArray({
-            POSITION: {WIDTH: 95, LENGTH: 4, X: 110}
+            POSITION: { WIDTH: 95, LENGTH: 4, X: 110 }
         }, 8)
     ]
 };
@@ -248,9 +248,9 @@ function rarities(type = "") {
 }
 function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, variesInSize = true, spawnOffset = 0.75) {
     if (!Class[entity]) {
-        return {PARENT: "spectator", LABEL: "Error"};
+        return { PARENT: "spectator", LABEL: "Error" };
     }
-    const found = {entity: {}, displayEntity: {}};
+    const found = { entity: {}, displayEntity: {} };
     const toFind = [
         "SHAPE", "LABEL", "COLOR", "SIZE", "VALUE"
     ];
@@ -291,7 +291,7 @@ function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, va
         },
         UPGRADES_TIER_0: [],
         TURRETS: [{
-            TYPE: [displayEntity, {FACING_TYPE: "toTarget", INDEPENDENT: true}],
+            TYPE: [displayEntity, { FACING_TYPE: "toTarget", INDEPENDENT: true }],
             POSITION: {
                 SIZE: Math.sqrt(found.displayEntity.SIZE) * 2,
                 LAYER: 1,
@@ -314,7 +314,7 @@ function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, va
                         reload: 6,
                         size: (found.entity.SIZE + extraSize) / 13
                     }]),
-                    TYPE: [entity, {INDEPENDENT: true, VARIES_IN_SIZE: variesInSize}],
+                    TYPE: [entity, { INDEPENDENT: true, VARIES_IN_SIZE: variesInSize }],
                     NO_LIMITATIONS: true,
                     SPAWN_OFFSET: spawnOffset
                 }

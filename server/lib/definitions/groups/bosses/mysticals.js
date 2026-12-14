@@ -10,7 +10,7 @@ const mystical_gun_position = {
     X: 8
 };
 
-Class.sorcerer = {
+export const sorcerer = {
     PARENT: "miniboss",
     LABEL: "Sorcerer",
     DANGER: 7,
@@ -38,7 +38,7 @@ Class.sorcerer = {
         }
     }, 2)
 };
-Class.summoner = {
+export const summoner = {
     PARENT: "miniboss",
     LABEL: "Summoner",
     DANGER: 8,
@@ -66,7 +66,7 @@ Class.summoner = {
         }
     }, 4)
 };
-Class.enchantress = {
+export const enchantress = {
     PARENT: "miniboss",
     LABEL: "Enchantress",
     DANGER: 8,
@@ -94,7 +94,7 @@ Class.enchantress = {
         }
     }, 3)
 };
-Class.exorcistor = {
+export const exorcistor = {
     PARENT: "miniboss",
     LABEL: "Exorcistor",
     DANGER: 8,
@@ -122,7 +122,7 @@ Class.exorcistor = {
         }
     }, 5, { delayIncrement: 1 / 5 })
 };
-Class.shaman = {
+export const shaman = {
     PARENT: "miniboss",
     LABEL: "Shaman",
     DANGER: 8,

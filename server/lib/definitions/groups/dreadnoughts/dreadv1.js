@@ -76,27 +76,27 @@ function portalRings(color = "#1c3766") {
         }
     ];
 }
-Class.portalRing1_dreadsV1 = {
+export const portalRing1_dreadsV1 = {
     SHAPE: "M -1 0 A 1 1 90 0 0 1 0 L 0.7 0 A 0.7 0.7 90 0 1 -0.7 0 Z M -1 0 A 1 1 90 0 1 1 0 L 0.7 0 A 0.7 0.7 90 0 0 -0.7 0 Z",
     COLOR: "#1c3766",
     BORDERLESS: true
 };
-Class.portalRing2_dreadsV1 = {
+export const portalRing2_dreadsV1 = {
     SHAPE: "M -0.707 0.707 A 1 1 0 0 1 -0.707 -0.707 A 1 1.225 0 0 0 -0.707 0.707 Z",
     COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: 16, SATURATION_SHIFT: 0.7 },
     BORDERLESS: true
 };
-Class.portalRing3_dreadsV1 = {
+export const portalRing3_dreadsV1 = {
     SHAPE: "M -0.5 0.866 A 1 1 0 0 1 -0.5 -0.866 A 1 1.1 0 0 0 -0.5 0.866 Z",
     COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: -6, SATURATION_SHIFT: 1.1 },
     BORDERLESS: true
 };
-Class.portalRing4_dreadsV1 = {
+export const portalRing4_dreadsV1 = {
     SHAPE: "M -0.92 0 A 0.92 0.92 90 0 0 0.92 0 L 0.84 0 A 0.84 0.84 90 0 1 -0.84 0 Z M -0.92 0 A 0.92 0.92 90 0 1 0.92 0 L 0.84 0 A 0.84 0.84 90 0 0 -0.84 0 Z",
     COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: 7, SATURATION_SHIFT: 0.9 },
     BORDERLESS: true
 };
-Class.portal_dreadsV1 = {
+export const portal_dreadsV1 = {
     LABEL: "",
     TYPE: "portal",
     BODY: {
@@ -119,7 +119,7 @@ Class.portal_dreadsV1 = {
     DIE_AT_RANGE: true,
     INTANGIBLE: true
 };
-Class.spikyPortalSpikes_dreadsV1 = {
+export const spikyPortalSpikes_dreadsV1 = {
     SHAPE: "",
     INDEPENDENT: true,
     FACING_TYPE: ["spin", { speed: 0.07 }],
@@ -128,13 +128,13 @@ Class.spikyPortalSpikes_dreadsV1 = {
         PROPERTIES: { COLOR: "veryLightGrey" }
     }, 5)
 };
-Class.spikyPortalBumps_dreadsV1 = {
+export const spikyPortalBumps_dreadsV1 = {
     SHAPE: "M 1 0 L 0.666 0.216 L 0.566 0.41 L 0.41 0.566 L 0.309 0.951 L 0 0.7 L -0.215 0.665 L -0.412 0.565 L -0.809 0.588 L -0.666 0.217 L -0.699 0.001 L -0.664 -0.217 L -0.809 -0.588 L -0.412 -0.566 L -0.217 -0.664 L 0.001 -0.699 L 0.309 -0.951 L 0.411 -0.567 L 0.565 -0.412 L 0.665 -0.215 Z",
     COLOR: "veryLightGrey",
     INDEPENDENT: true,
     FACING_TYPE: ["spin", { speed: 0.12 }]
 };
-Class.spikyPortal_dreadsV1 = {
+export const spikyPortal_dreadsV1 = {
     PARENT: "portal_dreadsV1",
     TURRETS: [
         {
@@ -153,7 +153,7 @@ Class.spikyPortal_dreadsV1 = {
         ...portalRings("#1c1c1c")
     ]
 };
-Class.bluePortal_dreadsV1 = {
+export const bluePortal_dreadsV1 = {
     PARENT: "portal_dreadsV1",
     PROPS: [
         {
@@ -163,7 +163,7 @@ Class.bluePortal_dreadsV1 = {
         ...portalRings()
     ]
 };
-Class.greenPortal_dreadsV1 = {
+export const greenPortal_dreadsV1 = {
     PARENT: "portal_dreadsV1",
     PROPS: [
         {
@@ -175,7 +175,7 @@ Class.greenPortal_dreadsV1 = {
 };
 
 // Misc
-Class.genericDreadnought1 = {
+export const genericDreadnought1 = {
     PARENT: "genericTank",
     BODY: dreadnoughtBody,
     SHAPE: 6,
@@ -190,7 +190,7 @@ Class.genericDreadnought1 = {
 // Automation main: 1.6x
 // Mechanism secondary: 1.12x
 // Mechanism main: 1.8x
-Class.dreadv1BodyTurret = makeTurret({
+export const dreadv1BodyTurret = makeTurret({
     GUNS: [{
         POSITION: [22, 10, 1, 0, 0, 0, 0],
         PROPERTIES: {
@@ -199,7 +199,7 @@ Class.dreadv1BodyTurret = makeTurret({
         }
     }]
 }, { limitFov: true, fov: 0.8, independent: true, label: "Turret", extraStats: [] });
-Class.medicareTurret = {
+export const medicareTurret = {
     PARENT: "genericTank",
     LABEL: "Turret",
     FACING_TYPE: ["spin", { speed: 0.04 }],
@@ -222,7 +222,7 @@ Class.medicareTurret = {
         TYPE: "healerHat"
     }]
 };
-Class.medicaidTurret = {
+export const medicaidTurret = {
     PARENT: "genericTank",
     LABEL: "Turret",
     FACING_TYPE: ["spin", { speed: 0.04 }],
@@ -245,11 +245,11 @@ Class.medicaidTurret = {
         TYPE: "healerHat"
     }]
 };
-Class.turretedTrap = makeAuto("trap", "Auto-Trap", { size: 7.5, type: "droneAutoTurret" });
+export const turretedTrap = makeAuto("trap", "Auto-Trap", { size: 7.5, type: "droneAutoTurret" });
 Class.turretedTrap.BODY.RECOIL_MULTIPLIER = 0;
 
 // T0
-Class.dreadnought_dreadsV1 = {
+export const dreadnought_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Dreadnought",
     //UPGRADE_LABEL: "Dreads V1",
@@ -257,7 +257,7 @@ Class.dreadnought_dreadsV1 = {
 };
 
 // T1
-Class.sword_dreadsV1 = {
+export const sword_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Sword",
     UPGRADE_TOOLTIP: "Snipers",
@@ -270,7 +270,7 @@ Class.sword_dreadsV1 = {
     }, 3)
 };
 
-Class.pacifier_dreadsV1 = {
+export const pacifier_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Pacifier",
     UPGRADE_TOOLTIP: "Bullet Spam",
@@ -283,7 +283,7 @@ Class.pacifier_dreadsV1 = {
     }, 3)
 };
 
-Class.invader_dreadsV1 = {
+export const invader_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Invader",
     UPGRADE_TOOLTIP: "Drones",
@@ -301,7 +301,7 @@ Class.invader_dreadsV1 = {
     }, 3)
 };
 
-Class.centaur_dreadsV1 = {
+export const centaur_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Centaur",
     UPGRADE_TOOLTIP: "Thrown Traps",
@@ -319,7 +319,7 @@ Class.centaur_dreadsV1 = {
     ], 3)
 };
 
-Class.automation_dreadsV1 = {
+export const automation_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Automation",
     UPGRADE_TOOLTIP: "Auto Turrets",
@@ -335,7 +335,7 @@ Class.automation_dreadsV1 = {
     ]
 };
 
-Class.juggernaut_dreadsV1 = {
+export const juggernaut_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Juggernaut",
     UPGRADE_TOOLTIP: "Health Buff",
@@ -350,7 +350,7 @@ Class.juggernaut_dreadsV1 = {
         TYPE: ["hexagon", { COLOR: "black", MIRROR_MASTER_ANGLE: true }]
     }]
 };
-Class.medicare_dreadsV1 = {
+export const medicare_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Medicare",
     UPGRADE_TOOLTIP: "Healing",
@@ -361,7 +361,7 @@ Class.medicare_dreadsV1 = {
 };
 
 // T2
-Class.sabre_dreadsV1 = {
+export const sabre_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Sabre",
     UPGRADE_TOOLTIP: "Assassins",
@@ -377,7 +377,7 @@ Class.sabre_dreadsV1 = {
         }
     ], 3)
 };
-Class.gladius_dreadsV1 = {
+export const gladius_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Gladius",
     UPGRADE_TOOLTIP: "Rifles",
@@ -394,7 +394,7 @@ Class.gladius_dreadsV1 = {
     ], 3)
 };
 
-Class.appeaser_dreadsV1 = {
+export const appeaser_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Appeaser",
     UPGRADE_TOOLTIP: "Machine Guns",
@@ -414,7 +414,7 @@ Class.appeaser_dreadsV1 = {
         }
     ], 3)
 };
-Class.peacekeeper_dreadsV1 = {
+export const peacekeeper_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Peacekeeper",
     UPGRADE_TOOLTIP: "Heavy Bullets",
@@ -426,7 +426,7 @@ Class.peacekeeper_dreadsV1 = {
         }
     }, 3)
 };
-Class.diplomat_dreadsV1 = {
+export const diplomat_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Diplomat",
     UPGRADE_TOOLTIP: "Triplets",
@@ -453,7 +453,7 @@ Class.diplomat_dreadsV1 = {
     ], 3)
 };
 
-Class.inquisitor_dreadsV1 = {
+export const inquisitor_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Inquisitor",
     UPGRADE_TOOLTIP: "Drones",
@@ -470,7 +470,7 @@ Class.inquisitor_dreadsV1 = {
         }
     }, 3)
 };
-Class.assailant_dreadsV1 = {
+export const assailant_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Assailant",
     UPGRADE_TOOLTIP: "Minions",
@@ -493,7 +493,7 @@ Class.assailant_dreadsV1 = {
         }
     ], 3)
 };
-Class.infiltrator_dreadsV1 = {
+export const infiltrator_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Infiltrator",
     UPGRADE_TOOLTIP: "Swarms",
@@ -523,7 +523,7 @@ Class.infiltrator_dreadsV1 = {
     ], 3)
 };
 
-Class.cerberus_dreadsV1 = {
+export const cerberus_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Cerberus",
     UPGRADE_TOOLTIP: "Thrown Trap Spam",
@@ -558,7 +558,7 @@ Class.cerberus_dreadsV1 = {
         }
     ], 3)
 };
-Class.minotaur_dreadsV1 = {
+export const minotaur_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Minotaur",
     UPGRADE_TOOLTIP: "\"Set\" Traps",
@@ -575,7 +575,7 @@ Class.minotaur_dreadsV1 = {
         }
     ], 3)
 };
-Class.siren_dreadsV1 = {
+export const siren_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Siren",
     UPGRADE_TOOLTIP: "Auto-Thrown Traps",
@@ -594,7 +594,7 @@ Class.siren_dreadsV1 = {
     ], 3)
 };
 
-Class.mechanism_dreadsV1 = {
+export const mechanism_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Mechanism",
     UPGRADE_TOOLTIP: "Auto Turrets",
@@ -610,7 +610,7 @@ Class.mechanism_dreadsV1 = {
     ]
 };
 
-Class.behemoth_dreadsV1 = {
+export const behemoth_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Behemoth",
     UPGRADE_TOOLTIP: "Health Buff",
@@ -625,7 +625,7 @@ Class.behemoth_dreadsV1 = {
         TYPE: ["hexagon", { COLOR: "black", MIRROR_MASTER_ANGLE: true }]
     }]
 };
-Class.medicaid_dreadsV1 = {
+export const medicaid_dreadsV1 = {
     PARENT: "genericDreadnought1",
     LABEL: "Medicaid",
     UPGRADE_TOOLTIP: "Healing",

@@ -7,22 +7,22 @@ import { clamp } from "../../util.js";
 import { entities, Class } from "../../../loaders/global.js";
 
 // Bullets
-Class.casing = {
+export const casing = {
     PARENT: "bullet",
     LABEL: "Shell",
     TYPE: "swarm"
 };
-Class.developerBullet = { PARENT: "bullet", SHAPE: [[-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]] };
-Class.flare = {
+export const developerBullet = { PARENT: "bullet", SHAPE: [[-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]] };
+export const flare = {
     PARENT: "growBullet",
     LABEL: "Flare",
     SHAPE: 4
 };
-Class.growBullet = {
+export const growBullet = {
     PARENT: "bullet",
     MOTION_TYPE: ["grow", { speed: 0.75 }]
 };
-Class.masterBullet = {
+export const masterBullet = {
     PARENT: "missile",
     FACING_TYPE: ["spin", { speed: 2 }],
     MOTION_TYPE: "motor",
@@ -76,7 +76,7 @@ Class.masterBullet = {
         }
     ]
 };
-Class.satelliteBullet = {
+export const satelliteBullet = {
     PARENT: "bullet",
     ANGLE: 90,
     CONTROLLERS: [["whirlwind", { useOwnMaster: true }]],
@@ -102,15 +102,15 @@ Class.satelliteBullet = {
         return output;
     })()
 };
-Class.speedBullet = {
+export const speedBullet = {
     PARENT: "bullet",
     MOTION_TYPE: ["glide", { damp: -0.0125 }]
 };
-Class.spiralBulletSegment = {
+export const spiralBulletSegment = {
     PARENT: "bullet",
     CLEAR_ON_MASTER_UPGRADE: true
 };
-Class.spiralBullet = {
+export const spiralBullet = {
     PARENT: "bullet",
     ON: [
         {
@@ -153,7 +153,7 @@ Class.spiralBullet = {
         }
     ]
 };
-Class.pythonBullet = {
+export const pythonBullet = {
     PARENT: "bullet",
     ON: [
         {
@@ -195,7 +195,7 @@ Class.pythonBullet = {
         }
     ]
 };
-Class.undertowBullet = {
+export const undertowBullet = {
     PARENT: "bullet",
     ON: [
         {
@@ -237,7 +237,7 @@ Class.undertowBullet = {
         }
     ]
 };
-Class.undertowEffect = {
+export const undertowEffect = {
     PARENT: "genericTank",
     TYPE: "undertowEffect",
     SIZE: 5,
@@ -254,7 +254,7 @@ Class.undertowEffect = {
         PUSHABILITY: 0
     }
 };
-Class.assemblerEffect = {
+export const assemblerEffect = {
     PARENT: "bullet",
     MOTION_TYPE: "assembler",
     LABEL: "",
@@ -264,13 +264,13 @@ Class.assemblerEffect = {
     },
     ALPHA: 0.8
 };
-Class.cxATMGBullet = {
+export const cxATMGBullet = {
     PARENT: "bullet",
     SHAPE: preset.shape.flatCube
 };
 
 // Missiles
-Class.missile = {
+export const missile = {
     PARENT: "bullet",
     LABEL: "Missile",
     INDEPENDENT: true,
@@ -298,7 +298,7 @@ Class.missile = {
         }
     ]
 };
-Class.hypermissile = {
+export const hypermissile = {
     PARENT: "missile",
     GUNS: [
         {
@@ -337,7 +337,7 @@ Class.hypermissile = {
         }
     ]
 };
-Class.launcherMissile = {
+export const launcherMissile = {
     PARENT: "missile",
     GUNS: [
         {
@@ -351,7 +351,7 @@ Class.launcherMissile = {
         }
     ]
 };
-Class.spinmissile = {
+export const spinmissile = {
     PARENT: "missile",
     FACING_TYPE: ["spin", { speed: 0.2 }],
     GUNS: weaponArray({
@@ -365,7 +365,7 @@ Class.spinmissile = {
         }
     }, 2)
 };
-Class.hyperspinmissile = {
+export const hyperspinmissile = {
     PARENT: "spinmissile",
     GUNS: weaponArray({
         POSITION: [14, 8, 1, 0, 0, 0, 0],
@@ -377,7 +377,7 @@ Class.hyperspinmissile = {
         }
     }, 4)
 };
-Class.hive = {
+export const hive = {
     PARENT: "bullet",
     LABEL: "Hive",
     BODY: {
@@ -400,7 +400,7 @@ Class.hive = {
         }
     }, 5, { delayIncrement: 0.2 })
 };
-Class.protoHive = {
+export const protoHive = {
     PARENT: "bullet",
     LABEL: "Proto-Hive",
     BODY: {
@@ -421,7 +421,7 @@ Class.protoHive = {
         }
     }, 3, { delayIncrement: 1 / 3 })
 };
-Class.hyperHive = {
+export const hyperHive = {
     PARENT: "bullet",
     LABEL: "Hyper-Hive",
     BODY: {
@@ -442,7 +442,7 @@ Class.hyperHive = {
         }
     }, 7, { delayIncrement: 1 / 7 })
 };
-Class.snake = {
+export const snake = {
     PARENT: "missile",
     LABEL: "Snake",
     GUNS: [
@@ -467,7 +467,7 @@ Class.snake = {
         }
     ]
 };
-Class.rocketeerMissile = {
+export const rocketeerMissile = {
     PARENT: "missile",
     GUNS: [
         {
@@ -481,7 +481,7 @@ Class.rocketeerMissile = {
         }
     ]
 };
-Class.aeronautMissile = {
+export const aeronautMissile = {
     PARENT: "missile",
     GUNS: Class.rocketeerMissile.GUNS,
     TURRETS: [
@@ -493,7 +493,7 @@ Class.aeronautMissile = {
         }
     ]
 };
-Class.sentinelMissile = {
+export const sentinelMissile = {
     PARENT: "bullet",
     LABEL: "Missile",
     INDEPENDENT: true,
@@ -529,7 +529,7 @@ Class.sentinelMissile = {
         }
     ]
 };
-Class.kronosMissile = {
+export const kronosMissile = {
     PARENT: "missile",
     GUNS: [
         {
@@ -571,7 +571,7 @@ Class.kronosMissile = {
         }
     ]
 };
-Class.autoSmasherMissile = {
+export const autoSmasherMissile = {
     PARENT: "missile",
     HITS_OWN_TYPE: "never",
     GUNS: [],
@@ -587,7 +587,7 @@ Class.autoSmasherMissile = {
 };
 
 // Healer Projectiles
-Class.healerBullet = {
+export const healerBullet = {
     PARENT: "bullet",
     HITS_OWN_TYPE: "push",
     BODY: {
@@ -601,7 +601,7 @@ Class.healerBullet = {
     },
     HEALER: true
 };
-Class.healerSatellite = {
+export const healerSatellite = {
     PARENT: "satellite",
     HITS_OWN_TYPE: "push",
     BODY: {
@@ -624,14 +624,14 @@ Class.healerSatellite = {
         }
     ]
 };
-Class.healerSanctuaryBullet = {
+export const healerSanctuaryBullet = {
     PARENT: "healerBullet",
     HITS_OWN_TYPE: "never"
 };
 
 // Drones
-Class.bigBall = { PARENT: "drone", SHAPE: 8 };
-Class.sunchip = {
+export const bigBall = { PARENT: "drone", SHAPE: 8 };
+export const sunchip = {
     PARENT: "drone",
     SHAPE: 4,
     NECRO: [4],
@@ -645,18 +645,18 @@ Class.sunchip = {
     },
     DRAW_HEALTH: false
 };
-Class.eggchip = { PARENT: "sunchip", NECRO: [0], SHAPE: 0 };
-Class.pentachip = { PARENT: "sunchip", NECRO: [5], SHAPE: 5 };
+export const eggchip = { PARENT: "sunchip", NECRO: [0], SHAPE: 0 };
+export const pentachip = { PARENT: "sunchip", NECRO: [5], SHAPE: 5 };
 
 // Mystical Drones
-Class.summonerDrone = { PARENT: "sunchip", NECRO: false };
-Class.sorcererDrone = { ...Class.summonerDrone, SHAPE: 0 };
-Class.enchantressDrone = { ...Class.summonerDrone, SHAPE: 3 };
-Class.exorcistorDrone = { ...Class.summonerDrone, SHAPE: 5 };
-Class.shamanDrone = { ...Class.summonerDrone, SHAPE: 6 };
+export const summonerDrone = { PARENT: "sunchip", NECRO: false };
+export const sorcererDrone = { ...Class.summonerDrone, SHAPE: 0 };
+export const enchantressDrone = { ...Class.summonerDrone, SHAPE: 3 };
+export const exorcistorDrone = { ...Class.summonerDrone, SHAPE: 5 };
+export const shamanDrone = { ...Class.summonerDrone, SHAPE: 6 };
 
 // Minions
-Class.genericMinion = {
+export const genericMinion = {
     PARENT: "genericTank",
     LABEL: "Minion",
     TYPE: "minion",
@@ -687,7 +687,7 @@ Class.genericMinion = {
         "hangOutNearMaster"
     ]
 };
-Class.minion = {
+export const minion = {
     PARENT: "genericMinion",
     GUNS: [
         {
@@ -703,7 +703,7 @@ Class.minion = {
         }
     ]
 };
-Class.tinyMinion = {
+export const tinyMinion = {
     PARENT: "minion",
     LABEL: "Swarm Minion",
     ACCEPTS_SCORE: false,
@@ -735,7 +735,7 @@ Class.tinyMinion = {
     DIE_AT_RANGE: true,
     BUFF_VS_FOOD: true
 };
-Class.megaMinion = {
+export const megaMinion = {
     PARENT: "minion",
     LABEL: "Mega Minion",
     BODY: {
@@ -760,7 +760,7 @@ Class.megaMinion = {
         }
     ]
 };
-Class.desmosMinion = {
+export const desmosMinion = {
     PARENT: "minion",
     GUNS: [
         {
@@ -786,7 +786,7 @@ Class.desmosMinion = {
         })
     ]
 };
-Class.wranglerMinion = {
+export const wranglerMinion = {
     PARENT: "minion",
     ON: [
         {
@@ -830,7 +830,7 @@ Class.wranglerMinion = {
 };
 
 // Satellites
-Class.satellite_old = {
+export const satellite_old = {
     PARENT: "satellite",
     TURRETS: [
         {
@@ -839,11 +839,11 @@ Class.satellite_old = {
         }
     ]
 };
-Class.squareSatellite = { PARENT: "satellite", SHAPE: 4 };
+export const squareSatellite = { PARENT: "satellite", SHAPE: 4 };
 
 // Traps
-Class.autoTrap = makeAuto("trap", "Auto-Trap", { type: "droneAutoTurret" }); //sorta counts
-Class.satelliteTrap = {
+export const autoTrap = makeAuto("trap", "Auto-Trap", { type: "droneAutoTurret" }); //sorta counts
+export const satelliteTrap = {
     PARENT: "trap",
     ANGLE: 60,
     CONTROLLERS: ["whirlwind"],
@@ -870,7 +870,7 @@ Class.satelliteTrap = {
         return output;
     })()
 };
-Class.setTrap = {
+export const setTrap = {
     PARENT: "trap",
     LABEL: "Set Trap",
     SHAPE: -4,
@@ -881,7 +881,7 @@ Class.setTrap = {
         DENSITY: 5
     }
 };
-Class.unsetTrap = {
+export const unsetTrap = {
     PARENT: "trap",
     LABEL: "Set Trap",
     SHAPE: -4,
@@ -891,7 +891,7 @@ Class.unsetTrap = {
         DENSITY: 5
     }
 };
-Class.assemblent = {
+export const assemblent = {
     PARENT: "setTrap",
     LABEL: "Assemblent",
     BODY: {
@@ -908,7 +908,7 @@ Class.assemblent = {
     ],
     HITS_OWN_TYPE: "assembler"
 };
-Class.boomerang = {
+export const boomerang = {
     PARENT: "trap",
     LABEL: "Boomerang",
     CONTROLLERS: ["boomerang"],
@@ -920,17 +920,17 @@ Class.boomerang = {
         RANGE: 120
     }
 };
-Class.shotTrapBox = {
+export const shotTrapBox = {
     PARENT: "unsetTrap",
     MOTION_TYPE: "glide"
 };
-Class.oroborosTrapSegment = {
+export const oroborosTrapSegment = {
     PARENT: "unsetTrap",
     COLOR: "mirror",
     DIE_AT_RANGE: false,
     CLEAR_ON_MASTER_UPGRADE: true
 };
-Class.oroborosTrap = {
+export const oroborosTrap = {
     PARENT: "unsetTrap",
     ON: [
         {
@@ -978,7 +978,7 @@ Class.oroborosTrap = {
         }
     ]
 };
-Class.beemanTrap = {
+export const beemanTrap = {
     PARENT: "setTrap",
     SHAPE: 9,
     INDEPENDENT: true,
@@ -996,7 +996,7 @@ Class.beemanTrap = {
 };
 
 // Pillboxes
-Class.pillbox = {
+export const pillbox = {
     PARENT: "setTrap",
     LABEL: "Pillbox",
     INDEPENDENT: true,
@@ -1008,7 +1008,7 @@ Class.pillbox = {
         }
     ]
 };
-Class.legionaryPillbox = {
+export const legionaryPillbox = {
     PARENT: "unsetTrap",
     LABEL: "Pillbox",
     BODY: {
@@ -1023,7 +1023,7 @@ Class.legionaryPillbox = {
         }
     ]
 };
-Class.unsetPillbox = {
+export const unsetPillbox = {
     PARENT: "unsetTrap",
     LABEL: "Pillbox",
     INDEPENDENT: true,
@@ -1035,7 +1035,7 @@ Class.unsetPillbox = {
         }
     ]
 };
-Class.medkit = {
+export const medkit = {
     PARENT: "trap",
     LABEL: "Medkit",
     SHAPE: -6,
@@ -1060,14 +1060,14 @@ Class.medkit = {
 };
 
 // Swarms
-Class.bee = {
+export const bee = {
     PARENT: "swarm",
     PERSISTS_AFTER_DEATH: true,
     SHAPE: 4,
     LABEL: "Drone",
     HITS_OWN_TYPE: "hardWithBuffer"
 };
-Class.baseSwarmTurret_swarm = {
+export const baseSwarmTurret_swarm = {
     PARENT: "swarm",
     MOTION_TYPE: ["swarm", { turnVelocity: 10 }],
     AI: { IGNORE_SHAPES: true },
@@ -1085,21 +1085,21 @@ Class.baseSwarmTurret_swarm = {
         KNOCKBACK: 15
     }
 };
-Class.homingBullet = {
+export const homingBullet = {
     PARENT: "bullet",
     LABEL: "Homing Bullet",
     MOTION_TYPE: "swarm",
     FACING_TYPE: "smoothWithMotion",
     CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal"]
 };
-Class.autoHomingBullet = {
+export const autoHomingBullet = {
     PARENT: "homingBullet",
     AI: {
         FARMER: true
     },
     INDEPENDENT: true
 };
-Class.splitterBullet = {
+export const splitterBullet = {
     PARENT: "bullet",
     INDEPENDENT: true,
     GUNS: [
@@ -1138,7 +1138,7 @@ Class.splitterBullet = {
         }
     ]
 };
-Class.superSplitterBullet = {
+export const superSplitterBullet = {
     PARENT: "bullet",
     INDEPENDENT: true,
     GUNS: [
@@ -1201,7 +1201,7 @@ const averageMinionStats = {
     ],
     TURRETS: [] // for some reason DRAW_HEALTH and NAME will not work without this
 };
-Class.average4tdmScoreOctoTank = {
+export const average4tdmScoreOctoTank = {
     PARENT: "genericTank",
     NAME: "- (◉) 🛧 ĐZY ツ 〜 ⛵︎", // couldn't find the original plane and ship symbols
     DANGER: 7,
@@ -1236,7 +1236,7 @@ Class.average4tdmScoreOctoTank = {
         }
     ], 4)
 };
-Class.average4tdmScoreSpike = {
+export const average4tdmScoreSpike = {
     PARENT: "genericSmasher",
     LABEL: "Spike",
     DANGER: 7,
@@ -1251,7 +1251,7 @@ Class.average4tdmScoreSpike = {
         POSITION: { SIZE: 18 }
     }], 4)
 };
-Class.average4tdmScoreCyclone = {
+export const average4tdmScoreCyclone = {
     PARENT: "genericTank",
     LABEL: "Cyclone",
     DANGER: 7,
@@ -1311,7 +1311,7 @@ Class.average4tdmScoreCyclone = {
         }
     ], 3)
 };
-Class.average4tdmScorePentaShot = {
+export const average4tdmScorePentaShot = {
     PARENT: "genericTank",
     LABEL: "Penta Shot",
     DANGER: 7,
@@ -1359,12 +1359,12 @@ Class.average4tdmScorePentaShot = {
         }
     ]
 };
-Class.averageL39HuntOctoTank = {
+export const averageL39HuntOctoTank = {
     PARENT: "average4tdmScoreOctoTank",
     NAME: "[L-39]",
     TURRETS: [] // need to reapply for it to work again
 };
-Class.averageL39HuntSidewinder = {
+export const averageL39HuntSidewinder = {
     PARENT: "genericTank",
     LABEL: "Sidewinder",
     NAME: "[L-39]",
@@ -1398,7 +1398,7 @@ Class.averageL39HuntSidewinder = {
         }
     ]
 };
-Class.averageL39HuntMegaSmasher = {
+export const averageL39HuntMegaSmasher = {
     PARENT: "genericSmasher",
     LABEL: "Mega-Smasher",
     NAME: "Salt",
@@ -1415,7 +1415,7 @@ Class.averageL39HuntMegaSmasher = {
         }
     ]
 };
-Class.averageL39HuntSeptaTrapper = {
+export const averageL39HuntSeptaTrapper = {
     PARENT: "genericTank",
     LABEL: "Septa-Trapper",
     DANGER: 7,
@@ -1522,7 +1522,7 @@ Class.averageL39HuntSeptaTrapper = {
         ], { delayOverflow: true })
     ]
 };
-Class.averageL39HuntSurfer = {
+export const averageL39HuntSurfer = {
     PARENT: "genericTank",
     LABEL: "Surfer",
     BODY: {

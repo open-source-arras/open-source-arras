@@ -1,9 +1,8 @@
 import { combineStats, weaponArray } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Class } from "../../../../loaders/global.js";
 
-Class.nester = {
+export const nester = {
     PARENT: "miniboss",
     COLOR: "purple",
     UPGRADE_COLOR: "purple",
@@ -20,7 +19,7 @@ Class.nester = {
     VALUE: 3e5
 };
 
-Class.nestKeeper = {
+export const nestKeeper = {
     PARENT: "nester",
     LABEL: "Nest Keeper",
     MAX_CHILDREN: 15,
@@ -45,7 +44,7 @@ Class.nestKeeper = {
         }
     ]
 };
-Class.nestWarden = {
+export const nestWarden = {
     PARENT: "nester",
     LABEL: "Nest Warden",
     GUNS: weaponArray([
@@ -71,7 +70,7 @@ Class.nestWarden = {
         }, 5)
     ]
 };
-Class.nestGuardian = {
+export const nestGuardian = {
     PARENT: "nester",
     LABEL: "Nest Guardian",
     GUNS: weaponArray({
@@ -95,7 +94,7 @@ Class.nestGuardian = {
 };
 
 // Nesters (Arms Race)
-Class.nester_AR = {
+export const nester_AR = {
     PARENT: "nester",
     SIZE: 60,
     BODY: {
@@ -103,7 +102,7 @@ Class.nester_AR = {
     },
     VALUE: 8e5
 };
-Class.nestCurator = {
+export const nestCurator = {
     PARENT: "nester_AR",
     LABEL: "Nest Curator",
     MAX_CHILDREN: 15,
@@ -146,7 +145,7 @@ Class.nestCurator = {
         }
     ]
 };
-Class.nestDeacon = {
+export const nestDeacon = {
     PARENT: "nester_AR",
     LABEL: "Nest Deacon",
     GUNS: weaponArray([
@@ -172,7 +171,7 @@ Class.nestDeacon = {
         }, 5)
     ]
 };
-Class.nestChampion = {
+export const nestChampion = {
     PARENT: "nester_AR",
     LABEL: "Nest Champion",
     GUNS: weaponArray({

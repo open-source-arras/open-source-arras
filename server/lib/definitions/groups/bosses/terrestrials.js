@@ -2,9 +2,8 @@ import { combineStats, LayeredBoss, makeMenu, setTurretProjectileRecoil } from "
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
-import { Class } from "../../../../loaders/global.js";
 
-Class.terrestrial = {
+export const terrestrial = {
     PARENT: "miniboss",
     LABEL: "Terrestrial",
     SKILL: [6, 9, 9, 9, 1, 9, 9, 9, 4, 0],
@@ -23,7 +22,7 @@ Class.terrestrial = {
     ON: [preset.on.retrograde_self_destruct]
 };
 
-Class.menu_terrestrials = makeMenu("Terrestrials", {
+export const menu_terrestrials = makeMenu("Terrestrials", {
     upgrades: [
         "ares",
         "gersemi",

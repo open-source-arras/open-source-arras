@@ -13,7 +13,7 @@ const better_retrograde = false;
 const label_correction = false;
 
 // Tier 2 (Level 30)
-Class.blaster = {
+export const blaster = {
     PARENT: "genericTank",
     LABEL: "Blaster",
     DANGER: 6,
@@ -33,7 +33,7 @@ Class.blaster = {
     ],
     UPGRADES_TIER_3: ["triBlaster", "splasher"]
 };
-Class.gatlingGun = {
+export const gatlingGun = {
     PARENT: "genericTank",
     LABEL: "Gatling Gun",
     DANGER: 6,
@@ -53,9 +53,9 @@ Class.gatlingGun = {
     ],
     UPGRADES_TIER_3: ["sprayer_RG", "accurator", "halfNHalf"]
 };
-Class.machineFlank = makeFlank("machineGun", 2, "Machine Flank", { extraStats: [g.doubleTwin] });
+export const machineFlank = makeFlank("machineGun", 2, "Machine Flank", { extraStats: [g.doubleTwin] });
 Class.machineFlank.UPGRADES_TIER_3 = ["machineTriple", "halfNHalf"];
-Class.rifle_old = {
+export const rifle_old = {
     PARENT: "genericTank",
     LABEL: "Rifle",
     UPGRADE_LABEL: "Old Rifle",
@@ -83,7 +83,7 @@ Class.rifle_old = {
 };
 
 // Tier 3 (Level 45)
-Class.accurator = {
+export const accurator = {
     PARENT: "genericTank",
     LABEL: "Accurator",
     DANGER: 7,
@@ -110,7 +110,7 @@ Class.accurator = {
         }
     ]
 };
-Class.battery = {
+export const battery = {
     PARENT: "genericTank",
     LABEL: "Battery",
     DANGER: 7,
@@ -138,7 +138,7 @@ Class.battery = {
                 SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
-        }], {delayIncrement: 0.2}),
+        }], { delayIncrement: 0.2 }),
         {
             POSITION: {
                 LENGTH: 20,
@@ -151,8 +151,8 @@ Class.battery = {
         }
     ]
 };
-Class.blower = makeGunner("destroyer", "Blower");
-Class.bonker = {
+export const blower = makeGunner("destroyer", "Blower");
+export const bonker = {
     PARENT: "genericSmasher",
     LABEL: "Bonker",
     SIZE: 10,
@@ -163,8 +163,8 @@ Class.bonker = {
     },
     TURRETS: Class.smasher.TURRETS
 };
-Class.buttbuttin = makeGunner("assassin", "Buttbuttin");
-Class.deathStar = {
+export const buttbuttin = makeGunner("assassin", "Buttbuttin");
+export const deathStar = {
     PARENT: "genericTank",
     LABEL: "Death Star",
     DANGER: 7,
@@ -193,7 +193,7 @@ Class.deathStar = {
         }
     ], 3)
 };
-Class.doubleTrapGuard = {
+export const doubleTrapGuard = {
     PARENT: "genericTank",
     LABEL: "Double Trap Guard",
     DANGER: 7,
@@ -232,9 +232,9 @@ Class.doubleTrapGuard = {
                 STAT_CALCULATOR: "trap"
             }
         }
-    ], {delayIncrement: 0.5})
+    ], { delayIncrement: 0.5 })
 };
-Class.halfNHalf = {
+export const halfNHalf = {
     PARENT: "genericTank",
     LABEL: "Half 'n Half",
     DANGER: 7,
@@ -267,9 +267,9 @@ Class.halfNHalf = {
         }
     ]
 };
-Class.machineTriple = makeFlank("machineGun", 3, "Machine Triple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 7 });
-Class.rifleGuard = makeGuard("rifle_old");
-Class.sniperRifle = {
+export const machineTriple = makeFlank("machineGun", 3, "Machine Triple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 7 });
+export const rifleGuard = makeGuard("rifle_old");
+export const sniperRifle = {
     PARENT: "genericTank",
     LABEL: "Sniper Rifle",
     DANGER: 7,
@@ -293,7 +293,7 @@ Class.sniperRifle = {
         }
     ]
 };
-Class.splasher = {
+export const splasher = {
     PARENT: "genericTank",
     LABEL: "Splasher",
     DANGER: 7,
@@ -322,7 +322,7 @@ Class.splasher = {
         }
     ]
 };
-Class.sprayer_RG = {
+export const sprayer_RG = {
     PARENT: "genericTank",
     LABEL: "Sprayer",
     DANGER: 7,
@@ -354,7 +354,7 @@ Class.sprayer_RG = {
         }
     ]
 };
-Class.spreadRifle = {
+export const spreadRifle = {
     PARENT: "genericTank",
     LABEL: "Spread Rifle",
     DANGER: 7,
@@ -416,7 +416,7 @@ Class.spreadRifle = {
         }
     ]
 };
-Class.subverter = {
+export const subverter = {
     PARENT: "genericTank",
     LABEL: "Subverter",
     DANGER: 7,
@@ -430,9 +430,9 @@ Class.subverter = {
             SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.minigun]),
             TYPE: "bullet"
         }
-    }, 3, {lengthOffset: 2, delayIncrement: 1 / 3})
+    }, 3, { lengthOffset: 2, delayIncrement: 1 / 3 })
 };
-Class.triBlaster = {
+export const triBlaster = {
     PARENT: "genericTank",
     LABEL: "Tri-Blaster",
     DANGER: 7,
@@ -526,7 +526,7 @@ if (better_retrograde) {
         X: 4
     };
     Class.blaster.GUNS[0].PROPERTIES.SHOOT_SETTINGS = combineStats([g.basic, g.machineGun, g.blaster, blasterFix]);
-    Class.flamethrower_RG = {
+    export const flamethrower_RG = {
         PARENT: "genericTank",
         LABEL: "Flamethrower",
         DANGER: 7,

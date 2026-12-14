@@ -1,9 +1,8 @@
 import { combineStats, makeMenu, weaponArray } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Class } from "../../../../loaders/global.js";
 
-Class.menu_rogues = makeMenu("Rogues", {
+export const menu_rogues = makeMenu("Rogues", {
     upgrades: [
         "roguePalisade",
         "rogueArmada",
@@ -16,7 +15,7 @@ Class.menu_rogues = makeMenu("Rogues", {
     shape: 6
 });
 
-Class.roguePalisade = {
+export const roguePalisade = {
     PARENT: "miniboss",
     LABEL: "Rogue Palisade",
     COLOR: "darkGrey",
@@ -50,7 +49,7 @@ Class.roguePalisade = {
         TYPE: ["baseTrapTurret", { GUN_STAT_SCALE: { health: 0.7, damage: 0.8 } }]
     }, 6)
 };
-Class.rogueArmada = {
+export const rogueArmada = {
     PARENT: "miniboss",
     LABEL: "Rogue Armada",
     COLOR: "darkGrey",

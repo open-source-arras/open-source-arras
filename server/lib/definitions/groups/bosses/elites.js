@@ -1,9 +1,8 @@
 import { combineStats, weaponArray } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Class } from "../../../../loaders/global.js";
 
-Class.elite = {
+export const elite = {
     PARENT: "miniboss",
     LABEL: "Elite Crasher",
     COLOR: "pink",
@@ -21,7 +20,7 @@ Class.elite = {
 };
 
 // Elite Crashers
-Class.eliteDestroyer = {
+export const eliteDestroyer = {
     PARENT: "elite",
     UPGRADE_LABEL: "Elite Destroyer",
     UPGRADE_COLOR: "pink",
@@ -44,7 +43,7 @@ Class.eliteDestroyer = {
         }
     ]
 };
-Class.eliteGunner = {
+export const eliteGunner = {
     PARENT: "elite",
     UPGRADE_LABEL: "Elite Gunner",
     UPGRADE_COLOR: "pink",
@@ -77,7 +76,7 @@ Class.eliteGunner = {
         }
     ]
 };
-Class.eliteSprayer = {
+export const eliteSprayer = {
     PARENT: "elite",
     UPGRADE_LABEL: "Elite Sprayer",
     UPGRADE_COLOR: "pink",
@@ -100,7 +99,7 @@ Class.eliteSprayer = {
         ], 3)
     ]
 };
-Class.eliteSprayer_old = {
+export const eliteSprayer_old = {
     PARENT: "elite",
     UPGRADE_LABEL: "Old Elite Sprayer",
     UPGRADE_COLOR: "pink",
@@ -110,7 +109,7 @@ Class.eliteSprayer_old = {
         TYPE: ["sprayer", { COLOR: -1 }]
     }, 3)
 };
-Class.eliteBattleship = {
+export const eliteBattleship = {
     PARENT: "elite",
     UPGRADE_LABEL: "Elite Battleship",
     UPGRADE_COLOR: "pink",
@@ -143,7 +142,7 @@ Class.eliteBattleship = {
         TYPE: ["autoTankGun", { INDEPENDENT: true, COLOR: -1 }]
     }, 3)
 };
-Class.eliteSpawner = {
+export const eliteSpawner = {
     PARENT: "elite",
     UPGRADE_LABEL: "Elite Spawner",
     UPGRADE_COLOR: "pink",
@@ -197,7 +196,7 @@ Class.eliteSpawner = {
         }
     ]
 };
-Class.eliteTrapGuard = {
+export const eliteTrapGuard = {
     PARENT: "elite",
     UPGRADE_LABEL: "Elite Trap Guard",
     UPGRADE_COLOR: "pink",
@@ -230,7 +229,7 @@ Class.eliteTrapGuard = {
         ], 3)
     ]
 };
-Class.eliteSpinner = {
+export const eliteSpinner = {
     PARENT: "elite",
     UPGRADE_LABEL: "Elite Spinner",
     UPGRADE_COLOR: "pink",
@@ -268,7 +267,7 @@ Class.eliteSpinner = {
 };
 
 // Deltas (moving to Arms Race addon later)
-Class.delta = {
+export const delta = {
     PARENT: "elite",
     LABEL: "Delta Crasher",
     COLOR: "pink",
@@ -283,7 +282,7 @@ Class.delta = {
         REGEN: 0.5 * base.REGEN
     }
 };
-Class.deltaDestroyer = {
+export const deltaDestroyer = {
     PARENT: "delta",
     UPGRADE_LABEL: "Delta Destroyer",
     GUNS: [
@@ -318,7 +317,7 @@ Class.deltaDestroyer = {
         }
     ]
 };
-Class.deltaGunner = {
+export const deltaGunner = {
     PARENT: "delta",
     UPGRADE_LABEL: "Delta Gunner",
     FACING_TYPE: "toTarget",
@@ -354,7 +353,7 @@ Class.deltaGunner = {
         }
     ]
 };
-Class.deltaSprayer = {
+export const deltaSprayer = {
     PARENT: "delta",
     UPGRADE_LABEL: "Delta Sprayer",
     SKILL: [3, 5, 5, 5, 3, 1, 0, 9, 1, 0],
@@ -379,7 +378,7 @@ Class.deltaSprayer = {
         ], 3)
     ]
 };
-Class.deltaBattleship = {
+export const deltaBattleship = {
     PARENT: "delta",
     UPGRADE_LABEL: "Delta Battleship",
     GUNS: weaponArray([
@@ -420,7 +419,7 @@ Class.deltaBattleship = {
 };
 
 // Legions
-Class.destroyerLegion = {
+export const destroyerLegion = {
     PARENT: "elite",
     UPGRADE_LABEL: "Destroyer Legion",
     DISPLAY_NAME: false,
@@ -449,7 +448,7 @@ Class.destroyerLegion = {
         }
     ]
 };
-Class.gunnerLegion = {
+export const gunnerLegion = {
     PARENT: "elite",
     UPGRADE_LABEL: "Gunner Legion",
     DISPLAY_NAME: false,
@@ -486,7 +485,7 @@ Class.gunnerLegion = {
         }
     ]
 };
-Class.sprayerLegion = {
+export const sprayerLegion = {
     PARENT: "elite",
     UPGRADE_LABEL: "Sprayer Legion",
     DISPLAY_NAME: false,
@@ -503,7 +502,7 @@ Class.sprayerLegion = {
         TYPE: ["machineGun", { GUN_STAT_SCALE: { health: 1.1, damage: 1.2, speed: 1.2, resist: 1.05 }, COLOR: -1 }]
     }, 3)
 };
-Class.battleshipLegion = {
+export const battleshipLegion = {
     PARENT: "elite",
     UPGRADE_LABEL: "Battleship Legion",
     DISPLAY_NAME: false,
@@ -542,7 +541,7 @@ Class.battleshipLegion = {
         TYPE: ["autoTankGun", { GUN_STAT_SCALE: { health: 1.1 }, INDEPENDENT: true, COLOR: -1 }]
     }, 3)
 };
-Class.spawnerLegion = {
+export const spawnerLegion = {
     PARENT: "elite",
     UPGRADE_LABEL: "Spawner Legion",
     DISPLAY_NAME: false,
@@ -597,7 +596,7 @@ Class.spawnerLegion = {
 };
 
 // Legionary Crasher
-Class.legionaryCrasherTop = {
+export const legionaryCrasherTop = {
     PARENT: "elite",
     AI: { STRAFE: false, NO_LEAD: false },
     CONTROLLERS: [["spin", { independent: true, speed: -0.005 }]],
@@ -628,7 +627,7 @@ Class.legionaryCrasherTop = {
         TYPE: ["auto4gun", { GUN_STAT_SCALE: { damage: 1.4, health: 1.1, speed: 1.2, maxSpeed: 1.2, resist: 1.1, range: 1.3 } }]
     }, 3)
 };
-Class.legionaryCrasherSpawner = {
+export const legionaryCrasherSpawner = {
     PARENT: "genericTank",
     SHAPE: "",
     INDEPENDENT: true,
@@ -651,7 +650,7 @@ Class.legionaryCrasherSpawner = {
         }
     }]
 };
-Class.legionaryCrasher = {
+export const legionaryCrasher = {
     PARENT: "elite",
     LABEL: "Legionary Crasher",
     UPGRADE_COLOR: "pink",
@@ -698,7 +697,7 @@ Class.legionaryCrasher = {
         }
     ]
 };
-Class.legionaryCrasherSpawnerFix = {
+export const legionaryCrasherSpawnerFix = {
     PARENT: "genericTank",
     SHAPE: "",
     INDEPENDENT: true,
@@ -721,7 +720,7 @@ Class.legionaryCrasherSpawnerFix = {
         }
     }]
 };
-Class.legionaryCrasherFix = {
+export const legionaryCrasherFix = {
     PARENT: "elite",
     LABEL: "Legionary Crasher",
     UPGRADE_COLOR: "pink",
@@ -770,7 +769,7 @@ Class.legionaryCrasherFix = {
 };
 
 // Miscellaneous Elites
-Class.eliteSkimmer = {
+export const eliteSkimmer = {
     PARENT: "elite",
     LABEL: "Elite Skimmer",
     COLOR: "orange",

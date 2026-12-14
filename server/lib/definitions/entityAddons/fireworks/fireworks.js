@@ -8,7 +8,7 @@ const fireworkCountMax = 22;
 const fireworkSpeed = 7;
 const fireworkRange = 25;
 
-Class.firework = {
+export const firework = {
     PARENT: "bullet",
     LABEL: "Firework",
     SIZE: 5,
@@ -57,7 +57,7 @@ export default ({ Events }) => {
     Events.on("spawn", (body) => {
         body.on("dead", () => {
             if (((Config.seasonal_events && new Date().getMonth() === 6 && new Date().getDate() === 4) || Config.force_fireworks) && !body.isFirework) {
-                spawnFireworks({x: body.x, y: body.y});
+                spawnFireworks({ x: body.x, y: body.y });
             }
         });
     });

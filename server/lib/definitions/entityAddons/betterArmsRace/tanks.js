@@ -4,7 +4,7 @@ import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 
 // Tier 2 (Level 30)
-Class.crossfire = {
+export const crossfire = {
     PARENT: "genericTank",
     LABEL: "Crossfire",
     DANGER: 6,
@@ -48,7 +48,7 @@ Class.crossfire = {
     UPGRADES_TIER_3: [/*"dispute", "puncturer", "vigilante", "forager", "spitfire", "quickdraw"*/],
     UPGRADES_TIER_4: [/*"brushguard", "hailshot", "sheepfold"*/]
 };
-Class.fusion = {
+export const fusion = {
     PARENT: "genericTank",
     LABEL: "Fusion",
     DANGER: 6,
@@ -74,7 +74,7 @@ Class.fusion = {
 };
 
 // Tier 3 (Level 45)
-Class.concussor = {
+export const concussor = {
     PARENT: "genericTank",
     LABEL: "Concussor",
     DANGER: 7,
@@ -111,8 +111,8 @@ Class.concussor = {
     ],
     UPGRADES_TIER_4: [/*"tremor", "aether", "blacksmith", "superorganism", "megaton", "caliber", "warforge", "flak", "siegecraft", "parabola", "autoConcussor"*/]
 };
-Class.kingfisher = makeBird("fusion", "Kingfisher");
-Class.nexus = {
+export const kingfisher = makeBird("fusion", "Kingfisher");
+export const nexus = {
     PARENT: "genericTank",
     LABEL: "Nexus",
     DANGER: 7,
@@ -135,7 +135,7 @@ Class.nexus = {
     ],
     UPGRADES_TIER_4: [/*"rasengan", "proliferator", "aether", "disintegrator", "bricklayer"*/]
 };
-Class.payload = {
+export const payload = {
     PARENT: "genericTank",
     LABEL: "Payload",
     DANGER: 7,
@@ -165,7 +165,7 @@ Class.payload = {
     ],
     UPGRADES_TIER_4: [/*"proliferator", "swooper", "maelstrom", "hornet", "ouroboros", "caliber", "skybreaker", "amplifier", "behemoth", "tossup", "autoPayload", "injector", "primordial", "boulder"*/]
 };
-Class.slugger = {
+export const slugger = {
     PARENT: "genericTank",
     LABEL: "Slugger",
     DANGER: 7,

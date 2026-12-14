@@ -4,7 +4,7 @@ import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 import { Class } from "../../../../loaders/global.js";
 
-Class.eternal = {
+export const eternal = {
     PARENT: "miniboss",
     LABEL: "Eternal",
     SKILL: [5, 9, 9, 9, 1, 0, 9, 9, 0, 0],

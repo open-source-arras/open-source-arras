@@ -7,7 +7,7 @@ import { Class } from "../../../loaders/global.js";
 const classic_3D_shapes = false;
 
 // Base Polygons
-Class.egg = {
+export const egg = {
     PARENT: "food",
     LABEL: "Egg",
     VALUE: 5,
@@ -26,7 +26,7 @@ Class.egg = {
     },
     DRAW_HEALTH: false
 };
-Class.square = {
+export const square = {
     PARENT: "food",
     LABEL: "Square",
     VALUE: 20,
@@ -43,7 +43,7 @@ Class.square = {
     DRAW_HEALTH: true,
     INTANGIBLE: false
 };
-Class.triangle = {
+export const triangle = {
     PARENT: "food",
     LABEL: "Triangle",
     VALUE: 100,
@@ -60,7 +60,7 @@ Class.triangle = {
     },
     DRAW_HEALTH: true
 };
-Class.pentagon = {
+export const pentagon = {
     PARENT: "food",
     LABEL: "Pentagon",
     VALUE: 500,
@@ -77,7 +77,7 @@ Class.pentagon = {
     },
     DRAW_HEALTH: true
 };
-Class.hexagon = {
+export const hexagon = {
     PARENT: "food",
     LABEL: "Hexagon",
     VALUE: 2500,
@@ -97,7 +97,7 @@ Class.hexagon = {
 };
 
 // Old Dreadnoughts Polygons
-Class.crasher = {
+export const crasher = {
     TYPE: "crasher",
     LABEL: "Crasher",
     COLOR: "pink",
@@ -124,7 +124,7 @@ Class.crasher = {
     HAS_NO_MASTER: true,
     DRAW_HEALTH: true
 };
-Class.gem = {
+export const gem = {
     PARENT: "food",
     LABEL: "Gem",
     VALUE: 2e3,
@@ -144,7 +144,7 @@ Class.gem = {
     INTANGIBLE: false,
     GIVE_KILL_MESSAGE: true
 };
-Class.jewel = {
+export const jewel = {
     PARENT: "food",
     LABEL: "Jewel",
     VALUE: 1e5,
@@ -164,7 +164,7 @@ Class.jewel = {
     INTANGIBLE: false,
     GIVE_KILL_MESSAGE: true
 };
-Class.betaPentagon = {
+export const betaPentagon = {
     PARENT: "food",
     LABEL: "Beta Pentagon",
     VALUE: 2500,
@@ -183,7 +183,7 @@ Class.betaPentagon = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.alphaPentagon = {
+export const alphaPentagon = {
     PARENT: "food",
     LABEL: "Alpha Pentagon",
     VALUE: 15e3,
@@ -202,7 +202,7 @@ Class.alphaPentagon = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.hexagon_old = {
+export const hexagon_old = {
     PARENT: "food",
     LABEL: "Hexagon",
     VALUE: 21e3,
@@ -221,7 +221,7 @@ Class.hexagon_old = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.septagon = {
+export const septagon = {
     PARENT: "food",
     LABEL: "Septagon",
     VALUE: 28e3,
@@ -240,7 +240,7 @@ Class.septagon = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.octagon = {
+export const octagon = {
     PARENT: "food",
     LABEL: "Octagon",
     VALUE: 35e3,
@@ -259,7 +259,7 @@ Class.octagon = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.nonagon = {
+export const nonagon = {
     PARENT: "food",
     LABEL: "Nonagon",
     VALUE: 42e3,
@@ -433,7 +433,7 @@ if (!classic_3D_shapes) {
         SCALE: 6
     });
 }
-Class.sphere = {
+export const sphere = {
     PARENT: "food",
     LABEL: "Sphere",
     NAME: "The Sphere",
@@ -503,7 +503,7 @@ Class.sphere = {
         }
     }]
 };
-Class.cube = {
+export const cube = {
     PARENT: "food",
     LABEL: "Cube",
     NAME: "The Cube",
@@ -523,7 +523,7 @@ Class.cube = {
     INTANGIBLE: false,
     GIVE_KILL_MESSAGE: true
 };
-Class.tetrahedron = {
+export const tetrahedron = {
     PARENT: "food",
     LABEL: "Tetrahedron",
     NAME: "The Tetrahedron",
@@ -542,7 +542,7 @@ Class.tetrahedron = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.octahedron = {
+export const octahedron = {
     PARENT: "food",
     LABEL: "Octahedron",
     NAME: "The Octahedron",
@@ -561,7 +561,7 @@ Class.octahedron = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.dodecahedron = {
+export const dodecahedron = {
     PARENT: "food",
     LABEL: "Dodecahedron",
     NAME: "The Dodecahedron",
@@ -580,7 +580,7 @@ Class.dodecahedron = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.icosahedron = {
+export const icosahedron = {
     PARENT: "food",
     LABEL: "Icosahedron",
     NAME: "The Icosahedron",
@@ -599,7 +599,7 @@ Class.icosahedron = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.tesseract = {
+export const tesseract = {
     PARENT: "food",
     LABEL: "Tesseract",
     NAME: "The Tesseract",
@@ -620,15 +620,15 @@ Class.tesseract = {
 };
 
 // Presents (todo: make this a self-creating function)
-Class.presentRY = makePresent("red", "yellow");
-Class.presentRP = makePresent("red", "purple");
-Class.presentRW = makePresent("red", "white");
-Class.presentGY = makePresent("green", "yellow");
-Class.presentGP = makePresent("green", "purple");
-Class.presentGW = makePresent("green", "white");
-Class.presentBY = makePresent("blue", "yellow");
-Class.presentBP = makePresent("blue", "purple");
-Class.presentBW = makePresent("blue", "white");
+export const presentRY = makePresent("red", "yellow");
+export const presentRP = makePresent("red", "purple");
+export const presentRW = makePresent("red", "white");
+export const presentGY = makePresent("green", "yellow");
+export const presentGP = makePresent("green", "purple");
+export const presentGW = makePresent("green", "white");
+export const presentBY = makePresent("blue", "yellow");
+export const presentBP = makePresent("blue", "purple");
+export const presentBW = makePresent("blue", "white");
 
 // Relics
 for (const [gemColor, name] of [

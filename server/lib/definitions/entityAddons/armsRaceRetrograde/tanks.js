@@ -89,7 +89,7 @@ for (let i = 0; i < hybridTanksT3.length; i++) {
     };
 };
 
-Class.chainGun = {
+export const chainGun = {
     PARENT: "genericTank",
     LABEL: "Chain Gun",
     DANGER: 7,
@@ -118,7 +118,7 @@ Class.chainGun = {
     UPGRADES_TIER_4: ["coaxialGun", "gatling3", "central", "doubleChain", "autoChainGun"]
 };
 Class.flamethrower_RG.LABEL = "Wildfire";
-Class.spudger = {
+export const spudger = {
     PARENT: "genericTank",
     LABEL: "Spudger",
     DANGER: 7,
@@ -191,15 +191,15 @@ for (let i = 0; i < hybridTanksT4.length; i++) {
     Class[typeDirector] = makeOver(type, director, preset.hybrid);
 };
 
-//Class.ak47 = attachTank("rimfire", "blaster", "AK-47");
-Class.assassinator = attachTank("chainGun", "blaster", "Assassinator");
+//export const ak47 = attachTank("rimfire", "blaster", "AK-47");
+export const assassinator = attachTank("chainGun", "blaster", "Assassinator");
 
-Class.bentHalve = attachTank("gatlingGun", "triBlaster", "Bent Halve");
-Class.waterslide = attachTank("gatlingGun", "splasher", "Waterslide");
-Class.eviscerator = attachTank("gatlingGun", "flamethrower_RG", "Eviscerator");
-Class.sacrificer = attachTank("gatlingGun", "subverter", "Sacrificer");
-Class.throwgun = attachTank("gatlingGun", "queller", "Throwgun");
-Class.trench = attachTank("gatlingGun", "volley", "Trench");
+export const bentHalve = attachTank("gatlingGun", "triBlaster", "Bent Halve");
+export const waterslide = attachTank("gatlingGun", "splasher", "Waterslide");
+export const eviscerator = attachTank("gatlingGun", "flamethrower_RG", "Eviscerator");
+export const sacrificer = attachTank("gatlingGun", "subverter", "Sacrificer");
+export const throwgun = attachTank("gatlingGun", "queller", "Throwgun");
+export const trench = attachTank("gatlingGun", "volley", "Trench");
 
 Class.autoMachineFlank.UPGRADES_TIER_4.push(...["Artillery", "Minigun", "Gunner", "Sprayer", "Blaster", "Gatling", "Diesel"].map((x) => `autoDouble${x}`)/*, "hexaMachine*/);
 Class.doubleArtillery.UPGRADES_TIER_4.push("autoDoubleArtillery");
@@ -210,17 +210,17 @@ Class.doubleGunner.UPGRADES_TIER_4.push("autoDoubleGunner");
 Class.doubleMinigun.UPGRADES_TIER_4.push("autoDoubleMinigun");
 Class.doubleSprayer.UPGRADES_TIER_4.push("doubleRedistributor", "doubleAtomizer", "doubleFocal", "doubleSplasher"/*, "triFrother"*/, "doubleFoamer", "autoDoubleSprayer");
 
-Class.lawnmower = attachTank("focal", "blaster", "Lawnmower");
-Class.gatling3 = makeRadialAuto("gatlingAutoTankGun", { isTurret: true, danger: 8, size: 13, label: "Gatling-3", body: Class.sniper3.BODY });
+export const lawnmower = attachTank("focal", "blaster", "Lawnmower");
+export const gatling3 = makeRadialAuto("gatlingAutoTankGun", { isTurret: true, danger: 8, size: 13, label: "Gatling-3", body: Class.sniper3.BODY });
 
 Class.gator.UPGRADES_TIER_4.push("mizzler", "accugator", "overnailer");
 
-Class.machineQuadruple = makeFlank("machineGun", 4, "Machine Quadruple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 8 });
-Class.pneumonicGun = attachTank("nailgun", "blaster", "Pneumonic Gun");
-Class.slicer = attachTank("accurator", "blaster", "Slicer");
+export const machineQuadruple = makeFlank("machineGun", 4, "Machine Quadruple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 8 });
+export const pneumonicGun = attachTank("nailgun", "blaster", "Pneumonic Gun");
+export const slicer = attachTank("accurator", "blaster", "Slicer");
 
 
-Class.thirdNTwoThirds = {
+export const thirdNTwoThirds = {
     PARENT: "genericTank",
     LABEL: "Third 'n Two Thirds",
     DANGER: 7,
@@ -254,7 +254,7 @@ Class.thirdNTwoThirds = {
         }
     ]
 };
-Class.twoThirdsNThird = {
+export const twoThirdsNThird = {
     PARENT: "genericTank",
     LABEL: "Two Thirds 'n Third",
     DANGER: 7,
@@ -288,12 +288,12 @@ Class.twoThirdsNThird = {
         })
     ]
 };
-Class.overmachineFlank = makeOver("machineFlank", "Overmachine Flank", { angle: 90 });
+export const overmachineFlank = makeOver("machineFlank", "Overmachine Flank", { angle: 90 });
 Class.sniper3.UPGRADES_TIER_4.push("gatling3");
 
 
 
-Class.winder = {
+export const winder = {
     PARENT: "genericTank",
     LABEL: "Winder",
     DANGER: 8,
@@ -330,7 +330,7 @@ Class.winder = {
         }
     ]
 };
-Class.coaxialGun = makeGunner("chainGun", "Coaxial Gun");
+export const coaxialGun = makeGunner("chainGun", "Coaxial Gun");
 
 // Existing Upgrade Management
 if (label_correction) {

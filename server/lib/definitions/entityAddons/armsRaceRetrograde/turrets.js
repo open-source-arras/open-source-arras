@@ -1,8 +1,7 @@
 import { combineStats, makeTurret } from "../../facilitators.js";
 import * as g from "../../gunvals.js";
-import { Class } from "../../../../loaders/global.js";
 
-Class.gatlingAutoTankGun = makeTurret({
+export const gatlingAutoTankGun = makeTurret({
     GUNS: [
         {
             POSITION: {

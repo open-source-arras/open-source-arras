@@ -2,7 +2,6 @@ import { combineStats, LayeredBoss, setTurretProjectileRecoil } from "../../faci
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
-import { Class } from "../../../../loaders/global.js";
 
 // Since this is the first file loaded from groups, we'll also load the important stuff we need for every other file before this so nothing breaks
 import "../generics.js";
@@ -13,7 +12,7 @@ import "../hats.js";
 import "../turrets.js";
 import "../obstacles.js";
 
-Class.celestial = {
+export const celestial = {
     PARENT: "miniboss",
     LABEL: "Celestial",
     SKILL: [6, 9, 9, 9, 1, 9, 9, 9, 4, 0],
@@ -31,7 +30,7 @@ Class.celestial = {
     },
     ON: [preset.on.retrograde_self_destruct]
 };
-Class.rogueCelestial = {
+export const rogueCelestial = {
     PARENT: "celestial",
     LABEL: "Rogue Celestial",
     COLOR: "darkGrey"

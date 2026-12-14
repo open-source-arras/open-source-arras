@@ -20,7 +20,7 @@ const fix_names = true;
 const fix_upgrades = true;
 
 // Tier 2 (Level 30)
-Class.diesel = {
+export const diesel = {
     PARENT: "genericTank",
     LABEL: "Diesel",
     DANGER: 6,
@@ -41,10 +41,10 @@ Class.diesel = {
     UPGRADES_TIER_3: ["jalopy", "machineGunner"/*, "dieselTrapper"*/, "polluter", "autoDiesel", "foamer"],
     UPGRADES_TIER_4: [/*"gizmo"*/]
 };
-Class.directordrive = makeDrive("director");
+export const directordrive = makeDrive("director");
 Class.directordrive.UPGRADES_TIER_3 = ["directorstorm", "overdrive", "cruiserdrive", "underdrive", "spawnerdrive", "autoDirectordrive", "honchodrive", "doperdrive"];
 Class.directordrive.UPGRADES_TIER_4 = ["managerdrive"];
-Class.doper = {
+export const doper = {
     PARENT: "genericTank",
     LABEL: "Doper",
     DANGER: 6,
@@ -80,7 +80,7 @@ Class.doper = {
     UPGRADES_TIER_3: ["brisker", "dopeseer", "mosey", "overdose", "issuer", "junkie", "doperdrive", "autoDoper"],
     UPGRADES_TIER_4: ["controller"]
 };
-Class.honcho = {
+export const honcho = {
     PARENT: "genericTank",
     LABEL: "Honcho",
     DANGER: 6,
@@ -108,7 +108,7 @@ Class.honcho = {
     UPGRADES_TIER_3: ["foreman", "baltimore", "foundry", "bigCheese", "autoHoncho", "honchodrive", "junkie"],
     UPGRADES_TIER_4: ["minister"]
 };
-Class.machineTrapper = {
+export const machineTrapper = {
     PARENT: "genericTank",
     LABEL: "Machine Trapper",
     DANGER: 6,
@@ -138,7 +138,7 @@ Class.machineTrapper = {
     UPGRADES_TIER_3: [/*"dieselTrapper", */"barricade", "equalizer"/*, "machineGuard", "encircler", "machineMech"*/, "triMachine", "expeller", "autoMachineTrapper", "deviation", "frother"],
     UPGRADES_TIER_4: [/*"machineMegaTrapper"*/]
 };
-Class.mech = {
+export const mech = {
     PARENT: "genericTank",
     LABEL: "Mech",
     DANGER: 6,
@@ -173,7 +173,7 @@ Class.mech = {
     UPGRADES_TIER_3: ["engineer"/*, "triMech", "machineMech", "mechGuard", "operator"*/, "cog", "cobbler", "autoMech"],
     UPGRADES_TIER_4: [/*"propper", "technician"*/]
 };
-Class.pen = {
+export const pen = {
     PARENT: "genericTank",
     LABEL: "Pen",
     DANGER: 6,
@@ -206,7 +206,7 @@ Class.pen = {
     UPGRADES_TIER_3: [/*"stall", "triPen", "encircler", "incarcerator", "operator", "cockatiel", */"hutch", "interner", "autoPen"],
     UPGRADES_TIER_4: [/*"fortifier", "sty"*/]
 };
-Class.wark = {
+export const wark = {
     PARENT: "genericTank",
     LABEL: "Wark",
     STAT_NAMES: statnames.trap,
@@ -439,12 +439,12 @@ for (let i = 0; i < birdTanksT3.length; i++) {
 
 };
 Class.autoAuto3.UPGRADES_TIER_4.push(...["Auto5", "Mega3", "Auto4", "Banshee", "Sniper3", "Crowbar", "Combo"].map((x) => `auto${x}`));
-Class.autoDirectordrive = makeAuto("directordrive", "Auto-Directordrive", preset.makeAuto.drive);
+export const autoDirectordrive = makeAuto("directordrive", "Auto-Directordrive", preset.makeAuto.drive);
 Class.autoDirectordrive.UPGRADES_TIER_4 = [...["mega", "triple"].map((x) => `${x}AutoDirectordrive`), ...["Directorstorm", "Overdrive", "Cruiserdrive", "Underdrive", "Spawnerdrive", "Honchodrive", "Doperdrive"].map((x) => `auto${x}`)];
 Class.autoDoper.UPGRADES_TIER_4.push(...["Brisker", "Dopeseer", "Mosey", "Overdose", "Issuer", "Junkie", "Doperdrive"].map((x) => `auto${x}`));
 Class.autoHexaTank.UPGRADES_TIER_4.push(...["OctoTank", "Cyclone", "DeathStar", "Mingler", "Combo"].map((x) => `auto${x}`));
 Class.autoSprayer.UPGRADES_TIER_4.push(...["Redistributor", "Phoenix", "Atomizer", "Focal"/*, "Frother", "Foamer"*/, "Shower"].map((x) => `auto${x}`));
-Class.baltimore = {
+export const baltimore = {
     PARENT: "genericTank",
     LABEL: "Baltimore",
     DANGER: 7,
@@ -467,7 +467,7 @@ Class.baltimore = {
     }, { delayIncrement: 0.5 }),
     UPGRADES_TIER_4: ["autoBaltimore"]
 };
-Class.bentGunner = {
+export const bentGunner = {
     PARENT: "genericTank",
     LABEL: "Bent Gunner",
     DANGER: 7,
@@ -511,7 +511,7 @@ Class.bentGunner = {
         }
     ], { delayIncrement: 1 / 6 })
 };
-Class.bentMinigun = {
+export const bentMinigun = {
     PARENT: "genericTank",
     LABEL: "Bent Minigun",
     DANGER: 7,
@@ -543,7 +543,7 @@ Class.bentMinigun = {
         }, 3, { lengthOffset: 2, delayIncrement: 1 / 3 })
     ]
 };
-Class.brisker = {
+export const brisker = {
     PARENT: "genericTank",
     LABEL: "Brisker",
     DANGER: 7,
@@ -578,7 +578,7 @@ Class.brisker = {
     ],
     UPGRADES_TIER_4: ["adderall", "briskseer", "sailor", "adrenaline", "circulator", "briskerdrive", "addict", "autoBrisker"]
 };
-Class.captain = {
+export const captain = {
     PARENT: "genericTank",
     LABEL: "Captain",
     DANGER: 7,
@@ -620,7 +620,7 @@ Class.captain = {
     ]),
     UPGRADES_TIER_4: ["autoCaptain"]
 };
-Class.cog = {
+export const cog = {
     PARENT: "genericTank",
     LABEL: "Cog",
     STAT_NAMES: statnames.trap,
@@ -659,7 +659,7 @@ Class.cog = {
         }
     ], { delayIncrement: 0.5 })
 };
-Class.combo = {
+export const combo = {
     PARENT: "genericTank",
     LABEL: "Combo",
     DANGER: 7,
@@ -684,7 +684,7 @@ Class.combo = {
     }, 3),
     UPGRADES_TIER_4: ["consolidation", "sequence", "trove", "alloy", "autoCombo"]
 };
-Class.corvette = {
+export const corvette = {
     PARENT: "genericTank",
     LABEL: "Corvette",
     DANGER: 7,
@@ -733,7 +733,7 @@ Class.corvette = {
     ],
     UPGRADES_TIER_4: ["autoCorvette", "bracer", "doubleCorvette"]
 };
-Class.courser = {
+export const courser = {
     PARENT: "genericTank",
     LABEL: "Courser",
     DANGER: 7,
@@ -771,7 +771,7 @@ Class.courser = {
     ]
     //UPGRADES_TIER_4: ["sifter", "hunter3", "autoCourser", "immolater", "scrutiner", "acquirer", "cassowary", "garroter", "lyncher", "dyadic", "megaCourser", "flicher"]
 };
-Class.crowbar = {
+export const crowbar = {
     PARENT: "genericTank",
     LABEL: "Crowbar",
     DANGER: 7,
@@ -825,12 +825,12 @@ Class.crowbar = {
     UPGRADES_TIER_4: [/*"pryer", "crank", "chisel", "lever", */"spindle", "autoCrowbar", "dualbar"/*, "spanner"*/, "wrench"]
 };
 Class.cruiserdrive.UPGRADES_TIER_4 = ["carrierdrive", "battledrive", "fortdrive", "autoCruiserdrive", "prescriber", "productiondrive", "helipad", "baltimoredrive", "moseydrive"];
-Class.defect = makeBird("tripleShot", "Defect");
+export const defect = makeBird("tripleShot", "Defect");
 Class.deviation.UPGRADES_TIER_4 = ["autoDeviation", "anomaly", "sire", "deviationdrive", "overmach", "contradictor"];
-Class.directorstorm = makeStorm("director");
+export const directorstorm = makeStorm("director");
 Class.directorstorm.UPGRADES_TIER_4 = ["vortex_AR", "overstorm", "spawnerstorm", "autoDirectorstorm", "honchostorm"/*, "downpourer"*/, "doperstorm"];
 Class.doperdrive.UPGRADES_TIER_4 = ["briskerdrive", "doperstorm", "dopeseerdrive", "moseydrive", "dosedrive", "issuerdrive", "junkiedrive", "autoDoperdrive"];
-Class.dopeseer = {
+export const dopeseer = {
     PARENT: "genericTank",
     LABEL: "Dopeseer",
     DANGER: 7,
@@ -867,7 +867,7 @@ Class.dopeseer = {
     ]),
     UPGRADES_TIER_4: ["briskseer", /*"dopelord", "shade", */"autoDopeseer", "dopeseerdrive"/*, "adjurer", "mogul", "ganger"*/]
 };
-Class.doubleFlankTwin = makeFlank({
+export const doubleFlankTwin = makeFlank({
     PARENT: "genericTank",
     DANGER: 6,
     GUNS: [
@@ -897,9 +897,9 @@ Class.doubleFlankTwin = makeFlank({
     ]
 }, 2, "Double Flank Twin", { extraStats: [g.doubleTwin] });
 Class.doubleFlankTwin.UPGRADES_TIER_4 = ["quadTwin", "tripleFlankTwin", "hewnFlankDouble", "autoDoubleFlank", "bentFlankDouble", "doubleFlankGunner", "hipwatch", "scuffler", "warkwawawark"];
-Class.doubleGunner = makeFlank("gunner", 2, "Double Gunner", { extraStats: [g.doubleTwin] });
+export const doubleGunner = makeFlank("gunner", 2, "Double Gunner", { extraStats: [g.doubleTwin] });
 Class.doubleGunner.UPGRADES_TIER_4 = ["tripleGunner", "hewnGunner", "autoDoubleGunner", "bentDoubleGunner", "doubleFlankGunner", "doubleNailgun", "doubleMachineGunner", "overdoubleGunner", "doubleBattery", "doubleRimfire", "doubleVolley", "doubleEqualizer", "doubleCorvette"];
-Class.enforcer = {
+export const enforcer = {
     PARENT: "genericTank",
     LABEL: "Enforcer",
     DANGER: 7,
@@ -931,7 +931,7 @@ Class.enforcer = {
     ]
     //UPGRADES_TIER_4: ["maverick", "examiner", "pique", "slayer", "autoEnforcer", "rifle3", "duelist", "armament", "merganser", "flicher"]
 };
-Class.equalizer = {
+export const equalizer = {
     PARENT: "genericTank",
     LABEL: "Equalizer",
     STAT_NAMES: statnames.trap,
@@ -982,7 +982,7 @@ Class.equalizer = {
         }
     ], { delayIncrement: 0.25 })
 };
-Class.expeller = {
+export const expeller = {
     PARENT: "genericTank",
     LABEL: "Expeller",
     STAT_NAMES: statnames.trap,
@@ -1014,7 +1014,7 @@ Class.expeller = {
         }
     ], { delayIncrement: 0.5 })
 };
-Class.foamer = {
+export const foamer = {
     PARENT: "genericTank",
     LABEL: "Foamer",
     DANGER: 7,
@@ -1043,7 +1043,7 @@ Class.foamer = {
         }
     ]
 };
-Class.foreman = {
+export const foreman = {
     PARENT: "genericTank",
     LABEL: "Foreman",
     DANGER: 7,
@@ -1072,7 +1072,7 @@ Class.foreman = {
     }),
     UPGRADES_TIER_4: ["autoForeman"]
 };
-Class.foundry = {
+export const foundry = {
     PARENT: "genericTank",
     LABEL: "Foundry",
     DANGER: 7,
@@ -1110,7 +1110,7 @@ Class.foundry = {
     ],
     UPGRADES_TIER_4: ["autoFoundry"]
 };
-Class.frother = {
+export const frother = {
     PARENT: "genericTank",
     LABEL: "Frother",
     DANGER: 7,
@@ -1158,7 +1158,7 @@ Class.frother = {
         }
     ]
 };
-Class.hangar = {
+export const hangar = {
     PARENT: "genericTank",
     LABEL: "Hangar",
     DANGER: 7,
@@ -1212,7 +1212,7 @@ Class.hangar = {
     UPGRADES_TIER_4: ["autoHangar", "airfield", "helipad"]
 };
 Class.honchodrive.UPGRADES_TIER_4 = ["honchostorm", "foredrive", "baltimoredrive", "foundrydrive", "bigCheesedrive", "autoHonchodrive", "junkiedrive"];
-Class.hutch = {
+export const hutch = {
     PARENT: "genericTank",
     LABEL: "Hutch",
     STAT_NAMES: statnames.trap,
@@ -1247,7 +1247,7 @@ Class.hutch = {
         }
     ], { delayIncrement: 0.5 })
 };
-Class.issuer = {
+export const issuer = {
     PARENT: "genericTank",
     LABEL: "Issuer",
     DANGER: 7,
@@ -1294,7 +1294,7 @@ Class.issuer = {
     ],
     UPGRADES_TIER_4: ["circulator", "autoIssuer", "issuerdrive"]
 };
-Class.jalopy = {
+export const jalopy = {
     PARENT: "genericTank",
     LABEL: "Jalopy",
     DANGER: 7,
@@ -1314,7 +1314,7 @@ Class.jalopy = {
     ],
     UPGRADES_TIER_4: [/*"lorry", */"contaminator"/*, "jalopyTrapper"*/, "autoJalopy"/*, "clunker"*/]
 };
-Class.junkie = {
+export const junkie = {
     PARENT: "genericTank",
     LABEL: "Junkie",
     DANGER: 7,
@@ -1349,7 +1349,7 @@ Class.junkie = {
     ],
     UPGRADES_TIER_4: ["addict", "junkiedrive", "autoJunkie"]
 };
-Class.laborer = {
+export const laborer = {
     PARENT: "genericTank",
     LABEL: "Laborer",
     DANGER: 7,
@@ -1391,7 +1391,7 @@ Class.laborer = {
     ],
     UPGRADES_TIER_4: ["autoLaborer"]
 };
-Class.megaSpawner = {
+export const megaSpawner = {
     PARENT: "genericTank",
     LABEL: "Mega Spawner",
     DANGER: 7,
@@ -1428,7 +1428,7 @@ Class.megaSpawner = {
     ],
     UPGRADES_TIER_4: ["autoMegaSpawner"]
 };
-Class.megaTrapper = {
+export const megaTrapper = {
     PARENT: "genericTank",
     LABEL: "Mega Trapper",
     DANGER: 7,
@@ -1455,7 +1455,7 @@ Class.megaTrapper = {
         }
     ]
 };
-Class.mingler = {
+export const mingler = {
     PARENT: "genericTank",
     LABEL: "Mingler",
     DANGER: 7,
@@ -1485,7 +1485,7 @@ Class.mingler = {
     ], 6, { delayIncrement: 0.5 }),
     UPGRADES_TIER_4: ["unity", "alloy", "gale", "cozen", "autoMingler"]
 };
-Class.mosey = {
+export const mosey = {
     PARENT: "genericTank",
     LABEL: "Mosey",
     DANGER: 7,
@@ -1519,7 +1519,7 @@ Class.mosey = {
     ], { delayIncrement: 0.5 }),
     UPGRADES_TIER_4: ["sailor", "autoMosey", "moseydrive"]
 };
-Class.overdose = {
+export const overdose = {
     PARENT: "genericTank",
     LABEL: "Overdose",
     DANGER: 7,
@@ -1560,7 +1560,7 @@ Class.overdose = {
     ], 2),
     UPGRADES_TIER_4: ["autoOverdose", "dosedrive", "adrenaline", "parasite", "virtuoso", "darkmatter", "ethereal", "hastener"]
 };
-Class.peashooter = makeGuard({
+export const peashooter = makeGuard({
     PARENT: "genericTank",
     GUNS: [
         {
@@ -1589,7 +1589,7 @@ Class.peashooter = makeGuard({
         }
     ]
 }, "Peashooter");
-Class.pentaseer = {
+export const pentaseer = {
     PARENT: "genericTank",
     LABEL: "Pentaseer",
     DANGER: 7,
@@ -1619,7 +1619,7 @@ Class.pentaseer = {
     }, { delayIncrement: 0.5 }),
     UPGRADES_TIER_4: ["autoPentaseer"]
 };
-Class.prober = {
+export const prober = {
     PARENT: "genericTank",
     LABEL: "Prober",
     DANGER: 7,
@@ -1656,7 +1656,7 @@ Class.prober = {
     ]
     //UPGRADES_TIER_4: ["presage", "bifold", "pilfer", "autoProber", "carnage", "megaProber", "flicher"]
 };
-Class.prodigy = {
+export const prodigy = {
     PARENT: "genericTank",
     LABEL: "Prodigy",
     DANGER: 7,
@@ -1705,7 +1705,7 @@ Class.prodigy = {
         }], 3)
     ]
 };
-Class.productionist = {
+export const productionist = {
     PARENT: "genericTank",
     LABEL: "Productionist",
     DANGER: 7,
@@ -1747,7 +1747,7 @@ Class.productionist = {
     ], { delayIncrement: 0.5 }),
     UPGRADES_TIER_4: ["autoProductionist"]
 };
-Class.quadAngle = {
+export const quadAngle = {
     PARENT: "genericTank",
     LABEL: "Quad-Angle",
     DANGER: 7,
@@ -1787,7 +1787,7 @@ Class.quadAngle = {
     }),
     UPGRADES_TIER_4: ["scrimmer", /*"aspirer", "fleeter", */"autoQuadAngle"/*, "glider", "conformer", "spoiler", "mandible", "waster"*/]
 };
-Class.queller = {
+export const queller = {
     PARENT: "genericTank",
     LABEL: "Queller",
     DANGER: 7,
@@ -1819,7 +1819,7 @@ Class.queller = {
         }
     ]
 };
-Class.railgun = {
+export const railgun = {
     PARENT: "genericTank",
     LABEL: "Railgun",
     DANGER: 7,
@@ -1855,7 +1855,7 @@ Class.railgun = {
     ],
     UPGRADES_TIER_4: []
 };
-Class.rimfire = {
+export const rimfire = {
     PARENT: "genericTank",
     LABEL: "Rimfire",
     DANGER: 7,
@@ -1896,7 +1896,7 @@ Class.rimfire = {
         }
     ]
 };
-Class.rocketeer = {
+export const rocketeer = {
     PARENT: "genericTank",
     LABEL: "Rocketeer",
     DANGER: 7,
@@ -1924,10 +1924,10 @@ Class.rocketeer = {
     ]
 };
 Class.shower.UPGRADES_TIER_4.push("humidifier", "saturater", "mizzler", "suds", "douser", "autoShower");
-Class.sniper3 = makeRadialAuto("sniper3gun", { isTurret: true, danger: 7, size: 13, label: "Sniper-3", body: { SPEED: 11 / 15 * base.SPEED, FOV: 1.25 * base.FOV } });
+export const sniper3 = makeRadialAuto("sniper3gun", { isTurret: true, danger: 7, size: 13, label: "Sniper-3", body: { SPEED: 11 / 15 * base.SPEED, FOV: 1.25 * base.FOV } });
 Class.sniper3.UPGRADES_TIER_4 = [/*"assassin3", "creeper", "sniper5", "phantom", "lever", */"autoSniper3", "alloy"/*, "rifle3", "hunter3"*/];
 Class.spawnerdrive.UPGRADES_TIER_4 = ["spawnerstorm", "factorydrive", "autoSpawnerdrive", "megaSpawnerdrive", "productiondrive", "captaindrive", "airfield", "labordrive", "foundrydrive", "issuerdrive"];
-Class.splitShot = {
+export const splitShot = {
     PARENT: "genericTank",
     LABEL: "Split Shot",
     DANGER: 7,
@@ -1970,11 +1970,11 @@ Class.splitShot = {
         }
     ]
 };
-Class.triHealer = makeFlank("healer", 3, "Tri-Healer", { extraStats: [g.flankGuard] });
+export const triHealer = makeFlank("healer", 3, "Tri-Healer", { extraStats: [g.flankGuard] });
 Class.triHealer.UPGRADES_TIER_4 = ["hexaHealer"];
-Class.triMachine = makeFlank("machineTrapper", 3, "Tri-Machine", { extraStats: [g.flankGuard] });
+export const triMachine = makeFlank("machineTrapper", 3, "Tri-Machine", { extraStats: [g.flankGuard] });
 Class.underdrive.UPGRADES_TIER_4 = ["necrodrive", "hexer", "autoUnderdrive", "infestordrive", "pentadrive"];
-Class.volley = {
+export const volley = {
     PARENT: "genericTank",
     LABEL: "Volley",
     DANGER: 7,
@@ -2004,7 +2004,7 @@ Class.volley = {
         }
     ], { delayIncrement: 0.25 })
 };
-Class.waarrk = {
+export const waarrk = {
     PARENT: "genericTank",
     LABEL: "Waarrk",
     DANGER: 6,
@@ -2057,9 +2057,9 @@ Class.waarrk = {
         }
     ]
 };
-Class.warkwark = makeFlank("wark", 2, "Warkwark", { extraStats: [g.doubleTwin] });
+export const warkwark = makeFlank("wark", 2, "Warkwark", { extraStats: [g.doubleTwin] });
 Class.warkwark.UPGRADES_TIER_4 = ["warkwarkwark", "warkwawarkrk", "autoWarkwark", "waarrkwaarrk", "warkwawawark", "doubleEqualizer", "guardrail", "sealer", "setup"];
-Class.zipper = {
+export const zipper = {
     PARENT: "genericTank",
     LABEL: "Zipper",
     DANGER: 7,
@@ -2095,7 +2095,7 @@ Class.zipper = {
     UPGRADES_TIER_4: ["autoZipper"]
 };
 
-Class.integrator = makeDope("triAngle", "Integrator", { ...preset.hybrid, renderBehind: true });
+export const integrator = makeDope("triAngle", "Integrator", { ...preset.hybrid, renderBehind: true });
 
 
 // Tier 4 (Level 60)
@@ -2264,7 +2264,7 @@ for (let i = 0; i < hybridTanksT4.length; i++) {
     Class[typeDirector] = makeOver(type, director, preset.hybrid);
 };
 
-Class.actuary = {
+export const actuary = {
     PARENT: "genericHealer",
     LABEL: "Actuary",
     BODY: Class.minigun.BODY,
@@ -2289,7 +2289,7 @@ Class.actuary = {
         }
     ], 3, { lengthOffset: 2, delayIncrement: 1 / 3 })
 };
-Class.adderall = {
+export const adderall = {
     PARENT: "genericTank",
     LABEL: "Adderall",
     DANGER: 8,
@@ -2323,7 +2323,7 @@ Class.adderall = {
         }
     ]
 };
-Class.addict = {
+export const addict = {
     PARENT: "genericTank",
     LABEL: "Addict",
     DANGER: 8,
@@ -2357,7 +2357,7 @@ Class.addict = {
         }
     ]
 };
-Class.adrenaline = {
+export const adrenaline = {
     PARENT: "genericTank",
     LABEL: "Adrenaline",
     DANGER: 8,
@@ -2397,7 +2397,7 @@ Class.adrenaline = {
         }
     ], 2)
 };
-Class.alloy = {
+export const alloy = {
     PARENT: "genericTank",
     LABEL: "Alloy",
     DANGER: 8,
@@ -2449,17 +2449,17 @@ Class.alloy = {
         }
     }, 3)
 };
-Class.autoCruiserdrive = makeAuto("cruiserdrive", "Auto-Cruiserdrive", preset.makeAuto.swarmdrive);
-Class.autoDirectorstorm = makeAuto("directorstorm", "Auto-Directorstorm", preset.makeAuto.storm);
-Class.autoDoperdrive = makeAuto("doperdrive", "Auto-Doperdrive", preset.makeAuto.drive);
-Class.autoDoubleFlank = makeAuto("doubleFlankTwin", "Auto-Double Flank");
-Class.autoHonchodrive = makeAuto("honchodrive", "Auto-Honchodrive", preset.makeAuto.drive);
-Class.autoOverdrive = makeAuto("overdrive", "Auto-Overdrive", preset.makeAuto.drive);
-Class.autoSpawnerdrive = makeAuto("spawnerdrive", "Auto-Spawnerdrive", preset.makeAuto.drive);
-Class.autoTriple = makeAuto("tripleTwin", "Auto-Triple");
-Class.autoUnderdrive = makeAuto("underdrive", "Auto-Underdrive", preset.makeAuto.drive);
-Class.avian = makeBird("single", "Avian");
-Class.battletrapper = makeBattle({
+export const autoCruiserdrive = makeAuto("cruiserdrive", "Auto-Cruiserdrive", preset.makeAuto.swarmdrive);
+export const autoDirectorstorm = makeAuto("directorstorm", "Auto-Directorstorm", preset.makeAuto.storm);
+export const autoDoperdrive = makeAuto("doperdrive", "Auto-Doperdrive", preset.makeAuto.drive);
+export const autoDoubleFlank = makeAuto("doubleFlankTwin", "Auto-Double Flank");
+export const autoHonchodrive = makeAuto("honchodrive", "Auto-Honchodrive", preset.makeAuto.drive);
+export const autoOverdrive = makeAuto("overdrive", "Auto-Overdrive", preset.makeAuto.drive);
+export const autoSpawnerdrive = makeAuto("spawnerdrive", "Auto-Spawnerdrive", preset.makeAuto.drive);
+export const autoTriple = makeAuto("tripleTwin", "Auto-Triple");
+export const autoUnderdrive = makeAuto("underdrive", "Auto-Underdrive", preset.makeAuto.drive);
+export const avian = makeBird("single", "Avian");
+export const battletrapper = makeBattle({
     PARENT: "genericTank",
     LABEL: "Trapper",
     DANGER: 6,
@@ -2490,7 +2490,7 @@ Class.battletrapper = makeBattle({
         }
     ]
 });
-Class.bentDoubleGunner = makeFlank({
+export const bentDoubleGunner = makeFlank({
     PARENT: "genericTank",
     DANGER: 7,
     GUNS: weaponMirror([
@@ -2533,9 +2533,9 @@ Class.bentDoubleGunner = makeFlank({
         }
     ], { delayIncrement: 1 / 6 })
 }, 2, "Bent Double Gunner", { extraStats: [g.doubleTwin] });
-Class.bentDoubleMinigun = makeFlank("bentMinigun", 2, "Bent Double Minigun", { extraStats: [g.doubleTwin] });
+export const bentDoubleMinigun = makeFlank("bentMinigun", 2, "Bent Double Minigun", { extraStats: [g.doubleTwin] });
 Class.bentDoubleMinigun.BODY = { ...Class.bentMinigun.BODY, SPEED: base.SPEED * 14 / 15 };
-Class.bentFlankDouble = makeFlank({
+export const bentFlankDouble = makeFlank({
     PARENT: "genericTank",
     DANGER: 7,
     GUNS: [
@@ -2554,8 +2554,8 @@ Class.bentFlankDouble = makeFlank({
         ...Class.tripleShot.GUNS
     ]
 }, 2, "Bent Flank Double", { extraStats: [g.doubleTwin] });
-Class.bentTriple = makeFlank("tripleShot", 3, "Bent Triple", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
-Class.bracer = {
+export const bentTriple = makeFlank("tripleShot", 3, "Bent Triple", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
+export const bracer = {
     PARENT: "genericTank",
     LABEL: "Bracer",
     DANGER: 8,
@@ -2609,7 +2609,7 @@ Class.bracer = {
         }
     ]
 };
-Class.briskseer = {
+export const briskseer = {
     PARENT: "genericTank",
     LABEL: "Briskseer",
     DANGER: 8,
@@ -2645,7 +2645,7 @@ Class.briskseer = {
         }
     ])
 };
-Class.bruiser = {
+export const bruiser = {
     PARENT: "genericTank",
     LABEL: "Bruiser",
     DANGER: 8,
@@ -2669,8 +2669,8 @@ Class.bruiser = {
         }
     ]
 };
-Class.canvasser = makeFlank(makeFlank("hunter", 3, "Canvasser"), 2, "Canvasser", { delayIncrement: 0.5 });
-Class.captrapper = makeCap({
+export const canvasser = makeFlank(makeFlank("hunter", 3, "Canvasser"), 2, "Canvasser", { delayIncrement: 0.5 });
+export const captrapper = makeCap({
     PARENT: "genericTank",
     LABEL: "Trapper",
     DANGER: 6,
@@ -2701,7 +2701,7 @@ Class.captrapper = makeCap({
         }
     ]
 });
-Class.central = {
+export const central = {
     PARENT: "genericTank",
     LABEL: "Central",
     DANGER: 8,
@@ -2740,7 +2740,7 @@ Class.central = {
         }
     ]
 };
-Class.circulator = {
+export const circulator = {
     PARENT: "genericTank",
     LABEL: "Circulator",
     DANGER: 8,
@@ -2786,7 +2786,7 @@ Class.circulator = {
         }
     ]
 };
-Class.cleft = makeFlank({
+export const cleft = makeFlank({
     PARENT: "genericTank",
     DANGER: 7,
     GUNS: weaponMirror([
@@ -2815,7 +2815,7 @@ Class.cleft = makeFlank({
         }
     ], { delayIncrement: 0.5 })
 }, 2, "Cleft", { extraStats: [g.doubleTwin] });
-Class.cleft_old = {
+export const cleft_old = {
     PARENT: "genericTank",
     LABEL: "Cleft",
     DANGER: 8,
@@ -2871,7 +2871,7 @@ Class.cleft_old = {
         }
     ]
 };
-Class.coordinator = {
+export const coordinator = {
     PARENT: "genericTank",
     LABEL: "Coordinator",
     STAT_NAMES: statnames.drone,
@@ -2903,7 +2903,7 @@ Class.coordinator = {
         }
     ]
 };
-Class.conductor = {
+export const conductor = {
     PARENT: "genericTank",
     LABEL: "Conductor",
     DANGER: 8,
@@ -2933,7 +2933,7 @@ Class.conductor = {
         }
     }, 2)
 };
-Class.conjurer = {
+export const conjurer = {
     PARENT: "genericTank",
     LABEL: "Conjurer",
     DANGER: 8,
@@ -2964,7 +2964,7 @@ Class.conjurer = {
         }
     ], 3)
 };
-Class.consolidation = {
+export const consolidation = {
     PARENT: "genericTank",
     LABEL: "Consolidation",
     DANGER: 8,
@@ -2988,13 +2988,13 @@ Class.consolidation = {
         }
     }, 4)
 };
-Class.integratordrive = makeDrive("integrator");
-Class.autoIntegrator = makeAuto("integrator");
-Class.overangle = makeDope("triAngle", "Overangle", { angle: 90 });
-Class.pug = makeDope("fighter", "Pug", { ...preset.hybrid, renderBehind: true });
-Class.skater = makeDope("surfer", "Skater", { ...preset.hybrid, renderBehind: true });
-Class.conformer = makeDope("quadAngle", "Conformer", { ...preset.hybrid, renderBehind: true });
-Class.assimilator = {
+export const integratordrive = makeDrive("integrator");
+export const autoIntegrator = makeAuto("integrator");
+export const overangle = makeDope("triAngle", "Overangle", { angle: 90 });
+export const pug = makeDope("fighter", "Pug", { ...preset.hybrid, renderBehind: true });
+export const skater = makeDope("surfer", "Skater", { ...preset.hybrid, renderBehind: true });
+export const conformer = makeDope("quadAngle", "Conformer", { ...preset.hybrid, renderBehind: true });
+export const assimilator = {
     PARENT: "genericTank",
     LABEL: "Assimilator",
     DANGER: 7,
@@ -3045,7 +3045,7 @@ Class.assimilator = {
         ...Class.triAngle.GUNS
     ]
 };
-Class.consolidator = {
+export const consolidator = {
     PARENT: "genericTank",
     LABEL: "Consolidator",
     DANGER: 7,
@@ -3091,7 +3091,7 @@ Class.consolidator = {
         ...Class.triAngle.GUNS
     ]
 };
-Class.hightailer = {
+export const hightailer = {
     PARENT: "genericTank",
     LABEL: "Hightailer",
     DANGER: 7,
@@ -3129,7 +3129,7 @@ Class.hightailer = {
         ...Class.booster.GUNS
     ]
 };
-Class.controller = {
+export const controller = {
     PARENT: "genericTank",
     LABEL: "Controller",
     DANGER: 8,
@@ -3165,7 +3165,7 @@ Class.controller = {
         }
     ]
 };
-Class.coop = makeAuto({
+export const coop = makeAuto({
     PARENT: "genericTank",
     LABEL: "Pen",
     DANGER: 7,
@@ -3218,7 +3218,7 @@ Class.coop = makeAuto({
         }
     ], 3)
 }, "Coop");
-Class.cozen = makeAuto(makeFlank({
+export const cozen = makeAuto(makeFlank({
     PARENT: "genericTank",
     STAT_NAMES: statnames.mixed,
     GUNS: [
@@ -3237,8 +3237,8 @@ Class.cozen = makeAuto(makeFlank({
         ...Class.trapper.GUNS
     ]
 }, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Cozen");
-Class.custodian = makeGuard("single", "Custodian");
-Class.dam = {
+export const custodian = makeGuard("single", "Custodian");
+export const dam = {
     PARENT: "genericTank",
     LABEL: "Dam",
     STAT_NAMES: statnames.mixed,
@@ -3296,7 +3296,7 @@ Class.dam = {
         ], { delayIncrement: 0.5 })
     ]
 };
-Class.darkmatter = {
+export const darkmatter = {
     PARENT: "genericTank",
     LABEL: "Darkmatter",
     DANGER: 8,
@@ -3335,7 +3335,7 @@ Class.darkmatter = {
         }
     ], 4, { delayIncrement: 0.75 })
 };
-Class.decaTank = {
+export const decaTank = {
     PARENT: "genericTank",
     LABEL: "Deca Tank",
     DANGER: 8,
@@ -3365,7 +3365,7 @@ Class.decaTank = {
         }
     ], 5)
 };
-Class.demise = {
+export const demise = {
     PARENT: "genericTank",
     LABEL: "Demise",
     DANGER: 8,
@@ -3394,7 +3394,7 @@ Class.demise = {
         }
     ], 4)
 };
-Class.designer = makeAuto({
+export const designer = makeAuto({
     // Must be defined manually to preserve visual layering
     PARENT: "genericTank",
     DANGER: 8,
@@ -3423,7 +3423,7 @@ Class.designer = makeAuto({
         }
     ], 3)
 }, "Designer");
-Class.doctor = {
+export const doctor = {
     PARENT: "genericHealer",
     LABEL: "Doctor",
     STAT_NAMES: statnames.drone,
@@ -3439,8 +3439,8 @@ Class.doctor = {
         }
     ]
 };
-Class.doperstorm = makeStorm("doper");
-Class.doubleCorvette = makeFlank({
+export const doperstorm = makeStorm("doper");
+export const doubleCorvette = makeFlank({
     PARENT: "genericTank",
     LABEL: "Corvette",
     DANGER: 7,
@@ -3488,7 +3488,7 @@ Class.doubleCorvette = makeFlank({
     ],
     UPGRADES_TIER_4: ["autoCorvette", "bracer", "doubleCorvette"]
 }, 2, "Double Corvette", { extraStats: [g.doubleTwin] });
-Class.doubleFlankGunner = {
+export const doubleFlankGunner = {
     PARENT: "genericTank",
     LABEL: "Double Flank Gunner",
     DANGER: 8,
@@ -3517,7 +3517,7 @@ Class.doubleFlankGunner = {
         ...Class.doubleGunner.GUNS
     ]
 };
-Class.doubleSpreadshot = makeFlank({
+export const doubleSpreadshot = makeFlank({
     PARENT: "genericTank",
     DANGER: 7,
     GUNS: [
@@ -3589,7 +3589,7 @@ Class.doubleSpreadshot = makeFlank({
         }
     ]
 }, 2, "Double Spreadshot", { extraStats: [g.doubleTwin] });
-Class.dualbar = {
+export const dualbar = {
     PARENT: "genericTank",
     LABEL: "Dualbar",
     DANGER: 8,
@@ -3646,7 +3646,7 @@ Class.dualbar = {
         }
     ], 2)
 };
-Class.duo = {
+export const duo = {
     PARENT: "genericTank",
     LABEL: "Duo",
     DANGER: 8,
@@ -3671,7 +3671,7 @@ Class.duo = {
         }
     ]
 };
-Class.dustStorm = {
+export const dustStorm = {
     PARENT: "genericTank",
     LABEL: "Dust Storm",
     DANGER: 8,
@@ -3729,7 +3729,7 @@ Class.dustStorm = {
         }
     ], 3, { delayIncrement: 0.5 })
 };
-Class.ethereal = {
+export const ethereal = {
     PARENT: "genericTank",
     LABEL: "Ethereal",
     DANGER: 8,
@@ -3768,9 +3768,9 @@ Class.ethereal = {
         }
     ]
 };
-Class.fenghuang = makeBird("focal", "Fenghuang");
-Class.flexedDouble = makeFlank("pentaShot", 2, "Flexed Double", { extraStats: [g.doubleTwin] });
-Class.foretrapper = makeFore({
+export const fenghuang = makeBird("focal", "Fenghuang");
+export const flexedDouble = makeFlank("pentaShot", 2, "Flexed Double", { extraStats: [g.doubleTwin] });
+export const foretrapper = makeFore({
     PARENT: "genericTank",
     LABEL: "Trapper",
     DANGER: 6,
@@ -3801,7 +3801,7 @@ Class.foretrapper = makeFore({
         }
     ]
 });
-Class.gadgetGun = {
+export const gadgetGun = {
     PARENT: "genericTank",
     LABEL: "Gadget Gun",
     DANGER: 8,
@@ -3827,7 +3827,7 @@ Class.gadgetGun = {
         }
     ]
 };
-Class.gale = {
+export const gale = {
     PARENT: "genericTank",
     LABEL: "Gale",
     DANGER: 8,
@@ -3879,8 +3879,8 @@ Class.gale = {
         }
     ], 4)
 };
-Class.guardrail = makeFlank("hutch", 2, "Guardrail", { extraStats: [g.doubleTwin] });
-Class.handler = {
+export const guardrail = makeFlank("hutch", 2, "Guardrail", { extraStats: [g.doubleTwin] });
+export const handler = {
     PARENT: "genericTank",
     LABEL: "Handler",
     DANGER: 8,
@@ -3923,8 +3923,8 @@ Class.handler = {
         }
     ]
 };
-Class.harpy = makeGunner("falcon", "Harpy", { gunLength: 20, noDeco: true, renderBehind: true });
-Class.hastener = {
+export const harpy = makeGunner("falcon", "Harpy", { gunLength: 20, noDeco: true, renderBehind: true });
+export const hastener = {
     PARENT: "genericTank",
     LABEL: "Hastener",
     DANGER: 8,
@@ -3964,7 +3964,7 @@ Class.hastener = {
         }
     ], { delayIncrement: 0.5 })
 };
-Class.hewnFlankDouble = {
+export const hewnFlankDouble = {
     PARENT: "genericTank",
     LABEL: "Hewn Flank Double",
     DANGER: 8,
@@ -4006,7 +4006,7 @@ Class.hewnFlankDouble = {
         }, { delayIncrement: 0.5 }), 2)
     ]
 };
-Class.hewnGunner = {
+export const hewnGunner = {
     PARENT: "genericTank",
     LABEL: "Hewn Gunner",
     DANGER: 8,
@@ -4066,7 +4066,7 @@ Class.hewnGunner = {
         ], { delayIncrement: 0.25 }), 2)
     ]
 };
-Class.hewnTriple = {
+export const hewnTriple = {
     PARENT: "genericTank",
     LABEL: "Hewn Triple",
     DANGER: 8,
@@ -4125,8 +4125,8 @@ Class.hewnTriple = {
         }
     ]
 };
-Class.hexaHealer = makeFlank("healer", 6, "Hexa-Healer", { extraStats: [g.flankGuard] });
-Class.hexaHealer = {
+export const hexaHealer = makeFlank("healer", 6, "Hexa-Healer", { extraStats: [g.flankGuard] });
+export const hexaHealer = {
     PARENT: "genericHealer",
     LABEL: "Hexa-Healer",
     GUNS: weaponArray([
@@ -4172,7 +4172,7 @@ Class.hexaHealer = {
         }
     ], 3)
 };
-Class.hexaMachine = makeAuto(makeFlank({
+export const hexaMachine = makeAuto(makeFlank({
     PARENT: "genericTank",
     STAT_NAMES: statnames.trap,
     GUNS: [
@@ -4198,7 +4198,7 @@ Class.hexaMachine = makeAuto(makeFlank({
         }
     ]
 }, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Hexa-Machine");
-Class.hexaMech = makeAuto(makeFlank({
+export const hexaMech = makeAuto(makeFlank({
     PARENT: "genericTank",
     STAT_NAMES: statnames.trap,
     GUNS: [
@@ -4260,7 +4260,7 @@ Class.hexaMech = makeAuto(makeFlank({
         }
     ]
 }, 3, "", { extraStats: [g.hexaTrapper], danger: 7 }), "Hexa-Mech");
-Class.hexaTrapGuard = makeAuto({
+export const hexaTrapGuard = makeAuto({
     PARENT: "genericTank",
     DANGER: 7,
     STAT_NAMES: statnames.mixed,
@@ -4349,7 +4349,7 @@ Class.hexaTrapGuard = makeAuto({
         ], { delayOverflow: true })
     ]
 }, "Hexa-Trap Guard");
-Class.hipwatch = {
+export const hipwatch = {
     PARENT: "genericTank",
     LABEL: "Hipwatch",
     DANGER: 8,
@@ -4364,8 +4364,8 @@ Class.hipwatch = {
         }
     }, 2)
 };
-Class.honchostorm = makeStorm("honcho");
-Class.injection = {
+export const honchostorm = makeStorm("honcho");
+export const injection = {
     PARENT: "genericHealer",
     LABEL: "Injection",
     BODY: Class.hunter.BODY,
@@ -4409,7 +4409,7 @@ Class.injection = {
         }
     ]
 };
-Class.inspector = {
+export const inspector = {
     PARENT: "genericTank",
     LABEL: "Inspector",
     DANGER: 8,
@@ -4435,7 +4435,7 @@ Class.inspector = {
         }
     })
 };
-Class.intern = {
+export const intern = {
     PARENT: "genericHealer",
     LABEL: "Intern",
     BODY: Class.assassin.BODY,
@@ -4460,7 +4460,7 @@ Class.intern = {
         }
     ]
 };
-Class.leader = {
+export const leader = {
     PARENT: "genericTank",
     LABEL: "Leader",
     DANGER: 8,
@@ -4488,11 +4488,11 @@ Class.leader = {
         }
     ]
 };
-Class.marine = makeGunner("ranger", "Marine");
-Class.megaAutoDirectordrive = makeAuto("directordrive", "Mega Auto-Directordrive", preset.makeAuto.driveMega);
-Class.megaAutoDouble = makeAuto("doubleTwin", "Mega Auto-Double", preset.makeAuto.mega);
-Class.megaHexaTrapper = makeAuto(makeFlank("trapper", 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Mega Auto-Hexa-Trapper", preset.makeAuto.mega);
-Class.minister = {
+export const marine = makeGunner("ranger", "Marine");
+export const megaAutoDirectordrive = makeAuto("directordrive", "Mega Auto-Directordrive", preset.makeAuto.driveMega);
+export const megaAutoDouble = makeAuto("doubleTwin", "Mega Auto-Double", preset.makeAuto.mega);
+export const megaHexaTrapper = makeAuto(makeFlank("trapper", 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Mega Auto-Hexa-Trapper", preset.makeAuto.mega);
+export const minister = {
     PARENT: "genericTank",
     LABEL: "Minister",
     DANGER: 8,
@@ -4519,7 +4519,7 @@ Class.minister = {
         }
     ]
 };
-Class.mono = {
+export const mono = {
     PARENT: "genericTank",
     LABEL: "Mono",
     DANGER: 8,
@@ -4550,7 +4550,7 @@ Class.mono = {
         }
     ]
 };
-Class.oasis = makeAuto({
+export const oasis = makeAuto({
     PARENT: "genericTank",
     LABEL: "Prodigy",
     DANGER: 7,
@@ -4601,8 +4601,8 @@ Class.oasis = makeAuto({
     ]
 
 }, "Oasis");
-Class.octoTrapper = makeAuto(makeFlank("trapper", 8, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Octo-Trapper");
-Class.ointment = {
+export const octoTrapper = makeAuto(makeFlank("trapper", 8, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Octo-Trapper");
+export const ointment = {
     PARENT: "genericHealer",
     LABEL: "Ointment",
     BODY: Class.rifle.BODY,
@@ -4633,7 +4633,7 @@ Class.ointment = {
         }
     ]
 };
-Class.orbitalStrike = {
+export const orbitalStrike = {
     PARENT: "genericTank",
     LABEL: "Orbital Strike",
     DANGER: 8,
@@ -4662,7 +4662,7 @@ Class.orbitalStrike = {
         }
     ], 3)
 };
-Class.overdoubleGunner = makeOver({
+export const overdoubleGunner = makeOver({
     PARENT: "genericTank",
     DANGER: 7,
     BODY: Class.overgunner.BODY,
@@ -4686,10 +4686,10 @@ Class.overdoubleGunner = makeOver({
         }
     ], 2)
 }, "Overdouble Gunner", { angle: 90, renderBehind: true });
-Class.overdoubleTwin = makeOver("doubleTwin", "Overdouble Twin", { angle: 90, renderBehind: true });
-Class.overnailer = makeOver("nailgun", "Overnailer");
-Class.overstorm = makeStorm("overseer", "Overstorm");
-Class.parasite = {
+export const overdoubleTwin = makeOver("doubleTwin", "Overdouble Twin", { angle: 90, renderBehind: true });
+export const overnailer = makeOver("nailgun", "Overnailer");
+export const overstorm = makeStorm("overseer", "Overstorm");
+export const parasite = {
     PARENT: "genericTank",
     LABEL: "Parasite",
     DANGER: 8,
@@ -4730,7 +4730,7 @@ Class.parasite = {
         }
     ]), 2)
 };
-Class.physician = {
+export const physician = {
     PARENT: "genericSmasher",
     LABEL: "Physician",
     HEALING_TANK: true,
@@ -4755,7 +4755,7 @@ Class.physician = {
         }
     ]
 };
-Class.protector = {
+export const protector = {
     PARENT: "genericTank",
     LABEL: "Protector",
     DANGER: 8,
@@ -4794,8 +4794,8 @@ Class.protector = {
         }
     ]
 };
-Class.quadTwin = makeFlank("twin", 4, "Quad Twin", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
-Class.quintuplet = {
+export const quadTwin = makeFlank("twin", 4, "Quad Twin", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
+export const quintuplet = {
     PARENT: "genericTank",
     LABEL: "Quintuplet",
     DANGER: 8,
@@ -4836,8 +4836,8 @@ Class.quintuplet = {
         }
     ]
 };
-Class.ransacker = makeGuard("rifle", "Ransacker");
-Class.refuge = makeAuto({
+export const ransacker = makeGuard("rifle", "Ransacker");
+export const refuge = makeAuto({
     PARENT: "genericTank",
     DANGER: 7,
     STAT_NAMES: statnames.mixed,
@@ -4880,7 +4880,7 @@ Class.refuge = makeAuto({
         }, 3, { delayIncrement: 1 / 3 })
     ]
 }, "Refuge");
-Class.ruination = {
+export const ruination = {
     PARENT: "genericTank",
     LABEL: "Ruination",
     DANGER: 8,
@@ -4907,7 +4907,7 @@ Class.ruination = {
         ], 2, { delayIncrement: 0.5 })
     ], 3)
 };
-Class.sailor = {
+export const sailor = {
     PARENT: "genericTank",
     LABEL: "Sailor",
     DANGER: 8,
@@ -4940,7 +4940,7 @@ Class.sailor = {
         }
     ], { delayIncrement: 0.5 })
 };
-Class.scatterer = {
+export const scatterer = {
     PARENT: "genericTank",
     LABEL: "Scatterer",
     DANGER: 8,
@@ -4972,7 +4972,7 @@ Class.scatterer = {
         }
     ]
 };
-Class.scrimmer = {
+export const scrimmer = {
     PARENT: "genericTank",
     LABEL: "Scrimmer",
     DANGER: 8,
@@ -5001,7 +5001,7 @@ Class.scrimmer = {
     ],
     GUNS: Class.triAngle.GUNS
 };
-Class.scuffler = makeFlank({
+export const scuffler = makeFlank({
     PARENT: "genericTank",
     DANGER: 7,
     GUNS: [
@@ -5029,8 +5029,8 @@ Class.scuffler = makeFlank({
         }, { delayIncrement: 0.5 })
     ]
 }, 2, "Scuffler", { extraStats: [g.doubleTwin] });
-Class.sealer = makeFlank("cog", 2, "Sealer", { extraStats: [g.doubleTwin] });
-Class.sequence = {
+export const sealer = makeFlank("cog", 2, "Sealer", { extraStats: [g.doubleTwin] });
+export const sequence = {
     PARENT: "genericTank",
     LABEL: "Sequence",
     DANGER: 8,
@@ -5054,8 +5054,8 @@ Class.sequence = {
         }
     }, 3)
 };
-Class.setup = makeFlank("expeller", 2, "Setup", { extraStats: [g.doubleTwin] });
-Class.sharpshooter = {
+export const setup = makeFlank("expeller", 2, "Setup", { extraStats: [g.doubleTwin] });
+export const sharpshooter = {
     PARENT: "genericTank",
     LABEL: "Sharpshooter",
     DANGER: 8,
@@ -5081,7 +5081,7 @@ Class.sharpshooter = {
         }
     ]
 };
-Class.skewnDouble = {
+export const skewnDouble = {
     PARENT: "genericTank",
     LABEL: "Skewn Double",
     DANGER: 8,
@@ -5125,9 +5125,9 @@ Class.skewnDouble = {
         }, { delayIncrement: 0.5 }), 2)
     ]
 };
-Class.spawnerstorm = makeStorm("spawner", "Spawnerstorm", "minion");
-Class.splitDouble = makeFlank("splitShot", 2, "Split Double", { extraStats: [g.doubleTwin] });
-Class.superintendent = {
+export const spawnerstorm = makeStorm("spawner", "Spawnerstorm", "minion");
+export const splitDouble = makeFlank("splitShot", 2, "Split Double", { extraStats: [g.doubleTwin] });
+export const superintendent = {
     PARENT: "genericTank",
     LABEL: "Superintendent",
     DANGER: 8,
@@ -5150,8 +5150,8 @@ Class.superintendent = {
         }
     }, { delayIncrement: 0.5 })
 };
-Class.tailer = makeGunner("stalker", "Tailer");
-Class.tempest_AR = {
+export const tailer = makeGunner("stalker", "Tailer");
+export const tempest_AR = {
     PARENT: "genericTank",
     LABEL: "Tempest",
     DANGER: 8,
@@ -5195,9 +5195,9 @@ Class.tempest_AR = {
         }
     ], 6)
 };
-Class.ternion = makeFlank("single", 3, "Ternion", { extraStats: [g.flankGuard] });
+export const ternion = makeFlank("single", 3, "Ternion", { extraStats: [g.flankGuard] });
 Class.ternion.BODY = Class.flankGuard.BODY;
-Class.tornado_AR = {
+export const tornado_AR = {
     PARENT: "genericTank",
     LABEL: "Tornado",
     DANGER: 8,
@@ -5250,7 +5250,7 @@ Class.tornado_AR = {
         }
     ], 3)
 };
-Class.tricker = {
+export const tricker = {
     PARENT: "genericTank",
     LABEL: "Tricker",
     STAT_NAMES: statnames.trap,
@@ -5285,9 +5285,9 @@ Class.tricker = {
         }
     ]
 };
-Class.tripleAutoDirectordrive = makeAuto("directordrive", "Triple Auto-Directordrive", preset.makeAuto.driveTriple);
-Class.tripleAutoDouble = makeAuto("doubleTwin", "Triple Auto-Double", preset.makeAuto.triple);
-Class.tripleFlankTwin = makeFlank({
+export const tripleAutoDirectordrive = makeAuto("directordrive", "Triple Auto-Directordrive", preset.makeAuto.driveTriple);
+export const tripleAutoDouble = makeAuto("doubleTwin", "Triple Auto-Double", preset.makeAuto.triple);
+export const tripleFlankTwin = makeFlank({
     PARENT: "genericTank",
     DANGER: 7,
     GUNS: [
@@ -5316,9 +5316,9 @@ Class.tripleFlankTwin = makeFlank({
         }, { delayIncrement: 0.5 })
     ]
 }, 3, "Triple Flank Twin", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin] });
-Class.tripleGunner = makeFlank("gunner", 3, "Triple Gunner", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
-Class.tripleHexaTrapper = makeAuto(makeFlank("trapper", 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Triple Auto-Hexa-Trapper", preset.makeAuto.triple);
-Class.trove = {
+export const tripleGunner = makeFlank("gunner", 3, "Triple Gunner", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
+export const tripleHexaTrapper = makeAuto(makeFlank("trapper", 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Triple Auto-Hexa-Trapper", preset.makeAuto.triple);
+export const trove = {
     PARENT: "genericTank",
     LABEL: "Trove",
     DANGER: 8,
@@ -5444,7 +5444,7 @@ Class.trove = {
         }
     }, 4)
 };
-Class.unity = {
+export const unity = {
     PARENT: "genericTank",
     LABEL: "Unity",
     DANGER: 8,
@@ -5487,7 +5487,7 @@ Class.unity = {
         ], 3)
     ]
 };
-Class.virtuoso = {
+export const virtuoso = {
     PARENT: "genericTank",
     LABEL: "Virtuoso",
     DANGER: 8,
@@ -5547,8 +5547,8 @@ Class.virtuoso = {
         }], 3)
     ]
 };
-Class.vortex_AR = makeVortex("director", "Vortex");
-Class.vulcan = {
+export const vortex_AR = makeVortex("director", "Vortex");
+export const vulcan = {
     PARENT: "genericTank",
     LABEL: "Vulcan",
     DANGER: 8,
@@ -5606,9 +5606,9 @@ Class.vulcan = {
         }
     ]
 };
-Class.waarrkwaarrk = makeFlank("waarrk", 2, "Waarrkwaarrk", { extraStats: [g.doubleTwin] });
-Class.warkwarkwark = makeFlank("wark", 3, "Warkwarkwark", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
-Class.warkwawarkrk = {
+export const waarrkwaarrk = makeFlank("waarrk", 2, "Waarrkwaarrk", { extraStats: [g.doubleTwin] });
+export const warkwarkwark = makeFlank("wark", 3, "Warkwarkwark", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
+export const warkwawarkrk = {
     PARENT: "genericTank",
     LABEL: "Warkwawarkrk",
     STAT_NAMES: statnames.trap,
@@ -5666,7 +5666,7 @@ Class.warkwawarkrk = {
         ], { delayIncrement: 0.5 }), 2)
     ]
 };
-Class.warkwawawark = {
+export const warkwawawark = {
     PARENT: "genericTank",
     LABEL: "Warkwawawark",
     DANGER: 8,
@@ -5698,7 +5698,7 @@ Class.warkwawawark = {
         ...Class.warkwark.GUNS
     ]
 };
-Class.whirlwind_AR = /*makeAuto(*/{
+export const whirlwind_AR = /*makeAuto(*/{
     PARENT: "genericTank",
     LABEL: "Whirlwind",
     DANGER: 8, //7,
@@ -5790,7 +5790,7 @@ Class.whirlwind_AR = /*makeAuto(*/{
         }
     ], 3)
 };//, "Whirlwind");
-Class.wrench = {
+export const wrench = {
     PARENT: "genericTank",
     LABEL: "Wrench",
     DANGER: 8,
@@ -5843,17 +5843,17 @@ Class.wrench = {
     ]
 };
 
-Class.blockbuster = makeBomber("builder", "Blockbuster", { reverse: true, addFront: true, renderBehind: true });
-Class.nuker = makeBomber("pen", "Nuker", { reverse: true, addFront: true, renderBehind: true });
-Class.bolter = makeBomber("mech", "Bolter", { reverse: true, addFront: true });
-Class.shiver = makeBomber("machineTrapper", "Shiver", { reverse: true, addFront: true, renderBehind: true });
-Class.raider = makeBomber("bushwhacker", "Raider", { renderBehind: true });
-Class.dh98 = makeBomber("gunnerTrapper", "DH.98");
-Class.whizzer = makeBomber("peashooter", "Whizzer");
+export const blockbuster = makeBomber("builder", "Blockbuster", { reverse: true, addFront: true, renderBehind: true });
+export const nuker = makeBomber("pen", "Nuker", { reverse: true, addFront: true, renderBehind: true });
+export const bolter = makeBomber("mech", "Bolter", { reverse: true, addFront: true });
+export const shiver = makeBomber("machineTrapper", "Shiver", { reverse: true, addFront: true, renderBehind: true });
+export const raider = makeBomber("bushwhacker", "Raider", { renderBehind: true });
+export const dh98 = makeBomber("gunnerTrapper", "DH.98");
+export const whizzer = makeBomber("peashooter", "Whizzer");
 
-Class.kite = makeBird("assassin", "Kite", { bomber: true });
-Class.bateleur = makeBird("eagle", "Bateleur", { bomber: true });
-Class.marabou = makeBird({
+export const kite = makeBird("assassin", "Kite", { bomber: true });
+export const bateleur = makeBird("eagle", "Bateleur", { bomber: true });
+export const marabou = makeBird({
     PARENT: "genericTank",
     DANGER: 8,
     BODY: Class.marksman.BODY,
@@ -5895,14 +5895,14 @@ Class.marabou = makeBird({
         }
     ]
 }, "Marabou", { bomber: true });
-Class.katala = makeBird("pen", "Katala", { bomber: true });
-Class.lapse = makeBird("tripleShot", "Lapse", { bomber: true });
-Class.yatagarasu = makeBird("sprayer", "Yatagarasu", { bomber: true });
+export const katala = makeBird("pen", "Katala", { bomber: true });
+export const lapse = makeBird("tripleShot", "Lapse", { bomber: true });
+export const yatagarasu = makeBird("sprayer", "Yatagarasu", { bomber: true });
 
 // B 17 is tri trap guard bomber
 // Fleeter is quad angle bomber
 // Underminer is doper hybrid bomber
-Class.assaulter = {
+export const assaulter = {
     PARENT: "genericTank",
     LABEL: "Assaulter",
     DANGER: 8,
@@ -5930,7 +5930,7 @@ Class.assaulter = {
         ...Class.bomber.GUNS
     ]
 };
-Class.blitz = {
+export const blitz = {
     PARENT: "genericTank",
     LABEL: "Blitz",
     DANGER: 8,
@@ -5956,7 +5956,7 @@ Class.blitz = {
         ...Class.bomber.GUNS
     ]
 };
-Class.rider = {
+export const rider = {
     PARENT: "genericTank",
     LABEL: "Rider",
     DANGER: 8,
@@ -5983,7 +5983,7 @@ Class.rider = {
     ]
 };
 
-Class.b17 = {
+export const b17 = {
     PARENT: "genericTank",
     LABEL: "B-17",
     DANGER: 7,
@@ -6059,7 +6059,7 @@ Class.b17 = {
         }
     ]
 };
-Class.fleeter = {
+export const fleeter = {
     PARENT: "genericTank",
     LABEL: "Fleeter",
     DANGER: 7,
@@ -6123,10 +6123,10 @@ Class.fleeter = {
         }
     ]
 };
-Class.underminer = makeDope("bomber", "Underminer", preset.hybrid);
+export const underminer = makeDope("bomber", "Underminer", preset.hybrid);
 
-Class.autoBomber = makeAuto("bomber");
-Class.striker = {
+export const autoBomber = makeAuto("bomber");
+export const striker = {
     PARENT: "genericTank",
     LABEL: "Striker",
     STAT_NAMES: statnames.mixed,
@@ -6149,7 +6149,7 @@ Class.striker = {
 
 
 
-Class.wizard = {
+export const wizard = {
     PARENT: "genericTank",
     LABEL: "Wizard",
     DANGER: 8,
@@ -6243,7 +6243,7 @@ Class.wizard = {
     ]
 };
 
-Class.enigma = {
+export const enigma = {
     PARENT: "genericTank",
     LABEL: "Enigma",
     DANGER: 8,
@@ -6295,7 +6295,7 @@ Class.enigma = {
     ]
 };
 
-Class.virtuoso = {
+export const virtuoso = {
     PARENT: "genericTank",
     LABEL: "Virtuoso",
     DANGER: 8,
@@ -6358,7 +6358,7 @@ Class.virtuoso = {
     ]
 };
 
-Class.brainiac = {
+export const brainiac = {
     PARENT: "genericTank",
     LABEL: "Brainiac",
     DANGER: 8,
@@ -6388,7 +6388,7 @@ Class.brainiac = {
     TURRETS: Class.architect.TURRETS
 };
 
-Class.einstein = {
+export const einstein = {
     PARENT: "genericTank",
     LABEL: "Einstein",
     DANGER: 8,
@@ -6444,7 +6444,7 @@ Class.einstein = {
     ]
 };
 
-Class.maestro = {
+export const maestro = {
     PARENT: "genericTank",
     LABEL: "Maestro",
     DANGER: 8,
@@ -6497,7 +6497,7 @@ Class.maestro = {
     ]
 };
 
-Class.oasis = makeAuto({
+export const oasis = makeAuto({
     PARENT: "genericTank",
     DANGER: 7,
     NECRO: [4],
@@ -6548,7 +6548,7 @@ Class.oasis = makeAuto({
     ]
 }, "Oasis");
 
-Class.scholar = {
+export const scholar = {
     PARENT: "genericTank",
     LABEL: "Scholar",
     DANGER: 8,
@@ -6643,7 +6643,7 @@ Class.scholar = {
     ]
 };
 
-Class.exemplar = {
+export const exemplar = {
     PARENT: "genericTank",
     LABEL: "Exemplar",
     DANGER: 8,
@@ -6697,7 +6697,7 @@ Class.exemplar = {
     ]
 };
 
-Class.maven = {
+export const maven = {
     PARENT: "genericTank",
     LABEL: "Maven",
     DANGER: 8,
@@ -6753,7 +6753,7 @@ Class.maven = {
     ]
 };
 
-Class.flakturme = {
+export const flakturme = {
     PARENT: "genericTank",
     LABEL: "Flakturme",
     DANGER: 8,
@@ -6780,7 +6780,7 @@ Class.flakturme = {
     ]
 };
 
-Class.prodigyGuard = {
+export const prodigyGuard = {
     PARENT: "genericTank",
     LABEL: "Prodigy Guard",
     DANGER: 7,
@@ -6864,7 +6864,7 @@ Class.prodigyGuard = {
     ]
 };
 
-Class.septaProdigy = {
+export const septaProdigy = {
     PARENT: "genericTank",
     LABEL: "Septa-Prodigy",
     DANGER: 7,
