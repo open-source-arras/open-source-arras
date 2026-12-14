@@ -1,6 +1,6 @@
 export const index = "index.html";
 export const host = "localhost:3000";
-export const port = 3000;
+export const port = 3000; // wait why is this separate again
 export const broadcast_divisor = 1;
 export const enable_entity_sleep = true;
 export const load_all_mockups = false;
