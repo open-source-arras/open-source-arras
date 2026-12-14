@@ -43,8 +43,6 @@ Class.menu_gameAdmin = makeMenu("Game Admin Menu", {
         "spectator",
         "guillotine",
         "banHammer"
-        //"menu_nostalgia",
-        //"menu_scrapped"
     ]
 });
 Class.menu_gameMod = makeMenu("Game Mod Menu", {
@@ -53,26 +51,18 @@ Class.menu_gameMod = makeMenu("Game Mod Menu", {
         "menu_betaTester",
         "spectator",
         "guillotine"
-        //"menu_nostalgia",
-        //"menu_scrapped"
     ]
 });
 Class.menu_betaTester = makeMenu("Beta Tester Menu", {
     upgrades: [
         Config.spawn_class,
-        //"spectator",
         "menu_tankChanges"
-        //"menu_nostalgia",
-        //"menu_scrapped"
     ]
 });
 Class.menu_tankChanges = makeMenu("Tank Changes Menu", {
     upgrades: [
         "menu_betaTester",
-        Config.spawn_class,
-
-        "coil",
-        "duplicator"
+        Config.spawn_class
     ]
 });
 
@@ -265,7 +255,7 @@ Class.menu_devBosses = makeMenu("Dev Menu", {
         "menu_retiredDevBosses"
     ]
 });
-Class.menu_retiredDevBosses = makeMenu("Retired Dev Bosses Menu", {
+Class.menu_retiredDevBosses = makeMenu("Retired Dev Menu", {
     boxLabel: "Retired",
     boxColor: "pureBlack",
     color: "pureBlack",
