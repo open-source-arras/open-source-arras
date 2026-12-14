@@ -203,32 +203,8 @@ class gameServer {
             res.setHeader("Access-Control-Allow-Origin", "*");
             res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
             res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-            const { pathname, searchParams } = new URL(req.url, "http://localhost");
+            const { pathname } = new URL(req.url, "http://localhost");
             switch (pathname) {
-                case "/api/sendPlayer": {
-                    if (searchParams.get("api_key") !== process.env.API_KEY) {
-                        res.writeHead(403);
-                        res.end("Access Denied");
-                        return;
-                    }
-                    let body = "";
-                    req.on("data", c => body += c);
-                    req.on("end", () => {
-                        let json = null;
-                        try {
-                            json = JSON.parse(body);
-                        } catch { }
-                        if (json) {
-                            let { id, name, definition, score, level, skillcap, skill, points, killCount } = json;
-                            global.travellingPlayers.push({ id, name, definition, score, level, skillcap, skill, points, killCount });
-                            res.writeHead(200);
-                            res.end("OK");
-                        } else {
-                            res.writeHead(400);
-                            res.end("Invalid JSON body");
-                        }
-                    });
-                } break;
                 case "/portalPermission": {
                     if (Config.allow_server_travel) {
                         res.writeHead(200);

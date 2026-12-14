@@ -471,7 +471,7 @@ const commands = [
                 socket.talk("m", 5_000, "Server not found.");
                 return;
             }
-            global.gameManager.socketManager.sendToServer(socket, `http://${server.host}`);
+            global.gameManager.socketManager.sendToServer(socket, `http://${server.host}`, server.id);
         }
     },
     {
@@ -490,7 +490,7 @@ const commands = [
                 return;
             }
 
-            global.gameManager.socketManager.sendToServer(socket, `http://${nexusServer.host}`);
+            global.gameManager.socketManager.sendToServer(socket, `http://${nexusServer.host}`, nexusServer.id);
         }
     },
     {

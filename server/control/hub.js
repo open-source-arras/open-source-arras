@@ -24,7 +24,7 @@ const COMMAND_TYPES = {
 };
 
 function createHub(deps) {
-    let { registry, bus, bans, perms, auth, saves } = deps;
+    let { registry, bus, bans, perms, auth, saves, travel } = deps;
     let options = deps.options || {};
     let keys = deps.keys || {};
     let now = options.now || (() => Date.now());
@@ -334,6 +334,23 @@ function createHub(deps) {
                 let saved = saves.insert(data);
                 if (saved.ok) log(`node "${conn.nodeId}" saved a score code`);
                 send(ws, "saveScoreResult", saved, id);
+                break;
+            }
+            case "createTravel": {
+                let destNodeId = (data.destNodeId || "").toString();
+                if (!destNodeId || !registry.getNode(destNodeId)) {
+                    send(ws, "createTravelResult", { ok: false, error: "unknown_destination" }, id);
+                    break;
+                }
+                let minted = travel.mint(destNodeId, data.record);
+                if (minted.ok) log(`node "${conn.nodeId}" minted a travel token for "${destNodeId}"`);
+                send(ws, "createTravelResult", minted, id);
+                break;
+            }
+            case "redeemTravel": {
+                let redeemed = travel.redeem(conn.nodeId, data.token);
+                if (redeemed.ok) log(`node "${conn.nodeId}" redeemed a travel token`);
+                send(ws, "redeemTravelResult", redeemed, id);
                 break;
             }
             case "commandAck": {
@@ -825,6 +842,7 @@ function createHub(deps) {
             // Gone with the next sweep anyway, retry then.
         });
         saves.expireDue();
+        travel.expireDue();
     }
 
     function close() {

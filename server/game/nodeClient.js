@@ -281,6 +281,20 @@ class NodeClient {
         );
     }
 
+    createTravel(destNodeId, record) {
+        return this.request("createTravel", { destNodeId, record }).then(
+            (result) => result || { ok: false, error: "bad_response" },
+            () => ({ ok: false, error: "offline" })
+        );
+    }
+
+    redeemTravel(token) {
+        return this.request("redeemTravel", { token }).then(
+            (result) => result || { ok: false, error: "bad_response" },
+            () => ({ ok: false, error: "offline" })
+        );
+    }
+
     revokeSecret(secret) {
         this.resolveCache.delete(secret);
         return this.request("revokeSecret", { secret }).then(
@@ -318,7 +332,9 @@ class NodeClient {
             case "resolveKeyResult":
             case "authCodeResult":
             case "revokeSecretResult":
-            case "saveScoreResult": {
+            case "saveScoreResult":
+            case "createTravelResult":
+            case "redeemTravelResult": {
                 let entry = this.pending.get(frame.id);
                 if (entry) {
                     clearTimeout(entry.timer);

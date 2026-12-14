@@ -20,7 +20,6 @@ global.walls = [];
 global.entitiesToAvoid = [];
 global.servers = [];
 global.chats = {};
-global.travellingPlayers = [];
 global.fps = "Unknown";
 
 global.key = (name) => `\x01${name}\x01`;

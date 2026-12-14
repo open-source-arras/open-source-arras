@@ -1057,7 +1057,8 @@ let incoming = async function(message, socket) {
 
             case "w": { // welcome to the game
                 if (m[0]) { // Ask to get the room data first
-                    socket.talk("s", "", 1, 0, false, 0);
+                    socket.talk("s", "", 1, 0, global.travelToken ?? false, 0);
+                    global.travelToken = undefined;
                 }
             }; break;
             case "key": { // keep the linked account secret for next login
@@ -1160,8 +1161,7 @@ let incoming = async function(message, socket) {
                     util.pullTotalPlayers();
                     global.gameUpdate = true;
                     // Now we can ask for spawn.
-                    socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp, global.bodyID ? global.bodyID : false, 1 * config.game.incognitoMode);
-                    global.bodyID = undefined;
+                    socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp, false, 1 * config.game.incognitoMode);
                 }
             } break;
         case "m": { // message
@@ -1441,7 +1441,7 @@ let incoming = async function(message, socket) {
             // Setup
             global.gameLoading = true;
             global.serverAdd = m[0];
-            global.bodyID = m[1];
+            global.travelToken = m[1];
             if (global.serverMap[global.serverAdd]) global.serverMap[global.serverAdd].onclick();
 
             // Update the location hash

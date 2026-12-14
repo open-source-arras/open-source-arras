@@ -94,19 +94,11 @@ if (process.env.API_KEY === "ChangeAPIKeyNow!") {
 
 // Create an HTTP server to handle both API and static file requests
 server = http.createServer((req, res) => {
-    let query = {};
     let pathname = req.url.split("?")[0];
     // Decode percent-escapes (skin filenames contain spaces / non-ASCII).
     try {
         pathname = decodeURIComponent(pathname); 
     } catch { /* keep raw path */ }
-    if (req.url.includes("?")) {
-        req.url.split("?")[1].split("&").map(i => {
-            let key = i.split("=")[0];
-            let value = i.split("=")[1];
-            query[key] = value;
-        }); 
-    }
     let serversIP = [];
     let clientHeaders = [
         "/ext/admin/",
@@ -175,30 +167,6 @@ server = http.createServer((req, res) => {
     }
     // Handle specific API endpoints based on the request URL
     switch (pathname) {
-        case "/api/sendPlayer": {
-            if (query.api_key !== process.env.API_KEY) {
-                res.writeHead(403);
-                res.end("Access Denied");
-                return;
-            }
-            let body = "";
-            req.on("data", c => body += c);
-            req.on("end", () => {
-                let json = null;
-                try {
-                    json = JSON.parse(body);
-                } catch { }
-                if (json) {
-                    let { id, name, definition, score, level, skillcap, skill, points, killCount } = json;
-                    global.travellingPlayers.push({ id, name, definition, score, level, skillcap, skill, points, killCount });
-                    res.writeHead(200);
-                    res.end("OK");
-                } else {
-                    res.writeHead(400);
-                    res.end("Invalid JSON body");
-                }
-            });
-        } break;
         case "/portalPermission": {
             let sserver = [];
             if (Config.allow_server_travel && global.launchedOnMainServer) {

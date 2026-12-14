@@ -11,6 +11,7 @@ let { createPermissions } = require("./permissions.js");
 let { createAuth } = require("./auth.js");
 let { createSaves } = require("./saves.js");
 let { createCommandBus } = require("./commands.js");
+let { createTravel } = require("./travel.js");
 let { createHub, WS_PATH } = require("./hub.js");
 let { createPanel } = require("./panel.js");
 let { snapshotToList, totalPlayers } = require("./serverList.js");
@@ -187,6 +188,7 @@ async function startControl(options = {}) {
     let perms = createPermissions(store, { now });
     let auth = createAuth(store, pepper, { now, codeTtlMs: options.codeTtlMs, perms });
     let saves = createSaves(store, { now, codeTtlMs: options.saveCodeTtlMs });
+    let travel = createTravel({ now, travelTtlMs: options.travelTtlMs });
     let publicHandler = createPublicHandler(registry, auth);
 
     let hub = null;
@@ -198,7 +200,7 @@ async function startControl(options = {}) {
         dedupeMs: options.dedupeMs
     });
     hub = createHub({
-        registry, bus, bans, perms, auth, saves, keys,
+        registry, bus, bans, perms, auth, saves, travel, keys,
         options: { now, controlStartedAt, logFile: path.join(dataDir, "control.log"), ...options.hub }
     });
 
