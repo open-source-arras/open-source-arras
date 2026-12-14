@@ -2,7 +2,6 @@ import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, mak
 import { base, smshskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
-import { Class } from "../../../../loaders/global.js";
 
 // Tier 1 (Level 15)
 export const desmos = {
@@ -112,8 +111,8 @@ export const spiral = {
     UPGRADES_TIER_3: ["coil", "python"]
 };
 export const whirlwind_old = makeWhirlwind("genericTank", { hat: "circleHat", hatSize: 24, hatLayer: 0, satellites: 6, satelliteType: "satellite_old", label: "Whirlwind" });
-Class.whirlwind_old.UPGRADE_LABEL = "Old Whirlwind";
-Class.whirlwind_old.UPGRADES_TIER_3 = ["monsoon", "maelstrom", "tornado_old", "typhoon_old", "vortex_old"];
+whirlwind_old.UPGRADE_LABEL = "Old Whirlwind";
+whirlwind_old.UPGRADES_TIER_3 = ["monsoon", "maelstrom", "tornado_old", "typhoon_old", "vortex_old"];
 
 // Tier 3 (Level 45)
 export const oldArmsman = makeGuard("rifle", "Old Armsman");
@@ -542,7 +541,7 @@ export const aeronaut = {
     PARENT: "genericTank",
     LABEL: "Aeronaut",
     DANGER: 8,
-    BODY: Class.launcher.BODY,
+    BODY: launcher.BODY,
     GUNS: [
         {
             POSITION: {
@@ -923,7 +922,7 @@ export const oldRattler = {
 export const shikra = makeBird({
     PARENT: "genericTank",
     DANGER: 7,
-    BODY: Class.minigun.BODY,
+    BODY: minigun.BODY,
     GUNS: [
         {
             POSITION: {

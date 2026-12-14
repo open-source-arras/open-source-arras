@@ -4,7 +4,7 @@ import * as g from "../gunvals.js";
 import * as preset from "../presets.js";
 import { Entity } from "../../../game/entities/entity.js";
 import { clamp } from "../../util.js";
-import { entities, Class } from "../../../loaders/global.js";
+import { entities } from "../../../loaders/global.js";
 
 // Bullets
 export const casing = {
@@ -483,7 +483,7 @@ export const rocketeerMissile = {
 };
 export const aeronautMissile = {
     PARENT: "missile",
-    GUNS: Class.rocketeerMissile.GUNS,
+    GUNS: rocketeerMissile.GUNS,
     TURRETS: [
         {
             TYPE: "aeronautMissileTurret",
@@ -591,13 +591,13 @@ export const healerBullet = {
     PARENT: "bullet",
     HITS_OWN_TYPE: "push",
     BODY: {
-        PENETRATION: Class.bullet.BODY.PENETRATION,
-        SPEED: Class.bullet.BODY.SPEED,
-        RANGE: Class.bullet.BODY.RANGE,
-        DENSITY: Class.bullet.BODY.DENSITY,
-        HEALTH: Class.bullet.BODY.HEALTH,
-        DAMAGE: Class.bullet.BODY.DAMAGE + 20,
-        PUSHABILITY: Class.bullet.BODY.PENETRATION
+        PENETRATION: bullet.BODY.PENETRATION,
+        SPEED: bullet.BODY.SPEED,
+        RANGE: bullet.BODY.RANGE,
+        DENSITY: bullet.BODY.DENSITY,
+        HEALTH: bullet.BODY.HEALTH,
+        DAMAGE: bullet.BODY.DAMAGE + 20,
+        PUSHABILITY: bullet.BODY.PENETRATION
     },
     HEALER: true
 };
@@ -605,13 +605,13 @@ export const healerSatellite = {
     PARENT: "satellite",
     HITS_OWN_TYPE: "push",
     BODY: {
-        PENETRATION: Class.satellite.BODY.PENETRATION,
-        SPEED: Class.satellite.BODY.SPEED,
-        RANGE: Class.satellite.BODY.RANGE,
-        DENSITY: Class.satellite.BODY.DENSITY,
-        HEALTH: Class.satellite.BODY.HEALTH,
-        DAMAGE: Class.satellite.BODY.DAMAGE + 20,
-        PUSHABILITY: Class.satellite.BODY.PENETRATION
+        PENETRATION: satellite.BODY.PENETRATION,
+        SPEED: satellite.BODY.SPEED,
+        RANGE: satellite.BODY.RANGE,
+        DENSITY: satellite.BODY.DENSITY,
+        HEALTH: satellite.BODY.HEALTH,
+        DAMAGE: satellite.BODY.DAMAGE + 20,
+        PUSHABILITY: satellite.BODY.PENETRATION
     },
     HEALER: true,
     TURRETS: [
@@ -650,10 +650,10 @@ export const pentachip = { PARENT: "sunchip", NECRO: [5], SHAPE: 5 };
 
 // Mystical Drones
 export const summonerDrone = { PARENT: "sunchip", NECRO: false };
-export const sorcererDrone = { ...Class.summonerDrone, SHAPE: 0 };
-export const enchantressDrone = { ...Class.summonerDrone, SHAPE: 3 };
-export const exorcistorDrone = { ...Class.summonerDrone, SHAPE: 5 };
-export const shamanDrone = { ...Class.summonerDrone, SHAPE: 6 };
+export const sorcererDrone = { ...summonerDrone, SHAPE: 0 };
+export const enchantressDrone = { ...summonerDrone, SHAPE: 3 };
+export const exorcistorDrone = { ...summonerDrone, SHAPE: 5 };
+export const shamanDrone = { ...summonerDrone, SHAPE: 6 };
 
 // Minions
 export const genericMinion = {
@@ -1072,15 +1072,15 @@ export const baseSwarmTurret_swarm = {
     MOTION_TYPE: ["swarm", { turnVelocity: 10 }],
     AI: { IGNORE_SHAPES: true },
     BODY: {
-        ACCELERATION: Class.swarm.BODY.ACCELERATION,
-        PENETRATION: Class.swarm.BODY.PENETRATION,
-        HEALTH: Class.swarm.BODY.HEALTH,
-        DAMAGE: Class.swarm.BODY.DAMAGE,
-        SPEED: Class.swarm.BODY.SPEED,
-        RESIST: Class.swarm.BODY.RESIST,
+        ACCELERATION: swarm.BODY.ACCELERATION,
+        PENETRATION: swarm.BODY.PENETRATION,
+        HEALTH: swarm.BODY.HEALTH,
+        DAMAGE: swarm.BODY.DAMAGE,
+        SPEED: swarm.BODY.SPEED,
+        RESIST: swarm.BODY.RESIST,
         RANGE: 345,
-        DENSITY: Class.swarm.BODY.DENSITY,
-        PUSHABILITY: Class.swarm.BODY.PUSHABILITY,
+        DENSITY: swarm.BODY.DENSITY,
+        PUSHABILITY: swarm.BODY.PUSHABILITY,
         FOV: 1.7,
         KNOCKBACK: 15
     }

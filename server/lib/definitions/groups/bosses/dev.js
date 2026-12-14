@@ -2,7 +2,6 @@ import { combineStats, makeAura, makeHat, skillSet, weaponArray, weaponMirror } 
 import { base, smshskl } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import { Entity } from "../../../../game/entities/entity.js";
-import { Class } from "../../../../loaders/global.js";
 import { gameManager } from "../../../../game.js";
 import "../generics.js";
 
@@ -1673,7 +1672,7 @@ export const AEMKShipBoss = {
     DANGER: 10,
     LEVEL_CAP: 45,
     LEVEL: 45,
-    SIZE: Class.genericTank.SIZE * (17 / 3),
+    SIZE: genericTank.SIZE * (17 / 3),
     SHAPE: 16,
     VALUE: 5e5,
     SKILL: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10],

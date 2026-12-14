@@ -2,7 +2,7 @@ import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "../facilit
 import { base, dfltskl, smshskl, statnames } from "../constants.js";
 import * as g from "../gunvals.js";
 import { clamp } from "../../util.js";
-import { Config, entities, Class } from "../../../loaders/global.js";
+import { Config, entities } from "../../../loaders/global.js";
 
 // Set the below variable to true to enable the flat ball from arras.io.
 const classic_ball = false;
@@ -387,9 +387,9 @@ export const ball = {
     GIVE_KILL_MESSAGE: true
 };
 if (classic_ball) {
-    Class.ball.SHAPE = 0;
-    Class.ball.COLOR = "black";
-    Class.ball.PROPS = [
+    ball.SHAPE = 0;
+    ball.COLOR = "black";
+    ball.PROPS = [
         {
             TYPE: "ballHat",
             POSITION: {
@@ -717,7 +717,7 @@ for (let i = 0; i < 60; i++) {
     if (spawnDelay < 20) {
         spawnDelay = Math.random() * 4;
     }
-    Class.serverPortal.GUNS.push({
+    serverPortal.GUNS.push({
         POSITION: {
             LENGTH: 2,
             WIDTH: 8,
@@ -736,7 +736,7 @@ for (let i = 0; i < 60; i++) {
             BORDERLESS: true,
             NO_LIMITATIONS: true,
             TYPE: [
-                Class.bullet,
+                bullet,
                 {
                     NO_COLLISIONS: true,
                     ALPHA: 0,
@@ -762,7 +762,7 @@ for (let i = 0; i < 2; i++) {
     if (i & 1) {
         i++;
     }
-    Class.serverPortal.GUNS.push({
+    serverPortal.GUNS.push({
         POSITION: {
             LENGTH: 2,
             WIDTH: 14,

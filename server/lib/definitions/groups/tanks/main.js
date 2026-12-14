@@ -60,9 +60,9 @@ export const director = {
     UPGRADES_TIER_3: ["manager", "bigCheese"]
 };
 export const flankGuard = makeFlank("basic", 3, "Flank Guard", { extraStats: [g.flankGuard] });
-Class.flankGuard.BODY = { SPEED: 1.125 * base.SPEED };
-Class.flankGuard.UPGRADES_TIER_2 = ["hexaTank", "triAngle", "auto3", "trapGuard", "triTrapper"];
-Class.flankGuard.UPGRADES_TIER_3 = ["tripleTwin", "quadruplex"];
+flankGuard.BODY = { SPEED: 1.125 * base.SPEED };
+flankGuard.UPGRADES_TIER_2 = ["hexaTank", "triAngle", "auto3", "trapGuard", "triTrapper"];
+flankGuard.UPGRADES_TIER_3 = ["tripleTwin", "quadruplex"];
 export const machineGun = {
     PARENT: "genericTank",
     LABEL: "Machine Gun",
@@ -173,8 +173,8 @@ export const whirlwind = makeWhirlwind({
         FOV: base.FOV * 1.2
     }
 }, { label: "Whirlwind", satellites: 6, hat: "hexagonHat_spin", danger: 5 });
-Class.whirlwind.UPGRADES_TIER_2 = ["tornado", "hurricane"];
-Class.whirlwind.UPGRADES_TIER_3 = ["hexaWhirl", "munition", "whirl3", "whirlGuard", "prophet", "vortex"];
+whirlwind.UPGRADES_TIER_2 = ["tornado", "hurricane"];
+whirlwind.UPGRADES_TIER_3 = ["hexaWhirl", "munition", "whirl3", "whirlGuard", "prophet", "vortex"];
 
 // Tier 2 (Level 30)
 export const artillery = {
@@ -239,7 +239,7 @@ export const assassin = {
     UPGRADES_TIER_3: ["ranger", "falcon", "stalker", "autoAssassin", "single", "deadeye"]
 };
 export const auto3 = makeRadialAuto("autoTankGun", { isTurret: true, danger: 6, label: "Auto-3" });
-Class.auto3.UPGRADES_TIER_3 = ["auto5", "mega3", "auto4", "banshee", "whirl3"];
+auto3.UPGRADES_TIER_3 = ["auto5", "mega3", "auto4", "banshee", "whirl3"];
 export const builder = {
     PARENT: "genericTank",
     LABEL: "Builder",
@@ -316,7 +316,7 @@ export const destroyer = {
     UPGRADES_TIER_3: ["conqueror", "annihilator", "hybrid", "construct"]
 };
 export const doubleTwin = makeFlank("twin", 2, "Double Twin", { extraStats: [g.doubleTwin] });
-Class.doubleTwin.UPGRADES_TIER_3 = ["tripleTwin", "hewnDouble", "autoDouble", "bentDouble"];
+doubleTwin.UPGRADES_TIER_3 = ["tripleTwin", "hewnDouble", "autoDouble", "bentDouble"];
 export const gunner = {
     PARENT: "genericTank",
     LABEL: "Gunner",
@@ -423,7 +423,7 @@ export const helix = {
     UPGRADES_TIER_3: ["triplex", "quadruplex"]
 };
 export const hexaTank = makeFlank("basic", 6, "Hexa Tank", { extraStats: [g.flankGuard, g.flankGuard], delayIncrement: 0.5, danger: 6 });
-Class.hexaTank.UPGRADES_TIER_3 = ["octoTank", "cyclone", "hexaTrapper", "hexaWhirl"];
+hexaTank.UPGRADES_TIER_3 = ["octoTank", "cyclone", "hexaTrapper", "hexaWhirl"];
 export const hunter = {
     PARENT: "genericTank",
     LABEL: "Hunter",
@@ -465,7 +465,7 @@ export const hurricane = makeWhirlwind({
         FOV: base.FOV * 1.2
     }
 }, { hat: "octagonHat_spin", satellites: 8, label: "Hurricane" });
-Class.hurricane.UPGRADES_TIER_3 = ["typhoon", "blizzard"];
+hurricane.UPGRADES_TIER_3 = ["typhoon", "blizzard"];
 export const launcher = {
     PARENT: "genericTank",
     LABEL: "Launcher",
@@ -576,7 +576,7 @@ export const rifle = {
     PARENT: "genericTank",
     LABEL: "Rifle",
     DANGER: 6,
-    BODY: Class.sniper.BODY,
+    BODY: sniper.BODY,
     GUNS: [
         {
             POSITION: {
@@ -616,7 +616,7 @@ export const spawner = {
     LABEL: "Spawner",
     DANGER: 6,
     STAT_NAMES: statnames.drone,
-    BODY: Class.director.BODY,
+    BODY: director.BODY,
     GUNS: [
         {
             POSITION: {
@@ -687,7 +687,7 @@ export const tornado = makeWhirlwind({
         FOV: base.FOV * 1.1
     }
 }, { hat: "squareHat_spin", hatSize: 10, satellites: 4, satelliteSize: 12, extraStats: [g.pounder], label: "Tornado" });
-Class.tornado.UPGRADES_TIER_3 = ["megaTornado", "tempest", "thunderbolt"];
+tornado.UPGRADES_TIER_3 = ["megaTornado", "tempest", "thunderbolt"];
 export const trapGuard = makeGuard({
     PARENT: "genericTank",
     DANGER: 4,
@@ -704,7 +704,7 @@ export const trapGuard = makeGuard({
         }
     ]
 }, "Trap Guard");
-Class.trapGuard.UPGRADES_TIER_3 = ["bushwhacker", "gunnerTrapper", "bomber", "conqueror", "bulwark", "whirlGuard"];
+trapGuard.UPGRADES_TIER_3 = ["bushwhacker", "gunnerTrapper", "bomber", "conqueror", "bulwark", "whirlGuard"];
 export const triAngle = {
     PARENT: "genericTank",
     LABEL: "Tri-Angle",
@@ -743,7 +743,7 @@ export const triAngle = {
     UPGRADES_TIER_3: ["fighter", "booster", "falcon", "bomber", "autoTriAngle", "surfer", "eagle", "phoenix", "vulture"]
 };
 export const triTrapper = makeFlank("trapper", 3, "Tri-Trapper", { extraStats: [g.flankGuard] });
-Class.triTrapper.UPGRADES_TIER_3 = ["fortress", "hexaTrapper", "septaTrapper", "architect"];
+triTrapper.UPGRADES_TIER_3 = ["fortress", "hexaTrapper", "septaTrapper", "architect"];
 export const tripleShot = {
     PARENT: "genericTank",
     LABEL: "Triple Shot",
@@ -784,7 +784,7 @@ export const underseer = {
     STAT_NAMES: statnames.drone,
     SHAPE: 4,
     MAX_CHILDREN: 15,
-    BODY: Class.director.BODY,
+    BODY: director.BODY,
     GUNS: weaponArray({
         POSITION: {
             LENGTH: 6,
@@ -874,7 +874,7 @@ export const assembler = {
     LABEL: "Assembler",
     DANGER: 7,
     STAT_NAMES: statnames.trap,
-    BODY: Class.builder.BODY,
+    BODY: builder.BODY,
     TURRETS: preset.turret.assemblerHat,
     GUNS: [
         {
@@ -940,11 +940,11 @@ export const autoDouble = makeAuto("doubleTwin", "Auto-Double");
 export const autoGunner = makeAuto("gunner");
 export const autoOverseer = makeAuto("overseer");
 export const autoSmasher = makeAuto("smasher", "Auto-Smasher", { type: "autoSmasherTurret", size: 11 });
-Class.autoSmasher.SKILL_CAP = Array(10).fill(smshskl);
+autoSmasher.SKILL_CAP = Array(10).fill(smshskl);
 export const autoSpawner = makeAuto("spawner");
 export const autoTriAngle = makeAuto("triAngle");
 export const banshee = makeRadialAuto("bansheegun", { isTurret: true, danger: 7, size: 10, arc: 80, label: "Banshee", body: { FOV: base.FOV * 1.1 } });
-Class.banshee.GUNS = weaponArray({
+banshee.GUNS = weaponArray({
     POSITION: {
         LENGTH: 6,
         WIDTH: 11,
@@ -967,7 +967,7 @@ export const barricade = {
     LABEL: "Barricade",
     DANGER: 7,
     STAT_NAMES: statnames.trap,
-    BODY: Class.minigun.BODY,
+    BODY: minigun.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1076,7 +1076,7 @@ export const bigCheese = {
     LABEL: "Big Cheese",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: Class.director.BODY,
+    BODY: director.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1165,7 +1165,7 @@ export const boomer = {
     DANGER: 7,
     STAT_NAMES: statnames.trap,
     FACING_TYPE: "locksFacing",
-    BODY: Class.builder.BODY,
+    BODY: builder.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1295,7 +1295,7 @@ export const carrier = {
     DANGER: 7,
     STAT_NAMES: statnames.swarm,
     FACING_TYPE: "locksFacing",
-    BODY: Class.cruiser.BODY,
+    BODY: cruiser.BODY,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -1427,13 +1427,13 @@ export const commander = {
     ]
 };
 export const conqueror = attachTank("destroyer", "builder", "Conqueror", { angle: 180 });
-Class.conqueror.STAT_NAMES = statnames.mixed;
+conqueror.STAT_NAMES = statnames.mixed;
 export const construct = { // it's "construct" and not "constructor" because "constructor" breaks things
     PARENT: "genericTank",
     LABEL: "Constructor",
     STAT_NAMES: statnames.trap,
     DANGER: 7,
-    BODY: Class.builder.BODY,
+    BODY: builder.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1461,7 +1461,7 @@ export const crossbow = {
     PARENT: "genericTank",
     LABEL: "Crossbow",
     DANGER: 7,
-    BODY: Class.rifle.BODY,
+    BODY: rifle.BODY,
     GUNS: [
         ...weaponMirror([{
             POSITION: {
@@ -1570,7 +1570,7 @@ export const deadeye = {
     PARENT: "genericTank",
     LABEL: "Deadeye",
     DANGER: 7,
-    BODY: Class.assassin.BODY,
+    BODY: assassin.BODY,
     GUNS: [
         ...weaponStack({
             POSITION: {
@@ -1673,7 +1673,7 @@ export const engineer = {
     LABEL: "Engineer",
     DANGER: 7,
     STAT_NAMES: statnames.trap,
-    BODY: Class.builder.BODY,
+    BODY: builder.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1759,7 +1759,7 @@ export const fieldGun = {
     PARENT: "genericTank",
     LABEL: "Field Gun",
     DANGER: 7,
-    BODY: Class.launcher.BODY,
+    BODY: launcher.BODY,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -1877,7 +1877,7 @@ export const fork = {
     PARENT: "genericTank",
     LABEL: "Fork",
     DANGER: 7,
-    BODY: Class.marksman.BODY,
+    BODY: marksman.BODY,
     GUNS: [
         ...weaponStack({
             POSITION: {
@@ -1904,7 +1904,7 @@ export const fortress = {
     LABEL: "Fortress",
     DANGER: 7,
     STAT_NAMES: statnames.mixed,
-    BODY: Class.cruiser.BODY,
+    BODY: cruiser.BODY,
     GUNS: [
         ...weaponArray({
             POSITION: {
@@ -2032,7 +2032,7 @@ export const infestor = {
     NECRO: [0],
     SIZE: 11.5,
     STAT_NAMES: statnames.necro,
-    BODY: Class.underseer.BODY,
+    BODY: underseer.BODY,
     GUNS: weaponArray(weaponMirror({
         POSITION: {
             LENGTH: 10,
@@ -2162,7 +2162,7 @@ export const maleficitor = {
     STAT_NAMES: statnames.necro,
     SHAPE: 4,
     MAX_CHILDREN: 20,
-    BODY: Class.underseer.BODY,
+    BODY: underseer.BODY,
     GUNS: [
         {
             POSITION: {
@@ -2186,7 +2186,7 @@ export const maleficitor = {
 export const medic = {
     PARENT: "genericHealer",
     LABEL: "Medic",
-    BODY: Class.sniper.BODY,
+    BODY: sniper.BODY,
     GUNS: [
         {
             POSITION: {
@@ -2282,7 +2282,7 @@ export const musket = {
     PARENT: "genericTank",
     LABEL: "Musket",
     DANGER: 7,
-    BODY: Class.rifle.BODY,
+    BODY: rifle.BODY,
     GUNS: weaponMirror([
         {
             POSITION: {
@@ -2354,7 +2354,7 @@ export const necromancer = {
     STAT_NAMES: statnames.necro,
     SHAPE: 4,
     MAX_CHILDREN: 14,
-    BODY: Class.underseer.BODY,
+    BODY: underseer.BODY,
     GUNS: weaponArray({
         POSITION: {
             LENGTH: 6,
@@ -2455,7 +2455,7 @@ export const ordnance = {
     PARENT: "genericTank",
     LABEL: "Ordnance",
     DANGER: 7,
-    BODY: Class.hunter.BODY,
+    BODY: hunter.BODY,
     CONTROLLERS: ["zoom"],
     GUNS: [
         ...weaponMirror({
@@ -2500,7 +2500,7 @@ export const overgunner = makeOver({
     PARENT: "genericTank",
     LABEL: "Gunner",
     DANGER: 6,
-    BODY: Class.overseer.BODY,
+    BODY: overseer.BODY,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -2853,7 +2853,7 @@ export const revolver = {
     PARENT: "genericTank",
     LABEL: "Revolver",
     DANGER: 7,
-    BODY: Class.rifle.BODY,
+    BODY: rifle.BODY,
     GUNS: [
         ...weaponStack({
             POSITION: {
@@ -3149,7 +3149,7 @@ export const skimmer = {
     PARENT: "genericTank",
     LABEL: "Skimmer",
     DANGER: 7,
-    BODY: Class.launcher.BODY,
+    BODY: launcher.BODY,
     GUNS: [
         {
             POSITION: {
@@ -3277,7 +3277,7 @@ export const stalker = {
     PARENT: "genericTank",
     LABEL: "Stalker",
     DANGER: 7,
-    BODY: Class.assassin.BODY,
+    BODY: assassin.BODY,
     INVISIBLE: [0.08, 0.03],
     TOOLTIP: preset.tooltip.invisible,
     GUNS: [
@@ -3408,7 +3408,7 @@ export const swarmer = {
     PARENT: "genericTank",
     LABEL: "Swarmer",
     DANGER: 7,
-    BODY: Class.launcher.BODY,
+    BODY: launcher.BODY,
     GUNS: [
         {
             POSITION: {
@@ -3541,7 +3541,7 @@ export const twister = {
     PARENT: "genericTank",
     LABEL: "Twister",
     DANGER: 7,
-    BODY: Class.launcher.BODY,
+    BODY: launcher.BODY,
     TOOLTIP: "Hold right click to reverse missile rotation.",
     GUNS: [
         {
@@ -3577,7 +3577,7 @@ export const vortex = makeWhirlwind("launcher", { label: "Vortex" });
 export const vulture = makeBird({
     PARENT: "genericTank",
     DANGER: 6,
-    BODY: Class.minigun.BODY,
+    BODY: minigun.BODY,
     GUNS: [
         {
             POSITION: {
@@ -3622,7 +3622,7 @@ export const xHunter = {
     PARENT: "genericTank",
     LABEL: "X-Hunter",
     DANGER: 7,
-    BODY: Class.hunter.BODY,
+    BODY: hunter.BODY,
     CONTROLLERS: [["zoom", { distance: 550 }]],
     GUNS: [
         {

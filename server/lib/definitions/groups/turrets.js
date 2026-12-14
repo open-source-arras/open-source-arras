@@ -2,7 +2,6 @@ import { combineStats, makeAuto, makeTurret, weaponArray, weaponMirror, skillSet
 import { base } from "../constants.js";
 import * as g from "../gunvals.js";
 import * as preset from "../presets.js";
-import { Class } from "../../../loaders/global.js";
 
 // Radial Auto Guns
 export const autoTankGun = makeTurret({
@@ -802,8 +801,8 @@ export const stormAutoTurret = {
     PARENT: "autoTurret",
     SHAPE: 4,
     GUNS: [
-        ...Class.autoTurret.GUNS,
-        ...Class.stormHat.GUNS
+        ...autoTurret.GUNS,
+        ...stormHat.GUNS
     ]
 };
 export const droneAutoTurret = makeTurret({
@@ -922,7 +921,7 @@ export const vortexTurret = makeTurret({
 export const aeronautMissileTurret = {
     SHAPE: 1,
     FACING_TYPE: ["spin", { speed: 0.2 }],
-    GUNS: Class.spinmissile.GUNS
+    GUNS: spinmissile.GUNS
 };
 
 // Healer turrets
@@ -1053,7 +1052,7 @@ export const antiTankMachineGunArm = {
 };
 export const cxATMGArm = {
     PARENT: "genericTank",
-    COLOR: Class.cube.COLOR,
+    COLOR: cube.COLOR,
     SHAPE: preset.shape.flatCube,
     SKILL_CAP: Array(10).fill(15),
     SKILL: Array(10).fill(15),

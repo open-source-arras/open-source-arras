@@ -3,7 +3,7 @@
 // Addons that are dependant on other addons should be named something like
 // "[PARENT ADDON NAME]-[EXTENSION NAME].js", to make sure that it would run after that addon ran.
 
-import { Class, ensureIsClass } from "../../../../loaders/global.js";
+import { ensureIsClass } from "../../../../loaders/global.js";
 import { base } from "../../constants.js";
 import { makeMenu } from "../../facilitators.js";
 
@@ -78,5 +78,5 @@ export const abomination = {
     MAX_CHILDREN, GUNS, TURRETS
 };
 export const exampleAddon = makeMenu("Example Addon");
-Class.exampleAddon.UPGRADES_TIER_0 = ["abomination"];
-Class.menu_addons.UPGRADES_TIER_0.push("exampleAddon");
+exampleAddon.UPGRADES_TIER_0 = ["abomination"];
+menu_addons.UPGRADES_TIER_0.push("exampleAddon");

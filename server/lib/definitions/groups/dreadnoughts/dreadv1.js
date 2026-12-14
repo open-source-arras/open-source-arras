@@ -246,7 +246,7 @@ export const medicaidTurret = {
     }]
 };
 export const turretedTrap = makeAuto("trap", "Auto-Trap", { size: 7.5, type: "droneAutoTurret" });
-Class.turretedTrap.BODY.RECOIL_MULTIPLIER = 0;
+turretedTrap.BODY.RECOIL_MULTIPLIER = 0;
 
 // T0
 export const dreadnought_dreadsV1 = {
@@ -641,14 +641,14 @@ if (free_upgrades) {
     tier1 = 0;
 }
 
-Class.dreadnought_dreadsV1[`UPGRADES_TIER_${tier1}`] = ["sword", "pacifier", "invader", "centaur"].map((x) => `${x}_dreadsV1`);
-Class.sword_dreadsV1.UPGRADE_M1 = ["sabre", "gladius"].map((x) => `${x}_dreadsV1`);
-Class.pacifier_dreadsV1.UPGRADE_M1 = ["appeaser", "peacekeeper", "diplomat"].map((x) => `${x}_dreadsV1`);
-Class.invader_dreadsV1.UPGRADE_M1 = ["inquisitor", "assailant", "infiltrator"].map((x) => `${x}_dreadsV1`);
-Class.centaur_dreadsV1.UPGRADE_M1 = ["cerberus", "minotaur", "siren"].map((x) => `${x}_dreadsV1`);
-Class.automation_dreadsV1.UPGRADE_M1 = ["mechanism"].map((x) => `${x}_dreadsV1`);
-Class.juggernaut_dreadsV1.UPGRADE_M1 = ["behemoth"].map((x) => `${x}_dreadsV1`);
-Class.medicare_dreadsV1.UPGRADE_M1 = ["medicaid"].map((x) => `${x}_dreadsV1`);
+dreadnought_dreadsV1[`UPGRADES_TIER_${tier1}`] = ["sword", "pacifier", "invader", "centaur"].map((x) => `${x}_dreadsV1`);
+sword_dreadsV1.UPGRADE_M1 = ["sabre", "gladius"].map((x) => `${x}_dreadsV1`);
+pacifier_dreadsV1.UPGRADE_M1 = ["appeaser", "peacekeeper", "diplomat"].map((x) => `${x}_dreadsV1`);
+invader_dreadsV1.UPGRADE_M1 = ["inquisitor", "assailant", "infiltrator"].map((x) => `${x}_dreadsV1`);
+centaur_dreadsV1.UPGRADE_M1 = ["cerberus", "minotaur", "siren"].map((x) => `${x}_dreadsV1`);
+automation_dreadsV1.UPGRADE_M1 = ["mechanism"].map((x) => `${x}_dreadsV1`);
+juggernaut_dreadsV1.UPGRADE_M1 = ["behemoth"].map((x) => `${x}_dreadsV1`);
+medicare_dreadsV1.UPGRADE_M1 = ["medicaid"].map((x) => `${x}_dreadsV1`);
 
 const t1Bodies = ["sword", "pacifier", "invader", "centaur", "medicare", "automation", "juggernaut"].map((x) => `${x}_dreadsV1`);
 
@@ -730,7 +730,7 @@ function mergeDreads(dread1, dread2, sourceDread, tier) {
 }
 
 // Initiate dread merge
-for (const branch1 of Class.dreadnought_dreadsV1[`UPGRADES_TIER_${tier1}`]) {
+for (const branch1 of dreadnought_dreadsV1[`UPGRADES_TIER_${tier1}`]) {
     for (const branch2 of t1Bodies) {
         mergeDreads(branch1, branch2, branch1, 1);
     }

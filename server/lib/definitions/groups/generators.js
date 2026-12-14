@@ -29,7 +29,7 @@ export const genBody = {
 };
 export const genWall = {
     PARENT: "wall",
-    SIZE: Class.wall.SIZE * 2
+    SIZE: wall.SIZE * 2
 };
 export const genCrasher = {
     TYPE: [],
@@ -48,14 +48,14 @@ for (const def of ["shinySentryTrap", "shinySentryGun", "shinySentrySwarm"]) {
     Class[`gen${def.at(0).toUpperCase()}${def.slice(1, def.length)}`] = {
         TYPE: [],
         PARENT: def,
-        VALUE: Class.sentry.VALUE,
-        SIZE: Class.sentry.SIZE,
+        VALUE: sentry.VALUE,
+        SIZE: sentry.SIZE,
         ACCEPTS_SCORE: false,
         CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "hangOutNearMaster"]
     };
     Class[`genDisplay${def.at(0).toUpperCase()}${def.slice(1, def.length)}`] = {
         PARENT: def,
-        SIZE: Class.sentry.SIZE
+        SIZE: sentry.SIZE
     };
 }
 
@@ -149,7 +149,7 @@ Class[`gaybabyjail${suffix}`] = {
                         speed: 0,
                         recoil: 0.1,
                         reload: 6,
-                        size: Class.genWall.SIZE / 5.5
+                        size: genWall.SIZE / 5.5
                     }]),
                     TYPE: ["genWall", { INDEPENDENT: true }],
                     NO_LIMITATIONS: true
@@ -178,7 +178,7 @@ Class[`gaybabyjail${suffix}`] = {
                         speed: 0,
                         recoil: 0.1,
                         reload: 6,
-                        size: Class.genWall.SIZE / 5.5
+                        size: genWall.SIZE / 5.5
                     }]),
                     TYPE: ["genWall", { INDEPENDENT: true }],
                     NO_LIMITATIONS: true
@@ -208,7 +208,7 @@ Class[`gaybabyjail${suffix}`] = {
                         speed: 0,
                         recoil: 0.1,
                         reload: 6,
-                        size: Class.genWall.SIZE / 5.5
+                        size: genWall.SIZE / 5.5
                     }]),
                     TYPE: ["genWall", { INDEPENDENT: true }],
                     NO_LIMITATIONS: true
@@ -269,7 +269,7 @@ function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, va
                 } else if (Class[type].PARENT !== undefined) {
                     findProperties(Class[type].PARENT, returnTo, k);
                 } else {
-                    returnTo[k] = Class.genericTank[k];
+                    returnTo[k] = genericTank[k];
                 }
             });
         }

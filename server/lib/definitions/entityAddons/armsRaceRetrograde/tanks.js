@@ -3,47 +3,44 @@ import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 import { label_correction } from "../../groups/tanks/retrograde.js";
 import "./turrets.js";
-import { Class, Config } from "../../../../loaders/global.js";
+import { Config } from "../../../../loaders/global.js";
+import * as tanks from "../../groups/tanks/main.js";
+import * as armsRace from "../../groups/tanks/armsRace.js";
+import * as retrograde from "../../groups/tanks/retrograde.js";
 
 // Tier 3 (Level 45)
-const autoTanksT3 = [
-    "blaster",
-    "gatlingGun",
-    "machineFlank"
-];
-for (const type of autoTanksT3) {
-    const alreadyDefined = Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] ? true : false;
+export const autoBlaster = makeAuto("blaster");
+export const megaAutoBlaster = makeAuto("blaster", `Mega Auto-${retrograde.blaster.LABEL}`, preset.makeAuto.mega);
+export const tripleAutoBlaster = makeAuto("blaster", `Triple Auto-${retrograde.blaster.LABEL}`, preset.makeAuto.triple);
+export const autoGatlingGun = makeAuto("gatlingGun");
+export const megaAutoGatlingGun = makeAuto("gatlingGun", `Mega Auto-${retrograde.gatlingGun.LABEL}`, preset.makeAuto.mega);
+export const tripleAutoGatlingGun = makeAuto("gatlingGun", `Triple Auto-${retrograde.gatlingGun.LABEL}`, preset.makeAuto.triple);
+export const autoMachineFlank = makeAuto("machineFlank");
+export const megaAutoMachineFlank = makeAuto("machineFlank", `Mega Auto-${retrograde.machineFlank.LABEL}`, preset.makeAuto.mega);
+export const tripleAutoMachineFlank = makeAuto("machineFlank", `Triple Auto-${retrograde.machineFlank.LABEL}`, preset.makeAuto.triple);
 
-    if (!alreadyDefined) {
-        Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type);
-    }
-    Class[`megaAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Mega Auto-${Class[type].LABEL}`, preset.makeAuto.mega);
-    Class[`tripleAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Triple Auto-${Class[type].LABEL}`, preset.makeAuto.triple);
+autoBlaster.UPGRADES_TIER_4 = ["mega", "triple"].map((x) => `${x}AutoBlaster`);
+autoGatlingGun.UPGRADES_TIER_4 = ["mega", "triple"].map((x) => `${x}AutoGatlingGun`);
+autoMachineFlank.UPGRADES_TIER_4 = ["mega", "triple"].map((x) => `${x}AutoMachineFlank`);
 
-    if (Config.arms_race || !alreadyDefined) {
-        Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`].UPGRADES_TIER_4 = ["mega", "triple"].map((x) => `${x}Auto${type.charAt(0).toUpperCase() + type.slice(1)}`);
-    } else {
-        Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`].UPGRADES_TIER_4 = [];
-    };
-};
-
-const doubleTanksT3 = [
-    "artillery",
-    "blaster",
-    "diesel",
-    "gatlingGun",
-    "minigun",
-    "sprayer"
-];
-for (const type of doubleTanksT3) {
-    const truncatedType = type.replace(/Gun$/, "");
-    const truncatedLabel = Class[type].LABEL.replace(/\s+Gun$/, "");
-
-    Class[`double${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`] = makeFlank(type, 2, `Double ${truncatedLabel}`, { extraStats: [g.doubleTwin] });
-    Class[`triple${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`] = makeFlank(type, 3, `Triple ${truncatedLabel}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: Class[type].DANGER + 2 });
-
-    Class[`double${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`].UPGRADES_TIER_4 = ["triple"].map((x) => `${x}${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`);
-};
+export const doubleArtillery = makeFlank("artillery", 2, `Double ${tanks.artillery.LABEL}`, { extraStats: [g.doubleTwin] });
+export const tripleArtillery = makeFlank("artillery", 3, `Triple ${tanks.artillery.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.artillery.DANGER + 2 });
+doubleArtillery.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Artillery`);
+export const doubleBlaster = makeFlank("blaster", 2, `Double ${retrograde.blaster.LABEL}`, { extraStats: [g.doubleTwin] });
+export const tripleBlaster = makeFlank("blaster", 3, `Triple ${retrograde.blaster.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: retrograde.blaster.DANGER + 2 });
+doubleBlaster.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Blaster`);
+export const doubleDiesel = makeFlank("diesel", 2, `Double ${armsRace.diesel.LABEL}`, { extraStats: [g.doubleTwin] });
+export const tripleDiesel = makeFlank("diesel", 3, `Triple ${armsRace.diesel.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: armsRace.diesel.DANGER + 2 });
+doubleDiesel.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Diesel`);
+export const doubleGatling = makeFlank("gatlingGun", 2, `Double ${retrograde.gatlingGun.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const tripleGatling = makeFlank("gatlingGun", 3, `Triple ${retrograde.gatlingGun.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: retrograde.gatlingGun.DANGER + 2 });
+doubleGatling.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Gatling`);
+export const doubleMinigun = makeFlank("minigun", 2, `Double ${tanks.minigun.LABEL}`, { extraStats: [g.doubleTwin] });
+export const tripleMinigun = makeFlank("minigun", 3, `Triple ${tanks.minigun.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.minigun.DANGER + 2 });
+doubleMinigun.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Minigun`);
+export const doubleSprayer = makeFlank("sprayer", 2, `Double ${tanks.sprayer.LABEL}`, { extraStats: [g.doubleTwin] });
+export const tripleSprayer = makeFlank("sprayer", 3, `Triple ${tanks.sprayer.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.sprayer.DANGER + 2 });
+doubleSprayer.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Sprayer`);
 
 const hybridTanksT3 = [
     // Base Tank    //Director  //Cruiser   //Spawner       //Honcho       //Overseer      //Directordrive
@@ -54,7 +51,7 @@ const hybridTanksT3 = [
 for (let i = 0; i < hybridTanksT3.length; i++) {
     const type = hybridTanksT3[i][0];
     function typeify(x) {
-        return x.charAt(0).toLowerCase() + x.slice(1).replace(/[\s-]+/g, "");
+        return x.charAt(0).toLowerCase() + x.slice(1);
     };
 
     const director = hybridTanksT3[i][1];
@@ -71,29 +68,21 @@ for (let i = 0; i < hybridTanksT3.length; i++) {
     const typeHoncho = typeify(honcho);
     const typeDirectordrive = typeify(directordrive);
 
-    const alreadyDefined = Class[typeDirector] ? true : false;
-
-    if (!alreadyDefined) {
-        Class[typeDirector] = makeOver(type, director, preset.hybrid);
-    }
+    Class[typeDirector] = makeOver(type, director, preset.hybrid);
     Class[typeOverseer] = makeOver(type, overseer);
     Class[typeCruiser] = makeBattle(type, cruiser, preset.hybrid);
     Class[typeSpawner] = makeCap(type, spawner, preset.hybrid);
     Class[typeHoncho] = makeFore(type, honcho, preset.makeFore.hybrid);
     Class[typeDirectordrive] = makeDrive(typeDirector, directordrive);
 
-    if (Config.arms_race || !alreadyDefined) {
-        Class[typeDirector].UPGRADES_TIER_4 = [typeOverseer, typeCruiser, typeSpawner, typeDirectordrive, typeHoncho];
-    } else {
-        Class[typeDirector].UPGRADES_TIER_4 = [];
-    };
+    Class[typeDirector].UPGRADES_TIER_4 = [typeOverseer, typeCruiser, typeSpawner, typeDirectordrive, typeHoncho];
 };
 
 export const chainGun = {
     PARENT: "genericTank",
     LABEL: "Chain Gun",
     DANGER: 7,
-    BODY: Class.assassin.BODY,
+    BODY: tanks.assassin.BODY,
     GUNS: [
         {
             POSITION: {
@@ -117,12 +106,12 @@ export const chainGun = {
     ],
     UPGRADES_TIER_4: ["coaxialGun", "gatling3", "central", "doubleChain", "autoChainGun"]
 };
-Class.flamethrower_RG.LABEL = "Wildfire";
+retrograde.flamethrower_RG.LABEL = "Wildfire";
 export const spudger = {
     PARENT: "genericTank",
     LABEL: "Spudger",
     DANGER: 7,
-    BODY: Class.gatlingGun.BODY,
+    BODY: retrograde.gatlingGun.BODY,
     GUNS: [
         {
             POSITION: {
@@ -141,59 +130,32 @@ export const spudger = {
 };
 
 // Tier 4 (Level 60)
-const autoTanksT4 = [
-    "accurator",
-    "chainGun",
-    "doubleArtillery",
-    "doubleBlaster",
-    "doubleDiesel",
-    "doubleGatling",
-    "doubleMinigun",
-    "doubleSprayer",
-    "flamethrower_RG",
-    "gator",
-    "halfNHalf",
-    "machineTriple",
-    "spudger"
-];
-for (const type of autoTanksT4) {
-    Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type);
-};
+export const autoAccurator = makeAuto("accurator");
+export const autoChainGun = makeAuto("chainGun");
+export const autoDoubleArtillery = makeAuto("doubleArtillery");
+export const autoDoubleBlaster = makeAuto("doubleBlaster");
+export const autoDoubleDiesel = makeAuto("doubleDiesel");
+export const autoDoubleGatling = makeAuto("doubleGatling");
+export const autoDoubleMinigun = makeAuto("doubleMinigun");
+export const autoDoubleSprayer = makeAuto("doubleSprayer");
+export const autoFlamethrower_RG = makeAuto("flamethrower_RG");
+export const autoGator = makeAuto("gator");
+export const autoHalfNHalf = makeAuto("halfNHalf");
+export const autoMachineTriple = makeAuto("machineTriple");
+export const autoSpudger = makeAuto("spudger");
 
-const doubleTanksT4 = [
-    "accurator",
-    "atomizer",
-    "chainGun",
-    "foamer",
-    "focal",
-    "redistributor",
-    "splasher",
-    "spudger"
-];
-for (const type of doubleTanksT4) {
-    const truncatedType = type.replace(/Gun$/, "");
-    Class[`double${truncatedType.charAt(0).toUpperCase() + truncatedType.slice(1)}`] = makeFlank(type, 2, `Double ${Class[type].LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
-};
+export const doubleAccurator = makeFlank("accurator", 2, `Double ${retrograde.accurator.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleAtomizer = makeFlank("atomizer", 2, `Double ${tanks.atomizer.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleChain = makeFlank("chainGun", 2, `Double ${chainGun.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleFoamer = makeFlank("foamer", 2, `Double ${armsRace.foamer.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleFocal = makeFlank("focal", 2, `Double ${tanks.focal.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleRedistributor = makeFlank("redistributor", 2, `Double ${tanks.redistributor.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleSplasher = makeFlank("splasher", 2, `Double ${retrograde.splasher.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleSpudger = makeFlank("spudger", 2, `Double ${spudger.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const accugator = makeOver("accurator", "Accugator", preset.hybrid);
 
-const hybridTanksT4 = [
-    // Base Tank    //Director
-    ["accurator", "Accugator"]
-];
-for (let i = 0; i < hybridTanksT4.length; i++) {
-    const type = hybridTanksT4[i][0];
-    const director = hybridTanksT4[i][1];
-
-    function typeify(x) {
-        return x.charAt(0).toLowerCase() + x.slice(1).replace(/[\s-]+/g, "");
-    };
-    const typeDirector = typeify(director);
-
-    Class[typeDirector] = makeOver(type, director, preset.hybrid);
-};
-
-//export const ak47 = attachTank("rimfire", "blaster", "AK-47");
+export const ak47 = attachTank("rimfire", "blaster", "AK-47");
 export const assassinator = attachTank("chainGun", "blaster", "Assassinator");
-
 export const bentHalve = attachTank("gatlingGun", "triBlaster", "Bent Halve");
 export const waterslide = attachTank("gatlingGun", "splasher", "Waterslide");
 export const eviscerator = attachTank("gatlingGun", "flamethrower_RG", "Eviscerator");
@@ -201,31 +163,29 @@ export const sacrificer = attachTank("gatlingGun", "subverter", "Sacrificer");
 export const throwgun = attachTank("gatlingGun", "queller", "Throwgun");
 export const trench = attachTank("gatlingGun", "volley", "Trench");
 
-Class.autoMachineFlank.UPGRADES_TIER_4.push(...["Artillery", "Minigun", "Gunner", "Sprayer", "Blaster", "Gatling", "Diesel"].map((x) => `autoDouble${x}`)/*, "hexaMachine*/);
-Class.doubleArtillery.UPGRADES_TIER_4.push("autoDoubleArtillery");
-Class.doubleBlaster.UPGRADES_TIER_4.push("autoDoubleBlaster", "thirdNTwoThirds");
-Class.doubleDiesel.UPGRADES_TIER_4.push("autoDoubleDiesel");
-Class.doubleGatling.UPGRADES_TIER_4.push("doubleFocal", "doubleAccurator", "doubleNailgun", "doubleChain", "autoDoubleGatling", "twoThirdsNThird");
-Class.doubleGunner.UPGRADES_TIER_4.push("autoDoubleGunner");
-Class.doubleMinigun.UPGRADES_TIER_4.push("autoDoubleMinigun");
-Class.doubleSprayer.UPGRADES_TIER_4.push("doubleRedistributor", "doubleAtomizer", "doubleFocal", "doubleSplasher"/*, "triFrother"*/, "doubleFoamer", "autoDoubleSprayer");
+autoMachineFlank.UPGRADES_TIER_4.push(...["Artillery", "Minigun", "Gunner", "Sprayer", "Blaster", "Gatling", "Diesel"].map((x) => `autoDouble${x}`)/*, "hexaMachine*/);
+retrograde.doubleArtillery.UPGRADES_TIER_4.push("autoDoubleArtillery");
+retrograde.doubleBlaster.UPGRADES_TIER_4.push("autoDoubleBlaster", "thirdNTwoThirds");
+retrograde.doubleDiesel.UPGRADES_TIER_4.push("autoDoubleDiesel");
+retrograde.doubleGatling.UPGRADES_TIER_4.push("doubleFocal", "doubleAccurator", "doubleNailgun", "doubleChain", "autoDoubleGatling", "twoThirdsNThird");
+retrograde.doubleGunner.UPGRADES_TIER_4.push("autoDoubleGunner");
+retrograde.doubleMinigun.UPGRADES_TIER_4.push("autoDoubleMinigun");
+retrograde.doubleSprayer.UPGRADES_TIER_4.push("doubleRedistributor", "doubleAtomizer", "doubleFocal", "doubleSplasher"/*, "triFrother"*/, "doubleFoamer", "autoDoubleSprayer");
 
 export const lawnmower = attachTank("focal", "blaster", "Lawnmower");
-export const gatling3 = makeRadialAuto("gatlingAutoTankGun", { isTurret: true, danger: 8, size: 13, label: "Gatling-3", body: Class.sniper3.BODY });
-
-Class.gator.UPGRADES_TIER_4.push("mizzler", "accugator", "overnailer");
+export const gatling3 = makeRadialAuto("gatlingAutoTankGun", { isTurret: true, danger: 8, size: 13, label: "Gatling-3", body: armsRace.sniper3.BODY });
+gator.UPGRADES_TIER_4.push("mizzler", "accugator", "overnailer");
 
 export const machineQuadruple = makeFlank("machineGun", 4, "Machine Quadruple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 8 });
 export const pneumonicGun = attachTank("nailgun", "blaster", "Pneumonic Gun");
 export const slicer = attachTank("accurator", "blaster", "Slicer");
-
 
 export const thirdNTwoThirds = {
     PARENT: "genericTank",
     LABEL: "Third 'n Two Thirds",
     DANGER: 7,
     HAS_NO_RECOIL: true,
-    BODY: Class.gatlingGun.BODY,
+    BODY: retrograde.gatlingGun.BODY,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -259,7 +219,7 @@ export const twoThirdsNThird = {
     LABEL: "Two Thirds 'n Third",
     DANGER: 7,
     HAS_NO_RECOIL: true,
-    BODY: Class.gatlingGun.BODY,
+    BODY: retrograde.gatlingGun.BODY,
     GUNS: [
         {
             POSITION: {
@@ -289,9 +249,7 @@ export const twoThirdsNThird = {
     ]
 };
 export const overmachineFlank = makeOver("machineFlank", "Overmachine Flank", { angle: 90 });
-Class.sniper3.UPGRADES_TIER_4.push("gatling3");
-
-
+armsRace.sniper3.UPGRADES_TIER_4.push("gatling3");
 
 export const winder = {
     PARENT: "genericTank",
@@ -334,42 +292,46 @@ export const coaxialGun = makeGunner("chainGun", "Coaxial Gun");
 
 // Existing Upgrade Management
 if (label_correction) {
-    Class.machineQuadruple.LABEL = "Quad Machine";
-    Class.overmachineFlank.LABEL = "Overdouble Machine";
+    machineQuadruple.LABEL = "Quad Machine";
+    overmachineFlank.LABEL = "Overdouble Machine";
 };
 
 if (Config.retrograde && Config.arms_race) {
-    Class.artillery.UPGRADES_TIER_3.push("doubleArtillery");
-    Class.assassin.UPGRADES_TIER_3.push("chainGun");
-    Class.blaster.UPGRADES_TIER_3.push("queller", "volley", "spudger", "doubleBlaster", "ripoff", "autoBlaster");
-    Class.diesel.UPGRADES_TIER_3.push("doubleDiesel");
-    Class.gatlingGun.UPGRADES_TIER_3.push("chainGun", "spudger", "doubleGatling", "gator", "autoGatlingGun" /* widget */);
-    Class.machineFlank.UPGRADES_TIER_3.push("doubleArtillery", "doubleMinigun", "doubleGunner", "doubleSprayer", "doubleBlaster", "doubleGatling", "doubleDiesel", "triMachine", "autoMachineFlank");
-    Class.machineFlank.UPGRADES_TIER_4 = ["overmachineFlank"];
-    Class.minigun.UPGRADES_TIER_3.push("doubleMinigun");
-    Class.sprayer.UPGRADES_TIER_3.push("doubleSprayer");
+    tanks.artillery.UPGRADES_TIER_3.push("doubleArtillery");
+    tanks.assassin.UPGRADES_TIER_3.push("chainGun");
+    retrograde.blaster.UPGRADES_TIER_3.push("queller", "volley", "spudger", "doubleBlaster", "ripoff", "autoBlaster");
+    retrograde.diesel.UPGRADES_TIER_3.push("doubleDiesel");
+    retrograde.gatlingGun.UPGRADES_TIER_3.push("chainGun", "spudger", "doubleGatling", "gator", "autoGatlingGun" /* widget */);
+    retrograde.machineFlank.UPGRADES_TIER_3.push("doubleArtillery", "doubleMinigun", "doubleGunner", "doubleSprayer", "doubleBlaster", "doubleGatling", "doubleDiesel", "triMachine", "autoMachineFlank");
+    retrograde.machineFlank.UPGRADES_TIER_4 = ["overmachineFlank"];
+    tanks.minigun.UPGRADES_TIER_3.push("doubleMinigun");
+    tanks.sprayer.UPGRADES_TIER_3.push("doubleSprayer");
 
-    Class.accurator.UPGRADES_TIER_4 = ["winder", "accugator", "autoAccurator", "slicer"];
-    Class.chainGun.UPGRADES_TIER_4.push("assassinator");
-    //Class.rimfire.UPGRADES_TIER_4 = ["assassinator"];
-    Class.triBlaster.UPGRADES_TIER_4 = ["bentHalve"];
-    Class.splasher.UPGRADES_TIER_4 = ["waterslide"];
-    Class.subverter.UPGRADES_TIER_4 = ["sacrificer"];
-    Class.queller.UPGRADES_TIER_4 = ["throwgun"];
-    Class.volley.UPGRADES_TIER_4 = ["trench"];
-    Class.focal.UPGRADES_TIER_4.push("winder", "lawnmower");
-    Class.flamethrower_RG.UPGRADES_TIER_4 = ["autoFlamethrower_RG", "waterslide"];
-    Class.halfNHalf.UPGRADES_TIER_4 = ["thirdNTwoThirds", "twoThirdsNThird", "lawnmower", "slicer", "pneumonicGun", "assassinator", "doubleSpudger", "bentHalve", "waterslide", "eviscerator", "sacrificer", "throwgun", "trench", "autoHalfNHalf"];
-    Class.machineTriple.UPGRADES_TIER_4 = ["machineQuadruple", "tripleArtillery", "tripleMinigun", "tripleGunner", "tripleSprayer", "tripleBlaster", "tripleGatling", "tripleDiesel"/*, "hexaMachine"*/, "autoMachineTriple"];
-    Class.nailgun.UPGRADES_TIER_4.push("pneumonicGun");
+    retrograde.accurator.UPGRADES_TIER_4 = ["winder", "accugator", "autoAccurator", "slicer"];
+    chainGun.UPGRADES_TIER_4.push("assassinator");
+    armsRace.rimfire.UPGRADES_TIER_4 = ["assassinator"];
+    retrograde.triBlaster.UPGRADES_TIER_4 = ["bentHalve"];
+    retrograde.splasher.UPGRADES_TIER_4 = ["waterslide"];
+    retrograde.subverter.UPGRADES_TIER_4 = ["sacrificer"];
+    armsRace.queller.UPGRADES_TIER_4 = ["throwgun"];
+    armsRace.volley.UPGRADES_TIER_4 = ["trench"];
+    tanks.focal.UPGRADES_TIER_4.push("winder", "lawnmower");
+    retrograde.flamethrower_RG.UPGRADES_TIER_4 = ["autoFlamethrower_RG", "waterslide"];
+    retrograde.halfNHalf.UPGRADES_TIER_4 = ["thirdNTwoThirds", "twoThirdsNThird", "lawnmower", "slicer", "pneumonicGun", "assassinator", "doubleSpudger", "bentHalve", "waterslide", "eviscerator", "sacrificer", "throwgun", "trench", "autoHalfNHalf"];
+    retrograde.machineTriple.UPGRADES_TIER_4 = ["machineQuadruple", "tripleArtillery", "tripleMinigun", "tripleGunner", "tripleSprayer", "tripleBlaster", "tripleGatling", "tripleDiesel"/*, "hexaMachine"*/, "autoMachineTriple"];
+    tanks.nailgun.UPGRADES_TIER_4.push("pneumonicGun");
 
+    tanks.central.BODY = tanks.focal.BODY;
+    tanks.mizzler.BODY = tanks.assassin.BODY;
+    tanks.fenghuang.BODY = tanks.assassin.BODY;
+    tanks.autoFocal.BODY = tanks.assassin.BODY;
+    winder.BODY = tanks.assassin.BODY;
+    lawnmower.BODY = tanks.assassin.BODY;
 
-    for (const type of Class.focal.UPGRADES_TIER_4) {
-        if (type == "central") {
-            Class[type].BODY = Class.assassin.BODY;
-        } else {
-            Class[type].BODY = Class.focal.BODY;
-        }
-        Class[type].CONTROLLERS = ["zoom"];
-    };
+    tanks.central.CONTROLLERS = ["zoom"];
+    tanks.mizzler.CONTROLLERS = ["zoom"];
+    tanks.fenghuang.CONTROLLERS = ["zoom"];
+    tanks.autoFocal.CONTROLLERS = ["zoom"];
+    winder.CONTROLLERS = ["zoom"];
+    lawnmower.CONTROLLERS = ["zoom"];
 };

@@ -1,7 +1,7 @@
 import { combineStats, weaponArray } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Class, Config } from "../../../../loaders/global.js";
+import { Config } from "../../../../loaders/global.js";
 
 const mystical_gun_position = {
     LENGTH: 3.5,
@@ -152,6 +152,6 @@ export const shaman = {
 };
 
 if (Config.classic_food) {
-    Class.shaman.COLOR = "magenta";
-    Class.shaman.UPGRADE_COLOR = "magenta";
+    shaman.COLOR = "magenta";
+    shaman.UPGRADE_COLOR = "magenta";
 };

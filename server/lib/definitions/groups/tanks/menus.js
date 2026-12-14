@@ -1,7 +1,7 @@
 import { combineStats, makeMenu, removeUpgrades } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Config, Class } from "../../../../loaders/global.js";
+import { Config } from "../../../../loaders/global.js";
 
 let dreadnought = "dreadnought_dreadsV2";
 if (Config.classic_food) {
@@ -578,7 +578,7 @@ if (better_menus) {
     removeUpgrades("menu_nostalgia", 0, ["quintuplet", "vulcan", "sniper3", "oldArmsman"]);
     removeUpgrades("menu_scrapped", 0, ["menu_scrapped2", "rocketeer", "crowbar", "peashooter", "megaTrapper", "railgun", "megaSpawner"]);
 
-    Class.menu_bosses.UPGRADES_TIER_0.push("menu_devBosses", "menu_sentries", "bob");
-    Class.menu_nostalgia.UPGRADES_TIER_0.push(...Class.menu_armsRace.UPGRADES_TIER_0);
-    Class.menu_scrapped.UPGRADES_TIER_0.push("mender");
+    menu_bosses.UPGRADES_TIER_0.push("menu_devBosses", "menu_sentries", "bob");
+    menu_nostalgia.UPGRADES_TIER_0.push(...menu_armsRace.UPGRADES_TIER_0);
+    menu_scrapped.UPGRADES_TIER_0.push("mender");
 };

@@ -2054,7 +2054,7 @@ export const gladiator_dreadsV2 = {
     ], 5)
 };
 let minionIndex = 0;
-for (const gun of Class.gladiator_dreadsV2.GUNS) {
+for (const gun of gladiator_dreadsV2.GUNS) {
     minionIndex = setGladiatorMinion(gun, minionIndex);
 }
 export const javelin_dreadsV2 = {
@@ -2438,7 +2438,7 @@ export const photosphere_dreadsV2 = {
     ]
 };
 if (useOldPhotosphere) {
-    Class.photosphere_dreadsV2.TURRETS = [
+    photosphere_dreadsV2.TURRETS = [
         ...weaponArray([
             {
                 POSITION: {
@@ -2462,7 +2462,7 @@ if (useOldPhotosphere) {
         ], 5)
     ];
 } else {
-    Class.photosphere_dreadsV2.TURRETS = [
+    photosphere_dreadsV2.TURRETS = [
         ...weaponArray({
             POSITION: [4, 8.5, 0, 36, 360, 2],
             TYPE: "pentanoughtSmallAura"
@@ -2597,14 +2597,14 @@ for (const def of firstTier) {
     Class[newDef].BATCH_UPGRADES = true;
 
     // Save to upgrades
-    forcePush(Class.dreadnought_dreadsV2, `UPGRADES_TIER_${tier1}`, [newDef, "dreadBody_dreadsV2"]);
-    forcePush(Class.dreadWeapon_dreadsV2, `UPGRADES_TIER_${tier1}`, originalDef);
+    forcePush(dreadnought_dreadsV2, `UPGRADES_TIER_${tier1}`, [newDef, "dreadBody_dreadsV2"]);
+    forcePush(dreadWeapon_dreadsV2, `UPGRADES_TIER_${tier1}`, originalDef);
 }
 
 /*
 The above does the following:
 
-Class.dreadnought_dreadsV2[`UPGRADES_TIER_${tier1}`] = [
+dreadnought_dreadsV2[`UPGRADES_TIER_${tier1}`] = [
     ["sword2_dreadsV2", "dreadBody_dreadsV2",],
     ["pacifier2_dreadsV2", "dreadBody_dreadsV2"],
     ["peacekeeper2_dreadsV2", "dreadBody_dreadsV2"],
@@ -2612,123 +2612,123 @@ Class.dreadnought_dreadsV2[`UPGRADES_TIER_${tier1}`] = [
     ["centaur2_dreadsV2", "dreadBody_dreadsV2"],
 ]
 
-Class.dreadWeapon_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["sword", "pacifier", "peacekeeper", "invader", "centaur"].map(x => x + "_dreadsV2")
+dreadWeapon_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["sword", "pacifier", "peacekeeper", "invader", "centaur"].map(x => x + "_dreadsV2")
 */
 
-Class.sword2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["sword"].map((x) => `${x}_dreadsV2`);
-Class.pacifier2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["pacifier"].map((x) => `${x}_dreadsV2`);
-Class.peacekeeper2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["peacekeeper"].map((x) => `${x}_dreadsV2`);
-Class.invader2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["invader"].map((x) => `${x}_dreadsV2`);
-Class.centaur2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["centaur"].map((x) => `${x}_dreadsV2`);
+sword2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["sword"].map((x) => `${x}_dreadsV2`);
+pacifier2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["pacifier"].map((x) => `${x}_dreadsV2`);
+peacekeeper2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["peacekeeper"].map((x) => `${x}_dreadsV2`);
+invader2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["invader"].map((x) => `${x}_dreadsV2`);
+centaur2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["centaur"].map((x) => `${x}_dreadsV2`);
 
-Class.sword_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["gladius", "sabre"].map((x) => `${x}_dreadsV2`);
-Class.gladius_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["blade"].map((x) => `${x}_dreadsV2`);
-Class.blade_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["rapier"].map((x) => `${x}_dreadsV2`);
-Class.rapier_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
-Class.sabre_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["bayonet"].map((x) => `${x}_dreadsV2`);
-Class.bayonet_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["javelin"].map((x) => `${x}_dreadsV2`);
-Class.javelin_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+sword_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["gladius", "sabre"].map((x) => `${x}_dreadsV2`);
+gladius_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["blade"].map((x) => `${x}_dreadsV2`);
+blade_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["rapier"].map((x) => `${x}_dreadsV2`);
+rapier_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+sabre_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["bayonet"].map((x) => `${x}_dreadsV2`);
+bayonet_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["javelin"].map((x) => `${x}_dreadsV2`);
+javelin_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
 
-Class.pacifier_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["mediator", "negotiator"].map((x) => `${x}_dreadsV2`);
-Class.mediator_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["mitigator"].map((x) => `${x}_dreadsV2`);
-Class.mitigator_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["diplomat"].map((x) => `${x}_dreadsV2`);
-Class.diplomat_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
-Class.negotiator_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["appeaser"].map((x) => `${x}_dreadsV2`);
-Class.appeaser_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["arbitrator"].map((x) => `${x}_dreadsV2`);
-Class.arbitrator_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+pacifier_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["mediator", "negotiator"].map((x) => `${x}_dreadsV2`);
+mediator_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["mitigator"].map((x) => `${x}_dreadsV2`);
+mitigator_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["diplomat"].map((x) => `${x}_dreadsV2`);
+diplomat_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+negotiator_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["appeaser"].map((x) => `${x}_dreadsV2`);
+appeaser_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["arbitrator"].map((x) => `${x}_dreadsV2`);
+arbitrator_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
 
-Class.peacekeeper_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["enforcer", "executor"].map((x) => `${x}_dreadsV2`);
-Class.enforcer_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["suppressor"].map((x) => `${x}_dreadsV2`);
-Class.suppressor_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["retardant"].map((x) => `${x}_dreadsV2`);
-Class.retardant_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
-Class.executor_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["inhibitor"].map((x) => `${x}_dreadsV2`);
-Class.inhibitor_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["tyrant"].map((x) => `${x}_dreadsV2`);
-Class.tyrant_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+peacekeeper_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["enforcer", "executor"].map((x) => `${x}_dreadsV2`);
+enforcer_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["suppressor"].map((x) => `${x}_dreadsV2`);
+suppressor_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["retardant"].map((x) => `${x}_dreadsV2`);
+retardant_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+executor_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["inhibitor"].map((x) => `${x}_dreadsV2`);
+inhibitor_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["tyrant"].map((x) => `${x}_dreadsV2`);
+tyrant_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
 
-Class.invader_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["inquisitor", "assailant"].map((x) => `${x}_dreadsV2`);
-Class.inquisitor_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["infiltrator"].map((x) => `${x}_dreadsV2`);
-Class.infiltrator_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["raider"].map((x) => `${x}_dreadsV2`);
-Class.raider_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
-Class.assailant_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["aggressor"].map((x) => `${x}_dreadsV2`);
-Class.aggressor_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["gladiator"].map((x) => `${x}_dreadsV2`);
-Class.gladiator_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+invader_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["inquisitor", "assailant"].map((x) => `${x}_dreadsV2`);
+inquisitor_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["infiltrator"].map((x) => `${x}_dreadsV2`);
+infiltrator_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["raider"].map((x) => `${x}_dreadsV2`);
+raider_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+assailant_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["aggressor"].map((x) => `${x}_dreadsV2`);
+aggressor_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["gladiator"].map((x) => `${x}_dreadsV2`);
+gladiator_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
 
-Class.centaur_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["daemon", "minotaur"].map((x) => `${x}_dreadsV2`);
-Class.daemon_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["hydra"].map((x) => `${x}_dreadsV2`);
-Class.hydra_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["cerberus"].map((x) => `${x}_dreadsV2`);
-Class.cerberus_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
-Class.minotaur_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["beelzebub"].map((x) => `${x}_dreadsV2`);
-Class.beelzebub_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["lucifer"].map((x) => `${x}_dreadsV2`);
-Class.lucifer_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+centaur_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["daemon", "minotaur"].map((x) => `${x}_dreadsV2`);
+daemon_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["hydra"].map((x) => `${x}_dreadsV2`);
+hydra_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["cerberus"].map((x) => `${x}_dreadsV2`);
+cerberus_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+minotaur_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["beelzebub"].map((x) => `${x}_dreadsV2`);
+beelzebub_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["lucifer"].map((x) => `${x}_dreadsV2`);
+lucifer_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
 
-Class.dreadBody_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["byte", "atmosphere", "juggernaut"].map((x) => `${x}_dreadsV2`);
+dreadBody_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["byte", "atmosphere", "juggernaut"].map((x) => `${x}_dreadsV2`);
 
-Class.byte_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["automation", "kilobyte"].map((x) => `${x}_dreadsV2`);
-Class.automation_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["mechanism", "fusion", "binary", "exosphere"].map((x) => `${x}_dreadsV2`);
-Class.mechanism_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["skynet"].map((x) => `${x}_dreadsV2`);
-Class.skynet_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("skynet_dreadsV2");
-Class.fusion_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["supernova"].map((x) => `${x}_dreadsV2`);
-Class.supernova_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("supernova_dreadsV2");
-Class.binary_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["cipher"].map((x) => `${x}_dreadsV2`);
-Class.cipher_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("cipher_dreadsV2");
-Class.exosphere_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["interstellar"].map((x) => `${x}_dreadsV2`);
-Class.interstellar_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("interstellar_dreadsV2");
-Class.kilobyte_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["megabyte", "binary", "trojan", "hardware"].map((x) => `${x}_dreadsV2`);
-Class.megabyte_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["gigabyte"].map((x) => `${x}_dreadsV2`);
-Class.gigabyte_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("gigabyte_dreadsV2");
-//Class.binary_dreadsV2
-Class.trojan_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["malware"].map((x) => `${x}_dreadsV2`);
-Class.malware_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("malware_dreadsV2");
-Class.hardware_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["software"].map((x) => `${x}_dreadsV2`);
-Class.software_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("software_dreadsV2");
+byte_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["automation", "kilobyte"].map((x) => `${x}_dreadsV2`);
+automation_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["mechanism", "fusion", "binary", "exosphere"].map((x) => `${x}_dreadsV2`);
+mechanism_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["skynet"].map((x) => `${x}_dreadsV2`);
+skynet_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("skynet_dreadsV2");
+fusion_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["supernova"].map((x) => `${x}_dreadsV2`);
+supernova_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("supernova_dreadsV2");
+binary_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["cipher"].map((x) => `${x}_dreadsV2`);
+cipher_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("cipher_dreadsV2");
+exosphere_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["interstellar"].map((x) => `${x}_dreadsV2`);
+interstellar_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("interstellar_dreadsV2");
+kilobyte_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["megabyte", "binary", "trojan", "hardware"].map((x) => `${x}_dreadsV2`);
+megabyte_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["gigabyte"].map((x) => `${x}_dreadsV2`);
+gigabyte_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("gigabyte_dreadsV2");
+//binary_dreadsV2
+trojan_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["malware"].map((x) => `${x}_dreadsV2`);
+malware_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("malware_dreadsV2");
+hardware_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["software"].map((x) => `${x}_dreadsV2`);
+software_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("software_dreadsV2");
 
-Class.atmosphere_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["corona", "thermosphere"].map((x) => `${x}_dreadsV2`);
-Class.corona_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["chromosphere", "fusion", "trojan", "planet"].map((x) => `${x}_dreadsV2`);
-Class.chromosphere_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["photosphere"].map((x) => `${x}_dreadsV2`);
-Class.photosphere_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("photosphere_dreadsV2");
-//Class.fusion_dreadsV2
-//Class.trojan_dreadsV2
-Class.planet_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["astronomic"].map((x) => `${x}_dreadsV2`);
-Class.astronomic_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("astronomic_dreadsV2");
-Class.thermosphere_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["mesosphere", "exosphere", "hardware", "moon"].map((x) => `${x}_dreadsV2`);
-Class.mesosphere_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["stratosphere"].map((x) => `${x}_dreadsV2`);
-Class.stratosphere_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("stratosphere_dreadsV2");
-//Class.exosphere_dreadsV2
-//Class.hardware_dreadsV2
-Class.moon_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["grandiose"].map((x) => `${x}_dreadsV2`);
-Class.grandiose_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("grandiose_dreadsV2");
+atmosphere_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["corona", "thermosphere"].map((x) => `${x}_dreadsV2`);
+corona_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["chromosphere", "fusion", "trojan", "planet"].map((x) => `${x}_dreadsV2`);
+chromosphere_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["photosphere"].map((x) => `${x}_dreadsV2`);
+photosphere_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("photosphere_dreadsV2");
+//fusion_dreadsV2
+//trojan_dreadsV2
+planet_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["astronomic"].map((x) => `${x}_dreadsV2`);
+astronomic_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("astronomic_dreadsV2");
+thermosphere_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["mesosphere", "exosphere", "hardware", "moon"].map((x) => `${x}_dreadsV2`);
+mesosphere_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["stratosphere"].map((x) => `${x}_dreadsV2`);
+stratosphere_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("stratosphere_dreadsV2");
+//exosphere_dreadsV2
+//hardware_dreadsV2
+moon_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["grandiose"].map((x) => `${x}_dreadsV2`);
+grandiose_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("grandiose_dreadsV2");
 
-Class.juggernaut_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["jumbo", "colossus"].map((x) => `${x}_dreadsV2`);
-Class.jumbo_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["goliath", "planet", "moon"].map((x) => `${x}_dreadsV2`);
-Class.goliath_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["behemoth"].map((x) => `${x}_dreadsV2`);
-Class.behemoth_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("behemoth_dreadsV2");
-//Class.planet_dreadsV2
-//Class.moon_dreadsV2
-Class.colossus_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["titan", "siren", "harpy"].map((x) => `${x}_dreadsV2`);
-Class.titan_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["leviathan"].map((x) => `${x}_dreadsV2`);
-Class.leviathan_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("leviathan_dreadsV2");
-Class.siren_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["valrayvn"].map((x) => `${x}_dreadsV2`);
-Class.valrayvn_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("valrayvn_dreadsV2");
-Class.harpy_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["pegasus"].map((x) => `${x}_dreadsV2`);
-Class.pegasus_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("pegasus_dreadsV2");
+juggernaut_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["jumbo", "colossus"].map((x) => `${x}_dreadsV2`);
+jumbo_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["goliath", "planet", "moon"].map((x) => `${x}_dreadsV2`);
+goliath_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["behemoth"].map((x) => `${x}_dreadsV2`);
+behemoth_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("behemoth_dreadsV2");
+//planet_dreadsV2
+//moon_dreadsV2
+colossus_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["titan", "siren", "harpy"].map((x) => `${x}_dreadsV2`);
+titan_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["leviathan"].map((x) => `${x}_dreadsV2`);
+leviathan_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("leviathan_dreadsV2");
+siren_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["valrayvn"].map((x) => `${x}_dreadsV2`);
+valrayvn_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("valrayvn_dreadsV2");
+harpy_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["pegasus"].map((x) => `${x}_dreadsV2`);
+pegasus_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2("pegasus_dreadsV2");
 
 if (Config.arms_race) {
     //console.log("[dreadv2.js]: Dreadnoughts v2 Arms Race addon enabled. Credit to Frostbyte.")
-    //Class.dreadWeapon_dreadsV2
+    //dreadWeapon_dreadsV2
 
-    Class.sword_dreadsV2[`UPGRADES_TIER_${tier2}`].push("sling_dreadsV2");
-    Class.sling_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["atlatl"].map((x) => `${x}_dreadsV2`);
-    Class.atlatl_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["woomera"].map((x) => `${x}_dreadsV2`);
-    Class.woomera_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
+    sword_dreadsV2[`UPGRADES_TIER_${tier2}`].push("sling_dreadsV2");
+    sling_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["atlatl"].map((x) => `${x}_dreadsV2`);
+    atlatl_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["woomera"].map((x) => `${x}_dreadsV2`);
+    woomera_dreadsV2[`UPGRADES_TIER_${tier5}`] = [];
 
-    Class.dreadBody_dreadsV2[`UPGRADES_TIER_${tier1}`].splice(1, 0, "shower_dreadsV2");
-    Class.dreadBody_dreadsV2[`UPGRADES_TIER_${tier1}`].push("stomper_dreadsV2", "dropper_dreadsV2", "spotter_dreadsV2");
+    dreadBody_dreadsV2[`UPGRADES_TIER_${tier1}`].splice(1, 0, "shower_dreadsV2");
+    dreadBody_dreadsV2[`UPGRADES_TIER_${tier1}`].push("stomper_dreadsV2", "dropper_dreadsV2", "spotter_dreadsV2");
 
-    //Class.atmosphere_dreadsV2
+    //atmosphere_dreadsV2
 
-    Class.corona_dreadsV2[`UPGRADES_TIER_${tier3}`].push("siren_dreadsV2");
+    corona_dreadsV2[`UPGRADES_TIER_${tier3}`].push("siren_dreadsV2");
 
-    Class.thermosphere_dreadsV2[`UPGRADES_TIER_${tier3}`].push("harpy_dreadsV2");
+    thermosphere_dreadsV2[`UPGRADES_TIER_${tier3}`].push("harpy_dreadsV2");
 }
 
 const hexDreadNames = {

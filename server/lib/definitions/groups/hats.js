@@ -1,6 +1,5 @@
 import { makeHat, makePolygon, weaponArray, weaponMirror } from "../facilitators.js";
 import * as preset from "../presets.js";
-import { Class } from "../../../loaders/global.js";
 
 // Circle Hats
 export const circleHat = makeHat();
@@ -56,7 +55,7 @@ export const hexagonHat = makeHat(6);
 export const hexagonHat_spin = makeHat(6, preset.makeHat.spin);
 export const hexagonHat_spinFaster = makeHat(6, preset.makeHat.spinFaster);
 export const dominationBody = makeHat(6.5, { color: "black" });
-Class.dominationBody.FACING_TYPE = "noFacing";
+dominationBody.FACING_TYPE = "noFacing";
 
 // Octagon Hats
 export const octagonHat_spin = makeHat(8, preset.makeHat.spin);

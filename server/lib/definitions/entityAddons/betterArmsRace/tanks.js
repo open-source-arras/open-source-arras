@@ -1,4 +1,4 @@
-import { Class, Config } from "../../../../loaders/global.js";
+import { Config } from "../../../../loaders/global.js";
 import { combineStats, weaponMirror, makeBird } from "../../facilitators.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
@@ -8,7 +8,7 @@ export const crossfire = {
     PARENT: "genericTank",
     LABEL: "Crossfire",
     DANGER: 6,
-    BODY: Class.sniper.BODY,
+    BODY: sniper.BODY,
     ...preset.placeholder,
     GUNS: [
         {
@@ -192,6 +192,6 @@ export const slugger = {
 // Existing Upgrade Management
 import enable_missing_tanks from "../../groups/tanks/armsRace.js";
 if (enable_missing_tanks && Config.arms_race) {
-    Class.pounder.UPGRADES_TIER_2.push("fusion");
-    Class.sniper.UPGRADES_TIER_2.push("crossfire");
+    pounder.UPGRADES_TIER_2.push("fusion");
+    sniper.UPGRADES_TIER_2.push("crossfire");
 }

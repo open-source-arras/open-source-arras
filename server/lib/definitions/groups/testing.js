@@ -3,7 +3,6 @@ import { base, statnames } from "../constants.js";
 import * as g from "../gunvals.js";
 import { IO, ioTypes } from "../../../miscFiles/controllers.js";
 import { Entity } from "../../../game/entities/entity.js";
-import { Class } from "../../../loaders/global.js";
 
 export const menu_testing = makeMenu("Testing", {
     upgrades: [
@@ -53,7 +52,7 @@ export const rainbowTesseract = {
     PARENT: "tesseract",
     LABEL: "Rainbow Tesseract",
     NAME: "Rainbow Tesseract",
-    SHAPE: `${Class.tesseract.SHAPE}/${tessFaceColors.join(",")}`
+    SHAPE: `${tesseract.SHAPE}/${tessFaceColors.join(",")}`
 };
 
 // Tagger
@@ -333,7 +332,7 @@ export const bacteriaClone = {
             }
         }
     ]
-    //GUNS: Class.bacteria.GUNS // server stress test mode
+    //GUNS: bacteria.GUNS // server stress test mode
 };
 class io_turretWithMotion extends IO {
     constructor(b) {
@@ -883,7 +882,7 @@ export const imageShapeTest = {
     PARENT: "genericTank",
     LABEL: "Image Shape Test",
     SHAPE: "image=/favicon/256x256.png",
-    GUNS: Class.basic.GUNS
+    GUNS: basic.GUNS
 };
 export const screenShakeTest = {
     PARENT: "genericTank",
@@ -914,7 +913,7 @@ export const screenShakeTest = {
             APPLY_ON_SHOOT: true
         }
     ],
-    GUNS: Class.basic.GUNS
+    GUNS: basic.GUNS
 };
 export const strokeWidthTest = {
     PARENT: "basic",
@@ -932,7 +931,7 @@ export const strokeWidthTest = {
 export const onTest = {
     PARENT: "genericTank",
     LABEL: "ON property test",
-    TOOLTIP: "Refer to Class.onTest in dev/tanks.js to know more.",
+    TOOLTIP: "Refer to onTest in dev/tanks.js to know more.",
     ON: [{
         event: "fire",
         handler: ({ body, gun }) => {
@@ -1010,7 +1009,7 @@ export const auraBasic = {
             TYPE: "auraBasicGen"
         }
     ],
-    GUNS: Class.basic.GUNS
+    GUNS: basic.GUNS
 };
 export const auraHealerGen = makeAura(-1);
 export const auraHealer = {
@@ -1022,7 +1021,7 @@ export const auraHealer = {
             TYPE: "auraHealerGen"
         }
     ],
-    GUNS: Class.healer.GUNS
+    GUNS: healer.GUNS
 };
 export const ghoster_ghosted = {
     PARENT: "genericTank",
@@ -1086,7 +1085,7 @@ export const switcheroo = {
                 store.switcheroo_i ??= 0;
                 store.switcheroo_i++;
                 store.switcheroo_i %= 6;
-                body.define(Class.basic.UPGRADES_TIER_1[store.switcheroo_i]);
+                body.define(basic.UPGRADES_TIER_1[store.switcheroo_i]);
                 setTimeout(() => body.define("switcheroo"), 6000);
             }
         }
@@ -1252,7 +1251,7 @@ export const propTestProp = {
 export const propTest = {
     PARENT: "genericTank",
     LABEL: "Deco Prop Test",
-    GUNS: Class.basic.GUNS,
+    GUNS: basic.GUNS,
     PROPS: [
         {
             POSITION: [10, 0, 0, 0, 1],
@@ -1302,13 +1301,13 @@ export const syncWithTankTest = {
     SHAPE: 6,
     SYNC_WITH_TANK: true,
     FACING_TYPE: ["smoothToTarget", { smoothness: 30 }],
-    GUNS: Class.basic.GUNS
+    GUNS: basic.GUNS
 };
 export const backwardsExports = {
     PARENT: "genericTank",
     LABEL: "Basic `Exports` exported tank",
-    BODY: Class.basic.BODY,
-    GUNS: Class.basic.GUNS
+    BODY: basic.BODY,
+    GUNS: basic.GUNS
 };
 const testLayeredBoss = new LayeredBoss("testLayeredBoss", "Test Layered Boss", "terrestrial", 7, 3, "terrestrialTrapTurret", 5, 7, true, { SPEED: 10 });
 testLayeredBoss.addLayer({
@@ -1399,7 +1398,7 @@ export const genericDigDig = {
     PARENT: "genericSmasher",
     LABEL: "Digger",
     COLOR: "grey",
-    SIZE: Class.genericTank.SIZE * 3,
+    SIZE: genericTank.SIZE * 3,
     TURRETS: [
         {
             TYPE: "digDigHat",

@@ -2,7 +2,6 @@ import { combineStats, LayeredBoss } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
-import { Class } from "../../../../loaders/global.js";
 
 export const eternal = {
     PARENT: "miniboss",
@@ -87,4 +86,4 @@ amun.addLayer({
         TYPE: "forkTurret"
     }
 }, true, 4);
-Class.amun.ALPHA = 0.3;
+amun.ALPHA = 0.3;

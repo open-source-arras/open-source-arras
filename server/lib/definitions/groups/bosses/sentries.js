@@ -1,7 +1,6 @@
 import { combineStats, skillSet, makeAuto, weaponMirror } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Class } from "../../../../loaders/global.js";
 
 // Sentries
 export const sentry = {
@@ -64,12 +63,12 @@ export const sentryGun = makeAuto("sentry", "Sentry", {
     type: "megaAutoTankGun",
     size: 12
 });
-Class.sentryGun.UPGRADE_LABEL = "Gun Sentry";
+sentryGun.UPGRADE_LABEL = "Gun Sentry";
 export const sentryTrap = makeAuto("sentry", "Sentry", {
     type: "trapTurret",
     size: 12
 });
-Class.sentryTrap.UPGRADE_LABEL = "Trap Sentry";
+sentryTrap.UPGRADE_LABEL = "Trap Sentry";
 export const sentrySwarmMinion = {
     PARENT: "drone",
     LABEL: "sentry",
@@ -77,7 +76,7 @@ export const sentrySwarmMinion = {
     UPGRADE_COLOR: "pink",
     DRAW_HEALTH: true,
     HAS_NO_RECOIL: true,
-    GUNS: Class.sentrySwarm.GUNS
+    GUNS: sentrySwarm.GUNS
 };
 export const sentryGunMinion = {
     PARENT: "drone",
@@ -136,12 +135,12 @@ export const shinySentryGun = makeAuto("shinySentry", "Sentry", {
     type: "artilleryTurret",
     size: 12
 });
-Class.shinySentryGun.UPGRADE_LABEL = "Shiny Gun Sentry";
+shinySentryGun.UPGRADE_LABEL = "Shiny Gun Sentry";
 export const shinySentryTrap = makeAuto("shinySentry", "Sentry", {
     type: "barricadeTurret",
     size: 12
 });
-Class.shinySentryTrap.UPGRADE_LABEL = "Shiny Trap Sentry";
+shinySentryTrap.UPGRADE_LABEL = "Shiny Trap Sentry";
 
 // Sentinels
 export const sentinel = {
@@ -311,9 +310,9 @@ export const sentinelGun = makeAuto("sentry", "Sentinel", {
     type: "ultraAutoTankGun",
     size: 12
 });
-Class.sentinelGun.UPGRADE_LABEL = "Gun Sentinel";
+sentinelGun.UPGRADE_LABEL = "Gun Sentinel";
 export const sentinelTrap = makeAuto("sentry", "Sentinel", {
     type: "megaTrapTurret",
     size: 12
 });
-Class.sentinelTrap.UPGRADE_LABEL = "Trap Sentinel";
+sentinelTrap.UPGRADE_LABEL = "Trap Sentinel";

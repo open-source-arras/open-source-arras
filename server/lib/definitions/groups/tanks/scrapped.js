@@ -1,7 +1,6 @@
 import { combineStats, makeAuto, makeSnake, weaponArray, weaponMirror } from "../../facilitators.js";
 import { base, dfltskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Class } from "../../../../loaders/global.js";
 
 // Tier 1 (Level 15)
 export const flail = {
@@ -56,7 +55,7 @@ export const doubleFlail = {
     PARENT: "genericFlail",
     LABEL: "Double Flail",
     DANGER: 6,
-    TURRETS: weaponArray(Class.flail.TURRETS, 2),
+    TURRETS: weaponArray(flail.TURRETS, 2),
     UPGRADES_TIER_3: ["tripleFlail"]
 };
 export const flangle = {
@@ -77,7 +76,7 @@ export const flangle = {
             LABEL: "Thruster"
         }
     }),
-    TURRETS: Class.flail.TURRETS,
+    TURRETS: flail.TURRETS,
     SKILL_CAP: Array(10).fill(dfltskl),
     UPGRADES_TIER_3: ["flooster", "flace"]
 };
@@ -311,7 +310,7 @@ export const badDreadnought = {
     DANGER: 7,
     FACING_TYPE: "locksFacing",
     STAT_NAMES: statnames.swarm,
-    BODY: Class.cruiser.BODY,
+    BODY: cruiser.BODY,
     TURRETS: [
         {
             TYPE: ["circleHat", { COLOR: "grey" }],
@@ -463,7 +462,7 @@ export const bender = {
     LABEL: "Bender",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: Class.spawner.BODY,
+    BODY: spawner.BODY,
     GUNS: [
         {
             POSITION: [4.5, 10, 1, 10.5, 0, 0, 0]
@@ -517,7 +516,7 @@ export const flace = {
             LABEL: "Thruster"
         }
     }),
-    TURRETS: Class.mace.TURRETS,
+    TURRETS: mace.TURRETS,
     SKILL_CAP: Array(10).fill(dfltskl)
 };
 export const flooster = {
@@ -553,7 +552,7 @@ export const flooster = {
             }
         }
     ]),
-    TURRETS: Class.flail.TURRETS,
+    TURRETS: flail.TURRETS,
     SKILL_CAP: Array(10).fill(dfltskl)
 };
 export const itHurtsDontTouchIt = {
@@ -690,7 +689,7 @@ export const oroboros = {
     PARENT: "genericTank",
     LABEL: "Oroboros",
     DANGER: 7,
-    BODY: Class.builder.BODY,
+    BODY: builder.BODY,
     GUNS: [
         {
             POSITION: {
@@ -812,14 +811,14 @@ export const tripleFlail = {
     PARENT: "genericFlail",
     LABEL: "Triple Flail",
     DANGER: 7,
-    TURRETS: weaponArray(Class.flail.TURRETS, 3)
+    TURRETS: weaponArray(flail.TURRETS, 3)
 };
 export const wrangler = {
     PARENT: "genericTank",
     LABEL: "Wrangler", //"Ranch",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: Class.spawner.BODY,
+    BODY: spawner.BODY,
     UPGRADE_TOOLTIP: "[DEV NOTE] This tank does not function as intended yet!",
     GUNS: [
         {

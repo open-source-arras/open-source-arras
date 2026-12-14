@@ -498,7 +498,7 @@ export const cxATMG = {
     PARENT: "dominator",
     LABEL: "CX-ATMG",
     UPGRADE_LABEL: "CX-ATMG",
-    COLOR: Class.cube.COLOR,
+    COLOR: cube.COLOR,
     SHAPE: preset.shape.flatCube,
     SIZE: 12,
     BODY: {
@@ -632,8 +632,8 @@ export const developer = {
     ]
 };
 export const fat456 = makeRadialAuto("architectGun", { isTurret: true, danger: 7, size: 12, label: "Fat456", body: { FOV: base.FOV * 1.15, SPEED: base.SPEED * 4 } });
-Class.fat456.COLOR = "#654321";
-Class.fat456.SIZE = 30;
+fat456.COLOR = "#654321";
+fat456.SIZE = 30;
 export const heptaAutoBasic = makeAuto("basic", "Hepta Auto-Basic", preset.makeAuto.hepta);
 export const literallyAMachineGun = {
     PARENT: "genericTank",
@@ -678,7 +678,7 @@ export const machineShot = {
     PARENT: "genericTank",
     LABEL: "Machine Shot",
     DANGER: 7,
-    BODY: Class.pentaShot.BODY,
+    BODY: pentaShot.BODY,
     HAS_NO_RECOIL: true,
     GUNS: [
         ...weaponMirror([{
@@ -1200,11 +1200,11 @@ export const undercoverCop = {
     PARENT: "genericTank",
     LABEL: "Undercover Cop",
     BODY: {
-        ...Class.booster.BODY,
+        ...booster.BODY,
         SPEED: base.SPEED * 1.3875,
         FOV: base.FOV * 3
     },
-    GUNS: Class.booster.GUNS,
+    GUNS: booster.GUNS,
     TURRETS: [
         {
             TYPE: ["hexagonHat", { COLOR: "flashBlueGrey" }],
@@ -1530,7 +1530,7 @@ export const mothership = {
     LABEL: "Mothership",
     NAME: "Mothership",
     DANGER: 10,
-    SIZE: Class.genericTank.SIZE * (12 / 3),
+    SIZE: genericTank.SIZE * (12 / 3),
     SHAPE: 16,
     STAT_NAMES: statnames.drone,
     VALUE: 5e5,
@@ -1872,7 +1872,7 @@ export const guillotine = {
                 Y: 7
             }
         }),
-        ...Class.spectator.GUNS
+        ...spectator.GUNS
     ],
     TURRETS: [
         {
@@ -1909,7 +1909,7 @@ export const banHammer = {
         { POSITION: [3, 11, 0.75, 7.5, 36, -90, 0] },
         { POSITION: [11, 14, 1, 30.5, 0, 0, 0] },
         { POSITION: [13, 10.5, -1.2, 0, 0, 0, 0] },
-        ...Class.spectator.GUNS
+        ...spectator.GUNS
     ],
     ON: [
         {
