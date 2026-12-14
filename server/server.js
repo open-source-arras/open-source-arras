@@ -6,7 +6,7 @@ const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 const http = require("http");
-const { PUBLIC_PATHS } = require("./control/index.js");
+const { PUBLIC_PATHS } = require("../control/index.js");
 
 const { Worker } = require("worker_threads");
 
@@ -323,11 +323,11 @@ if (!webOnly) server.unref();
 // go to the hub, /panel/* and /ext/admin serve the permission panel.
 async function startEmbeddedControl() {
     try {
-        let { startControl, resolveKeysFromEnv, resolvePanelKey } = require("./control/index.js");
+        let { startControl, resolveKeysFromEnv, resolvePanelKey } = require("../control/index.js");
         global.controlHandle = await startControl({
             server,
             panel: false,
-            dataDir: process.env.CONTROL_DATA_DIR || path.join(__dirname, "control/data"),
+            dataDir: process.env.CONTROL_DATA_DIR || path.join(__dirname, "../control/data"),
             keys: resolveKeysFromEnv(),
             panelKey: resolvePanelKey()
         });

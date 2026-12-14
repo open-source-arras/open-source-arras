@@ -12,7 +12,7 @@ let HEARTBEAT_MS = 5000;
 
 function devKeysFile() {
     if (process.env.CONTROL_DATA_DIR) return path.join(process.env.CONTROL_DATA_DIR, "dev-keys.json");
-    return path.join(__dirname, "../control/data/dev-keys.json");
+    return path.join(__dirname, "../../control/data/dev-keys.json");
 }
 
 function backoff(attempt) {

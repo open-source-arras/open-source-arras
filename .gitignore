@@ -1,5 +1,5 @@
 node_modules/
-server/control/data/
+control/data/
 package-lock.json
 pnpm-lock.yaml
 *.lock

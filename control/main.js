@@ -3,9 +3,9 @@
 let fs = require("fs");
 let path = require("path");
 
-let dotenv = require("../lib/dotenv.js");
+let dotenv = require("../server/lib/dotenv.js");
 try {
-    let parsed = dotenv(fs.readFileSync(path.join(__dirname, "../.env")).toString());
+    let parsed = dotenv(fs.readFileSync(path.join(__dirname, "../server/.env")).toString());
     for (let key in parsed) {
         if (process.env[key] === undefined) process.env[key] = parsed[key];
     }
@@ -13,7 +13,7 @@ try {
     console.log("No server/.env found, using process environment only.");
 }
 
-global.Config = require("../config.js");
+global.Config = require("../server/config.js");
 let { startControl, resolveKeysFromEnv, resolvePanelKey } = require("./index.js");
 
 function argValue(name) {

@@ -26,7 +26,7 @@ const PUBLIC_PATHS = new Set([
 ]);
 
 function createPublicHandler(registry, auth) {
-    let version = require("../../package.json").version + (global.Config.dev_build ? "-dev" : "");
+    let version = require("../package.json").version + (global.Config.dev_build ? "-dev" : "");
 
     function json(res, body) {
         res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -35,7 +35,7 @@ function createPublicHandler(registry, auth) {
 
     function skins() {
         try {
-            return fs.readdirSync(path.join(__dirname, "../../public/img/skins"))
+            return fs.readdirSync(path.join(__dirname, "../public/img/skins"))
                 .filter((file) => file.endsWith(".png"))
                 .map((file) => file.slice(0, -4))
                 .sort();
@@ -58,7 +58,7 @@ function createPublicHandler(registry, auth) {
             }
         };
         try {
-            walk(path.join(__dirname, "../lib/definitions/entityAddons"));
+            walk(path.join(__dirname, "../server/lib/definitions/entityAddons"));
         } catch { /* no addons directory */ }
         return addons;
     }
@@ -66,7 +66,7 @@ function createPublicHandler(registry, auth) {
     return (req, res) => {
         let url = req.url || "";
         if (req.method !== "GET") return false;
-        if (config.allow_ACAO) {
+        if (global.Config.allow_ACAO) {
             res.setHeader("Access-Control-Allow-Origin", "*");
             res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
             res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
@@ -230,7 +230,7 @@ async function startControl(options = {}) {
     // tunnel. Embedded setups serve the panel from the game webserver
     // instead, where panel.js enforces loopback per request.
     let panelPort = options.panelPort ?? 4001;
-    let staticDir = options.staticDir || path.join(__dirname, "../../public/ext/admin");
+    let staticDir = options.staticDir || path.join(__dirname, "../public/ext/admin");
     let panel = createPanel({ registry, perms, auth, hub, staticDir, panelKey: options.panelKey || null });
     let panelServer = null;
     let panelAddress = null;
