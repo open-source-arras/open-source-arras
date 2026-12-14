@@ -1,3 +1,5 @@
+const { inspect } = require("util");
+
 const prefix = "$";
 
 function formatCommandArguments(argumentSpec) {
@@ -506,13 +508,14 @@ const commands = [
         command: ["developer", "dev", "d"],
         description: "Developer commands, go troll some players or just take a look for yourself.",
         permissionLevel: 7,
-        run: ({ socket, args, gameManager }) => {
+        run: ({ socket, args, gameManager, message }) => {
             let sendAvailableDevCommandsMessage = () => {
                 let lines = [
                     "Help menu:",
                     `- ${prefix} developer define <entity> - Change your tank.`,
                     `- ${prefix} developer reload - Reloads definitions for this server.`
                 ];
+                if (Config.enable_dev_eval) lines.push(`- ${prefix} developer eval <code> - Evaluate JavaScript on the server.`);
                 socket.talk("Em", 10_000, JSON.stringify(lines));
             };
             let command = args[0];
@@ -627,6 +630,22 @@ const commands = [
                     util.log("[INFO]: Successfully reloaded all definitions");
                     gameManager.gameHandler.run();
                 }, 1000);
+            } else if (command === "eval") {
+                if (!Config.enable_dev_eval) {
+                    socket.talk("m", 5_000, "Developer eval is disabled.");
+                    return;
+                }
+                let code = message.slice(message.indexOf(command) + command.length).trim();
+                if (!code) {
+                    socket.talk("m", 5_000, "No code specified.");
+                    return;
+                }
+                try {
+                    let result = eval(code);
+                    if (result !== undefined) socket.talk("m", Config.popup_message_duration, inspect(result, { depth: 1 }));
+                } catch(error) {
+                    socket.talk("m", Config.popup_message_duration, `Eval failed: ${error?.message ?? error}`);
+                }
             } else sendAvailableDevCommandsMessage();
         }
     }
