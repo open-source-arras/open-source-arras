@@ -174,11 +174,11 @@ export const roaringLancer = {
 
                 switch (gun.identifier) {
                     case "charge":
-                        {
-                            const interval = setInterval(afterImage, 100);
-                            setTimeout(() => clearInterval(interval), 1_000);
-                            break;
-                        }
+                    {
+                        const interval = setInterval(afterImage, 100);
+                        setTimeout(() => clearInterval(interval), 1_000);
+                        break;
+                    }
                 };
             }
         }
