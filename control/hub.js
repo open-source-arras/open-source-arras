@@ -9,7 +9,7 @@ let { parseQuery } = require("./pipeline/parser.js");
 let { evaluate, PLAYER_ACTIONS } = require("./pipeline/eval.js");
 let format = require("./pipeline/format.js");
 let { parseActionArgs } = require("./pipeline/actions.js");
-let { newBanId, normalizeBanId } = require("../server/lib/banId.js");
+let { newBanId, normalizeBanId } = require("./lib/banId.js");
 let { totalPlayers } = require("./serverList.js");
 
 const WS_PATH = "/control";

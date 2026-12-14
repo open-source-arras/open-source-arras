@@ -50,7 +50,7 @@ export default defineConfig([
         }
     },
     {
-        files: ["control/**/*.js", "bot/**/*.js"],
+        files: ["control/**/*.js", "bot/**/*.js", "tools/**/*.js"],
         languageOptions: {
             globals: globals.node
         }

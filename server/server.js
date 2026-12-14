@@ -96,7 +96,6 @@ server = http.createServer((req, res) => {
     } catch { /* keep raw path */ }
     let serversIP = [];
     let clientHeaders = [
-        "/ext/admin/",
         "/ext/custom-shape",
         "/ext/editor"
     ];
@@ -106,6 +105,19 @@ server = http.createServer((req, res) => {
     if (pathname === "/ext/admin") {
         res.writeHead(302, { Location: "/ext/admin/" });
         res.end();
+        return;
+    }
+
+    // The permission panel UI belongs to control, not the public site.
+    if (pathname.startsWith("/ext/admin/")) {
+        let panelRoot = path.join(__dirname, "../control/panel");
+        let fileToGet = path.join(panelRoot, pathname.slice("/ext/admin/".length));
+        if (!fileToGet.startsWith(panelRoot + path.sep) || !fs.existsSync(fileToGet) || !fs.lstatSync(fileToGet).isFile()) {
+            fileToGet = path.join(panelRoot, "index.html");
+        }
+        const extension = fileToGet.split(".").pop();
+        res.writeHead(200, { "Content-Type": mimeSet[extension] || "text/html" });
+        fs.createReadStream(fileToGet).pipe(res);
         return;
     }
 
@@ -323,6 +335,8 @@ if (!webOnly) server.unref();
 // go to the hub, /panel/* and /ext/admin serve the permission panel.
 async function startEmbeddedControl() {
     try {
+        process.env.CONTROL_DEV_BUILD ??= Config.dev_build ? "1" : "0";
+        process.env.CONTROL_ALLOW_ACAO ??= Config.allow_ACAO ? "1" : "0";
         let { startControl, resolveKeysFromEnv, resolvePanelKey } = require("../control/index.js");
         global.controlHandle = await startControl({
             server,

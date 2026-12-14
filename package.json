@@ -8,7 +8,8 @@
     "control": "node control/main.js",
     "game": "node server/gameNode.js",
     "bot": "node bot/index.js",
-    "make-skin": "node tools/make-skin.js"
+    "make-skin": "node tools/make-skin.js",
+    "sync-control": "node tools/sync-control.js"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",
