@@ -26,7 +26,8 @@ const PUBLIC_PATHS = new Set([
 ]);
 
 function createPublicHandler(registry, auth) {
-    let version = require("../../package.json").version + (require("../config.js").dev_build ? "-dev" : "");
+    let config = require("../config.js");
+    let version = require("../../package.json").version + (config.dev_build ? "-dev" : "");
 
     function json(res, body) {
         res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -66,6 +67,11 @@ function createPublicHandler(registry, auth) {
     return (req, res) => {
         let url = req.url || "";
         if (req.method !== "GET") return false;
+        if (config.allow_ACAO) {
+            res.setHeader("Access-Control-Allow-Origin", "*");
+            res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+            res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+        }
         switch (url.split("?")[0]) {
             case "/getServers.json":
                 json(res, snapshotToList(registry.snapshot()));
