@@ -26,8 +26,7 @@ const PUBLIC_PATHS = new Set([
 ]);
 
 function createPublicHandler(registry, auth) {
-    let config = require("../config.js");
-    let version = require("../../package.json").version + (config.dev_build ? "-dev" : "");
+    let version = require("../../package.json").version + (global.Config.dev_build ? "-dev" : "");
 
     function json(res, body) {
         res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });

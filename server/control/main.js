@@ -13,6 +13,7 @@ try {
     console.log("No server/.env found, using process environment only.");
 }
 
+global.Config = require("../config.js");
 let { startControl, resolveKeysFromEnv, resolvePanelKey } = require("./index.js");
 
 function argValue(name) {
