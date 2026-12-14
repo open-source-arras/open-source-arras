@@ -197,19 +197,21 @@ function getWeakestTeam() {
 };
 
 const getRandomTeam = () => -Math.floor(Math.random() * 3000) + 1;
-let Class = {};
 const tileClass = {};
-const classMap = new Map();
-function clearClasses() {
-    Class = {};
-    classMap.clear();
+const definitionIndexMap = new Map();
+export const definitionMap = new Map();
+function clearDefinitions() {
+    definitionMap.clear();
+    definitionIndexMap.clear();
 }
 function ensureIsClass(str) {
     if ("object" == typeof str) {
         return str;
     }
-    if (str in Class) {
-        return Class[str];
+
+    const definition = definitionMap.get(str);
+    if (definition) {
+        return definition;
     }
 
     throw Error(
@@ -798,11 +800,11 @@ class Tile {
         if ("object" !== typeof this.data) {
             throw new Error("'data' property must be an object!");
         }
-        this.init = args.INIT || (() => {});
+        this.init = args.INIT || (() => { });
         if ("function" !== typeof this.init) {
             throw new Error("'init' property must be a function!");
         }
-        this.tick = args.TICK || (() => {});
+        this.tick = args.TICK || (() => { });
         if ("function" !== typeof this.tick) {
             throw new Error("'tick' property must be a function!");
         }
@@ -829,15 +831,6 @@ function flatten(output, definition) {
     }
 
     return output;
-};
-
-function convertExportsToClass(exp) {
-    if ("object" === typeof Class) {
-        for (const [key, definition] of Object.entries(exp)) {
-            Class[key] = definition;
-            Class[key].Converted = true;
-        }
-    }
 };
 
 function makeHitbox(wall) {
@@ -912,8 +905,8 @@ function loadAllMockups(logText = true) {
     if (logText) {
         console.log("Started Loading All Mockups...");
     }
-    for (const k in Class) {
-        buildMockup(k, false);
+    for (const key of definitionMap.keys()) {
+        buildMockup(key, false);
     }
     const mockupsLoadEndTime = performance.now();
     if (logText) {
@@ -926,4 +919,4 @@ function loadAllMockups(logText = true) {
     }
 };
 
-export { Events, Config, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, key, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, Class, tileClass, classMap, ensureIsClass, ensureIsManager, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, convertExportsToClass, makeHitbox, becomeBulletChildren, loadAllMockups, clearClasses };
+export { Events, Config, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, key, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, tileClass, definitionIndexMap, ensureIsClass, ensureIsManager, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, makeHitbox, becomeBulletChildren, loadAllMockups, clearDefinitions as clearClasses };

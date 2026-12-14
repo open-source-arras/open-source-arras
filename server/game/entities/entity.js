@@ -1,7 +1,7 @@
 import EventEmitter from "events";
 import { combineStats } from "../../lib/definitions/facilitators.js";
 import { Gun } from "./gun.js";
-import { bringToLife, chats, Class, classMap, Config, defineSplit, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities } from "../../loaders/global.js";
+import { bringToLife, chats, definitionIndexMap, Config, defineSplit, definitionMap, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities } from "../../loaders/global.js";
 import { Vector } from "./vector.js";
 import { buildMockup } from "../../miscFiles/mockups.js";
 import { Activation, getRealSizeLazy } from "./subFunctions.js";
@@ -26,8 +26,8 @@ function shapeMockupIndex(base, shape, shapeNum) {
     if (shapeMockups.has(key)) {
         return shapeMockups.get(key);
     }
-    const baseName = classMap.get(parseInt(base));
-    if (baseName == null || Class[baseName] == null) {
+    const baseName = definitionIndexMap.get(parseInt(base));
+    if (baseName == null || !definitionMap.has(baseName)) {
         return null;
     }
     const index = nextShapeIndex++;
@@ -36,8 +36,8 @@ function shapeMockupIndex(base, shape, shapeNum) {
     if (shapeNum != null) {
         def.SHAPE_NUM = shapeNum;
     }
-    Class[name] = def;
-    classMap.set(index, name);
+    definitionMap.set(name, def);
+    definitionIndexMap.set(index, name);
     buildMockup(name, gameManager);
     shapeMockups.set(key, index);
     shapeMockupBase.set(index, base);
@@ -124,7 +124,7 @@ export class Entity extends EventEmitter {
         this.color = new Color(16);
         this.glow = { radius: null, color: new Color(-1).compiled, alpha: 1, recursion: 1 };
         this.firingArc = [0, 360];
-        this.necro = () => {};
+        this.necro = () => { };
         this.lastMovementTime = Date.now();
         this.lastFiredTime = Date.now();
         // Define it
@@ -332,7 +332,7 @@ export class Entity extends EventEmitter {
                 this.addController(toAdd);
             } catch (err) {
                 const errorMessage = addedSuccess ? `Controller ${set.CONTROLLERS} ran into an error!` : `Controller "${set.CONTROLLERS}" was attempted to be gotten but does not exist!`;
-                throw new Error(errorMessage, {cause: err});
+                throw new Error(errorMessage, { cause: err });
             }
         }
         if (set.IGNORED_BY_AI != null) {
@@ -1013,8 +1013,8 @@ export class Entity extends EventEmitter {
             const scoreSince45 = this.skill.score - 26263;
             // wall size is not accurate for some reason lol
             const multiplier = 1.065;
-            const wallSize = (gameManager.room.width / 32 / 2) * Math.SQRT2 * multiplier;
-            levelMultiplier += ((scoreSince45 / 3e6) * wallSize) / Class.genericTank.SIZE / 2;
+            const wallSize = gameManager.room.width * Math.SQRT2 * multiplier / 64;
+            levelMultiplier += scoreSince45 * wallSize / 6e7;
         }
         return (this.coreSize || this.SIZE) * this.sizeMultiplier * levelMultiplier;
     }
@@ -1044,7 +1044,7 @@ export class Entity extends EventEmitter {
         }
     }
     camera() {
-    // Get bound data
+        // Get bound data
         if (!this.turretsAndProps) {
             this.turretsAndProps = [];
         }
@@ -1191,7 +1191,7 @@ export class Entity extends EventEmitter {
         this.syncSkillsToGuns();
     }
     upgrade(number, branchId, skipDelay = false, dailyTankRequest = false) {
-    // Account for upgrades that are too high level for the player to access
+        // Account for upgrades that are too high level for the player to access
         if (!skipDelay && this.isPlayer && this.socket && !this.socket.permissions && Config.upgrade_delay !== 0) {
             const now = Date.now();
             const lastAction = Math.max(this.lastMovementTime, this.lastFiredTime);
@@ -1573,7 +1573,7 @@ export class Entity extends EventEmitter {
                         ? `a visiting ${this.label}` : this.label.substring(0, 3) == "The"
                             ? this.label : addArticle(this.label)
                 : `${this.master.name}'s ${this.label}`;
-                // Calculate the jackpot
+            // Calculate the jackpot
             const jackpot = getJackpot(this.skill.score) / this.collisionArray.length;
             // Now for each of the things that kill me...
             for (let i = 0; i < this.collisionArray.length; i++) {
@@ -1730,7 +1730,7 @@ export class Entity extends EventEmitter {
         this.health.amount = -100;
     }
     destroy() {
-    // Remove from the protected entities list
+        // Remove from the protected entities list
         if (this.isProtected) {
             remove(entitiesToAvoid, entitiesToAvoid.indexOf(this));
         }

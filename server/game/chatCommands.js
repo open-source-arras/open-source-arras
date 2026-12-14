@@ -85,7 +85,7 @@ const commands = [
             const code = ((args[0] || "").trim() || "");
             if (code.toLowerCase() === "clear") {
                 if (gameManager.nodeClient && gameManager.nodeClient.connected && socket.key) {
-                    gameManager.nodeClient.revokeSecret(socket.key).catch(() => {});
+                    gameManager.nodeClient.revokeSecret(socket.key).catch(() => { });
                 }
                 gameManager.socketManager.applyControlIdentityNow(socket, null);
                 socket.discordId = null;
@@ -568,10 +568,8 @@ const commands = [
                 // Remove function so all for(let x in arr) loops work
                 delete Array.prototype.remove;
 
-                // Before we purge the class, we are going to stop the game interval first
                 gameManager.gameHandler.stop();
 
-                // Now we can purge Class
                 clearClasses();
 
                 // Log it.
@@ -581,7 +579,7 @@ const commands = [
                 gameManager.reloadDefinitions();
 
                 // Put the removal function back
-                Array.prototype.remove = function(index) {
+                Array.prototype.remove = function remove(index) {
                     if (index === this.length - 1) {
                         return this.pop();
                     }

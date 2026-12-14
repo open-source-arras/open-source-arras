@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from "fs";
 import { join } from "path";
-import { addonAuthorInfos, Class, classMap, Config, Events, loadedAddons } from "../../loaders/global.js";
+import { addonAuthorInfos, Class, definitionIndexMap, Config, definitionMap, Events, loadedAddons } from "../../loaders/global.js";
 import { rounder } from "../util.js";
 import { fileURLToPath } from "url";
 
@@ -64,8 +64,8 @@ export class DefinitionCombiner {
             if (!Object.prototype.hasOwnProperty.call(Class, key)) {
                 continue;
             }
-            Class[key].index = i;
-            classMap.set(i++, key);
+            definitionMap.get(key).index = i;
+            definitionIndexMap.set(i++, key);
         }
     }
     calculateGroupsLength(directory) {
@@ -108,11 +108,14 @@ export class DefinitionCombiner {
             if (Config.verbose_logs && log) {
                 console.log(`Loading group: ${filename}`);
             }
-            await import(filepath);
+            const exports = await import(filepath);
+            for (const defName in exports) {
+                definitionMap.set(defName, exports[defName]);
+            }
         }
     }
     async loadAddons(directory, logs = true, overrideLoadTextLog = false) {
-    // Take the folder
+        // Take the folder
         const folder = readdirSync(directory);
         // And check every file in it
         for (const filename of folder) {

@@ -3,7 +3,7 @@ import { Vector } from "./vector.js";
 import { Color } from "../../miscFiles/color.js";
 import { Skill } from "./skills.js";
 import { Entity } from "./entity.js";
-import { Class, Config, ensureIsClass } from "../../loaders/global.js";
+import { Config, definitionMap, ensureIsClass } from "../../loaders/global.js";
 import { flattenDefinition, getDistance, time } from "../../lib/util.js";
 import { gauss } from "../../lib/random.js";
 import { BulletEntity } from "./bulletEntity.js";
@@ -160,10 +160,10 @@ export class Gun extends EventEmitter {
         }
     }
     setBulletType(type, clearChildren = false) {
-    // Pre-flatten bullet types to save on doing the same define() sequence a million times
+        // Pre-flatten bullet types to save on doing the same define() sequence a million times
         this.bulletType = Array.isArray(type) ? type : [type];
         // Preset BODY because not all definitions have BODY defined when flattened
-        const flattenedType = {BODY: {}};
+        const flattenedType = { BODY: {} };
         for (let type of this.bulletType) {
             type = ensureIsClass(type);
             flattenDefinition(flattenedType, type);
@@ -207,7 +207,7 @@ export class Gun extends EventEmitter {
         return this.lastShot;
     }
     shoot() {
-    // Find gun's current angle position and length
+        // Find gun's current angle position and length
         const angle1 = this.direction + this.angle + this.body.facing;
         const angle2 = this.angle + this.body.facing;
         const gunlength = this.length + this.spawnOffset * this.width * this.settings.size / 2;
@@ -240,7 +240,7 @@ export class Gun extends EventEmitter {
 
         // Dont shoot when invuln/not active
         const def = ensureIsClass(this.body.master.defs[0]);
-        if ((this.body.master.invuln && !(this.altFire && (def === Class.spectator || def.PARENT === "spectator"))) || !this.body.master.activation.check()) {
+        if ((this.body.master.invuln && !(this.altFire && (def === definitionMap.get("spectator") || def.PARENT === "spectator"))) || !this.body.master.activation.check()) {
             shootPermission = false;
         }
         if (this.body.master.maxBullets !== undefined && this.body.master.maxBullets < (this.body.master.bulletchildren.length + 1)) {
@@ -314,7 +314,7 @@ export class Gun extends EventEmitter {
     syncChildren() {
         if (this.syncsSkills) {
             const self = this;
-            [...this.children, ...this.bulletchildren].forEach(function(o) {
+            [...this.children, ...this.bulletchildren].forEach((o) => {
                 o.define({
                     BODY: self.interpret(),
                     SKILL: self.getSkillRaw()
@@ -324,7 +324,7 @@ export class Gun extends EventEmitter {
         }
     }
     fire(gx, gy, sk) {
-    // Recoil
+        // Recoil
         sk = this.bulletStats === "master" ? this.body.skill : this.bulletStats;
         this.lastShot.time = time();
         this.lastShot.power = 3 * Math.log(Math.sqrt(sk.spd) + this.trueRecoil + 1) + 1;
@@ -352,7 +352,7 @@ export class Gun extends EventEmitter {
         );
         // Boost it if we should
         if (this.body.velocity.length) {
-            const extraBoost = Math.max(0, s.x * this.body.velocity.x + s.y * this.body.velocity.y) /  this.body.velocity.length / s.length;
+            const extraBoost = Math.max(0, s.x * this.body.velocity.x + s.y * this.body.velocity.y) / this.body.velocity.length / s.length;
             if (extraBoost) {
                 const len = s.length;
                 s.x += (this.body.velocity.length * extraBoost * s.x) / len;
@@ -466,7 +466,7 @@ export class Gun extends EventEmitter {
         o.team = this.master.team;
     }
     bulletInit(o) {
-    // Define it by its natural properties
+        // Define it by its natural properties
         o.color.base = undefined;
         o.color.hueShift = undefined;
         o.color.saturationShift = undefined;
@@ -533,7 +533,7 @@ export class Gun extends EventEmitter {
                     y: 3 * Math.sin(save.angle)
                 };
                 o.color = gun.body.master.master.color;
-                o.define(Class.hitScanExplosion);
+                o.define("hitScanExplosion");
                 // Pass the gun attributes
                 o.define({
                     BODY: gun.interpret(gun.settings3),
@@ -568,7 +568,7 @@ export class Gun extends EventEmitter {
                     );
                     o.facing = Math.atan2(target.y - y, target.x - x) + dir;
                     o.color = this.body.master.master.color;
-                    o.define(Class.hitScanBullet);
+                    o.define("hitScanBullet");
                     // Pass the gun attributes
                     o.define({
                         BODY: this.interpret(this.settings3),
@@ -577,8 +577,7 @@ export class Gun extends EventEmitter {
                         LABEL:
                             `${this.master.label +
                             (this.label ? ` ${this.label}` : "")
-                            } ${
-                                o.label}`
+                            } ${o.label}`
                     });
                     o.refreshBodyAttributes();
                     o.life();
@@ -605,7 +604,7 @@ export class Gun extends EventEmitter {
                 const e = new Entity({ x: x, y: y }, this.body);
                 e.facing = Math.atan2(target.y - y, target.x - x);
                 e.color = this.body.master.master.color;
-                e.define(Class.hitScanBullet);
+                e.define("hitScanBullet");
                 // Pass the gun attributes
                 e.define({
                     BODY: this.interpret(this.settings2),
@@ -614,8 +613,7 @@ export class Gun extends EventEmitter {
                     LABEL:
                         `${this.master.label +
                         (this.label ? ` ${this.label}` : "")
-                        } ${
-                            e.label}`
+                        } ${e.label}`
                 });
                 e.refreshBodyAttributes();
                 e.life();
@@ -655,7 +653,7 @@ export class Gun extends EventEmitter {
             speed: gameManager.runSpeed * ((this.bulletStats == "master") ? this.body.skill.spd : this.bulletStats.spd) *
                 this.settings.maxSpeed *
                 this.bulletBodyStats.SPEED,
-            range:  Math.sqrt((this.bulletStats == "master") ? this.body.skill.spd : this.bulletStats.spd) *
+            range: Math.sqrt((this.bulletStats == "master") ? this.body.skill.spd : this.bulletStats.spd) *
                 this.settings.range *
                 this.bulletBodyStats.RANGE
         };
@@ -683,7 +681,7 @@ export class Gun extends EventEmitter {
         return p;
     }
     interpret() {
-    // Skip if unable to shoot or if we shouldn't care about body stats
+        // Skip if unable to shoot or if we shouldn't care about body stats
         if (!this.canShoot) {
             return null;
         }

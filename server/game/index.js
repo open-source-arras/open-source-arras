@@ -1,13 +1,51 @@
 import { gameManager } from "../game.js";
 import { choose, chooseBossName, chooseBotName, chooseChance, irandomRange, randomAngle } from "../lib/random.js";
 import { listify, remove, time } from "../lib/util.js";
-import { Class, Config, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "../loaders/global.js";
+import { Config, definitionMap, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "../loaders/global.js";
 import { advancedcollide, firmcollide, firmcollidehard, mazewallcollide, mazewallcustomcollide, mooncollide, simplecollide } from "../miscFiles/collisionFunctions.js";
 import { activation, collide, entities, life, loops, master, physics, selfie } from "./debug/logs.js";
 import { Entity } from "./entities/entity.js";
 import { dirtyCheck } from "./entities/subFunctions.js";
 import { Vector } from "./entities/vector.js";
 import { Tag } from "./gamemodes/scripts/tag.js";
+
+function handlePortalEntityCollision(portal, otherBody) {
+    if (portal.settings.destination && otherBody.isPlayer && otherBody.socket && !otherBody.immuneToPortals) {
+        gameManager.socketManager.sendToServer(otherBody.socket, portal.settings.destination);
+    } else if (["bullet", "drone", "trap", "satellite"].includes(otherBody.type)) {
+        if (otherBody.master !== portal) {
+            otherBody.kill();
+        }
+    } else if (!["wall", "aura"].includes(otherBody.type)) {
+        advancedcollide(portal, otherBody, false, false);
+    }
+}
+
+function handleWallEntityCollision(instance, other) {
+    if (instance.type === "wall" && other.type === "wall") {
+        return;
+    }
+    if (instance.type === "aura" || other.type === "aura") {
+        return;
+    }
+    const wall = instance.type === "wall" ? instance : other;
+    const entity = instance.type === "wall" ? other : instance;
+    if (entity.isArenaCloser || (entity.isArenaCloser !== false && entity.master.isArenaCloser)) {
+        return;
+    }
+
+    if (wall.shape !== 4) {
+        mooncollide(wall, entity);
+        return;
+    }
+
+    if (wall.walltype === 1) {
+        mazewallcollide(wall, entity);
+        return;
+    }
+
+    mazewallcustomcollide(wall, entity);
+}
 
 export class GameHandler {
     constructor() {
@@ -47,7 +85,7 @@ export class GameHandler {
             instance.master.master.settings.no_collisions ||
             other.settings.no_collisions ||
             other.master.master.settings.no_collisions
-        )  {
+        ) {
             return;
         }
 
@@ -88,50 +126,15 @@ export class GameHandler {
         }
         switch (true) {
             case instance.isPortal || other.isPortal:
-            {
-                const [portal, otherBody] = instance.isPortal ? [instance, other] : [other, instance];
-
-                if (portal.settings.destination && otherBody.isPlayer && otherBody.socket && !otherBody.immuneToPortals) {
-                    gameManager.socketManager.sendToServer(otherBody.socket, portal.settings.destination);
-                } else if (["bullet", "drone", "trap", "satellite"].includes(otherBody.type)) {
-                    if (otherBody.master !== portal) {
-                        otherBody.kill();
-                    }
-                } else if (!["wall", "aura"].includes(otherBody.type)) {
-                    advancedcollide(portal, otherBody, false, false);
+                if (instance.isPortal) {
+                    handlePortalEntityCollision(instance, other);
+                } else {
+                    handlePortalEntityCollision(other, instance);
                 }
                 break;
-            }
             case instance.type === "wall" || other.type === "wall":
-            {
-                if (instance.type === "wall" && other.type === "wall") {
-                    return;
-                }
-                if (instance.type === "aura" || other.type === "aura") {
-                    return;
-                }
-                const wall = instance.type === "wall" ? instance : other;
-                const entity = instance.type === "wall" ? other : instance;
-                if (entity.isArenaCloser || (entity.isArenaCloser !== false && entity.master.isArenaCloser)) {
-                    return;
-                }
-                switch (wall.shape) {
-                    case 4:
-                        switch (wall.walltype) {
-                            case 1:
-                                mazewallcollide(wall, entity);
-                                break;
-                            default:
-                                mazewallcustomcollide(wall, entity);
-                                break;
-                        }
-                        break;
-                    default:
-                        mooncollide(wall, entity);
-                        break;
-                }
+                handleWallEntityCollision(instance, other);
                 break;
-            }
             case instance.team === other.team &&
                 (instance.settings.hitsOwnType === "pushOnlyTeam" ||
                     other.settings.hitsOwnType === "pushOnlyTeam"):
@@ -471,7 +474,7 @@ export class GameHandler {
     };
 
     maintainloop = () => {
-    // Upgrade bots' skill
+        // Upgrade bots' skill
         for (let i = 0; i < this.bots.length; i++) {
             const o = this.bots[i];
             if (o.skill.level < Config.level_cap && o.skill.level >= Config.bot_start_level) {
@@ -516,7 +519,7 @@ export class GameHandler {
     };
 
     quickMaintainLoop = () => {
-    // Auto get score
+        // Auto get score
         for (let i = 0; i < this.bots.length; i++) {
             const o = this.bots[i];
             o.skill.maintain();
@@ -573,38 +576,39 @@ export class GameHandler {
         }
         setTimeout(() => {
             // allow them to move
-            let CC = Class[o.defs[0]];
+            let CC = definitionMap.get(o.defs[0]);
             if (!CC) {
                 CC = {};
             }
+            const bot = definitionMap.get("bot");
             o.controllers = [];
             o.define({
-                CONTROLLERS: CC.CONTROLLERS ? [...Class.bot.CONTROLLERS, ...CC.CONTROLLERS] : Class.bot.CONTROLLERS,
-                FACING_TYPE: CC.FACING_TYPE ? CC.FACING_TYPE : Class.bot.FACING_TYPE,
-                AI: { ...(CC.AI ?? {}), ...Class.bot.AI }
+                CONTROLLERS: CC.CONTROLLERS ? [...bot.CONTROLLERS, ...CC.CONTROLLERS] : bot.CONTROLLERS,
+                FACING_TYPE: CC.FACING_TYPE ? CC.FACING_TYPE : bot.FACING_TYPE,
+                AI: { ...(CC.AI ?? {}), ...bot.AI }
             }, false, true, false);
             if (CC && CC.HEALING_TANK) {
                 o.controllers = [];
                 o.define({
                     CONTROLLERS: ["healTeamMasters", "minion", ["wanderAroundMap", { replicatePlayerMovement: true, lookAtGoal: true }]],
-                    FACING_TYPE: CC.FACING_TYPE ? CC.FACING_TYPE : Class.bot.FACING_TYPE,
-                    AI: { ...(CC.AI ?? {}), ...Class.bot.AI }
+                    FACING_TYPE: CC.FACING_TYPE ? CC.FACING_TYPE : bot.FACING_TYPE,
+                    AI: { ...(CC.AI ?? {}), ...bot.AI }
                 }, false, true, false);
             }
             o.name = botName;
             o.refreshBodyAttributes();
             o.invuln = false;
             o.on("define", () => {
-                const CC = Class[o.defs[0]];
+                const CC = definitionMap.get(o.defs[0]);
                 if (CC && CC.HEALING_TANK) {
                     o.controllers = [];
                     o.define({
                         CONTROLLERS: ["healTeamMasters", "minion", ["wanderAroundMap", { replicatePlayerMovement: true, lookAtGoal: true }]],
-                        FACING_TYPE: CC.FACING_TYPE ? CC.FACING_TYPE : Class.bot.FACING_TYPE,
-                        AI: { ...(CC.AI ?? {}), ...Class.bot.AI }
+                        FACING_TYPE: CC.FACING_TYPE ? CC.FACING_TYPE : bot.FACING_TYPE,
+                        AI: { ...(CC.AI ?? {}), ...bot.AI }
                     }, false, true, false);
                 }
-                o.define({ FACING_TYPE: CC.FACING_TYPE ? CC.FACING_TYPE : Class.bot.FACING_TYPE, AI: { ...(CC.AI ?? {}), ...Class.bot.AI } }, false, true, false); // Just reoverride the facing type.
+                o.define({ FACING_TYPE: CC.FACING_TYPE ? CC.FACING_TYPE : bot.FACING_TYPE, AI: { ...(CC.AI ?? {}), ...bot.AI } }, false, true, false); // Just reoverride the facing type.
             });
         }, 3000 + Math.floor(Math.random() * 7000));
         o.on("dead", () => {

@@ -23,7 +23,6 @@ import {
     entities,
     ensureIsClass,
     servers,
-    Class,
     getTeamColor,
     teamNames,
     chats,
@@ -34,12 +33,13 @@ import {
     getWeakestTeam,
     getRandomTeam,
     TEAM_RED,
-    classMap,
+    definitionIndexMap,
     mockupMap,
     becomeBulletChildren,
     mockupData,
     travellingPlayers,
-    viewGrid
+    viewGrid,
+    definitionMap
 } from "../../loaders/global.js";
 import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
 import { Speedcheckloop } from "../debug/speedLoop.js";
@@ -361,6 +361,7 @@ const makeLeaderboardList = (list) => {
 };
 const makeLeaderboardHPList = (list) => {
     const topTen = [];
+    const hp = definitionMap.get("hp");
     for (let i = 0; i < 10 && list.length; i++) {
         let top;
         let is = 0;
@@ -384,7 +385,7 @@ const makeLeaderboardHPList = (list) => {
                 entry.color.compiled,
                 entry.color.compiled,
                 "#FFFFFF",
-                Class.hp.LABEL,
+                hp.LABEL,
                 false
             ]
         });
@@ -393,7 +394,7 @@ const makeLeaderboardHPList = (list) => {
     gameManager.room.topPlayerID = topTen.length ? topTen[0].id : -1;
     return topTen.sort((a, b) => a.id - b.id);
 };
-    // Deltas
+// Deltas
 const minimapAll = new Delta(5, (_) => {
     const all = [];
     for (const my of entities.values()) {
@@ -500,17 +501,18 @@ const globalLeaderboard = new Delta(7, (_) => {
     const list = [];
     if (Config.tag) {
         const teams = Config.tag_data.getData();
+        const tagMode = definitionMap.get("tagMode");
         for (let i = 0; i < teams.length; i++) {
             list.push({
                 id: i,
                 data: [
                     teams[i],
-                    Class.tagMode.index.toString(),
+                    tagMode.index.toString(),
                     teamNames[i],
                     getTeamColor(-i - 1, true),
                     getTeamColor(-i - 1, true),
                     "#FFFFFF",
-                    Class.tagMode.LABEL,
+                    tagMode.LABEL,
                     false
                 ]
             });
@@ -519,6 +521,7 @@ const globalLeaderboard = new Delta(7, (_) => {
     }
     if (Config.mothership) {
         const teams = Config.mothership_data.getData();
+        const hp = definitionMap.get("hp");
         for (let i = 0; i < teams.length; i++) {
             const m = teams[i];
             if (!m.isDead()) {
@@ -531,7 +534,7 @@ const globalLeaderboard = new Delta(7, (_) => {
                         getTeamColor(-i - 1, true),
                         getTeamColor(-i - 1, true),
                         "#FFFFFF",
-                        Class.hp.LABEL,
+                        hp.LABEL,
                         false
                     ]
                 });
@@ -633,9 +636,7 @@ setInterval(() => {
         leaderboardUpdate = getLeaderboard.update(
             socket.id,
             (Config.groups || (Config.mode == "ffa" && !Config.tag)) &&
-            socket.player.body
-                ? socket.player.body.id
-                : null
+            (socket.player.body?.id)
         );
         const seesAllTeams =
             socket.status.seesAllTeams ||
@@ -753,8 +754,8 @@ export class SocketManager {
             ip: socket.ip,
             time: time,
             name:
-        (socket.player && socket.player.body && socket.player.body.name) ||
-        "Unnamed",
+                (socket.player && socket.player.body && socket.player.body.name) ||
+                "Unnamed",
             reason: reason
         });
     }
@@ -783,8 +784,8 @@ export class SocketManager {
             ip: socket.ip,
             time: time,
             name:
-        (socket.player && socket.player.body && socket.player.body.name) ||
-        "Unnamed",
+                (socket.player && socket.player.body && socket.player.body.name) ||
+                "Unnamed",
             reason: reason
         });
 
@@ -849,7 +850,7 @@ export class SocketManager {
         }
     }
     chatLoop() {
-    // clean up expired messages
+        // clean up expired messages
         const now = Date.now();
         for (const i in chats) {
             chats[i].messages = chats[i].messages.filter(
@@ -1495,7 +1496,7 @@ export class SocketManager {
                                 return;
                             }
                             player.body.sendMessage(`You only have ${Math.floor(Config.mothership_time_limit / 1000)} second${Math.floor(Config.mothership_time_limit / 1000) == 1 ? "" : "s"} in control of the mothership!`);
-                            setTimeout(function() {
+                            setTimeout(() => {
                                 if (player.body == null) {
                                     return;
                                 }
@@ -1503,12 +1504,12 @@ export class SocketManager {
                                 body.giveUp(player, body.isDominator ? "" : undefined);
                             }, Config.mothership_time_limit);
                         } else {
-                            setTimeout(function() {
+                            setTimeout(() => {
                                 if (player.body == null) {
                                     return;
                                 }
                                 player.body.sendMessage("You only have 10 seconds left in control of the mothership!");
-                                setTimeout(function() {
+                                setTimeout(() => {
                                     if (player.body == null) {
                                         return;
                                     }
@@ -1600,11 +1601,13 @@ export class SocketManager {
                     break;
                 }
 
-                Events.emit("chatMessage", { gameManager: gameManager, message: original, socket, preventDefault: () => {
-                    abort = true;
-                }, setMessage: (str) => {
-                    message = str;
-                } });
+                Events.emit("chatMessage", {
+                    gameManager: gameManager, message: original, socket, preventDefault: () => {
+                        abort = true;
+                    }, setMessage: (str) => {
+                        message = str;
+                    }
+                });
 
                 // we are not anti-choice here.
                 if (abort) {
@@ -1645,8 +1648,8 @@ export class SocketManager {
                         }
                     }
                     for (const i of rerootUpgradeTree) {
-                        const ind = Class[i].index;
-                        this.sendMockupUpgrades(ind, socket);
+                        const j = definitionMap.get(i).index;
+                        this.sendMockupUpgrades(j, socket);
                     }
                 }
                 socket.talk("T");
@@ -1659,7 +1662,7 @@ export class SocketManager {
                 if (player.body && player.body.skill.level >= Config.tier_multiplier * Config.daily_tank.tier && Config.daily_tank.ads && !socket.status.daily_tank_watched_ad) {
                     const chosenAd = choose(Config.daily_tank.ad_sources);
                     const isImage = chosenAd.file.endsWith(".png") || chosenAd.file.endsWith(".jpg") || chosenAd.file.endsWith(".jpeg");
-                    socket.talk("DTA", JSON.stringify({src: chosenAd.file, normalAdSize: chosenAd.use_regular_ad_size ?? true, waitTime: isImage ? chosenAd.image_wait_time : "isVideo"}));
+                    socket.talk("DTA", JSON.stringify({ src: chosenAd.file, normalAdSize: chosenAd.use_regular_ad_size ?? true, waitTime: isImage ? chosenAd.image_wait_time : "isVideo" }));
                     if (isImage) {
                         setTimeout(() => {
                             setTimeout(() => {
@@ -1993,7 +1996,7 @@ export class SocketManager {
             visibleName: gui.visibleName.publish(),
             dailyTank: gui.dailyTank.publish()
         };
-            // Encode which we'll be updating and capture those values only
+        // Encode which we'll be updating and capture those values only
         const oo = [0];
         if (o.fps != null) {
             oo[0] += 0x0001;
@@ -2054,7 +2057,7 @@ export class SocketManager {
     }
 
     newgui = (player) => {
-    // This is the protected gui data
+        // This is the protected gui data
         const gui = {
             master: player,
             fps: this.floppy(),
@@ -2325,12 +2328,10 @@ export class SocketManager {
     };
 
     preparePlayer(socket, player, body, doNotTakeAction = {}) {
-    // Decide what to do about colors when sending updates and stuff
+        // Decide what to do about colors when sending updates and stuff
         player.teamColor = new Color(
-            !Config.random_body_colors &&
-            (Config.groups ||
-                Config.mode == "ffa" ||
-                (Config.mode == "clan" && !Config.tag))
+            !Config.random_body_colors && (
+                Config.groups || Config.mode == "ffa" || (Config.mode == "clan" && !Config.tag))
                 ? 10
                 : getTeamColor(body.team)
         ).compiled; // blue
@@ -2829,10 +2830,8 @@ export class SocketManager {
                 data = data.slice(); // So we don't mess up references to the original
                 // Set the proper color if it's on our team and decide what to do about colors when sending updates and stuff
                 player.teamColor = new Color(
-                    !Config.random_body_colors &&
-                    (Config.groups ||
-                        Config.mode == "ffa" ||
-                        (Config.mode == "clan" && !Config.tag))
+                    !Config.random_body_colors && (
+                        Config.groups || Config.mode == "ffa" || (Config.mode == "clan" && !Config.tag))
                         ? 10
                         : getTeamColor(player.body.team)
                 ).compiled; // blue
@@ -2883,19 +2882,14 @@ export class SocketManager {
     }
     generateMockup(index) {
         index = parseInt(index);
-        let mock;
-        // let find = Object.keys(Class).find(o => Class[o] && Class[o].index === index); // Class(index)
-        const find = classMap.get(index);
-        if (find) {
-            // This function generates the mockup.
-            buildMockup(find, gameManager);
-            // Okay now we are able to find it without any problems.
-            mock = mockupData.get(mockupMap.get(index));
-        } else {
-            mock = null;
+        const find = definitionIndexMap.get(index);
+        if (!find) {
+            return null;
         }
-
-        return mock;
+        // This function generates the mockup.
+        buildMockup(find, gameManager);
+        // Okay now we are able to find it without any problems.
+        return mockupData.get(mockupMap.get(index));
     }
     sendMockup(index, socket) {
         for (const splittedIndex of index.toString().split("-")) {
@@ -2960,15 +2954,9 @@ export class SocketManager {
     }
     eyes(socket) {
         const check = (camera, obj) => {
-            const fov =
-                Math.min(camera.fov, Config.max_fov) *
-                (gameManager.arenaClosed ? 1.6 : 1);
-            return (
-                Math.abs(obj.x - camera.x) <
-                    fov / 2 + Config.view_extra_margin + 1.5 * obj.size &&
-                    Math.abs(obj.y - camera.y) <
-                        (fov * 9) / 32 + Config.view_extra_margin + 1.5 * obj.size
-            );
+            const fov = Math.min(camera.fov, Config.max_fov) * (gameManager.arenaClosed ? 1.6 : 1);
+            return Math.abs(obj.x - camera.x) < fov / 2 + Config.view_extra_margin + 1.5 * obj.size
+                && Math.abs(obj.y - camera.y) < (fov * 9) / 32 + Config.view_extra_margin + 1.5 * obj.size;
         };
         let lastVisibleUpdate = 0;
         let lastNearX = socket.camera.x;
@@ -3225,9 +3213,7 @@ export class SocketManager {
             body: JSON.stringify({
                 id: id,
                 name: socket.player.body.name,
-                definition: socket.player.body.defs.map(
-                    (d) => Object.keys(Class).find((k) => Class[k] === d) || d
-                ),
+                definition: socket.player.body.defs.map((d) => definitionMap.values().find((v) => v === d) || d),
                 score: socket.player.body.skill.score,
                 killCount: socket.player.body.killCount,
                 level: socket.player.body.skill.level,
@@ -3257,9 +3243,9 @@ export class SocketManager {
         socket.spectateEntity = null;
         socket.id = crypto.randomUUID();
         socket.binaryType = "arraybuffer";
-        socket.onerror = () => {};
+        socket.onerror = () => { };
         socket.spawn = (name) => this.spawn(socket, name);
-        socket.onerror = () => {};
+        socket.onerror = () => { };
         socket.kick = (reason, message) => {
             warn(`${reason} Kicking.`);
             if (message) {
@@ -3466,8 +3452,9 @@ export class SocketManager {
             const tank = ensureIsClass(Config.daily_tank.tank);
             if (tank) {
                 Config.daily_tank_INDEX = tank.index.toString();
-                !Config.load_all_mockups &&
-                this.sendMockup(Config.daily_tank_INDEX, socket);
+                if (!Config.load_all_mockups) {
+                    this.sendMockup(Config.daily_tank_INDEX, socket);
+                }
             }
         }
 
