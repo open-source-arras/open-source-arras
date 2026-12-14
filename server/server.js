@@ -87,11 +87,6 @@ if (Config.allow_ACAO) {
     util.warn("Access-Control-Allow-Origin is enabled, which allows any server/client to access data from the web server.");
 }
 
-// Show a warning about default API key
-if (process.env.API_KEY === "ChangeAPIKeyNow!") {
-    util.warn("You are using the default API key, which lets anyone submit server-travel players to this server. Set a unique API_KEY in server/.env.");
-}
-
 // Create an HTTP server to handle both API and static file requests
 server = http.createServer((req, res) => {
     let pathname = req.url.split("?")[0];
