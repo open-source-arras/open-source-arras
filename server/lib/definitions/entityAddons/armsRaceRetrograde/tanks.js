@@ -58,8 +58,8 @@ for (let i = 0; i < hybridTanksT3.length; i++) {
     const cruiser = hybridTanksT3[i][2];
     const spawner = hybridTanksT3[i][3];
     const honcho = hybridTanksT3[i][4];
-    const overseer = hybridTanksT3[i][5] ??= `Over${Class[type].LABEL.charAt(0).toLowerCase() + Class[type].LABEL.slice(1)}`;
-    const directordrive = hybridTanksT3[i][6] ??= `${director}drive`;
+    const overseer = hybridTanksT3[i][5] ?? `Over${Class[type].LABEL.charAt(0).toLowerCase() + Class[type].LABEL.slice(1)}`;
+    const directordrive = hybridTanksT3[i][6] ?? `${director}drive`;
 
     const typeDirector = typeify(director);
     const typeOverseer = typeify(overseer);
