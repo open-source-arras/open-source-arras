@@ -1,6 +1,7 @@
 import { combineStats, makeAuto, makeSnake, weaponArray, weaponMirror } from "../../facilitators.js";
 import { base, dfltskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
+import * as tanks from "../tanks/main.js";
 
 // Tier 1 (Level 15)
 export const flail = {
@@ -310,7 +311,7 @@ export const badDreadnought = {
     DANGER: 7,
     FACING_TYPE: "locksFacing",
     STAT_NAMES: statnames.swarm,
-    BODY: cruiser.BODY,
+    BODY: tanks.cruiser.BODY,
     TURRETS: [
         {
             TYPE: ["circleHat", { COLOR: "grey" }],
@@ -462,7 +463,7 @@ export const bender = {
     LABEL: "Bender",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: spawner.BODY,
+    BODY: tanks.spawner.BODY,
     GUNS: [
         {
             POSITION: [4.5, 10, 1, 10.5, 0, 0, 0]
@@ -689,7 +690,7 @@ export const oroboros = {
     PARENT: "genericTank",
     LABEL: "Oroboros",
     DANGER: 7,
-    BODY: builder.BODY,
+    BODY: tanks.builder.BODY,
     GUNS: [
         {
             POSITION: {
@@ -818,7 +819,7 @@ export const wrangler = {
     LABEL: "Wrangler", //"Ranch",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: spawner.BODY,
+    BODY: tanks.spawner.BODY,
     UPGRADE_TOOLTIP: "[DEV NOTE] This tank does not function as intended yet!",
     GUNS: [
         {

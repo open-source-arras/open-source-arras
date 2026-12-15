@@ -3,7 +3,7 @@ import { base, smshskl } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import { Entity } from "../../../../game/entities/entity.js";
 import { gameManager } from "../../../../game.js";
-import "../generics.js";
+import * as generics from "../generics.js";
 
 // Taureon
 export const taureonCoreBase = {
@@ -1672,7 +1672,7 @@ export const AEMKShipBoss = {
     DANGER: 10,
     LEVEL_CAP: 45,
     LEVEL: 45,
-    SIZE: genericTank.SIZE * (17 / 3),
+    SIZE: generics.genericTank.SIZE * (17 / 3),
     SHAPE: 16,
     VALUE: 5e5,
     SKILL: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10],

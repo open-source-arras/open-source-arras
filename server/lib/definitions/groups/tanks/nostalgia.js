@@ -2,6 +2,7 @@ import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, mak
 import { base, smshskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
+import * as tanks from "../main.js";
 
 // Tier 1 (Level 15)
 export const desmos = {
@@ -541,7 +542,7 @@ export const aeronaut = {
     PARENT: "genericTank",
     LABEL: "Aeronaut",
     DANGER: 8,
-    BODY: launcher.BODY,
+    BODY: tanks.launcher.BODY,
     GUNS: [
         {
             POSITION: {
@@ -922,7 +923,7 @@ export const oldRattler = {
 export const shikra = makeBird({
     PARENT: "genericTank",
     DANGER: 7,
-    BODY: minigun.BODY,
+    BODY: tanks.minigun.BODY,
     GUNS: [
         {
             POSITION: {

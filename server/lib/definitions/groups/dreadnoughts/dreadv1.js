@@ -2,7 +2,7 @@ import { combineStats, makeAuto, weaponArray, makeTurret } from "../../facilitat
 import { smshskl, base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import { forcePush } from "../../../util.js";
-import { Class, ensureIsClass, TEAM_ROOM } from "../../../../loaders/global.js";
+import { ensureIsClass, TEAM_ROOM } from "../../../../loaders/global.js";
 
 const dreadnoughtBody = {
     SPEED: base.SPEED * 0.6,

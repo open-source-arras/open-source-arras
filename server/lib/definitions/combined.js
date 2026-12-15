@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from "fs";
 import { join } from "path";
-import { addonAuthorInfos, Class, definitionIndexMap, Config, definitionMap, Events, loadedAddons } from "../../loaders/global.js";
+import { addonAuthorInfos, definitionIndexMap, Config, definitionMap, Events, loadedAddons } from "../../loaders/global.js";
 import { rounder } from "../util.js";
 import { fileURLToPath } from "url";
 
@@ -9,7 +9,7 @@ export class DefinitionCombiner {
         this.groupLoc = data.groups;
         this.tankAddonLoc = data.addonsFolder;
     }
-    async loadDefinitions(log = true, includeGameAddons = true, definitionCount = 0, convertedExportsCount = 0, definitionGroupsLoadStart = performance.now()) {
+    async loadDefinitions(log = true, includeGameAddons = true, definitionGroupsLoadStart = performance.now()) {
         if (Config.verbose_logs && log) {
             console.log(`Loading ${this.calculateGroupsLength(this.groupLoc)} groups...`);
         }
@@ -27,10 +27,6 @@ export class DefinitionCombiner {
             console.log("Loading group addons...");
         }
         await this.loadAddons(this.tankAddonLoc, log);
-
-        // Calculate the length.
-        definitionCount = Object.keys(Class).length;
-        convertedExportsCount = Object.keys(Class).filter((o) => Class[o].Converted == true).length;
 
         const addonsLoadEnd = performance.now();
         if (Config.verbose_logs && log) {
@@ -50,21 +46,14 @@ export class DefinitionCombiner {
             console.log(`Loaded game addons in ${rounder(gameaddonsLoadEnd - addonsLoadEnd, 3)} milliseconds. \n`);
         }
 
-        if (Config.verbose_logs && log && convertedExportsCount !== 0) {
-            console.log(`Converted ${convertedExportsCount} "exports" definitio${convertedExportsCount == 1 ? "n" : "ns"} into "Class" definitio${convertedExportsCount == 1 ? "n" : "ns"}! \n`);
-        }
-
         if (Config.verbose_logs && log) {
-            console.log(`Combined ${this.calculateGroupsLength(this.groupLoc)} definition groups and ${loadedAddons.length} addons into ${definitionCount} definitions!\n`);
+            console.log(`Combined ${this.calculateGroupsLength(this.groupLoc)} definition groups and ${loadedAddons.length} addons into ${definitionMap.size} definitions!\n`);
         }
 
         // Get each class a unique index
         let i = 0;
-        for (const key in Class) {
-            if (!Object.prototype.hasOwnProperty.call(Class, key)) {
-                continue;
-            }
-            definitionMap.get(key).index = i;
+        for (const [key, value] of definitionMap.entries()) {
+            value.index = i;
             definitionIndexMap.set(i++, key);
         }
     }
@@ -122,7 +111,6 @@ export class DefinitionCombiner {
             // Create this file it's own filepath
             const filepath = `${directory}/${filename}`;
             const isDirectory = statSync(filepath).isDirectory();
-            // If we are fooled and it's a folder, restart it's court
             if (isDirectory) {
                 this.loadAddons(filepath, logs, overrideLoadTextLog);
             }
@@ -137,10 +125,9 @@ export class DefinitionCombiner {
             if (Config.verbose_logs && logs) {
                 console.log(`Loading ${overrideLoadTextLog ? overrideLoadTextLog : "group addon"}: ${filename}`);
             }
-            // Compile the addons
             import(filepath).then((result) => {
                 if ("function" === typeof result) {
-                    result({ Class, Config, Events });
+                    result({ definitionMap, Config, Events });
                 }
             });
             loadedAddons.push(filename.slice(0, -3));

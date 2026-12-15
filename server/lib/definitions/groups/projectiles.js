@@ -5,6 +5,7 @@ import * as preset from "../presets.js";
 import { Entity } from "../../../game/entities/entity.js";
 import { clamp } from "../../util.js";
 import { entities } from "../../../loaders/global.js";
+import * as generics from "../groups/generics.js";
 
 // Bullets
 export const casing = {
@@ -591,13 +592,13 @@ export const healerBullet = {
     PARENT: "bullet",
     HITS_OWN_TYPE: "push",
     BODY: {
-        PENETRATION: bullet.BODY.PENETRATION,
-        SPEED: bullet.BODY.SPEED,
-        RANGE: bullet.BODY.RANGE,
-        DENSITY: bullet.BODY.DENSITY,
-        HEALTH: bullet.BODY.HEALTH,
-        DAMAGE: bullet.BODY.DAMAGE + 20,
-        PUSHABILITY: bullet.BODY.PENETRATION
+        PENETRATION: generics.bullet.BODY.PENETRATION,
+        SPEED: generics.bullet.BODY.SPEED,
+        RANGE: generics.bullet.BODY.RANGE,
+        DENSITY: generics.bullet.BODY.DENSITY,
+        HEALTH: generics.bullet.BODY.HEALTH,
+        DAMAGE: generics.bullet.BODY.DAMAGE + 20,
+        PUSHABILITY: generics.bullet.BODY.PENETRATION
     },
     HEALER: true
 };
@@ -605,13 +606,13 @@ export const healerSatellite = {
     PARENT: "satellite",
     HITS_OWN_TYPE: "push",
     BODY: {
-        PENETRATION: satellite.BODY.PENETRATION,
-        SPEED: satellite.BODY.SPEED,
-        RANGE: satellite.BODY.RANGE,
-        DENSITY: satellite.BODY.DENSITY,
-        HEALTH: satellite.BODY.HEALTH,
-        DAMAGE: satellite.BODY.DAMAGE + 20,
-        PUSHABILITY: satellite.BODY.PENETRATION
+        PENETRATION: generics.satellite.BODY.PENETRATION,
+        SPEED: generics.satellite.BODY.SPEED,
+        RANGE: generics.satellite.BODY.RANGE,
+        DENSITY: generics.satellite.BODY.DENSITY,
+        HEALTH: generics.satellite.BODY.HEALTH,
+        DAMAGE: generics.satellite.BODY.DAMAGE + 20,
+        PUSHABILITY: generics.satellite.BODY.PENETRATION
     },
     HEALER: true,
     TURRETS: [
@@ -1072,15 +1073,15 @@ export const baseSwarmTurret_swarm = {
     MOTION_TYPE: ["swarm", { turnVelocity: 10 }],
     AI: { IGNORE_SHAPES: true },
     BODY: {
-        ACCELERATION: swarm.BODY.ACCELERATION,
-        PENETRATION: swarm.BODY.PENETRATION,
-        HEALTH: swarm.BODY.HEALTH,
-        DAMAGE: swarm.BODY.DAMAGE,
-        SPEED: swarm.BODY.SPEED,
-        RESIST: swarm.BODY.RESIST,
+        ACCELERATION: generics.swarm.BODY.ACCELERATION,
+        PENETRATION: generics.swarm.BODY.PENETRATION,
+        HEALTH: generics.swarm.BODY.HEALTH,
+        DAMAGE: generics.swarm.BODY.DAMAGE,
+        SPEED: generics.swarm.BODY.SPEED,
+        RESIST: generics.swarm.BODY.RESIST,
         RANGE: 345,
-        DENSITY: swarm.BODY.DENSITY,
-        PUSHABILITY: swarm.BODY.PUSHABILITY,
+        DENSITY: generics.swarm.BODY.DENSITY,
+        PUSHABILITY: generics.swarm.BODY.PUSHABILITY,
         FOV: 1.7,
         KNOCKBACK: 15
     }

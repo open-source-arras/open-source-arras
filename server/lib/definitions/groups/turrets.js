@@ -2,6 +2,9 @@ import { combineStats, makeAuto, makeTurret, weaponArray, weaponMirror, skillSet
 import { base } from "../constants.js";
 import * as g from "../gunvals.js";
 import * as preset from "../presets.js";
+import * as hats from "./hats.js";
+import * as projectiles from "./projectiles.js";
+import * as food from "./food.js";
 
 // Radial Auto Guns
 export const autoTankGun = makeTurret({
@@ -802,7 +805,7 @@ export const stormAutoTurret = {
     SHAPE: 4,
     GUNS: [
         ...autoTurret.GUNS,
-        ...stormHat.GUNS
+        ...hats.stormHat.GUNS
     ]
 };
 export const droneAutoTurret = makeTurret({
@@ -921,7 +924,7 @@ export const vortexTurret = makeTurret({
 export const aeronautMissileTurret = {
     SHAPE: 1,
     FACING_TYPE: ["spin", { speed: 0.2 }],
-    GUNS: spinmissile.GUNS
+    GUNS: projectiles.spinmissile.GUNS
 };
 
 // Healer turrets
@@ -1052,7 +1055,7 @@ export const antiTankMachineGunArm = {
 };
 export const cxATMGArm = {
     PARENT: "genericTank",
-    COLOR: cube.COLOR,
+    COLOR: food.cube.COLOR,
     SHAPE: preset.shape.flatCube,
     SKILL_CAP: Array(10).fill(15),
     SKILL: Array(10).fill(15),
@@ -1572,8 +1575,6 @@ export const annihilatorTurret = makeTurret("annihilator", { canRepel: true, lim
 export const mortarTurret = makeTurret("mortar", { canRepel: true, limitFov: true, extraStats: [] });
 export const ordnanceTurret = makeTurret("ordnance", { canRepel: true, limitFov: true, extraStats: [] });
 export const focalTurret = makeTurret("focal", { canRepel: true, limitFov: true, extraStats: [] });
-export const undertowTurret = makeTurret("undertow", { canRepel: true, limitFov: true, extraStats: [] });
-export const forkTurret = makeTurret("fork", { canRepel: true, limitFov: true, extraStats: [] });
 export const hunterTurret = makeTurret("hunter", { canRepel: true, limitFov: true, extraStats: [] });
 export const tripletTurret = makeTurret("triplet", { canRepel: true, limitFov: true, extraStats: [] });
 export const heavyTurret = makeTurret({

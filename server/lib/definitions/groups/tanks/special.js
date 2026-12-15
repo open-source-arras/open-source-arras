@@ -4,8 +4,10 @@ import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 import { key, entities } from "../../../../loaders/global.js";
 import "./main.js";
-import { Class } from "../../../../loaders/global.js";
 import { gameManager } from "../../../../game.js";
+import * as food from "./../food.js";
+import * as tanks from "./../tanks/main.js";
+import * as generics from "./../generics.js";
 
 // Admin Tanks
 export const aeolus = {
@@ -498,7 +500,7 @@ export const cxATMG = {
     PARENT: "dominator",
     LABEL: "CX-ATMG",
     UPGRADE_LABEL: "CX-ATMG",
-    COLOR: cube.COLOR,
+    COLOR: food.cube.COLOR,
     SHAPE: preset.shape.flatCube,
     SIZE: 12,
     BODY: {
@@ -678,7 +680,7 @@ export const machineShot = {
     PARENT: "genericTank",
     LABEL: "Machine Shot",
     DANGER: 7,
-    BODY: pentaShot.BODY,
+    BODY: tanks.pentaShot.BODY,
     HAS_NO_RECOIL: true,
     GUNS: [
         ...weaponMirror([{
@@ -1200,11 +1202,11 @@ export const undercoverCop = {
     PARENT: "genericTank",
     LABEL: "Undercover Cop",
     BODY: {
-        ...booster.BODY,
+        ...tanks.booster.BODY,
         SPEED: base.SPEED * 1.3875,
         FOV: base.FOV * 3
     },
-    GUNS: booster.GUNS,
+    GUNS: tanks.booster.GUNS,
     TURRETS: [
         {
             TYPE: ["hexagonHat", { COLOR: "flashBlueGrey" }],
@@ -1464,65 +1466,35 @@ export const sanctuary = {
         }
     ]
 };
+/* Generated using:
 const sancTiers = [3, 6, 8, 9, 10, 12];
 const sancHealerTiers = [2, 3, 4];
+let result = "";
 for (const tier of sancHealerTiers) {
-    Class[`sanctuaryHealerTier${sancHealerTiers.indexOf(tier) + 1}`] = {
-        PARENT: "sanctuaryHealer",
-        FACING_TYPE: ["spin", { speed: -0.06 }],
-        GUNS: weaponArray([
-            {
-                POSITION: {
-                    LENGTH: 6,
-                    WIDTH: 9,
-                    ASPECT: -0.5,
-                    X: 12.5
-                }
-            },
-            {
-                POSITION: {
-                    LENGTH: 5.5,
-                    WIDTH: 10,
-                    X: 10
-                },
-                PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]),
-                    SPAWN_OFFSET: 0,
-                    TYPE: "healerSanctuaryBullet",
-                    AUTOFIRE: true
-                }
-            }
-        ], tier)
-    };
+    result += `export const sanctuaryHealerTier${sancHealerTiers.indexOf(tier) + 1} = { PARENT: "sanctuaryHealer", FACING_TYPE: ["spin", { speed: -0.06 }], GUNS: weaponArray([ { POSITION: { LENGTH: 6, WIDTH: 9, ASPECT: -0.5, X: 12.5 } }, { POSITION: { LENGTH: 5.5, WIDTH: 10, X: 10 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]), SPAWN_OFFSET: 0, TYPE: "healerSanctuaryBullet", AUTOFIRE: true } } ], ${tier}) };\n`;
 };
 for (const tier of sancTiers) {
     const sancIndex = sancTiers.indexOf(tier);
-    Class[`sanctuaryTier${sancIndex + 1}`] = {
-        PARENT: "sanctuary",
-        TURRETS: [],
-        UPGRADE_LABEL: `Tier ${sancIndex + 1}`,
-        GUNS: weaponArray([
-            {
-                POSITION: { LENGTH: 12, WIDTH: 4 }
-            }, {
-                POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 },
-                PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]),
-                    TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }],
-                    STAT_CALCULATOR: "trap",
-                    AUTOFIRE: true
-                }
-            }
-        ], tier)
-    };
-    Class[`sanctuaryTier${sancIndex + 1}`].TURRETS.push({
-        POSITION: { SIZE: 22 },
-        TYPE: "dominationBody"
-    }, {
-        POSITION: { SIZE: 9.3, LAYER: 1 },
-        TYPE: `sanctuaryHealerTier${sancIndex < 2 ? 1 : sancIndex < 4 ? 2 : sancIndex < 6 ? 3 : 3}`
-    });
+    result += `export const sanctuaryTier${sancIndex + 1} = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier ${sancIndex + 1}", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], ${tier}) };\n`;
+    result += `sanctuaryTier${sancIndex + 1}.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier${sancIndex < 2 ? 1 : sancIndex < 4 ? 2 : sancIndex < 6 ? 3 : 3}" });\n`;
 };
+console.log(result);
+*/
+export const sanctuaryHealerTier1 = { PARENT: "sanctuaryHealer", FACING_TYPE: ["spin", { speed: -0.06 }], GUNS: weaponArray([{ POSITION: { LENGTH: 6, WIDTH: 9, ASPECT: -0.5, X: 12.5 } }, { POSITION: { LENGTH: 5.5, WIDTH: 10, X: 10 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]), SPAWN_OFFSET: 0, TYPE: "healerSanctuaryBullet", AUTOFIRE: true } }], 2) };
+export const sanctuaryHealerTier2 = { PARENT: "sanctuaryHealer", FACING_TYPE: ["spin", { speed: -0.06 }], GUNS: weaponArray([{ POSITION: { LENGTH: 6, WIDTH: 9, ASPECT: -0.5, X: 12.5 } }, { POSITION: { LENGTH: 5.5, WIDTH: 10, X: 10 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]), SPAWN_OFFSET: 0, TYPE: "healerSanctuaryBullet", AUTOFIRE: true } }], 3) };
+export const sanctuaryHealerTier3 = { PARENT: "sanctuaryHealer", FACING_TYPE: ["spin", { speed: -0.06 }], GUNS: weaponArray([{ POSITION: { LENGTH: 6, WIDTH: 9, ASPECT: -0.5, X: 12.5 } }, { POSITION: { LENGTH: 5.5, WIDTH: 10, X: 10 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]), SPAWN_OFFSET: 0, TYPE: "healerSanctuaryBullet", AUTOFIRE: true } }], 4) };
+export const sanctuaryTier1 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 1", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 3) };
+sanctuaryTier1.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier1" });
+export const sanctuaryTier2 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 2", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 6) };
+sanctuaryTier2.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier1" });
+export const sanctuaryTier3 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 3", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 8) };
+sanctuaryTier3.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier2" });
+export const sanctuaryTier4 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 4", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 9) };
+sanctuaryTier4.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier2" });
+export const sanctuaryTier5 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 5", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 10) };
+sanctuaryTier5.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier3" });
+export const sanctuaryTier6 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 6", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 12) };
+sanctuaryTier6.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier3" });
 
 // Motherships
 export const mothership = {
@@ -1530,7 +1502,7 @@ export const mothership = {
     LABEL: "Mothership",
     NAME: "Mothership",
     DANGER: 10,
-    SIZE: genericTank.SIZE * (12 / 3),
+    SIZE: generics.genericTank.SIZE * (12 / 3),
     SHAPE: 16,
     STAT_NAMES: statnames.drone,
     VALUE: 5e5,

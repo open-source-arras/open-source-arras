@@ -1,21 +1,9 @@
 import { combineStats, weaponArray, weaponMirror } from "../facilitators.js";
 import { base } from "../constants.js";
-import { Class, Config } from "../../../loaders/global.js";
-
-const suffix = "Generator";
-// Generators
-const shapeGeneratorUpgrades = [
-    ["wall", "egg", "gem"],
-    ["gravel", "square", ...rarities("square")],
-    ["stone", "triangle", ...rarities("triangle")],
-    ["rock", "pentagon", ...rarities("pentagon")],
-    ["pumpkin", "betaPentagon", ...rarities("betaPentagon")],
-    ["gaybabyjail", "alphaPentagon", ...rarities("alphaPentagon")],
-    [null, "crasher"],
-    [null, "sentrySwarm", "shinySentrySwarm"],
-    [null, "sentryGun", "shinySentryGun"],
-    [null, "sentryTrap", "shinySentryTrap"]
-].map((array) => array.map((x) => x + suffix));
+import { Config, ensureIsClass } from "../../../loaders/global.js";
+import * as generics from "./generics.js";
+import * as obstacles from "./obstacles.js";
+import * as sentries from "./bosses/sentries.js";
 
 export const genBody = {
     PARENT: "spectator",
@@ -29,95 +17,127 @@ export const genBody = {
 };
 export const genWall = {
     PARENT: "wall",
-    SIZE: wall.SIZE * 2
+    SIZE: obstacles.wall.SIZE * 2
 };
 export const genCrasher = {
     TYPE: [],
     PARENT: "crasher",
     ACCEPTS_SCORE: false
 };
-for (const def of ["sentryTrap", "sentryGun", "sentrySwarm"]) {
-    Class[`gen${def.at(0).toUpperCase()}${def.slice(1, def.length)}`] = {
-        TYPE: [],
-        PARENT: def,
-        ACCEPTS_SCORE: false,
-        CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "hangOutNearMaster"]
-    };
-}
-for (const def of ["shinySentryTrap", "shinySentryGun", "shinySentrySwarm"]) {
-    Class[`gen${def.at(0).toUpperCase()}${def.slice(1, def.length)}`] = {
-        TYPE: [],
-        PARENT: def,
-        VALUE: sentry.VALUE,
-        SIZE: sentry.SIZE,
-        ACCEPTS_SCORE: false,
-        CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "hangOutNearMaster"]
-    };
-    Class[`genDisplay${def.at(0).toUpperCase()}${def.slice(1, def.length)}`] = {
-        PARENT: def,
-        SIZE: sentry.SIZE
-    };
-}
+export const genSentryTrap = {
+    TYPE: [],
+    PARENT: "sentryTrap",
+    ACCEPTS_SCORE: false,
+    CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "hangOutNearMaster"]
+};
+export const genSentryGun = {
+    TYPE: [],
+    PARENT: "sentryGun",
+    ACCEPTS_SCORE: false,
+    CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "hangOutNearMaster"]
+};
+export const genSentrySwarm = {
+    TYPE: [],
+    PARENT: "sentrySwarm",
+    ACCEPTS_SCORE: false,
+    CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "hangOutNearMaster"]
+};
+export const genShinySentryTrap = {
+    TYPE: [],
+    PARENT: "shinySentryTrap",
+    VALUE: sentries.sentry.VALUE,
+    SIZE: sentries.sentry.SIZE,
+    ACCEPTS_SCORE: false,
+    CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "hangOutNearMaster"]
+};
+export const genDisplayShinySentryTrap = {
+    PARENT: "shinySentryTrap",
+    SIZE: sentries.sentry.SIZE
+};
+export const genShinySentryGun = {
+    TYPE: [],
+    PARENT: "shinySentryGun",
+    VALUE: sentries.sentry.VALUE,
+    SIZE: sentries.sentry.SIZE,
+    ACCEPTS_SCORE: false,
+    CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "hangOutNearMaster"]
+};
+export const genDisplayShinySentryGun = {
+    PARENT: "shinySentryGun",
+    SIZE: sentries.sentry.SIZE
+};
+export const genShinySentrySwarm = {
+    TYPE: [],
+    PARENT: "shinySentrySwarm",
+    VALUE: sentries.sentry.VALUE,
+    SIZE: sentries.sentry.SIZE,
+    ACCEPTS_SCORE: false,
+    CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "hangOutNearMaster"]
+};
+export const genDisplayShinySentrySwarm = {
+    PARENT: "shinySentrySwarm",
+    SIZE: sentries.sentry.SIZE
+};
 
-Class[`gaybabyjail${suffix}arrow`] = {
+export const gaybabyjailGeneratorarrow = {
     PARENT: "genericTank",
     SHAPE: "M -1 -0.3 L 1 -0.3 L 1 -0.9 L 2 0 L 1 0.9 L 1 0.3 L -1 0.3 Z",
     INDEPENDENT: true
 };
-Class[`gaybabyjail${suffix}ring`] = {
+export const gaybabyjailGeneratorring = {
     PARENT: "genericTank",
     SHAPE: "M0-1A1 1 0 000 1 1 1 0 000-1M0-.7A.7 .7 0 010 .7 .7 .7 0 010-.7",
     INDEPENDENT: true
 };
 
 //EGG GENERATOR
-Class[`egg${suffix}`] = makeGenerator("egg");
+export const eggGenerator = makeGenerator("egg");
 //SQUARE GENERATORS
-Class[`square${suffix}`] = makeGenerator("square");
-Class[`shinySquare${suffix}`] = makeGenerator("shinySquare", "square", 1, 2);
-Class[`legendarySquare${suffix}`] = makeGenerator("legendarySquare", "square", 1, 4);
-Class[`shadowSquare${suffix}`] = makeGenerator("shadowSquare", "square", 1, 6);
-Class[`rainbowSquare${suffix}`] = makeGenerator("rainbowSquare", "square", 1, 8);
-Class[`transSquare${suffix}`] = makeGenerator("transSquare", "square", 1, 10);
+export const squareGenerator = makeGenerator("square");
+export const shinySquareGenerator = makeGenerator("shinySquare", "square", 1, 2);
+export const legendarySquareGenerator = makeGenerator("legendarySquare", "square", 1, 4);
+export const shadowSquareGenerator = makeGenerator("shadowSquare", "square", 1, 6);
+export const rainbowSquareGenerator = makeGenerator("rainbowSquare", "square", 1, 8);
+export const transSquareGenerator = makeGenerator("transSquare", "square", 1, 10);
 
 //TRIANGLE GENERATORS
-Class[`triangle${suffix}`] = makeGenerator("triangle");
-Class[`shinyTriangle${suffix}`] = makeGenerator("shinyTriangle", "triangle", 1, 3);
-Class[`legendaryTriangle${suffix}`] = makeGenerator("legendaryTriangle", "triangle", 1, 6);
-Class[`shadowTriangle${suffix}`] = makeGenerator("shadowTriangle", "triangle", 1, 9);
-Class[`rainbowTriangle${suffix}`] = makeGenerator("rainbowTriangle", "triangle", 1, 12);
-Class[`transTriangle${suffix}`] = makeGenerator("transTriangle", "triangle", 1, 15);
+export const triangleGenerator = makeGenerator("triangle");
+export const shinyTriangleGenerator = makeGenerator("shinyTriangle", "triangle", 1, 3);
+export const legendaryTriangleGenerator = makeGenerator("legendaryTriangle", "triangle", 1, 6);
+export const shadowTriangleGenerator = makeGenerator("shadowTriangle", "triangle", 1, 9);
+export const rainbowTriangleGenerator = makeGenerator("rainbowTriangle", "triangle", 1, 12);
+export const transTriangleGenerator = makeGenerator("transTriangle", "triangle", 1, 15);
 
 //PENTAGON GENERATORS
-Class[`pentagon${suffix}`] = makeGenerator("pentagon");
-Class[`shinyPentagon${suffix}`] = makeGenerator("shinyPentagon", "pentagon", 1, 4);
-Class[`legendaryPentagon${suffix}`] = makeGenerator("legendaryPentagon", "pentagon", 1, 8);
-Class[`shadowPentagon${suffix}`] = makeGenerator("shadowPentagon", "pentagon", 1, 12);
-Class[`rainbowPentagon${suffix}`] = makeGenerator("rainbowPentagon", "pentagon", 1, 16);
-Class[`transPentagon${suffix}`] = makeGenerator("transPentagon", "pentagon", 1, 20);
+export const pentagonGenerator = makeGenerator("pentagon");
+export const shinyPentagonGenerator = makeGenerator("shinyPentagon", "pentagon", 1, 4);
+export const legendaryPentagonGenerator = makeGenerator("legendaryPentagon", "pentagon", 1, 8);
+export const shadowPentagonGenerator = makeGenerator("shadowPentagon", "pentagon", 1, 12);
+export const rainbowPentagonGenerator = makeGenerator("rainbowPentagon", "pentagon", 1, 16);
+export const transPentagonGenerator = makeGenerator("transPentagon", "pentagon", 1, 20);
 //beta
-Class[`betaPentagon${suffix}`] = makeGenerator("betaPentagon", null, 1, 15);
-Class[`shinyBetaPentagon${suffix}`] = makeGenerator("shinyBetaPentagon", "betaPentagon", 1, 20);
-Class[`legendaryBetaPentagon${suffix}`] = makeGenerator("legendaryBetaPentagon", "betaPentagon", 1, 25);
-Class[`shadowBetaPentagon${suffix}`] = makeGenerator("shadowBetaPentagon", "betaPentagon", 1, 30);
-Class[`rainbowBetaPentagon${suffix}`] = makeGenerator("rainbowBetaPentagon", "betaPentagon", 1, 35);
-Class[`transBetaPentagon${suffix}`] = makeGenerator("transBetaPentagon", "betaPentagon", 1, 40);
+export const betaPentagonGenerator = makeGenerator("betaPentagon", null, 1, 15);
+export const shinyBetaPentagonGenerator = makeGenerator("shinyBetaPentagon", "betaPentagon", 1, 20);
+export const legendaryBetaPentagonGenerator = makeGenerator("legendaryBetaPentagon", "betaPentagon", 1, 25);
+export const shadowBetaPentagonGenerator = makeGenerator("shadowBetaPentagon", "betaPentagon", 1, 30);
+export const rainbowBetaPentagonGenerator = makeGenerator("rainbowBetaPentagon", "betaPentagon", 1, 35);
+export const transBetaPentagonGenerator = makeGenerator("transBetaPentagon", "betaPentagon", 1, 40);
 //alpha
-Class[`alphaPentagon${suffix}`] = makeGenerator("alphaPentagon", null, 1, 25);
-Class[`shinyAlphaPentagon${suffix}`] = makeGenerator("shinyAlphaPentagon", "alphaPentagon", 1, 31);
-Class[`legendaryAlphaPentagon${suffix}`] = makeGenerator("legendaryAlphaPentagon", "alphaPentagon", 1, 37);
-Class[`shadowAlphaPentagon${suffix}`] = makeGenerator("shadowAlphaPentagon", "alphaPentagon", 1, 43);
-Class[`rainbowAlphaPentagon${suffix}`] = makeGenerator("rainbowAlphaPentagon", "alphaPentagon", 1, 49);
-Class[`transAlphaPentagon${suffix}`] = makeGenerator("transAlphaPentagon", "alphaPentagon", 1, 55);
+export const alphaPentagonGenerator = makeGenerator("alphaPentagon", null, 1, 25);
+export const shinyAlphaPentagonGenerator = makeGenerator("shinyAlphaPentagon", "alphaPentagon", 1, 31);
+export const legendaryAlphaPentagonGenerator = makeGenerator("legendaryAlphaPentagon", "alphaPentagon", 1, 37);
+export const shadowAlphaPentagonGenerator = makeGenerator("shadowAlphaPentagon", "alphaPentagon", 1, 43);
+export const rainbowAlphaPentagonGenerator = makeGenerator("rainbowAlphaPentagon", "alphaPentagon", 1, 49);
+export const transAlphaPentagonGenerator = makeGenerator("transAlphaPentagon", "alphaPentagon", 1, 55);
 //MISC GENERATORS
 
-Class[`gem${suffix}`] = makeGenerator("gem", null, 0, 0);
-Class[`wall${suffix}`] = makeGenerator("genWall", null, 0, 0, false, 1);
-Class[`gravel${suffix}`] = makeGenerator("gravel", null, 0, 0, false);
-Class[`stone${suffix}`] = makeGenerator("stone", null, 0, 0, false);
-Class[`rock${suffix}`] = makeGenerator("rock", null, 0, 0, false);
-Class[`pumpkin${suffix}`] = makeGenerator("pumpkin", null, 0, 0, false);
-Class[`gaybabyjail${suffix}`] = {
+export const gemGenerator = makeGenerator("gem", null, 0, 0);
+export const wallGenerator = makeGenerator("genWall", null, 0, 0, false, 1);
+export const gravelGenerator = makeGenerator("gravel", null, 0, 0, false);
+export const stoneGenerator = makeGenerator("stone", null, 0, 0, false);
+export const rockGenerator = makeGenerator("rock", null, 0, 0, false);
+export const pumpkinGenerator = makeGenerator("pumpkin", null, 0, 0, false);
+export const gaybabyjailGenerator = {
     PARENT: "genBody",
     LABEL: "Gay Baby Jail Creator",
     SHAPE: "M 0.9 0.4 L 1.2 0.3 L 1.2 -0.3 L 0.9 -0.4 A 1 1 0 0 0 0 -1 L -0.3 -1.2 L -0.8 -0.9 L -0.8 -0.6 A 1 1 0 0 0 -0.8 0.6 L -0.8 0.9 L -0.3 1.2 L 0 1 A 1 1 0 0 0 0.9 0.4",
@@ -128,11 +148,11 @@ Class[`gaybabyjail${suffix}`] = {
     TURRETS: [ // bug, should be props
         ...weaponArray({
             POSITION: { SIZE: 6, X: -6, LAYER: 1, ANGLE: 60 },
-            TYPE: `gaybabyjail${suffix}arrow`
+            TYPE: "gaybabyjailGeneratorarrow"
         }, 3),
         {
             POSITION: { SIZE: 15, LAYER: 1 },
-            TYPE: `gaybabyjail${suffix}ring`
+            TYPE: "gaybabyjailGeneratorring"
         }
     ],
     GUNS: [
@@ -231,56 +251,43 @@ Class[`gaybabyjail${suffix}`] = {
 };
 
 //HOSTILE POLYGONS GENERATORS
-//crasher
-Class[`crasher${suffix}`] = makeGenerator("crasher", null, 0, 0, false);
-//sentries
-Class[`sentrySwarm${suffix}`] = makeGenerator("genSentrySwarm", null, 1, 0, 0, false);
-Class[`sentryGun${suffix}`] = makeGenerator("genSentryGun", null, 1, 0, 0, false);
-Class[`sentryTrap${suffix}`] = makeGenerator("genSentryTrap", null, 1, 0, 0, false);
-//shiny sentries
-Class[`shinySentrySwarm${suffix}`] = makeGenerator("genShinySentrySwarm", "genDisplayShinySentrySwarm", 1, 0, 0, false);
-Class[`shinySentryGun${suffix}`] = makeGenerator("genShinySentryGun", "genDisplayShinySentryGun", 1, 0, 0, false);
-Class[`shinySentryTrap${suffix}`] = makeGenerator("genShinySentryTrap", "genDisplayShinySentryTrap", 1, 0, 0, false);
+export const crasherGenerator = makeGenerator("crasher", null, 0, 0, false);
+export const sentrySwarmGenerator = makeGenerator("genSentrySwarm", null, 1, 0, 0, false);
+export const sentryGunGenerator = makeGenerator("genSentryGun", null, 1, 0, 0, false);
+export const sentryTrapGenerator = makeGenerator("genSentryTrap", null, 1, 0, 0, false);
+export const shinySentrySwarmGenerator = makeGenerator("genShinySentrySwarm", "genDisplayShinySentrySwarm", 1, 0, 0, false);
+export const shinySentryGunGenerator = makeGenerator("genShinySentryGun", "genDisplayShinySentryGun", 1, 0, 0, false);
+export const shinySentryTrapGenerator = makeGenerator("genShinySentryTrap", "genDisplayShinySentryTrap", 1, 0, 0, false);
 
-function rarities(type = "") {
-    const rarities = ["shiny", "legendary", "shadow", "rainbow", "trans"];
-    return Array(rarities.length).fill().map((v, i) => rarities[i] + (type.at(0).toUpperCase() + type.slice(1, type.length)));
-}
-function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, variesInSize = true, spawnOffset = 0.75) {
-    if (!Class[entity]) {
-        return { PARENT: "spectator", LABEL: "Error" };
+export const nullGenerator = {
+    PARENT: "genBody",
+    LABEL: "Null Generator"
+};
+
+function findProperties(type, returnTo, ...properties) {
+    const definition = ensureIsClass(type);
+    if (!properties.length) {
+        properties = ["SHAPE", "LABEL", "COLOR", "SIZE", "VALUE"];
     }
+    properties.forEach((k) => {
+        if (k in definition) {
+            returnTo[k] = definition[k];
+        } else if ("PARENT" in definition) {
+            findProperties(definition.PARENT, returnTo, k);
+        } else {
+            returnTo[k] = generics.genericTank[k];
+        }
+    });
+};
+function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, variesInSize = true, spawnOffset = 0.75) {
     const found = { entity: {}, displayEntity: {} };
-    const toFind = [
-        "SHAPE", "LABEL", "COLOR", "SIZE", "VALUE"
-    ];
-    const findProperties = (type, returnTo, ...properties) => {
-        let canContinue = true;
-        if (!Class[type]) {
-            canContinue = false;
-        }
-        if (canContinue) {
-            if (!properties.length) {
-                properties = toFind;
-            }
-            properties.forEach((k) => {
-                if (Class[type][k] !== undefined) {
-                    returnTo[k] = Class[type][k];
-                } else if (Class[type].PARENT !== undefined) {
-                    findProperties(Class[type].PARENT, returnTo, k);
-                } else {
-                    returnTo[k] = genericTank[k];
-                }
-            });
-        }
-    };
     if (!displayEntity) {
         displayEntity = entity;
     }
     findProperties(entity, found.entity);
     findProperties(displayEntity, found.displayEntity);
 
-    const config = {
+    return {
         PARENT: "genBody",
         LABEL: `${found.entity.LABEL} Generator`,
         SHAPE: found.entity.SHAPE,
@@ -329,55 +336,33 @@ function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, va
             }
         ]
     };
-
-    return config;
 };
 // GENERATOR UPGRADES
 function generatorMatrix(matrix/*, previous, next*/) {
     const height = matrix.length;
+    const width = matrix[0].length;
 
     for (let y = 0; y < height; y++) {
-        for (let x = 0; x < matrix[y].length; x++) {
+        for (let x = 0; x < width; x++) {
+            const [key, definition] = Object.entries(matrix[y][x])[0];
+            matrix[y][x] = { key, definition };
+        }
+    }
+
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
             const topY = (y + height - 1) % height;
             const bottomY = (y + height + 1) % height;
-            const leftX = (x + matrix[y].length - 1) % matrix[y].length;
-            const rightX = (x + matrix[y].length + 1) % matrix[y].length;
+            const leftX = (x + width - 1) % width.length;
+            const rightX = (x + width + 1) % width.length;
 
-            const center = matrix[y][x];
-            let top = matrix[topY][x];
-            let bottom = matrix[bottomY][x];
-            let left = matrix[y][leftX];
-            let right = matrix[y][rightX];
+            const center = matrix[y][x].definition;
+            const top = matrix[topY][x].key;
+            const bottom = matrix[bottomY][x].key;
+            const left = matrix[y][leftX].key;
+            const right = matrix[y][rightX].key;
 
-            for (let i = 0; i < height; i++) {
-                if (Class[bottom]) {
-                    break;
-                }
-                bottom = matrix[(y + height + i + 1) % height][x];
-            }
-            for (let i = 0; i < height; i++) {
-                if (Class[top]) {
-                    break;
-                }
-                top = matrix[(y + height - i - 1) % height][x];
-            }
-            for (let i = 0; i < matrix[y].length; i++) {
-                if (Class[left]) {
-                    break;
-                }
-                left = matrix[y][(x + matrix[y].length - i - 1) % matrix[y].length];
-            }
-            for (let i = 0; i < matrix[y].length; i++) {
-                if (Class[right]) {
-                    break;
-                }
-                right = matrix[y][(x + matrix[y].length + i + 1) % matrix[y].length];
-            }
-            const gen = Class[center];
-            if (!gen) {
-                continue;
-            }
-            gen.UPGRADES_TIER_0 = [
+            center.UPGRADES_TIER_0 = [
                 Config.spawn_class,
                 left, right,
                 "menu_shinyMember",
@@ -388,4 +373,110 @@ function generatorMatrix(matrix/*, previous, next*/) {
 }
 
 // SHAPE UPGRADES
-generatorMatrix(shapeGeneratorUpgrades);
+export const nullGenerator0 = { PARENT: "nullGenerator" };
+export const nullGenerator1 = { PARENT: "nullGenerator" };
+export const nullGenerator2 = { PARENT: "nullGenerator" };
+export const nullGenerator3 = { PARENT: "nullGenerator" };
+export const nullGenerator4 = { PARENT: "nullGenerator" };
+export const nullGenerator5 = { PARENT: "nullGenerator" };
+export const nullGenerator6 = { PARENT: "nullGenerator" };
+export const nullGenerator7 = { PARENT: "nullGenerator" };
+export const nullGenerator8 = { PARENT: "nullGenerator" };
+export const nullGenerator9 = { PARENT: "nullGenerator" };
+export const nullGenerator10 = { PARENT: "nullGenerator" };
+export const nullGenerator11 = { PARENT: "nullGenerator" };
+export const nullGenerator12 = { PARENT: "nullGenerator" };
+export const nullGenerator13 = { PARENT: "nullGenerator" };
+export const nullGenerator14 = { PARENT: "nullGenerator" };
+export const nullGenerator15 = { PARENT: "nullGenerator" };
+export const nullGenerator16 = { PARENT: "nullGenerator" };
+export const nullGenerator17 = { PARENT: "nullGenerator" };
+export const nullGenerator18 = { PARENT: "nullGenerator" };
+export const nullGenerator19 = { PARENT: "nullGenerator" };
+export const nullGenerator20 = { PARENT: "nullGenerator" };
+export const nullGenerator21 = { PARENT: "nullGenerator" };
+export const nullGenerator22 = { PARENT: "nullGenerator" };
+export const nullGenerator23 = { PARENT: "nullGenerator" };
+export const nullGenerator24 = { PARENT: "nullGenerator" };
+
+generatorMatrix([[
+    { wallGenerator },
+    { eggGenerator },
+    { gemGenerator },
+    { nullGenerator0 },
+    { nullGenerator1 },
+    { nullGenerator2 },
+    { nullGenerator3 }
+], [
+    { gravelGenerator },
+    { squareGenerator },
+    { shinySquareGenerator },
+    { legendarySquareGenerator },
+    { shadowSquareGenerator },
+    { rainbowSquareGenerator },
+    { transSquareGenerator }
+], [
+    { stoneGenerator },
+    { triangleGenerator },
+    { shinyTriangleGenerator },
+    { legendaryTriangleGenerator },
+    { shadowTriangleGenerator },
+    { rainbowTriangleGenerator },
+    { transTriangleGenerator }
+], [
+    { rockGenerator },
+    { pentagonGenerator },
+    { shinyPentagonGenerator },
+    { legendaryPentagonGenerator },
+    { shadowPentagonGenerator },
+    { rainbowPentagonGenerator },
+    { transPentagonGenerator }
+], [
+    { pumpkinGenerator },
+    { betaPentagonGenerator },
+    { shinyBetaPentagonGenerator },
+    { legendaryBetaPentagonGenerator },
+    { shadowBetaPentagonGenerator },
+    { rainbowBetaPentagonGenerator },
+    { transBetaPentagonGenerator }
+], [
+    { gaybabyjailGenerator },
+    { alphaPentagonGenerator },
+    { shinyAlphaPentagonGenerator },
+    { legendaryAlphaPentagonGenerator },
+    { shadowAlphaPentagonGenerator },
+    { rainbowAlphaPentagonGenerator },
+    { transAlphaPentagonGenerator }
+], [
+    { nullGenerator4 },
+    { crasherGenerator },
+    { nullGenerator5 },
+    { nullGenerator6 },
+    { nullGenerator7 },
+    { nullGenerator8 },
+    { nullGenerator9 }
+], [
+    { nullGenerator10 },
+    { sentrySwarmGenerator },
+    { shinySentrySwarmGenerator },
+    { nullGenerator11 },
+    { nullGenerator12 },
+    { nullGenerator13 },
+    { nullGenerator14 }
+], [
+    { nullGenerator15 },
+    { sentryGunGenerator },
+    { shinySentryGunGenerator },
+    { nullGenerator16 },
+    { nullGenerator17 },
+    { nullGenerator18 },
+    { nullGenerator19 }
+], [
+    { nullGenerator20 },
+    { sentryTrapGenerator },
+    { shinySentryTrapGenerator },
+    { nullGenerator21 },
+    { nullGenerator22 },
+    { nullGenerator23 },
+    { nullGenerator24 }
+]]);

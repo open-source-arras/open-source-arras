@@ -1,7 +1,7 @@
 import { combineStats, dereference, makeAura, makeAuto, makeHat, weaponArray, weaponMirror } from "../../facilitators.js";
 import { base, smshskl } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Class, Config, ensureIsClass } from "../../../../loaders/global.js";
+import { Config, ensureIsClass } from "../../../../loaders/global.js";
 import { forcePush } from "../../../util.js";
 
 // ARMS RACE V2 DREADNOUGHTS BY FROSTBYTE
@@ -466,10 +466,8 @@ export const trinoughtBigAura = makeAura(0.7, 1.5);
 export const trinoughtSmallAura = makeAura(0.7, 2.1, 0.25);
 export const pentanoughtBigAura = makeAura(1.2, 1.45);
 export const pentanoughtSmallAura = makeAura(1.2, 1.6, 0.25);
-if (useOldPhotosphere) {
-    export const photosphereSmallAura_dreadsV2 = makeAura(1.25, 1.85, 0.15);
-    export const photosphereBigAura_dreadsV2 = makeAura(0.25, 4);
-}
+export const photosphereSmallAura_dreadsV2 = makeAura(1.25, 1.85, 0.15);
+export const photosphereBigAura_dreadsV2 = makeAura(0.25, 4);
 export const gladiatorAuraMinionAura_dreadsV2 = makeAura(1 / 3, 1.2);
 
 export const thermosphereAura_dreadsV2 = makeAura(-1, 1.5);
@@ -2588,21 +2586,7 @@ if (free_upgrades) {
     tier5 = 0;
 }
 
-// Generate split upgrades buffer upgrades
-const firstTier = ["sword", "pacifier", "peacekeeper", "invader", "centaur"];
-for (const def of firstTier) {
-    const newDef = `${def}2_dreadsV2`;
-    const originalDef = `${def}_dreadsV2`;
-    Class[newDef] = dereference(originalDef);
-    Class[newDef].BATCH_UPGRADES = true;
-
-    // Save to upgrades
-    forcePush(dreadnought_dreadsV2, `UPGRADES_TIER_${tier1}`, [newDef, "dreadBody_dreadsV2"]);
-    forcePush(dreadWeapon_dreadsV2, `UPGRADES_TIER_${tier1}`, originalDef);
-}
-
-/*
-The above does the following:
+/* The below does the following:
 
 dreadnought_dreadsV2[`UPGRADES_TIER_${tier1}`] = [
     ["sword2_dreadsV2", "dreadBody_dreadsV2",],
@@ -2614,6 +2598,39 @@ dreadnought_dreadsV2[`UPGRADES_TIER_${tier1}`] = [
 
 dreadWeapon_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["sword", "pacifier", "peacekeeper", "invader", "centaur"].map(x => x + "_dreadsV2")
 */
+/* Generated using:
+const firstTier = ["sword", "pacifier", "peacekeeper", "invader", "centaur"];
+let result = "";
+for (const def of firstTier) {
+    const newDef = `${def}2_dreadsV2`;
+    const originalDef = `${def}_dreadsV2`;
+    result += `export const ${newDef} = dereference("${originalDef}");\n`;
+    result += `${newDef}.BATCH_UPGRADES = true;\n`;
+    result += `forcePush(dreadnought_dreadsV2, "UPGRADES_TIER_\${tier1}", ["${newDef}", "dreadBody_dreadsV2"])\n`;
+    result += `forcePush(dreadWeapon_dreadsV2, "UPGRADES_TIER_\${tier1}", "${originalDef}")\n`;
+}
+console.log(result);
+*/
+export const sword2_dreadsV2 = dereference("sword_dreadsV2");
+sword2_dreadsV2.BATCH_UPGRADES = true;
+forcePush(dreadnought_dreadsV2, `UPGRADES_TIER_${tier1}`, ["sword2_dreadsV2", "dreadBody_dreadsV2"]);
+forcePush(dreadWeapon_dreadsV2, `UPGRADES_TIER_${tier1}`, "sword_dreadsV2");
+export const pacifier2_dreadsV2 = dereference("pacifier_dreadsV2");
+pacifier2_dreadsV2.BATCH_UPGRADES = true;
+forcePush(dreadnought_dreadsV2, `UPGRADES_TIER_${tier1}`, ["pacifier2_dreadsV2", "dreadBody_dreadsV2"]);
+forcePush(dreadWeapon_dreadsV2, `UPGRADES_TIER_${tier1}`, "pacifier_dreadsV2");
+export const peacekeeper2_dreadsV2 = dereference("peacekeeper_dreadsV2");
+peacekeeper2_dreadsV2.BATCH_UPGRADES = true;
+forcePush(dreadnought_dreadsV2, `UPGRADES_TIER_${tier1}`, ["peacekeeper2_dreadsV2", "dreadBody_dreadsV2"]);
+forcePush(dreadWeapon_dreadsV2, `UPGRADES_TIER_${tier1}`, "peacekeeper_dreadsV2");
+export const invader2_dreadsV2 = dereference("invader_dreadsV2");
+invader2_dreadsV2.BATCH_UPGRADES = true;
+forcePush(dreadnought_dreadsV2, `UPGRADES_TIER_${tier1}`, ["invader2_dreadsV2", "dreadBody_dreadsV2"]);
+forcePush(dreadWeapon_dreadsV2, `UPGRADES_TIER_${tier1}`, "invader_dreadsV2");
+export const centaur2_dreadsV2 = dereference("centaur_dreadsV2");
+centaur2_dreadsV2.BATCH_UPGRADES = true;
+forcePush(dreadnought_dreadsV2, `UPGRADES_TIER_${tier1}`, ["centaur2_dreadsV2", "dreadBody_dreadsV2"]);
+forcePush(dreadWeapon_dreadsV2, `UPGRADES_TIER_${tier1}`, "centaur_dreadsV2");
 
 sword2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["sword"].map((x) => `${x}_dreadsV2`);
 pacifier2_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["pacifier"].map((x) => `${x}_dreadsV2`);
