@@ -354,6 +354,7 @@ handleOperatorKeyDown: function (key) {
     respawnTimeout: false,
     readyToRespawn: false,
     showDebug: false,
+    showLagGraph: true,
     died: false,
     kicked: false,
     continuity: false,

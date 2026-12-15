@@ -3964,16 +3964,15 @@ const SIDE_BORDER = 0.5;
             x = global.screenWidth - spacing - len;
             y = global.screenHeight - spacing;
         }
-        if (global.showDebug) {
+        if (global.showDebug && global.showLagGraph) {
             drawGuiRect(x, y - 40, len, 30);
             lagGraph(lag.get(), x, y - 40, len, 30, color.teal);
             gapGraph(global.metrics.rendergap, x, y - 40, len, 30, color.pink);
             timingGraph(GRAPHDATA, x, y - 40, len, 30, color.yellow);
+            y -= 39;
         }
-        // Minimap stuff ends here
-        // Debug stuff
-        if (!global.showDebug) y += 13 * 3;
-        // Text
+
+        // Draw dymanic text colorings for FPS/player entries
         handleSpeedMonitor();
 
         if (!global.metrics.latency.length) global.metrics.latency.push(0);
@@ -3983,8 +3982,7 @@ const SIDE_BORDER = 0.5;
         let watermarkText = "Open Source Arras";
         let versionLength = (measureText(global.version ?? "v?", 32)) / 2;
         let length = Math.max(measureText(watermarkText, 32)) / 16;
-        let gradientTransition = global.showDebug ? 4.1 : 2;
-        let watermarkTextPos1 = Math.round(x + len / gradientTransition) + 0.5;
+        let watermarkTextPos1 = Math.round(x + len / 2) + 0.5;
         let watermarkColor = gameDraw.getColor({gradient: true, asset: [{color: `${color.blue}`}, {color: `${color.green}`}]}, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
         if (global.showDebug) {
             let getRenderingInfo = (data, isTurret) => {
@@ -4004,26 +4002,26 @@ const SIDE_BORDER = 0.5;
             let tankSpeed = global.tankSpeedHistory.reduce((sum, val) => sum + val, 0) / global.tankSpeedHistory.length;
             let fmtData = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : n >= 1048576 ? (n / 1048576).toFixed(2) + " MB" : n >= 1024 ? (n / 1024).toFixed(1) + " KB" : n + " B";
             let lastPacketMs = global.metrics.lastPacketTime ? Math.max(0, Date.now() - global.metrics.lastPacketTime) : 0;
-            drawText(watermarkText, x + len, y - 50 - 13 * 14.25 - 2, 16.5, watermarkColor, "right");
-            drawText(`§${global.serverStats.lag_color}§ ${(100 * gui.fps).toFixed(2)}% §reset§/ ` + global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 50 - 12 * 14, 10, color.guiwhite, "right");
-            drawText(`Coordinates: (${xloc.toFixed(2)}, ${yloc.toFixed(2)})`, x + len, y - 50 - 11 * 14, 10, color.guiwhite, "right");
-            drawText("Speed: " + tankSpeed.toFixed(2) + " gu/s", x + len, y - 50 - 10 * 14, 10, color.guiwhite, "right");
-            drawText("Memory: " + global.metrics.rendergap.toFixed(1) + " MiB", x + len, y - 50 - 9 * 14, 10, color.guiwhite, "right");
-            drawText(`Rendering: e ${global.renderingInfo.entities} t: ${global.renderingInfo.turretEntities} n: ${global.renderingInfo.entitiesWithName}`, x + len, y - 50 - 8 * 14, 10, color.guiwhite, "right");
-            drawText(`WS sent: ${fmtData(global.bandwidth.totalHa)}`, x + len, y - 50 - 7 * 14, 10, color.guiwhite, "right");
-            drawText(`WS received: ${fmtData(global.bandwidth.totalFa)}`, x + len, y - 50 - 6 * 14, 10, color.guiwhite, "right");
-            drawText("Update Rate: " + global.metrics.updatetime + "Hz", x + len, y - 50 - 5 * 14, 10, color.guiwhite, "right");
-            drawText("Prediction: " + Math.round(GRAPHDATA) + "ms", x + len, y - 50 - 4 * 14, 10, color.guiwhite, "right");
-            drawText("Last packet: " + lastPacketMs + "ms ago", x + len, y - 50 - 3 * 14, 10, color.guiwhite, "right");
-            drawText("Build ID: " + global.version ?? "v?", x + len, y - 50 - 2 * 14, 10, color.guiwhite, "right");
-            drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt : ${global.metrics.mspt.toFixed(1)} gmspt`, x + len, y - 50 - 1 * 14, 10, color.guiwhite, "right");
-            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 50, 10, color.guiwhite, "right");
+            drawText(watermarkText, x + len, y - 11 - 13 * 14.25 - 2, 16.5, watermarkColor, "right");
+            drawText(`§${global.serverStats.lag_color}§ ${(100 * gui.fps).toFixed(2)}% §reset§/ ` + global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 11 - 12 * 14, 10, color.guiwhite, "right");
+            drawText(`Coordinates: (${xloc.toFixed(2)}, ${yloc.toFixed(2)})`, x + len, y - 11 - 11 * 14, 10, color.guiwhite, "right");
+            drawText("Speed: " + tankSpeed.toFixed(2) + " gu/s", x + len, y - 11 - 10 * 14, 10, color.guiwhite, "right");
+            drawText("Memory: " + global.metrics.rendergap.toFixed(1) + " MiB", x + len, y - 11 - 9 * 14, 10, color.guiwhite, "right");
+            drawText(`Rendering: e ${global.renderingInfo.entities} t: ${global.renderingInfo.turretEntities} n: ${global.renderingInfo.entitiesWithName}`, x + len, y - 11 - 8 * 14, 10, color.guiwhite, "right");
+            drawText(`WS sent: ${fmtData(global.bandwidth.totalHa)}`, x + len, y - 11 - 7 * 14, 10, color.guiwhite, "right");
+            drawText(`WS received: ${fmtData(global.bandwidth.totalFa)}`, x + len, y - 11 - 6 * 14, 10, color.guiwhite, "right");
+            drawText("Update Rate: " + global.metrics.updatetime + "Hz", x + len, y - 11 - 5 * 14, 10, color.guiwhite, "right");
+            drawText("Prediction: " + Math.round(GRAPHDATA) + "ms", x + len, y - 11 - 4 * 14, 10, color.guiwhite, "right");
+            drawText("Last packet: " + lastPacketMs + "ms ago", x + len, y - 11 - 3 * 14, 10, color.guiwhite, "right");
+            drawText("Build ID: " + global.version ?? "v?", x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
+            drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt : ${global.metrics.mspt.toFixed(1)} gmspt`, x + len, y - 11 - 1 * 14, 10, color.guiwhite, "right");
+            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 11, 10, color.guiwhite, "right");
         } else if (!global.GUIStatus.minimapReducedInfo) {
-            drawText(watermarkText, x + len, y - 50 - 3 * 14.5 - 2, 16.5, watermarkColor, "right");
-            drawText(global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 50 - 2 * 14, 10, color.guiwhite, "right");
-            drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt`, x + len, y - 50 - 1 * 14, 10, color.guiwhite, "right");
-            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 50, 10, color.guiwhite, "right");
-        } else drawText(watermarkText, x + len, y - 22 - 2 * 14.5 - 2, 16.5, watermarkColor, "right");
+            drawText(watermarkText, x + len, y - 11 - 3 * 14.5 - 2, 16.5, watermarkColor, "right");
+            drawText(global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
+            drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt`, x + len, y - 11 - 1 * 14, 10, color.guiwhite, "right");
+            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 11, 10, color.guiwhite, "right");
+        } else drawText(watermarkText, x + len, y + 17 - 2 * 14.5 - 2, 16.5, watermarkColor, "right");
     }
 
     function drawLeaderboard(spacing, alcoveSize, max) {
