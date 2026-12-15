@@ -78,163 +78,46 @@
                                 <input type="text" autofocus tabindex="1" spellcheck="false" placeholder="This is the tale of" id="optName" maxlength="24">
                             </div>
                             <div class="slider" style="display: none;">
-                                <div class="horizontalSelector" id="optionMenuTabs">
-                                    <span class="active">Options</span>
-                                    <span class="mobile-hide">Controls</span>
-                                    <span>Links</span>
-                                    <span style="display: none;">Addons</span>
-                                </div>
                                 <div id="tabOptions" style="height: 88.5%;">
-                                    <div class="optionsHeader">(this options menu will be removed soon, don't worry about the ugliness)</div>
                                     <input type="password" class="conceal" tabindex="3" placeholder="Insert token here" id="playerKeyInput" maxlength="64" />
-                                    <div class="optionsHeader">Game Appearance</div>
                                     <table>
                                         <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optRenderNames" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Player Names</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optRenderScores" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Player Scores</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optRenderHealth" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Health Bars</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optBackgroundGrid" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Background Grid</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="separatedHealthbars" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Separate Shield Bar</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optPointy" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Sharp Traps</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optCurvyTraps" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Curvy Traps</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optSharpEdges" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Sharp Polygons</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optTankSkins" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Tank Skins</label></div>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                    <div class="optionsHeader">UI Elements</div>
-                                    <table>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optRenderUpgrades" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Upgrades</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optRenderLeaderboard" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Leaderboard</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optRenderPlayerBars" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Player Bars</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optRenderMinimap" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Minimap</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optRenderKillbar" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Kill Bar</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optExtraInfo" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Extra Info</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr class="mobileRow">
-                                            <td>
-                                                <div><label class="container"><input id="showCrosshair" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Crosshair</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="showJoystick" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Joystick</label></div>
-                                            </td>
+                                            <div><label class="container"><input id="optRenderNames" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Player Names</label></div>
+                                            <div><label class="container"><input id="optRenderScores" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Player Scores</label></div>
+                                            <div><label class="container"><input id="optRenderHealth" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Health Bars</label></div>
+                                            <div><label class="container"><input id="optBackgroundGrid" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Background Grid</label></div>
+                                            <div><label class="container"><input id="separatedHealthbars" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Separate Shield Bar</label></div>
+                                            <div><label class="container"><input id="optPointy" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Sharp Traps</label></div>
+                                            <div><label class="container"><input id="optCurvyTraps" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Curvy Traps</label></div>
+                                            <div><label class="container"><input id="optSharpEdges" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Sharp Polygons</label></div>
+                                            <div><label class="container"><input id="optTankSkins" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Tank Skins</label></div>
+                                            <div><label class="container"><input id="optRenderUpgrades" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Upgrades</label></div>
+                                            <div><label class="container"><input id="optRenderLeaderboard" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Leaderboard</label></div>
+                                            <div><label class="container"><input id="optRenderPlayerBars" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Player Bars</label></div>
+                                            <div><label class="container"><input id="optRenderMinimap" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Minimap</label></div>
+                                            <div><label class="container"><input id="optRenderKillbar" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Kill Bar</label></div>
+                                            <div><label class="container"><input id="optExtraInfo" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Extra Info</label></div>
+                                            <div><label class="container"><input id="smoothCamera" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Smooth Camera</label></div>
+                                            <div><label class="container"><input id="optFancy" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Fading Animation</label></div>
+                                            <div><label class="container"><input id="autoLevelUp" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Auto-Level Up</label></div>
+                                            <div><label class="container"><input id="optIncognitoMode" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Incognito Mode</label></div>
+                                            <div><label class="container"><input id="optAutoReconnect" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Auto-Reconnect</label></div>
+                                            <div><label class="container"><input id="coloredHealthbars" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Colored Health Bars</label></div>
+                                            <div><label class="container"><input id="optPredictive" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Disable Hyperactivity</label></div>
+                                            <div><label class="container"><input id="optHexaGrid" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Hexagonal Grid</label></div>
+                                            <div><label class="container"><input id="optOldUiStyle" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Classic UI Style</label></div>
+                                            <div><label class="container"><input id="unlimitedMenuHeight" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Uncapped Height</label></div>
+                                            <div><label class="container"><input id="optInterpolation" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Interpolation</label></div>
+                                            <div><label class="container"><input id="optLowResolution" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Low Resolution</label></div>
+                                            <div><label class="container"><input id="optLerpAnim" tabindex="-1" title="Smoothing animation" class="checkbox" type="checkbox"><span class="checkmark"></span>Smooth Animations</label></div>
+                                            <div><label class="container"><input id="optFullHD" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Full HD</label></div>
+                                            <div><label class="container"><input id="optOptimizeMode" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Optimize Mode</label></div>
+                                            <div><label class="container"><input id="optSlowerFOV" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Slow FOV Animation</label></div>
+                                            <!-- Mobile stuff below -->
+                                            <div><label class="container"><input id="showCrosshair" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Crosshair</label></div>
+                                            <div><label class="container"><input id="showJoystick" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Joystick</label></div>
                                         </tr>
                                     </table>
-                                    <div class="optionsHeader">Extra</div>
-                                    <table>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="smoothCamera" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Smooth Camera</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optFancy" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Fading Animation</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="autoLevelUp" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Auto-Level Up</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optIncognitoMode" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Incognito Mode</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optAutoReconnect" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark" checked></span>Auto-Reconnect</label></div>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                    <div class="optionsHeader">Unsorted (1)</div>
-                                    <table>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="coloredHealthbars" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Colored Health Bars</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optPredictive" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Disable Hyperactivity</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optHexaGrid" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Hexagonal Grid</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optOldUiStyle" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Classic UI Style</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="unlimitedMenuHeight" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Uncapped Height</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optInterpolation" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Interpolation</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optLowResolution" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Low Resolution</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optLerpAnim" tabindex="-1" title="Smoothing animation" class="checkbox" type="checkbox"><span class="checkmark"></span>Smooth Animations</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optFullHD" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Full HD</label></div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div><label class="container"><input id="optOptimizeMode" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Optimize Mode</label></div>
-                                            </td>
-                                            <td>
-                                                <div><label class="container"><input id="optSlowerFOV" tabindex="-1" class="checkbox" type="checkbox"><span class="checkmark"></span>Slow FOV Animation</label></div>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                    <div class="optionsHeader">Unsorted (2)</div>
                                     <select id="optUiScale" tabindex="-1">
                                         <option value="auto">UI Scale (Auto)</option>
                                         <option value="small">UI Scale (Small)</option>
@@ -305,7 +188,7 @@
                                     </div>
                                     <div id="controlSettingsScollbar" style="height: 214px;">
                                         <div id="tabGameplay">
-                                            <div class="controlTable optionsHeader" style="margin: 0px 0 3px;"> All Controls <i id="resetControls" class="reset resetControls" title="Reset controls"></i>
+                                            <div class="controlTable" style="margin: 0px 0 3px;"> All Controls <i id="resetControls" class="reset resetControls" title="Reset controls"></i>
                                             </div>
                                             <table class="controlTable" id="controlSettings">
                                                 <tbody>
@@ -448,7 +331,7 @@
                                                 <span>Attribute</span>
                                             </div>
                                             <div id="tabSandboxMain">
-                                                <div class="controlTable optionsHeader" style="margin: 0px 0 3px;"> All Controls <i id="resetSandboxControls" class="reset resetControls" title="Reset controls"></i>
+                                                <div class="controlTable" style="margin: 0px 0 3px;"> All Controls <i id="resetSandboxControls" class="reset resetControls" title="Reset controls"></i>
                                                 </div>
                                                 <table class="controlTable" id="sandboxControlSettings">
                                                     <tbody>
@@ -588,7 +471,7 @@
                                                 </table>
                                             </div>
                                             <div id="tabSandboxSkill">
-                                                <div class="controlTable optionsHeader" style="margin: 0px 0 3px;"> All Controls <i id="resetSandboxSkillControls" class="reset resetControls" title="Reset controls"></i>
+                                                <div class="controlTable" style="margin: 0px 0 3px;"> All Controls <i id="resetSandboxSkillControls" class="reset resetControls" title="Reset controls"></i>
                                                 </div>
                                                 <table class="controlTable" id="sandboxSkillControlSettings">
                                                     <tbody>
@@ -629,7 +512,7 @@
                                                 </table>
                                             </div>
                                             <div id="tabSandboxAttribute">
-                                                <div class="controlTable optionsHeader" style="margin: 0px 0 3px;"> All Controls <i id="resetSandboxAttributeControls" class="reset resetControls" title="Reset controls"></i>
+                                                <div class="controlTable" style="margin: 0px 0 3px;"> All Controls <i id="resetSandboxAttributeControls" class="reset resetControls" title="Reset controls"></i>
                                                 </div>
                                                 <table class="controlTable" id="sandboxAttributeControlSettings">
                                                     <tbody>
@@ -683,22 +566,8 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div id="tabAbout" style="height: 88.5%;">
-                                    <div class="optionsHeader">Original Game</div>
-                                    <div class="moreLinks">
-                                        <a tabindex="-1" href="https://arras.io">arras.io</a><br/>
-                                        <a tabindex="-1" href="https://github.com/nepphhh/arrasio">Original Source Code</a>
-                                    </div>
-                                    <div class="optionsHeader">Resources</div>
-                                    <div class="moreLinks">
-                                        <span data-ccpa-link="1"></span>
-                                        <a tabindex="-1" href="https://codepen.io/cx88/full/rNbVGmQ">Theme Code Converter</a><br/>
-                                        <a tabindex="-1" href="/ext/custom-shape">Custom Shape Builder</a>
-                                    </div>
-                                    <div class="optionsHeader">Open Source Arras is not affiliated with any of the linked external websites.</div>
-                                </div>
                                 <div id="tabAddons" style="height: 88.5%;">
-                                    <div class="optionsHeader">There are no loaded addons.</div>
+                                    <div>There are no loaded addons.</div>
                                 </div>
                             </div>
                         </div>
