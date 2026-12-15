@@ -96,13 +96,7 @@ const SIDE_BORDER = 0.5;
 
     // Window setup <3
     global.mobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry/i.test(navigator.userAgent);
-    global.mobile && document.body.classList.add("mobile");
-    !global.mobile && document.body.classList.add("not-mobile");
-    if (global.mobile) {
-        document.getElementById("tabOptions").style.height = "84.5%";
-        document.getElementById("tabAbout").style.height = "84.5%";
-        document.getElementById("tabAddons").style.height = "84.5%";
-    };
+    global.mobile ? document.body.classList.add("mobile") : document.body.classList.add("not-mobile");
 
     window.onload = async () => {
         // Prepare the server selector
@@ -279,14 +273,12 @@ const SIDE_BORDER = 0.5;
 
         // OSA info
         let i_div = document.createElement("div");
-        i_div.classList.add("optionsHeader");
         i_div.textContent = `Open Source Arras ${global.version}` + `${global.dev_build ? " (dev build)" : ""}`;
         mainDoc.appendChild(i_div);
 
         // Addon stuff
         for (let e of data) {
             let divDoc = document.createElement("div");
-            divDoc.classList.add("optionsHeader");
             let name = document.createElement("ul");
             let addonVer = document.createElement("ul");
             let versionValue = document.createElement("ul2");

@@ -72,21 +72,6 @@ body.mobile h1 {
   font-size: 32px;
 }
 
-div.optionsHeader {
-  display: block;
-  margin: 8px 0 3px;
-  font: bold 13px/1 Ubuntu;
-  color: #000;
-  text-align: center;
-}
-.moreLinks {
-  text-align: center;
-}
-.moreLinks a {
-  white-space: nowrap;
-  margin: 0 5px;
-}
-
 h3 {
   font-size: 14px;
   line-height: 16px;
