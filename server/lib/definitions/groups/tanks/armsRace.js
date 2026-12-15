@@ -394,106 +394,106 @@ export const honchodrive = makeDrive(honcho, "Honchodrive", "drone");
 export const spawnerdrive = makeDrive(tanks.spawner, "Spawnerdrive", "minion");
 export const underdrive = makeDrive(tanks.underseer, "Underdrive", "sunchip");
 
-export const force = makeOver("artillery", "Force", preset.hybrid);
-export const overartillery = makeOver("artillery", "Overartillery");
+export const force = makeOver(tanks.artillery, "Force", preset.hybrid);
+export const overartillery = makeOver(tanks.artillery, "Overartillery");
 export const mixer = makeBattle(tanks.artillery, "Mixer", preset.hybrid);
 export const generator = makeCap(tanks.artillery, "Generator", preset.hybrid);
 export const energizer = makeFore(tanks.artillery, "Energizer", preset.makeFore.hybrid);
 export const forcedrive = makeDrive(force, "Forcedrive");
 force.UPGRADES_TIER_4 = ["overartillery", "mixer", "generator", "forcedrive", "energizer"];
-export const hitman = makeOver("assassin", "Hitman", preset.hybrid);
-export const overassassin = makeOver("assassin", "Overassassin");
+export const hitman = makeOver(tanks.assassin, "Hitman", preset.hybrid);
+export const overassassin = makeOver(tanks.assassin, "Overassassin");
 export const gunman = makeBattle(tanks.assassin, "Gunman", preset.hybrid);
 export const formulator = makeCap(tanks.assassin, "Formulator", preset.hybrid);
 export const contractor = makeFore(tanks.assassin, "Contractor", preset.makeFore.hybrid);
 export const hitmandrive = makeDrive(hitman, "Hitmandrive");
 hitman.UPGRADES_TIER_4 = ["overassassin", "gunman", "formulator", "hitmandrive", "contractor"];
-export const fashioner = makeOver("builder", "Fashioner", preset.hybrid);
-export const overbuilder = makeOver("builder", "Overbuilder");
+export const fashioner = makeOver(tanks.builder, "Fashioner", preset.hybrid);
+export const overbuilder = makeOver(tanks.builder, "Overbuilder");
 export const stylist = makeBattle(tanks.builder, "Stylist", preset.hybrid);
 export const experimenter = makeCap(tanks.builder, "Experimenter", preset.hybrid);
 export const methodist = makeFore(tanks.builder, "Methodist", preset.makeFore.hybrid);
 export const fashionerdrive = makeDrive(fashioner, "Fashionerdrive");
 fashioner.UPGRADES_TIER_4 = ["overbuilder", "stylist", "experimenter", "fashionerdrive", "methodist"];
-export const polluter = makeOver("diesel", "Polluter", preset.hybrid);
-export const overdiesel = makeOver("diesel", "Overdiesel");
+export const polluter = makeOver(diesel, "Polluter", preset.hybrid);
+export const overdiesel = makeOver(diesel, "Overdiesel");
 export const depraver = makeBattle(retrograde.diesel, "Depraver", preset.hybrid);
 export const tainter = makeCap(diesel, "Tainter", preset.hybrid);
 export const befouler = makeFore(diesel, "Befouler", preset.makeFore.hybrid);
 export const polluterdrive = makeDrive(polluter, "Polluterdrive");
 polluter.UPGRADES_TIER_4 = ["overdiesel", "depraver", "tainter", "polluterdrive", "befouler"];
-export const hybrid = makeOver("destroyer", "Hybrid", preset.hybrid);
-export const overdestroyer = makeOver("destroyer", "Overdestroyer");
+export const hybrid = makeOver(tanks.destroyer, "Hybrid", preset.hybrid);
+export const overdestroyer = makeOver(tanks.destroyer, "Overdestroyer");
 export const synthesis = makeBattle(tanks.destroyer, "Synthesis", preset.hybrid);
 export const enactor = makeCap(tanks.destroyer, "Enactor", preset.hybrid);
 export const crossbreed = makeFore(tanks.destroyer, "Crossbreed", preset.makeFore.hybrid);
 export const hybriddrive = makeDrive(hybrid, "Hybriddrive");
 hybrid.UPGRADES_TIER_4 = ["overdestroyer", "synthesis", "enactor", "hybriddrive", "crossbreed"];
-export const poacher = makeOver("hunter", "Poacher", preset.hybrid);
-export const overhunter = makeOver("hunter", "Overhunter");
+export const poacher = makeOver(tanks.hunter, "Poacher", preset.hybrid);
+export const overhunter = makeOver(tanks.hunter, "Overhunter");
 export const plunderer = makeBattle(tanks.hunter, "Plunderer", preset.hybrid);
 export const maker = makeCap(tanks.hunter, "Maker", preset.hybrid);
 export const nabber = makeFore(tanks.hunter, "Nabber", preset.makeFore.hybrid);
 export const poacherdrive = makeDrive(poacher, "Poacherdrive");
 poacher.UPGRADES_TIER_4 = ["overhunter", "plunderer", "maker", "poacherdrive", "nabber"];
-export const heaver = makeOver("launcher", "Heaver", preset.hybrid);
-export const overlauncher = makeOver("launcher", "Overlauncher");
+export const heaver = makeOver(tanks.launcher, "Heaver", preset.hybrid);
+export const overlauncher = makeOver(tanks.launcher, "Overlauncher");
 export const lobber = makeBattle(tanks.launcher, "Lobber", preset.hybrid);
 export const duper = makeCap(tanks.launcher, "Duper", preset.hybrid);
 export const emitter = makeFore(tanks.launcher, "Emitter", preset.makeFore.hybrid);
 export const heaverdrive = makeDrive(heaver, "Heaverdrive");
 heaver.UPGRADES_TIER_4 = ["overlauncher", "lobber", "duper", "heaverdrive", "emitter"];
-export const deviation = makeOver("machineTrapper", "Deviation", preset.hybrid);
-export const overmach = makeOver("machineTrapper", "Overmach");
+export const deviation = makeOver(machineTrapper, "Deviation", preset.hybrid);
+export const overmach = makeOver(machineTrapper, "Overmach");
 export const anomaly = makeBattle(machineTrapper, "Anomaly", preset.hybrid);
 export const sire = makeCap(machineTrapper, "Sire", preset.hybrid);
 export const contradictor = makeFore(machineTrapper, "Contradictor", preset.makeFore.hybrid);
 export const deviationdrive = makeDrive(deviation, "Deviationdrive");
 deviation.UPGRADES_TIER_4 = ["overmach", "anomaly", "sire", "deviationdrive", "contradictor"];
-export const cobbler = makeOver("mech", "Cobbler", preset.hybrid);
-export const overmech = makeOver("mech", "Overmech");
+export const cobbler = makeOver(mech, "Cobbler", preset.hybrid);
+export const overmech = makeOver(mech, "Overmech");
 export const fuser = makeBattle(mech, "Fuser", preset.hybrid);
 export const automaton = makeCap(mech, "Automaton", preset.hybrid);
 export const restorer = makeFore(mech, "Restorer", preset.makeFore.hybrid);
 export const cobblerdrive = makeDrive(cobbler, "Cobblerdrive");
 cobbler.UPGRADES_TIER_4 = ["overmech", "fuser", "automaton", "cobblerdrive", "restorer"];
-export const cropDuster = makeOver("minigun", "Crop Duster", preset.hybrid);
-export const overminigun = makeOver("minigun", "Overminigun");
+export const cropDuster = makeOver(tanks.minigun, "Crop Duster", preset.hybrid);
+export const overminigun = makeOver(tanks.minigun, "Overminigun");
 export const trimmer = makeBattle(tanks.minigun, "Trimmer", preset.hybrid);
 export const shearer = makeCap(tanks.minigun, "Shearer", preset.hybrid);
 export const sweeper = makeFore(tanks.minigun, "Sweeper", preset.makeFore.hybrid);
 export const cropDusterdrive = makeDrive(cropDuster, "Crop Dusterdrive");
 cropDuster.UPGRADES_TIER_4 = ["overminigun", "trimmer", "shearer", "cropDusterdrive", "sweeper"];
-export const interner = makeOver("pen", "Interner", preset.hybrid);
-export const overpen = makeOver("pen", "Overpen");
+export const interner = makeOver(pen, "Interner", preset.hybrid);
+export const overpen = makeOver(pen, "Overpen");
 export const kettle = makeBattle(pen, "Kettle", preset.hybrid);
 export const ringer = makeCap(pen, "Ringer", preset.hybrid);
 export const probationer = makeFore(pen, "Probationer", preset.makeFore.hybrid);
 export const internerdrive = makeDrive(interner, "Internerdrive");
 interner.UPGRADES_TIER_4 = ["overpen", "kettle", "ringer", "internerdrive", "probationer"];
-export const shower = makeOver("sprayer", "Shower", preset.hybrid);
-export const oversprayer = makeOver("sprayer", "Oversprayer");
+export const shower = makeOver(tanks.sprayer, "Shower", preset.hybrid);
+export const oversprayer = makeOver(tanks.sprayer, "Oversprayer");
 export const powder = makeBattle(tanks.sprayer, "Powder", preset.hybrid);
 export const spritz = makeCap(tanks.sprayer, "Spritz", preset.hybrid);
 export const waterspout = makeFore(tanks.sprayer, "Waterspout", preset.makeFore.hybrid);
 export const slosher = makeDrive(shower, "Slosher");
 shower.UPGRADES_TIER_4 = ["oversprayer", "powder", "spritz", "slosher", "waterspout"];
-export const bentHybrid = makeOver("tripleShot", "Bent Hybrid", preset.hybrid);
-export const overshot = makeOver("tripleShot", "Overshot");
+export const bentHybrid = makeOver(tanks.tripleShot, "Bent Hybrid", preset.hybrid);
+export const overshot = makeOver(tanks.tripleShot, "Overshot");
 export const bentSynthesis = makeBattle(tanks.tripleShot, "Bent Synthesis", preset.hybrid);
 export const hatcher = makeCap(tanks.tripleShot, "Hatcher", preset.hybrid);
 export const bentCrossbreed = makeFore(tanks.tripleShot, "Bent Crossbreed", preset.makeFore.hybrid);
 export const bentHybriddrive = makeDrive(bentHybrid, "Bent Hybriddrive");
 bentHybrid.UPGRADES_TIER_4 = ["overshot", "bentSynthesis", "hatcher", "bentHybriddrive", "bentCrossbreed"];
-export const armsman = makeOver("rifle", "Armsman", preset.hybrid);
-export const overrifle = makeOver("rifle", "Overrifle");
+export const armsman = makeOver(tanks.rifle, "Armsman", preset.hybrid);
+export const overrifle = makeOver(tanks.rifle, "Overrifle");
 export const partisan = makeBattle(tanks.rifle, "Partisan", preset.hybrid);
 export const copier = makeCap(tanks.rifle, "Copier", preset.hybrid);
 export const vendor = makeFore(tanks.rifle, "Vendor", preset.makeFore.hybrid);
 export const armsmandrive = makeDrive(armsman, "Armsmandrive");
 armsman.UPGRADES_TIER_4 = ["overrifle", "partisan", "copier", "armsmandrive", "vendor"];
-export const coalesce = makeOver("wark", "Coalesce", preset.hybrid);
-export const overwark = makeOver("wark", "Overwark");
+export const coalesce = makeOver(wark, "Coalesce", preset.hybrid);
+export const overwark = makeOver(wark, "Overwark");
 export const affiliator = makeBattle(wark, "Affiliator", preset.hybrid);
 export const converger = makeCap(wark, "Converger", preset.hybrid);
 export const commix = makeFore(wark, "Commix", preset.makeFore.hybrid);
@@ -918,7 +918,7 @@ export const crowbar = {
 };
 cruiserdrive.UPGRADES_TIER_4 = ["carrierdrive", "battledrive", "fortdrive", "autoCruiserdrive", "prescriber", "productiondrive", "helipad", "baltimoredrive", "moseydrive"];
 deviation.UPGRADES_TIER_4 = ["autoDeviation", "anomaly", "sire", "deviationdrive", "overmach", "contradictor"];
-export const directorstorm = makeStorm("director");
+export const directorstorm = makeStorm(tanks.director);
 directorstorm.UPGRADES_TIER_4 = ["vortex_AR", "overstorm", "spawnerstorm", "autoDirectorstorm", "honchostorm"/*, "downpourer"*/, "doperstorm"];
 doperdrive.UPGRADES_TIER_4 = ["briskerdrive", "doperstorm", "dopeseerdrive", "moseydrive", "dosedrive", "issuerdrive", "junkiedrive", "autoDoperdrive"];
 export const dopeseer = {
@@ -2186,7 +2186,7 @@ export const zipper = {
     UPGRADES_TIER_4: ["autoZipper"]
 };
 
-export const integrator = makeDope("triAngle", "Integrator", { ...preset.hybrid, renderBehind: true });
+export const integrator = makeDope(tanks.triAngle, "Integrator", { ...preset.hybrid, renderBehind: true });
 
 
 // Tier 4 (Level 60)
@@ -2202,7 +2202,7 @@ export const autoBigCheese = makeAuto(tanks.bigCheese);
 export const autoBrisker = makeAuto(tanks.brisker);
 export const autoBulwark = makeAuto(tanks.bulwark);
 export const autoBushwhacker = makeAuto(tanks.bushwhacker);
-export const autoButtbuttin = makeAuto(tanks.buttbuttin);
+export const autoButtbuttin = makeAuto(retrograde.buttbuttin);
 export const autoCaptain = makeAuto(tanks.captain);
 export const autoCarrier = makeAuto(tanks.carrier);
 export const autoCombo = makeAuto(tanks.combo);
@@ -2299,20 +2299,20 @@ export const polymath = makeDrive(prodigy, "Polymath", "sunchip");
 export const productiondrive = makeDrive(productionist, "Productiondrive", "tinyMinion");
 export const colonizer = makeDrive(zipper, "Colonizer", "swarm");
 
-export const saturater = makeOver("atomizer", "Saturater", preset.hybrid);
-export const mercenary = makeOver("buttbuttin", "Mercenary", preset.hybrid);
-export const spindle = makeOver("crowbar", "Spindle", preset.hybrid);
-export const ravisher = makeOver("dual", "Ravisher", preset.hybrid);
-export const douser = makeOver("foamer", "Douser", preset.hybrid);
-export const mizzler = makeOver("focal", "Mizzler", preset.hybrid);
-export const suds = makeOver("frother", "Suds", preset.hybrid);
-export const contaminator = makeOver("jalopy", "Contaminator", preset.hybrid);
-export const matchlock = makeOver("musket", "Matchlock", preset.hybrid);
-export const flexedHybrid = makeOver("pentaShot", "Flexed Hybrid", preset.hybrid);
-export const humidifier = makeOver("redistributor", "Humidifier", preset.hybrid);
-export const assistant = makeOver("single", "Assistant", preset.hybrid);
-export const smearer = makeOver("spreadshot", "Smearer", preset.hybrid);
-export const triprid = makeOver("triplet", "Triprid", preset.hybrid);
+export const saturater = makeOver(tanks.atomizer, "Saturater", preset.hybrid);
+export const mercenary = makeOver(retrograde.buttbuttin, "Mercenary", preset.hybrid);
+export const spindle = makeOver(crowbar, "Spindle", preset.hybrid);
+export const ravisher = makeOver(tanks.dual, "Ravisher", preset.hybrid);
+export const douser = makeOver(foamer, "Douser", preset.hybrid);
+export const mizzler = makeOver(tanks.focal, "Mizzler", preset.hybrid);
+export const suds = makeOver(frother, "Suds", preset.hybrid);
+export const contaminator = makeOver(jalopy, "Contaminator", preset.hybrid);
+export const matchlock = makeOver(tanks.musket, "Matchlock", preset.hybrid);
+export const flexedHybrid = makeOver(tanks.pentaShot, "Flexed Hybrid", preset.hybrid);
+export const humidifier = makeOver(tanks.redistributor, "Humidifier", preset.hybrid);
+export const assistant = makeOver(tanks.single, "Assistant", preset.hybrid);
+export const smearer = makeOver(tanks.spreadshot, "Smearer", preset.hybrid);
+export const triprid = makeOver(tanks.triplet, "Triprid", preset.hybrid);
 
 export const actuary = {
     PARENT: "genericHealer",
@@ -3039,10 +3039,10 @@ export const consolidation = {
     }, 4)
 };
 export const integratordrive = makeDrive(integrator);
-export const overangle = makeDope("triAngle", "Overangle", { angle: 90 });
-export const pug = makeDope("fighter", "Pug", { ...preset.hybrid, renderBehind: true });
-export const skater = makeDope("surfer", "Skater", { ...preset.hybrid, renderBehind: true });
-export const conformer = makeDope("quadAngle", "Conformer", { ...preset.hybrid, renderBehind: true });
+export const overangle = makeDope(tanks.triAngle, "Overangle", { angle: 90 });
+export const pug = makeDope(tanks.fighter, "Pug", { ...preset.hybrid, renderBehind: true });
+export const skater = makeDope(tanks.surfer,"Skater", { ...preset.hybrid, renderBehind: true });
+export const conformer = makeDope(quadAngle, "Conformer", { ...preset.hybrid, renderBehind: true });
 export const assimilator = {
     PARENT: "genericTank",
     LABEL: "Assimilator",
@@ -3488,7 +3488,7 @@ export const doctor = {
         }
     ]
 };
-export const doperstorm = makeStorm("doper");
+export const doperstorm = makeStorm(doper);
 export const doubleCorvette = makeFlank({
     PARENT: "genericTank",
     LABEL: "Corvette",
@@ -4367,7 +4367,7 @@ export const hipwatch = {
         }
     }, 2)
 };
-export const honchostorm = makeStorm("honcho");
+export const honchostorm = makeStorm(honcho);
 export const injection = {
     PARENT: "genericHealer",
     LABEL: "Injection",
@@ -4638,9 +4638,9 @@ export const overdoubleGunner = makeOver({
         }
     ], 2)
 }, "Overdouble Gunner", { angle: 90, renderBehind: true });
-export const overdoubleTwin = makeOver("doubleTwin", "Overdouble Twin", { angle: 90, renderBehind: true });
-export const overnailer = makeOver("nailgun", "Overnailer");
-export const overstorm = makeStorm("overseer", "Overstorm");
+export const overdoubleTwin = makeOver(tanks.doubleTwin, "Overdouble Twin", { angle: 90, renderBehind: true });
+export const overnailer = makeOver(tanks.nailgun, "Overnailer");
+export const overstorm = makeStorm(tanks.overseer, "Overstorm");
 export const parasite = {
     PARENT: "genericTank",
     LABEL: "Parasite",
@@ -5077,7 +5077,7 @@ export const skewnDouble = {
         }, { delayIncrement: 0.5 }), 2)
     ]
 };
-export const spawnerstorm = makeStorm("spawner", "Spawnerstorm", "minion");
+export const spawnerstorm = makeStorm(tanks.spawner, "Spawnerstorm", "minion");
 export const splitDouble = makeFlank(splitShot, 2, "Split Double", { extraStats: [g.doubleTwin] });
 export const superintendent = {
     PARENT: "genericTank",
@@ -5439,7 +5439,7 @@ export const unity = {
         ], 3)
     ]
 };
-export const vortex_AR = makeVortex("director", "Vortex");
+export const vortex_AR = makeVortex(tanks.director, "Vortex");
 export const vulcan = {
     PARENT: "genericTank",
     LABEL: "Vulcan",
@@ -5735,13 +5735,13 @@ export const wrench = {
     ]
 };
 
-export const blockbuster = makeBomber("builder", "Blockbuster", { reverse: true, addFront: true, renderBehind: true });
-export const nuker = makeBomber("pen", "Nuker", { reverse: true, addFront: true, renderBehind: true });
-export const bolter = makeBomber("mech", "Bolter", { reverse: true, addFront: true });
-export const shiver = makeBomber("machineTrapper", "Shiver", { reverse: true, addFront: true, renderBehind: true });
-export const raider = makeBomber("bushwhacker", "Raider", { renderBehind: true });
-export const dh98 = makeBomber("gunnerTrapper", "DH.98");
-export const whizzer = makeBomber("peashooter", "Whizzer");
+export const blockbuster = makeBomber(tanks.builder, "Blockbuster", { reverse: true, addFront: true, renderBehind: true });
+export const nuker = makeBomber(pen, "Nuker", { reverse: true, addFront: true, renderBehind: true });
+export const bolter = makeBomber(mech, "Bolter", { reverse: true, addFront: true });
+export const shiver = makeBomber(machineTrapper, "Shiver", { reverse: true, addFront: true, renderBehind: true });
+export const raider = makeBomber(tanks.bushwhacker, "Raider", { renderBehind: true });
+export const dh98 = makeBomber(tanks.gunnerTrapper, "DH.98");
+export const whizzer = makeBomber(peashooter, "Whizzer");
 
 // B 17 is tri trap guard bomber
 // Fleeter is quad angle bomber
@@ -5967,7 +5967,7 @@ export const fleeter = {
         }
     ]
 };
-export const underminer = makeDope("bomber", "Underminer", preset.hybrid);
+export const underminer = makeDope(tanks.bomber, "Underminer", preset.hybrid);
 
 export const autoBomber = makeAuto(tanks.bomber);
 export const striker = {
@@ -6777,9 +6777,9 @@ export const septaProdigy = {
     ]
 };
 // Existing Upgrade Management
-removeUpgrades("twin", 3, ["bulwark"]);
-removeUpgrades("director", 3, ["bigCheese"]);
-removeUpgrades("healer", 3, ["ambulance", "surgeon", "paramedic"]);
+removeUpgrades(tanks.twin, 3, ["bulwark"]);
+removeUpgrades(tanks.director, 3, ["bigCheese"]);
+removeUpgrades(tanks.healer, 3, ["ambulance", "surgeon", "paramedic"]);
 
 tanks.director.UPGRADES_TIER_2.push("directordrive", "honcho", "doper");
 tanks.machineGun.UPGRADES_TIER_2.push("diesel", "machineTrapper");
@@ -6825,7 +6825,7 @@ tanks.bigCheese.UPGRADES_TIER_4 = ["autoBigCheese"];
 tanks.bomber.UPGRADES_TIER_4 = ["blockbuster", "shiver", "striker", "dh98", "raider", "blitz", "assaulter", "autoBomber", "rider", "whizzer", "nuker", "bolter", "b17", "fleeter", "underminer", "kite", "bateleur", "marabou", "katala", "lapse", "yatagarasu"];
 tanks.builder.UPGRADES_TIER_4 = [/*"blockade"*/];
 tanks.bushwhacker.UPGRADES_TIER_4 = ["autoBushwhacker"];
-tanks.buttbuttin.UPGRADES_TIER_4 = [/*"baton", */"marine", "harpy", "tailer"/*, "fang", "barber"*/, "mercenary", "autoButtbuttin"/*, "armament", "sifter"*/];
+retrograde.buttbuttin.UPGRADES_TIER_4 = [/*"baton", */"marine", "harpy", "tailer"/*, "fang", "barber"*/, "mercenary", "autoButtbuttin"/*, "armament", "sifter"*/];
 tanks.bulwark.UPGRADES_TIER_4 = ["autoBulwark"];
 tanks.carrier.UPGRADES_TIER_4 = ["autoCarrier"];
 tanks.commander.UPGRADES_TIER_4 = ["autoCommander"];
@@ -6898,23 +6898,23 @@ if (Config.retrograde) {
 
 export default enable_missing_tanks;
 if (!enable_missing_tanks) {
-    removeUpgrades("basic", 1, ["whirlwind"]);
+    removeUpgrades(tanks.basic, 1, ["whirlwind"]);
 
-    //removeUpgrades("sniper", 2, ["marksman"]);
+    //removeUpgrades(tanks.sniper, 2, ["marksman"]);
 
-    removeUpgrades("assassin", 3, ["single"/*, "deadeye"*/]);
+    removeUpgrades(tanks.assassin, 3, ["single"/*, "deadeye"*/]);
     tanks.basic.UPGRADES_TIER_3 = ["single"];
-    //removeUpgrades("builder", 3, ["assembler"]);
-    //removeUpgrades("hunter", 3, ["xHunter", "nimrod"]);
-    //removeUpgrades("minigun", 3, ["vulture"]);
-    removeUpgrades("overseer", 3, ["overtrapper", "overgunner"]);
-    //removeUpgrades("rifle", 3, ["revolver"]);
-    //removeUpgrades("triAngle", 3, ["phoenix", "vulture"]);
+    //removeUpgrades(tanks.builder, 3, ["assembler"]);
+    //removeUpgrades(tanks.hunter, 3, ["xHunter", "nimrod"]);
+    //removeUpgrades(tanks.minigun, 3, ["vulture"]);
+    removeUpgrades(tanks.overseer, 3, ["overtrapper", "overgunner"]);
+    //removeUpgrades(tanks.rifle, 3, ["revolver"]);
+    //removeUpgrades(tanks.triAngle, 3, ["phoenix", "vulture"]);
 } else {
-    removeUpgrades("trapper", 3, ["barricade"]);
-    removeUpgrades("twin", 3, ["bulwark"]);
+    removeUpgrades(tanks.trapper, 3, ["barricade"]);
+    removeUpgrades(tanks.twin, 3, ["bulwark"]);
 
-    removeUpgrades("single", 4, ["custodian"]);
+    removeUpgrades(tanks.single, 4, ["custodian"]);
 
     try {
         await import("../../entityAddons/betterArmsRace/tanks.js");
