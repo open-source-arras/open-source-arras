@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from "fs";
 import { join } from "path";
 import { addonAuthorInfos, definitionIndexMap, Config, definitionMap, Events, loadedAddons } from "../../loaders/global.js";
-import { rounder } from "../util.js";
+import { rounder, warn } from "../util.js";
 import { fileURLToPath } from "url";
 
 export class DefinitionCombiner {
@@ -99,6 +99,11 @@ export class DefinitionCombiner {
             }
             const exports = await import(filepath);
             for (const defName in exports) {
+                if (definitionMap.has(defName)) {
+                    warn(`Skipping dublicate definition: ${defName}`);
+                    continue;
+                }
+
                 definitionMap.set(defName, exports[defName]);
             }
         }
