@@ -806,7 +806,6 @@ export function makeFlank(type, count, name = -1, options = {}) {
     return output;
 }
 export function makeFore(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const heightOffset = options.heightOffset ?? 0;
@@ -892,7 +891,6 @@ export function makeFore(type, name = -1, options = {}) {
     return output;
 }
 export function makeGuard(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
     const dangerIncrement = options.danger ?? 2;
 
@@ -964,7 +962,6 @@ export function makeGuard(type, name = -1, options = {}) {
     return output;
 }
 export function makeGunner(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     // Rear Gunner

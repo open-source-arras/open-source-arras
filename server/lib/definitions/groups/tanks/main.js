@@ -1287,7 +1287,7 @@ export const bulwark = {
         }
     ], { delayIncrement: 0.5 })
 };
-export const bushwhacker = makeGuard("sniper", "Bushwhacker");
+export const bushwhacker = makeGuard(sniper, "Bushwhacker");
 export const carrier = {
     PARENT: "genericTank",
     LABEL: "Carrier",

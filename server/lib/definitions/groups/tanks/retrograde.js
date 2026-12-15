@@ -151,7 +151,7 @@ export const battery = {
         }
     ]
 };
-export const blower = makeGunner("destroyer", "Blower");
+export const blower = makeGunner(tanks.destroyer, "Blower");
 export const bonker = {
     PARENT: "genericSmasher",
     LABEL: "Bonker",
@@ -163,7 +163,7 @@ export const bonker = {
     },
     TURRETS: tanks.smasher.TURRETS
 };
-export const buttbuttin = makeGunner("assassin", "Buttbuttin");
+export const buttbuttin = makeGunner(tanks.assassin, "Buttbuttin");
 export const deathStar = {
     PARENT: "genericTank",
     LABEL: "Death Star",
@@ -268,7 +268,7 @@ export const halfNHalf = {
     ]
 };
 export const machineTriple = makeFlank(tanks.machineGun, 3, "Machine Triple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 7 });
-export const rifleGuard = makeGuard("rifle_old");
+export const rifleGuard = makeGuard(rifle_old);
 export const sniperRifle = {
     PARENT: "genericTank",
     LABEL: "Sniper Rifle",

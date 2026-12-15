@@ -117,7 +117,7 @@ whirlwind_old.UPGRADE_LABEL = "Old Whirlwind";
 whirlwind_old.UPGRADES_TIER_3 = ["monsoon", "maelstrom", "tornado_old", "typhoon_old", "vortex_old"];
 
 // Tier 3 (Level 45)
-export const oldArmsman = makeGuard("rifle", "Old Armsman");
+export const oldArmsman = makeGuard(tanks.rifle, "Old Armsman");
 export const oldBentBoomer = {
     PARENT: "genericTank",
     LABEL: "Bent Boomer",
@@ -963,4 +963,4 @@ export const shikra = makeBird({
         }
     ]
 }, "Shikra", { surfer: true });
-export const virago = makeGunner("eagle", "Virago", { gunLength: 20, renderBehind: true });
+export const virago = makeGunner(tanks.eagle, "Virago", { gunLength: 20, renderBehind: true });

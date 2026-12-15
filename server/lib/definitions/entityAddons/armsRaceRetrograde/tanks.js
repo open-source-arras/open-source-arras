@@ -46,7 +46,7 @@ export const ripoff = makeOver("blaster", "Ripoff", preset.hybrid);
 export const overblaster = makeOver("blaster", "Overblaster");
 export const pirate = makeBattle(retrograde.blaster, "Pirate", preset.hybrid);
 export const sweatshop = makeCap(retrograde.blaster, "Sweatshop", preset.hybrid);
-export const bootleg = makeFore("blaster", "Bootleg", preset.makeFore.hybrid);
+export const bootleg = makeFore(retrograde.blaster, "Bootleg", preset.makeFore.hybrid);
 export const ripoffdrive = makeDrive(ripoff, "Ripoffdrive");
 ripoff.UPGRADES_TIER_4 = ["overblaster", "pirate", "sweatshop", "ripoffdrive", "bootleg"];
 
@@ -54,7 +54,7 @@ export const gator = makeOver("gatlingGun", "Gator", preset.hybrid);
 export const overgatling = makeOver("gatlingGun", "Overgatling");
 export const alagarto = makeBattle(retrograde.gatlingGun, "Alagarto", preset.hybrid);
 export const caiman = makeCap(retrograde.gatlingGun, "Caiman", preset.hybrid);
-export const crocodile = makeFore("gatlingGun", "Crocodile", preset.makeFore.hybrid);
+export const crocodile = makeFore(retrograde.gatlingGun, "Crocodile", preset.makeFore.hybrid);
 export const gatordrive = makeDrive(gator, "Gatordrive");
 gator.UPGRADES_TIER_4 = ["overgatling", "alagarto", "caiman", "gatordrive", "crocodile"];
 
@@ -268,7 +268,7 @@ export const winder = {
         }
     ]
 };
-export const coaxialGun = makeGunner("chainGun", "Coaxial Gun");
+export const coaxialGun = makeGunner(chainGun, "Coaxial Gun");
 
 // Existing Upgrade Management
 if (label_correction) {
