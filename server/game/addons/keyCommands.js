@@ -338,7 +338,7 @@ function init() {
                 if (!e) return;
                 e.x = t.x;
                 e.y = t.y;
-                e.wake();
+                if (e.sleeping) e.wake();
                 e.takeSelfie();
                 e.updateAABB(true);
             }
