@@ -42,41 +42,21 @@ export const doubleSprayer = makeFlank("sprayer", 2, `Double ${tanks.sprayer.LAB
 export const tripleSprayer = makeFlank("sprayer", 3, `Triple ${tanks.sprayer.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.sprayer.DANGER + 2 });
 doubleSprayer.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Sprayer`);
 
-const hybridTanksT3 = [
-    // Base Tank    //Director  //Cruiser   //Spawner       //Honcho       //Overseer      //Directordrive
-    ["blaster", "Ripoff", "Pirate", "Sweatshop", "Bootleg"],
-    ["gatlingGun", "Gator", "Alagarto", "Caiman", "Crocodile", "Overgatling"]
-    // The last two are optional and will be filled out automatically so long as the Base Tank and Director are defined.
-];
-for (let i = 0; i < hybridTanksT3.length; i++) {
-    const type = hybridTanksT3[i][0];
-    function typeify(x) {
-        return x.charAt(0).toLowerCase() + x.slice(1);
-    };
+export const ripoff = makeOver("blaster", "Ripoff", preset.hybrid);
+export const overblaster = makeOver("blaster", "Overblaster");
+export const pirate = makeBattle("blaster", "Pirate", preset.hybrid);
+export const sweatshop = makeCap("blaster", "Sweatshop", preset.hybrid);
+export const bootleg = makeFore("blaster", "Bootleg", preset.makeFore.hybrid);
+export const ripoffdrive = makeDrive("ripoff", "Ripoffdrive");
+ripoff.UPGRADES_TIER_4 = ["overblaster", "pirate", "sweatshop", "ripoffdrive", "bootleg"];
 
-    const director = hybridTanksT3[i][1];
-    const cruiser = hybridTanksT3[i][2];
-    const spawner = hybridTanksT3[i][3];
-    const honcho = hybridTanksT3[i][4];
-    const overseer = hybridTanksT3[i][5] ?? `Over${Class[type].LABEL.charAt(0).toLowerCase() + Class[type].LABEL.slice(1)}`;
-    const directordrive = hybridTanksT3[i][6] ?? `${director}drive`;
-
-    const typeDirector = typeify(director);
-    const typeOverseer = typeify(overseer);
-    const typeCruiser = typeify(cruiser);
-    const typeSpawner = typeify(spawner);
-    const typeHoncho = typeify(honcho);
-    const typeDirectordrive = typeify(directordrive);
-
-    Class[typeDirector] = makeOver(type, director, preset.hybrid);
-    Class[typeOverseer] = makeOver(type, overseer);
-    Class[typeCruiser] = makeBattle(type, cruiser, preset.hybrid);
-    Class[typeSpawner] = makeCap(type, spawner, preset.hybrid);
-    Class[typeHoncho] = makeFore(type, honcho, preset.makeFore.hybrid);
-    Class[typeDirectordrive] = makeDrive(typeDirector, directordrive);
-
-    Class[typeDirector].UPGRADES_TIER_4 = [typeOverseer, typeCruiser, typeSpawner, typeDirectordrive, typeHoncho];
-};
+export const gator = makeOver("gatlingGun", "Gator", preset.hybrid);
+export const overgatling = makeOver("gatlingGun", "Overgatling");
+export const alagarto = makeBattle("gatlingGun", "Alagarto", preset.hybrid);
+export const caiman = makeCap("gatlingGun", "Caiman", preset.hybrid);
+export const crocodile = makeFore("gatlingGun", "Crocodile", preset.makeFore.hybrid);
+export const gatordrive = makeDrive("gator", "Gatordrive");
+gator.UPGRADES_TIER_4 = ["overgatling", "alagarto", "caiman", "gatordrive", "crocodile"];
 
 export const chainGun = {
     PARENT: "genericTank",

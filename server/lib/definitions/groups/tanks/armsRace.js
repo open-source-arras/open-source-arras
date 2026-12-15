@@ -6,10 +6,6 @@ import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 import * as tanks from "../../groups/tanks/main.js";
 
-// TODO: MAKE THIS A CONVAR
-// Set the below variable to true to disable the Level 60 requirement for Tier 4, like arras.io.
-const free_tier_4 = true;
-
 // Set the below variable to true to enable tanks that would otherwise be inaccessible in Arms Race.
 // This will also enable the Better Arms Race addon if it is present.
 const enable_missing_tanks = true;
@@ -241,204 +237,296 @@ export const wark = {
 };
 
 // Tier 3 (Level 45)
-const autoTanksT3 = [
-    "artillery",
-    "assassin",
-    "auto3",
-    "builder",
-    "cruiser",
-    "destroyer",
-    "diesel",
-    "doper",
-    "gunner",
-    "hexaTank",
-    "honcho",
-    "hunter",
-    "launcher",
-    "machineTrapper",
-    "mech",
-    "minigun",
-    "overseer",
-    "pen",
-    "rifle",
-    "spawner",
-    "sprayer",
-    "trapGuard",
-    "triAngle",
-    "tripleShot",
-    "underseer",
-    "wark"
-];
-for (let i = 0; i < autoTanksT3.length; i++) {
-    const type = autoTanksT3[i];
-    const alreadyDefined = Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] ? true : false;
+export const autoArtillery = makeAuto("artillery");
+export const megaAutoArtillery = makeAuto("artillery", "Mega Auto-Artillery", preset.makeAuto.mega);
+export const tripleAutoArtillery = makeAuto("artillery", "Triple Auto-Artillery", preset.makeAuto.triple);
+autoArtillery.UPGRADES_TIER_4 = ["megaAutoArtillery", "tripleAutoArtillery"];
+export const autoAssassin = makeAuto("assassin");
+export const megaAutoAssassin = makeAuto("assassin", "Mega Auto-Assassin", preset.makeAuto.mega);
+export const tripleAutoAssassin = makeAuto("assassin", "Triple Auto-Assassin", preset.makeAuto.triple);
+autoAssassin.UPGRADES_TIER_4 = ["megaAutoAssassin", "tripleAutoAssassin"];
+export const autoAuto3 = makeAuto("auto3");
+export const megaAutoAuto3 = makeAuto("auto3", "Mega Auto-Auto3", preset.makeAuto.mega);
+export const tripleAutoAuto3 = makeAuto("auto3", "Triple Auto-Auto3", preset.makeAuto.triple);
+autoAuto3.UPGRADES_TIER_4 = ["megaAutoAuto3", "tripleAutoAuto3"];
+export const autoBuilder = makeAuto("builder");
+export const megaAutoBuilder = makeAuto("builder", "Mega Auto-Builder", preset.makeAuto.mega);
+export const tripleAutoBuilder = makeAuto("builder", "Triple Auto-Builder", preset.makeAuto.triple);
+autoBuilder.UPGRADES_TIER_4 = ["megaAutoBuilder", "tripleAutoBuilder"];
+export const autoCruiser = makeAuto("cruiser");
+export const megaAutoCruiser = makeAuto("cruiser", "Mega Auto-Cruiser", preset.makeAuto.mega);
+export const tripleAutoCruiser = makeAuto("cruiser", "Triple Auto-Cruiser", preset.makeAuto.triple);
+autoCruiser.UPGRADES_TIER_4 = ["megaAutoCruiser", "tripleAutoCruiser"];
+export const autoDestroyer = makeAuto("destroyer");
+export const megaAutoDestroyer = makeAuto("destroyer", "Mega Auto-Destroyer", preset.makeAuto.mega);
+export const tripleAutoDestroyer = makeAuto("destroyer", "Triple Auto-Destroyer", preset.makeAuto.triple);
+autoDestroyer.UPGRADES_TIER_4 = ["megaAutoDestroyer", "tripleAutoDestroyer"];
+export const autoDiesel = makeAuto("diesel");
+export const megaAutoDiesel = makeAuto("diesel", "Mega Auto-Diesel", preset.makeAuto.mega);
+export const tripleAutoDiesel = makeAuto("diesel", "Triple Auto-Diesel", preset.makeAuto.triple);
+autoDiesel.UPGRADES_TIER_4 = ["megaAutoDiesel", "tripleAutoDiesel"];
+export const autoDoper = makeAuto("doper");
+export const megaAutoDoper = makeAuto("doper", "Mega Auto-Doper", preset.makeAuto.mega);
+export const tripleAutoDoper = makeAuto("doper", "Triple Auto-Doper", preset.makeAuto.triple);
+autoDoper.UPGRADES_TIER_4 = ["megaAutoDoper", "tripleAutoDoper"];
+export const autoGunner = makeAuto("gunner");
+export const megaAutoGunner = makeAuto("gunner", "Mega Auto-Gunner", preset.makeAuto.mega);
+export const tripleAutoGunner = makeAuto("gunner", "Triple Auto-Gunner", preset.makeAuto.triple);
+autoGunner.UPGRADES_TIER_4 = ["megaAutoGunner", "tripleAutoGunner"];
+export const autoHexaTank = makeAuto("hexaTank");
+export const megaAutoHexaTank = makeAuto("hexaTank", "Mega Auto-Hexa Tank", preset.makeAuto.mega);
+export const tripleAutoHexaTank = makeAuto("hexaTank", "Triple Auto-Hexa Tank", preset.makeAuto.triple);
+autoHexaTank.UPGRADES_TIER_4 = ["megaAutoHexaTank", "tripleAutoHexaTank"];
+export const autoHoncho = makeAuto("honcho");
+export const megaAutoHoncho = makeAuto("honcho", "Mega Auto-Honcho", preset.makeAuto.mega);
+export const tripleAutoHoncho = makeAuto("honcho", "Triple Auto-Honcho", preset.makeAuto.triple);
+autoHoncho.UPGRADES_TIER_4 = ["megaAutoHoncho", "tripleAutoHoncho"];
+export const autoHunter = makeAuto("hunter");
+export const megaAutoHunter = makeAuto("hunter", "Mega Auto-Hunter", preset.makeAuto.mega);
+export const tripleAutoHunter = makeAuto("hunter", "Triple Auto-Hunter", preset.makeAuto.triple);
+autoHunter.UPGRADES_TIER_4 = ["megaAutoHunter", "tripleAutoHunter"];
+export const autoLauncher = makeAuto("launcher");
+export const megaAutoLauncher = makeAuto("launcher", "Mega Auto-Launcher", preset.makeAuto.mega);
+export const tripleAutoLauncher = makeAuto("launcher", "Triple Auto-Launcher", preset.makeAuto.triple);
+autoLauncher.UPGRADES_TIER_4 = ["megaAutoLauncher", "tripleAutoLauncher"];
+export const autoMachineTrapper = makeAuto("machineTrapper");
+export const megaAutoMachineTrapper = makeAuto("machineTrapper", "Mega Auto-Machine Trapper", preset.makeAuto.mega);
+export const tripleAutoMachineTrapper = makeAuto("machineTrapper", "Triple Auto-Machine Trapper", preset.makeAuto.triple);
+autoMachineTrapper.UPGRADES_TIER_4 = ["megaAutoMachineTrapper", "tripleAutoMachineTrapper"];
+export const autoMech = makeAuto("mech");
+export const megaAutoMech = makeAuto("mech", "Mega Auto-Mech", preset.makeAuto.mega);
+export const tripleAutoMech = makeAuto("mech", "Triple Auto-Mech", preset.makeAuto.triple);
+autoMech.UPGRADES_TIER_4 = ["megaAutoMech", "tripleAutoMech"];
+export const autoMinigun = makeAuto("minigun");
+export const megaAutoMinigun = makeAuto("minigun", "Mega Auto-Minigun", preset.makeAuto.mega);
+export const tripleAutoMinigun = makeAuto("minigun", "Triple Auto-Minigun", preset.makeAuto.triple);
+autoMinigun.UPGRADES_TIER_4 = ["megaAutoMinigun", "tripleAutoMinigun"];
+export const autoOverseer = makeAuto("overseer");
+export const megaAutoOverseer = makeAuto("overseer", "Mega Auto-Overseer", preset.makeAuto.mega);
+export const tripleAutoOverseer = makeAuto("overseer", "Triple Auto-Overseer", preset.makeAuto.triple);
+autoOverseer.UPGRADES_TIER_4 = ["megaAutoOverseer", "tripleAutoOverseer"];
+export const autoPen = makeAuto("pen");
+export const megaAutoPen = makeAuto("pen", "Mega Auto-Pen", preset.makeAuto.mega);
+export const tripleAutoPen = makeAuto("pen", "Triple Auto-Pen", preset.makeAuto.triple);
+autoPen.UPGRADES_TIER_4 = ["megaAutoPen", "tripleAutoPen"];
+export const autoRifle = makeAuto("rifle");
+export const megaAutoRifle = makeAuto("rifle", "Mega Auto-Rifle", preset.makeAuto.mega);
+export const tripleAutoRifle = makeAuto("rifle", "Triple Auto-Rifle", preset.makeAuto.triple);
+autoRifle.UPGRADES_TIER_4 = ["megaAutoRifle", "tripleAutoRifle"];
+export const autoSpawner = makeAuto("spawner");
+export const megaAutoSpawner = makeAuto("spawner", "Mega Auto-Spawner", preset.makeAuto.mega);
+export const tripleAutoSpawner = makeAuto("spawner", "Triple Auto-Spawner", preset.makeAuto.triple);
+autoSpawner.UPGRADES_TIER_4 = ["megaAutoSpawner", "tripleAutoSpawner"];
+export const autoSprayer = makeAuto("sprayer");
+export const megaAutoSprayer = makeAuto("sprayer", "Mega Auto-Sprayer", preset.makeAuto.mega);
+export const tripleAutoSprayer = makeAuto("sprayer", "Triple Auto-Sprayer", preset.makeAuto.triple);
+autoSprayer.UPGRADES_TIER_4 = ["megaAutoSprayer", "tripleAutoSprayer"];
+export const autoTrapGuard = makeAuto("trapGuard");
+export const megaAutoTrapGuard = makeAuto("trapGuard", "Mega Auto-Trap Guard", preset.makeAuto.mega);
+export const tripleAutoTrapGuard = makeAuto("trapGuard", "Triple Auto-Trap Guard", preset.makeAuto.triple);
+autoTrapGuard.UPGRADES_TIER_4 = ["megaAutoTrapGuard", "tripleAutoTrapGuard"];
+export const autoTriAngle = makeAuto("triAngle");
+export const megaAutoTriAngle = makeAuto("triAngle", "Mega Auto-Tri Angle", preset.makeAuto.mega);
+export const tripleAutoTriAngle = makeAuto("triAngle", "Triple Auto-Tri Angle", preset.makeAuto.triple);
+autoTriAngle.UPGRADES_TIER_4 = ["megaAutoTriAngle", "tripleAutoTriAngle"];
+export const autoTripleShot = makeAuto("tripleShot");
+export const megaAutoTripleShot = makeAuto("tripleShot", "Mega Auto-Triple Shot", preset.makeAuto.mega);
+export const tripleAutoTripleShot = makeAuto("tripleShot", "Triple Auto-Triple Shot", preset.makeAuto.triple);
+autoTripleShot.UPGRADES_TIER_4 = ["megaAutoTripleShot", "tripleAutoTripleShot"];
+export const autoUnderseer = makeAuto("underseer");
+export const megaAutoUnderseer = makeAuto("underseer", "Mega Auto-Underseer", preset.makeAuto.mega);
+export const tripleAutoUnderseer = makeAuto("underseer", "Triple Auto-Underseer", preset.makeAuto.triple);
+autoUnderseer.UPGRADES_TIER_4 = ["megaAutoUnderseer", "tripleAutoUnderseer"];
+export const autoWark = makeAuto("wark");
+export const megaAutoWark = makeAuto("wark", "Mega Auto-Wark", preset.makeAuto.mega);
+export const tripleAutoWark = makeAuto("wark", "Triple Auto-Wark", preset.makeAuto.triple);
+autoWark.UPGRADES_TIER_4 = ["megaAutoWark", "tripleAutoWark"];
 
-    if (!alreadyDefined) {
-        Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type);
-    }
-    Class[`megaAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Mega Auto-${Class[type].LABEL}`, preset.makeAuto.mega);
-    Class[`tripleAuto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type, `Triple Auto-${Class[type].LABEL}`, preset.makeAuto.triple);
+export const cruiserdrive = makeDrive("cruiser", "Cruiserdrive", "swarm");
+export const doperdrive = makeDrive("doper", "Doperdrive", "drone");
+export const honchodrive = makeDrive("honcho", "Honchodrive", "drone");
+export const spawnerdrive = makeDrive("spawner", "Spawnerdrive", "minion");
+export const underdrive = makeDrive("underseer", "Underdrive", "sunchip");
 
-    if (Config.arms_race || !alreadyDefined) {
-        Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`].UPGRADES_TIER_4 = ["mega", "triple"].map((x) => `${x}Auto${type.charAt(0).toUpperCase() + type.slice(1)}`);
-    } else {
-        Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`].UPGRADES_TIER_4 = [];
-    };
-};
+export const force = makeOver("artillery", "Force", preset.hybrid);
+export const overartillery = makeOver("artillery", "Overartillery");
+export const mixer = makeBattle("artillery", "Mixer", preset.hybrid);
+export const generator = makeCap("artillery", "Generator", preset.hybrid);
+export const energizer = makeFore("artillery", "Energizer", preset.makeFore.hybrid);
+export const forcedrive = makeDrive("force", "Forcedrive");
+force.UPGRADES_TIER_4 = ["overartillery", "mixer", "generator", "forcedrive", "energizer"];
+export const hitman = makeOver("assassin", "Hitman", preset.hybrid);
+export const overassassin = makeOver("assassin", "Overassassin");
+export const gunman = makeBattle("assassin", "Gunman", preset.hybrid);
+export const formulator = makeCap("assassin", "Formulator", preset.hybrid);
+export const contractor = makeFore("assassin", "Contractor", preset.makeFore.hybrid);
+export const hitmandrive = makeDrive("hitman", "Hitmandrive");
+hitman.UPGRADES_TIER_4 = ["overassassin", "gunman", "formulator", "hitmandrive", "contractor"];
+export const fashioner = makeOver("builder", "Fashioner", preset.hybrid);
+export const overbuilder = makeOver("builder", "Overbuilder");
+export const stylist = makeBattle("builder", "Stylist", preset.hybrid);
+export const experimenter = makeCap("builder", "Experimenter", preset.hybrid);
+export const methodist = makeFore("builder", "Methodist", preset.makeFore.hybrid);
+export const fashionerdrive = makeDrive("fashioner", "Fashionerdrive");
+fashioner.UPGRADES_TIER_4 = ["overbuilder", "stylist", "experimenter", "fashionerdrive", "methodist"];
+export const polluter = makeOver("diesel", "Polluter", preset.hybrid);
+export const overdiesel = makeOver("diesel", "Overdiesel");
+export const depraver = makeBattle("diesel", "Depraver", preset.hybrid);
+export const tainter = makeCap("diesel", "Tainter", preset.hybrid);
+export const befouler = makeFore("diesel", "Befouler", preset.makeFore.hybrid);
+export const polluterdrive = makeDrive("polluter", "Polluterdrive");
+polluter.UPGRADES_TIER_4 = ["overdiesel", "depraver", "tainter", "polluterdrive", "befouler"];
+export const hybrid = makeOver("destroyer", "Hybrid", preset.hybrid);
+export const overdestroyer = makeOver("destroyer", "Overdestroyer");
+export const synthesis = makeBattle("destroyer", "Synthesis", preset.hybrid);
+export const enactor = makeCap("destroyer", "Enactor", preset.hybrid);
+export const crossbreed = makeFore("destroyer", "Crossbreed", preset.makeFore.hybrid);
+export const hybriddrive = makeDrive("hybrid", "Hybriddrive");
+hybrid.UPGRADES_TIER_4 = ["overdestroyer", "synthesis", "enactor", "hybriddrive", "crossbreed"];
+export const poacher = makeOver("hunter", "Poacher", preset.hybrid);
+export const overhunter = makeOver("hunter", "Overhunter");
+export const plunderer = makeBattle("hunter", "Plunderer", preset.hybrid);
+export const maker = makeCap("hunter", "Maker", preset.hybrid);
+export const nabber = makeFore("hunter", "Nabber", preset.makeFore.hybrid);
+export const poacherdrive = makeDrive("poacher", "Poacherdrive");
+poacher.UPGRADES_TIER_4 = ["overhunter", "plunderer", "maker", "poacherdrive", "nabber"];
+export const heaver = makeOver("launcher", "Heaver", preset.hybrid);
+export const overlauncher = makeOver("launcher", "Overlauncher");
+export const lobber = makeBattle("launcher", "Lobber", preset.hybrid);
+export const duper = makeCap("launcher", "Duper", preset.hybrid);
+export const emitter = makeFore("launcher", "Emitter", preset.makeFore.hybrid);
+export const heaverdrive = makeDrive("heaver", "Heaverdrive");
+heaver.UPGRADES_TIER_4 = ["overlauncher", "lobber", "duper", "heaverdrive", "emitter"];
+export const deviation = makeOver("machineTrapper", "Deviation", preset.hybrid);
+export const overmach = makeOver("machineTrapper", "Overmach");
+export const anomaly = makeBattle("machineTrapper", "Anomaly", preset.hybrid);
+export const sire = makeCap("machineTrapper", "Sire", preset.hybrid);
+export const contradictor = makeFore("machineTrapper", "Contradictor", preset.makeFore.hybrid);
+export const deviationdrive = makeDrive("deviation", "Deviationdrive");
+deviation.UPGRADES_TIER_4 = ["overmach", "anomaly", "sire", "deviationdrive", "contradictor"];
+export const cobbler = makeOver("mech", "Cobbler", preset.hybrid);
+export const overmech = makeOver("mech", "Overmech");
+export const fuser = makeBattle("mech", "Fuser", preset.hybrid);
+export const automaton = makeCap("mech", "Automaton", preset.hybrid);
+export const restorer = makeFore("mech", "Restorer", preset.makeFore.hybrid);
+export const cobblerdrive = makeDrive("cobbler", "Cobblerdrive");
+cobbler.UPGRADES_TIER_4 = ["overmech", "fuser", "automaton", "cobblerdrive", "restorer"];
+export const cropDuster = makeOver("minigun", "Crop Duster", preset.hybrid);
+export const overminigun = makeOver("minigun", "Overminigun");
+export const trimmer = makeBattle("minigun", "Trimmer", preset.hybrid);
+export const shearer = makeCap("minigun", "Shearer", preset.hybrid);
+export const sweeper = makeFore("minigun", "Sweeper", preset.makeFore.hybrid);
+export const cropDusterdrive = makeDrive("cropDuster", "Crop Dusterdrive");
+cropDuster.UPGRADES_TIER_4 = ["overminigun", "trimmer", "shearer", "cropDusterdrive", "sweeper"];
+export const interner = makeOver("pen", "Interner", preset.hybrid);
+export const overpen = makeOver("pen", "Overpen");
+export const kettle = makeBattle("pen", "Kettle", preset.hybrid);
+export const ringer = makeCap("pen", "Ringer", preset.hybrid);
+export const probationer = makeFore("pen", "Probationer", preset.makeFore.hybrid);
+export const internerdrive = makeDrive("interner", "Internerdrive");
+interner.UPGRADES_TIER_4 = ["overpen", "kettle", "ringer", "internerdrive", "probationer"];
+export const shower = makeOver("sprayer", "Shower", preset.hybrid);
+export const oversprayer = makeOver("sprayer", "Oversprayer");
+export const powder = makeBattle("sprayer", "Powder", preset.hybrid);
+export const spritz = makeCap("sprayer", "Spritz", preset.hybrid);
+export const waterspout = makeFore("sprayer", "Waterspout", preset.makeFore.hybrid);
+export const slosher = makeDrive("shower", "Slosher");
+shower.UPGRADES_TIER_4 = ["oversprayer", "powder", "spritz", "slosher", "waterspout"];
+export const bentHybrid = makeOver("tripleShot", "Bent Hybrid", preset.hybrid);
+export const overshot = makeOver("tripleShot", "Overshot");
+export const bentSynthesis = makeBattle("tripleShot", "Bent Synthesis", preset.hybrid);
+export const hatcher = makeCap("tripleShot", "Hatcher", preset.hybrid);
+export const bentCrossbreed = makeFore("tripleShot", "Bent Crossbreed", preset.makeFore.hybrid);
+export const bentHybriddrive = makeDrive("bentHybrid", "Bent Hybriddrive");
+bentHybrid.UPGRADES_TIER_4 = ["overshot", "bentSynthesis", "hatcher", "bentHybriddrive", "bentCrossbreed"];
+export const armsman = makeOver("rifle", "Armsman", preset.hybrid);
+export const overrifle = makeOver("rifle", "Overrifle");
+export const partisan = makeBattle("rifle", "Partisan", preset.hybrid);
+export const copier = makeCap("rifle", "Copier", preset.hybrid);
+export const vendor = makeFore("rifle", "Vendor", preset.makeFore.hybrid);
+export const armsmandrive = makeDrive("armsman", "Armsmandrive");
+armsman.UPGRADES_TIER_4 = ["overrifle", "partisan", "copier", "armsmandrive", "vendor"];
+export const coalesce = makeOver("wark", "Coalesce", preset.hybrid);
+export const overwark = makeOver("wark", "Overwark");
+export const affiliator = makeBattle("wark", "Affiliator", preset.hybrid);
+export const converger = makeCap("wark", "Converger", preset.hybrid);
+export const commix = makeFore("wark", "Commix", preset.makeFore.hybrid);
+export const warkdrive = makeDrive("coalesce", "Warkdrive");
+coalesce.UPGRADES_TIER_4 = ["overwark", "affiliator", "converger", "warkdrive", "commix"];
 
-const driveTanksT3 = [
-    ["cruiser", "swarm"],
-    "doper",
-    "honcho",
-    ["spawner", "minion"],
-    ["underseer", "sunchip", "Underdrive"]
-];
-for (let i = 0; i < driveTanksT3.length; i++) {
-    if (!Array.isArray(driveTanksT3[i])) {
-        driveTanksT3[i] = [driveTanksT3[i]];
-    }
-    const type = driveTanksT3[i][0];
-    const projectile = driveTanksT3[i][1] ??= "drone";
-    const typedrive = driveTanksT3[i][2] ??= `${Class[driveTanksT3[i][0]].LABEL}drive`;
-
-    Class[typedrive.charAt(0).toLowerCase() + typedrive.slice(1).replace(/[\s-]+/g, "")] = makeDrive(type, typedrive, projectile);
-};
-
-const hybridTanksT3 = [
-    // Base Tank       //Director      //Cruiser           //Spawner       //Honcho            //Overseer  //Directordrive
-    ["artillery", "Force", "Mixer", "Generator", "Energizer"],
-    ["assassin", "Hitman", "Gunman", "Formulator", "Contractor"],
-    ["builder", "Fashioner", "Stylist", "Experimenter", "Methodist"],
-    ["diesel", "Polluter", "Depraver", "Tainter", "Befouler"],
-    ["destroyer", "Hybrid", "Synthesis", "Enactor", "Crossbreed"],
-    ["hunter", "Poacher", "Plunderer", "Maker", "Nabber"],
-    ["launcher", "Heaver", "Lobber", "Duper", "Emitter"],
-    ["machineTrapper", "Deviation", "Anomaly", "Sire", "Contradictor", "Overmach"],
-    ["mech", "Cobbler", "Fuser", "Automaton", "Restorer"],
-    ["minigun", "Crop Duster", "Trimmer", "Shearer", "Sweeper"],
-    ["pen", "Interner", "Kettle", "Ringer", "Probationer"],
-    ["sprayer", "Shower", "Powder", "Spritz", "Waterspout", undefined, "Slosher"],
-    ["tripleShot", "Bent Hybrid", "Bent Synthesis", "Hatcher", "Bent Crossbreed", "Overshot"],
-    ["rifle", "Armsman", "Partisan", "Copier", "Vendor"],
-    ["wark", "Coalesce", "Affiliator", "Converger", "Commix", undefined, "Warkdrive"]
-    // The last two are optional and will be filled out automatically so long as the Base Tank and Director are defined.
-];
-function typeify(x) {
-    return x.charAt(0).toLowerCase() + x.slice(1).replace(/[\s-]+/g, "");
-};
-for (let i = 0; i < hybridTanksT3.length; i++) {
-    const type = hybridTanksT3[i][0];
-
-    const director = hybridTanksT3[i][1];
-    const cruiser = hybridTanksT3[i][2];
-    const spawner = hybridTanksT3[i][3];
-    const honcho = hybridTanksT3[i][4];
-    const overseer = hybridTanksT3[i][5] ??= `Over${Class[type].LABEL.charAt(0).toLowerCase() + Class[type].LABEL.slice(1)}`;
-    const directordrive = hybridTanksT3[i][6] ??= `${director}drive`;
-
-    const typeDirector = typeify(director);
-    const typeOverseer = typeify(overseer);
-    const typeCruiser = typeify(cruiser);
-    const typeSpawner = typeify(spawner);
-    const typeHoncho = typeify(honcho);
-    const typeDirectordrive = typeify(directordrive);
-
-    const alreadyDefined = Class[typeDirector] ? true : false;
-
-    if (!alreadyDefined) {
-        Class[typeDirector] = makeOver(type, director, preset.hybrid);
-    }
-    Class[typeOverseer] = makeOver(type, overseer);
-    Class[typeCruiser] = makeBattle(type, cruiser, preset.hybrid);
-    Class[typeSpawner] = makeCap(type, spawner, preset.hybrid);
-    Class[typeHoncho] = makeFore(type, honcho, preset.makeFore.hybrid);
-    Class[typeDirectordrive] = makeDrive(typeDirector, directordrive);
-
-    if (Config.arms_race || !alreadyDefined) {
-        Class[typeDirector].UPGRADES_TIER_4 = [typeOverseer, typeCruiser, typeSpawner, typeDirectordrive, typeHoncho];
-    } else {
-        Class[typeDirector].UPGRADES_TIER_4 = [];
-    };
-};
-
-const birdTanksT3 = [
-    //   Base Tank      Bird        Fighter     Booster      Bomber        Surfer
-    ["assassin", "Falcon", "Sparrow", "Merlin", "Kite", "Caracara"],
-    ["pounder", "Eagle", "Griffin", "Raptor", "Bateleur", "Condor"],
-    ["pen", "Cockatiel", "Cockatoo", "Galah", "Katala", "Parrot"],
-    ["tripleShot", "Defect", "Mangle", "Loon", "Lapse", "Klutz"],
-    ["sprayer", "Phoenix", "Garuda", "Vermilion", "Yatagarasu", "Valravn"],
-    [{
-        PARENT: "genericTank",
-        DANGER: 6,
-        BODY: minigun.BODY,
-        GUNS: [
-            {
-                POSITION: {
-                    LENGTH: 22,
-                    WIDTH: 7,
-                    ASPECT: -1.5
-                },
-                PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
-                    TYPE: "bullet"
-                }
+export const minigunAspected = {
+    PARENT: "genericTank",
+    LABEL: "Minigun (Aspected)",
+    DANGER: 6,
+    BODY: tanks.minigun.BODY,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 22,
+                WIDTH: 7,
+                ASPECT: -1.5
             },
-            {
-                POSITION: {
-                    LENGTH: 20,
-                    WIDTH: 7.5,
-                    ASPECT: -1.5,
-                    DELAY: 1 / 3
-                },
-                PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 7.5 }]),
-                    TYPE: "bullet"
-                }
-            },
-            {
-                POSITION: {
-                    LENGTH: 18,
-                    WIDTH: 8,
-                    ASPECT: -1.5,
-                    DELAY: 2 / 3
-                },
-                PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 8 }]),
-                    TYPE: "bullet"
-                }
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
+                TYPE: "bullet"
             }
-        ]
-    }, "Vulture", "Himalayan", "Ruppel", "Marabou", "Shikra"] // NOTE: SHIKRA IS NOT ADDED IN CLASS TREE DW :P
-
-
-];
-for (let i = 0; i < birdTanksT3.length; i++) {
-    const [type, bird, fighter, booster, bomber, surfer] = birdTanksT3[i];
-
-    const typeBird = typeify(bird);
-    const typeFighter = typeify(fighter);
-    const typeBooster = typeify(booster);
-    const typeBomber = typeify(bomber);
-    const typeSurfer = typeify(surfer);
-
-    if (!Class[typeBird]) {
-        Class[typeBird] = makeBird(type, bird);
-    }
-    if (!Class[typeFighter]) {
-        Class[typeFighter] = makeBird(type, fighter, { fighter: true });
-    }
-    if (!Class[typeBooster]) {
-        Class[typeBooster] = makeBird(type, booster, { super: true });
-    }
-    if (!Class[typeBomber]) {
-        Class[typeBomber] = makeBird(type, bomber, { bomber: true });
-    }
-    if (!Class[typeSurfer]) {
-        Class[typeSurfer] = makeBird(type, surfer, { surfer: true });
-    }
-
+        },
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 7.5,
+                ASPECT: -1.5,
+                DELAY: 1 / 3
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 7.5 }]),
+                TYPE: "bullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ASPECT: -1.5,
+                DELAY: 2 / 3
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 8 }]),
+                TYPE: "bullet"
+            }
+        }
+    ]
 };
+export const falcon = makeBird("assassin", "Falcon");
+export const sparrow = makeBird("assassin", "Sparrow", { fighter: true });
+export const merlin = makeBird("assassin", "Merlin", { super: true });
+export const kite = makeBird("assassin", "Kite", { bomber: true });
+export const caracara = makeBird("assassin", "Caracara", { surfer: true });
+export const eagle = makeBird("pounder", "Eagle");
+export const griffin = makeBird("pounder", "Griffin", { fighter: true });
+export const raptor = makeBird("pounder", "Raptor", { super: true });
+export const bateleur = makeBird("pounder", "Bateleur", { bomber: true });
+export const condor = makeBird("pounder", "Condor", { surfer: true });
+export const cockatiel = makeBird("pen", "Cockatiel");
+export const cockatoo = makeBird("pen", "Cockatoo", { fighter: true });
+export const galah = makeBird("pen", "Galah", { super: true });
+export const katala = makeBird("pen", "Katala", { bomber: true });
+export const parrot = makeBird("pen", "Parrot", { surfer: true });
+export const defect = makeBird("tripleShot", "Defect");
+export const mangle = makeBird("tripleShot", "Mangle", { fighter: true });
+export const loon = makeBird("tripleShot", "Loon", { super: true });
+export const lapse = makeBird("tripleShot", "Lapse", { bomber: true });
+export const klutz = makeBird("tripleShot", "Klutz", { surfer: true });
+export const phoenix = makeBird("sprayer", "Phoenix");
+export const garuda = makeBird("sprayer", "Garuda", { fighter: true });
+export const vermilion = makeBird("sprayer", "Vermilion", { super: true });
+export const yatagarasu = makeBird("sprayer", "Yatagarasu", { bomber: true });
+export const valravn = makeBird("sprayer", "Valravn", { surfer: true });
+export const vulture = makeBird("minigunAspected", "Vulture");
+export const himalayan = makeBird("minigunAspected", "Himalayan", { fighter: true });
+export const ruppel = makeBird("minigunAspected", "Ruppel", { super: true });
+export const marabou = makeBird("minigunAspected", "Marabou", { bomber: true });
+export const shikra = makeBird("minigunAspected", "Shikra", { surfer: true });
 autoAuto3.UPGRADES_TIER_4.push(...["Auto5", "Mega3", "Auto4", "Banshee", "Sniper3", "Crowbar", "Combo"].map((x) => `auto${x}`));
 export const autoDirectordrive = makeAuto("directordrive", "Auto-Directordrive", preset.makeAuto.drive);
 autoDirectordrive.UPGRADES_TIER_4 = [...["mega", "triple"].map((x) => `${x}AutoDirectordrive`), ...["Directorstorm", "Overdrive", "Cruiserdrive", "Underdrive", "Spawnerdrive", "Honchodrive", "Doperdrive"].map((x) => `auto${x}`)];
@@ -450,7 +538,7 @@ export const baltimore = {
     LABEL: "Baltimore",
     DANGER: 7,
     STAT_NAMES: statnames.swarm,
-    BODY: cruiser.BODY,
+    BODY: tanks.cruiser.BODY,
     GUNS: weaponMirror({
         POSITION: {
             LENGTH: 12,
@@ -516,7 +604,7 @@ export const bentMinigun = {
     PARENT: "genericTank",
     LABEL: "Bent Minigun",
     DANGER: 7,
-    BODY: minigun.BODY,
+    BODY: tanks.minigun.BODY,
     GUNS: [
         ...weaponMirror(weaponStack({
             POSITION: {
@@ -549,7 +637,7 @@ export const brisker = {
     LABEL: "Brisker",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: doper.BODY,
+    BODY: tanks.doper.BODY,
     GUNS: [
         {
             POSITION: {
@@ -584,7 +672,7 @@ export const captain = {
     LABEL: "Captain",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: spawner.BODY,
+    BODY: tanks.spawner.BODY,
     GUNS: weaponMirror([
         {
             POSITION: {
@@ -738,8 +826,8 @@ export const courser = {
     PARENT: "genericTank",
     LABEL: "Courser",
     DANGER: 7,
-    BODY: assassin.BODY,
-    CONTROLLERS: hunter.CONTROLLERS,
+    BODY: tanks.assassin.BODY,
+    CONTROLLERS: tanks.hunter.CONTROLLERS,
     GUNS: [
         {
             POSITION: {
@@ -826,7 +914,6 @@ export const crowbar = {
     UPGRADES_TIER_4: [/*"pryer", "crank", "chisel", "lever", */"spindle", "autoCrowbar", "dualbar"/*, "spanner"*/, "wrench"]
 };
 cruiserdrive.UPGRADES_TIER_4 = ["carrierdrive", "battledrive", "fortdrive", "autoCruiserdrive", "prescriber", "productiondrive", "helipad", "baltimoredrive", "moseydrive"];
-export const defect = makeBird("tripleShot", "Defect");
 deviation.UPGRADES_TIER_4 = ["autoDeviation", "anomaly", "sire", "deviationdrive", "overmach", "contradictor"];
 export const directorstorm = makeStorm("director");
 directorstorm.UPGRADES_TIER_4 = ["vortex_AR", "overstorm", "spawnerstorm", "autoDirectorstorm", "honchostorm"/*, "downpourer"*/, "doperstorm"];
@@ -836,7 +923,7 @@ export const dopeseer = {
     LABEL: "Dopeseer",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: overseer.BODY,
+    BODY: tanks.overseer.BODY,
     GUNS: weaponMirror([
         {
             POSITION: {
@@ -904,7 +991,7 @@ export const enforcer = {
     PARENT: "genericTank",
     LABEL: "Enforcer",
     DANGER: 7,
-    BODY: assassin.BODY,
+    BODY: tanks.assassin.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1078,7 +1165,7 @@ export const foundry = {
     LABEL: "Foundry",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: spawner.BODY,
+    BODY: tanks.spawner.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1164,7 +1251,7 @@ export const hangar = {
     LABEL: "Hangar",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: cruiser.BODY,
+    BODY: tanks.cruiser.BODY,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -1253,7 +1340,7 @@ export const issuer = {
     LABEL: "Issuer",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: spawner.BODY,
+    BODY: tanks.spawner.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1320,7 +1407,7 @@ export const junkie = {
     LABEL: "Junkie",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: honcho.BODY,
+    BODY: tanks.honcho.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1355,7 +1442,7 @@ export const laborer = {
     LABEL: "Laborer",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: spawner.BODY,
+    BODY: tanks.spawner.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1397,7 +1484,7 @@ export const megaSpawner = {
     LABEL: "Mega Spawner",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: spawner.BODY,
+    BODY: tanks.spawner.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1492,7 +1579,7 @@ export const mosey = {
     DANGER: 7,
     FACING_TYPE: "locksFacing",
     STAT_NAMES: statnames.swarm,
-    BODY: cruiser.BODY,
+    BODY: tanks.cruiser.BODY,
     GUNS: weaponMirror([
         {
             POSITION: {
@@ -1529,7 +1616,7 @@ export const overdose = {
     STAT_NAMES: statnames.drone,
     SHAPE: 4,
     MAX_CHILDREN: 15,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: weaponArray([
         {
             POSITION: {
@@ -1598,7 +1685,7 @@ export const pentaseer = {
     SHAPE: 5,
     SIZE: 11.5,
     STAT_NAMES: statnames.drone,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: weaponMirror({
         POSITION: {
             LENGTH: 6,
@@ -1624,8 +1711,8 @@ export const prober = {
     PARENT: "genericTank",
     LABEL: "Prober",
     DANGER: 7,
-    BODY: hunter.BODY,
-    CONTROLLERS: hunter.CONTROLLERS,
+    BODY: tanks.hunter.BODY,
+    CONTROLLERS: tanks.hunter.CONTROLLERS,
     GUNS: [
         {
             POSITION: {
@@ -1665,7 +1752,7 @@ export const prodigy = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 6,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponArray({
             POSITION: {
@@ -1752,7 +1839,7 @@ export const quadAngle = {
     PARENT: "genericTank",
     LABEL: "Quad-Angle",
     DANGER: 7,
-    BODY: triAngle.BODY,
+    BODY: tanks.triAngle.BODY,
     TURRETS: [
         {
             POSITION: {
@@ -1901,7 +1988,7 @@ export const rocketeer = {
     PARENT: "genericTank",
     LABEL: "Rocketeer",
     DANGER: 7,
-    BODY: launcher.BODY,
+    BODY: tanks.launcher.BODY,
     GUNS: [
         {
             POSITION: {
@@ -2064,7 +2151,7 @@ export const zipper = {
     PARENT: "genericTank",
     LABEL: "Zipper",
     DANGER: 7,
-    BODY: minigun.BODY,
+    BODY: tanks.minigun.BODY,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -2100,175 +2187,134 @@ export const integrator = makeDope("triAngle", "Integrator", { ...preset.hybrid,
 
 
 // Tier 4 (Level 60)
-const autoTanksT4 = [
-    "atomizer",
-    "auto4",
-    "auto5",
-    "banshee",
-    "baltimore",
-    "battleship",
-    "bentDouble",
-    "bentHybrid",
-    "bigCheese",
-    "brisker",
-    "bulwark",
-    "bushwhacker",
-    "buttbuttin",
-    "captain",
-    "carrier",
-    "combo",
-    "commander",
-    "corvette",
-    "crowbar",
-    "cyclone",
-    "deathStar",
-    "deviation",
-    "doubleGunner",
-    "dopeseer",
-    "dual",
-    "factory",
-    "falcon",
-    "focal",
-    "foreman",
-    "fortress",
-    "foundry",
-    "fighter",
-    "hangar",
-    "hewnDouble",
-    "infestor",
-    "integrator",
-    "issuer",
-    "jalopy",
-    "junkie",
-    "laborer",
-    "maleficitor",
-    "manager",
-    "mega3",
-    "megaSpawner",
-    "mingler",
-    "mosey",
-    "musket",
-    "nailgun",
-    "necromancer",
-    "octoTank",
-    "overdose",
-    "overgunner",
-    "overlord",
-    "overtrapper",
-    "pentaseer",
-    "phoenix",
-    "productionist",
-    "quadAngle",
-    "redistributor",
-    "shower",
-    "single",
-    "sniper3",
-    "stalker",
-    "streamliner",
-    "warkwark",
-    "zipper"
-];
-for (let i = 0; i < autoTanksT4.length; i++) {
-    const type = autoTanksT4[i];
-    Class[`auto${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeAuto(type);
-};
+export const autoAtomizer = makeAuto("atomizer");
+export const autoAuto4 = makeAuto("auto4");
+export const autoAuto5 = makeAuto("auto5");
+export const autoBanshee = makeAuto("banshee");
+export const autoBaltimore = makeAuto("baltimore");
+export const autoBattleship = makeAuto("battleship");
+export const autoBentDouble = makeAuto("bentDouble");
+export const autoBentHybrid = makeAuto("bentHybrid");
+export const autoBigCheese = makeAuto("bigCheese");
+export const autoBrisker = makeAuto("brisker");
+export const autoBulwark = makeAuto("bulwark");
+export const autoBushwhacker = makeAuto("bushwhacker");
+export const autoButtbuttin = makeAuto("buttbuttin");
+export const autoCaptain = makeAuto("captain");
+export const autoCarrier = makeAuto("carrier");
+export const autoCombo = makeAuto("combo");
+export const autoCommander = makeAuto("commander");
+export const autoCorvette = makeAuto("corvette");
+export const autoCrowbar = makeAuto("crowbar");
+export const autoCyclone = makeAuto("cyclone");
+export const autoDeathStar = makeAuto("deathStar");
+export const autoDeviation = makeAuto("deviation");
+export const autoDoubleGunner = makeAuto("doubleGunner");
+export const autoDopeseer = makeAuto("dopeseer");
+export const autoDual = makeAuto("dual");
+export const autoFactory = makeAuto("factory");
+export const autoFalcon = makeAuto("falcon");
+export const autoFocal = makeAuto("focal");
+export const autoForeman = makeAuto("foreman");
+export const autoFortress = makeAuto("fortress");
+export const autoFoundry = makeAuto("foundry");
+export const autoFighter = makeAuto("fighter");
+export const autoHangar = makeAuto("hangar");
+export const autoHewnDouble = makeAuto("hewnDouble");
+export const autoInfestor = makeAuto("infestor");
+export const autoIntegrator = makeAuto("integrator");
+export const autoIssuer = makeAuto("issuer");
+export const autoLaborer = makeAuto("laborer");
+export const autoMaleficitor = makeAuto("maleficitor");
+export const autoManager = makeAuto("manager");
+export const autoMega3 = makeAuto("mega3");
+export const autoMegaSpawner = makeAuto("megaSpawner");
+export const autoMingler = makeAuto("mingler");
+export const autoMosey = makeAuto("mosey");
+export const autoMusket = makeAuto("musket");
+export const autoNailgun = makeAuto("nailgun");
+export const autoNecromancer = makeAuto("necromancer");
+export const autoOctoTank = makeAuto("octoTank");
+export const autoOverdose = makeAuto("overdose");
+export const autoOvergunner = makeAuto("overgunner");
+export const autoOverlord = makeAuto("overlord");
+export const autoOvertrapper = makeAuto("overtrapper");
+export const autoPentaseer = makeAuto("pentaseer");
+export const autoPhoenix = makeAuto("phoenix");
+export const autoProductionist = makeAuto("productionist");
+export const autoQuadAngle = makeAuto("quadAngle");
+export const autoRedistributor = makeAuto("redistributor");
+export const autoShower = makeAuto("shower");
+export const autoSingle = makeAuto("single");
+export const autoSniper3 = makeAuto("sniper3");
+export const autoStalker = makeAuto("stalker");
+export const autoStreamliner = makeAuto("streamliner");
+export const autoWarkwark = makeAuto("warkwark");
+export const autoZipper = makeAuto("zipper");
 
-const doubleTanksT4 = [
-    "battery",
-    "dual",
-    "equalizer",
-    "machineGunner",
-    "musket",
-    "nailgun",
-    "rimfire",
-    "triplet",
-    "volley"
-];
-for (let i = 0; i < doubleTanksT4.length; i++) {
-    const type = doubleTanksT4[i];
-    Class[`double${type.charAt(0).toUpperCase() + type.slice(1)}`] = makeFlank(type, 2, `Double ${Class[type].LABEL}`, { extraStats: [g.doubleTwin] });
-};
+export const doubleBattery = makeFlank("battery", 2, "Double Battery", { extraStats: [g.doubleTwin] });
+export const doubleDual = makeFlank("dual", 2, "Double Dual", { extraStats: [g.doubleTwin] });
+export const doubleEqualizer = makeFlank("equalizer", 2, "Double Equalizer", { extraStats: [g.doubleTwin] });
+export const doubleMachineGunner = makeFlank("machineGunner", 2, "Double Machine Gunner", { extraStats: [g.doubleTwin] });
+export const doubleMusket = makeFlank("musket", 2, "Double Musket", { extraStats: [g.doubleTwin] });
+export const doubleNailgun = makeFlank("nailgun", 2, "Double Nailgun", { extraStats: [g.doubleTwin] });
+export const doubleRimfire = makeFlank("rimfire", 2, "Double Rimfire", { extraStats: [g.doubleTwin] });
+export const doubleTriplet = makeFlank("triplet", 2, "Double Triplet", { extraStats: [g.doubleTwin] });
+export const doubleVolley = makeFlank("volley", 2, "Double Volley", { extraStats: [g.doubleTwin] });
 
-const driveTanksT4 = [
-    ["baltimore", "swarm"],
-    "banshee",
-    ["battleship", "swarm", "Battledrive"],
-    "bigCheese",
-    "brisker",
-    ["captain", "minion"],
-    ["carrier", "swarm"],
-    ["commander", "drone", "Instructor"],
-    ["commander", "swarm", "Prescriber"],
-    "dopeseer",
-    ["factory", "minion"],
-    ["foreman", "drone", "Foredrive"],
-    ["fortress", "swarm", "Fortdrive"],
-    ["foundry", "minion"],
-    ["hangar", "minion", "Airfield"],
-    ["hangar", "swarm", "Helipad"],
-    ["infestor", "eggchip"],
-    ["issuer", "minion"],
-    "junkie",
-    ["laborer", "minion", "Labordrive"],
-    ["maleficitor", "sunchip", "Hexer"],
-    "manager",
-    ["megaSpawner", "megaMinion"],
-    ["mosey", "swarm"],
-    ["necromancer", "sunchip", "Necrodrive"],
-    ["overdose", "sunchip", "Dosedrive"],
-    "overgunner",
-    ["overlord", "drone", "Tyrant"],
-    "overtrapper",
-    ["pentaseer", "pentachip", "Pentadrive"],
-    ["prodigy", "sunchip", "Polymath"],
-    ["productionist", "tinyMinion", "Productiondrive"],
-    ["zipper", "swarm", "Colonizer"]
-];
-for (let i = 0; i < driveTanksT4.length; i++) {
-    if (!Array.isArray(driveTanksT4[i])) {
-        driveTanksT4[i] = [driveTanksT4[i]];
-    }
-    const type = driveTanksT4[i][0];
-    const projectile = driveTanksT4[i][1] ??= "drone";
-    const typedrive = driveTanksT4[i][2] ??= `${Class[driveTanksT4[i][0]].LABEL}drive`;
+export const baltimoredrive = makeDrive("baltimore", "Baltimoredrive", "swarm");
+export const bansheedrive = makeDrive("banshee", "Bansheedrive", "drone");
+export const battledrive = makeDrive("battleship", "Battledrive", "swarm");
+export const bigCheesedrive = makeDrive("bigCheese", "Big Cheesedrive", "drone");
+export const briskerdrive = makeDrive("brisker", "Briskerdrive", "drone");
+export const captaindrive = makeDrive("captain", "Captaindrive", "minion");
+export const carrierdrive = makeDrive("carrier", "Carrierdrive", "swarm");
+export const instructor = makeDrive("commander", "Instructor", "drone");
+export const prescriber = makeDrive("commander", "Prescriber", "swarm");
+export const dopeseerdrive = makeDrive("dopeseer", "Dopeseerdrive", "drone");
+export const factorydrive = makeDrive("factory", "Factorydrive", "minion");
+export const foredrive = makeDrive("foreman", "Foredrive", "drone");
+export const fortdrive = makeDrive("fortress", "Fortdrive", "swarm");
+export const foundrydrive = makeDrive("foundry", "Foundrydrive", "minion");
+export const airfield = makeDrive("hangar", "Airfield", "minion");
+export const helipad = makeDrive("hangar", "Helipad", "swarm");
+export const infestordrive = makeDrive("infestor", "Infestordrive", "eggchip");
+export const issuerdrive = makeDrive("issuer", "Issuerdrive", "minion");
+export const junkiedrive = makeDrive("junkie", "Junkiedrive", "drone");
+export const labordrive = makeDrive("laborer", "Labordrive", "minion");
+export const hexer = makeDrive("maleficitor", "Hexer", "sunchip");
+export const managerdrive = makeDrive("manager", "Managerdrive", "drone");
+export const megaSpawnerdrive = makeDrive("megaSpawner", "Mega Spawnerdrive", "megaMinion");
+export const moseydrive = makeDrive("mosey", "Moseydrive", "swarm");
+export const necrodrive = makeDrive("necromancer", "Necrodrive", "sunchip");
+export const dosedrive = makeDrive("overdose", "Dosedrive", "sunchip");
+export const overgunnerdrive = makeDrive("overgunner", "Overgunnerdrive", "drone");
+export const tyrant = makeDrive("overlord", "Tyrant", "Drone");
+export const overtrapperdrive = makeDrive("overtrapper", "Overtrapperdrive", "drone");
+export const pentadrive = makeDrive("pentaseer", "Pentadrive", "pentachip");
+export const polymath = makeDrive("prodigy", "Polymath", "sunchip");
+export const productiondrive = makeDrive("productionist", "Productiondrive", "tinyMinion");
+export const colonizer = makeDrive("zipper", "Colonizer", "swarm");
 
-    Class[typedrive.charAt(0).toLowerCase() + typedrive.slice(1).replace(/[\s-]+/g, "")] = makeDrive(type, typedrive, projectile);
-};
-
-const hybridTanksT4 = [
-    // Base Tank        //Director
-    ["atomizer", "Saturater"],
-    ["buttbuttin", "Mercenary"],
-    ["crowbar", "Spindle"],
-    ["dual", "Ravisher"],
-    ["foamer", "Douser"],
-    ["focal", "Mizzler"],
-    ["frother", "Suds"],
-    ["jalopy", "Contaminator"],
-    ["musket", "Matchlock"],
-    ["pentaShot", "Flexed Hybrid"],
-    ["redistributor", "Humidifier"],
-    ["single", "Assistant"],
-    ["spreadshot", "Smearer"],
-    ["triplet", "Triprid"]
-];
-for (let i = 0; i < hybridTanksT4.length; i++) {
-    const type = hybridTanksT4[i][0];
-
-    const director = hybridTanksT4[i][1];
-
-    function typeify(x) {
-        return x.charAt(0).toLowerCase() + x.slice(1).replace(/[\s-]+/g, "");
-    };
-    const typeDirector = typeify(director);
-
-    Class[typeDirector] = makeOver(type, director, preset.hybrid);
-};
+export const saturater = makeOver("atomizer", "Saturater", preset.hybrid);
+export const mercenary = makeOver("buttbuttin", "Mercenary", preset.hybrid);
+export const spindle = makeOver("crowbar", "Spindle", preset.hybrid);
+export const ravisher = makeOver("dual", "Ravisher", preset.hybrid);
+export const douser = makeOver("foamer", "Douser", preset.hybrid);
+export const mizzler = makeOver("focal", "Mizzler", preset.hybrid);
+export const suds = makeOver("frother", "Suds", preset.hybrid);
+export const contaminator = makeOver("jalopy", "Contaminator", preset.hybrid);
+export const matchlock = makeOver("musket", "Matchlock", preset.hybrid);
+export const flexedHybrid = makeOver("pentaShot", "Flexed Hybrid", preset.hybrid);
+export const humidifier = makeOver("redistributor", "Humidifier", preset.hybrid);
+export const assistant = makeOver("single", "Assistant", preset.hybrid);
+export const smearer = makeOver("spreadshot", "Smearer", preset.hybrid);
+export const triprid = makeOver("triplet", "Triprid", preset.hybrid);
 
 export const actuary = {
     PARENT: "genericHealer",
     LABEL: "Actuary",
-    BODY: minigun.BODY,
+    BODY: tanks.minigun.BODY,
     GUNS: weaponStack([
         {
             POSITION: {
@@ -2295,7 +2341,7 @@ export const adderall = {
     LABEL: "Adderall",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: brisker.BODY,
+    BODY: tanks.brisker.BODY,
     GUNS: [
         {
             POSITION: {
@@ -2329,7 +2375,7 @@ export const addict = {
     LABEL: "Addict",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: junkie.BODY,
+    BODY: tanks.junkie.BODY,
     GUNS: [
         {
             POSITION: {
@@ -2367,7 +2413,7 @@ export const adrenaline = {
     STAT_NAMES: statnames.drone,
     SHAPE: 4,
     MAX_CHILDREN: 15,
-    BODY: overdose.BODY,
+    BODY: tanks.overdose.BODY,
     GUNS: weaponArray([
         {
             POSITION: {
@@ -2552,7 +2598,7 @@ export const bentFlankDouble = makeFlank({
                 TYPE: "bullet"
             }
         },
-        ...tripleShot.GUNS
+        ...tanks.tripleShot.GUNS
     ]
 }, 2, "Bent Flank Double", { extraStats: [g.doubleTwin] });
 export const bentTriple = makeFlank("tripleShot", 3, "Bent Triple", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
@@ -2560,7 +2606,7 @@ export const bracer = {
     PARENT: "genericTank",
     LABEL: "Bracer",
     DANGER: 8,
-    BODY: nailgun.BODY,
+    BODY: tanks.nailgun.BODY,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -2615,7 +2661,7 @@ export const briskseer = {
     LABEL: "Briskseer",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: dopeseer.BODY,
+    BODY: tanks.dopeseer.BODY,
     GUNS: weaponMirror([
         {
             POSITION: {
@@ -2746,7 +2792,7 @@ export const circulator = {
     LABEL: "Circulator",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: issuer.BODY,
+    BODY: tanks.issuer.BODY,
     GUNS: [
         {
             POSITION: {
@@ -2876,7 +2922,7 @@ export const coordinator = {
     PARENT: "genericTank",
     LABEL: "Coordinator",
     STAT_NAMES: statnames.drone,
-    BODY: director.BODY,
+    BODY: tanks.director.BODY,
     GUNS: [
         {
             POSITION: {
@@ -2913,8 +2959,8 @@ export const conductor = {
     STAT_NAMES: statnames.drone,
     SHAPE: 4,
     MAX_CHILDREN: 15,
-    BODY: underseer.BODY,
-    INVISIBLE: manager.INVISIBLE,
+    BODY: tanks.underseer.BODY,
+    INVISIBLE: tanks.manager.INVISIBLE,
     GUNS: weaponArray({
         POSITION: {
             LENGTH: 5,
@@ -2943,7 +2989,7 @@ export const conjurer = {
     STAT_NAMES: statnames.necro,
     SHAPE: 6,
     MAX_CHILDREN: 15,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     ...preset.placeholder,
     GUNS: weaponArray([
         {
@@ -2990,7 +3036,6 @@ export const consolidation = {
     }, 4)
 };
 export const integratordrive = makeDrive("integrator");
-export const autoIntegrator = makeAuto("integrator");
 export const overangle = makeDope("triAngle", "Overangle", { angle: 90 });
 export const pug = makeDope("fighter", "Pug", { ...preset.hybrid, renderBehind: true });
 export const skater = makeDope("surfer", "Skater", { ...preset.hybrid, renderBehind: true });
@@ -3000,7 +3045,7 @@ export const assimilator = {
     LABEL: "Assimilator",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: triAngle.BODY,
+    BODY: tanks.triAngle.BODY,
     GUNS: [
         {
             POSITION: {
@@ -3043,7 +3088,7 @@ export const assimilator = {
                 ANGLE: 180
             }
         },
-        ...triAngle.GUNS
+        ...tanks.triAngle.GUNS
     ]
 };
 export const consolidator = {
@@ -3051,7 +3096,7 @@ export const consolidator = {
     LABEL: "Consolidator",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: triAngle.BODY,
+    BODY: tanks.triAngle.BODY,
     GUNS: [
         {
             POSITION: {
@@ -3089,7 +3134,7 @@ export const consolidator = {
                 ANGLE: 180
             }
         },
-        ...triAngle.GUNS
+        ...tanks.triAngle.GUNS
     ]
 };
 export const hightailer = {
@@ -3097,7 +3142,7 @@ export const hightailer = {
     LABEL: "Hightailer",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: booster.BODY,
+    BODY: tanks.booster.BODY,
     GUNS: [
         {
             POSITION: {
@@ -3127,7 +3172,7 @@ export const hightailer = {
             }
         },
 
-        ...booster.GUNS
+        ...tanks.booster.GUNS
     ]
 };
 export const controller = {
@@ -3135,8 +3180,8 @@ export const controller = {
     LABEL: "Controller",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: manager.BODY,
-    INVISIBLE: manager.INVISIBLE,
+    BODY: tanks.manager.BODY,
+    INVISIBLE: tanks.manager.INVISIBLE,
     TOOLTIP: preset.tooltip.invisible,
     GUNS: [
         {
@@ -3235,7 +3280,7 @@ export const cozen = makeAuto(makeFlank({
                 TYPE: "bullet"
             }
         },
-        ...trapper.GUNS
+        ...tanks.trapper.GUNS
     ]
 }, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Cozen");
 export const custodian = makeGuard("single", "Custodian");
@@ -3306,7 +3351,7 @@ export const darkmatter = {
     STAT_NAMES: statnames.necro,
     SHAPE: 4,
     MAX_CHILDREN: 14,
-    BODY: necromancer.BODY,
+    BODY: tanks.necromancer.BODY,
     GUNS: weaponArray([
         {
             POSITION: {
@@ -3515,7 +3560,7 @@ export const doubleFlankGunner = {
                 }
             }
         ], 2),
-        ...doubleGunner.GUNS
+        ...tanks.doubleGunner.GUNS
     ]
 };
 export const doubleSpreadshot = makeFlank({
@@ -3740,7 +3785,7 @@ export const ethereal = {
     STAT_NAMES: statnames.necro,
     SHAPE: 4,
     MAX_CHILDREN: 20,
-    BODY: maleficitor.BODY,
+    BODY: tanks.maleficitor.BODY,
     GUNS: [
         {
             POSITION: {
@@ -3886,8 +3931,8 @@ export const handler = {
     LABEL: "Handler",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: spawner.BODY,
-    INVISIBLE: manager.INVISIBLE,
+    BODY: tanks.spawner.BODY,
+    INVISIBLE: tanks.manager.INVISIBLE,
     GUNS: [
         {
             POSITION: {
@@ -3933,7 +3978,7 @@ export const hastener = {
     SHAPE: 5,
     SIZE: 11.5,
     STAT_NAMES: statnames.drone,
-    BODY: pentaseer.BODY,
+    BODY: tanks.pentaseer.BODY,
     GUNS: weaponMirror([
         {
             POSITION: {
@@ -4308,7 +4353,7 @@ export const hipwatch = {
     PARENT: "genericTank",
     LABEL: "Hipwatch",
     DANGER: 8,
-    GUNS: doubleTwin.GUNS,
+    GUNS: tanks.doubleTwin.GUNS,
     TURRETS: weaponArray({
         TYPE: ["autoTankGun", { INDEPENDENT: true }],
         POSITION: {
@@ -4323,7 +4368,7 @@ export const honchostorm = makeStorm("honcho");
 export const injection = {
     PARENT: "genericHealer",
     LABEL: "Injection",
-    BODY: hunter.BODY,
+    BODY: tanks.hunter.BODY,
     GUNS: [
         {
             POSITION: {
@@ -4369,8 +4414,8 @@ export const inspector = {
     LABEL: "Inspector",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: overseer.BODY,
-    INVISIBLE: manager.INVISIBLE,
+    BODY: tanks.overseer.BODY,
+    INVISIBLE: tanks.manager.INVISIBLE,
     GUNS: weaponMirror({
         POSITION: {
             LENGTH: 5,
@@ -4393,7 +4438,7 @@ export const inspector = {
 export const intern = {
     PARENT: "genericHealer",
     LABEL: "Intern",
-    BODY: assassin.BODY,
+    BODY: tanks.assassin.BODY,
     GUNS: [
         {
             POSITION: {
@@ -4420,7 +4465,7 @@ export const leader = {
     LABEL: "Leader",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: manager.BODY,
+    BODY: tanks.manager.BODY,
     INVISIBLE: [0, 1],
     TOOLTIP: preset.tooltip.fullInvisible,
     GUNS: [
@@ -4452,8 +4497,8 @@ export const minister = {
     LABEL: "Minister",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: honcho.BODY,
-    INVISIBLE: manager.INVISIBLE,
+    BODY: tanks.honcho.BODY,
+    INVISIBLE: tanks.manager.INVISIBLE,
     GUNS: [
         {
             POSITION: {
@@ -4509,7 +4554,7 @@ export const octoTrapper = makeAuto(makeFlank("trapper", 8, "", { extraStats: [g
 export const ointment = {
     PARENT: "genericHealer",
     LABEL: "Ointment",
-    BODY: rifle.BODY,
+    BODY: tanks.rifle.BODY,
     GUNS: [
         {
             POSITION: {
@@ -4569,7 +4614,7 @@ export const orbitalStrike = {
 export const overdoubleGunner = makeOver({
     PARENT: "genericTank",
     DANGER: 7,
-    BODY: overgunner.BODY,
+    BODY: tanks.overgunner.BODY,
     GUNS: weaponArray([
         ...weaponMirror({
             POSITION: {
@@ -4600,7 +4645,7 @@ export const parasite = {
     NECRO: [0],
     SIZE: 11.5,
     STAT_NAMES: statnames.necro,
-    BODY: infestor.BODY,
+    BODY: tanks.infestor.BODY,
     GUNS: weaponArray(weaponMirror([
         {
             POSITION: {
@@ -4745,7 +4790,7 @@ export const refuge = makeAuto({
     PARENT: "genericTank",
     DANGER: 7,
     STAT_NAMES: statnames.mixed,
-    BODY: cruiser.BODY,
+    BODY: tanks.cruiser.BODY,
     GUNS: [
         ...weaponArray([
             {
@@ -4817,7 +4862,7 @@ export const sailor = {
     DANGER: 8,
     FACING_TYPE: "locksFacing",
     STAT_NAMES: statnames.swarm,
-    BODY: mosey.BODY,
+    BODY: tanks.mosey.BODY,
     GUNS: weaponMirror([
         {
             POSITION: {
@@ -4880,7 +4925,7 @@ export const scrimmer = {
     PARENT: "genericTank",
     LABEL: "Scrimmer",
     DANGER: 8,
-    BODY: triAngle.BODY,
+    BODY: tanks.triAngle.BODY,
     TURRETS: [
         {
             POSITION: {
@@ -4903,7 +4948,7 @@ export const scrimmer = {
             TYPE: "autoTankGun"
         }
     ],
-    GUNS: triAngle.GUNS
+    GUNS: tanks.triAngle.GUNS
 };
 export const scuffler = makeFlank({
     PARENT: "genericTank",
@@ -4963,7 +5008,7 @@ export const sharpshooter = {
     PARENT: "genericTank",
     LABEL: "Sharpshooter",
     DANGER: 8,
-    BODY: sniper.BODY,
+    BODY: tanks.sniper.BODY,
     GUNS: [
         {
             POSITION: {
@@ -5037,8 +5082,8 @@ export const superintendent = {
     DANGER: 8,
     FACING_TYPE: "locksFacing",
     STAT_NAMES: statnames.swarm,
-    BODY: cruiser.BODY,
-    INVISIBLE: manager.INVISIBLE,
+    BODY: tanks.cruiser.BODY,
+    INVISIBLE: tanks.manager.INVISIBLE,
     GUNS: weaponMirror({
         POSITION: {
             LENGTH: 9,
@@ -5100,7 +5145,7 @@ export const tempest_AR = {
     ], 6)
 };
 export const ternion = makeFlank("single", 3, "Ternion", { extraStats: [g.flankGuard] });
-ternion.BODY = flankGuard.BODY;
+ternion.BODY = tanks.flankGuard.BODY;
 export const tornado_AR = {
     PARENT: "genericTank",
     LABEL: "Tornado",
@@ -5539,7 +5584,7 @@ export const warkwawawark = {
                 }
             }
         ]),
-        ...warkwark.GUNS
+        ...tanks.warkwark.GUNS
     ]
 };
 export const whirlwind_AR = /*makeAuto(*/{
@@ -5695,54 +5740,6 @@ export const raider = makeBomber("bushwhacker", "Raider", { renderBehind: true }
 export const dh98 = makeBomber("gunnerTrapper", "DH.98");
 export const whizzer = makeBomber("peashooter", "Whizzer");
 
-export const kite = makeBird("assassin", "Kite", { bomber: true });
-export const bateleur = makeBird("eagle", "Bateleur", { bomber: true });
-export const marabou = makeBird({
-    PARENT: "genericTank",
-    DANGER: 8,
-    BODY: marksman.BODY,
-    GUNS: [
-        {
-            POSITION: {
-                LENGTH: 22,
-                WIDTH: 7,
-                ASPECT: -1.5
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
-                TYPE: "bullet"
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 7.5,
-                ASPECT: -1.5,
-                DELAY: 1 / 3
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 7.5 }]),
-                TYPE: "bullet"
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 18,
-                WIDTH: 8,
-                ASPECT: -1.5,
-                DELAY: 2 / 3
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 8 }]),
-                TYPE: "bullet"
-            }
-        }
-    ]
-}, "Marabou", { bomber: true });
-export const katala = makeBird("pen", "Katala", { bomber: true });
-export const lapse = makeBird("tripleShot", "Lapse", { bomber: true });
-export const yatagarasu = makeBird("sprayer", "Yatagarasu", { bomber: true });
-
 // B 17 is tri trap guard bomber
 // Fleeter is quad angle bomber
 // Underminer is doper hybrid bomber
@@ -5771,7 +5768,7 @@ export const assaulter = {
                 }
             }
         ]),
-        ...bomber.GUNS
+        ...tanks.bomber.GUNS
     ]
 };
 export const blitz = {
@@ -5797,7 +5794,7 @@ export const blitz = {
                 }
             }
         ]),
-        ...bomber.GUNS
+        ...tanks.bomber.GUNS
     ]
 };
 export const rider = {
@@ -5823,7 +5820,7 @@ export const rider = {
                 STAT_CALCULATOR: "swarm"
             }
         }]),
-        ...bomber.GUNS
+        ...tanks.bomber.GUNS
     ]
 };
 
@@ -5987,7 +5984,7 @@ export const striker = {
                 LABEL: "Wing"
             }
         }),
-        ...bulwark.GUNS
+        ...tanks.bulwark.GUNS
     ]
 };
 
@@ -6001,7 +5998,7 @@ export const wizard = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 6,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponMirror([
             {
@@ -6095,7 +6092,7 @@ export const enigma = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 6,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -6147,7 +6144,7 @@ export const virtuoso = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 6,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponArray([
             {
@@ -6210,7 +6207,7 @@ export const brainiac = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 6,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: weaponArray({
         POSITION: {
             LENGTH: 14,
@@ -6229,7 +6226,7 @@ export const brainiac = {
             MAX_CHILDREN: 2
         }
     }, 3, { delayIncrement: 1 / 3 }),
-    TURRETS: architect.TURRETS
+    TURRETS: tanks.architect.TURRETS
 };
 
 export const einstein = {
@@ -6240,7 +6237,7 @@ export const einstein = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 6,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponArray({
             POSITION: {
@@ -6296,7 +6293,7 @@ export const maestro = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 6,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponArray({
             POSITION: {
@@ -6348,7 +6345,7 @@ export const oasis = makeAuto({
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 6,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponArray([
             {
@@ -6400,7 +6397,7 @@ export const scholar = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 7.5,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         {
             POSITION: {
@@ -6494,7 +6491,7 @@ export const exemplar = {
     NECRO: [0],
     SIZE: 11.5,
     STAT_NAMES: statnames.necro,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponArray([
             {
@@ -6549,7 +6546,7 @@ export const maven = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 6,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponArray({
             POSITION: {
@@ -6605,9 +6602,9 @@ export const flakturme = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 6,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
-        ...prodigy.GUNS,
+        ...tanks.prodigy.GUNS,
         ...weaponArray({
             POSITION: {
                 LENGTH: 9,
@@ -6632,7 +6629,7 @@ export const prodigyGuard = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 8,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponArray({
             POSITION: {
@@ -6716,7 +6713,7 @@ export const septaProdigy = {
     SIZE: 10.5,
     STAT_NAMES: statnames.mixed,
     SHAPE: 7.5,
-    BODY: underseer.BODY,
+    BODY: tanks.underseer.BODY,
     GUNS: [
         ...weaponArray([
             {
@@ -6778,113 +6775,113 @@ export const septaProdigy = {
 };
 // Existing Upgrade Management
 removeUpgrades("twin", 3, ["bulwark"]);
-
-director.UPGRADES_TIER_2.push("directordrive", "honcho", "doper");
-machineGun.UPGRADES_TIER_2.push("diesel", "machineTrapper");
-trapper.UPGRADES_TIER_2.push("pen", "mech", "machineTrapper", "wark");
-twin.UPGRADES_TIER_2.push("wark");
-
-artillery.UPGRADES_TIER_3.push("queller"/*, "forger"*/, "force", "autoArtillery"/*, "foctillery", "discharger"*/);
-assassin.UPGRADES_TIER_3.push("hitman", "sniper3", "enforcer", "courser");
-auto3.UPGRADES_TIER_3.push("sniper3", "crowbar", "autoAuto3", "combo");
-builder.UPGRADES_TIER_3.push(/*"forger", "stall", */"fashioner"/*, "charger"*/);
-cruiser.UPGRADES_TIER_3.push("productionist", "cruiserdrive", "hangar", "zipper", "baltimore", "mosey");
-destroyer.UPGRADES_TIER_3.push("megaTrapper", "queller", "autoDestroyer"/*, "hurler", "slinker"*/);
 removeUpgrades("director", 3, ["bigCheese"]);
-doubleTwin.UPGRADES_TIER_3.push("doubleFlankTwin", "doubleGunner", "warkwark");
-gunner.UPGRADES_TIER_3.push("buttbuttin", "blower", "rimfire", "volley", "doubleGunner", "bentGunner", "equalizer", "corvette");
 removeUpgrades("healer", 3, ["ambulance", "surgeon", "paramedic"]);
-healer.UPGRADES_TIER_3.push(/*"scientist", "nurse", */"triHealer"/*, "analyzer", "psychiatrist", "soother"*/);
-hexaTank.UPGRADES_TIER_3.push("autoHexaTank", "mingler", "combo");
-hunter.UPGRADES_TIER_3.push("autoHunter"/*, "megaHunter"*/, "prober", "courser");
-launcher.UPGRADES_TIER_3.push("rocketeer"/*, "pitcher", "cluster", "projector"*/, "heaver", "autoLauncher"/*, "hurler", "inception"*/);
-minigun.UPGRADES_TIER_3.push(/*"taser", "zipper", */"bentMinigun", "autoMinigun"/*, "widget"*/);
-overseer.UPGRADES_TIER_3.push("captain", "foreman", "dopeseer");
-pounder.UPGRADES_TIER_3.push("subverter", "deathStar");
-rifle.UPGRADES_TIER_3.push("autoRifle", "enforcer", "prober");
-smasher.UPGRADES_TIER_3.push(/*"banger", "drifter"*/);
-sniper.UPGRADES_TIER_3.push("railgun");
-spawner.UPGRADES_TIER_3.push("megaSpawner", "productionist", "spawnerdrive", "captain", "hangar", "laborer", "foundry", "issuer");
-sprayer.UPGRADES_TIER_3.push("frother", "foamer", "shower", "autoSprayer");
-trapGuard.UPGRADES_TIER_3.push("peashooter"/*, "incarcerator", "mechGuard"*/, "autoTrapGuard"/*, "machineGuard", "triTrapGuard"*/);
-triAngle.UPGRADES_TIER_3.push(/*"cockatiel",*/"integrator", "defect", "quadAngle");
-triTrapper.UPGRADES_TIER_3.push(/*"triPen", "triMech", "triMachine", "triTrapGuard"*/);
-tripleShot.UPGRADES_TIER_3.push("splitShot", "autoTripleShot", "bentGunner", "bentMinigun", "defect", "waarrk");
-underseer.UPGRADES_TIER_3.push("autoUnderseer", "underdrive", "pentaseer", "prodigy", "overdose");
 
-artillery.UPGRADES_TIER_4 = [/*"blare", "erne"*/];
-assassin.UPGRADES_TIER_4 = [/*"executor", "finger"*/];
-auto4.UPGRADES_TIER_4 = [/*"auto6", "batter4", */"autoAuto4"/*, "wraith", "volley4", "chisel"*/, "trove"];
-auto5.UPGRADES_TIER_4 = [/*"auto7", "mega5", "auto6", "spectre", "sniper5", "pryer", */"autoAuto5"];
-autoDouble.UPGRADES_TIER_4 = ["megaAutoDouble", "tripleAutoDouble", "autoTriple", "autoHewnDouble", "autoBentDouble", "autoDoubleFlank", "autoDoubleGunner", "autoWarkwark"];
-banshee.UPGRADES_TIER_4 = [/*"spectre", "spirit", "wraith", "phantom", */"autoBanshee"/*, "revenant"*/, "bansheedrive"/*, "shade"*/];
-battleship.UPGRADES_TIER_4 = ["autoBattleship"];
-bentDouble.UPGRADES_TIER_4 = ["bentTriple", "flexedDouble", "autoBentDouble", "doubleTriplet", "cleft", "doubleSpreadshot", "bentFlankDouble", "bentDoubleGunner", "bentDoubleMinigun", "splitDouble", "waarrkwaarrk"];
-bentHybrid.UPGRADES_TIER_4 = ["flexedHybrid", "smearer"/*, "splitHybrid"*/, "autoBentHybrid"/*, "spambrid", "junker"*/, "triprid"/*, "bentCatcher"*/];
-bigCheese.UPGRADES_TIER_4 = ["autoBigCheese"];
-bomber.UPGRADES_TIER_4 = ["blockbuster", "shiver", "striker", "dh98", "raider", "blitz", "assaulter", "autoBomber", "rider", "whizzer", "nuker", "bolter", "b17", "fleeter", "underminer", "kite", "bateleur", "marabou", "katala", "lapse", "yatagarasu"];
-builder.UPGRADES_TIER_4 = [/*"blockade"*/];
-bushwhacker.UPGRADES_TIER_4 = ["autoBushwhacker"];
-buttbuttin.UPGRADES_TIER_4 = [/*"baton", */"marine", "harpy", "tailer"/*, "fang", "barber"*/, "mercenary", "autoButtbuttin"/*, "armament", "sifter"*/];
-bulwark.UPGRADES_TIER_4 = ["autoBulwark"];
-carrier.UPGRADES_TIER_4 = ["autoCarrier"];
-commander.UPGRADES_TIER_4 = ["autoCommander"];
-cruiser.UPGRADES_TIER_4 = ["superintendent"];
-cyclone.UPGRADES_TIER_4 = ["tornado_AR", "dustStorm", "autoCyclone", "tempest_AR", "gale", "whirlwind_AR", "trove"];
-deadeye.UPGRADES_TIER_4 = [];
-deathStar.UPGRADES_TIER_4 = ["demise", "designer", "orbitalStrike", "autoDeathStar", "unity", "ruination", "tornado_AR", "sequence"];
-destroyer.UPGRADES_TIER_4 = [/*"harrier", "toppler"*/];
-director.UPGRADES_TIER_4 = ["coordinator"];
-doubleTwin.UPGRADES_TIER_4 = ["doubleDual", "doubleMusket", "overdoubleTwin"];
-dual.UPGRADES_TIER_4 = [/*"threefold", */"doubleDual", /*"heat",*/ "canvasser", "ravisher"/*, "megaDual", "shark", "nimrod_AR"*/, "autoDual"/*, "bifold", "dyadic", "arrogater"*/];
-factory.UPGRADES_TIER_4 = ["autoFactory"];
-falcon.UPGRADES_TIER_4 = ["autoFalcon"];
-fighter.UPGRADES_TIER_4 = [/*"boxer", "brawler", "sparrow", "blitz", */"autoFighter", /*"strider", "griffin", "shocker", "cockatoo", "pug", "mangle", */"scrimmer"];
-flankGuard.UPGRADES_TIER_4 = ["ternion"];
-focal.UPGRADES_TIER_4 = ["central", "mizzler", "fenghuang", "autoFocal"];
-fortress.UPGRADES_TIER_4 = ["autoFortress"];
-fork.UPGRADES_TIER_4 = [];
-gunner.UPGRADES_TIER_4 = ["dam"];
-healer.UPGRADES_TIER_4 = [/*"renovater", */"physician"];
-hewnDouble.UPGRADES_TIER_4 = ["hewnTriple", "autoHewnDouble", "cleft", "skewnDouble", "hewnFlankDouble", "hewnGunner", "warkwawarkrk", "striker"];
-hexaTank.UPGRADES_TIER_4 = ["tripleFlankTwin", "canvasser"];
-hexaTrapper.UPGRADES_TIER_4 = ["megaHexaTrapper", "tripleHexaTrapper", "hexaMachine", "octoTrapper", "designer", "cozen", "refuge", "coop", "hexaMech", "hexaTrapGuard", "oasis"];
-hunter.UPGRADES_TIER_4 = [/*"butcher", "reverberator"*/];
-infestor.UPGRADES_TIER_4 = ["autoInfestor"];
-integrator.UPGRADES_TIER_4 = ["overangle", "assimilator", "integratordrive", "consolidator", "pug", "hightailer", "autoIntegrator", "skater", "conformer", "underminer"];
-launcher.UPGRADES_TIER_4 = [/*"seriemas", "supplant", "pumper"*/];
-machineGun.UPGRADES_TIER_4 = ["gadgetGun"];
-maleficitor.UPGRADES_TIER_4 = ["autoMaleficitor"];
-manager.UPGRADES_TIER_4 = ["leader", "inspector", "superintendent", "conductor", "handler", "minister", "managerdrive", "autoManager", "controller"];
-medic.UPGRADES_TIER_4 = ["intern", "ointment", "injection", "actuary"];
-mega3.UPGRADES_TIER_4 = [/*"ultra3", "queller3", "hurler3", "slinker3", "mega5", "volley4", "spirit", "crank", */"autoMega3", "sequence"];
-minigun.UPGRADES_TIER_4 = [/*"tommy", "machgun"*/];
-musket.UPGRADES_TIER_4 = ["doubleMusket"/*, "flintlock", "arbalest"*/, "matchlock", "autoMusket"/*, "duelist", "bifold"*/];
-nailgun.UPGRADES_TIER_4 = ["overnailer", "autoNailgun"];
-necromancer.UPGRADES_TIER_4 = ["autoNecromancer"];
-nimrod.UPGRADES_TIER_4 = [];
-octoTank.UPGRADES_TIER_4 = ["decaTank", "tempest_AR", "gale", "octoTrapper", "demise", "autoOctoTank", "consolidation"];
-overdrive.UPGRADES_TIER_4 = ["tyrant", "overtrapperdrive", "overgunnerdrive", "bansheedrive", "autoOverdrive", "instructor", "overstorm", "foredrive", "dopeseerdrive"];
-overlord.UPGRADES_TIER_4 = ["autoOverlord"];
-overseer.UPGRADES_TIER_4 = ["inspector"];
-overtrapper.UPGRADES_TIER_4 = ["battletrapper", "captrapper", "foretrapper"];
-pounder.UPGRADES_TIER_4 = ["bruiser"];
-prodigy.UPGRADES_TIER_4 = ["wizard", "enigma", "virtuoso", "brainiac", "polymath", "einstein", "maestro", "oasis", "scholar", "exemplar", "maven", "flakturme"];
-revolver.UPGRADES_TIER_4 = [];
-rifle.UPGRADES_TIER_4 = ["ransacker"/*, "thunderclap"*/];
-single.UPGRADES_TIER_4 = ["duo", "sharpshooter", "gadgetGun", "ternion", "coordinator", "bruiser", "tricker", "mono", "avian", "custodian", "assistant", "autoSingle"];
-sniper.UPGRADES_TIER_4 = ["sharpshooter"];
-spawner.UPGRADES_TIER_4 = ["handler"];
-sprayer.UPGRADES_TIER_4 = [/*"stauncher"*/];
-stalker.UPGRADES_TIER_4 = ["autoStalker"];
-streamliner.UPGRADES_TIER_4 = ["autoStreamliner"];
-trapGuard.UPGRADES_TIER_4 = [/*"garrison", "maw", "overtrapGuard", */"custodian"];
-trapper.UPGRADES_TIER_4 = ["megaTrapper"/*, "sawedOff"*/, "tricker"];
-triAngle.UPGRADES_TIER_4 = ["avian"/*, "raven"*/, "phoenix"/*, "shoebill"*/];
-triTrapper.UPGRADES_TIER_4 = [/*"triBarricade", "triMegaTrapper", "warkwarkwark"*/];
-tripleTwin.UPGRADES_TIER_4 = ["quadTwin", "autoTriple", "bentTriple", "hewnTriple", "tripleFlankTwin", "tripleGunner", "warkwarkwark"];
-twin.UPGRADES_TIER_4 = ["duo"];
-underseer.UPGRADES_TIER_4 = ["conductor", "conjurer"];
+tanks.director.UPGRADES_TIER_2.push("directordrive", "honcho", "doper");
+tanks.machineGun.UPGRADES_TIER_2.push("diesel", "machineTrapper");
+tanks.trapper.UPGRADES_TIER_2.push("pen", "mech", "machineTrapper", "wark");
+tanks.twin.UPGRADES_TIER_2.push("wark");
+
+tanks.artillery.UPGRADES_TIER_3.push("queller"/*, "forger"*/, "force", "autoArtillery"/*, "foctillery", "discharger"*/);
+tanks.assassin.UPGRADES_TIER_3.push("hitman", "sniper3", "enforcer", "courser");
+tanks.auto3.UPGRADES_TIER_3.push("sniper3", "crowbar", "autoAuto3", "combo");
+tanks.builder.UPGRADES_TIER_3.push(/*"forger", "stall", */"fashioner"/*, "charger"*/);
+tanks.cruiser.UPGRADES_TIER_3.push("productionist", "cruiserdrive", "hangar", "zipper", "baltimore", "mosey");
+tanks.destroyer.UPGRADES_TIER_3.push("megaTrapper", "queller", "autoDestroyer"/*, "hurler", "slinker"*/);
+tanks.doubleTwin.UPGRADES_TIER_3.push("doubleFlankTwin", "doubleGunner", "warkwark");
+tanks.gunner.UPGRADES_TIER_3.push("buttbuttin", "blower", "rimfire", "volley", "doubleGunner", "bentGunner", "equalizer", "corvette");
+tanks.healer.UPGRADES_TIER_3.push(/*"scientist", "nurse", */"triHealer"/*, "analyzer", "psychiatrist", "soother"*/);
+tanks.hexaTank.UPGRADES_TIER_3.push("autoHexaTank", "mingler", "combo");
+tanks.hunter.UPGRADES_TIER_3.push("autoHunter"/*, "megaHunter"*/, "prober", "courser");
+tanks.launcher.UPGRADES_TIER_3.push("rocketeer"/*, "pitcher", "cluster", "projector"*/, "heaver", "autoLauncher"/*, "hurler", "inception"*/);
+tanks.minigun.UPGRADES_TIER_3.push(/*"taser", "zipper", */"bentMinigun", "autoMinigun"/*, "widget"*/);
+tanks.overseer.UPGRADES_TIER_3.push("captain", "foreman", "dopeseer");
+tanks.pounder.UPGRADES_TIER_3.push("subverter", "deathStar");
+tanks.rifle.UPGRADES_TIER_3.push("autoRifle", "enforcer", "prober");
+tanks.smasher.UPGRADES_TIER_3.push(/*"banger", "drifter"*/);
+tanks.sniper.UPGRADES_TIER_3.push("railgun");
+tanks.spawner.UPGRADES_TIER_3.push("megaSpawner", "productionist", "spawnerdrive", "captain", "hangar", "laborer", "foundry", "issuer");
+tanks.sprayer.UPGRADES_TIER_3.push("frother", "foamer", "shower", "autoSprayer");
+tanks.trapGuard.UPGRADES_TIER_3.push("peashooter"/*, "incarcerator", "mechGuard"*/, "autoTrapGuard"/*, "machineGuard", "triTrapGuard"*/);
+tanks.triAngle.UPGRADES_TIER_3.push(/*"cockatiel",*/"integrator", "defect", "quadAngle");
+tanks.triTrapper.UPGRADES_TIER_3.push(/*"triPen", "triMech", "triMachine", "triTrapGuard"*/);
+tanks.tripleShot.UPGRADES_TIER_3.push("splitShot", "autoTripleShot", "bentGunner", "bentMinigun", "defect", "waarrk");
+tanks.underseer.UPGRADES_TIER_3.push("autoUnderseer", "underdrive", "pentaseer", "prodigy", "overdose");
+
+tanks.artillery.UPGRADES_TIER_4 = [/*"blare", "erne"*/];
+tanks.assassin.UPGRADES_TIER_4 = [/*"executor", "finger"*/];
+tanks.auto4.UPGRADES_TIER_4 = [/*"auto6", "batter4", */"autoAuto4"/*, "wraith", "volley4", "chisel"*/, "trove"];
+tanks.auto5.UPGRADES_TIER_4 = [/*"auto7", "mega5", "auto6", "spectre", "sniper5", "pryer", */"autoAuto5"];
+tanks.autoDouble.UPGRADES_TIER_4 = ["megaAutoDouble", "tripleAutoDouble", "autoTriple", "autoHewnDouble", "autoBentDouble", "autoDoubleFlank", "autoDoubleGunner", "autoWarkwark"];
+tanks.banshee.UPGRADES_TIER_4 = [/*"spectre", "spirit", "wraith", "phantom", */"autoBanshee"/*, "revenant"*/, "bansheedrive"/*, "shade"*/];
+tanks.battleship.UPGRADES_TIER_4 = ["autoBattleship"];
+tanks.bentDouble.UPGRADES_TIER_4 = ["bentTriple", "flexedDouble", "autoBentDouble", "doubleTriplet", "cleft", "doubleSpreadshot", "bentFlankDouble", "bentDoubleGunner", "bentDoubleMinigun", "splitDouble", "waarrkwaarrk"];
+tanks.bentHybrid.UPGRADES_TIER_4 = ["flexedHybrid", "smearer"/*, "splitHybrid"*/, "autoBentHybrid"/*, "spambrid", "junker"*/, "triprid"/*, "bentCatcher"*/];
+tanks.bigCheese.UPGRADES_TIER_4 = ["autoBigCheese"];
+tanks.bomber.UPGRADES_TIER_4 = ["blockbuster", "shiver", "striker", "dh98", "raider", "blitz", "assaulter", "autoBomber", "rider", "whizzer", "nuker", "bolter", "b17", "fleeter", "underminer", "kite", "bateleur", "marabou", "katala", "lapse", "yatagarasu"];
+tanks.builder.UPGRADES_TIER_4 = [/*"blockade"*/];
+tanks.bushwhacker.UPGRADES_TIER_4 = ["autoBushwhacker"];
+tanks.buttbuttin.UPGRADES_TIER_4 = [/*"baton", */"marine", "harpy", "tailer"/*, "fang", "barber"*/, "mercenary", "autoButtbuttin"/*, "armament", "sifter"*/];
+tanks.bulwark.UPGRADES_TIER_4 = ["autoBulwark"];
+tanks.carrier.UPGRADES_TIER_4 = ["autoCarrier"];
+tanks.commander.UPGRADES_TIER_4 = ["autoCommander"];
+tanks.cruiser.UPGRADES_TIER_4 = ["superintendent"];
+tanks.cyclone.UPGRADES_TIER_4 = ["tornado_AR", "dustStorm", "autoCyclone", "tempest_AR", "gale", "whirlwind_AR", "trove"];
+tanks.deadeye.UPGRADES_TIER_4 = [];
+tanks.deathStar.UPGRADES_TIER_4 = ["demise", "designer", "orbitalStrike", "autoDeathStar", "unity", "ruination", "tornado_AR", "sequence"];
+tanks.destroyer.UPGRADES_TIER_4 = [/*"harrier", "toppler"*/];
+tanks.director.UPGRADES_TIER_4 = ["coordinator"];
+tanks.doubleTwin.UPGRADES_TIER_4 = ["doubleDual", "doubleMusket", "overdoubleTwin"];
+tanks.dual.UPGRADES_TIER_4 = [/*"threefold", */"doubleDual", /*"heat",*/ "canvasser", "ravisher"/*, "megaDual", "shark", "nimrod_AR"*/, "autoDual"/*, "bifold", "dyadic", "arrogater"*/];
+tanks.factory.UPGRADES_TIER_4 = ["autoFactory"];
+tanks.falcon.UPGRADES_TIER_4 = ["autoFalcon"];
+tanks.fighter.UPGRADES_TIER_4 = [/*"boxer", "brawler", "sparrow", "blitz", */"autoFighter", /*"strider", "griffin", "shocker", "cockatoo", "pug", "mangle", */"scrimmer"];
+tanks.flankGuard.UPGRADES_TIER_4 = ["ternion"];
+tanks.focal.UPGRADES_TIER_4 = ["central", "mizzler", "fenghuang", "autoFocal"];
+tanks.fortress.UPGRADES_TIER_4 = ["autoFortress"];
+tanks.fork.UPGRADES_TIER_4 = [];
+tanks.gunner.UPGRADES_TIER_4 = ["dam"];
+tanks.healer.UPGRADES_TIER_4 = [/*"renovater", */"physician"];
+tanks.hewnDouble.UPGRADES_TIER_4 = ["hewnTriple", "autoHewnDouble", "cleft", "skewnDouble", "hewnFlankDouble", "hewnGunner", "warkwawarkrk", "striker"];
+tanks.hexaTank.UPGRADES_TIER_4 = ["tripleFlankTwin", "canvasser"];
+tanks.hexaTrapper.UPGRADES_TIER_4 = ["megaHexaTrapper", "tripleHexaTrapper", "hexaMachine", "octoTrapper", "designer", "cozen", "refuge", "coop", "hexaMech", "hexaTrapGuard", "oasis"];
+tanks.hunter.UPGRADES_TIER_4 = [/*"butcher", "reverberator"*/];
+tanks.infestor.UPGRADES_TIER_4 = ["autoInfestor"];
+tanks.integrator.UPGRADES_TIER_4 = ["overangle", "assimilator", "integratordrive", "consolidator", "pug", "hightailer", "autoIntegrator", "skater", "conformer", "underminer"];
+tanks.launcher.UPGRADES_TIER_4 = [/*"seriemas", "supplant", "pumper"*/];
+tanks.machineGun.UPGRADES_TIER_4 = ["gadgetGun"];
+tanks.maleficitor.UPGRADES_TIER_4 = ["autoMaleficitor"];
+tanks.manager.UPGRADES_TIER_4 = ["leader", "inspector", "superintendent", "conductor", "handler", "minister", "managerdrive", "autoManager", "controller"];
+tanks.medic.UPGRADES_TIER_4 = ["intern", "ointment", "injection", "actuary"];
+tanks.mega3.UPGRADES_TIER_4 = [/*"ultra3", "queller3", "hurler3", "slinker3", "mega5", "volley4", "spirit", "crank", */"autoMega3", "sequence"];
+tanks.minigun.UPGRADES_TIER_4 = [/*"tommy", "machgun"*/];
+tanks.musket.UPGRADES_TIER_4 = ["doubleMusket"/*, "flintlock", "arbalest"*/, "matchlock", "autoMusket"/*, "duelist", "bifold"*/];
+tanks.nailgun.UPGRADES_TIER_4 = ["overnailer", "autoNailgun"];
+tanks.necromancer.UPGRADES_TIER_4 = ["autoNecromancer"];
+tanks.nimrod.UPGRADES_TIER_4 = [];
+tanks.octoTank.UPGRADES_TIER_4 = ["decaTank", "tempest_AR", "gale", "octoTrapper", "demise", "autoOctoTank", "consolidation"];
+tanks.overdrive.UPGRADES_TIER_4 = ["tyrant", "overtrapperdrive", "overgunnerdrive", "bansheedrive", "autoOverdrive", "instructor", "overstorm", "foredrive", "dopeseerdrive"];
+tanks.overlord.UPGRADES_TIER_4 = ["autoOverlord"];
+tanks.overseer.UPGRADES_TIER_4 = ["inspector"];
+tanks.overtrapper.UPGRADES_TIER_4 = ["battletrapper", "captrapper", "foretrapper"];
+tanks.pounder.UPGRADES_TIER_4 = ["bruiser"];
+tanks.prodigy.UPGRADES_TIER_4 = ["wizard", "enigma", "virtuoso", "brainiac", "polymath", "einstein", "maestro", "oasis", "scholar", "exemplar", "maven", "flakturme"];
+tanks.revolver.UPGRADES_TIER_4 = [];
+tanks.rifle.UPGRADES_TIER_4 = ["ransacker"/*, "thunderclap"*/];
+tanks.single.UPGRADES_TIER_4 = ["duo", "sharpshooter", "gadgetGun", "ternion", "coordinator", "bruiser", "tricker", "mono", "avian", "custodian", "assistant", "autoSingle"];
+tanks.sniper.UPGRADES_TIER_4 = ["sharpshooter"];
+tanks.spawner.UPGRADES_TIER_4 = ["handler"];
+tanks.sprayer.UPGRADES_TIER_4 = [/*"stauncher"*/];
+tanks.stalker.UPGRADES_TIER_4 = ["autoStalker"];
+tanks.streamliner.UPGRADES_TIER_4 = ["autoStreamliner"];
+tanks.trapGuard.UPGRADES_TIER_4 = [/*"garrison", "maw", "overtrapGuard", */"custodian"];
+tanks.trapper.UPGRADES_TIER_4 = ["megaTrapper"/*, "sawedOff"*/, "tricker"];
+tanks.triAngle.UPGRADES_TIER_4 = ["avian"/*, "raven"*/, "phoenix"/*, "shoebill"*/];
+tanks.triTrapper.UPGRADES_TIER_4 = [/*"triBarricade", "triMegaTrapper", "warkwarkwark"*/];
+tanks.tripleTwin.UPGRADES_TIER_4 = ["quadTwin", "autoTriple", "bentTriple", "hewnTriple", "tripleFlankTwin", "tripleGunner", "warkwarkwark"];
+tanks.twin.UPGRADES_TIER_4 = ["duo"];
+tanks.underseer.UPGRADES_TIER_4 = ["conductor", "conjurer"];
 
 if (Config.retrograde) {
     try {
@@ -6903,7 +6900,7 @@ if (!enable_missing_tanks) {
     //removeUpgrades("sniper", 2, ["marksman"]);
 
     removeUpgrades("assassin", 3, ["single"/*, "deadeye"*/]);
-    basic.UPGRADES_TIER_3 = ["single"];
+    tanks.basic.UPGRADES_TIER_3 = ["single"];
     //removeUpgrades("builder", 3, ["assembler"]);
     //removeUpgrades("hunter", 3, ["xHunter", "nimrod"]);
     //removeUpgrades("minigun", 3, ["vulture"]);
@@ -6934,13 +6931,3 @@ if (!fix_names) {
     megaHexaTrapper.LABEL = "Mega Hexa-Trapper";
     cobblerdrive.LABEL = "cobblerdrive";
 };
-
-if (free_tier_4) {
-    Object.keys(Class).forEach((type) => {
-        if (Class[type].UPGRADES_TIER_4) {
-            Class[type].UPGRADES_TIER_3 ??= [];
-            Class[type].UPGRADES_TIER_3.push(...Class[type].UPGRADES_TIER_4);
-            Class[type].UPGRADES_TIER_4 = [];
-        }
-    });
-}
