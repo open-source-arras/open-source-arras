@@ -2494,7 +2494,7 @@ export const ordnance = {
         }
     ]
 };
-export const overdrive = makeDrive("overseer", "Overdrive");
+export const overdrive = makeDrive(overseer, "Overdrive");
 export const overgunner = makeOver({
     PARENT: "genericTank",
     LABEL: "Gunner",

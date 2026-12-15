@@ -645,7 +645,6 @@ export function makeBird(type, name = -1, options = {}) {
     return output;
 }
 export function makeCap(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const widthOffset = options.widthOffset ?? 0;
@@ -730,7 +729,6 @@ export function makeCap(type, name = -1, options = {}) {
     return output;
 }
 export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const hat = projectile === "swarm" || projectile === "tinyMinion" || options.forceTriangleHat ? {
@@ -755,22 +753,24 @@ export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
             TYPE: Array.isArray(gun.PROPERTIES.TYPE) ? [...gun.PROPERTIES.TYPE] : gun.PROPERTIES.TYPE
         }
     }));
+    const cache = {};
     for (const gun of GUNS) {
         if (!gun.PROPERTIES?.TYPE) {
             continue;
         }
         const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeDrive`;
 
-        if (!Class[autoProjectile]) {
-            Class[autoProjectile] = makeAuto(projectile, `Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "droneAutoTurret", size: 9 });
+        // TODO: This is a very weird way of doing this???
+        if (!cache[autoProjectile]) {
+            cache[autoProjectile] = makeAuto(projectile, `Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "droneAutoTurret", size: 9 });
         }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
-            if (gun.PROPERTIES.TYPE[0] === projectile) {
-                gun.PROPERTIES.TYPE[0] = autoProjectile;
-            }
-        } else if (gun.PROPERTIES.TYPE === projectile) {
-            gun.PROPERTIES.TYPE = autoProjectile;
+            gun.PROPERTIES.TYPE = [gun.PROPERTIES.TYPE];
+        }
+
+        if (gun.PROPERTIES.TYPE[0] === projectile) {
+            gun.PROPERTIES.TYPE[0] = autoProjectile;
         }
     }
 
@@ -781,11 +781,13 @@ export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
         output.TURRETS = [hat];
     } else {
         output.TURRETS = [...type.TURRETS, hat];
-    };
+    }
+
     output.LABEL = name == -1 ? `${type.LABEL}drive` : output.LABEL = name;
     output.UPGRADE_LABEL = undefined;
     output.DANGER = type.DANGER ? type.DANGER + 1 : undefined;
-    return output;
+
+    return { output, ...cache };
 }
 export function makeFlank(type, count, name = -1, options = {}) {
     const output = dereference(type);
