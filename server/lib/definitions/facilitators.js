@@ -1004,7 +1004,6 @@ export function makeGunner(type, name = -1, options = {}) {
     return output;
 }
 export function makeOver(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const widthOffset = options.widthOffset ?? 0;
@@ -1064,8 +1063,6 @@ export function makeOver(type, name = -1, options = {}) {
     return output;
 }
 export function makeSnake(type, count = 2, name = -1, options = {}) {
-    type = ensureIsClass(type);
-
     const segment = dereference(type);
     segment.CAN_BE_ON_LEADERBOARD = false;
     segment.CLEAR_ON_MASTER_UPGRADE = true;
@@ -1123,7 +1120,6 @@ export function makeSnake(type, count = 2, name = -1, options = {}) {
     return output;
 }
 export function makeStorm(type, name = -1, projectile = "drone") {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const hat = projectile === "swarm" || projectile === "tinyMinion" ? {
@@ -1181,7 +1177,6 @@ export function makeStorm(type, name = -1, projectile = "drone") {
     return output;
 }
 export function makeVortex(type, name = -1, projectile = "drone") {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const hat = {
@@ -1232,7 +1227,6 @@ export function makeVortex(type, name = -1, projectile = "drone") {
     return output;
 }
 export function makeWhirlwind(type, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
     options.satellites ??= 4;
     const hat = [
@@ -1606,7 +1600,6 @@ export function makeCrasher(type) {
     });
 }
 export function makeLaby(type, tier, rarity, level, baseScale = 1) {
-    type = ensureIsClass(type);
     const usableSHAPE = Math.max(type.SHAPE, 3);
     const downscale = Math.cos(Math.PI / usableSHAPE);
     const healthMultiplier = Math.pow(5, level) - (level > 2 ? Math.pow(5, level) / Math.pow(5, level - 2) : 0);
@@ -1669,7 +1662,6 @@ export function makeLaby(type, tier, rarity, level, baseScale = 1) {
     };
 }
 export function makeRare(type, level) {
-    type = ensureIsClass(type);
     return {
         PARENT: "food",
         LABEL: `${["Shiny", "Legendary", "Shadow", "Rainbow", "Trans"][level]} ${type.LABEL}`,
@@ -1698,7 +1690,6 @@ export function makeRare(type, level) {
 }
 export function makeRelic(type, scale = 1, gem, SIZE, yBase = 8.25) {
     // Code by Damocles (albeit heavily modified because the math in the original didn't work LOL)
-    type = ensureIsClass(type);
     const relicCasing = {
         PARENT: "genericEntity",
         LABEL: "Relic Casing",
@@ -2100,7 +2091,6 @@ export class LayeredBoss {
 }
 
 export function makeDope(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     // const widthOffset = options.widthOffset ?? 0;
