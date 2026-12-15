@@ -143,24 +143,23 @@ export function skillSet(args) {
 
 // Upgrade Modifiers
 export function addUpgrades(type, tier, upgrades = [], options = {}) {
-    const name = ensureIsClass(type);
     const upgradeList = upgrades.map((x) => x + (options.suffix ?? ""));
     const index = options.index ?? -1;
 
-    if (name[`UPGRADES_TIER_${tier}`] == undefined) {
-        name[`UPGRADES_TIER_${tier}`] = upgradeList;
+    if (type[`UPGRADES_TIER_${tier}`] == undefined) {
+        type[`UPGRADES_TIER_${tier}`] = upgradeList;
         return;
     };
 
     if (index !== -1) {
-        name[`UPGRADES_TIER_${tier}`].splice(index, 0, ...upgradeList);
+        type[`UPGRADES_TIER_${tier}`].splice(index, 0, ...upgradeList);
         return;
     };
 
-    name[`UPGRADES_TIER_${tier}`].push(...upgradeList);
+    type[`UPGRADES_TIER_${tier}`].push(...upgradeList);
 }
 export function removeUpgrades(type, tier, upgrades = []) {
-    const typeUpgrades = Class[type][`UPGRADES_TIER_${tier}`];
+    const typeUpgrades = type[`UPGRADES_TIER_${tier}`];
     if (typeUpgrades == undefined) {
         return;
     }
@@ -1144,14 +1143,15 @@ export function makeStorm(type, name = -1, projectile = "drone") {
             TYPE: Array.isArray(gun.PROPERTIES.TYPE) ? [...gun.PROPERTIES.TYPE] : gun.PROPERTIES.TYPE
         }
     }));
+    const cache = {};
     for (const gun of GUNS) {
         if (!gun.PROPERTIES?.TYPE) {
             continue;
         }
         const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeStorm`;
 
-        if (!Class[autoProjectile]) {
-            Class[autoProjectile] = makeAuto(projectile, `Storm Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "stormTurret", size: 13 });
+        if (!cache[autoProjectile]) {
+            cache[autoProjectile] = makeAuto(projectile, `Storm Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "stormTurret", size: 13 });
         }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
@@ -1174,7 +1174,8 @@ export function makeStorm(type, name = -1, projectile = "drone") {
     output.LABEL = name == -1 ? `${type.LABEL}storm` : output.LABEL = name;
     output.UPGRADE_LABEL = undefined;
     output.DANGER = type.DANGER ? type.DANGER + 2 : undefined;
-    return output;
+
+    return { output, ...cache };
 }
 export function makeVortex(type, name = -1, projectile = "drone") {
     const output = dereference(type);
@@ -1194,14 +1195,15 @@ export function makeVortex(type, name = -1, projectile = "drone") {
             TYPE: Array.isArray(gun.PROPERTIES.TYPE) ? [...gun.PROPERTIES.TYPE] : gun.PROPERTIES.TYPE
         }
     }));
+    const cache = {};
     for (const gun of GUNS) {
         if (!gun.PROPERTIES?.TYPE) {
             continue;
         }
         const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeVortex`;
 
-        if (!Class[autoProjectile]) {
-            Class[autoProjectile] = makeAuto(projectile, `Vortex Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "vortexTurret", size: 13 });
+        if (!cache[autoProjectile]) {
+            cache[autoProjectile] = makeAuto(projectile, `Vortex Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "vortexTurret", size: 13 });
         }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
@@ -1224,7 +1226,8 @@ export function makeVortex(type, name = -1, projectile = "drone") {
     output.LABEL = name == -1 ? `${type.LABEL}` : output.LABEL = name;
     output.UPGRADE_LABEL = undefined;
     output.DANGER = type.DANGER ? type.DANGER + 3 : undefined;
-    return output;
+
+    return { output, ...cache };
 }
 export function makeWhirlwind(type, options = {}) {
     const output = dereference(type);
@@ -1706,8 +1709,8 @@ export function makeRelic(type, scale = 1, gem, SIZE, yBase = 8.25) {
         MIRROR_MASTER_ANGLE: true,
         SHAPE: type.SHAPE
     };
-    Class[Math.random().toString(36)] = relicCasing;
-    Class[Math.random().toString(36)] = relicBody;
+    Math.random().toString(36) = relicCasing;
+    Math.random().toString(36) = relicBody;
     const width = 6 * scale;
     const y = yBase + ((scale % 1) * 5);
     const isEgg = type.SHAPE == 0;
@@ -2185,7 +2188,7 @@ export function makeDope(type, name = -1, options = {}) {
 };
 
 export function makeBomber(baseTank, newName, options = {}) {
-    const output = dereference(ensureIsClass(baseTank));
+    const output = dereference(baseTank);
 
     const bomberGuns = [
         ...weaponMirror({
