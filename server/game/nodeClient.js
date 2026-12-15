@@ -12,7 +12,7 @@ let HEARTBEAT_MS = 5000;
 
 function devKeysFile() {
     if (process.env.CONTROL_DATA_DIR) return path.join(process.env.CONTROL_DATA_DIR, "dev-keys.json");
-    return path.join(__dirname, "../control/data/dev-keys.json");
+    return path.join(__dirname, "../../control/data/dev-keys.json");
 }
 
 function backoff(attempt) {
@@ -59,7 +59,8 @@ class NodeClient {
 
     controlUrl() {
         // Exported env wins, then server/config.js, then loopback default.
-        let url = process.env.CONTROL_URL || (Config.control || {}).url || `ws://127.0.0.1:${(Config.host || "").split(":")[1]}/control`;
+        let port = this.gameManager.standalone ? 4000 : (Config.host || "").split(":")[1];
+        let url = process.env.CONTROL_URL || (Config.control || {}).url || `ws://127.0.0.1:${port}/control`;
         try {
             let parsed = new URL(url);
             let host = parsed.hostname.toLowerCase();
@@ -280,6 +281,20 @@ class NodeClient {
         );
     }
 
+    createTravel(destNodeId, record) {
+        return this.request("createTravel", { destNodeId, record }).then(
+            (result) => result || { ok: false, error: "bad_response" },
+            () => ({ ok: false, error: "offline" })
+        );
+    }
+
+    redeemTravel(token) {
+        return this.request("redeemTravel", { token }).then(
+            (result) => result || { ok: false, error: "bad_response" },
+            () => ({ ok: false, error: "offline" })
+        );
+    }
+
     revokeSecret(secret) {
         this.resolveCache.delete(secret);
         return this.request("revokeSecret", { secret }).then(
@@ -317,7 +332,9 @@ class NodeClient {
             case "resolveKeyResult":
             case "authCodeResult":
             case "revokeSecretResult":
-            case "saveScoreResult": {
+            case "saveScoreResult":
+            case "createTravelResult":
+            case "redeemTravelResult": {
                 let entry = this.pending.get(frame.id);
                 if (entry) {
                     clearTimeout(entry.timer);

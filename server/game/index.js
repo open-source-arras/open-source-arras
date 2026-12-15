@@ -66,7 +66,7 @@ class gameHandler {
                 let [portal, otherBody] = instance.isPortal ? [instance, other] : [other, instance];
 
                 if (portal.settings.destination && otherBody.isPlayer && otherBody.socket && !otherBody.immuneToPortals) {
-                    global.gameManager.socketManager.sendToServer(otherBody.socket, portal.settings.destination);
+                    global.gameManager.socketManager.sendToServer(otherBody.socket, portal.settings.destination, portal.settings.destNodeId);
                 } else if (["bullet", "drone", "trap", "satellite"].includes(otherBody.type)) {
                     if (otherBody.master !== portal) otherBody.kill();
                 } else if (!["wall", "aura"].includes(otherBody.type)) advancedcollide(portal, otherBody, false, false);

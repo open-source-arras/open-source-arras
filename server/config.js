@@ -9,8 +9,12 @@ module.exports = {
 
     /** SERVER **/
     // Toggle the default developer token that gets printed for you in the server log.
-    // It is highly recommended to ONLY enable this in a non-production environment (like localhost).
+    // Only enable this in a trusted, non-production environment.
     default_dev_token: false,
+
+    // Allow the "$dev eval" chat command to run arbitrary JavaScript on this game server.
+    // Only enable this in a trusted, non-production environment.
+    enable_dev_eval: false,
 
     // How often to send entity/camera updates, in ticks. 1 = every tick.
     broadcast_divisor: 1,

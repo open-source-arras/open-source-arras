@@ -7,9 +7,9 @@ const MAX_FRAME_BYTES = 256 * 1024;
 const MAX_TYPE_LENGTH = 64;
 
 // Frames a game node may send after hello.
-const NODE_IN = ["hello", "heartbeat", "event", "resolveKey", "authCode", "revokeSecret", "saveScore", "commandAck"];
+const NODE_IN = ["hello", "heartbeat", "event", "resolveKey", "authCode", "revokeSecret", "saveScore", "createTravel", "redeemTravel", "commandAck"];
 // Frames control may send to a game node.
-const NODE_OUT = ["helloAck", "command", "banlist", "revokeKey", "resolveKeyResult", "authCodeResult", "revokeSecretResult", "saveScoreResult", "error"];
+const NODE_OUT = ["helloAck", "command", "banlist", "revokeKey", "resolveKeyResult", "authCodeResult", "revokeSecretResult", "saveScoreResult", "createTravelResult", "redeemTravelResult", "error"];
 // Frames the discord bot may send after hello.
 const CLIENT_IN = ["hello", "query", "mintCode", "saveOp", "totalPlayers"];
 // Frames control may send to the bot.

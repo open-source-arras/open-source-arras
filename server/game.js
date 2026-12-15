@@ -99,7 +99,7 @@ const getName = (name, data) => {
 
 // Here is our actual game server
 class gameServer {
-    constructor(host, gamemode, region, location, webProperties, serverProperties, isfeatured, isHidden, isPrivate, parentPort, loaderGlobal) {
+    constructor(host, gamemode, region, location, webProperties, serverProperties, isfeatured, isHidden, isPrivate, parentPort, loaderGlobal, options = {}) {
         // Override the default settings in Config.js.
         Object.keys(serverProperties).forEach(key => {
             Config[key] = serverProperties[key];
@@ -118,6 +118,7 @@ class gameServer {
         this.hidden = isHidden;
         this.private = isPrivate;
         this.parentPort = parentPort;
+        this.standalone = !!options.standalone;
         this.startedAt = Date.now();
         this.definitionsCombiner = new definitionCombiner(
             {
@@ -150,7 +151,7 @@ class gameServer {
         this.gameSpeedCheckHandler = new speedcheckloop(this);
 
         // Modify the console log with an instance index on it.
-        if (!global.launchedOnMainServer) {
+        if (!global.launchedOnMainServer && !this.standalone) {
             console._log = console.log;
             console.log = (...args) => this.showConsoleLoggings && console._log(`[I${workerData.index}]`, ...args);
         }
@@ -202,32 +203,8 @@ class gameServer {
             res.setHeader("Access-Control-Allow-Origin", "*");
             res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
             res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-            const { pathname, searchParams } = new URL(req.url, "http://localhost");
+            const { pathname } = new URL(req.url, "http://localhost");
             switch (pathname) {
-                case "/api/sendPlayer": {
-                    if (searchParams.get("api_key") !== process.env.API_KEY) {
-                        res.writeHead(403);
-                        res.end("Access Denied");
-                        return;
-                    }
-                    let body = "";
-                    req.on("data", c => body += c);
-                    req.on("end", () => {
-                        let json = null;
-                        try {
-                            json = JSON.parse(body);
-                        } catch { }
-                        if (json) {
-                            let { id, name, definition, score, level, skillcap, skill, points, killCount } = json;
-                            global.travellingPlayers.push({ id, name, definition, score, level, skillcap, skill, points, killCount });
-                            res.writeHead(200);
-                            res.end("OK");
-                        } else {
-                            res.writeHead(400);
-                            res.end("Invalid JSON body");
-                        }
-                    });
-                } break;
                 case "/portalPermission": {
                     if (Config.allow_server_travel) {
                         res.writeHead(200);
@@ -264,7 +241,15 @@ class gameServer {
 
     // Start our server
     startServer() {
-    // This code is for loading through the main server only!
+        // Standalone game node: it owns its own HTTP/WS listener.
+        if (this.standalone) {
+            this.startWebServer(this.socketManager);
+            this.start();
+            console.log(`Game server #${this.webProperties.id} (${this.name}) successfully started. Listening on port ${this.port}`);
+            return;
+        }
+
+        // This code is for loading through the main server only!
         if (!this.parentPort) {
             // Start the server
             this.start();
@@ -329,7 +314,7 @@ class gameServer {
             this.definitionsCombiner.loadDefinitions(false);
 
             // Get the tile definitions
-            if (this.parentPort) this.loaderGlobal.loadRooms(false);
+            if (this.loaderGlobal) this.loaderGlobal.loadRooms(false);
 
             // Also load all mockups if needed.
             if (Config.load_all_mockups) global.loadAllMockups(false);

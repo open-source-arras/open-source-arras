@@ -1,7 +1,7 @@
 // Command dispatch. Thin Discord adapter over control: live queries and
 // admin actions go through the hub (which enforces perms), arras-specific
 // presentation (embeds, rollups, pagination, save codes) lives here.
-let { parseQuery, lex } = require("../server/control/pipeline/parser.js");
+let { parseQuery, lex } = require("../control/pipeline/parser.js");
 let embeds = require("./embeds.js");
 let text = require("./text.js");
 

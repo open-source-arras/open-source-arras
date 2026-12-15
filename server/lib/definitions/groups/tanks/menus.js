@@ -15,7 +15,7 @@ if (Config.arms_race) {
 // Set the below variable to true to enable the Retrograde menu in Retrograde.
 const enable_retrograde_menu = false;
 
-// Set the below variable to true to re-enable removed shit.
+// Set the below variable to true to re-enable removed special tanks.
 const unremove = true;
 
 // Menus
@@ -43,8 +43,6 @@ Class.menu_gameAdmin = makeMenu("Game Admin Menu", {
         "spectator",
         "guillotine",
         "banHammer"
-        //"menu_nostalgia",
-        //"menu_scrapped"
     ]
 });
 Class.menu_gameMod = makeMenu("Game Mod Menu", {
@@ -53,26 +51,18 @@ Class.menu_gameMod = makeMenu("Game Mod Menu", {
         "menu_betaTester",
         "spectator",
         "guillotine"
-        //"menu_nostalgia",
-        //"menu_scrapped"
     ]
 });
 Class.menu_betaTester = makeMenu("Beta Tester Menu", {
     upgrades: [
         Config.spawn_class,
-        //"spectator",
         "menu_tankChanges"
-        //"menu_nostalgia",
-        //"menu_scrapped"
     ]
 });
 Class.menu_tankChanges = makeMenu("Tank Changes Menu", {
     upgrades: [
         "menu_betaTester",
-        Config.spawn_class,
-
-        "coil",
-        "duplicator"
+        Config.spawn_class
     ]
 });
 
@@ -265,7 +255,7 @@ Class.menu_devBosses = makeMenu("Dev Menu", {
         "menu_retiredDevBosses"
     ]
 });
-Class.menu_retiredDevBosses = makeMenu("Retired Dev Bosses Menu", {
+Class.menu_retiredDevBosses = makeMenu("Retired Dev Menu", {
     boxLabel: "Retired",
     boxColor: "pureBlack",
     color: "pureBlack",
@@ -471,7 +461,7 @@ Class.menu_miscRetrograde = makeMenu("Misc Retrograde", {
     ]
 });
 if (Config.retrograde && enable_retrograde_menu) {
-    if (!Class.basic.UPGRADES_TIER_3) Class.basic.UPGRADES_TIER_3 = [];
+    Class.basic.UPGRADES_TIER_3 ??= [];
     Class.basic.UPGRADES_TIER_3.push("menu_retrograde");
 };
 

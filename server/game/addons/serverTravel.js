@@ -42,6 +42,7 @@ let Portal = class {
         this.body.name = this.name;
         this.body.settings.scoreLabel = `${this.players} player${this.players === 1 ? "" : "s"}`;
         this.body.settings.destination = this.destination;
+        this.body.settings.destNodeId = this.id;
         this.body.allowedOnMinimap = true;
         this.body.alwaysShowOnMinimap = true;
         this.body.minimapColor = "pureBlack";

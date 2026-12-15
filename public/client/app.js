@@ -2164,10 +2164,10 @@ const SIDE_BORDER = 0.5;
             }
             return n;
         },
-        towardsPlayer = (x, y) => {
+        awayFromPlayer = (x, y) => {
             const px = global.screenWidth / 2 + (global.player.screenx || 0),
                 py = global.screenHeight / 2 + (global.player.screeny || 0),
-                dx = px - x, dy = py - y, len = Math.hypot(dx, dy);
+                dx = x - px, dy = y - py, len = Math.hypot(dx, dy);
             return len > 1 ? [dx / len, dy / len] : null;
         },
         sweepSide = (context, x, y, radius, sides, angle, dx, dy, fill, stroke, width, alpha, borderless = false) => {
@@ -2332,8 +2332,7 @@ const SIDE_BORDER = 0.5;
             const sizeRatio = (drawSize / m.size) * m.realSize;
             const isPlayer = instance.id === gui.playerid;
             let dir = null;
-            if (config.graphical.threeDimensional && !flat && !dmcaDesign && !isPlayer && shadow !== false &&
-                (typeof m.shape === "number" || m.shape instanceof Array)) dir = shadow || towardsPlayer(x, y);
+            if (config.graphical.threeDimensional && !flat && !dmcaDesign && !isPlayer && shadow !== false && (typeof m.shape === "number" || m.shape instanceof Array)) dir = awayFromPlayer(x, y);
             const depth = shadow && shadow.length > 2 ? shadow[2] : sizeRatio * SHADOW_DEPTH;
             const sideX = dir ? dir[0] * depth : 0;
             const sideY = dir ? dir[1] * depth : 0;

@@ -385,7 +385,8 @@ class socketManager {
                     socket.kick("Trying to spawn while already alive."); return 1; 
                 }
                 socket.status.spawning = true;
-                if (global.gameManager.private && !socket.permissions) {
+                if (this.redeemTravelToken(m, socket, message)) return 1;
+                if (global.gameManager.private && !socket.permissions && !socket.traveling) {
                     return (
                         socket.talk("message", "This server seems to be private."),
                         socket.kick("Tried to join private server without valid token.")
@@ -426,7 +427,6 @@ class socketManager {
                 let name = m[0];
                 let needsRoom = m[1];
                 let autoLVLup = m[2];
-                let transferbodyID = m[3];
                 let incognitoMode = m[4];
                 if (incognitoMode) socket.status.incognito = true;
                 else socket.status.incognito = false;
@@ -453,10 +453,6 @@ class socketManager {
                 if (typeof incognitoMode !== "number") {
                     socket.kick("Bad spawn request. (incognito)"); return 1; 
                 }
-                if (transferbodyID && typeof transferbodyID != "string") {
-                    socket.kick("Bad body transfer. (transferbodyID)"); return 1; 
-                }
-                if (transferbodyID) transferbodyID = transferbodyID.replace(name, "");
                 
                 // Get rid of the banned characters
                 name = name.replace(Config.banned_characters, "");
@@ -489,7 +485,6 @@ class socketManager {
                         let epackage = {};
                         epackage.name = name;
                         epackage.autoLVLup = autoLVLup;
-                        epackage.transferbodyID = transferbodyID;
                         // Easter eggs
                         epackage.braindamagemode = false;
                         if (Config.brain_damage && name.toLowerCase().includes("brain damage")) {
@@ -1269,10 +1264,30 @@ class socketManager {
         };
     };
 
+    // Redeem the travel token before spawning, then replay the packet.
+    redeemTravelToken(m, socket, message) {
+        let token = typeof m[3] === "string" ? m[3] : null;
+        if (!token || socket.travelAttempted) return false;
+        socket.travelAttempted = true;
+        let nodeClient = global.gameManager.nodeClient;
+        let redeem = nodeClient && nodeClient.connected
+            ? nodeClient.redeemTravel(token)
+            : Promise.resolve({ ok: false });
+        redeem.then((result) => {
+            if (socket.closed) return;
+            if (result.ok) {
+                socket.traveling = true;
+                socket.travelRecord = result.record;
+            }
+            socket.status.spawning = false;
+            this.incoming(message, socket);
+        });
+        return true;
+    }
+
     initalizePlayer(epackage, socket) {
         let name = epackage.name;
         let autoLVLup = epackage.autoLVLup;
-        let transferbodyID = epackage.transferbodyID;
         let eastereggs = {
             braindamage: epackage.braindamagemode
         };
@@ -1302,14 +1317,12 @@ class socketManager {
         
         let spawn = true;
 
-        if (transferbodyID) {
-            let bodyInfo = global.travellingPlayers.find(i => i.id === transferbodyID);
-            if (bodyInfo) {
-                spawn = false;
-                socket.player = socket.spawn(name);
-                socket.player.body.importBody(bodyInfo);
-                util.remove(global.travellingPlayers, global.travellingPlayers.indexOf(bodyInfo));
-            }
+        if (socket.travelRecord) {
+            spawn = false;
+            let record = socket.travelRecord;
+            socket.travelRecord = null;
+            socket.player = socket.spawn(name);
+            socket.player.body.importBody(record);
         }
         if (spawn) {
             socket.player = socket.spawn(name);
@@ -2489,30 +2502,31 @@ class socketManager {
         };
     })();
 
-    sendToServer(socket, server) {
+    sendToServer(socket, server, destNodeId) {
         if (!socket.player?.body || socket.status.transferred) return;
         socket.status.transferred = true;
-        let id = Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0");
-        fetch(`${server}/api/sendPlayer?api_key=${process.env.API_KEY}`, {
-            method: "POST",
-            body: JSON.stringify({
-                id: id,
-                name: socket.player.body.name,
-                definition: socket.player.body.defs.map(d => Object.keys(Class).find(k => Class[k] === d) || d),
-                score: socket.player.body.skill.score,
-                killCount: socket.player.body.killCount,
-                level: socket.player.body.skill.level,
-                skillcap: socket.player.body.skill.caps,
-                skill: socket.player.body.skill.raw,
-                points: socket.player.body.skill.points
-            })
-        }).then(async(r) => {
-            if (r.status === 200) {
-                socket.talk("t", server.replace("http://", "").replace("https://", ""), id);
+        let nodeClient = global.gameManager.nodeClient;
+        if (!nodeClient || !nodeClient.connected) {
+            socket.talk("m", 5_000, "Unable to arrange server travel right now.");
+            return;
+        }
+        let record = {
+            name: socket.player.body.name,
+            definition: socket.player.body.defs.map(d => Object.keys(Class).find(k => Class[k] === d) || d),
+            score: socket.player.body.skill.score,
+            killCount: socket.player.body.killCount,
+            level: socket.player.body.skill.level,
+            skillcap: socket.player.body.skill.caps,
+            skill: socket.player.body.skill.raw,
+            points: socket.player.body.skill.points
+        };
+        // Control keeps the record, the client only gets the token.
+        nodeClient.createTravel(destNodeId, record).then((result) => {
+            if (result.ok) {
+                socket.talk("t", server.replace("http://", "").replace("https://", ""), result.token);
+                return;
             }
-        }).catch(e => {
-            console.log(e);
-            socket.status.transferred = false;
+            socket.talk("m", 5_000, "Unable to arrange server travel right now.");
         });
     };
 
@@ -2522,6 +2536,9 @@ class socketManager {
         socket.nearby = [];
         socket.spectateEntity = null;
         socket.id = crypto.randomUUID();
+        socket.traveling = false;
+        socket.travelAttempted = false;
+        socket.travelRecord = null;
         socket.binaryType = "arraybuffer";
         socket.onerror = () => {};
         socket.spawn = (name) => this.spawn(socket, name);
