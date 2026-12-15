@@ -636,7 +636,7 @@ export const developer = {
 export const fat456 = makeRadialAuto("architectGun", { isTurret: true, danger: 7, size: 12, label: "Fat456", body: { FOV: base.FOV * 1.15, SPEED: base.SPEED * 4 } });
 fat456.COLOR = "#654321";
 fat456.SIZE = 30;
-export const heptaAutoBasic = makeAuto("basic", "Hepta Auto-Basic", preset.makeAuto.hepta);
+export const heptaAutoBasic = makeAuto(tanks.basic, "Hepta Auto-Basic", preset.makeAuto.hepta);
 export const literallyAMachineGun = {
     PARENT: "genericTank",
     LABEL: "Literally a Machine Gun",

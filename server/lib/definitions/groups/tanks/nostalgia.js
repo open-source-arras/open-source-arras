@@ -2,7 +2,8 @@ import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, mak
 import { base, smshskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
-import * as tanks from "../main.js";
+import * as tanks from "./main.js";
+import { prodigy } from "./armsRace.js";
 
 // Tier 1 (Level 15)
 export const desmos = {
@@ -279,7 +280,7 @@ export const oldDeathStar = {
     ], 3)
 };
 export const gunner3 = makeRadialAuto("auto4gun", { isTurret: true, danger: 7, size: 13, x: 6, label: "Gunner-3", count: 3 });
-export const maelstrom = makeAuto("whirlwind_old", "Maelstrom");
+export const maelstrom = makeAuto(whirlwind_old, "Maelstrom");
 export const master = {
     PARENT: "genericTank",
     LABEL: "Master",
@@ -405,7 +406,7 @@ export const oldRimfire = {
         }
     ], { delayIncrement: 0.25 })
 };
-export const oldSeptaTrapper = makeFlank("trapper", 7, "Old Septa Trapper", { extraStats: [g.hexaTrapper], delayIncrement: 4 / 7, danger: 7, noRecoil: true });
+export const oldSeptaTrapper = makeFlank(tanks.trapper, 7, "Old Septa Trapper", { extraStats: [g.hexaTrapper], delayIncrement: 4 / 7, danger: 7, noRecoil: true });
 export const weirdSpike = {
     PARENT: "genericSmasher",
     LABEL: "Weird Spike",
@@ -580,7 +581,7 @@ export const aeronaut = {
         }
     ]
 };
-export const autoProdigy = makeAuto("prodigy");
+export const autoProdigy = makeAuto(prodigy);
 export const duster = {
     PARENT: "genericTank",
     LABEL: "Duster",

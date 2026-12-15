@@ -53,7 +53,7 @@ export const gatlingGun = {
     ],
     UPGRADES_TIER_3: ["sprayer_RG", "accurator", "halfNHalf"]
 };
-export const machineFlank = makeFlank("machineGun", 2, "Machine Flank", { extraStats: [g.doubleTwin] });
+export const machineFlank = makeFlank(tanks.machineGun, 2, "Machine Flank", { extraStats: [g.doubleTwin] });
 machineFlank.UPGRADES_TIER_3 = ["machineTriple", "halfNHalf"];
 export const rifle_old = {
     PARENT: "genericTank",
@@ -267,7 +267,7 @@ export const halfNHalf = {
         }
     ]
 };
-export const machineTriple = makeFlank("machineGun", 3, "Machine Triple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 7 });
+export const machineTriple = makeFlank(tanks.machineGun, 3, "Machine Triple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 7 });
 export const rifleGuard = makeGuard("rifle_old");
 export const sniperRifle = {
     PARENT: "genericTank",

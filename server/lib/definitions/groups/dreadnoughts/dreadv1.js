@@ -3,6 +3,7 @@ import { smshskl, base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import { forcePush } from "../../../util.js";
 import { ensureIsClass, TEAM_ROOM } from "../../../../loaders/global.js";
+import * as generics from "../generics.js";
 
 const dreadnoughtBody = {
     SPEED: base.SPEED * 0.6,
@@ -245,7 +246,7 @@ export const medicaidTurret = {
         TYPE: "healerHat"
     }]
 };
-export const turretedTrap = makeAuto("trap", "Auto-Trap", { size: 7.5, type: "droneAutoTurret" });
+export const turretedTrap = makeAuto(generics.trap, "Auto-Trap", { size: 7.5, type: "droneAutoTurret" });
 turretedTrap.BODY.RECOIL_MULTIPLIER = 0;
 
 // T0

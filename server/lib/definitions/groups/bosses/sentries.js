@@ -59,12 +59,12 @@ export const sentrySwarm = {
         }
     ]
 };
-export const sentryGun = makeAuto("sentry", "Sentry", {
+export const sentryGun = makeAuto(sentry, "Sentry", {
     type: "megaAutoTankGun",
     size: 12
 });
 sentryGun.UPGRADE_LABEL = "Gun Sentry";
-export const sentryTrap = makeAuto("sentry", "Sentry", {
+export const sentryTrap = makeAuto(sentry, "Sentry", {
     type: "trapTurret",
     size: 12
 });
@@ -131,12 +131,12 @@ export const shinySentrySwarm = {
         }
     ]
 };
-export const shinySentryGun = makeAuto("shinySentry", "Sentry", {
+export const shinySentryGun = makeAuto(shinySentry, "Sentry", {
     type: "artilleryTurret",
     size: 12
 });
 shinySentryGun.UPGRADE_LABEL = "Shiny Gun Sentry";
-export const shinySentryTrap = makeAuto("shinySentry", "Sentry", {
+export const shinySentryTrap = makeAuto(shinySentry, "Sentry", {
     type: "barricadeTurret",
     size: 12
 });
@@ -306,12 +306,12 @@ export const sentinelSwarm = {
         }
     }, { delayIncrement: 0.5 })
 };
-export const sentinelGun = makeAuto("sentry", "Sentinel", {
+export const sentinelGun = makeAuto(sentry, "Sentinel", {
     type: "ultraAutoTankGun",
     size: 12
 });
 sentinelGun.UPGRADE_LABEL = "Gun Sentinel";
-export const sentinelTrap = makeAuto("sentry", "Sentinel", {
+export const sentinelTrap = makeAuto(sentry, "Sentinel", {
     type: "megaTrapTurret",
     size: 12
 });

@@ -9,51 +9,51 @@ import * as armsRace from "../../groups/tanks/armsRace.js";
 import * as retrograde from "../../groups/tanks/retrograde.js";
 
 // Tier 3 (Level 45)
-export const autoBlaster = makeAuto("blaster");
-export const megaAutoBlaster = makeAuto("blaster", `Mega Auto-${retrograde.blaster.LABEL}`, preset.makeAuto.mega);
-export const tripleAutoBlaster = makeAuto("blaster", `Triple Auto-${retrograde.blaster.LABEL}`, preset.makeAuto.triple);
-export const autoGatlingGun = makeAuto("gatlingGun");
-export const megaAutoGatlingGun = makeAuto("gatlingGun", `Mega Auto-${retrograde.gatlingGun.LABEL}`, preset.makeAuto.mega);
-export const tripleAutoGatlingGun = makeAuto("gatlingGun", `Triple Auto-${retrograde.gatlingGun.LABEL}`, preset.makeAuto.triple);
-export const autoMachineFlank = makeAuto("machineFlank");
-export const megaAutoMachineFlank = makeAuto("machineFlank", `Mega Auto-${retrograde.machineFlank.LABEL}`, preset.makeAuto.mega);
-export const tripleAutoMachineFlank = makeAuto("machineFlank", `Triple Auto-${retrograde.machineFlank.LABEL}`, preset.makeAuto.triple);
+export const autoBlaster = makeAuto(retrograde.blaster);
+export const megaAutoBlaster = makeAuto(retrograde.blaster, `Mega Auto-${retrograde.blaster.LABEL}`, preset.makeAuto.mega);
+export const tripleAutoBlaster = makeAuto(retrograde.blaster, `Triple Auto-${retrograde.blaster.LABEL}`, preset.makeAuto.triple);
+export const autoGatlingGun = makeAuto(retrograde.gatlingGun);
+export const megaAutoGatlingGun = makeAuto(retrograde.gatlingGun, `Mega Auto-${retrograde.gatlingGun.LABEL}`, preset.makeAuto.mega);
+export const tripleAutoGatlingGun = makeAuto(retrograde.gatlingGun, `Triple Auto-${retrograde.gatlingGun.LABEL}`, preset.makeAuto.triple);
+export const autoMachineFlank = makeAuto(retrograde.machineFlank);
+export const megaAutoMachineFlank = makeAuto(retrograde.machineFlank, `Mega Auto-${retrograde.machineFlank.LABEL}`, preset.makeAuto.mega);
+export const tripleAutoMachineFlank = makeAuto(retrograde.machineFlank, `Triple Auto-${retrograde.machineFlank.LABEL}`, preset.makeAuto.triple);
 
 autoBlaster.UPGRADES_TIER_4 = ["mega", "triple"].map((x) => `${x}AutoBlaster`);
 autoGatlingGun.UPGRADES_TIER_4 = ["mega", "triple"].map((x) => `${x}AutoGatlingGun`);
 autoMachineFlank.UPGRADES_TIER_4 = ["mega", "triple"].map((x) => `${x}AutoMachineFlank`);
 
-export const doubleArtillery = makeFlank("artillery", 2, `Double ${tanks.artillery.LABEL}`, { extraStats: [g.doubleTwin] });
-export const tripleArtillery = makeFlank("artillery", 3, `Triple ${tanks.artillery.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.artillery.DANGER + 2 });
+export const doubleArtillery = makeFlank(tanks.artillery, 2, `Double ${tanks.artillery.LABEL}`, { extraStats: [g.doubleTwin] });
+export const tripleArtillery = makeFlank(tanks.artillery, 3, `Triple ${tanks.artillery.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.artillery.DANGER + 2 });
 doubleArtillery.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Artillery`);
-export const doubleBlaster = makeFlank("blaster", 2, `Double ${retrograde.blaster.LABEL}`, { extraStats: [g.doubleTwin] });
-export const tripleBlaster = makeFlank("blaster", 3, `Triple ${retrograde.blaster.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: retrograde.blaster.DANGER + 2 });
+export const doubleBlaster = makeFlank(retrograde.blaster, 2, `Double ${retrograde.blaster.LABEL}`, { extraStats: [g.doubleTwin] });
+export const tripleBlaster = makeFlank(retrograde.blaster, 3, `Triple ${retrograde.blaster.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: retrograde.blaster.DANGER + 2 });
 doubleBlaster.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Blaster`);
-export const doubleDiesel = makeFlank("diesel", 2, `Double ${armsRace.diesel.LABEL}`, { extraStats: [g.doubleTwin] });
-export const tripleDiesel = makeFlank("diesel", 3, `Triple ${armsRace.diesel.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: armsRace.diesel.DANGER + 2 });
+export const doubleDiesel = makeFlank(armsRace.diesel, 2, `Double ${armsRace.diesel.LABEL}`, { extraStats: [g.doubleTwin] });
+export const tripleDiesel = makeFlank(armsRace.diesel, 3, `Triple ${armsRace.diesel.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: armsRace.diesel.DANGER + 2 });
 doubleDiesel.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Diesel`);
-export const doubleGatling = makeFlank("gatlingGun", 2, `Double ${retrograde.gatlingGun.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
-export const tripleGatling = makeFlank("gatlingGun", 3, `Triple ${retrograde.gatlingGun.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: retrograde.gatlingGun.DANGER + 2 });
+export const doubleGatling = makeFlank(retrograde.gatlingGun, 2, `Double ${retrograde.gatlingGun.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const tripleGatling = makeFlank(retrograde.gatlingGun, 3, `Triple ${retrograde.gatlingGun.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: retrograde.gatlingGun.DANGER + 2 });
 doubleGatling.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Gatling`);
-export const doubleMinigun = makeFlank("minigun", 2, `Double ${tanks.minigun.LABEL}`, { extraStats: [g.doubleTwin] });
-export const tripleMinigun = makeFlank("minigun", 3, `Triple ${tanks.minigun.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.minigun.DANGER + 2 });
+export const doubleMinigun = makeFlank(tanks.minigun, 2, `Double ${tanks.minigun.LABEL}`, { extraStats: [g.doubleTwin] });
+export const tripleMinigun = makeFlank(tanks.minigun, 3, `Triple ${tanks.minigun.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.minigun.DANGER + 2 });
 doubleMinigun.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Minigun`);
-export const doubleSprayer = makeFlank("sprayer", 2, `Double ${tanks.sprayer.LABEL}`, { extraStats: [g.doubleTwin] });
-export const tripleSprayer = makeFlank("sprayer", 3, `Triple ${tanks.sprayer.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.sprayer.DANGER + 2 });
+export const doubleSprayer = makeFlank(tanks.sprayer, 2, `Double ${tanks.sprayer.LABEL}`, { extraStats: [g.doubleTwin] });
+export const tripleSprayer = makeFlank(tanks.sprayer, 3, `Triple ${tanks.sprayer.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.sprayer.DANGER + 2 });
 doubleSprayer.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Sprayer`);
 
 export const ripoff = makeOver("blaster", "Ripoff", preset.hybrid);
 export const overblaster = makeOver("blaster", "Overblaster");
-export const pirate = makeBattle("blaster", "Pirate", preset.hybrid);
-export const sweatshop = makeCap("blaster", "Sweatshop", preset.hybrid);
+export const pirate = makeBattle(retrograde.blaster, "Pirate", preset.hybrid);
+export const sweatshop = makeCap(retrograde.blaster, "Sweatshop", preset.hybrid);
 export const bootleg = makeFore("blaster", "Bootleg", preset.makeFore.hybrid);
 export const ripoffdrive = makeDrive("ripoff", "Ripoffdrive");
 ripoff.UPGRADES_TIER_4 = ["overblaster", "pirate", "sweatshop", "ripoffdrive", "bootleg"];
 
 export const gator = makeOver("gatlingGun", "Gator", preset.hybrid);
 export const overgatling = makeOver("gatlingGun", "Overgatling");
-export const alagarto = makeBattle("gatlingGun", "Alagarto", preset.hybrid);
-export const caiman = makeCap("gatlingGun", "Caiman", preset.hybrid);
+export const alagarto = makeBattle(retrograde.gatlingGun, "Alagarto", preset.hybrid);
+export const caiman = makeCap(retrograde.gatlingGun, "Caiman", preset.hybrid);
 export const crocodile = makeFore("gatlingGun", "Crocodile", preset.makeFore.hybrid);
 export const gatordrive = makeDrive("gator", "Gatordrive");
 gator.UPGRADES_TIER_4 = ["overgatling", "alagarto", "caiman", "gatordrive", "crocodile"];
@@ -110,38 +110,38 @@ export const spudger = {
 };
 
 // Tier 4 (Level 60)
-export const autoAccurator = makeAuto("accurator");
-export const autoChainGun = makeAuto("chainGun");
-export const autoDoubleArtillery = makeAuto("doubleArtillery");
-export const autoDoubleBlaster = makeAuto("doubleBlaster");
-export const autoDoubleDiesel = makeAuto("doubleDiesel");
-export const autoDoubleGatling = makeAuto("doubleGatling");
-export const autoDoubleMinigun = makeAuto("doubleMinigun");
-export const autoDoubleSprayer = makeAuto("doubleSprayer");
-export const autoFlamethrower_RG = makeAuto("flamethrower_RG");
-export const autoGator = makeAuto("gator");
-export const autoHalfNHalf = makeAuto("halfNHalf");
-export const autoMachineTriple = makeAuto("machineTriple");
-export const autoSpudger = makeAuto("spudger");
+export const autoAccurator = makeAuto(retrograde.accurator);
+export const autoChainGun = makeAuto(chainGun);
+export const autoDoubleArtillery = makeAuto(retrograde.doubleArtillery);
+export const autoDoubleBlaster = makeAuto(retrograde.doubleBlaster);
+export const autoDoubleDiesel = makeAuto(retrograde.doubleDiesel);
+export const autoDoubleGatling = makeAuto(retrograde.doubleGatling);
+export const autoDoubleMinigun = makeAuto(retrograde.doubleMinigun);
+export const autoDoubleSprayer = makeAuto(retrograde.doubleSprayer);
+export const autoFlamethrower_RG = makeAuto(retrograde.flamethrower_RG);
+export const autoGator = makeAuto(retrograde.gator);
+export const autoHalfNHalf = makeAuto(retrograde.halfNHalf);
+export const autoMachineTriple = makeAuto(retrograde.machineTriple);
+export const autoSpudger = makeAuto(spudger);
 
-export const doubleAccurator = makeFlank("accurator", 2, `Double ${retrograde.accurator.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
-export const doubleAtomizer = makeFlank("atomizer", 2, `Double ${tanks.atomizer.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
-export const doubleChain = makeFlank("chainGun", 2, `Double ${chainGun.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
-export const doubleFoamer = makeFlank("foamer", 2, `Double ${armsRace.foamer.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
-export const doubleFocal = makeFlank("focal", 2, `Double ${tanks.focal.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
-export const doubleRedistributor = makeFlank("redistributor", 2, `Double ${tanks.redistributor.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
-export const doubleSplasher = makeFlank("splasher", 2, `Double ${retrograde.splasher.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
-export const doubleSpudger = makeFlank("spudger", 2, `Double ${spudger.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleAccurator = makeFlank(retrograde.accurator, 2, `Double ${retrograde.accurator.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleAtomizer = makeFlank(tanks.atomizer, 2, `Double ${tanks.atomizer.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleChain = makeFlank(chainGun, 2, `Double ${chainGun.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleFoamer = makeFlank(armsRace.foamer, 2, `Double ${armsRace.foamer.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleFocal = makeFlank(tanks.focal, 2, `Double ${tanks.focal.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleRedistributor = makeFlank(tanks.redistributor, 2, `Double ${tanks.redistributor.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleSplasher = makeFlank(retrograde.splasher, 2, `Double ${retrograde.splasher.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
+export const doubleSpudger = makeFlank(spudger, 2, `Double ${spudger.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
 export const accugator = makeOver("accurator", "Accugator", preset.hybrid);
 
-export const ak47 = attachTank("rimfire", "blaster", "AK-47");
-export const assassinator = attachTank("chainGun", "blaster", "Assassinator");
-export const bentHalve = attachTank("gatlingGun", "triBlaster", "Bent Halve");
-export const waterslide = attachTank("gatlingGun", "splasher", "Waterslide");
-export const eviscerator = attachTank("gatlingGun", "flamethrower_RG", "Eviscerator");
-export const sacrificer = attachTank("gatlingGun", "subverter", "Sacrificer");
-export const throwgun = attachTank("gatlingGun", "queller", "Throwgun");
-export const trench = attachTank("gatlingGun", "volley", "Trench");
+export const ak47 = attachTank(retrograde.rimfire, retrograde.blaster, "AK-47");
+export const assassinator = attachTank(retrograde.chainGun, retrograde.blaster, "Assassinator");
+export const bentHalve = attachTank(retrograde.gatlingGun, retrograde.triBlaster, "Bent Halve");
+export const waterslide = attachTank(retrograde.gatlingGun, retrograde.splasher, "Waterslide");
+export const eviscerator = attachTank(retrograde.gatlingGun, retrograde.flamethrower_RG, "Eviscerator");
+export const sacrificer = attachTank(retrograde.gatlingGun, retrograde.subverter, "Sacrificer");
+export const throwgun = attachTank(retrograde.gatlingGun, retrograde.queller, "Throwgun");
+export const trench = attachTank(retrograde.gatlingGun, retrograde.volley, "Trench");
 
 autoMachineFlank.UPGRADES_TIER_4.push(...["Artillery", "Minigun", "Gunner", "Sprayer", "Blaster", "Gatling", "Diesel"].map((x) => `autoDouble${x}`)/*, "hexaMachine*/);
 retrograde.doubleArtillery.UPGRADES_TIER_4.push("autoDoubleArtillery");
@@ -152,13 +152,13 @@ retrograde.doubleGunner.UPGRADES_TIER_4.push("autoDoubleGunner");
 retrograde.doubleMinigun.UPGRADES_TIER_4.push("autoDoubleMinigun");
 retrograde.doubleSprayer.UPGRADES_TIER_4.push("doubleRedistributor", "doubleAtomizer", "doubleFocal", "doubleSplasher"/*, "triFrother"*/, "doubleFoamer", "autoDoubleSprayer");
 
-export const lawnmower = attachTank("focal", "blaster", "Lawnmower");
+export const lawnmower = attachTank(retrograde.focal, retrograde.blaster, "Lawnmower");
 export const gatling3 = makeRadialAuto("gatlingAutoTankGun", { isTurret: true, danger: 8, size: 13, label: "Gatling-3", body: armsRace.sniper3.BODY });
 gator.UPGRADES_TIER_4.push("mizzler", "accugator", "overnailer");
 
-export const machineQuadruple = makeFlank("machineGun", 4, "Machine Quadruple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 8 });
-export const pneumonicGun = attachTank("nailgun", "blaster", "Pneumonic Gun");
-export const slicer = attachTank("accurator", "blaster", "Slicer");
+export const machineQuadruple = makeFlank(tanks.machineGun, 4, "Machine Quadruple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 8 });
+export const pneumonicGun = attachTank(retrograde.nailgun, retrograde.blaster, "Pneumonic Gun");
+export const slicer = attachTank(retrograde.accurator, retrograde.blaster, "Slicer");
 
 export const thirdNTwoThirds = {
     PARENT: "genericTank",

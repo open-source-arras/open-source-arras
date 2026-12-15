@@ -5,6 +5,7 @@ import * as preset from "../presets.js";
 import * as hats from "./hats.js";
 import * as projectiles from "./projectiles.js";
 import * as food from "./food.js";
+import * as generics from "./generics.js";
 
 // Radial Auto Guns
 export const autoTankGun = makeTurret({
@@ -181,7 +182,7 @@ export const baseTrapTurret = makeTurret({
         }
     ]
 }, { independent: true, hasAI: false, extraStats: [] });
-export const baseMechTurretTrap = makeAuto("trap");
+export const baseMechTurretTrap = makeAuto(generics.trap);
 export const baseMechTurret = makeTurret({
     GUNS: [
         {
@@ -719,7 +720,7 @@ export const kronosTripletTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, color: "mirror", extraStats: [] });
-export const napoleonUpperTurretBullet = makeAuto("bullet", "Auto-Bullet", { type: "bulletAutoTurret", size: 14, color: "veryLightGrey", angle: 0 });
+export const napoleonUpperTurretBullet = makeAuto(generics.bullet, "Auto-Bullet", { type: "bulletAutoTurret", size: 14, color: "veryLightGrey", angle: 0 });
 export const napoleonUpperTurret = makeTurret({
     GUNS: [
         {

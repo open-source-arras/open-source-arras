@@ -17,6 +17,7 @@ const skcnv = {
     hlt: 7
 };
 
+/** structuredClone wrapper that removes upgrade tiers and fixes some references to other types */
 export function dereference(type) {
     type = ensureIsClass(type);
 
@@ -336,7 +337,7 @@ export function weaponStack(weapons, count, options = {}) {
 export function attachTank(baseType, attachType, name, options = {}) {
     const angle = options.angle ??= 0;
 
-    const baseProperties = { ...Class[baseType] };
+    const baseProperties = { ...baseType };
     for (const key of Object.keys(baseProperties)) {
         if (/^UPGRADES_TIER_\d+$/.test(key)) {
             delete baseProperties[key];
@@ -347,14 +348,14 @@ export function attachTank(baseType, attachType, name, options = {}) {
         ...baseProperties,
         LABEL: name,
         GUNS: [
-            ...(Class[baseType].GUNS || []).map((gun) => ({
+            ...(baseType.GUNS || []).map((gun) => ({
                 ...gun,
                 POSITION: {
                     ...gun.POSITION,
                     ANGLE: ((gun.POSITION.ANGLE || 0) + angle) % 360
                 }
             })),
-            ...(Class[attachType].GUNS || []).map((gun) => ({
+            ...(attachType.GUNS || []).map((gun) => ({
                 ...gun,
                 POSITION: {
                     ...gun.POSITION,
@@ -382,22 +383,21 @@ export function makeAuto(type, name = -1, options = {}) {
     - clearTurrets: whether to clear the parent tank's existing turrets or not
     */
 
-    type = ensureIsClass(type);
     const output = dereference(type);
     const autogun = weaponArray({
         POSITION: {
-            SIZE: options.size ??= 10,
-            ANGLE: options.angle ??= 180,
-            X: options.x ??= 0,
-            Y: options.y ??= 0,
-            ARC: options.arc ??= 360,
-            LAYER: options.layer ??= 1
+            SIZE: options.size ?? 10,
+            ANGLE: options.angle ?? 180,
+            X: options.x ?? 0,
+            Y: options.y ?? 0,
+            ARC: options.arc ?? 360,
+            LAYER: options.layer ?? 1
         },
         TYPE: [
-            options.type ??= "autoTurret",
+            options.type ?? "autoTurret",
             {
                 CONTROLLERS: ["nearestDifferentMaster"],
-                INDEPENDENT: options.independent ??= true,
+                INDEPENDENT: options.independent ?? true,
                 COLOR: options.color ??= "grey"
             }
         ]
@@ -430,7 +430,6 @@ export function makeAuto(type, name = -1, options = {}) {
     return output;
 }
 export function makeBattle(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const widthOffset = options.widthOffset ?? 0;
@@ -507,7 +506,6 @@ export function makeBattle(type, name = -1, options = {}) {
     return output;
 }
 export function makeBird(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
     const frontRecoilFactor = options.frontRecoil ?? 1;
     const backRecoilFactor = options.frontRecoil ?? 1;
@@ -790,7 +788,6 @@ export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
     return output;
 }
 export function makeFlank(type, count, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
     const extraStats = options.extraStats ??= [];
     for (const gun of output.GUNS) {

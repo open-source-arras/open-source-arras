@@ -51,7 +51,7 @@ export const whirlwind_bent = {
 };
 
 // Tier 2 (Level 30)
-export const autoTrapper = makeAuto("trapper");
+export const autoTrapper = makeAuto(tanks.trapper);
 export const doubleFlail = {
     PARENT: "genericFlail",
     LABEL: "Double Flail",

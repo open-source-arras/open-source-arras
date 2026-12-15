@@ -112,7 +112,7 @@ export const concussor = {
     ],
     UPGRADES_TIER_4: [/*"tremor", "aether", "blacksmith", "superorganism", "megaton", "caliber", "warforge", "flak", "siegecraft", "parabola", "autoConcussor"*/]
 };
-export const kingfisher = makeBird("fusion", "Kingfisher");
+export const kingfisher = makeBird(fusion, "Kingfisher");
 export const nexus = {
     PARENT: "genericTank",
     LABEL: "Nexus",

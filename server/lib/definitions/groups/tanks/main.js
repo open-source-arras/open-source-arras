@@ -58,7 +58,7 @@ export const director = {
     UPGRADES_TIER_2: ["overseer", "cruiser", "underseer", "spawner"],
     UPGRADES_TIER_3: ["manager", "bigCheese"]
 };
-export const flankGuard = makeFlank("basic", 3, "Flank Guard", { extraStats: [g.flankGuard] });
+export const flankGuard = makeFlank(basic, 3, "Flank Guard", { extraStats: [g.flankGuard] });
 flankGuard.BODY = { SPEED: 1.125 * base.SPEED };
 flankGuard.UPGRADES_TIER_2 = ["hexaTank", "triAngle", "auto3", "trapGuard", "triTrapper"];
 flankGuard.UPGRADES_TIER_3 = ["tripleTwin", "quadruplex"];
@@ -314,7 +314,7 @@ export const destroyer = {
     ],
     UPGRADES_TIER_3: ["conqueror", "annihilator", "hybrid", "construct"]
 };
-export const doubleTwin = makeFlank("twin", 2, "Double Twin", { extraStats: [g.doubleTwin] });
+export const doubleTwin = makeFlank(twin, 2, "Double Twin", { extraStats: [g.doubleTwin] });
 doubleTwin.UPGRADES_TIER_3 = ["tripleTwin", "hewnDouble", "autoDouble", "bentDouble"];
 export const gunner = {
     PARENT: "genericTank",
@@ -421,7 +421,7 @@ export const helix = {
     ],
     UPGRADES_TIER_3: ["triplex", "quadruplex"]
 };
-export const hexaTank = makeFlank("basic", 6, "Hexa Tank", { extraStats: [g.flankGuard, g.flankGuard], delayIncrement: 0.5, danger: 6 });
+export const hexaTank = makeFlank(basic, 6, "Hexa Tank", { extraStats: [g.flankGuard, g.flankGuard], delayIncrement: 0.5, danger: 6 });
 hexaTank.UPGRADES_TIER_3 = ["octoTank", "cyclone", "hexaTrapper", "hexaWhirl"];
 export const hunter = {
     PARENT: "genericTank",
@@ -741,7 +741,7 @@ export const triAngle = {
     ],
     UPGRADES_TIER_3: ["fighter", "booster", "falcon", "bomber", "autoTriAngle", "surfer", "eagle", "phoenix", "vulture"]
 };
-export const triTrapper = makeFlank("trapper", 3, "Tri-Trapper", { extraStats: [g.flankGuard] });
+export const triTrapper = makeFlank(trapper, 3, "Tri-Trapper", { extraStats: [g.flankGuard] });
 triTrapper.UPGRADES_TIER_3 = ["fortress", "hexaTrapper", "septaTrapper", "architect"];
 export const tripleShot = {
     PARENT: "genericTank",
@@ -932,16 +932,16 @@ export const atomizer = {
 };
 export const auto4 = makeRadialAuto("auto4gun", { isTurret: true, danger: 7, size: 13, x: 6, angle: 45, label: "Auto-4", count: 4 });
 export const auto5 = makeRadialAuto("autoTankGun", { isTurret: true, danger: 7, label: "Auto-5", count: 5 });
-export const autoAssassin = makeAuto("assassin");
-export const autoBuilder = makeAuto("builder");
-export const autoCruiser = makeAuto("cruiser");
-export const autoDouble = makeAuto("doubleTwin", "Auto-Double");
-export const autoGunner = makeAuto("gunner");
-export const autoOverseer = makeAuto("overseer");
-export const autoSmasher = makeAuto("smasher", "Auto-Smasher", { type: "autoSmasherTurret", size: 11 });
+export const autoAssassin = makeAuto(assassin);
+export const autoBuilder = makeAuto(builder);
+export const autoCruiser = makeAuto(cruiser);
+export const autoDouble = makeAuto(doubleTwin, "Auto-Double");
+export const autoGunner = makeAuto(gunner);
+export const autoOverseer = makeAuto(overseer);
+export const autoSmasher = makeAuto(smasher, "Auto-Smasher", { type: "autoSmasherTurret", size: 11 });
 autoSmasher.SKILL_CAP = Array(10).fill(smshskl);
-export const autoSpawner = makeAuto("spawner");
-export const autoTriAngle = makeAuto("triAngle");
+export const autoSpawner = makeAuto(spawner);
+export const autoTriAngle = makeAuto(triAngle);
 export const banshee = makeRadialAuto("bansheegun", { isTurret: true, danger: 7, size: 10, arc: 80, label: "Banshee", body: { FOV: base.FOV * 1.1 } });
 banshee.GUNS = weaponArray({
     POSITION: {
@@ -1068,7 +1068,7 @@ export const beekeeper = {
         }
     ]
 };
-export const bentDouble = makeFlank("tripleShot", 2, "Bent Double", { extraStats: [g.doubleTwin] });
+export const bentDouble = makeFlank(tripleShot, 2, "Bent Double", { extraStats: [g.doubleTwin] });
 export const bentHybrid = makeOver("tripleShot", "Bent Hybrid", preset.hybrid);
 export const bigCheese = {
     PARENT: "genericTank",
@@ -1425,7 +1425,7 @@ export const commander = {
         }, 3, { delayIncrement: 1 / 3 })
     ]
 };
-export const conqueror = attachTank("destroyer", "builder", "Conqueror", { angle: 180 });
+export const conqueror = attachTank(destroyer, builder, "Conqueror", { angle: 180 });
 conqueror.STAT_NAMES = statnames.mixed;
 export const construct = { // it's "construct" and not "constructor" because "constructor" breaks things
     PARENT: "genericTank",
@@ -1666,7 +1666,7 @@ export const duplicator = {
         }
     ]
 };
-export const eagle = makeBird("pounder", "Eagle");
+export const eagle = makeBird(pounder, "Eagle");
 export const engineer = {
     PARENT: "genericTank",
     LABEL: "Engineer",
@@ -1753,7 +1753,7 @@ export const factory = {
         }
     ]
 };
-export const falcon = makeBird("assassin", "Falcon");
+export const falcon = makeBird(assassin, "Falcon");
 export const fieldGun = {
     PARENT: "genericTank",
     LABEL: "Field Gun",
@@ -2021,7 +2021,7 @@ export const hewnDouble = {
         }, { delayIncrement: 0.5 }), 2)
     ]
 };
-export const hexaTrapper = makeAuto(makeFlank("trapper", 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 6 }), "Hexa-Trapper");
+export const hexaTrapper = makeAuto(makeFlank(trapper, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 6 }), "Hexa-Trapper");
 export const hexaWhirl = makeWhirlwind("hexaTank", { label: "Hexa Whirl", satellites: 3 });
 export const hybrid = makeOver("destroyer", "Hybrid", preset.hybrid);
 export const infestor = {
@@ -2668,7 +2668,7 @@ export const pentaShot = {
         }
     ]
 };
-export const phoenix = makeBird("sprayer", "Phoenix");
+export const phoenix = makeBird(sprayer, "Phoenix");
 export const poacher = makeOver("hunter", "Poacher", preset.hybrid);
 export const predator = {
     PARENT: "genericTank",
@@ -3444,7 +3444,7 @@ export const thunderbolt = makeWhirlwind({
         FOV: base.FOV * 1.1
     }
 }, { hat: "squareHat_spinFast", hatSize: 10, satellites: 4, satelliteSize: 12, satelliteSpeed: 2.5, extraStats: [g.pounder], label: "Thunderbolt", danger: 7 });
-export const tripleTwin = makeFlank("twin", 3, "Triple Twin", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 7 });
+export const tripleTwin = makeFlank(twin, 3, "Triple Twin", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 7 });
 export const triplet = {
     PARENT: "genericTank",
     LABEL: "Triplet",
