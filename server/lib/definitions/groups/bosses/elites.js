@@ -39,7 +39,7 @@ Class.eliteDestroyer = {
         }, 3),
         {
             POSITION: [11, 0, 0, 0, 360, 1],
-            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: "mirror" }]
         }
     ]
 };
@@ -106,7 +106,7 @@ Class.eliteSprayer_old = {
     AI: { NO_LEAD: false },
     TURRETS: weaponArray({
         POSITION: [14, 6, 0, 60, 190, 0],
-        TYPE: ["sprayer", { COLOR: -1 }]
+        TYPE: ["sprayer", { COLOR: "mirror" }]
     }, 3)
 };
 Class.eliteBattleship = {
@@ -139,7 +139,7 @@ Class.eliteBattleship = {
     ], 3),
     TURRETS: weaponArray({
         POSITION: [5, 7, 0, 0, 360, 1],
-        TYPE: ["autoTankGun", { INDEPENDENT: true, COLOR: -1 }]
+        TYPE: ["autoTankGun", { INDEPENDENT: true, COLOR: "mirror" }]
     }, 3)
 };
 Class.eliteSpawner = {
@@ -192,7 +192,7 @@ Class.eliteSpawner = {
     TURRETS: [
         {
             POSITION: [11, 0, 0, 0, 360, 1],
-            TYPE: ["auto4gun", { INDEPENDENT: false, COLOR: -1 }]
+            TYPE: ["auto4gun", { INDEPENDENT: false, COLOR: "mirror" }]
         }
     ]
 };
@@ -261,7 +261,7 @@ Class.eliteSpinner = {
     TURRETS: [
         {
             POSITION: [9.5, 0, 0, 0, 360, 1],
-            TYPE: ["eliteSpinnerCyclone", {COLOR: -1}]
+            TYPE: ["eliteSpinnerCyclone", {COLOR: "mirror"}]
         }
     ]
 };
@@ -313,7 +313,7 @@ Class.deltaDestroyer = {
         }, 3),
         {
             POSITION: [11, 0, 0, 0, 360, 1],
-            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: -1, GUN_STAT_SCALE: {health: 1.2, damage: 1.1} }]
+            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: "mirror", GUN_STAT_SCALE: {health: 1.2, damage: 1.1} }]
         }
     ]
 };
@@ -414,7 +414,7 @@ Class.deltaBattleship = {
     ], 3),
     TURRETS: weaponArray({
         POSITION: [5, 7, 0, 0, 360, 1],
-        TYPE: ["bigAutoTankGun", { INDEPENDENT: true, COLOR: -1 }]
+        TYPE: ["bigAutoTankGun", { INDEPENDENT: true, COLOR: "mirror" }]
     }, 3)
 };
 
@@ -444,7 +444,7 @@ Class.destroyerLegion = {
         }, 3),
         {
             POSITION: [11, 0, 0, 0, 360, 1],
-            TYPE: ["bigauto4gun", { GUN_STAT_SCALE: {health: 1.1}, INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["bigauto4gun", { GUN_STAT_SCALE: {health: 1.1}, INDEPENDENT: true, COLOR: "mirror" }]
         }
     ]
 };
@@ -499,7 +499,7 @@ Class.sprayerLegion = {
     },
     TURRETS: weaponArray({
         POSITION: [14, 6, 0, 60, 190, 0],
-        TYPE: ["machineGun", {GUN_STAT_SCALE: {health: 1.1, damage: 1.2, speed: 1.2, resist: 1.05}, COLOR: -1}]
+        TYPE: ["machineGun", {GUN_STAT_SCALE: {health: 1.1, damage: 1.2, speed: 1.2, resist: 1.05}, COLOR: "mirror"}]
     }, 3)
 };
 Class.battleshipLegion = {
@@ -538,7 +538,7 @@ Class.battleshipLegion = {
     ], 3),
     TURRETS: weaponArray({
         POSITION: [5, 7, 0, 0, 360, 1],
-        TYPE: ["autoTankGun", { GUN_STAT_SCALE: {health: 1.1}, INDEPENDENT: true, COLOR: -1 }]
+        TYPE: ["autoTankGun", { GUN_STAT_SCALE: {health: 1.1}, INDEPENDENT: true, COLOR: "mirror" }]
     }, 3)
 };
 Class.spawnerLegion = {
@@ -590,7 +590,7 @@ Class.spawnerLegion = {
     TURRETS: [
         {
             POSITION: [11, 0, 0, 0, 360, 1],
-            TYPE: ["auto4gun", { GUN_STAT_SCALE: {health: 1.15}, INDEPENDENT: false, COLOR: -1 }]
+            TYPE: ["auto4gun", { GUN_STAT_SCALE: {health: 1.15}, INDEPENDENT: false, COLOR: "mirror" }]
         }
     ]
 };
@@ -689,7 +689,7 @@ Class.legionaryCrasher = {
         },
         ...weaponArray({
             POSITION: [14, 8, 0, 60, 180, 0],
-            TYPE: ["sprayer", { GUN_STAT_SCALE: {speed: 1.3, health: 1.5, damage: 1.4, resist: 1.2}, COLOR: -1 }]
+            TYPE: ["sprayer", { GUN_STAT_SCALE: {speed: 1.3, health: 1.5, damage: 1.4, resist: 1.2}, COLOR: "mirror" }]
         }, 3),
         {
             POSITION: [12, 0, 0, 0, 0, 0],
@@ -759,7 +759,7 @@ Class.legionaryCrasherFix = {
         },
         ...weaponArray({
             POSITION: [14, 8, 0, 60, 180, 0],
-            TYPE: ["sprayer", { GUN_STAT_SCALE: {speed: 1.3, health: 1.5, damage: 1.4, resist: 1.2}, COLOR: -1 }]
+            TYPE: ["sprayer", { GUN_STAT_SCALE: {speed: 1.3, health: 1.5, damage: 1.4, resist: 1.2}, COLOR: "mirror" }]
         }, 3),
         {
             POSITION: [12, 0, 0, 0, 0, 0],

@@ -260,7 +260,7 @@ Class.machineTripleTurret = {
     LABEL: "Snowstorm",
     FACING_TYPE: ["spin", {speed: 0.06}],
     INDEPENDENT: true,
-    COLOR: -1,
+    COLOR: "mirror",
     GUNS: weaponArray({
         POSITION: [12, 10, 1.4, 8, 0, 0, 0],
         PROPERTIES: {
@@ -399,7 +399,7 @@ Class.ultraBoomerTurret = makeTurret({
 }, {canRepel: true, limitFov: true, color: "mirror", extraStats: []});
 Class.triTrapGuardTurret = {
     PARENT: "genericTank",
-    COLOR: -1,
+    COLOR: "mirror",
     FACING_TYPE: ["spin", { independent: true }],
     GUNS: weaponArray([
         {
@@ -422,7 +422,7 @@ Class.triTrapGuardTurret = {
 };
 Class.eliteSpinnerCyclone = {
     PARENT: "genericTank",
-    COLOR: -1,
+    COLOR: "mirror",
     FACING_TYPE: ["spin", { speed: -0.1, independent: true }],
     GUNS: weaponArray([
         {
@@ -734,7 +734,7 @@ Class.gadgetGunTripleTurret = {
     PARENT: "genericTank",
     FACING_TYPE: ["spin", {speed: 0.06}],
     INDEPENDENT: true,
-    COLOR: -1,
+    COLOR: "mirror",
     GUNS: weaponArray([{
         POSITION: [7.25, 12, 1.4, 12.75, 0, 0, 0],
         PROPERTIES: {

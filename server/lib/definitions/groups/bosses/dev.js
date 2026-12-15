@@ -665,7 +665,7 @@ const trplnrBossDecor = {
         TYPE: ["triangle", { COLOR: "black", MIRROR_MASTER_ANGLE: true }]
     }, {
         POSITION: { SIZE: 25 ** Math.SQRT1_2, LAYER: 1 },
-        TYPE: ["triangle", { COLOR: -1, MIRROR_MASTER_ANGLE: true }]
+        TYPE: ["triangle", { COLOR: "mirror", MIRROR_MASTER_ANGLE: true }]
     }, {
         POSITION: { SIZE: 25 },
         TYPE: ["triangle", { COLOR: "black", MIRROR_MASTER_ANGLE: true }]
@@ -869,7 +869,7 @@ Class.trplnrBossBulletHellForm = {
             }, {
                 POSITION: { WIDTH: 5, HEIGHT: 10, X: 5, ASPECT: 0.2, ANGLE: 180 },
                 PROPERTIES: {
-                    COLOR: -1
+                    COLOR: "mirror"
                 }
             }
         ], 3),
@@ -1024,7 +1024,7 @@ function addIcosphereAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraS
 }
 Class.frostAuraBlockTop = {
     SHAPE: "M -1.3 -0.15 L -1.3 0.15 L -0.3 0.3 L -0.15 1.3 L 0.15 1.3 L 0.3 0.3 L 1.3 0.15 L 1.3 -0.15 L 0.3 -0.3 L 0.15 -1.3 L -0.15 -1.3 L -0.3 -0.3 Z",
-    COLOR: { BASE: 17, BRIGHTNESS_SHIFT: 5 },
+    COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 5 },
     MIRROR_MASTER_ANGLE: true
 };
 Class.frostAuraBlockTurret = {
@@ -1043,21 +1043,21 @@ Class.frostAuraBlockTurret = {
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.turret, g.power, g.autoTurret, g.fake]),
                 TYPE: "bullet",
-                COLOR: {BASE: 17, BRIGHTNESS_SHIFT: -7.5}
+                COLOR: {BASE: "darkGrey", BRIGHTNESS_SHIFT: -7.5}
             }
         }, {
             POSITION: [23, 11, 1, 0, 0, 0, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.turret, g.power, g.autoTurret, {density: 0.2}]),
                 TYPE: "bullet",
-                COLOR: {BASE: -1, BRIGHTNESS_SHIFT: -10, SATURATION_SHIFT: 0.6}
+                COLOR: {BASE: "mirror", BRIGHTNESS_SHIFT: -10, SATURATION_SHIFT: 0.6}
             }
         }, {
             POSITION: [15, 13, 1, 0, 0, 0, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.turret, g.power, g.autoTurret, g.fake]),
                 TYPE: "bullet",
-                COLOR: {BASE: 17, BRIGHTNESS_SHIFT: 7.5}
+                COLOR: {BASE: "darkGrey", BRIGHTNESS_SHIFT: 7.5}
             }
         }
     ]
@@ -1089,28 +1089,28 @@ Class.frostBossAutoTurret = {
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.autoTurret, {recoil: 0.1}, g.fake]),
                 TYPE: "bullet",
-                COLOR: {BASE: 17, BRIGHTNESS_SHIFT: -7.5}
+                COLOR: {BASE: "darkGrey", BRIGHTNESS_SHIFT: -7.5}
             }
         }, {
             POSITION: [22, 10, 1, 0, 0, 0, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.autoTurret, {recoil: 0.1}]),
                 TYPE: "bullet",
-                COLOR: {BASE: -1, BRIGHTNESS_SHIFT: -10, SATURATION_SHIFT: 0.6}
+                COLOR: {BASE: "mirror", BRIGHTNESS_SHIFT: -10, SATURATION_SHIFT: 0.6}
             }
         }, {
             POSITION: [14, 12, 1, 0, 0, 0, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.autoTurret, {recoil: 0.1}, g.fake]),
                 TYPE: "bullet",
-                COLOR: {BASE: 17, BRIGHTNESS_SHIFT: 7.5}
+                COLOR: {BASE: "darkGrey", BRIGHTNESS_SHIFT: 7.5}
             }
         }
     ],
     TURRETS: [
         {
             POSITION: [13, 0, 0, 0, 0, 1],
-            TYPE: ["egg", {COLOR: -1, BORDERLESS: true}]
+            TYPE: ["egg", {COLOR: "mirror", BORDERLESS: true}]
         }
     ]
 };
@@ -1121,27 +1121,27 @@ Class.frostBossBaseDeco = {
         "M 0.55 0.952 L 0.225 0.974 L 0.157 0.682 L 0.512 0.477 L 0.731 0.682 Z" +
         "M 0.55 -0.952 L 0.225 -0.974 L 0.157 -0.682 L 0.512 -0.477 L 0.731 -0.682 Z" +
         "M 1.1 0 L 0.956 0.292 L 0.669 0.205 L 0.669 -0.205 L 0.956 -0.292 Z",
-    COLOR: { BASE: 17, BRIGHTNESS_SHIFT: 2.5 },
+    COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 2.5 },
     MIRROR_MASTER_ANGLE: true,
     GUNS: weaponArray([
         {
             POSITION: [1.75, 3, -0.75, 7.5, 0, 0, 0],
-            PROPERTIES: { COLOR: { BASE: -1, BRIGHTNESS_SHIFT: 2.5, SATURATION_SHIFT: 0.9 }, DRAW_ABOVE: true }
+            PROPERTIES: { COLOR: { BASE: "mirror", BRIGHTNESS_SHIFT: 2.5, SATURATION_SHIFT: 0.9 }, DRAW_ABOVE: true }
         }, {
             POSITION: [1, 9, 0, 8.5, 0, 30, 0],
-            PROPERTIES: { COLOR: { BASE: -1, BRIGHTNESS_SHIFT: 10, SATURATION_SHIFT: 1.15 } }
+            PROPERTIES: { COLOR: { BASE: "mirror", BRIGHTNESS_SHIFT: 10, SATURATION_SHIFT: 1.15 } }
         }
     ], 6)
 };
 Class.frostBossBaseDeco2 = {
-    COLOR: {BASE: -1, BRIGHTNESS_SHIFT: 7.5},
+    COLOR: {BASE: "mirror", BRIGHTNESS_SHIFT: 7.5},
     GUNS: weaponArray([
         {
             POSITION: [5, 10, 0.001, 9.5, 0, 0, 0],
-            PROPERTIES: {COLOR: {BASE: 9, BRIGHTNESS_SHIFT: 10}}
+            PROPERTIES: {COLOR: {BASE: "black", BRIGHTNESS_SHIFT: 10}}
         }, {
             POSITION: [1.6, 9, 0, 8.4, 0, 0, 0],
-            PROPERTIES: {COLOR: {BASE: 9, BRIGHTNESS_SHIFT: 10}, DRAW_ABOVE: true}
+            PROPERTIES: {COLOR: {BASE: "black", BRIGHTNESS_SHIFT: 10}, DRAW_ABOVE: true}
         }
     ], 6)
 };
@@ -1184,72 +1184,72 @@ Class.frostBoss = {
                 PROPERTIES: {
                     SHOOT_SETTINGS: combineStats(trebuchetStats),
                     TYPE: "bullet",
-                    COLOR: { BASE: -1, BRIGHTNESS_SHIFT: -15, SATURATION_SHIFT: 0.6 }
+                    COLOR: { BASE: "mirror", BRIGHTNESS_SHIFT: -15, SATURATION_SHIFT: 0.6 }
                 }
             }, {
                 POSITION: [24, 6.65, -1.3, 0, 0, 0, 0],
                 PROPERTIES: { 
                     SHOOT_SETTINGS: combineStats([...trebuchetStats, g.fake]),
                     TYPE: "bullet",
-                    COLOR: { BASE: -1, BRIGHTNESS_SHIFT: -5, SATURATION_SHIFT: 0.6 }, 
+                    COLOR: { BASE: "mirror", BRIGHTNESS_SHIFT: -5, SATURATION_SHIFT: 0.6 },
                     BORDERLESS: true
                 }
             }, {
                 POSITION: [4.25, 9.5, -0.5, 1.425, -8.5, 90, 0],
-                PROPERTIES: { COLOR: { BASE: 17, BRIGHTNESS_SHIFT: 2.5 } }
+                PROPERTIES: { COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 2.5 } }
             }, {
                 POSITION: [4.25, 9.5, -0.5, 1.425, 8.5, -90, 0],
-                PROPERTIES: { COLOR: { BASE: 17, BRIGHTNESS_SHIFT: 2.5 } }
+                PROPERTIES: { COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 2.5 } }
             }, {
                 POSITION: [4.25, 6.65, -0.35, 0.67, -8.5, 90, 0],
-                PROPERTIES: { COLOR: { BASE: 17, BRIGHTNESS_SHIFT: 7.5 }, BORDERLESS: true }
+                PROPERTIES: { COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 7.5 }, BORDERLESS: true }
             }, {
                 POSITION: [4.25, 6.65, -0.35, 0.67, 8.5, -90, 0],
-                PROPERTIES: { COLOR: { BASE: 17, BRIGHTNESS_SHIFT: 7.5 }, BORDERLESS: true }
+                PROPERTIES: { COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 7.5 }, BORDERLESS: true }
             }, {
                 POSITION: [19.5, 3.8, -1.4, 0, 0, 0, 0],
-                PROPERTIES: { COLOR: { BASE: 17, BRIGHTNESS_SHIFT: 10 } }
+                PROPERTIES: { COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 10 } }
             }, {
                 POSITION: [4, 11.5, 1, 19.5, 0, 0, 0],
                 PROPERTIES: {
                     SHOOT_SETTINGS: combineStats([...trebuchetStats, g.fake]),
                     TYPE: "bullet",
-                    COLOR: { BASE: -1, BRIGHTNESS_SHIFT: -5, SATURATION_SHIFT: 0.6 }
+                    COLOR: { BASE: "mirror", BRIGHTNESS_SHIFT: -5, SATURATION_SHIFT: 0.6 }
                 }
             }, {
                 POSITION: [2, 12, 1, 20.5, 0, 0, 0],
                 PROPERTIES: {
                     SHOOT_SETTINGS: combineStats([...trebuchetStats, g.fake]),
                     TYPE: "bullet",
-                    COLOR: { BASE: 17, BRIGHTNESS_SHIFT: 2.5 }
+                    COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 2.5 }
                 }
             },
             { // Aura Blocks
                 POSITION: [15, 8.5, 1, 0, 0, 60, 0],
-                PROPERTIES: {COLOR: {BASE: -1, BRIGHTNESS_SHIFT: -15, SATURATION_SHIFT: 0.6}}
+                PROPERTIES: {COLOR: {BASE: "mirror", BRIGHTNESS_SHIFT: -15, SATURATION_SHIFT: 0.6}}
             }, {
                 POSITION: [4, 7, -1.6, 9, 0, 60, 0],
-                PROPERTIES: {COLOR: {BASE: 17, BRIGHTNESS_SHIFT: 5}}
+                PROPERTIES: {COLOR: {BASE: "darkGrey", BRIGHTNESS_SHIFT: 5}}
             }, {
                 POSITION: [3, 6, -1.55, 9, 0, 60, 0],
-                PROPERTIES: {COLOR: {BASE: 17, BRIGHTNESS_SHIFT: 12.5}, BORDERLESS: true}
+                PROPERTIES: {COLOR: {BASE: "darkGrey", BRIGHTNESS_SHIFT: 12.5}, BORDERLESS: true}
             }, {
                 POSITION: [15, 5.4, -0.1, 0, 0, 60, 0],
-                PROPERTIES: {COLOR: {BASE: -1, BRIGHTNESS_SHIFT: -5, SATURATION_SHIFT: 0.75}}
+                PROPERTIES: {COLOR: {BASE: "mirror", BRIGHTNESS_SHIFT: -5, SATURATION_SHIFT: 0.75}}
             }, {
                 POSITION: [3, 8.5, 1.6, 15, 0, 60, 0],
                 PROPERTIES: {
                     SHOOT_SETTINGS: combineStats(hielamanStats),
                     TYPE: "frostAuraBlock",
                     STAT_CALCULATOR: "trap",
-                    COLOR: {BASE: -1, BRIGHTNESS_SHIFT: -15, SATURATION_SHIFT: 0.6}
+                    COLOR: {BASE: "mirror", BRIGHTNESS_SHIFT: -15, SATURATION_SHIFT: 0.6}
                 }
             }, {
                 POSITION: [2, 6, 1.6, 16, 0, 60, 0],
                 PROPERTIES: {
                     SHOOT_SETTINGS: combineStats([...hielamanStats, g.fake]),
                     TYPE: "bullet",
-                    COLOR: {BASE: 17, BRIGHTNESS_SHIFT: 7.5}
+                    COLOR: {BASE: "darkGrey", BRIGHTNESS_SHIFT: 7.5}
                 }
             }
         ], 3)
@@ -1267,7 +1267,7 @@ Class.frostBoss = {
     PROPS: [
         {
             POSITION: [12, 0, 0, 180, 1],
-            TYPE: ["hexagon", {COLOR: {BASE: -1, BRIGHTNESS_SHIFT: 7.5}}]
+            TYPE: ["hexagon", {COLOR: {BASE: "mirror", BRIGHTNESS_SHIFT: 7.5}}]
         }, {
             POSITION: [12, 0, 0, 0, 1],
             TYPE: "frostBossBaseDeco2"
@@ -1441,7 +1441,7 @@ Class.toothlessBoss = {
 Class.MKAura = makeAura(5, 0, 0.1, "aeBoss_magenta");
 Class.MKDoneAura = makeAura(2, 1, 0.3, "#ff1000");
 Class.MKFactoryAura = makeAura(2.6, 1, 0.3, "trans");
-Class.MKCarrierAura = makeAura(2.1, 1, 0.3, 1);
+Class.MKCarrierAura = makeAura(2.1, 1, 0.3, "lime");
 Class.MKMinionAura = makeAura(1.1, 1, 0.3, "#ff1000");
 Class.MKDrone = {
     PARENT: "drone",

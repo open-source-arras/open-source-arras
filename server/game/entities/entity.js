@@ -88,8 +88,8 @@ class Entity extends EventEmitter {
         this.aiSettings = {};
         this.children = [];
         this.bulletchildren = [];
-        this.color = new Color(16);
-        this.glow = { radius: null, color: new Color(-1).compiled, alpha: 1, recursion: 1 };
+        this.color = new Color("grey");
+        this.glow = { radius: null, color: new Color("mirror").compiled, alpha: 1, recursion: 1 };
         this.firingArc = [0, 360];
         this.necro = () => {};
         this.lastMovementTime = Date.now();

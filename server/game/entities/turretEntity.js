@@ -10,7 +10,7 @@ class turretEntity extends EventEmitter {
         this.source = this;
         this.parent = this;
         this.bulletparent = this;
-        this.color = new Color(16);
+        this.color = new Color("grey");
         this.borderless = false;
         this.drawFill = true;
         this.invisible = [0, 0];

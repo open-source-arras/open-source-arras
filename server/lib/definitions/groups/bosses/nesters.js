@@ -40,7 +40,7 @@ Class.nestKeeper = {
         }, 5),
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["boomerTurret", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["boomerTurret", { INDEPENDENT: true, COLOR: "mirror" }]
         }
     ]
 };
@@ -62,11 +62,11 @@ Class.nestWarden = {
     TURRETS: [
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["barricadeTurret", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["barricadeTurret", { INDEPENDENT: true, COLOR: "mirror" }]
         },
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["cruiserTurret", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["cruiserTurret", { INDEPENDENT: true, COLOR: "mirror" }]
         }, 5)
     ]
 };
@@ -84,11 +84,11 @@ Class.nestGuardian = {
     TURRETS: [
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["twisterTurret", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["twisterTurret", { INDEPENDENT: true, COLOR: "mirror" }]
         },
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["swarmerTurret", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["swarmerTurret", { INDEPENDENT: true, COLOR: "mirror" }]
         }, 5)
     ]
 };
@@ -137,11 +137,11 @@ Class.nestCurator = {
     TURRETS: [
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: -1, GUN_STAT_SCALE: {reload: 0.4, damage: 0.4} }]
+            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: "mirror", GUN_STAT_SCALE: {reload: 0.4, damage: 0.4} }]
         }, 5),
         {
             POSITION: [10, 0, 0, 0, 360, 1],
-            TYPE: ["ultraBoomerTurret", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["ultraBoomerTurret", { INDEPENDENT: true, COLOR: "mirror" }]
         }
     ]
 };
@@ -163,11 +163,11 @@ Class.nestDeacon = {
     TURRETS: [
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["ultraBarricadeTurret", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["ultraBarricadeTurret", { INDEPENDENT: true, COLOR: "mirror" }]
         },
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["carrierTurret", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["carrierTurret", { INDEPENDENT: true, COLOR: "mirror" }]
         }, 5)
     ]
 };
@@ -185,11 +185,11 @@ Class.nestChampion = {
     TURRETS: [
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["hyperTwisterTurret", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["hyperTwisterTurret", { INDEPENDENT: true, COLOR: "mirror" }]
         },
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["hyperSwarmerTurret", { INDEPENDENT: true, COLOR: -1 }]
+            TYPE: ["hyperSwarmerTurret", { INDEPENDENT: true, COLOR: "mirror" }]
         }, 5)
     ]
 };

@@ -1451,7 +1451,7 @@ exports.makeAura = (damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraColor) 
     let isHeal = damageFactor < 0;
     let auraType = isHeal ? "healAura" : "aura";
     let symbolType = isHeal ? "healerHat" : "auraSymbol";
-    auraColor = auraColor ?? (isHeal ? 12 : 0);
+    auraColor = auraColor ?? (isHeal ? "red" : "teal");
     return {
         PARENT: "genericTank",
         INDEPENDENT: true,
@@ -2015,7 +2015,7 @@ exports.makePolychoron = function(info) {
 
 // Boss Generators
 class LayeredBoss {
-    constructor(identifier, NAME, PARENT = "celestial", SHAPE = 9, COLOR = 0, trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
+    constructor(identifier, NAME, PARENT = "celestial", SHAPE = 9, COLOR = "teal", trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
         this.identifier = identifier ?? NAME.charAt(0).toLowerCase() + NAME.slice(1);
         this.layerID = 0;
         Class[this.identifier] = {
@@ -2046,7 +2046,7 @@ class LayeredBoss {
             PARENT: "genericTank",
             LABEL: "",
             SHAPE: this.shape,
-            COLOR: -1,
+            COLOR: "mirror",
             INDEPENDENT: true,
             FACING_TYPE: ["spin", { speed: 0.1 / 1.5 * (this.layerID % 2 ? -1 : 1) }],
             MAX_CHILDREN, 

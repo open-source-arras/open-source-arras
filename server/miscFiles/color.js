@@ -1,5 +1,5 @@
 class Color {
-    #base = -1;
+    #base = "mirror";
     #hueShift = 0;
     #saturationShift = 1;
     #brightnessShift = 0;
@@ -11,7 +11,7 @@ class Color {
     }
 
     reset() {
-        this.#base = -1;
+        this.#base = "mirror";
         this.#hueShift = 0;
         this.#saturationShift = 1;
         this.#brightnessShift = 0;
@@ -58,7 +58,7 @@ class Color {
                 this.#base = color;
                 break;
             case "object":
-                this.#base = color.BASE ?? color.base ?? this.#base ?? 16;
+                this.#base = color.BASE ?? color.base ?? this.#base ?? "grey";
                 this.#hueShift = color.HUE_SHIFT ?? color.hueShift ?? this.#hueShift ?? 0;
                 this.#saturationShift = color.SATURATION_SHIFT ?? color.saturationShift ?? this.#saturationShift ?? 1;
                 this.#brightnessShift = color.BRIGHTNESS_SHIFT ?? color.brightnessShift ?? this.#brightnessShift ?? 0;
@@ -71,7 +71,7 @@ class Color {
                 }
 
                 color = color.split(" ");
-                this.#base = color[0] ?? 16;
+                this.#base = color[0] ?? "grey";
                 this.#hueShift = parseFloat(color[1]) ?? 0;
                 this.#saturationShift = parseFloat(color[2]) ?? 1;
                 this.#brightnessShift = parseFloat(color[3]) ?? 0;

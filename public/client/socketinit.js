@@ -130,7 +130,7 @@ gui = {
     visibleEntities: false,
     dailyTank: {tank: null, ads: false},
     fps: 0,
-    color: 0,
+    color: "grey 0 1 0 false",
     accel: 0,
     topspeed: 1,
 };
