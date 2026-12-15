@@ -236,6 +236,51 @@ export const wark = {
     UPGRADES_TIER_3: ["warkwark", "waarrk", "equalizer", "hexaTrapper", "hutch", "cog", "expeller", "bulwark", "coalesce", "autoWark"]
 };
 
+// just used for birds, only directly accessible through menu_armsRace
+export const minigunAspected = {
+    PARENT: "genericTank",
+    LABEL: "Minigun (Aspected)",
+    DANGER: 6,
+    BODY: tanks.minigun.BODY,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 22,
+                WIDTH: 7,
+                ASPECT: -1.5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
+                TYPE: "bullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 7.5,
+                ASPECT: -1.5,
+                DELAY: 1 / 3
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 7.5 }]),
+                TYPE: "bullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ASPECT: -1.5,
+                DELAY: 2 / 3
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 8 }]),
+                TYPE: "bullet"
+            }
+        }
+    ]
+};
+
 // Tier 3 (Level 45)
 export const autoArtillery = makeAuto("artillery");
 export const megaAutoArtillery = makeAuto("artillery", "Mega Auto-Artillery", preset.makeAuto.mega);
@@ -454,49 +499,6 @@ export const commix = makeFore("wark", "Commix", preset.makeFore.hybrid);
 export const warkdrive = makeDrive("coalesce", "Warkdrive");
 coalesce.UPGRADES_TIER_4 = ["overwark", "affiliator", "converger", "warkdrive", "commix"];
 
-export const minigunAspected = {
-    PARENT: "genericTank",
-    LABEL: "Minigun (Aspected)",
-    DANGER: 6,
-    BODY: tanks.minigun.BODY,
-    GUNS: [
-        {
-            POSITION: {
-                LENGTH: 22,
-                WIDTH: 7,
-                ASPECT: -1.5
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
-                TYPE: "bullet"
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 7.5,
-                ASPECT: -1.5,
-                DELAY: 1 / 3
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 7.5 }]),
-                TYPE: "bullet"
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 18,
-                WIDTH: 8,
-                ASPECT: -1.5,
-                DELAY: 2 / 3
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 8 }]),
-                TYPE: "bullet"
-            }
-        }
-    ]
-};
 export const falcon = makeBird("assassin", "Falcon");
 export const sparrow = makeBird("assassin", "Sparrow", { fighter: true });
 export const merlin = makeBird("assassin", "Merlin", { super: true });

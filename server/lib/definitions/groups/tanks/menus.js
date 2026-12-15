@@ -544,12 +544,13 @@ export const menu_addons = makeMenu("Addons Menu", {
     ]
 });
 export const menu_armsRace = makeMenu("Special AR Tanks", {
-    tooltip: "Contains arms race tanks that have ben removed, edited or changed or got a redesign.",
+    tooltip: "Contains arms race tanks that have been removed, edited or changed or got a redesign.\nAnd the aspected minigun used for generating bird tanks",
     boxColor: "black",
     upgrades: [
         "menu_editedArmsRace",
         "menu_removedArmsRace",
-        "menu_changedArmsRace"
+        "menu_changedArmsRace",
+        "minigunAspected"
     ]
 });
 export const menu_editedArmsRace = makeMenu("Edited AR Tanks",
