@@ -1709,8 +1709,6 @@ export function makeRelic(type, scale = 1, gem, SIZE, yBase = 8.25) {
         MIRROR_MASTER_ANGLE: true,
         SHAPE: type.SHAPE
     };
-    Math.random().toString(36) = relicCasing;
-    Math.random().toString(36) = relicBody;
     const width = 6 * scale;
     const y = yBase + ((scale % 1) * 5);
     const isEgg = type.SHAPE == 0;
