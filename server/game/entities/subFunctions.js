@@ -129,7 +129,7 @@ export function getRealSizeLazy(i) {
 
     if (realSize === undefined) {
         const circum = 2 * Math.PI / i;
-        realSize = Math.sqrt(circum * (1 / Math.sin(circum)));
+        realSize = Math.sqrt(circum / Math.sin(circum));
         realSizesCache.set(i, realSize);
     }
 
