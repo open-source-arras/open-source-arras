@@ -1,4 +1,5 @@
 import { Entity } from "../../game/entities/entity.js";
+import { getRealSizeLazy } from "../../game/entities/subFunctions.js";
 import { ensureIsClass, Config } from "../../loaders/global.js";
 import { getReversedJackpot } from "../util.js";
 import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./constants.js";
@@ -70,13 +71,6 @@ function rotatePoint(px, py, cx, cy, degrees) {
         y: rotatedY + cy
     };
 };
-const pslazyRealSizes = [1, 1, 1];
-for (let i = 3; i < 17; i++) {
-    // We say that the real size of a 0-gon, 1-gon, 2-gon is one, then push the real sizes of triangles, squares, etc...
-    const circum = (2 * Math.PI) / i;
-    pslazyRealSizes.push(Math.sqrt(circum * (1 / Math.sin(circum))));
-};
-
 // Stat Modifiers
 export function combineStats(stats) {
     try {
@@ -1867,9 +1861,7 @@ export function makePolygon(options = {}) {
     options.hollowMultiplier ??= 0.5;
     options.rotation ??= 0;
     if (options.fixSize === true) {
-        if (pslazyRealSizes.length > Math.abs(options.sides)) {
-            options.size = pslazyRealSizes[options.sides];
-        }
+        options.size = getRealSizeLazy(options.sides);
     }
     if (options.curvy === true) {
         for (let i = 0; i < options.sides + 1; i++) {
