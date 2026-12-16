@@ -1386,9 +1386,11 @@ const SIDE_BORDER = 0.5;
 
     let tiles,
         branches,
+        tiers = [],
         tankTree,
         measureSize = (x, y, colorIndex, { index, tier = 0 }) => {
             tiles.push({ x, y, colorIndex, index });
+            if (tier) tiers[tier] = tiers[tier] === undefined ? y : Math.min(tiers[tier], y);
             let { upgrades } = global.mockups[parseInt(index)],
                 xStart = x,
                 cumulativeWidth = 1,
@@ -1436,6 +1438,7 @@ const SIDE_BORDER = 0.5;
     function generateTankTree(indexes) {
         tiles = [];
         branches = [];
+        tiers = [];
         tankTree = { width: 0, height: 0 };
         let rightmostSoFar = 0;
         if (!Array.isArray(indexes)) indexes = [indexes];
@@ -3233,7 +3236,7 @@ const SIDE_BORDER = 0.5;
             global.scrollVelocityY = classTreeDrag.momentum.y;
 
             global.fixedScrollX = Math.max(
-                dividedWidth - padding,
+                dividedWidth - padding - 1,
                 Math.min(
                     tankTree.width * treeFactor + padding - dividedWidth,
                     global.fixedScrollX + global.scrollVelocityX
@@ -3299,6 +3302,14 @@ const SIDE_BORDER = 0.5;
                     ay < -scaledTileSize - CULL_MARGIN || ay > global.screenHeight + CULL_MARGIN) continue;
 
                 drawEntityIcon(index.toString(), ax, ay, scaledTileSize, scaledTileSize, global.treeScale, angle, 1, colorIndex, false, false, 1);
+            }
+
+            let tierX = (-1 - global.scrollX) * scaledSpacing + halfWidth + scaledTileSize / 2,
+                tierSize = 13.5 * global.treeScale;
+            for (let tier in tiers) {
+                let tierY = (tiers[tier] - global.scrollY) * scaledSpacing + halfHeight + scaledTileSize / 2;
+                drawText("Tier " + tier, tierX, tierY, tierSize, color.guiwhite, "center", true);
+                drawText("Upgrades", tierX, tierY + 18 * global.treeScale, tierSize, color.guiwhite, "center", true);
             }
         }
 
