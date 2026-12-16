@@ -174,14 +174,14 @@ export function removeUpgrades(type, tier, upgrades = []) {
 }
 
 // Projectile Generators
-export function makePresent(bodyColor, wrapColor) {
+export function makePresent(body, wrap) {
     return {
         PARENT: "food",
         LABEL: "Present",
         VALUE: 6e3,
         SHAPE: 4,
         SIZE: 25,
-        COLOR: bodyColor,
+        COLOR: body,
         BODY: {
             DAMAGE: basePolygonDamage,
             DENSITY: 50,
@@ -193,7 +193,7 @@ export function makePresent(bodyColor, wrapColor) {
         DRAW_HEALTH: true,
         PROPS: [
             {
-                TYPE: ["healerHat", { COLOR: wrapColor }],
+                TYPE: ["healerHat", { COLOR: wrap }],
                 POSITION: {
                     SIZE: 19.5,
                     LAYER: 1
