@@ -25,7 +25,7 @@ export const basic = {
     UPGRADES_TIER_2: ["healer", "smasher"]
 };
 if (!Config.siege) {
-    removeUpgrades("basic", 2, ["healer"]);
+    removeUpgrades(basic, 2, ["healer"]);
 }
 
 // Tier 1 (Level 15)

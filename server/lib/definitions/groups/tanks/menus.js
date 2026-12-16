@@ -576,8 +576,8 @@ export const menu_removedArmsRace = makeMenu("Removed AR Tanks",
 
 
 if (better_menus) {
-    removeUpgrades("menu_nostalgia", 0, ["quintuplet", "vulcan", "sniper3", "oldArmsman"]);
-    removeUpgrades("menu_scrapped", 0, ["menu_scrapped2", "rocketeer", "crowbar", "peashooter", "megaTrapper", "railgun", "megaSpawner"]);
+    removeUpgrades(menu_nostalgia, 0, ["quintuplet", "vulcan", "sniper3", "oldArmsman"]);
+    removeUpgrades(menu_scrapped, 0, ["menu_scrapped2", "rocketeer", "crowbar", "peashooter", "megaTrapper", "railgun", "megaSpawner"]);
 
     menu_bosses.UPGRADES_TIER_0.push("menu_devBosses", "menu_sentries", "bob");
     menu_nostalgia.UPGRADES_TIER_0.push(...menu_armsRace.UPGRADES_TIER_0);
