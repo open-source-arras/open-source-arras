@@ -3041,7 +3041,7 @@ export const consolidation = {
 export const integratordrive = makeDrive(integrator);
 export const overangle = makeDope(tanks.triAngle, "Overangle", { angle: 90 });
 export const pug = makeDope(tanks.fighter, "Pug", { ...preset.hybrid, renderBehind: true });
-export const skater = makeDope(tanks.surfer,"Skater", { ...preset.hybrid, renderBehind: true });
+export const skater = makeDope(tanks.surfer, "Skater", { ...preset.hybrid, renderBehind: true });
 export const conformer = makeDope(quadAngle, "Conformer", { ...preset.hybrid, renderBehind: true });
 export const assimilator = {
     PARENT: "genericTank",
