@@ -1824,9 +1824,9 @@ export function makeRelic(type, scale = 1, gem, SIZE, yBase = 8.25) {
 
 // Polygon Batch Modifiers
 export function makeRarities(types = []) {
+    const rarities = ["shiny", "legendary", "shadow", "rainbow", "trans"];
     for (const type of types) {
         const ct = type.charAt(0).toUpperCase() + type.slice(1);
-        const rarities = ["shiny", "legendary", "shadow", "rainbow", "trans"];
         for (let i = 0; i < rarities.length; i++) {
             const pn = `${rarities[i]}${ct}`;
             Class[pn] = makeRare(`${type}`, [i]);
