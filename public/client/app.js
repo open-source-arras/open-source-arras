@@ -1597,25 +1597,22 @@ const SIDE_BORDER = 0.5;
         }
     }
 
-    function mixCloseColor(c1, c2, weight) {
-        c1 = parseInt(c1.slice(1), 16);
-        c2 = parseInt(c2.slice(1), 16);
-        const rb = ((c1 & 0xff00ff) * (256 - weight) + (c2 & 0xff00ff) * weight) >> 8 & 0xff00ff;
-        const g = ((c1 & 0xff00) * (256 - weight) + (c2 & 0xff00) * weight) >> 8 & 0xff00;
-        return "#" + (rb | g).toString(16).padStart(6, "0");
-    }
-
-    function drawGuiCloseButton(x, y, width, height, alpha = 1, hovered = false) {
+    function drawGuiCloseButton(x, y, width, height, alpha, hovered) {
         ctx[2].save();
-        ctx[2].globalAlpha *= alpha;
-        const pressed = hovered && global.clickables.clicked;
-        ctx[2].fillStyle = pressed ? mixCloseColor(color.red, color.black, 76) : hovered ? mixCloseColor(color.red, color.guiwhite, 38) : color.red;
+        ctx[2].globalAlpha = alpha;
+        ctx[2].fillStyle = color.red;
+        if (hovered) {
+            ctx[2].fillStyle = global.clickables.clicked
+                ? gameDraw.mixColors(color.red, color.black, 76 / 256)
+                : gameDraw.mixColors(color.red, color.guiwhite, 38 / 256);
+        }
         drawGuiRect(x, y, width, height);
-        ctx[2].lineWidth = 3;
+        ctx[2].lineWidth = width / 10;
+        ctx[2].lineJoin = "round";
         gameDraw.setColor(ctx[2], color.black);
         drawGuiRect(x, y, width, height, true);
         ctx[2].strokeStyle = color.guiwhite;
-        ctx[2].lineCap = "butt";
+        ctx[2].lineCap = "round";
         ctx[2].beginPath();
         ctx[2].moveTo(x + width * 0.25, y + height * 0.25);
         ctx[2].lineTo(x + width * 0.75, y + height * 0.75);
@@ -1687,6 +1684,10 @@ const SIDE_BORDER = 0.5;
         }
         let hover = false;
         if (clickable) hover = global.clickables[clickType].check({ x: global.mouse.x, y: global.mouse.y });
+        if (options.close) {
+            drawGuiCloseButton(x - width / 2, y, width, height, alpha, hover === true || (index !== false && hover == index));
+            return;
+        }
         // Draw boxes
         ctx[2].globalAlpha = /*0.5 * */alpha;
         ctx[2].fillStyle = color1 ? color1 : color.grey;
@@ -3400,11 +3401,28 @@ const SIDE_BORDER = 0.5;
 
         // Draw close button (X) on the left
         const closeButtonSize = 35;
-        const closeButtonX = searchBarX - buttonSpacing * 2.6 - closeButtonSize / 2;
+        const closeButtonX = searchBarX - buttonSpacing * 2.6;
         const closeButtonY = uiY;
-        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
-        global.clickables.classTreeClose.place(0, closeButtonX * clickableRatio, closeButtonY * clickableRatio, closeButtonSize * clickableRatio, closeButtonSize * clickableRatio);
-        drawGuiCloseButton(closeButtonX, closeButtonY, closeButtonSize, closeButtonSize, 1, global.clickables.classTreeClose.check({ x: global.mouse.x, y: global.mouse.y }) === 0);
+        drawButton(
+            closeButtonX,
+            closeButtonY,
+            closeButtonSize,
+            closeButtonSize,
+            1,
+            "rect",
+            "✕",
+            32,
+            color.red,
+            color.black,
+            color.black,
+            true,
+            "classTreeClose",
+            global.canvas.height / global.screenHeight / global.ratio,
+            {
+                index: 0,
+                close: true
+            }
+        );
 
         // Draw search results info
         const instructionY = searchBarY + searchBarHeight + 5;
@@ -4631,12 +4649,10 @@ const SIDE_BORDER = 0.5;
                         global.dailyTankAd.closebtnAnim.set(1);
                     }, 1000)
                 }
-                const closeSize = 35;
-                const closeX = x + width - 25 - closeSize / 2;
-                const closeY = y + 7;
-                const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
-                global.clickables.dailyTankCloseAd.set(closeX * clickableRatio, closeY * clickableRatio, closeSize * clickableRatio, closeSize * clickableRatio);
-                drawGuiCloseButton(closeX, closeY, closeSize, closeSize, global.dailyTankAd.closebtnAnim.get(), global.clickables.dailyTankCloseAd.check({ x: global.mouse.x, y: global.mouse.y }));
+                drawButton(x + width - 25, y + 7, 35, 35, global.dailyTankAd.closebtnAnim.get(), "rect", "✕", 24, color.red, color.red, false, true, "dailyTankCloseAd", global.canvas.height / global.screenHeight / global.ratio, {
+                    index: false,
+                    close: true
+                });
             }
         } else {
             drawText("Loading...", global.screenWidth / 2, global.screenHeight / 2, 40, "#fff", "center", false, 1, false);
@@ -4768,10 +4784,7 @@ const SIDE_BORDER = 0.5;
             ctx[2].strokeRect(fieldX, buttonY, fieldWidth, buttonHeight);
             drawText(label, fieldX + 8, buttonY + buttonHeight / 2 + 5, 15, color.black, "left", false, 1, false);
             drawButton(copyX + copyWidth / 2, buttonY, copyWidth, buttonHeight, 1, "rect", global.saveCodeCopied ? "Copied!" : "Copy", 16, "#7c7c81", color.guiblack, color.guiblack, true, "copySaveCode", global.canvas.height / global.screenHeight / global.ratio, { index: 0 });
-            const closeX = boxX + 12;
-            const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
-            global.clickables.closeSaveCode.place(0, closeX * clickableRatio, buttonY * clickableRatio, xWidth * clickableRatio, buttonHeight * clickableRatio);
-            drawGuiCloseButton(closeX, buttonY, xWidth, buttonHeight, 1, global.clickables.closeSaveCode.check({ x: global.mouse.x, y: global.mouse.y }) === 0);
+            drawButton(boxX + 12 + xWidth / 2, buttonY, xWidth, buttonHeight, 1, "rect", "", 0, color.red, color.red, color.guiblack, true, "closeSaveCode", global.canvas.height / global.screenHeight / global.ratio, { index: 0, close: true });
         }
         ctx[2].globalAlpha = global.lerp(3, 3.25, glide);
         if (global.cannotRespawn || global.mobile || global.gamepadMode) drawText(global.cannotRespawn ?
