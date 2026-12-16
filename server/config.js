@@ -1,6 +1,5 @@
 export const index = "index.html";
 export const host = "localhost:3000";
-export const port = 3000; // wait why is this separate again
 export const broadcast_divisor = 1;
 export const enable_entity_sleep = true;
 export const load_all_mockups = false;
@@ -22,7 +21,6 @@ export const servers = [
     {
         share_client_server: false,
         host: "localhost:3001",
-        port: 3001,
         id: "la",
 
         region: "Local",
@@ -57,7 +55,6 @@ export const servers = [
     {
         share_client_server: false,
         host: "localhost:3002",
-        port: 3002,
         id: "lb",
 
         region: "Local",
@@ -77,7 +74,6 @@ export const servers = [
     {
         share_client_server: false,
         host: "localhost:3003",
-        port: 3003,
         id: "lc",
 
         region: "Local",
@@ -110,7 +106,6 @@ export const servers = [
     {
         share_client_server: false,
         host: "localhost:3004",
-        port: 3004,
         id: "ld",
 
         region: "Local",
@@ -131,7 +126,6 @@ export const servers = [
     {
         share_client_server: false,
         host: "localhost:3101",
-        port: 3101,
         id: "lpa",
 
         region: "Local",
@@ -151,8 +145,7 @@ export const servers = [
 export const allow_ACAO = false;
 export const map_tile_width = 420;
 export const map_tile_height = 420;
-export const spawn_message = "You have spawned! Welcome to the game.\n"
-    + "You will be invulnerable until you move or shoot.";
+export const spawn_message = true;
 export const chat_message_duration = 15000;
 export const popup_message_duration = 10000;
 export const sanitize_chat_input = true;
