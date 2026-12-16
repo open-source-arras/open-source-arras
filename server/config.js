@@ -1,5 +1,4 @@
 export const host = "localhost:3000";
-export const allow_ACAO = false;
 export const default_dev_token = false;
 export const enable_dev_eval = false;
 export const broadcast_divisor = 1;
