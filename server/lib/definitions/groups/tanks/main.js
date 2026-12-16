@@ -269,7 +269,7 @@ export const builder = {
             }
         }
     ],
-    UPGRADES_TIER_3: ["construct", "autoBuilder", "engineer", "boomer", "assembler", "architect", "conqueror"]
+    UPGRADES_TIER_3: ["constructor", "autoBuilder", "engineer", "boomer", "assembler", "architect", "conqueror"]
 };
 export const cruiser = {
     PARENT: "genericTank",
@@ -312,7 +312,7 @@ export const destroyer = {
             }
         }
     ],
-    UPGRADES_TIER_3: ["conqueror", "annihilator", "hybrid", "construct"]
+    UPGRADES_TIER_3: ["conqueror", "annihilator", "hybrid", "constructor"]
 };
 export const doubleTwin = makeFlank(twin, 2, "Double Twin", { extraStats: [g.doubleTwin] });
 doubleTwin.UPGRADES_TIER_3 = ["tripleTwin", "hewnDouble", "autoDouble", "bentDouble"];
@@ -1427,7 +1427,7 @@ export const commander = {
 };
 export const conqueror = attachTank(destroyer, builder, "Conqueror", { angle: 180 });
 conqueror.STAT_NAMES = statnames.mixed;
-export const construct = { // it's "construct" and not "constructor" because "constructor" breaks things
+export const constructor = {
     PARENT: "genericTank",
     LABEL: "Constructor",
     STAT_NAMES: statnames.trap,
