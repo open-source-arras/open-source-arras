@@ -1,5 +1,3 @@
-// Public server list from a registry snapshot, shape expected by the
-// client menu (getInfo in server/game.js). Hidden kept, the client filters.
 function formatUptime(ms) {
     let seconds = Math.floor(ms / 1000);
     let d = Math.floor(seconds / 86400);
