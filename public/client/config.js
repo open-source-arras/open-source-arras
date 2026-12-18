@@ -65,6 +65,7 @@ const config = {
         dmcaMode: false,
         keyboardDisplay: false,
         healthPercentages: false,
+        displayOverview: false,
     }
 };
 export { config }

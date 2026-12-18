@@ -355,6 +355,7 @@ handleOperatorKeyDown: function (key) {
     readyToRespawn: false,
     showDebug: false,
     showLagGraph: true,
+    showOverview: false,
     died: false,
     kicked: false,
     continuity: false,
@@ -534,7 +535,7 @@ handleOperatorKeyDown: function (key) {
             themeClickables: Region(100),
             activeTab: 0, // 0=Options, 1=Theme, 2=Keybinds, 3=Secret
             storageName: ["optionsCheckboxes", "?", "?", "optionsSecretCheckboxes"],
-            tabs: [["Options", 770], ["Theme", 608], ["Keybinds", 838], ["Secrets", 690]],
+            tabs: [["Options", 770], ["Theme", 608], ["Keybinds", 838], ["Secrets", 730]],
             tabSlideAnim: util.Smoothbar(0, 0.3, 1.5, 0.03, 0.025, true),
             sliderMoving: false,
             currentOptionMenu: false
@@ -636,6 +637,7 @@ handleOperatorKeyDown: function (key) {
         global.secondaryLoop = false;
         global.gameWidth = 0;
         global.gameHeight = 0;
+        global.showOverview = false;
         global.canvas.mouseMoved = false;
         global.mockups = [];
         global.mobile && document.exitFullscreen();
@@ -658,6 +660,7 @@ handleOperatorKeyDown: function (key) {
         if (global.respawnReadyTimeout) clearTimeout(global.respawnReadyTimeout);
         global.gameConnecting = true;
         global.message = "";
+        global.showOverview = false;
         global.entities = [];
         global.roomSetup = [];
         global.messages = [];

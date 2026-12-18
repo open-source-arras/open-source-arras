@@ -1026,6 +1026,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         config.game.dmcaMode = localStorage.getItem("optDmcaModeChecked") === "true";
         config.game.keyboardDisplay = localStorage.getItem("optKeyboardDisplayChecked") === "true";
         config.game.healthPercentages = localStorage.getItem("optHealthPercentChecked") === "true";
+        config.game.displayOverview = localStorage.getItem("optMapOverviewChecked") === "true";
         config.lag.unresponsive = document.getElementById("optPredictive").checked;
         config.graphical.sharpEdges = document.getElementById("optSharpEdges").checked;
         config.graphical.renderSkins = document.getElementById("optTankSkins").checked;
@@ -3923,11 +3924,21 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             drawText(label, kx + keySize / 2, ky + keySize / 2, label.length === 1 ? 22 : 13, color.guiwhite, "center", true, 1, 9);
         }
     }
-    function drawMinimapAndDebug(spacing, alcoveSize, GRAPHDATA) {
+    const isOverviewActive = () => global.gameStart && global.gameUpdate && !global.disconnected &&
+        config.game.displayOverview && global.showOverview;
+
+    function drawMinimapAndDebug(spacing, alcoveSize, GRAPHDATA, overview = false) {
         // Draw minimap and FPS monitors
         // Minimap stuff starts here
         let len = alcoveSize; // * global.screenWidth;
         let height = (len / global.gameWidth) * global.gameHeight;
+        let dotSize = !global.mobile ? 2 : 3.5;
+        if (overview) {
+            const weight = 0.7 * global.gameWidth + 0.3 * global.gameHeight;
+            len = (800 * global.gameWidth) / weight;
+            height = (800 * global.gameHeight) / weight;
+            dotSize *= 2;
+        }
         let upgradeColumns = Math.ceil(gui.upgrades.length / 9);
         let x = global.mobile ? spacing : global.screenWidth - spacing - len - 5;
         let y = global.mobile ? spacing : global.screenHeight - height - spacing - 5;
@@ -3935,8 +3946,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             x += 5;
             y += 5;
         }
-        if (global.GUIStatus.renderMinimap) {
-            if (global.mobile) {
+        if (overview) {
+            x = (global.screenWidth - len) / 2;
+            y = (global.screenHeight - height) / 2;
+        }
+        if (global.GUIStatus.renderMinimap || overview) {
+            if (global.mobile && !overview) {
                 y += global.canUpgrade ? (alcoveSize / 1.5) * mobileUpgradeGlide.get() * upgradeColumns / 1.5 + spacing * + 1.55 + 9 : 0;
                 y += global.canSkill || global.showSkill ? statMenu.get() * alcoveSize / 2.6 + spacing / 0.75 : 0;
             }
@@ -4028,7 +4043,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     case 0:
                         // Draw other players
                         if (entity.id !== gui.playerid) {
-                            drawGuiCircle(minimapX, minimapY, !global.mobile ? 2 : 3.5);
+                            drawGuiCircle(minimapX, minimapY, dotSize);
                         }
                         break;
                 }
@@ -4039,14 +4054,15 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].strokeStyle = color.guiblack;
             ctx[2].fillStyle = color.guiblack;
             // Draw yourself in the minimap
-            drawGuiCircle(config.game.centeredMinimap ? centerX : x + (global.player.camX / global.gameWidth + 0.5) * len, config.game.centeredMinimap ? centerY : y + (global.player.camY / global.gameHeight + 0.5) * height, !global.mobile ? 2 : 3.5, false);
+            drawGuiCircle(config.game.centeredMinimap ? centerX : x + (global.player.camX / global.gameWidth + 0.5) * len, config.game.centeredMinimap ? centerY : y + (global.player.camY / global.gameHeight + 0.5) * height, dotSize, false);
             ctx[2].restore();
             ctx[2].globalAlpha = 1;
             ctx[2].fillStyle = color.black;
             // Draw border of the minimap
-            ctx[2].lineWidth = 3;
+            ctx[2].lineWidth = overview ? 6 : 3;
             global.advanced.roundArena == true ? drawGuiCircle(x + len / 2, y + height / 2, len / 2, true) : drawGuiRect(x, y, len, height, true); // Border
         }
+        if (overview) return;
         if (global.mobile || !global.GUIStatus.renderMinimap) {
             x = global.screenWidth - spacing - len;
             y = global.screenHeight - spacing;
@@ -4959,6 +4975,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         //draw hud
         let spacing = 20;
         let alcoveSize = 200 / ratio; // drawRatio * global.screenWidth;
+        if (isOverviewActive()) drawMinimapAndDebug(spacing, alcoveSize, 0, true);
         gui.__s.update();
         let lb = leaderboard.get();
         let max = lb.max;
@@ -4975,7 +4992,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         drawMessages(spacing, alcoveSize);
         if (global.GUIStatus.renderUpgrades) drawSkillBars(spacing, alcoveSize);
         if (global.GUIStatus.renderPlayerBars) drawSelfInfo(max);
-        drawMinimapAndDebug(spacing, alcoveSize, global.GRAPHDATA, tick);
+        drawMinimapAndDebug(spacing, alcoveSize, global.GRAPHDATA);
         drawKeyboardDisplay(spacing, alcoveSize);
         if (global.GUIStatus.renderLeaderboard) drawLeaderboard(spacing, alcoveSize, max);
         if (global.GUIStatus.renderUpgrades) drawAvailableUpgrades(spacing, alcoveSize);
@@ -5122,8 +5139,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     global.secretPanelHeight = secretPanelHeight;
     const SECRET_SECTION_LAYOUT = {
         beta:   { title: "Beta Options",         titleY: 30  },
-        secret: { title: "Secret Options",       titleY: 150 },
-        legacy: { title: "Legacy Options",       titleY: 510 },
+        secret: { title: "Secret Options",       titleY: 190 },
+        legacy: { title: "Legacy Options",       titleY: 550 },
     };
     const isSecretSection = (section) => section === "secret" || section === "beta" || section === "legacy";
 
@@ -5780,6 +5797,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 },
                 { type: "checkbox", id: "optAnonymousMode", label: "Anonymous Mode", column: 0, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Prevent other players from seeing which account you logged in as\nNote: This option is enabled by default to protect the privacy of users without access to the secret options menu." },
                 { type: "checkbox", id: "optStealthMode",   label: "Stealth Mode",   column: 1, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Hide you on your teammates' maps." },
+                { type: "checkbox", id: "optMapOverview",   label: "Map Overview",   column: 0, row: 2, section: "beta", tooltip: "Add the ability to display the map overview when you press G." },
 
                 // Legacy
                 { type: "checkbox", id: "opt3DMode",                label: "3D Mode",                  column: 0, row: 0, section: "legacy", tooltip: "[WIP] Make arras.io 3D.\nMay lower the frame rate." },
@@ -5848,9 +5866,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             if (cb.section === "ui")    baseY = PANEL_Y + 365;
             if (cb.section === "extra") baseY = PANEL_Y + 525;
             if (cb.section === "perf")  baseY = PANEL_Y + 725;
-            if (cb.section === "secret") baseY = PANEL_Y + 165;
+            if (cb.section === "secret") baseY = PANEL_Y + 205;
             if (cb.section === "beta")   baseY = PANEL_Y + 45;
-            if (cb.section === "legacy")  baseY = PANEL_Y + 525 + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
+            if (cb.section === "legacy")  baseY = PANEL_Y + 565 + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
 
             const baseXLeft  = PANEL_X + 20;
             const baseXRight = PANEL_X + PANEL_WIDTH / 2 + 7.5;
@@ -5966,7 +5984,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 cb.tooltipService.x = hitX;
                 cb.tooltipService.y = hitY + hitSize + 10 - scrollY * clickableRatio;
                 if (fadeOptions > 0.2 && global.clickables.optionsMenu.optionBoxes.check(mpos) === -1) {
-                    if (!cb.placeholder) global.clickables.optionsMenu.toggleBoxes.place(i, hitX, hitYCalc, hitSize, hitSize);
+                    if (!cb.placeholder) global.clickables.optionsMenu.toggleBoxes.place(i, hitX, hitYCalc, hitSize + (10.5 + measureText(cb.label, BOX_SIZE) * 0.65 + 1) * clickableRatio, hitSize);
                     global.clickables.optionsMenu.HoverBoxes.place(i, hitX, hitYCalc, hitSize + (10.5 + measureText(cb.label, BOX_SIZE) * 0.65 + 1) * clickableRatio, hitSize);
                 } else {
                     global.clickables.optionsMenu.toggleBoxes.hide();
