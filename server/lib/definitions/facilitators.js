@@ -1151,7 +1151,7 @@ export function makeStorm(type, name = -1, projectile = generics.drone) {
     }));
 
     const stormAutoProjectile = `makeStorm_${projectile.REFERENCE_KEY}`;
-    const makeStormProjectile = makeAuto(projectile, `Storm-${projectile.LABEL}`, { type: "droneAutoTurret", size: 9 });;
+    const makeStormProjectile = makeAuto(projectile, `Storm-${projectile.LABEL}`, { type: "stormAutoTurret", size: 9 });;
     makeStormProjectile.REFERENCE_KEY = stormAutoProjectile;
 
     for (const gun of GUNS) {
@@ -1182,7 +1182,11 @@ export function makeStorm(type, name = -1, projectile = generics.drone) {
 
     return { output, makeStormProjectile };
 }
-export function makeVortex(type, name = -1, projectile = "drone") {
+export function makeVortex(type, name = -1, projectile = generics.drone) {
+    if (!("REFERENCE_KEY" in projectile)) {
+        throw new Error(`makeDrive: Projectile "${projectile.LABEL}" is missing the property "REFERENCE_KEY"!`);
+    }
+
     const output = dereference(type);
 
     const hat = {
@@ -1200,23 +1204,22 @@ export function makeVortex(type, name = -1, projectile = "drone") {
             TYPE: Array.isArray(gun.PROPERTIES.TYPE) ? [...gun.PROPERTIES.TYPE] : gun.PROPERTIES.TYPE
         }
     }));
-    const cache = {};
+
+    const vortexProjectile = `makeStorm_${projectile.REFERENCE_KEY}`;
+    const makeVortexProjectile = makeAuto(projectile, `Storm-${projectile.LABEL}`, { type: "vortexTurret", size: 9 });;
+    makeVortexProjectile.REFERENCE_KEY = vortexProjectile;
+
     for (const gun of GUNS) {
         if (!gun.PROPERTIES?.TYPE) {
             continue;
         }
-        const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeVortex`;
-
-        if (!cache[autoProjectile]) {
-            cache[autoProjectile] = makeAuto(projectile, `Vortex Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "vortexTurret", size: 13 });
-        }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
-            if (gun.PROPERTIES.TYPE[0] === projectile) {
-                gun.PROPERTIES.TYPE[0] = autoProjectile;
-            }
-        } else if (gun.PROPERTIES.TYPE === projectile) {
-            gun.PROPERTIES.TYPE = autoProjectile;
+            gun.PROPERTIES.TYPE = [gun.PROPERTIES.TYPE];
+        }
+
+        if (gun.PROPERTIES.TYPE[0] === projectile) {
+            gun.PROPERTIES.TYPE[0] = vortexProjectile;
         }
     }
 
@@ -1232,7 +1235,7 @@ export function makeVortex(type, name = -1, projectile = "drone") {
     output.UPGRADE_LABEL = undefined;
     output.DANGER = type.DANGER ? type.DANGER + 3 : undefined;
 
-    return { output, ...cache };
+    return { output, makeVortexProjectile };
 }
 export function makeWhirlwind(type, options = {}) {
     const output = dereference(type);

@@ -390,17 +390,11 @@ export const megaAutoWark = makeAuto(tanks.wark, "Mega Auto-Wark", preset.makeAu
 export const tripleAutoWark = makeAuto(tanks.wark, "Triple Auto-Wark", preset.makeAuto.triple);
 autoWark.UPGRADES_TIER_4 = ["megaAutoWark", "tripleAutoWark"];
 
-const { output, makeDriveProjectile } = makeDrive(tanks.cruiser, "Cruiserdrive", generics.swarm);
-export const cruiserdrive = output;
-export const autoSwarm = makeDriveProjectile;
+export const { output: cruiserdrive, makeDriveProjectile: autoSwarm } = makeDrive(tanks.cruiser, "Cruiserdrive", generics.swarm);
 export const doperdrive = makeDrive(doper, "Doperdrive").output;
 export const honchodrive = makeDrive(honcho, "Honchodrive").output;
-const { output: makeDriveSpawner, makeDriveProjectile: makeDriveMinion } = makeDrive(tanks.spawner, "Spawnerdrive", projectiles.minion);
-export const spawnerdrive = makeDriveSpawner;
-export const autoMinion = makeDriveMinion;
-const { output: makeDriveUnder, makeDriveProjectile: makeDriveSunchip } = makeDrive(tanks.underseer, "Underdrive", projectiles.sunchip);
-export const underdrive = makeDriveUnder;
-export const autoSunchip = makeDriveSunchip;
+export const { output: spawnerdrive, makeDriveProjectile: autoMinion } = makeDrive(tanks.spawner, "Spawnerdrive", projectiles.minion);
+export const { output: underdrive, makeDriveProjectile: autoSunchip } = makeDrive(tanks.underseer, "Underdrive", projectiles.sunchip);
 
 export const force = makeOver(tanks.artillery, "Force", preset.hybrid);
 export const overartillery = makeOver(tanks.artillery, "Overartillery");
@@ -926,9 +920,7 @@ export const crowbar = {
 };
 cruiserdrive.UPGRADES_TIER_4 = ["carrierdrive", "battledrive", "fortdrive", "autoCruiserdrive", "prescriber", "productiondrive", "helipad", "baltimoredrive", "moseydrive"];
 deviation.UPGRADES_TIER_4 = ["autoDeviation", "anomaly", "sire", "deviationdrive", "overmach", "contradictor"];
-const { output: makeStorm_directorstorm, makeStormProjectile: makeStorm_stormAutoDrone } = makeStorm(tanks.director);
-export const directorstorm = makeStorm_directorstorm;
-export const stormAutoDrone = makeStorm_stormAutoDrone;
+export const { output: directorstorm, makeStormProjectile: stormAutoDrone } = makeStorm(tanks.director);
 directorstorm.UPGRADES_TIER_4 = ["vortex_AR", "overstorm", "spawnerstorm", "autoDirectorstorm", "honchostorm"/*, "downpourer"*/, "doperstorm"];
 doperdrive.UPGRADES_TIER_4 = ["briskerdrive", "doperstorm", "dopeseerdrive", "moseydrive", "dosedrive", "issuerdrive", "junkiedrive", "autoDoperdrive"];
 export const dopeseer = {
@@ -2291,30 +2283,22 @@ export const fortdrive = makeDrive(tanks.fortress, "Fortdrive", generics.swarm).
 export const foundrydrive = makeDrive(foundry, "Foundrydrive", projectiles.minion).output;
 export const airfield = makeDrive(hangar, "Airfield", projectiles.minion).output;
 export const helipad = makeDrive(hangar, "Helipad", generics.swarm).output;
-const { output: makeDrive_infestordrive, makeDriveProjectile: makeDrive_eggchip } = makeDrive(tanks.infestor, "Infestordrive", projectiles.eggchip);
-export const infestordrive = makeDrive_infestordrive;
-export const autoEggchip = makeDrive_eggchip;
+export const { output: infestordrive, makeDriveProjectile: autoEggchip } = makeDrive(tanks.infestor, "Infestordrive", projectiles.eggchip);
 export const issuerdrive = makeDrive(issuer, "Issuerdrive", projectiles.minion).output;
 export const junkiedrive = makeDrive(junkie, "Junkiedrive").output;
 export const labordrive = makeDrive(laborer, "Labordrive", projectiles.minion).output;
 export const hexer = makeDrive(tanks.maleficitor, "Hexer", projectiles.sunchip).output;
 export const managerdrive = makeDrive(tanks.manager, "Managerdrive").output;
-const { output: makeDrive_megaSpawnerdrive, makeDriveProjectile: makeDrive_megaMinion } = makeDrive(megaSpawner, "Mega Spawnerdrive", projectiles.megaMinion);
-export const megaSpawnerdrive = makeDrive_megaSpawnerdrive;
-export const autoMegaMinion = makeDrive_megaMinion;
+export const { output: megaSpawnerdrive, makeDriveProjectile: autoMegaMinion } = makeDrive(megaSpawner, "Mega Spawnerdrive", projectiles.megaMinion);
 export const moseydrive = makeDrive(mosey, "Moseydrive", generics.swarm).output;
 export const necrodrive = makeDrive(tanks.necromancer, "Necrodrive", projectiles.sunchip).output;
 export const dosedrive = makeDrive(overdose, "Dosedrive", projectiles.sunchip).output;
 export const overgunnerdrive = makeDrive(tanks.overgunner, "Overgunnerdrive").output;
 export const tyrant = makeDrive(tanks.overlord, "Tyrant", generics.drone).output;
 export const overtrapperdrive = makeDrive(tanks.overtrapper, "Overtrapperdrive").output;
-const { output: makeDrive_pentadrive, makeDriveProjectile: makeDrive_pentachip } = makeDrive(pentaseer, "Pentadrive", projectiles.pentachip);
-export const pentadrive = makeDrive_pentadrive;
-export const autoPentachip = makeDrive_pentachip;
+export const { output: pentadrive, makeDriveProjectile: autoPentachip } = makeDrive(pentaseer, "Pentadrive", projectiles.pentachip);
 export const polymath = makeDrive(prodigy, "Polymath", projectiles.sunchip).output;
-const { output: makeDrive_productiondrive, makeDriveProjectile: makeDrive_tinyMinion } = makeDrive(productionist, "Productiondrive", projectiles.tinyMinion);
-export const productiondrive = makeDrive_productiondrive;
-export const autoTinyMinion = makeDrive_tinyMinion;
+export const { output: productiondrive, makeDriveProjectile: autoTinyMinion } = makeDrive(productionist, "Productiondrive", projectiles.tinyMinion);
 export const colonizer = makeDrive(zipper, "Colonizer", generics.swarm).output;
 
 export const saturater = makeOver(tanks.atomizer, "Saturater", preset.hybrid);
@@ -5095,9 +5079,7 @@ export const skewnDouble = {
         }, { delayIncrement: 0.5 }), 2)
     ]
 };
-const { output: makeStorm_spawnerstorm, makeStormProjectile: makeStorm_stormAutoMinion } = makeStorm(tanks.spawner, "Spawnerstorm", "minion");
-export const spawnerstorm = makeStorm_spawnerstorm;
-export const stormAutoMinion = makeStorm_stormAutoMinion;
+export const { output: spawnerstorm, makeStormProjectile: stormAutoMinion } = makeStorm(tanks.spawner, "Spawnerstorm", "minion");
 export const splitDouble = makeFlank(splitShot, 2, "Split Double", { extraStats: [g.doubleTwin] });
 export const superintendent = {
     PARENT: "genericTank",
@@ -5459,7 +5441,7 @@ export const unity = {
         ], 3)
     ]
 };
-export const vortex_AR = makeVortex(tanks.director, "Vortex");
+export const { output: vortex_AR, makeVortexProjectile: vortexDrone } = makeVortex(tanks.director, "Vortex");
 export const vulcan = {
     PARENT: "genericTank",
     LABEL: "Vulcan",
