@@ -1,5 +1,14 @@
 // Public server list from a registry snapshot, shape expected by the
 // client menu (getInfo in server/game.js). Hidden kept, the client filters.
+function formatUptime(ms) {
+    let seconds = Math.floor(ms / 1000);
+    let d = Math.floor(seconds / 86400);
+    let h = Math.floor((seconds % 86400) / 3600);
+    let m = Math.floor((seconds % 3600) / 60);
+    let s = seconds % 60;
+    return [d > 0 && `${d}d`, (h > 0 || d > 0) && `${h}h`, (m > 0 || h > 0 || d > 0) && `${m}m`, `${s}s`].filter(Boolean).join(" ");
+}
+
 function connectIp(row) {
     let host = (row.host || "").toString();
     if (!host) {
@@ -28,7 +37,8 @@ function snapshotToList(snapshot) {
             region: row.region || "",
             serverhost: row.serverhost || "",
             location: row.location || "",
-            gameMode: row.displayName || "Unknown"
+            gameMode: row.displayName || "Unknown",
+            uptime: typeof row.uptimeMs === "number" ? formatUptime(row.uptimeMs) : null
         }));
 }
 
