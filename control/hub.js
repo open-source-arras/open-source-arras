@@ -5,7 +5,7 @@ import { WebSocketServer } from "ws";
 import { parseQuery } from "./pipeline/parser.js";
 import { evaluate, PLAYER_ACTIONS } from "./pipeline/eval.js";
 import { parseActionArgs } from "./pipeline/actions.js";
-import { newBanId, normalizeBanId } from "../lib/banId.js";
+import { newBanId, normalizeBanId } from "./lib/banId.js";
 import { keyOk, wrap, MAX_FRAME_BYTES, NODE_IN, CLIENT_IN, parseFrame } from "./protocol.js";
 import { createHash } from "crypto";
 import {

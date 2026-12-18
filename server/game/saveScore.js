@@ -1,5 +1,5 @@
-import { gameManager } from "../game";
-import { Config, definitionMap } from "../loaders/global";
+import { gameManager } from "../game.js";
+import { Config, definitionMap } from "../loaders/global.js";
 
 const MIN_SCORE = 750_000;
 const IDLE_MS = 10000;//;

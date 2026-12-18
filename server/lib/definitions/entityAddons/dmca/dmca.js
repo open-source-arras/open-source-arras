@@ -1,4 +1,4 @@
-import { definitionMap } from "../../../../loaders/global";
+import { definitionMap } from "../../../../loaders/global.js";
 
 const dmca_censor_name = [
     "annihilator",
