@@ -1,4 +1,4 @@
-import { makeCrasher, makeLaby, makePolychoron, makePolyhedron, makePresent, makeRarities, makeRelic } from "../facilitators.js";
+import { makeCrasher, makeLaby, makePolychoron, makePolyhedron, makePresent, makeRare, makeRelic } from "../facilitators.js";
 import { basePolygonDamage, basePolygonHealth } from "../constants.js";
 import * as preset from "../presets.js";
 
@@ -279,19 +279,87 @@ export const nonagon = {
 };
 
 // Rarities
-makeRarities([
-    egg,
-    square,
-    triangle,
-    pentagon,
-    betaPentagon,
-    alphaPentagon,
-    hexagon,
-    hexagon_old,
-    septagon,
-    octagon,
-    nonagon
-]);
+/* Generated using:
+const rarities = [
+    "shiny",
+    "legendary",
+    "shadow",
+    "rainbow",
+    "trans"];
+for (const type of [
+    "egg",
+    "square",
+    "triangle",
+    "pentagon",
+    "betaPentagon",
+    "alphaPentagon",
+    "hexagon",
+    "hexagon_old",
+    "septagon",
+    "octagon",
+    "nonagon"
+]) {
+    const ct = type.charAt(0).toUpperCase() + type.slice(1);
+    for (let i = 0; i < rarities.length; i++) {
+        const pn = `${rarities[i]}${ct}`;
+        console.log(`export const ${pn} = makeRare(${type}, [${i}]);`);
+    }
+} */
+export const shinyEgg = makeRare(egg, [0]);
+export const legendaryEgg = makeRare(egg, [1]);
+export const shadowEgg = makeRare(egg, [2]);
+export const rainbowEgg = makeRare(egg, [3]);
+export const transEgg = makeRare(egg, [4]);
+export const shinySquare = makeRare(square, [0]);
+export const legendarySquare = makeRare(square, [1]);
+export const shadowSquare = makeRare(square, [2]);
+export const rainbowSquare = makeRare(square, [3]);
+export const transSquare = makeRare(square, [4]);
+export const shinyTriangle = makeRare(triangle, [0]);
+export const legendaryTriangle = makeRare(triangle, [1]);
+export const shadowTriangle = makeRare(triangle, [2]);
+export const rainbowTriangle = makeRare(triangle, [3]);
+export const transTriangle = makeRare(triangle, [4]);
+export const shinyPentagon = makeRare(pentagon, [0]);
+export const legendaryPentagon = makeRare(pentagon, [1]);
+export const shadowPentagon = makeRare(pentagon, [2]);
+export const rainbowPentagon = makeRare(pentagon, [3]);
+export const transPentagon = makeRare(pentagon, [4]);
+export const shinyBetaPentagon = makeRare(betaPentagon, [0]);
+export const legendaryBetaPentagon = makeRare(betaPentagon, [1]);
+export const shadowBetaPentagon = makeRare(betaPentagon, [2]);
+export const rainbowBetaPentagon = makeRare(betaPentagon, [3]);
+export const transBetaPentagon = makeRare(betaPentagon, [4]);
+export const shinyAlphaPentagon = makeRare(alphaPentagon, [0]);
+export const legendaryAlphaPentagon = makeRare(alphaPentagon, [1]);
+export const shadowAlphaPentagon = makeRare(alphaPentagon, [2]);
+export const rainbowAlphaPentagon = makeRare(alphaPentagon, [3]);
+export const transAlphaPentagon = makeRare(alphaPentagon, [4]);
+export const shinyHexagon = makeRare(hexagon, [0]);
+export const legendaryHexagon = makeRare(hexagon, [1]);
+export const shadowHexagon = makeRare(hexagon, [2]);
+export const rainbowHexagon = makeRare(hexagon, [3]);
+export const transHexagon = makeRare(hexagon, [4]);
+export const shinyHexagon_old = makeRare(hexagon_old, [0]);
+export const legendaryHexagon_old = makeRare(hexagon_old, [1]);
+export const shadowHexagon_old = makeRare(hexagon_old, [2]);
+export const rainbowHexagon_old = makeRare(hexagon_old, [3]);
+export const transHexagon_old = makeRare(hexagon_old, [4]);
+export const shinySeptagon = makeRare(septagon, [0]);
+export const legendarySeptagon = makeRare(septagon, [1]);
+export const shadowSeptagon = makeRare(septagon, [2]);
+export const rainbowSeptagon = makeRare(septagon, [3]);
+export const transSeptagon = makeRare(septagon, [4]);
+export const shinyOctagon = makeRare(octagon, [0]);
+export const legendaryOctagon = makeRare(octagon, [1]);
+export const shadowOctagon = makeRare(octagon, [2]);
+export const rainbowOctagon = makeRare(octagon, [3]);
+export const transOctagon = makeRare(octagon, [4]);
+export const shinyNonagon = makeRare(nonagon, [0]);
+export const legendaryNonagon = makeRare(nonagon, [1]);
+export const shadowNonagon = makeRare(nonagon, [2]);
+export const rainbowNonagon = makeRare(nonagon, [3]);
+export const transNonagon = makeRare(nonagon, [4]);
 
 let cube_shape = preset.shape.flatCube;
 let tetrahedron_shape = preset.shape.flatTetrahedron;
