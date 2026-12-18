@@ -7,7 +7,7 @@ import { Config, ensureIsClass, handleBatchUpgradeSplit } from "../loaders/globa
 class MockupEntityGun {
     constructor(info) {
         this.colorUnboxed = {
-            base: 16,
+            base: "grey",
             hueShift: 0,
             saturationShift: 1,
             brightnessShift: 0,
@@ -27,7 +27,7 @@ class MockupEntityGun {
                     }
                 } else if (typeof info.PROPERTIES.COLOR === "object") {
                     this.colorUnboxed = {
-                        base: info.PROPERTIES.COLOR.BASE ?? 16,
+                        base: info.PROPERTIES.COLOR.BASE ?? "grey",
                         hueShift: info.PROPERTIES.COLOR.HUE_SHIFT ?? 0,
                         saturationShift: info.PROPERTIES.COLOR.SATURATION_SHIFT ?? 1,
                         brightnessShift: info.PROPERTIES.COLOR.BRIGHTNESS_SHIFT ?? 0,
@@ -92,7 +92,7 @@ class MockupEntityProp {
     constructor(def, bond) {
         this.guns = [];
         this.colorUnboxed = {
-            base: 16,
+            base: "grey",
             hueShift: 0,
             saturationShift: 1,
             brightnessShift: 0,
@@ -172,7 +172,7 @@ class MockupEntityProp {
                 }
             } else if (typeof set.COLOR === "object") {
                 this.colorUnboxed = {
-                    base: set.COLOR.BASE ?? 16,
+                    base: set.COLOR.BASE ?? "grey",
                     hueShift: set.COLOR.HUE_SHIFT ?? 0,
                     saturationShift: set.COLOR.SATURATION_SHIFT ?? 1,
                     brightnessShift: set.COLOR.BRIGHTNESS_SHIFT ?? 0,
@@ -203,7 +203,7 @@ export class MockupEntity {
         this.settings = {};
         this.upgrades = [];
         this.colorUnboxed = {
-            base: 16,
+            base: "grey",
             hueShift: 0,
             saturationShift: 1,
             brightnessShift: 0,
@@ -273,7 +273,7 @@ export class MockupEntity {
                 this.colorUnboxed.base = set.COLOR;
             } else if (typeof set.COLOR === "object") {
                 this.colorUnboxed = {
-                    base: set.COLOR.BASE ?? 16,
+                    base: set.COLOR.BASE ?? "grey",
                     hueShift: set.COLOR.HUE_SHIFT ?? 0,
                     saturationShift: set.COLOR.SATURATION_SHIFT ?? 1,
                     brightnessShift: set.COLOR.BRIGHTNESS_SHIFT ?? 0,

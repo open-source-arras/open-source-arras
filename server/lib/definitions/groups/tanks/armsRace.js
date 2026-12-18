@@ -3299,6 +3299,7 @@ export const cozen = makeAuto(makeFlank({
     ]
 }, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Cozen");
 export const custodian = makeGuard(tanks.single, "Custodian");
+export const cyclic = makeAuto("cyclone", "Cyclic", preset.makeAuto.hybrid);
 export const dam = {
     PARENT: "genericTank",
     LABEL: "Dam",

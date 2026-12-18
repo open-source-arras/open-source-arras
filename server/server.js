@@ -1,18 +1,25 @@
-import { log, rounder, saveToLog, time, warn } from "./lib/util.js";
-import { addonAuthorInfos, Config, loadAllMockups, servers, travellingPlayers } from "./loaders/global.js";
+import { log, rounder, saveToLog, warn } from "./lib/util.js";
+import { Config, loadAllMockups, servers } from "./loaders/global.js";
 import { DefinitionCombiner } from "./lib/definitions/combined.js";
 
 // Log startup messages
 log("Starting up...");
 log("Importing modules...\n");
 
-import { join } from "path";
-import { readdirSync, existsSync, lstatSync, createReadStream, readFileSync } from "fs";
+import { dirname, join, sep } from "path";
+import { existsSync, lstatSync, createReadStream, readFileSync } from "fs";
 import { createServer } from "http";
-import packageJson from "../package.json" with { type: "json" };
 
 import { Worker } from "worker_threads";
 import dotenv from "./lib/dotenv.js";
+
+const webOnly = process.argv.includes("--webserver");
+
+function controlBaseUrl() {
+    const url = new URL(process.env.CONTROL_URL || (Config.control || {}).url || "ws://127.0.0.1:4000/control");
+    url.protocol = url.protocol === "wss:" ? "https:" : "http:";
+    return url.origin;
+}
 
 // Increase the stack trace limit for better debugging
 Error.stackTraceLimit = Infinity;
@@ -32,25 +39,29 @@ try {
     warn("Missing 'server/.env', using defaults. Copy or rename 'server/.env.example' to configure.", { cause: err });
 }
 
+if (require("./config.js").default_dev_token) {
+    process.env.DEVELOPER_AUTH_TOKEN ??= crypto.randomBytes(10).toString("hex");
+}
+
 // Load all necessary modules and files via the loader
 import { loadRooms, creationDate, creationTime } from "./loaders/loader.js";
 import { GameServer } from "./game.js";
 import { WebSocketServer } from "ws";
-import { snapshotToList } from "./control/serverList.js";
 import { fileURLToPath } from "url";
 
 // Load definitions and tile definitions
-new DefinitionCombiner({
-    groups: join(currentDirName, "../lib/definitions/groups"),
-    addonsFolder: join(currentDirName, "../lib/definitions/entityAddons")
-}).loadDefinitions();
-loadRooms(true);
+if (!webOnly) {
+    new DefinitionCombiner({
+        groups: join(currentDirName, "../lib/definitions/groups"),
+        addonsFolder: join(currentDirName, "../lib/definitions/entityAddons")
+    }).loadDefinitions();
+    loadRooms(true);
 
-// Optionally load all mockups if enabled in configuration
-if (Config.load_all_mockups) {
-    loadAllMockups();
+    // Optionally load all mockups if enabled in configuration
+    if (Config.load_all_mockups) {
+        loadAllMockups();
+    }
 }
-
 // Log loader information including creation date and time
 log("Successfully loaded all files.");
 log(`Created on date ${creationDate} at timestamp ${creationTime}`);
@@ -70,47 +81,22 @@ const mimeSet = {
 const wsServer = WebSocketServer;
 let controlHandle = null; // Embedded control server, if it booted
 
-const formatUptime = (ms) => {
-    const seconds = Math.floor(ms / 1000);
-    const d = Math.floor(seconds / 86400);
-    const h = Math.floor((seconds % 86400) / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return [d > 0 && `${d}d`, (h > 0 || d > 0) && `${h}h`, (m > 0 || h > 0 || d > 0) && `${m}m`, `${s}s`].filter(Boolean).join(" ");
-};
-
 // Log a warning if Access-Control-Allow-Origin is enabled
 if (Config.allow_ACAO) {
     warn("Access-Control-Allow-Origin is enabled, which allows any server/client to access data from the web server.");
-}
-
-// Show a warning about default API key
-if (process.env.API_KEY === "ChangeAPIKeyNow!") {
-    warn("You are using the default API key, which lets anyone submit server-travel players to this server. Set a unique API_KEY in server/.env.");
 }
 
 let launchedOnMainServer = false;
 
 // Create an HTTP server to handle both API and static file requests
 const server = createServer(async (req, res) => {
-    const query = {};
     let pathname = req.url.split("?")[0];
     // Decode percent-escapes (skin filenames contain spaces / non-ASCII).
     try {
         pathname = decodeURIComponent(pathname);
     } catch { /* keep raw path */ }
-    if (req.url.includes("?")) {
-        req.url.split("?")[1].split("&").map((i) => {
-            const key = i.split("=")[0];
-            const value = i.split("=")[1];
-            query[key] = value;
-        });
-    }
-    let readString = ""; // Response content for API endpoints
-    let ok = true; // Flag to indicate whether we use default API response
     const serversIP = [];
     const clientHeaders = [
-        "/ext/admin/",
         "/ext/custom-shape",
         "/ext/editor"
     ];
@@ -120,6 +106,19 @@ const server = createServer(async (req, res) => {
     if (pathname === "/ext/admin") {
         res.writeHead(302, { Location: "/ext/admin/" });
         res.end();
+        return;
+    }
+
+    // The permission panel UI belongs to control, not the public site.
+    if (pathname.startsWith("/ext/admin/")) {
+        const panelRoot = join(dirname(), "../control/panel");
+        let fileToGet = join(panelRoot, pathname.slice("/ext/admin/".length));
+        if (!fileToGet.startsWith(panelRoot + sep) || !existsSync(fileToGet) || !lstatSync(fileToGet).isFile()) {
+            fileToGet = join(panelRoot, "index.html");
+        }
+        const extension = fileToGet.split(".").pop();
+        res.writeHead(200, { "Content-Type": mimeSet[extension] || "text/html" });
+        createReadStream(fileToGet).pipe(res);
         return;
     }
 
@@ -146,6 +145,29 @@ const server = createServer(async (req, res) => {
         res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
         res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
     }
+
+    // Dynamic data belongs to control. The all-in-one build delegates to the
+    // embedded instance instead of duplicating these endpoints here.
+    if (PUBLIC_PATHS.has(pathname)) {
+        if (webOnly) {
+            fetch(controlBase + req.url).then(async (response) => {
+                res.writeHead(response.status, { "Content-Type": response.headers.get("content-type") || "application/json" });
+                res.end(Buffer.from(await response.arrayBuffer()));
+            }, () => {
+                res.writeHead(502);
+                res.end("Bad Gateway");
+            });
+            return;
+        }
+        if (!global.controlHandle) {
+            res.writeHead(503);
+            res.end("Control not ready");
+            return;
+        }
+        global.controlHandle.publicHandler(req, res);
+        return;
+    }
+
     for (let i = 0; i < clientHeaders.length; i++) {
         if (clientHeaders[i] == req.url) {
             selectedHeader = clientHeaders[i];
@@ -153,103 +175,7 @@ const server = createServer(async (req, res) => {
     }
     // Handle specific API endpoints based on the request URL
     switch (pathname) {
-        case "/getServers.json": {
-            // Control registry covers local and remote nodes; fall back
-            if (controlHandle) {
-                readString = JSON.stringify(snapshotToList(controlHandle.registry.snapshot()));
-                break;
-            }
-
-            readString = JSON.stringify(servers.filter((s) => s).map((server) => ({
-                ip: server.ip,
-                players: server.players,
-                maxPlayers: server.maxPlayers,
-                id: server.id,
-                featured: server.featured,
-                hidden: server.hidden,
-                private: server.private,
-                region: server.region,
-                location: server.location,
-                gameMode: server.gameMode,
-                uptime: formatUptime(time())
-            })));
-        } break;
-        case "/getSkins.json": {
-            readString = JSON.stringify(readdirSync(join(publicRoot, "img/skins"))
-                .filter((file) => file.endsWith(".png"))
-                .map((file) => file.slice(0, -4))
-                .sort());
-        } break;
-        case "/getTotalPlayers": {
-            let countPlayers = 0;
-            if (controlHandle) {
-                countPlayers = await import("./control/serverList.js").totalPlayers(controlHandle.registry.snapshot());
-            } else {
-                servers.forEach((s) => {
-                    countPlayers += s.players;
-                });
-            }
-            readString = JSON.stringify(countPlayers);
-        } break;
-        case "/version": {
-            readString = JSON.stringify({ver: `${packageJson.version}${Config.dev_build ? "-dev" : ""}`});
-        } break;
-
-        case "/api/getAddonAuthors": {
-            ok = false;
-            const auth = controlHandle?.auth;
-            if (!auth) {
-                res.writeHead(503);
-                res.end("Service Unavailable");
-                return;
-            }
-            auth.resolveSecret(query.token || "").then((identity) => {
-                if (!identity || !identity.allowEditor) {
-                    res.writeHead(403);
-                    res.end("Forbidden");
-                    return;
-                }
-                res.writeHead(200, { "Content-Type": "application/json" });
-                res.end(JSON.stringify(addonAuthorInfos));
-            }, () => {
-                res.writeHead(500);
-                res.end("Error");
-            });
-        } break;
-
-        case "/api/sendPlayer": {
-            ok = false;
-            if (query.api_key !== process.env.API_KEY) {
-                res.writeHead(403);
-                res.end("Access Denied");
-                return;
-            }
-            let body = "";
-            req.on("data", (c) => {
-                body += c;
-            });
-            req.on("end", () => {
-                try {
-                    const json = JSON.parse(body);
-
-                    if (json) {
-                        const { id, name, definition, score, level, skillcap, skill, points, killCount } = json;
-                        travellingPlayers.push({ id, name, definition, score, level, skillcap, skill, points, killCount });
-                        res.writeHead(200);
-                        res.end("OK");
-                    } else {
-                        res.writeHead(400);
-                        res.end("Invalid JSON body");
-                    }
-                } catch {
-                    res.writeHead(400);
-                    res.end("Invalid JSON body");
-                    return;
-                }
-            });
-        } break;
         case "/portalPermission": {
-            ok = false;
             const sserver = [];
             if (Config.allow_server_travel && launchedOnMainServer) {
                 for (let i = 0; i < servers.length; i++) {
@@ -270,12 +196,8 @@ const server = createServer(async (req, res) => {
                 res.end("Denied.");
             }
         } break;
-        case "/isOnline": {
-            readString = "true";
-        } break;
         case selectedHeader: {
             // For all other routes, serve static files from the public directory
-            ok = false;
             let fileToGet = join(publicRoot, req.url);
 
             // If the requested file doesn't exist or isn't a file, default to the INDEX_HTML file
@@ -291,7 +213,6 @@ const server = createServer(async (req, res) => {
 
         default: {
             // For all other routes, serve static files from the public directory
-            ok = false;
             let fileToGet = join(publicRoot, pathname);
             let httpCode = 200;
 
@@ -306,12 +227,6 @@ const server = createServer(async (req, res) => {
             res.writeHead(httpCode, { "Content-Type": mimeSet[extension] || "text/html" });
             createReadStream(fileToGet).pipe(res);
         } break;
-    }
-
-    // If an API endpoint was handled, send the JSON response
-    if (ok) {
-        res.writeHead(200);
-        res.end(readString);
     }
 });
 
@@ -387,11 +302,18 @@ export function onServerLoaded() {
         const serverStartEndTime = performance.now();
         console.log(`Server loaded in ${rounder(serverStartEndTime, 4)} milliseconds.`);
         console.log(`[WS] Listening on port ${webPort}`);
+        if (Config.default_dev_token) {
+            console.log(`\nDeveloper auth code: $auth ${process.env.DEVELOPER_AUTH_TOKEN}\n`);
+        }
     }
 };
 
 // Start the HTTP Server & Load Game Servers
 server.listen(webPort, () => {
+    if (webOnly) {
+        console.warn("The built-in webserver is intended for development and split-setup testing only. For production, serve the static files with nginx or a similar reverse proxy and forward the dynamic routes to control.");
+        return;
+    }
     startEmbeddedControl();
     Config.servers.forEach((server) => {
         // Load all of the servers.
@@ -409,17 +331,22 @@ server.listen(webPort, () => {
     });
 });
 // Idle listener does not pin the process, live connections still do.
-server.unref();
+// The web-only role has nothing else keeping it alive, so it stays referenced.
+if (!webOnly) {
+    server.unref();
+}
 
 // Boot control in this process. Shares the web server: /control upgrades
 // go to the hub, /panel/* and /ext/admin serve the permission panel.
+import { startControl, resolveKeysFromEnv, resolvePanelKey, PUBLIC_PATHS } from "../control/index.js";
 async function startEmbeddedControl() {
     try {
-        const { startControl, resolveKeysFromEnv, resolvePanelKey } = await import("./control/index.js");
-        controlHandle = await startControl({
+        process.env.CONTROL_DEV_BUILD ??= Config.dev_build ? "1" : "0";
+        process.env.CONTROL_ALLOW_ACAO ??= Config.allow_ACAO ? "1" : "0";
+        global.controlHandle = await startControl({
             server,
             panel: false,
-            dataDir: process.env.CONTROL_DATA_DIR || join(currentDirName, "../control/data"),
+            dataDir: process.env.CONTROL_DATA_DIR || join(dirname(), "../control/data"),
             keys: resolveKeysFromEnv(),
             panelKey: resolvePanelKey()
         });
@@ -430,12 +357,16 @@ async function startEmbeddedControl() {
         }
     } catch (err) {
         controlHandle = null;
-        console.warn("Control failed to start, continuing without it", {cause: err});
+        console.warn("Control failed to start, continuing without it", { cause: err });
     }
 }
 
 // Upgrade HTTP connections to WebSocket connections if applicable
 server.on("upgrade", (req, socket, head) => {
+    if (webOnly) {
+        socket.destroy();
+        return;
+    }
     if ((req.url || "").split("?")[0] === "/control") {
         return;
     } // Hub handles this path

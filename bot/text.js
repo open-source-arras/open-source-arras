@@ -1,6 +1,5 @@
 // Pure text helpers for the bot: durations, save code handling, pagination,
 // error phrasing. No discord.js, no network, so node --test covers it.
-import { createHash } from "crypto";
 
 // The green bar from the live arras embeds: hsla(84, 49.8%, 49.2%, 1).
 const GREEN = 0x8ABC3F;
@@ -26,6 +25,14 @@ function fmtDuration(ms) {
     return parts.join(" ");
 }
 
+const DURATION_UNITS = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000, w: 604_800_000 };
+
+// "1h" -> 3600000, the duration shape $restore-ban takes.
+function parseDuration(raw) {
+    const match = (raw || "").toLowerCase().match(/^(\d+)([smhdw])$/);
+    return match ? Number(match[1]) * DURATION_UNITS[match[2]] : null;
+}
+
 // "21 September 2026 at 09:58", the $all oldest restart shape.
 function formatRestartDate(ts) {
     const date = new Date(ts);
@@ -42,44 +49,26 @@ function normalizeCode(raw) {
     if (typeof raw !== "string") {
         return null;
     }
-    let text = raw.trim().replace(/`/g, "").trim();
+    let text = raw.trim();
+    if (text.startsWith("`") && text.endsWith("`")) {
+        text = text.slice(1, -1).trim();
+    }
     if (text.startsWith("(") && text.endsWith(")") && text.length >= 2) {
         text = text.slice(1, -1).trim();
     }
     return text || null;
 }
 
-// First segment is 16 hex chars, then colon segments of code alphabet.
-// Format check only, ownership is checked in the store.
+// Shape check only; control looks up the last field.
 function validCode(inner) {
-    if (typeof inner !== "string" || inner.length > 512) {
-        return false;
-    }
-    if (!/^[0-9a-f]{16}:/i.test(inner)) {
+    if (typeof inner !== "string" || inner.length > 1024) {
         return false;
     }
     const segments = inner.split(":");
-    if (segments.length < 6) {
+    if (segments.length < 7 || !segments[segments.length - 1]) {
         return false;
     }
-    return segments.every((seg) => seg.length > 0 && /^[A-Za-z0-9_#.\-/+=]+$/.test(seg));
-}
-
-function codeHash(inner) {
-    return createHash("sha256").update(inner).digest("hex");
-}
-
-// The secret tail never leaves DMs. Everything after the last colon goes.
-function redactCode(inner) {
-    const index = inner.lastIndexOf(":");
-    if (index === -1) {
-        return "(invalid)";
-    }
-    return `(${inner.slice(0, index + 1)}[REDACTED])`;
-}
-
-function fullCode(inner) {
-    return `(${inner})`;
+    return segments.every((seg) => !/[()\r\n]/.test(seg));
 }
 
 // 1-based pages for display, clamped so buttons can never fall off.
@@ -124,6 +113,12 @@ function controlErrorToReason(error, detail) {
     switch (error) {
         case "forbidden":
             return "Permission denied";
+        case "not_owner":
+            return "You are not the owner of this code";
+        case "not_used":
+            return "Code is not used";
+        case "restore_banned":
+            return "This user is restore banned";
         case "rate_limited":
             return "Rate limited, slow down";
         case "no_last_result":
@@ -136,6 +131,14 @@ function controlErrorToReason(error, detail) {
             return "Server is offline";
         case "unsupported":
             return "Unsupported command";
+        case "expired":
+            return "Expired code";
+        case "unknown":
+            return "Unknown save code";
+        case "used":
+            return "This code has already been used";
+        case "not_found":
+            return "Player not found";
         case "bad_query":
         case "empty_query":
         case "unterminated_quote":
@@ -275,6 +278,7 @@ export default {
     RED,
     fmtDuration,
     fmtDurationDays,
+    parseDuration,
     discordTimestamp,
     padMode,
     serverLink,
@@ -284,9 +288,6 @@ export default {
     formatRestartDate,
     normalizeCode,
     validCode,
-    codeHash,
-    redactCode,
-    fullCode,
     paginate,
     chunkLines,
     errorText,

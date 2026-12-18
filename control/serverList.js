@@ -1,5 +1,5 @@
 // Public server list from a registry snapshot, shape expected by the
-// client menu (getInfo in server/game.js). Hidden dropped, unlisted kept.
+// client menu (getInfo in server/game.js). Hidden kept, the client filters.
 function connectIp(row) {
     const host = (row.host || "").toString();
     if (!host) {
@@ -14,7 +14,7 @@ function connectIp(row) {
 export function snapshotToList(snapshot) {
     const nodes = (snapshot && snapshot.nodes) || [];
     return nodes
-        .filter((row) => row && !row.hidden)
+        .filter((row) => row)
         .map((row) => ({
             ip: connectIp(row),
             port: row.port || 0,
@@ -22,6 +22,7 @@ export function snapshotToList(snapshot) {
             maxPlayers: row.maxPlayers || 0,
             id: row.nodeId,
             featured: Boolean(row.featured),
+            hidden: Boolean(row.hidden),
             unlisted: Boolean(row.unlisted),
             private: Boolean(row.private),
             region: row.region || "",

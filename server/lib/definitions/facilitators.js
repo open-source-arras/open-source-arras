@@ -1259,7 +1259,7 @@ export function makeWhirlwind(type, options = {}) {
         satellites.push({
             POSITION: { WIDTH: options.satelliteSize ??= 6, LENGTH: 1 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.satellite, ...options.extraStats ??= [{}], { recoil: 0 }]),
+                SHOOT_SETTINGS: combineStats([g.satellite, ...options.extraStats ?? [], { recoil: 0 }]),
                 TYPE: [options.satelliteType ??= "satellite", { ANGLE: i * (360 / options.satellites) }],
                 MAX_CHILDREN: 1,
                 AUTOFIRE: true,
@@ -1273,7 +1273,7 @@ export function makeWhirlwind(type, options = {}) {
             satellites.push({
                 POSITION: { WIDTH: options.satelliteSize ??= 6, LENGTH: 1 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.satellite, ...options.extraStats ??= [{}], { recoil: 0 }]),
+                    SHOOT_SETTINGS: combineStats([g.satellite, ...options.extraStats ?? [], { recoil: 0 }]),
                     TYPE: [options.satelliteType ??= "satellite", { ANGLE: i * (360 / options.satellites), CONTROLLERS: [["orbit", { invert: true }]] }],
                     MAX_CHILDREN: 1,
                     AUTOFIRE: true,
@@ -1476,10 +1476,7 @@ export function setTurretProjectileRecoil(type, recoilFactor) {
 
 // Turret Generators
 export function makeAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraColor) {
-    const isHeal = damageFactor < 0;
-    const auraType = isHeal ? "healAura" : "aura";
-    const symbolType = isHeal ? "healerHat" : "auraSymbol";
-    auraColor = auraColor ?? (isHeal ? 12 : 0);
+    auraColor = auraColor ?? (isHeal ? "red" : "teal");
     return {
         PARENT: "genericTank",
         INDEPENDENT: true,
@@ -2034,7 +2031,7 @@ export function makePolychoron(info) {
 
 // Boss Generators
 export class LayeredBoss {
-    constructor(NAME, PARENT = "celestial", SHAPE = 9, COLOR = 0, trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
+    constructor(NAME, PARENT = "celestial", SHAPE = 9, COLOR = "teal", trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
         const PascalCase = NAME.replaceAll(/[- ]/, "");
         this.identifier = PascalCase.charAt(0).toLowerCase() + PascalCase.slice(1);
         this.layerID = 0;
@@ -2075,7 +2072,7 @@ export class LayeredBoss {
             LABEL: "",
             REFERENCE_KEY: layerKey,
             SHAPE: this.shape,
-            COLOR: -1,
+            COLOR: "mirror",
             INDEPENDENT: true,
             FACING_TYPE: ["spin", { speed: 0.1 / 1.5 * (this.layerID % 2 ? -1 : 1) }],
             MAX_CHILDREN,

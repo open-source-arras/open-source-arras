@@ -54,11 +54,12 @@ const Portal = class {
         this.body.name = this.name;
         this.body.settings.scoreLabel = `${this.players} player${this.players === 1 ? "" : "s"}`;
         this.body.settings.destination = this.destination;
+        this.body.settings.destNodeId = this.id;
         this.body.allowedOnMinimap = true;
         this.body.alwaysShowOnMinimap = true;
-        this.body.minimapColor = 19;
+        this.body.minimapColor = "pureBlack";
         const updateInterval = setInterval(async () => {
-            const data = await getServer({ip: this.ip, id: this.id});
+            const data = await getServer({ ip: this.ip, id: this.id });
             if (data) {
                 if (data.id) {
                     this.id = data.id;

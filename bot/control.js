@@ -167,6 +167,10 @@ export class ControlClient {
         const frame = await this.call("mintCode", data);
         return frame.data;
     }
+    async saveOp(op, data = {}) {
+        const frame = await this.call("saveOp", { op, ...data });
+        return frame.data;
+    }
     async totalPlayers() {
         const frame = await this.call("totalPlayers", {});
         return frame.data;

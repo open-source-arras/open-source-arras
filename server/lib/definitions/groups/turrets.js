@@ -265,7 +265,7 @@ export const machineTripleTurret = {
     LABEL: "Snowstorm",
     FACING_TYPE: ["spin", { speed: 0.06 }],
     INDEPENDENT: true,
-    COLOR: -1,
+    COLOR: "mirror",
     GUNS: weaponArray({
         POSITION: [12, 10, 1.4, 8, 0, 0, 0],
         PROPERTIES: {
@@ -404,7 +404,7 @@ export const ultraBoomerTurret = makeTurret({
 }, { canRepel: true, limitFov: true, color: "mirror", extraStats: [] });
 export const triTrapGuardTurret = {
     PARENT: "genericTank",
-    COLOR: -1,
+    COLOR: "mirror",
     FACING_TYPE: ["spin", { independent: true }],
     GUNS: weaponArray([
         {
@@ -427,7 +427,7 @@ export const triTrapGuardTurret = {
 };
 export const eliteSpinnerCyclone = {
     PARENT: "genericTank",
-    COLOR: -1,
+    COLOR: "mirror",
     FACING_TYPE: ["spin", { speed: -0.1, independent: true }],
     GUNS: weaponArray([
         {
@@ -739,7 +739,7 @@ export const gadgetGunTripleTurret = {
     PARENT: "genericTank",
     FACING_TYPE: ["spin", { speed: 0.06 }],
     INDEPENDENT: true,
-    COLOR: -1,
+    COLOR: "mirror",
     GUNS: weaponArray([{
         POSITION: [7.25, 12, 1.4, 12.75, 0, 0, 0],
         PROPERTIES: {
@@ -817,6 +817,26 @@ export const droneAutoTurret = makeTurret({
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, { recoil: 1.15 }, g.turret, g.overdrive]),
                 TYPE: "bullet"
+            }
+        }
+    ]
+}, { label: "Turret", fov: 0.8, extraStats: [] });
+export const droneHybridTurret = makeTurret({
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 7,
+                WIDTH: 13,
+                ASPECT: 1.2,
+                X: 8
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { size: 1.15 }]),
+                TYPE: ["drone", { INDEPENDENT: true }],
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                MAX_CHILDREN: 3
             }
         }
     ]

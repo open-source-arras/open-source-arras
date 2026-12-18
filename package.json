@@ -4,10 +4,7 @@
   "type": "module",
   "main": "server/server.js",
   "scripts": {
-    "start": "node server/server.js",
-    "control": "node server/control/main.js",
-    "bot": "node bot/index.js",
-    "make-skin": "node tools/make-skin.js"
+    "start": "node server/server.js"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",

@@ -11,7 +11,7 @@ import { Tag } from "./gamemodes/scripts/tag.js";
 
 function handlePortalEntityCollision(portal, otherBody) {
     if (portal.settings.destination && otherBody.isPlayer && otherBody.socket && !otherBody.immuneToPortals) {
-        gameManager.socketManager.sendToServer(otherBody.socket, portal.settings.destination);
+        gameManager.socketManager.sendToServer(otherBody.socket, portal.settings.destination, portal.settings.destNodeId);
     } else if (["bullet", "drone", "trap", "satellite"].includes(otherBody.type)) {
         if (otherBody.master !== portal) {
             otherBody.kill();

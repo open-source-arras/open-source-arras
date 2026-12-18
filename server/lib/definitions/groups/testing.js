@@ -80,7 +80,7 @@ export const tagger = {
         {
             POSITION: {},
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+                SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: "tagBullet"
             }
         }
@@ -243,7 +243,7 @@ export const roaringLancer = {
                 ANGLE: 180
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, { reload: 11, recoil: 9.75 * 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 11, recoil: 9.75 * 2 }]),
                 TYPE: ["bullet", { ALPHA: 0 }],
                 IDENTIFIER: "charge"
             }
@@ -261,7 +261,7 @@ export const gunLayerTest = {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+                SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: "bullet"
             }
         },
@@ -273,7 +273,7 @@ export const gunLayerTest = {
                 LAYER: -1
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+                SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: "bullet"
             }
         },
@@ -285,7 +285,7 @@ export const gunLayerTest = {
                 LAYER: -3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+                SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: "bullet"
             }
         }
@@ -305,7 +305,7 @@ export const bacteria = {
                 WIDTH: 32
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, { reload: 2, recoil: 0.25, shudder: 0.1, size: 0.62, speed: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 2, recoil: 0.25, shudder: 0.1, size: 0.62, speed: 2 }]),
                 TYPE: "bacteriaClone",
                 NO_LIMITATIONS: true,
                 WAIT_TO_CYCLE: true
@@ -535,7 +535,7 @@ export const literallyATank = {
         {
             POSITION: [12, 8, 1.3, 30, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, { reload: 3, damage: 1.2, shudder: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 3, damage: 1.2, shudder: 0.5 }]),
                 TYPE: "developerBullet"
             }
         },
@@ -573,7 +573,7 @@ export const airblast = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun]),
                 TYPE: "airblastBullet"
             }
         },
@@ -628,7 +628,7 @@ export const cycloneM1 = {
                 WIDTH: 3.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -640,7 +640,7 @@ export const cycloneM1 = {
                 DELAY: 1 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -652,7 +652,7 @@ export const cycloneM1 = {
                 DELAY: 2 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, g.twin, g.gunner, g.cyclone]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
                 TYPE: "bullet"
             }
         }
@@ -686,7 +686,7 @@ export const gunnerCruiser = {
                     Y: -2.5
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.tanks.basic, g.pelleter, g.power, g.twin, { speed: 0.7, maxSpeed: 0.7 }, g.flankGuard, { recoil: 1.8 }]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, g.twin, { speed: 0.7, maxSpeed: 0.7 }, g.flankGuard, { recoil: 1.8 }]),
                     TYPE: "bullet"
                 }
             }
@@ -702,7 +702,7 @@ export const gunnerCruiser = {
 
 // Testing tanks
 export const diamondShape = {
-    PARENT: "tanks.basic",
+    PARENT: "basic",
     LABEL: "Rotated Body",
     SHAPE: 4.5
 };
@@ -710,14 +710,14 @@ export const miscTestHelper2 = {
     PARENT: "genericTank",
     LABEL: "Turret Reload 3",
     MIRROR_MASTER_ANGLE: true,
-    COLOR: -1,
+    COLOR: "mirror",
     GUNS: [
         {
             POSITION: [18, 8, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, g.noSpread]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.noSpread]),
                 TYPE: "bullet",
-                COLOR: -1
+                COLOR: "mirror"
             }
         }
     ]
@@ -727,16 +727,16 @@ export const miscTestHelper = {
     LABEL: "Turret Reload 2",
     //MIRROR_MASTER_ANGLE: true,
     COLOR: {
-        BASE: -1,
+        BASE: "mirror",
         BRIGHTNESS_SHIFT: 15
     },
     GUNS: [
         {
             POSITION: [18, 8, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, g.noSpread]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.noSpread]),
                 TYPE: "bullet",
-                COLOR: -1
+                COLOR: "mirror"
             }
         }
     ],
@@ -755,7 +755,7 @@ export const miscTest = {
         {
             POSITION: [18, 8, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, g.noSpread]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.noSpread]),
                 TYPE: "bullet"
             }
         }
@@ -777,7 +777,7 @@ export const mmaTest2 = {
 };
 export const mmaTest1 = {
     PARENT: "genericTank",
-    COLOR: -1,
+    COLOR: "mirror",
     TURRETS: [
         {
             POSITION: [10, 0, 0, 0, 360, 1],
@@ -816,7 +816,7 @@ export const vulnturrettest = {
     GUNS: [{
         POSITION: {},
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+            SHOOT_SETTINGS: combineStats([g.basic]),
             TYPE: "bullet"
         }
     }],
@@ -832,33 +832,33 @@ export const turretLayerTesting = {
     TURRETS: [
         {
             POSITION: [20, 10, 10, 0, 0, 2],
-            TYPE: ["tanks.basic", { COLOR: "lightGrey", MIRROR_MASTER_ANGLE: true }]
+            TYPE: ["basic", { COLOR: "lightGrey", MIRROR_MASTER_ANGLE: true }]
         },
         {
             POSITION: [20, 15, 5, 0, 0, 2],
-            TYPE: ["tanks.basic", { COLOR: "grey", MIRROR_MASTER_ANGLE: true }]
+            TYPE: ["basic", { COLOR: "grey", MIRROR_MASTER_ANGLE: true }]
         },
         {
             POSITION: [20, 10, -5, 0, 0, 1],
-            TYPE: ["tanks.basic", { COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true }]
+            TYPE: ["basic", { COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true }]
         },
         {
             POSITION: [20, -10, -5, 0, 0, -2],
-            TYPE: ["tanks.basic", { COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true }]
+            TYPE: ["basic", { COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true }]
         },
         {
             POSITION: [20, -10, 5, 0, 0, -1],
-            TYPE: ["tanks.basic", { COLOR: "grey", MIRROR_MASTER_ANGLE: true }]
+            TYPE: ["basic", { COLOR: "grey", MIRROR_MASTER_ANGLE: true }]
         }
     ]
 };
 export const alphaGunTest = {
-    PARENT: "tanks.basic",
+    PARENT: "basic",
     LABEL: "Translucent Guns",
     GUNS: [{
         POSITION: {},
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+            SHOOT_SETTINGS: combineStats([g.basic]),
             TYPE: "bullet",
             ALPHA: 0.5
         }
@@ -914,13 +914,13 @@ export const screenShakeTest = {
     GUNS: tanks.basic.GUNS
 };
 export const strokeWidthTest = {
-    PARENT: "tanks.basic",
+    PARENT: "basic",
     LABEL: "Stroke Width Test",
     STROKE_WIDTH: 2,
     GUNS: [{
         POSITION: {},
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+            SHOOT_SETTINGS: combineStats([g.basic]),
             TYPE: "bullet",
             STROKE_WIDTH: 0.5
         }
@@ -969,21 +969,21 @@ export const onTest = {
     GUNS: [{
         POSITION: {},
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+            SHOOT_SETTINGS: combineStats([g.basic]),
             TYPE: "bullet",
             IDENTIFIER: "mainGun"
         }
     }, {
         POSITION: { ANGLE: 90 },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+            SHOOT_SETTINGS: combineStats([g.basic]),
             TYPE: "bullet",
             ALT_FIRE: true
         }
     }, {
         POSITION: { ANGLE: 180, DELAY: 0.5 },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+            SHOOT_SETTINGS: combineStats([g.basic]),
             TYPE: "bullet",
             IDENTIFIER: "secondaryGun"
         }
@@ -1063,13 +1063,13 @@ export const ghoster = {
         POSITION: { WIDTH: 20, LENGTH: 20 },
         PROPERTIES: {
             TYPE: "bullet",
-            SHOOT_SETTINGS: combineStats([g.tanks.basic, g.pounder, g.destroyer, g.annihilator])
+            SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.annihilator])
         }
     }],
     ALPHA: 1
 };
 export const switcheroo = {
-    PARENT: "tanks.basic",
+    PARENT: "basic",
     LABEL: "Switcheroo",
     UPGRADES_TIER_0: [],
     RESET_UPGRADE_MENU: true,
@@ -1091,7 +1091,7 @@ export const switcheroo = {
     GUNS: [{
         POSITION: {},
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+            SHOOT_SETTINGS: combineStats([g.basic]),
             TYPE: "bullet",
             IDENTIFIER: "switcherooGun"
         }
@@ -1110,7 +1110,7 @@ export const vanquisher = {
     GUNS: [{
         POSITION: [21, 14, 1, 0, 0, 180, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.tanks.basic, g.pounder, g.destroyer]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer]),
             TYPE: "bullet"
         }
 
@@ -1130,39 +1130,39 @@ export const vanquisher = {
         POSITION: [10, 9, 1, 9, 0, 90, 0]
     }, {
         POSITION: [17, 13, 1, 0, 0, 90, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.pounder, g.artillery, g.artillery]), TYPE: "launcherMissile", STAT_CALCULATOR: "sustained" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.artillery, g.artillery]), TYPE: "launcherMissile", STAT_CALCULATOR: "sustained" }
 
         //shotgun
     }, {
         POSITION: [4, 3, 1, 11, -3, 270, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun, g.shotgun]), TYPE: "bullet" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun]), TYPE: "bullet" }
     }, {
         POSITION: [4, 3, 1, 11, 3, 270, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun, g.shotgun]), TYPE: "bullet" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun]), TYPE: "bullet" }
     }, {
         POSITION: [4, 4, 1, 13, 0, 270, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun, g.shotgun]), TYPE: "casing" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun]), TYPE: "casing" }
     }, {
         POSITION: [1, 4, 1, 12, -1, 270, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun, g.shotgun]), TYPE: "casing" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun]), TYPE: "casing" }
     }, {
         POSITION: [1, 4, 1, 11, 1, 270, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun, g.shotgun]), TYPE: "casing" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun]), TYPE: "casing" }
     }, {
         POSITION: [1, 3, 1, 13, -1, 270, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun, g.shotgun]), TYPE: "bullet" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun]), TYPE: "bullet" }
     }, {
         POSITION: [1, 3, 1, 13, 1, 270, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun, g.shotgun]), TYPE: "bullet" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun]), TYPE: "bullet" }
     }, {
         POSITION: [1, 2, 1, 13, 2, 270, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun, g.shotgun]), TYPE: "casing" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun]), TYPE: "casing" }
     }, {
         POSITION: [1, 2, 1, 13, -2, 270, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun, g.shotgun]), TYPE: "casing" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun]), TYPE: "casing" }
     }, {
         POSITION: [15, 14, 1, 6, 0, 270, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.tanks.basic, g.machineGun, g.shotgun, g.fake]), TYPE: "casing" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.fake]), TYPE: "casing" }
     }, {
         POSITION: [8, 14, -1.3, 4, 0, 270, 0]
     }]
@@ -1194,13 +1194,13 @@ export const armyOfOne = {
         {
             POSITION: [21, 19, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, g.pounder, g.destroyer, g.destroyer, g.destroyer, g.destroyer, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, { reload: 0.5 }, { reload: 0.5 }, { reload: 0.5 }, { reload: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.destroyer, g.destroyer, g.destroyer, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, { reload: 0.5 }, { reload: 0.5 }, { reload: 0.5 }, { reload: 0.5 }]),
                 TYPE: "armyOfOneBullet"
             }
         }, {
             POSITION: [21, 11, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, g.pounder, g.destroyer, g.destroyer, g.destroyer, g.destroyer, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, { reload: 0.5 }, { reload: 0.5 }, { reload: 0.5 }, { reload: 0.5 }, g.fake]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.destroyer, g.destroyer, g.destroyer, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, g.sniper, { reload: 0.5 }, { reload: 0.5 }, { reload: 0.5 }, { reload: 0.5 }, g.fake]),
                 TYPE: "bullet"
             }
         }
@@ -1218,14 +1218,14 @@ export const bulletSpawnTest = {
         {
             POSITION: [20, 10, 1, 0, -5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, { speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, { speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0 }]),
                 TYPE: ["bullet", { BORDERLESS: true }],
                 BORDERLESS: true
             }
         }, {
             POSITION: [50, 10, 1, 0, 5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, { speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, { speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0 }]),
                 TYPE: ["bullet", { BORDERLESS: true }],
                 BORDERLESS: true
             }
@@ -1264,13 +1264,13 @@ export const weaponArrayTest = {
         {
             POSITION: [20, 8, 1, 0, 0, 25, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, { reload: 2 }]),
+                SHOOT_SETTINGS: combineStats([basic, { reload: 2 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [17, 8, 1, 0, 0, 25, 0.1],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, { reload: 2 }]),
+                SHOOT_SETTINGS: combineStats([basic, { reload: 2 }]),
                 TYPE: "bullet"
             }
         }
@@ -1288,7 +1288,7 @@ export const gunBenchmark = {
     GUNS: weaponArray({
         POSITION: [60, 0.2, 0, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.tanks.basic, { size: 0, reload: 0.15, range: 0.05 }]),
+            SHOOT_SETTINGS: combineStats([basic, { size: 0, reload: 0.15, range: 0.05 }]),
             TYPE: ["bullet", { DRAW_SELF: false }]
         }
     }, 720)
@@ -1307,7 +1307,7 @@ export const backwardsExports = {
     BODY: tanks.basic.BODY,
     GUNS: tanks.basic.GUNS
 };
-const testLayeredBossBuilder = new LayeredBoss("Test Layered Boss", "terrestrial", 7, 3, "terrestrialTrapTurret", 5, 7, true, { SPEED: 10 });
+const testLayeredBossBuilder = new LayeredBoss("Test Layered Boss", "terrestrial", 7, "yellow", "terrestrialTrapTurret", 5, 7, true, { SPEED: 10 });
 testLayeredBossBuilder.addLayer({
     gun: {
         POSITION: [3.6, 7, -1.4, 8, 0, null, 0],
@@ -1337,9 +1337,9 @@ export const overrideTest = {
                 WIDTH: 19.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic, g.pounder, g.destroyer, g.annihilator]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.annihilator]),
                 TYPE: "bullet",
-                STAT_OVERRIDE: getStatFrom([g.tanks.basic], ["reload", "speed", "shudder", "spray", "maxSpeed"])
+                STAT_OVERRIDE: getStatFrom([g.basic], ["reload", "speed", "shudder", "spray", "maxSpeed"])
             }
         },
         {
@@ -1349,9 +1349,9 @@ export const overrideTest = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+                SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: "bullet",
-                STAT_OVERRIDE: getStatFrom([g.tanks.basic], ["reload", "speed", "shudder", "spray", "maxSpeed"])
+                STAT_OVERRIDE: getStatFrom([g.basic], ["reload", "speed", "shudder", "spray", "maxSpeed"])
             }
         }
     ]
@@ -1361,7 +1361,7 @@ export const bulletStatsTestBullet = {
     GUNS: [{
         POSITION: { LENGTH: 15 },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.tanks.basic, { recoil: 0 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, { recoil: 0 }]),
             TYPE: "bullet",
             AUTOFIRE: true
         }
@@ -1374,7 +1374,7 @@ export const bulletStatsTest = {
         {
             POSITION: { WIDTH: 12 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.tanks.basic]),
+                SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: "bulletStatsTestBullet",
                 BULLET_STATS: skillSet({
                     rld: 0,

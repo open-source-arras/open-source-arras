@@ -352,7 +352,7 @@ export class Siege {
                     spookyEye.define("hwEye");
                     spookyEye.define({FACING_TYPE: ["manual", {angle: randomAngle()}]});
                     spookyEye.SIZE = eyeSize;
-                    spookyEye.minimapColor = 18;
+                    spookyEye.minimapColor = "white";
                 }
             });
         }

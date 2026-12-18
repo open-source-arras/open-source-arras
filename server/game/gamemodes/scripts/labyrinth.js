@@ -45,7 +45,7 @@ export class Labyrinth {
                     spookyEye.define({FACING_TYPE: ["manual", {angle: randomAngle()}]});
                 }, 1000);
                 spookyEye.SIZE = eyeSize;
-                spookyEye.minimapColor = 18;
+                spookyEye.minimapColor = "white";
             }
         });
     }

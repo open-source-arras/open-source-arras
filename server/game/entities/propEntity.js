@@ -8,7 +8,7 @@ export class Prop {
     constructor(position, bond) {
         this.guns = [];
         this.id = Entity.entitiesIdLog++;
-        this.color = new Color(16);
+        this.color = new Color("grey");
         this.borderless = false;
         this.drawFill = true;
         this.strokeWidth = 1;

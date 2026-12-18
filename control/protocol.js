@@ -7,13 +7,13 @@ export const MAX_FRAME_BYTES = 256 * 1024;
 const MAX_TYPE_LENGTH = 64;
 
 // Frames a game node may send after hello.
-export const NODE_IN = ["hello", "heartbeat", "event", "resolveKey", "authCode", "revokeSecret", "commandAck"];
+export const NODE_IN = ["hello", "heartbeat", "event", "resolveKey", "authCode", "revokeSecret", "saveScore", "createTravel", "redeemTravel", "commandAck"];
 // Frames control may send to a game node.
-export const NODE_OUT = ["helloAck", "command", "banlist", "revokeKey", "resolveKeyResult", "authCodeResult", "revokeSecretResult", "error"];
+export const NODE_OUT = ["helloAck", "command", "banlist", "revokeKey", "resolveKeyResult", "authCodeResult", "revokeSecretResult", "saveScoreResult", "createTravelResult", "redeemTravelResult", "error"];
 // Frames the discord bot may send after hello.
-export const CLIENT_IN = ["hello", "query", "mintCode", "totalPlayers"];
+export const CLIENT_IN = ["hello", "query", "mintCode", "saveOp", "totalPlayers"];
 // Frames control may send to the bot.
-export const CLIENT_OUT = ["helloAck", "queryResult", "commandResult", "mintCodeResult", "totalPlayersResult", "error"];
+export const CLIENT_OUT = ["helloAck", "queryResult", "commandResult", "mintCodeResult", "saveOpResult", "totalPlayersResult", "error"];
 
 // Compare fixed-length digests so neither length nor prefix leaks.
 export function keyOk(provided, expected) {

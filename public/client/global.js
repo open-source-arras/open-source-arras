@@ -354,6 +354,7 @@ handleOperatorKeyDown: function (key) {
     respawnTimeout: false,
     readyToRespawn: false,
     showDebug: false,
+    showLagGraph: true,
     died: false,
     kicked: false,
     continuity: false,
@@ -386,6 +387,8 @@ handleOperatorKeyDown: function (key) {
         operatorKeys: Region(50), // the "`" toggle button and every key in the sandbox keyboard
         exitGame: Region(1),
         deathRespawn: Region(1),
+        copySaveCode: Region(1),
+        closeSaveCode: Region(1),
         reconnect: Region(1),
         classTreeZoomOut: Region(2),
         classTreeZoomIn: Region(2),

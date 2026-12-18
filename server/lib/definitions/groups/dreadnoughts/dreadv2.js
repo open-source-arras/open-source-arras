@@ -299,7 +299,7 @@ export const betadrone = {
     PROPS: [
         {
             POSITION: [10, 0, 0, 180, 1],
-            TYPE: ["triangle", { COLOR: -1 }]
+            TYPE: ["triangle", { COLOR: "mirror" }]
         }
     ]
 };
@@ -376,7 +376,7 @@ export const spotterRadar_dreadsV2 = {
     GUNS: [
         {
             POSITION: [4.5, 26, 1, -2.25, 0, 0, 0],
-            PROPERTIES: { COLOR: -1 }
+            PROPERTIES: { COLOR: "mirror" }
         }
     ]
 };

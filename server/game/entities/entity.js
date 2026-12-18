@@ -121,8 +121,8 @@ export class Entity extends EventEmitter {
         this.aiSettings = {};
         this.children = [];
         this.bulletchildren = [];
-        this.color = new Color(16);
-        this.glow = { radius: null, color: new Color(-1).compiled, alpha: 1, recursion: 1 };
+        this.color = new Color("grey");
+        this.glow = { radius: null, color: new Color("mirror").compiled, alpha: 1, recursion: 1 };
         this.firingArc = [0, 360];
         this.necro = () => { };
         this.lastMovementTime = Date.now();
@@ -1192,7 +1192,7 @@ export class Entity extends EventEmitter {
     }
     upgrade(number, branchId, skipDelay = false, dailyTankRequest = false) {
         // Account for upgrades that are too high level for the player to access
-        if (!skipDelay && this.isPlayer && this.socket && !this.socket.permissions && Config.upgrade_delay !== 0) {
+        if (!skipDelay && this.isPlayer && this.socket && !this.socket.permissions && !this.socket.sandboxOwner && Config.upgrade_delay !== 0) {
             const now = Date.now();
             const lastAction = Math.max(this.lastMovementTime, this.lastFiredTime);
             if (!this.inBase() && now - lastAction < Config.upgrade_delay) {
