@@ -97,14 +97,18 @@ export class DefinitionCombiner {
             if (Config.verbose_logs && log) {
                 console.log(`Loading group: ${filename}`);
             }
+
             const exports = await import(filepath);
-            for (const defName in exports) {
-                if (definitionMap.has(defName)) {
-                    warn(`Skipping dublicate definition: ${defName}`);
+            for (const key in exports) {
+                const definition = exports[key];
+                const definitionKey = definition.REFERENCE_KEY ?? key;
+
+                if (definitionMap.has(definitionKey)) {
+                    warn(`Skipping dublicate definition: ${definitionKey}`);
                     continue;
                 }
 
-                definitionMap.set(defName, exports[defName]);
+                definitionMap.set(definitionKey, definition);
             }
         }
     }

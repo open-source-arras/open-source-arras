@@ -1,9 +1,11 @@
 import { Entity } from "../../game/entities/entity.js";
 import { getRealSizeLazy } from "../../game/entities/subFunctions.js";
-import { ensureIsClass, Config } from "../../loaders/global.js";
+import { Config } from "../../loaders/global.js";
 import { getReversedJackpot } from "../util.js";
 import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./constants.js";
 import * as g from "./gunvals.js";
+import * as generics from "./groups/generics.js";
+import * as projectiles from "./groups/projectiles.js";
 const skcnv = {
     atk: 6,
     spd: 4,
@@ -19,8 +21,6 @@ const skcnv = {
 
 /** structuredClone wrapper that removes upgrade tiers and fixes some references to other types */
 export function dereference(type) {
-    type = ensureIsClass(type);
-
     const output = structuredClone(type);
     if (type.GUNS) {
         for (let i = 0; i < type.GUNS.length; i++) {
@@ -727,10 +727,14 @@ export function makeCap(type, name = -1, options = {}) {
     }
     return output;
 }
-export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
+export function makeDrive(type, name = -1, projectile = generics.drone, options = {}) {
+    if (!("REFERENCE_KEY" in projectile)) {
+        throw new Error(`makeDrive: Projectile "${projectile.LABEL}" is missing the property "REFERENCE_KEY"!`);
+    }
+
     const output = dereference(type);
 
-    const hat = projectile === "swarm" || projectile === "tinyMinion" || options.forceTriangleHat ? {
+    const hat = projectile === generics.swarm || projectile === projectiles.tinyMinion || options.forceTriangleHat ? {
         TYPE: ["triangleHat", { COLOR: "grey" }],
         POSITION: {
             SIZE: 8,
@@ -752,16 +756,14 @@ export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
             TYPE: Array.isArray(gun.PROPERTIES.TYPE) ? [...gun.PROPERTIES.TYPE] : gun.PROPERTIES.TYPE
         }
     }));
-    const cache = {};
+
+    const autoProjectile = `makeDrive_${projectile.REFERENCE_KEY}`;
+    const makeDriveProjectile = makeAuto(projectile, `Auto-${projectile.LABEL}`, { type: "droneAutoTurret", size: 9 });;
+    makeDriveProjectile.REFERENCE_KEY = autoProjectile;
+
     for (const gun of GUNS) {
         if (!gun.PROPERTIES?.TYPE) {
             continue;
-        }
-        const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeDrive`;
-
-        // TODO: This is a very weird way of doing this???
-        if (!cache[autoProjectile]) {
-            cache[autoProjectile] = makeAuto(projectile, `Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "droneAutoTurret", size: 9 });
         }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
@@ -786,7 +788,7 @@ export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
     output.UPGRADE_LABEL = undefined;
     output.DANGER = type.DANGER ? type.DANGER + 1 : undefined;
 
-    return { output, ...cache };
+    return { output, makeDriveProjectile };
 }
 export function makeFlank(type, count, name = -1, options = {}) {
     const output = dereference(type);

@@ -421,6 +421,7 @@ export const bullet = {
 };
 export const drone = {
     LABEL: "Drone",
+    REFERENCE_KEY: "drone",
     TYPE: "drone",
     ACCEPTS_SCORE: false,
     DANGER: 2,
@@ -482,6 +483,7 @@ export const satellite = {
 };
 export const swarm = {
     LABEL: "Swarm Drone",
+    REFERENCE_KEY: "swarm",
     TYPE: "swarm",
     ACCEPTS_SCORE: false,
     SHAPE: 3,

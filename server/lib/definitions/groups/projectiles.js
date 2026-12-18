@@ -647,8 +647,18 @@ export const sunchip = {
     },
     DRAW_HEALTH: false
 };
-export const eggchip = { PARENT: "sunchip", NECRO: [0], SHAPE: 0 };
-export const pentachip = { PARENT: "sunchip", NECRO: [5], SHAPE: 5 };
+export const eggchip = {
+    PARENT: "sunchip",
+    REFERENCE_KEY: "eggchip",
+    NECRO: [0],
+    SHAPE: 0
+};
+export const pentachip = {
+    PARENT: "sunchip",
+    REFERENCE_KEY: "pentachip",
+    NECRO: [5],
+    SHAPE: 5
+};
 
 // Mystical Drones
 export const summonerDrone = { PARENT: "sunchip", NECRO: false };
@@ -691,6 +701,7 @@ export const genericMinion = {
 };
 export const minion = {
     PARENT: "genericMinion",
+    REFERENCE_KEY: "minion",
     GUNS: [
         {
             POSITION: {
@@ -708,6 +719,7 @@ export const minion = {
 export const tinyMinion = {
     PARENT: "minion",
     LABEL: "Swarm Minion",
+    REFERENCE_KEY: "tinyMinion",
     ACCEPTS_SCORE: false,
     SHAPE: 0,
     MOTION_TYPE: "swarm",
@@ -740,6 +752,7 @@ export const tinyMinion = {
 export const megaMinion = {
     PARENT: "minion",
     LABEL: "Mega Minion",
+    REFERENCE_KEY: "megaMinion",
     BODY: {
         FOV: 0.5,
         SPEED: 3,

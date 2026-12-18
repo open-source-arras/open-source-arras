@@ -344,7 +344,7 @@ function generatorMatrix(matrix/*, previous, next*/) {
 
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
-            const [key, definition] = Object.entries(matrix[y][x])[0];
+            const [[key, definition]] = Object.entries(matrix[y][x]);
             matrix[y][x] = { key, definition };
         }
     }
