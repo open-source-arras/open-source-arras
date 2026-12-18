@@ -1,24 +1,10 @@
 import { Entity } from "../../game/entities/entity.js";
 import { getRealSizeLazy } from "../../game/entities/subFunctions.js";
 import { Config } from "../../loaders/global.js";
-import { getReversedJackpot } from "../util.js";
 import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./constants.js";
 import * as g from "./gunvals.js";
 import * as generics from "./groups/generics.js";
 import * as projectiles from "./groups/projectiles.js";
-
-const skcnv = {
-    rld: 0,
-    pen: 1,
-    str: 2,
-    dam: 3,
-    spd: 4,
-    shi: 5,
-    atk: 6,
-    hlt: 7,
-    rgn: 8,
-    mob: 9
-};
 
 /** structuredClone wrapper that removes upgrade tiers and fixes some references to other types */
 export function dereference(type) {
@@ -132,6 +118,18 @@ export function setBuild(build) {
     return [6, 4, 3, 5, 2, 9, 0, 1, 8, 7].map((r) => skills[r]);
 }
 export function skillSet(args) {
+    const skcnv = {
+        rld: 0,
+        pen: 1,
+        str: 2,
+        dam: 3,
+        spd: 4,
+        shi: 5,
+        atk: 6,
+        hlt: 7,
+        rgn: 8,
+        mob: 9
+    };
     const skills = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     for (const s in args) {
         const i = skcnv[s];
@@ -1646,10 +1644,14 @@ export function makeLaby(type, tier, rarity, level, baseScale = 1) {
         5: 10
     };
 
+    // TODO: simplify jackpot math, but why does it exist in the first place?
+    const valueCapped = Math.min(5e6, value);
+    const reversedJackpot = valueCapped > 39450 ? Math.pow(valueCapped - 26300, 1.15) + 26300 : valueCapped * 1.5;
+
     return {
         PARENT: "food",
         LABEL: ["", "Beta ", "Alpha ", "Omega "][level] + type.LABEL,
-        VALUE: getReversedJackpot(Math.min(5e6, value)),
+        VALUE: reversedJackpot,
         SHAPE: type.SHAPE,
         SIZE: (type.SIZE * baseScale) / downscale ** level,
         COLOR: type.COLOR,

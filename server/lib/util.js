@@ -60,9 +60,8 @@ const sumArray = (arr) => {
 
 const signedSqrt = (x) => Math.sign(x) * Math.sqrt(Math.abs(x));
 
+// TODO: what the hell is this?
 const getJackpot = (x) => x > 39450 ? Math.pow(x - 26300, 0.85) + 26300 : x / 1.5;
-
-const getReversedJackpot = (x) => x > 39450 ? Math.pow(x - 26300, 1.15) + 26300 : x * 1.5;
 
 const rounder = (val, precision = 6) => {
     if (Math.abs(val) < 0.00001) {
@@ -70,8 +69,6 @@ const rounder = (val, precision = 6) => {
     }
     return parseFloat(val.toPrecision(precision));
 };
-
-
 
 /*let angleDifference = function(a1, a2) {
     let diff1 = a2 - a1;
@@ -187,7 +184,7 @@ const remove = (array, index) => {
         return o;
     }
 };
-    // convenience
+// convenience
 const forcePush = (object, property, ...items) => {
     if (Array.isArray(object[property])) {
         object[property].push(...items);
@@ -255,7 +252,6 @@ export {
     sumArray,
     signedSqrt,
     getJackpot,
-    getReversedJackpot,
     rounder,
     loopSmooth,
     // loopClamp,

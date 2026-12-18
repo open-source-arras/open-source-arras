@@ -3,15 +3,6 @@ import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 
-// Since this is the first file loaded from groups, we'll also load the important stuff we need for every other file before this so nothing breaks
-import "../generics.js";
-import "../food.js";
-import "../projectiles.js";
-import "../tanks/main.js";
-import "../hats.js";
-import "../turrets.js";
-import "../obstacles.js";
-
 export const celestial = {
     PARENT: "miniboss",
     LABEL: "Celestial",
