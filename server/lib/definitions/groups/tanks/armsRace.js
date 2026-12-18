@@ -8,6 +8,7 @@ import * as tanks from "../../groups/tanks/main.js";
 import * as retrograde from "../../groups/tanks/retrograde.js";
 import * as generics from "../../groups/generics.js";
 import * as projectiles from "../../groups/projectiles.js";
+import * as turrets from "../../groups/turrets.js";
 
 // Set the below variable to true to enable tanks that would otherwise be inaccessible in Arms Race.
 // This will also enable the Better Arms Race addon if it is present.
@@ -2017,7 +2018,16 @@ export const rocketeer = {
     ]
 };
 shower.UPGRADES_TIER_4.push("humidifier", "saturater", "mizzler", "suds", "douser", "autoShower");
-export const sniper3 = makeRadialAuto("sniper3gun", { isTurret: true, danger: 7, size: 13, label: "Sniper-3", body: { SPEED: 11 / 15 * base.SPEED, FOV: 1.25 * base.FOV } });
+export const sniper3 = makeRadialAuto(turrets.sniper3gun, {
+    isTurret: true,
+    danger: 7,
+    size: 13,
+    label: "Sniper-3",
+    body: {
+        SPEED: 11 / 15 * base.SPEED,
+        FOV: 1.25 * base.FOV
+    }
+});
 sniper3.UPGRADES_TIER_4 = [/*"assassin3", "creeper", "sniper5", "phantom", "lever", */"autoSniper3", "alloy"/*, "rifle3", "hunter3"*/];
 spawnerdrive.UPGRADES_TIER_4 = ["spawnerstorm", "factorydrive", "autoSpawnerdrive", "megaSpawnerdrive", "productiondrive", "captaindrive", "airfield", "labordrive", "foundrydrive", "issuerdrive"];
 export const splitShot = {
