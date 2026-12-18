@@ -1476,6 +1476,9 @@ export function setTurretProjectileRecoil(type, recoilFactor) {
 
 // Turret Generators
 export function makeAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraColor) {
+    const isHeal = damageFactor < 0;
+    const auraType = isHeal ? "healAura" : "aura";
+    const symbolType = isHeal ? "healerHat" : "auraSymbol";
     auraColor = auraColor ?? (isHeal ? "red" : "teal");
     return {
         PARENT: "genericTank",

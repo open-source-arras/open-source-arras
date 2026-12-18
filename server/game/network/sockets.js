@@ -3157,7 +3157,7 @@ export class SocketManager {
         }
         const record = {
             name: socket.player.body.name,
-            definition: socket.player.body.defs.map((d) => Object.keys(Class).find((k) => Class[k] === d) || d),
+            definition: socket.player.body.defs.map((def) => definitionMap.values().find((definition) => definition === def) || def),
             score: socket.player.body.skill.score,
             killCount: socket.player.body.killCount,
             level: socket.player.body.skill.level,

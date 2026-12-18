@@ -2,6 +2,7 @@ import { combineStats, makeMenu, removeUpgrades } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import { Config } from "../../../../loaders/global.js";
+import * as tanks from "./main.js";
 
 let dreadnought = "dreadnought_dreadsV2";
 if (Config.classic_food) {
@@ -509,8 +510,8 @@ export const menu_miscRetrograde = makeMenu("Misc Retrograde", {
     ]
 });
 if (Config.retrograde && enable_retrograde_menu) {
-    Class.basic.UPGRADES_TIER_3 ??= [];
-    Class.basic.UPGRADES_TIER_3.push("menu_retrograde");
+    tanks.basic.UPGRADES_TIER_3 ??= [];
+    tanks.basic.UPGRADES_TIER_3.push("menu_retrograde");
 };
 
 // Dynamic Addon Menu + OSA fixes

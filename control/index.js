@@ -2,7 +2,7 @@
 import { randomBytes } from "crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { createServer } from "http";
-import { join } from "path";
+import { dirname, join } from "path";
 import { openStore } from "./store/index.js";
 import { migrateStore } from "./store/schema.js";
 import { createBans } from "./bans.js";
@@ -12,11 +12,11 @@ import { createCommandBus } from "./commands.js";
 import { createHub, WS_PATH } from "./hub.js";
 import { createPanel } from "./panel.js";
 import { fileURLToPath } from "url";
-import { totalPlayers } from "./serverList.js";
+import { snapshotToList, totalPlayers } from "./serverList.js";
 import { createSaves } from "./saves.js";
 import { createTravel } from "./travel.js";
 import { Registry } from "./registry.js";
-import * as package from "./package.json" with { type: "json" };
+import * as pkg from "./package.json" with { type: "json" };
 
 export const PUBLIC_PATHS = new Set([
     "/getServers.json",
@@ -28,7 +28,7 @@ export const PUBLIC_PATHS = new Set([
 ]);
 
 function createPublicHandler(registry, auth) {
-    const version = package.version + (process.env.CONTROL_DEV_BUILD === "1" ? "-dev" : "");
+    const version = pkg.version + (process.env.CONTROL_DEV_BUILD === "1" ? "-dev" : "");
 
     function json(res, body) {
         res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -37,7 +37,7 @@ function createPublicHandler(registry, auth) {
 
     function dataFile(name) {
         try {
-            return JSON.parse(fs.readFileSync(path.join(__dirname, name), "utf8"));
+            return JSON.parse(readFileSync(join(dirname(), name), "utf8"));
         } catch {
             return [];
         }
@@ -202,7 +202,7 @@ export async function startControl(options = {}) {
     });
     hub = createHub({
         registry, bus, bans, perms, auth, saves, travel, keys,
-        options: { now, controlStartedAt, logFile: path.join(dataDir, "control.log"), ...options.hub }
+        options: { now, controlStartedAt, logFile: join(dataDir, "control.log"), ...options.hub }
     });
 
     let server = options.server || null;
@@ -210,7 +210,7 @@ export async function startControl(options = {}) {
         // Embedded in the game webserver, it owns every path but /control.
         hub.attach(server);
     } else {
-        server = http.createServer((req, res) => {
+        server = createServer((req, res) => {
             if (publicHandler(req, res)) {
                 return;
             }
@@ -230,7 +230,7 @@ export async function startControl(options = {}) {
     // tunnel. Embedded setups serve the panel from the game webserver
     // instead, where panel.js enforces loopback per request.
     const panelPort = options.panelPort ?? 4001;
-    const staticDir = options.staticDir || path.join(__dirname, "panel");
+    const staticDir = options.staticDir || join(dirname(), "panel");
     const panel = createPanel({ registry, perms, auth, hub, staticDir, panelKey: options.panelKey || null });
     let panelServer = null;
     let panelAddress = null;

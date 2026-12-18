@@ -1264,13 +1264,13 @@ export const weaponArrayTest = {
         {
             POSITION: [20, 8, 1, 0, 0, 25, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, { reload: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 2 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [17, 8, 1, 0, 0, 25, 0.1],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, { reload: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 2 }]),
                 TYPE: "bullet"
             }
         }
@@ -1288,7 +1288,7 @@ export const gunBenchmark = {
     GUNS: weaponArray({
         POSITION: [60, 0.2, 0, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, { size: 0, reload: 0.15, range: 0.05 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, { size: 0, reload: 0.15, range: 0.05 }]),
             TYPE: ["bullet", { DRAW_SELF: false }]
         }
     }, 720)

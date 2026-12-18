@@ -397,7 +397,9 @@ export function initKeyCommands() {
                 }
                 e.x = t.x;
                 e.y = t.y;
-                if (e.sleeping) e.wake();
+                if (e.sleeping) {
+                    e.wake();
+                }
                 e.takeSelfie();
                 e.updateAABB(true);
             }

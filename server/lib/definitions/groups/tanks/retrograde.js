@@ -571,28 +571,28 @@ if (better_retrograde) {
         X: 4,
         ANGLE: 180
     };
-    Class.halfNHalf.GUNS[1].PROPERTIES.SHOOT_SETTINGS = combineStats([g.basic, g.machineGun, g.blaster, blasterFix, g.doubleTwin]);
-    Class.rifle_old.GUNS[0].POSITION = {
+    halfNHalf.GUNS[1].PROPERTIES.SHOOT_SETTINGS = combineStats([g.basic, g.machineGun, g.blaster, blasterFix, g.doubleTwin]);
+    rifle_old.GUNS[0].POSITION = {
         LENGTH: 25,
         WIDTH: 7
     };
-    Class.rifle_old.GUNS[1].POSITION = {
+    rifle_old.GUNS[1].POSITION = {
         LENGTH: 14,
         WIDTH: 9.5
     };
-    Class.sniperRifle.GUNS[0].POSITION = {
+    sniperRifle.GUNS[0].POSITION = {
         LENGTH: 28,
         WIDTH: 7
     };
-    Class.sniperRifle.GUNS[1].POSITION = {
+    sniperRifle.GUNS[1].POSITION = {
         LENGTH: 14,
         WIDTH: 9.5
     };
-    Class.splasher.GUNS[0].POSITION = {
+    splasher.GUNS[0].POSITION = {
         LENGTH: 20,
         WIDTH: 7
     };
-    Class.spreadRifle.GUNS = [
+    spreadRifle.GUNS = [
         ...weaponMirror([{
             POSITION: {
                 LENGTH: 16,
@@ -648,8 +648,8 @@ if (better_retrograde) {
             }
         }
     ];
-    Class.splasher.GUNS[1] = Class.blaster.GUNS[0];
-    Class.triBlaster.GUNS = [
+    splasher.GUNS[1] = blaster.GUNS[0];
+    triBlaster.GUNS = [
         ...weaponMirror({
             POSITION: {
                 LENGTH: 13,
