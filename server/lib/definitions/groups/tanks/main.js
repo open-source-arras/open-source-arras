@@ -2,6 +2,7 @@ import { combineStats, removeUpgrades, attachTank, makeAuto, makeBird, makeDrive
 import { base, smshskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
+import * as turrets from "../turrets.js";
 import { Config, key } from "../../../../loaders/global.js";
 
 // Basic Tank
@@ -237,7 +238,7 @@ export const assassin = {
     ],
     UPGRADES_TIER_3: ["ranger", "falcon", "stalker", "autoAssassin", "single", "deadeye"]
 };
-export const auto3 = makeRadialAuto("autoTankGun", { isTurret: true, danger: 6, label: "Auto-3" });
+export const auto3 = makeRadialAuto(turrets.autoTankGun, { isTurret: true, danger: 6, label: "Auto-3" });
 auto3.UPGRADES_TIER_3 = ["auto5", "mega3", "auto4", "banshee", "whirl3"];
 export const builder = {
     PARENT: "genericTank",
@@ -866,7 +867,16 @@ export const annihilator = {
         }
     ]
 };
-export const architect = makeRadialAuto("architectGun", { isTurret: true, danger: 7, size: 12, label: "Architect", body: { FOV: base.FOV * 1.15, SPEED: base.SPEED * 1.125 } });
+export const architect = makeRadialAuto(turrets.architectGun, {
+    isTurret: true,
+    danger: 7,
+    size: 12,
+    label: "Architect",
+    body: {
+        FOV: base.FOV * 1.15,
+        SPEED: base.SPEED * 1.125
+    }
+});
 export const armsman = makeOver("rifle", "Armsman", preset.hybrid);
 export const assembler = {
     PARENT: "genericTank",
@@ -930,8 +940,21 @@ export const atomizer = {
         }
     ]
 };
-export const auto4 = makeRadialAuto("auto4gun", { isTurret: true, danger: 7, size: 13, x: 6, angle: 45, label: "Auto-4", count: 4 });
-export const auto5 = makeRadialAuto("autoTankGun", { isTurret: true, danger: 7, label: "Auto-5", count: 5 });
+export const auto4 = makeRadialAuto(turrets.auto4gun, {
+    isTurret: true,
+    danger: 7,
+    size: 13,
+    x: 6,
+    angle: 45,
+    label: "Auto-4",
+    count: 4
+});
+export const auto5 = makeRadialAuto(turrets.autoTankGun, {
+    isTurret: true,
+    danger: 7,
+    label: "Auto-5",
+    count: 5
+});
 export const autoAssassin = makeAuto(assassin);
 export const autoBuilder = makeAuto(builder);
 export const autoCruiser = makeAuto(cruiser);
@@ -942,7 +965,14 @@ export const autoSmasher = makeAuto(smasher, "Auto-Smasher", { type: "autoSmashe
 autoSmasher.SKILL_CAP = Array(10).fill(smshskl);
 export const autoSpawner = makeAuto(spawner);
 export const autoTriAngle = makeAuto(triAngle);
-export const banshee = makeRadialAuto("bansheegun", { isTurret: true, danger: 7, size: 10, arc: 80, label: "Banshee", body: { FOV: base.FOV * 1.1 } });
+export const banshee = makeRadialAuto(turrets.bansheegun, {
+    isTurret: true,
+    danger: 7,
+    size: 10,
+    arc: 80,
+    label: "Banshee",
+    body: { FOV: base.FOV * 1.1 }
+});
 banshee.GUNS = weaponArray({
     POSITION: {
         LENGTH: 6,
@@ -2207,7 +2237,13 @@ export const medic = {
         }
     ]
 };
-export const mega3 = makeRadialAuto("megaAutoTankGun", { isTurret: true, danger: 7, size: 14, label: "Mega-3", body: { SPEED: 0.95 * base.SPEED } });
+export const mega3 = makeRadialAuto(turrets.megaAutoTankGun, {
+    isTurret: true,
+    danger: 7,
+    size: 14,
+    label: "Mega-3",
+    body: { SPEED: 0.95 * base.SPEED }
+});
 export const megaSmasher = {
     PARENT: "genericSmasher",
     LABEL: "Mega-Smasher",

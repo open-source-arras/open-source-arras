@@ -864,11 +864,10 @@ export const alphaGunTest = {
         }
     }]
 };
-export const radialAutoTest = makeRadialAuto("gunner", {
+export const { output: radialAutoTest, radialAutoTurret: radialAutoTestTurret } = makeRadialAuto(tanks.gunner, {
     count: 5,
     isTurret: false,
     extraStats: { spray: 4, speed: 1.4, maxSpeed: 1.4, recoil: 0.2 },
-    turretIdentifier: "radialAutoTestTurret",
     size: 8,
     x: 10,
     arc: 220,

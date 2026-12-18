@@ -1122,7 +1122,7 @@ export function makeSnake(type, count = 2, name = -1, options = {}) {
 }
 export function makeStorm(type, name = -1, projectile = generics.drone) {
     if (!("REFERENCE_KEY" in projectile)) {
-        throw new Error(`makeDrive: Projectile "${projectile.LABEL}" is missing the property "REFERENCE_KEY"!`);
+        throw new Error(`makeStorm: Projectile "${projectile.LABEL}" is missing the property "REFERENCE_KEY"!`);
     }
 
     const output = dereference(type);
@@ -1184,7 +1184,7 @@ export function makeStorm(type, name = -1, projectile = generics.drone) {
 }
 export function makeVortex(type, name = -1, projectile = generics.drone) {
     if (!("REFERENCE_KEY" in projectile)) {
-        throw new Error(`makeDrive: Projectile "${projectile.LABEL}" is missing the property "REFERENCE_KEY"!`);
+        throw new Error(`makeVortex: Projectile "${projectile.LABEL}" is missing the property "REFERENCE_KEY"!`);
     }
 
     const output = dereference(type);
@@ -1356,10 +1356,10 @@ export function makeRadialAuto(type, options = {}) {
 
     Available options:
     - count: number of turrets
-    - isTurret: whether or not the `type` is a turret already (if this option is `false`, the `type` is assumed to
-        not be a turret and the faciliator will create a new turret modeled after the `type`)
+    - isTurret: whether or not the `type` is a turret already
+                (if this option is `false`, the `type` is assumed to not be a turret and the faciliator will create a new turret modeled after the `type`)
     - extraStats: extra stats to append to all turret barrels, on top of g.autoTurret
-    - turretIdentifier: Class[turretIdentifier] to refer to the turret in other uses if necessary
+    - turret: the turret of which the guns to use instead of type
     - size: turret size
     - x: turret X
     - arc: turret FOV arc
@@ -1372,7 +1372,40 @@ export function makeRadialAuto(type, options = {}) {
 
     const count = options.count ?? 3;
     const isTurret = options.isTurret ?? false;
-    let turretIdentifier = type;
+    let turretIdentifier = type.REFERENCE_KEY;
+    if (!isTurret) {
+        turretIdentifier = `makeRadialAuto_${type.REFERENCE_KEY}`;
+    }
+    if (options.turret) {
+        if (!("REFERENCE_KEY" in type)) {
+            throw new Error(`makeRadialAuto: Turret "${options.turret.LABEL}" is missing the property "REFERENCE_KEY"!`);
+        }
+        turretIdentifier = `makeRadialAuto_${options.turret.REFERENCE_KEY}`;
+    } else if (!("REFERENCE_KEY" in type)) {
+        throw new Error(`makeRadialAuto: Definition "${type.LABEL}" is missing the property "REFERENCE_KEY"!`);
+    }
+
+    const definitions = {
+        output: {
+            PARENT: "genericTank",
+            LABEL: options.label ?? (`${type.LABEL}-${count}`),
+            HAS_NO_RECOIL: options.noRecoil ?? false,
+            FACING_TYPE: ["spin", { speed: options.rotation ?? 0.02 }],
+            DANGER: options.danger ?? (type.DANGER + 2),
+            BODY: options.body ?? undefined,
+            GUNS: [],
+            TURRETS: weaponArray({
+                TYPE: turretIdentifier,
+                POSITION: {
+                    SIZE: options.size ?? 11,
+                    X: options.x ?? 8,
+                    ANGLE: options.angle ?? 0,
+                    ARC: options.arc ?? 190,
+                    LAYER: options.layer ?? 0
+                }
+            }, count)
+        }
+    };
 
     if (!isTurret) {
         type = dereference(type);
@@ -1381,11 +1414,11 @@ export function makeRadialAuto(type, options = {}) {
         if (!Array.isArray(extraStats)) {
             extraStats = [extraStats];
         }
-        turretIdentifier = options.turretIdentifier ?? `auto${type.LABEL}Gun`;
 
-        Class[turretIdentifier] = {
+        definitions.autoGun = {
             PARENT: "genericTank",
             LABEL: "",
+            REFERENCE_KEY: turretIdentifier,
             BODY: {
                 FOV: 2
             },
@@ -1396,11 +1429,8 @@ export function makeRadialAuto(type, options = {}) {
             PROPS: type.PROPS
         };
 
-        for (const gun of Class[turretIdentifier].GUNS) {
-            if (!gun.PROPERTIES) {
-                continue;
-            }
-            if (!gun.PROPERTIES.SHOOT_SETTINGS) {
+        for (const gun of options.turret) {
+            if (!gun.PROPERTIES || !gun.PROPERTIES.SHOOT_SETTINGS) {
                 continue;
             }
 
@@ -1408,28 +1438,7 @@ export function makeRadialAuto(type, options = {}) {
         }
     }
 
-    const LABEL = options.label ?? (`${type.LABEL}-${count}`);
-    const HAS_NO_RECOIL = options.noRecoil ?? false;
-
-    return {
-        PARENT: "genericTank",
-        LABEL,
-        HAS_NO_RECOIL,
-        FACING_TYPE: ["spin", { speed: options.rotation ?? 0.02 }],
-        DANGER: options.danger ?? (type.DANGER + 2),
-        BODY: options.body ?? undefined,
-        GUNS: [],
-        TURRETS: weaponArray({
-            TYPE: turretIdentifier,
-            POSITION: {
-                SIZE: options.size ?? 11,
-                X: options.x ?? 8,
-                ANGLE: options.angle ?? 0,
-                ARC: options.arc ?? 190,
-                LAYER: options.layer ?? 0
-            }
-        }, count)
-    };
+    return definitions;
 }
 
 // Turret Modifiers

@@ -5079,7 +5079,7 @@ export const skewnDouble = {
         }, { delayIncrement: 0.5 }), 2)
     ]
 };
-export const { output: spawnerstorm, makeStormProjectile: stormAutoMinion } = makeStorm(tanks.spawner, "Spawnerstorm", "minion");
+export const { output: spawnerstorm, makeStormProjectile: stormAutoMinion } = makeStorm(tanks.spawner, "Spawnerstorm", projectiles.minion);
 export const splitDouble = makeFlank(splitShot, 2, "Split Double", { extraStats: [g.doubleTwin] });
 export const superintendent = {
     PARENT: "genericTank",

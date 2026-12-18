@@ -279,7 +279,14 @@ export const oldDeathStar = {
         }
     ], 3)
 };
-export const gunner3 = makeRadialAuto("auto4gun", { isTurret: true, danger: 7, size: 13, x: 6, label: "Gunner-3", count: 3 });
+export const gunner3 = makeRadialAuto(turrets.auto4gun, {
+    isTurret: true,
+    danger: 7,
+    size: 13,
+    x: 6,
+    label: "Gunner-3",
+    count: 3
+});
 export const maelstrom = makeAuto(whirlwind_old, "Maelstrom");
 export const master = {
     PARENT: "genericTank",

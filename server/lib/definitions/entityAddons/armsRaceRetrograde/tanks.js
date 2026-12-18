@@ -2,7 +2,7 @@ import { combineStats, weaponMirror, attachTank, makeAuto, makeRadialAuto, makeB
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 import { label_correction } from "../../groups/tanks/retrograde.js";
-import "./turrets.js";
+import * as turretsARRG from "./turrets.js";
 import { Config } from "../../../../loaders/global.js";
 import * as tanks from "../../groups/tanks/main.js";
 import * as armsRace from "../../groups/tanks/armsRace.js";
@@ -153,7 +153,7 @@ retrograde.doubleMinigun.UPGRADES_TIER_4.push("autoDoubleMinigun");
 retrograde.doubleSprayer.UPGRADES_TIER_4.push("doubleRedistributor", "doubleAtomizer", "doubleFocal", "doubleSplasher"/*, "triFrother"*/, "doubleFoamer", "autoDoubleSprayer");
 
 export const lawnmower = attachTank(retrograde.focal, retrograde.blaster, "Lawnmower");
-export const gatling3 = makeRadialAuto("gatlingAutoTankGun", { isTurret: true, danger: 8, size: 13, label: "Gatling-3", body: armsRace.sniper3.BODY });
+export const gatling3 = makeRadialAuto(turretsARRG.gatlingAutoTankGun, { isTurret: true, danger: 8, size: 13, label: "Gatling-3", body: armsRace.sniper3.BODY });
 gator.UPGRADES_TIER_4.push("mizzler", "accugator", "overnailer");
 
 export const machineQuadruple = makeFlank(tanks.machineGun, 4, "Machine Quadruple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 8 });
