@@ -1,14 +1,16 @@
-let crypto = require("crypto");
+import { randomBytes } from "crypto";
 
 const TTL = 24 * 60 * 60_000;
 
-function createSaves(store, options = {}) {
-    let now = options.now || (() => Date.now());
-    let ttl = options.codeTtlMs || TTL;
+export function createSaves(store, options = {}) {
+    const now = options.now || (() => Date.now());
+    const ttl = options.codeTtlMs || TTL;
 
     // Only the last field is looked up; the rest is display text.
     function parse(value) {
-        if (typeof value !== "string") return null;
+        if (typeof value !== "string") {
+            return null;
+        }
         let text = value.trim();
         if (text.startsWith("`") && text.endsWith("`")) {
             text = text.slice(1, -1).trim();
@@ -16,14 +18,16 @@ function createSaves(store, options = {}) {
         if (text.startsWith("(") && text.endsWith(")")) {
             text = text.slice(1, -1).trim();
         }
-        let parts = text.split(":");
-        if (parts.length < 2) return null;
-        let secret = parts.pop();
+        const parts = text.split(":");
+        if (parts.length < 2) {
+            return null;
+        }
+        const secret = parts.pop();
         return secret ? { secret } : null;
     }
 
     function render(row) {
-        let text = [row.server, row.mode, row.tank_label, row.build.join("/"), row.score, Math.floor(row.created_at / 1000)].join(":");
+        const text = [row.server, row.mode, row.tank_label, row.build.join("/"), row.score, Math.floor(row.created_at / 1000)].join(":");
         return {
             code: `(${text}:${row.secret})`,
             publicCode: `(\`${text}:\`||\`[REDACTED]\`||\`)`
@@ -37,21 +41,25 @@ function createSaves(store, options = {}) {
     }
 
     function insert(data) {
-        let score = Math.floor(Number(data.score));
-        let server = String(data.serverId || "").replace(/:/g, "").slice(0, 32);
-        let mode = String(data.mode || "").replace(/:/g, "").slice(0, 96);
-        let label = String(data.tankLabel || data.tank || "Basic").replace(/:/g, "").slice(0, 64);
-        let defs = (Array.isArray(data.tankDefs) ? data.tankDefs : [])
+        const score = Math.floor(Number(data.score));
+        const server = String(data.serverId || "").replace(/:/g, "").slice(0, 32);
+        const mode = String(data.mode || "").replace(/:/g, "").slice(0, 96);
+        const label = String(data.tankLabel || data.tank || "Basic").replace(/:/g, "").slice(0, 64);
+        const defs = (Array.isArray(data.tankDefs) ? data.tankDefs : [])
             .map((key) => String(key).replace(/:/g, "").slice(0, 96))
             .filter(Boolean)
             .slice(0, 8);
-        let build = (Array.isArray(data.build) ? data.build : []).map((n) => Math.max(0, Math.floor(Number(n) || 0))).slice(0, 10);
-        if (!server || !mode || build.length !== 10) return { ok: false, error: "bad_args" };
-        if (!Number.isFinite(score) || score < 750_000) return { ok: false, error: "bad_args" };
+        const build = (Array.isArray(data.build) ? data.build : []).map((n) => Math.max(0, Math.floor(Number(n) || 0))).slice(0, 10);
+        if (!server || !mode || build.length !== 10) {
+            return { ok: false, error: "bad_args" };
+        }
+        if (!Number.isFinite(score) || score < 750_000) {
+            return { ok: false, error: "bad_args" };
+        }
 
-        let createdAt = now();
-        let row = {
-            secret: crypto.randomBytes(16).toString("base64url"),
+        const createdAt = now();
+        const row = {
+            secret: randomBytes(16).toString("base64url"),
             server,
             mode,
             tank_label: label,
@@ -68,10 +76,14 @@ function createSaves(store, options = {}) {
     }
 
     function read(value) {
-        let parsed = parse(value);
-        if (!parsed) return { ok: false, error: "unknown" };
-        let row = store.get("SELECT * FROM save_codes WHERE secret = ?", [parsed.secret]);
-        if (!row) return { ok: false, error: "unknown" };
+        const parsed = parse(value);
+        if (!parsed) {
+            return { ok: false, error: "unknown" };
+        }
+        const row = store.get("SELECT * FROM save_codes WHERE secret = ?", [parsed.secret]);
+        if (!row) {
+            return { ok: false, error: "unknown" };
+        }
         // Claimed codes are registered and stop ageing out.
         if (!row.expired && !row.discord_id && row.expires_at <= now()) {
             store.run("UPDATE save_codes SET expired = 1 WHERE secret = ?", [row.secret]);
@@ -81,13 +93,23 @@ function createSaves(store, options = {}) {
     }
 
     function claim(value, discordId) {
-        if (!discordId) return { ok: false, error: "bad_args" };
-        let found = read(value);
-        if (!found.ok) return found;
-        let row = found.save;
-        if (row.expired) return { ok: false, error: "expired" };
-        if (row.used_at) return { ok: false, error: "used" };
-        if (row.discord_id && row.discord_id !== discordId) return { ok: false, error: "taken", discordId: row.discord_id };
+        if (!discordId) {
+            return { ok: false, error: "bad_args" };
+        }
+        const found = read(value);
+        if (!found.ok) {
+            return found;
+        }
+        const row = found.save;
+        if (row.expired) {
+            return { ok: false, error: "expired" };
+        }
+        if (row.used_at) {
+            return { ok: false, error: "used" };
+        }
+        if (row.discord_id && row.discord_id !== discordId) {
+            return { ok: false, error: "taken", discordId: row.discord_id };
+        }
         if (!row.discord_id) {
             store.run("UPDATE save_codes SET discord_id = ?, claimed_at = ? WHERE secret = ?", [discordId, now(), row.secret]);
         }
@@ -95,28 +117,44 @@ function createSaves(store, options = {}) {
     }
 
     function list(discordId) {
-        if (!discordId) return { ok: true, saves: [] };
-        let rows = store.all("SELECT * FROM save_codes WHERE discord_id = ? AND used_at IS NULL ORDER BY claimed_at ASC", [discordId]);
+        if (!discordId) {
+            return { ok: true, saves: [] };
+        }
+        const rows = store.all("SELECT * FROM save_codes WHERE discord_id = ? AND used_at IS NULL ORDER BY claimed_at ASC", [discordId]);
         return { ok: true, saves: rows.map(decorate) };
     }
 
     function discard(value, discordId) {
-        let found = read(value);
-        if (!found.ok) return found;
-        let row = found.save;
-        if (row.expired) return { ok: false, error: "expired" };
-        if (!row.discord_id || row.discord_id !== discordId) return { ok: false, error: "not_owner" };
+        const found = read(value);
+        if (!found.ok) {
+            return found;
+        }
+        const row = found.save;
+        if (row.expired) {
+            return { ok: false, error: "expired" };
+        }
+        if (!row.discord_id || row.discord_id !== discordId) {
+            return { ok: false, error: "not_owner" };
+        }
         store.run("DELETE FROM save_codes WHERE secret = ?", [row.secret]);
         return { ok: true };
     }
 
     function reinstate(value, discordId) {
-        let found = read(value);
-        if (!found.ok) return found;
-        let row = found.save;
-        if (row.expired) return { ok: false, error: "expired" };
-        if (!row.discord_id || row.discord_id !== discordId) return { ok: false, error: "forbidden" };
-        if (!row.used_at) return { ok: false, error: "not_used" };
+        const found = read(value);
+        if (!found.ok) {
+            return found;
+        }
+        const row = found.save;
+        if (row.expired) {
+            return { ok: false, error: "expired" };
+        }
+        if (!row.discord_id || row.discord_id !== discordId) {
+            return { ok: false, error: "forbidden" };
+        }
+        if (!row.used_at) {
+            return { ok: false, error: "not_used" };
+        }
         store.run("UPDATE save_codes SET used_at = NULL WHERE secret = ?", [row.secret]);
         return { ok: true };
     }
@@ -126,7 +164,7 @@ function createSaves(store, options = {}) {
     }
 
     function isRestoreBanned(discordId) {
-        return !!store.get("SELECT 1 FROM restore_bans WHERE discord_id = ? AND expires_at > ?", [discordId, now()]);
+        return Boolean(store.get("SELECT 1 FROM restore_bans WHERE discord_id = ? AND expires_at > ?", [discordId, now()]));
     }
 
     function toggleRestoreBan(target, actor, reason, durationMs) {
@@ -135,9 +173,11 @@ function createSaves(store, options = {}) {
             return { ok: true, pardoned: true };
         }
         durationMs = Math.floor(Number(durationMs));
-        if (!Number.isFinite(durationMs) || durationMs <= 0) return { ok: false, error: "bad_args" };
-        let createdAt = now();
-        let expiresAt = createdAt + durationMs;
+        if (!Number.isFinite(durationMs) || durationMs <= 0) {
+            return { ok: false, error: "bad_args" };
+        }
+        const createdAt = now();
+        const expiresAt = createdAt + durationMs;
         store.run(
             "INSERT OR REPLACE INTO restore_bans (discord_id, actor, reason, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
             [target, actor, reason, createdAt, expiresAt]
@@ -151,5 +191,3 @@ function createSaves(store, options = {}) {
 
     return { insert, read, claim, list, discard, reinstate, markUsed, expireDue, isRestoreBanned, toggleRestoreBan };
 }
-
-module.exports = { createSaves };
