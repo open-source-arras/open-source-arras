@@ -1,8 +1,8 @@
-import { combineStats, weaponArray } from "../../facilitators.js";
-import { base } from "../../constants.js";
-import * as g from "../../gunvals.js";
+const { combineStats, weaponArray } = require("../../facilitators.js");
+const { base } = require("../../constants.js");
+const g = require("../../gunvals.js");
 
-export const nester = {
+Class.nester = {
     PARENT: "miniboss",
     COLOR: "purple",
     UPGRADE_COLOR: "purple",
@@ -19,7 +19,7 @@ export const nester = {
     VALUE: 3e5
 };
 
-export const nestKeeper = {
+Class.nestKeeper = {
     PARENT: "nester",
     LABEL: "Nest Keeper",
     MAX_CHILDREN: 15,
@@ -40,11 +40,11 @@ export const nestKeeper = {
         }, 5),
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["boomerTurret", { INDEPENDENT: true, COLOR: "mirror" }]
+            TYPE: ["boomerTurret", { INDEPENDENT: true, COLOR: -1 }]
         }
     ]
 };
-export const nestWarden = {
+Class.nestWarden = {
     PARENT: "nester",
     LABEL: "Nest Warden",
     GUNS: weaponArray([
@@ -53,7 +53,7 @@ export const nestWarden = {
         }, {
             POSITION: [1.5, 7, 1.2, 10.7, 0, 36, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, { speed: 1.2 }, g.setTrap, g.construct, { size: 0.7 }]),
+                SHOOT_SETTINGS: combineStats([g.trap, { speed: 1.2 }, g.setTrap, g.constructor, {size: 0.7}]),
                 TYPE: "unsetTrap",
                 STAT_CALCULATOR: "block"
             }
@@ -62,15 +62,15 @@ export const nestWarden = {
     TURRETS: [
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["barricadeTurret", { INDEPENDENT: true, COLOR: "mirror" }]
+            TYPE: ["barricadeTurret", { INDEPENDENT: true, COLOR: -1 }]
         },
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["cruiserTurret", { INDEPENDENT: true, COLOR: "mirror" }]
+            TYPE: ["cruiserTurret", { INDEPENDENT: true, COLOR: -1 }]
         }, 5)
     ]
 };
-export const nestGuardian = {
+Class.nestGuardian = {
     PARENT: "nester",
     LABEL: "Nest Guardian",
     GUNS: weaponArray({
@@ -84,17 +84,17 @@ export const nestGuardian = {
     TURRETS: [
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["twisterTurret", { INDEPENDENT: true, COLOR: "mirror" }]
+            TYPE: ["twisterTurret", { INDEPENDENT: true, COLOR: -1 }]
         },
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["swarmerTurret", { INDEPENDENT: true, COLOR: "mirror" }]
+            TYPE: ["swarmerTurret", { INDEPENDENT: true, COLOR: -1 }]
         }, 5)
     ]
 };
 
 // Nesters (Arms Race)
-export const nester_AR = {
+Class.nester_AR = {
     PARENT: "nester",
     SIZE: 60,
     BODY: {
@@ -102,7 +102,7 @@ export const nester_AR = {
     },
     VALUE: 8e5
 };
-export const nestCurator = {
+Class.nestCurator = {
     PARENT: "nester_AR",
     LABEL: "Nest Curator",
     MAX_CHILDREN: 15,
@@ -137,15 +137,15 @@ export const nestCurator = {
     TURRETS: [
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: "mirror", GUN_STAT_SCALE: { reload: 0.4, damage: 0.4 } }]
+            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: -1, GUN_STAT_SCALE: {reload: 0.4, damage: 0.4} }]
         }, 5),
         {
             POSITION: [10, 0, 0, 0, 360, 1],
-            TYPE: ["ultraBoomerTurret", { INDEPENDENT: true, COLOR: "mirror" }]
+            TYPE: ["ultraBoomerTurret", { INDEPENDENT: true, COLOR: -1 }]
         }
     ]
 };
-export const nestDeacon = {
+Class.nestDeacon = {
     PARENT: "nester_AR",
     LABEL: "Nest Deacon",
     GUNS: weaponArray([
@@ -154,7 +154,7 @@ export const nestDeacon = {
         }, {
             POSITION: [1.5, 8, 1.2, 10.7, 0, 36, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, { speed: 1.2 }, g.setTrap, g.construct, g.pounder]),
+                SHOOT_SETTINGS: combineStats([g.trap, { speed: 1.2 }, g.setTrap, g.constructor, g.pounder]),
                 TYPE: "unsetTrap",
                 STAT_CALCULATOR: "block"
             }
@@ -163,15 +163,15 @@ export const nestDeacon = {
     TURRETS: [
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["ultraBarricadeTurret", { INDEPENDENT: true, COLOR: "mirror" }]
+            TYPE: ["ultraBarricadeTurret", { INDEPENDENT: true, COLOR: -1 }]
         },
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["carrierTurret", { INDEPENDENT: true, COLOR: "mirror" }]
+            TYPE: ["carrierTurret", { INDEPENDENT: true, COLOR: -1 }]
         }, 5)
     ]
 };
-export const nestChampion = {
+Class.nestChampion = {
     PARENT: "nester_AR",
     LABEL: "Nest Champion",
     GUNS: weaponArray({
@@ -185,11 +185,11 @@ export const nestChampion = {
     TURRETS: [
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["hyperTwisterTurret", { INDEPENDENT: true, COLOR: "mirror" }]
+            TYPE: ["hyperTwisterTurret", { INDEPENDENT: true, COLOR: -1 }]
         },
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["hyperSwarmerTurret", { INDEPENDENT: true, COLOR: "mirror" }]
+            TYPE: ["hyperSwarmerTurret", { INDEPENDENT: true, COLOR: -1 }]
         }, 5)
     ]
 };

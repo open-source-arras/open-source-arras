@@ -1,9 +1,4 @@
-import { gameManager } from "../../../game.js";
-import { Config, ensureIsClass } from "../../../loaders/global.js";
-import { ioTypes } from "../../../miscFiles/controllers.js";
-import { Entity } from "../../entities/entity.js";
-
-export class Outbreak {
+class Outbreak {
     constructor() {
         this.gameActive = false;
         Config.outbreak_functions = {
@@ -21,13 +16,11 @@ export class Outbreak {
             liveEntity.destroy();
             return;
         }
-        if (liveEntity.defs[0] == "bot") {
-            liveEntity.defs = liveEntity.defs[1];
-        }
+        if (liveEntity.defs[0] == "bot") liveEntity.defs = liveEntity.defs[1];
         const zombieColor = "green"; //"#267524";
-        const zombieEntity = new Entity({ x: liveEntity.x, y: liveEntity.y });
+        let zombieEntity = new Entity({ x: liveEntity.x, y: liveEntity.y });
         zombieEntity.define(liveEntity.defs);
-        zombieEntity.define({ AI: { CHASE: true }, FACING_TYPE: ["manual", { angle: liveEntity.facing }] });
+        zombieEntity.define({ AI: { CHASE: true }, FACING_TYPE: ["manual", {angle: liveEntity.facing}] });
         zombieEntity.color.base = "grey";
         zombieEntity.skill = liveEntity.skill;
         zombieEntity.name = liveEntity.name;
@@ -39,15 +32,17 @@ export class Outbreak {
         zombieEntity.minimapColor = zombieColor;
         zombieEntity.zombified = true;
         setTimeout(() => {
-            const definition = ensureIsClass(liveEntity.defs[0]);
-            zombieEntity.controllers.push(new ioTypes.nearestDifferentMaster(zombieEntity, {}, gameManager), new ioTypes.mapTargetToGoal(zombieEntity, {}, gameManager));
+            let Class = ensureIsClass(liveEntity.defs[0]);
+            zombieEntity.controllers.push(new ioTypes.nearestDifferentMaster(zombieEntity, {}, global.gameManager), new ioTypes.mapTargetToGoal(zombieEntity, {}, global.gameManager));
             zombieEntity.godmode = false;
             zombieEntity.invuln = false;
             zombieEntity.color.base = zombieColor;
-            zombieEntity.define({ FACING_TYPE: definition.FACING_TYPE != null ? definition.FACING_TYPE : "looseToTarget" });
+            zombieEntity.define({ FACING_TYPE: Class.FACING_TYPE != null ? Class.FACING_TYPE : "looseToTarget" });
         }, 1000);
     }
     start() {
-        this.gameActive = true;
+        this.gameActive = true; 
     };
 }
+
+module.exports = { Outbreak };

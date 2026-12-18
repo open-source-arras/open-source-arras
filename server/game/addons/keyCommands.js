@@ -1,43 +1,31 @@
-import { gameManager } from "../../game.js";
-import { getDistance } from "../../lib/util.js";
-import { definitionIndexMap, Config, definitionMap, entities, getTeamColor, key, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "../../loaders/global.js";
-import { Entity } from "../entities/entity.js";
-import { createRadialSelector, getRealSizeLazy } from "../entities/subFunctions.js";
-
-const wallTypes = [
-    { color: "grey", label: "Wall", alpha: 1, class: "wall" },
-    { color: "red", label: "deadly", alpha: 1, class: "deadlyWall" },
-    { color: "green", label: "heal", alpha: 1, class: "healingWall" },
-    { color: "pureBlack", label: "bouncy", alpha: 1, class: "bouncyWall" },
-    { color: "pink", label: "breaker", alpha: 1, class: "breakerWall" },
-    { color: "teal", label: "chunks", alpha: 1, class: "chunksWall" },
-    { color: "gold", label: "optical", alpha: 1, class: "opticalWall" },
-    { color: "darkGrey", label: "!up", alpha: 1, class: "oneWayWallUp" },
-    { color: "darkGrey", label: "!down", alpha: 1, class: "oneWayWallDown" },
-    { color: "darkGrey", label: "!left", alpha: 1, class: "oneWayWallLeft" },
-    { color: "darkGrey", label: "!right", alpha: 1, class: "oneWayWallRight" }
-];
-
-export function initKeyCommands() {
-    const useOldMenu = false;
+function init() {
+    let useOldMenu = false;
     function selectedEntities(player, run) {
         for (const o of entities.values()) {
-            if (o !== player.body && getDistance(o, {
+            if (
+                (o !== player.body) != null &&
+            util.getDistance(o, {
                 x: player.target.x + player.body.x,
                 y: player.target.y + player.body.y
-            }) < o.size) {
+            }) <
+              o.size * 1
+            ) {
                 run(o);
             }
         }
     }
     function targetEntities(player, test = () => true) {
-        const array = [];
+        let array = [];
         for (const o of entities.values()) {
-            if (o !== player.body && test(o) &&
-                getDistance(o, {
-                    x: player.target.x + player.body.x,
-                    y: player.target.y + player.body.y
-                }) < o.size) {
+            if (
+                (o !== player.body) != null &&
+            test(o) &&
+            util.getDistance(o, {
+                x: player.target.x + player.body.x,
+                y: player.target.y + player.body.y
+            }) <
+              o.size * 1
+            ) {
                 array.push(o);
             }
         };
@@ -50,10 +38,9 @@ export function initKeyCommands() {
         };
     }
     function nearest(array, location, test = () => true) {
-        let lowest = Infinity;
-        let closest;
+        let lowest = Infinity, closest;
         for (const instance of array.values()) {
-            const distance = (instance.x - location.x) ** 2 + (instance.y - location.y) ** 2;
+            let distance = (instance.x - location.x) ** 2 + (instance.y - location.y) ** 2;
             if (distance < lowest && test(instance, distance)) {
                 lowest = distance;
                 closest = instance;
@@ -61,222 +48,57 @@ export function initKeyCommands() {
         }
         return closest;
     }
-    // +C color wheel
-    const COLOR_CHOICES = [
-        "guiblack", "blue", "green", "red", "magenta", "yellow",
-        "darkGrey", "white", "gold", "orange", "purple", "aqua",
-        "pink", "lime", "teal", "lightGrey", "grey", "pureWhite"
-    ];
-    function refreshEntity(entity) {
-        if (entity.sleeping) {
-            entity.wake();
-        }
-        entity.takeSelfie();
-    }
-    function startColorSelector(player, socket) {
-        const body = player.body;
-        if (body.store.colorSelector) {
-            return;
-        }
-        const selection = (socket.selection ??= { color: COLOR_CHOICES[0] });
-        let applied;
-        const handle = createRadialSelector(player, {
-            choices: COLOR_CHOICES,
-            startAngle: -Math.PI / 2,
-            currentChoice: selection.color,
-            target: ({ pivot }) => nearest(entities, pivot, (o) => o === body || o.master !== body.master),
-            onChoose: (color) => {
-                selection.color = color;
-                if (!handle.target || applied === color) {
-                    return;
-                }
-                applied = color;
-                handle.target.color.base = color;
-                refreshEntity(handle.target);
-            },
-            onRelease: () => delete body.store.colorSelector
-        });
-        if (handle) {
-            body.store.colorSelector = handle;
-        }
-    }
-    // +Z wall type wheel
-    const WALL_ORDER = [
-        "wall", "deadlyWall", "healingWall", "bouncyWall", "breakerWall",
-        "opticalWall", "oneWayWallUp", "oneWayWallDown", "oneWayWallLeft", "oneWayWallRight" // other wall types are WIP
-    ];
-    const WALL_CHOICES = WALL_ORDER.map((name) => ({
-        class: name,
-        walltype: wallTypes.findIndex((wall) => wall.class === name) + 1 // TODO: what the fuck is this???
-    }));
-    function defineWall(wall, choice) {
-        const size = wall.SIZE;
-        wall.define(choice.class);
-        wall.walltype = choice.walltype;
-        wall.SIZE = wall.coreSize = size;
-        refreshEntity(wall);
-    }
-    function startWallSelector(player, socket) {
-        const body = player.body;
-        if (body.store.wallSelector) {
-            return;
-        }
-        const selection = (socket.selection ??= { color: COLOR_CHOICES[0] });
-        let applied;
-        const handle = createRadialSelector(player, {
-            choices: WALL_CHOICES,
-            startAngle: -Math.PI / 2,
-            currentChoice: WALL_CHOICES.find((choice) => choice.class === selection.wallType),
-            target: ({ pivot }) => nearest(entities, pivot, (o) => o !== body && o.master !== body.master),
-            onChoose: (choice) => {
-                selection.wallType = choice.class;
-                if (!handle.target || applied === choice) {
-                    return;
-                }
-                applied = choice;
-                defineWall(handle.target, choice);
-            },
-            onRelease: () => delete body.store.wallSelector
-        });
-        if (!handle) {
-            return;
-        }
-        body.store.wallSelector = handle;
-        if (handle.target && handle.target.type !== "wall") {
-            socket.talk("m", 3_000, "Entity cannot be changed!");
-            handle.close();
-        }
-    }
-    function applyRememberedWall(socket, wall) {
-        const choice = WALL_CHOICES.find((c) => c.class === socket.selection?.wallType);
-        if (choice && choice.class !== "wall") {
-            defineWall(wall, choice);
-        }
-    }
-
-    const FOOD_CLASSES = definitionIndexMap.keys().filter((name) => /^laby_\d+_\d+_\d+_0$/.test(name));
-    const foodAxis = (index) => [...new Set(FOOD_CLASSES.map((name) => parseInt(name.split("_")[index])))].sort((a, b) => a - b);
-    const FOOD_SHAPES = foodAxis(1);
-    const FOOD_TIERS = foodAxis(2);
-    const FOOD_RARITIES = foodAxis(3);
-    function foodClass({ shape, tier, rarity }) {
-        return `laby_${shape}_${tier}_${rarity}_0`;
-    }
-    function foodChoices(current) {
-        const { shape, tier, rarity } = current;
-        const vary = (values, value) => values.filter((option) => option !== value);
-        return [
-            current,
-            ...vary(FOOD_RARITIES, rarity).map((option) => ({ shape, tier, rarity: option })),
-            ...vary(FOOD_TIERS, tier).map((option) => ({ shape, tier: option, rarity })),
-            ...vary(FOOD_SHAPES, shape).map((option) => ({ shape: option, tier, rarity }))
-        ].filter((choice) => definitionMap.has(foodClass(choice)));
-    }
-    function foodContext(entity) {
-        const match = /^laby_(\d+)_(\d+)_(\d+)_\d+$/.exec(definitionIndexMap.get(parseInt(entity.index)) ?? "");
-        return match ? { shape: parseInt(match[1]), tier: parseInt(match[2]), rarity: parseInt(match[3]) } : null;
-    }
-    function startFoodSelector(player, socket, target) {
-        const body = player.body;
-        if (body.store.wallSelector) {
-            return;
-        }
-        const selection = (socket.selection ??= { color: COLOR_CHOICES[0] });
-        selection.food ??= { shape: 0, tier: 0, rarity: 0 };
-        // Build from the food we're pointing at
-        const current = foodContext(target) ?? selection.food;
-        const choices = foodChoices(current).map((choice) => ({ ...choice, type: foodClass(choice) }));
-        let applied = foodClass(current);
-        const handle = createRadialSelector(player, {
-            choices,
-            startAngle: -Math.PI / 2,
-            currentChoice: choices[0],
-            target,
-            onChoose: (choice) => {
-                if (applied === choice.type) {
-                    return;
-                }
-                applied = choice.type;
-                selection.food = { shape: choice.shape, tier: choice.tier, rarity: choice.rarity };
-                target.define(choice.type);
-                refreshEntity(target);
-            },
-            onRelease: () => delete body.store.wallSelector
-        });
-        if (handle) {
-            body.store.wallSelector = handle;
-        }
-    }
-    function startTypeSelector(player, socket) {
-        const body = player.body;
-        const target = nearest(entities, { x: body.x + player.target.x, y: body.y + player.target.y }, (o) => o !== body && o.master !== body.master);
-        if (target?.type === "food") {
-            startFoodSelector(player, socket, target);
-        } else {
-            startWallSelector(player, socket);
-        }
-    }
     function makeHelpList(command, showPrefix = true) {
-        const name = command.name;
-        let keyStr;
-        let defaultChar;
+        let name = command.name;
+        let keyStr, defaultChar;
         if (command.displayKey) {
             keyStr = command.displayKey;
             defaultChar = command.displayKey;
         } else {
-            keyStr = command.keys.map((keys) => {
-                if (!showPrefix) {
-                    keys = keys.slice(-1);
-                }
-                return keys.map((k) => {
-                    if (typeof k[0] === "number") {
-                        return k[1];
-                    }
-                    const prefix = k[0].startsWith("-") ? "-" : "";
+            keyStr = command.keys.map(keys => {
+                if (!showPrefix) keys = keys.slice(-1);
+                return keys.map(k => {
+                    if (typeof k[0] === "number") return k[1];
+                    let prefix = k[0].startsWith("-") ? "-" : "";
                     return prefix + key(prefix ? k[0].slice(1) : k[0]);
                 }).join("+");
             }).join(" / ");
             defaultChar = showPrefix ? command.keys[0][0][1] : "";
         }
-        const description = command.description ?? false;
-        const asterisk = permissionLevelValue(command.permissionLevel) > 1 ? "*" : "";
-        let text = `- [${keyStr}] ${name}${asterisk}`;
-        if (name.slice(0, 1).toUpperCase() === defaultChar) {
-            text = `- [${keyStr}]${name.slice(1)}${asterisk}`;
-        }
-        if (description) {
-            text += ` - ${description}`;
-        }
+        let description = command.description ?? false;
+        let asterisk = permissionLevelValue(command.permissionLevel) > 1 ? "*" : "";
+        let text = "";
+        if (name.slice(0, 1).toUpperCase() === defaultChar) text = `- [${keyStr}]${name.slice(1)}${asterisk}`;
+        else text = `- [${keyStr}] ${name}${asterisk}`;
+        if (description) text += ` - ${description}`;
         return text;
     }
-
+    
     // This is your commands does things.
-    const permissionLevelNames = ["player", "Arena Conductor", "Arena Supervisor", "Arena Operator", "Shiny Member", "Beta Tester", "Game Mod", "Game Admin", "Developer"];
-    const commands = [
+    let permissionLevelNames = ["player", "Arena Conductor", "Arena Supervisor", "Arena Operator", "Shiny Member", "Beta Tester", "Game Mod", "Game Admin", "Developer"];
+    let commands = [
         {
             name: "Help",
             description: "Shows this command list",
-            keys: [[["KEY_SPECIAL_HELP", "/"]], [["KEY_SPECIAL_HELP_ALT", "F1"]]],
+            keys: [[["KEY_SPECIAL_HELP", "?"]], [["KEY_SPECIAL_HELP_ALT", "F1"]]],
             permissionLevel: 1,
             hidden: true,
             run: ({ socket }) => {
-                const lines = [
+                let lines = [
                     "Help menu:",
                     ...commands
                         .filter(
                             (c) =>
                                 socket.status.permissionLevel >= permissionLevelValue(c.permissionLevel) && !c.hidden && !c.attribute && !c.skill
                         )
-                        .map((command) => makeHelpList(command)),
+                        .map(command => makeHelpList(command)),
                     "Warning: Avoid zooming all the way out to prevent lagging the server."
                 ];
                 if (useOldMenu) {
-                    for (const line of lines.reverse()) {
+                    for (let line of lines.reverse()) {
                         socket.talk("m", 15_000, line);
                     }
-                } else {
-                    socket.talk("Em", 15_000, JSON.stringify(lines));
-                }
+                } else socket.talk("Em", 15_000, JSON.stringify(lines));
             }
         },
         {
@@ -368,9 +190,7 @@ export function initKeyCommands() {
             run: ({ socket, player }) => {
                 let killed = 0;
                 selectedEntities(player, (o) => {
-                    if (o.bond) {
-                        return;
-                    }
+                    if (o.bond) return;
                     o.kill();
                     killed++;
                 });
@@ -388,20 +208,10 @@ export function initKeyCommands() {
             permissionLevel: 1,
             run: ({ player }) => {
                 let e = player.body.store.selectedWhirlpool;
-                const t = target(player);
-                if (!e) {
-                    e = player.body.store.selectedWhirlpool = nearest(entities, t);
-                }
-                if (!e) {
-                    return;
-                }
+                let t = target(player);
+                if (!e) e = player.body.store.selectedWhirlpool = nearest(entities, t);
                 e.x = t.x;
                 e.y = t.y;
-                if (e.sleeping) {
-                    e.wake();
-                }
-                e.takeSelfie();
-                e.updateAABB(true);
             }
         },
         {
@@ -419,16 +229,16 @@ export function initKeyCommands() {
             permissionLevel: 1,
             run({ socket, player }) {
                 if (!player.body.store.dragInterval) {
-                    const dragged = [];
-                    const tx = player.body.x + player.target.x;
-                    const ty = player.body.y + player.target.y;
+                    let dragged = [];
+                    let tx = player.body.x + player.target.x;
+                    let ty = player.body.y + player.target.y;
                     for (const e of entities.values()) {
-                        if (e.bond) {
-                            continue;
-                        }
-                        const isSquareWall = e.type === "mazeWall" && e.shape === 4;
-                        const isHovering = (e.x - tx) ** 2 + (e.y - ty) ** 2 < e.size ** 2;
-                        if (!isSquareWall && isHovering) {
+                        if (e.bond) continue;
+                        if (
+                            !(e.type === "mazeWall" && e.shape === 4) &&
+                            (e.x - tx) * (e.x - tx) + (e.y - ty) * (e.y - ty) <
+                            e.size * e.size * 1
+                        ) {
                             dragged.push({ e, dx: e.x - tx, dy: e.y - ty });
                         }
                     };
@@ -436,26 +246,23 @@ export function initKeyCommands() {
                         socket.talk("m", 4_000, "No entity picked up!");
                         return;
                     }
-                    const body = player.body;
+                    let body = player.body;
                     body.store.dragInterval = setInterval(() => {
                         if (body.isGhost) {
                             clearInterval(body.store.dragInterval);
                             delete body.store.dragInterval;
                             return;
                         }
-                        const tx = player.body.x + player.target.x;
-                        const ty = player.body.y + player.target.y;
-                        for (const { e: entity, dx, dy } of dragged) {
+                        let tx = player.body.x + player.target.x;
+                        let ty = player.body.y + player.target.y;
+                        for (let { e: entity, dx, dy } of dragged) {
                             if (!entity.isGhost) {
                                 entity.x = dx + tx;
                                 entity.y = dy + ty;
-                                entity.wake();
-                                entity.takeSelfie();
-                                entity.updateAABB(true);
                             } else {
                                 clearInterval(body.store.dragInterval);
                                 delete body.store.dragInterval;
-                            }
+                            } 
                         }
                     });
                 }
@@ -475,14 +282,29 @@ export function initKeyCommands() {
             name: "Color",
             keys: [[["KEY_SPECIAL_COLOR", "C"]]],
             permissionLevel: 1,
-            run: ({ player, socket }) => startColorSelector(player, socket)
-        },
-        {
-            name: "Color",
-            keys: [[["-KEY_SPECIAL_COLOR", "C"]]],
-            permissionLevel: 1,
-            hidden: true,
-            run: ({ player }) => player.body.store.colorSelector?.close()
+            run: ({ player }) => {
+                const colors = [
+                    "teal", "shiny", "triangle",
+                    "yellow", "lavender", "aqua",
+                    "crasher", "egg", "wall", 
+                    "pureWhite", "black", "blue",
+                    "green", "red", "square",
+                    "pentagon", "magenta", "grey",
+                    "rogue", "white", "pureBlack",
+                    "animatedBlueRed", "animatedBlueGrey", "animatedGreyBlue",
+                    "animatedRedGrey", "animatedGreyRed", "mustard",
+                    "tangerine", "brown", "cyan", 
+                    "lesbian", "rainbow", "trans",
+                    "trueTrans", "bi", "animatedMagenta"
+                ];
+                let target = targetEntities(player);
+                if (target.length) {
+                    let o = target[0];
+                    const color = typeof o.color.base === "number" ? colors[o.color.base + 1] : colors[colors.indexOf(o.color.base) + 1];
+                    if (!color) return o.color.base = colors[0];
+                    o.color.base = color;
+                }
+            }
         },
         {
             name: "Wall",
@@ -490,7 +312,8 @@ export function initKeyCommands() {
             keys: [[["KEY_SPECIAL_WALL", "X"]]],
             permissionLevel: 1,
             run: ({ socket, player, gameManager }) => {
-                const dwall = player.body.store.wallCMD;
+                let pos = {};
+                let dwall = player.body.store.wallCMD;
                 if (!dwall) {
                     const targetPos = {
                         x: player.body.x + player.target.x,
@@ -498,19 +321,17 @@ export function initKeyCommands() {
                     };
                     const gridCell = gameManager.room.wallGrid.getGrid(targetPos);
                     if (!gridCell) {
-                        socket.talk("m", 3_000, "No valid grid.");
-                        return;
+                        return socket.talk("m", 3_000, "No valid grid.");
                     }
-                    const pos = { x: gridCell.x, y: gridCell.y };
-                    const checkWall = targetEntities(player, (o) => o.type === "wall");
+                    pos = { x: gridCell.x, y: gridCell.y };
+                    let checkWall = targetEntities(player, o => o.type === "wall");
                     if (!checkWall.length) {
-                        const o = new Entity(pos);
+                        let o = new Entity(pos);
                         o.define("wall");
-                        o.SIZE = gameManager.room.wallGrid.width / gameManager.room.wallGrid.xgrid / 2 / getRealSizeLazy(4) * Math.SQRT2 - 2;
-                        applyRememberedWall(socket, o);
+                        o.SIZE = gameManager.room.wallGrid.width / gameManager.room.wallGrid.xgrid / 2 / lazyRealSizes[4] * Math.SQRT2 - 2;
                         o.team = -101;
                         o.isWallSpawn = true;
-                        const pt = target(player);
+                        let pt = target(player);
                         player.body.store.wallCMD = {
                             wall: o,
                             target: pt,
@@ -518,7 +339,7 @@ export function initKeyCommands() {
                             size: gameManager.room.wallGrid.width / gameManager.room.wallGrid.xgrid / 2
                         };
                     } else {
-                        for (const wall of checkWall) {
+                        for (let wall of checkWall) {
                             wall.destroy();
                         }
                     }
@@ -529,8 +350,7 @@ export function initKeyCommands() {
                     };
                     const gridCell = gameManager.room.wallGrid.getGrid(targetPos);
                     if (!gridCell) {
-                        socket.talk("m", 3_000, "No valid grid.");
-                        return;
+                        return socket.talk("m", 3_000, "No valid grid.");
                     }
                     const pos = { x: gridCell.x, y: gridCell.y };
                     const gridSize = gameManager.room.wallGrid.width / gameManager.room.wallGrid.xgrid / 2;
@@ -543,9 +363,9 @@ export function initKeyCommands() {
                             player.body.store.wallCMD.size * scaleFactor,
                             player.body.store.wallCMD.size
                         );
-                        player.body.store.wallCMD.wall.SIZE = (newWallSize / getRealSizeLazy(4)) * Math.SQRT2 - 2;
+                        player.body.store.wallCMD.wall.SIZE = (newWallSize / lazyRealSizes[4]) * Math.SQRT2 - 2;
                         const xOffset = newWallSize - player.body.store.wallCMD.size;
-                        player.body.store.wallCMD.wall.x = player.body.store.wallCMD.position.x +
+                        player.body.store.wallCMD.wall.x = player.body.store.wallCMD.position.x + 
                             (player.body.store.wallCMD.position.x > pos.x ? -xOffset : xOffset);
                         const yOffset = newWallSize - player.body.store.wallCMD.size;
                         player.body.store.wallCMD.wall.y = player.body.store.wallCMD.position.y +
@@ -555,17 +375,29 @@ export function initKeyCommands() {
             }
         },
         {
-            name: "Wall Type",
+            name: "Wall Type", 
             keys: [[["KEY_SPECIAL_WALL_TYPE", "Z"]]],
             permissionLevel: 1,
-            run: ({ player, socket }) => startTypeSelector(player, socket)
-        },
-        {
-            name: "Wall Type",
-            keys: [[["-KEY_SPECIAL_WALL_TYPE", "Z"]]],
-            permissionLevel: 1,
-            hidden: true,
-            run: ({ player }) => player.body.store.wallSelector?.close()
+            run: ({ player }) => {
+                let walling = targetEntities(player, o => o.type === "wall");
+                if (walling.length) {
+                    let o = walling[0];
+                    for (let tur of o.turrets.values()) tur.destroy();
+                    o.turrets.clear();
+                    if (o.walltype === global.wallTypes.length) o.walltype = 0;
+                    o.walltype = o.walltype + 1;
+                    let wallsettings = global.wallTypes[o.walltype - 1];
+                    let newWalltype = o.walltype;
+                    let wallSize = o.SIZE;
+                    o.define(Class[wallsettings.class]);
+                    o.walltype = newWalltype;
+                    o.SIZE = wallSize;
+                    o.coreSize = o.SIZE;
+                    o.color.base = wallsettings.color; 
+                    o.label = wallsettings.label;
+                    o.alpha = wallsettings.alpha;
+                }
+            }
         },
         {
             name: "Wall",
@@ -581,9 +413,9 @@ export function initKeyCommands() {
             name: "Polygon (WIP)",
             keys: [[["KEY_SPECIAL_POLYGON", "F"]]],
             permissionLevel: 1,
-            run: ({ player, socket }) => {
-                const o = new Entity(target(player));
-                o.define(foodClass(socket.selection?.food ?? { shape: 0, tier: 0, rarity: 0 }));
+            run: ({ player }) => {
+                let o = new Entity(target(player));
+                o.define("egg");
                 o.team = TEAM_ENEMIES;
             }
         },
@@ -630,15 +462,11 @@ export function initKeyCommands() {
             run: ({ player, socket }) => {
                 let changedTeamToEntity = false;
                 selectedEntities(player, (o) => {
-                    if (o.bond) {
-                        return;
-                    }
-                    const color = getTeamColor(o.team);
+                    if (o.bond) return;
+                    let color = getTeamColor(o.team);
                     player.body.team = o.team;
-
-                    if (color < 0) {
-                        player.body.color.base = color;
-                    }
+                    
+                    if (color < 0) player.body.color.base = color;
                     changedTeamToEntity = {
                         team: o.team
                     };
@@ -680,9 +508,9 @@ export function initKeyCommands() {
             run: ({ player, socket }) => {
                 selectedEntities(player, (o) => {
                     o.team = player.body.team;
-                    const color = getTeamColor(o.team);
+                    let color = getTeamColor(o.team);
                     o.color.base = color;
-                    socket.talk("m", 5_000, `Changed entity to team ${player.body.team}`);
+                    socket.talk("m", 5_000, "Changed entity to team " + player.body.team);
                 });
             }
         },
@@ -693,9 +521,7 @@ export function initKeyCommands() {
             run: ({ socket, player }) => {
                 let healed = 0;
                 selectedEntities(player, (o) => {
-                    if (o.bond) {
-                        return;
-                    }
+                    if (o.bond) return;
                     o.health.amount = o.health.max;
                     o.shield.amount = o.shield.max;
                     healed++;
@@ -715,22 +541,20 @@ export function initKeyCommands() {
             displayKey: "S+?",
             permissionLevel: 1,
             run: ({ socket }) => {
-                const lines = [
+                let lines = [
                     "Help menu:",
                     ...commands
                         .filter(
                             (c) =>
                                 socket.status.permissionLevel >= permissionLevelValue(c.permissionLevel) && !c.hidden && c.skill
                         )
-                        .map((command) => makeHelpList(command, false))
+                        .map(command => makeHelpList(command, false))
                 ];
                 if (useOldMenu) {
-                    for (const line of lines.reverse()) {
+                    for (let line of lines.reverse()) {
                         socket.talk("m", 15_000, line);
                     }
-                } else {
-                    socket.talk("Em", 15_000, JSON.stringify(lines));
-                }
+                } else socket.talk("Em", 15_000, JSON.stringify(lines));
             }
         },
         {
@@ -741,16 +565,13 @@ export function initKeyCommands() {
             run: ({ player }) => {
                 player.body.skill.setCaps(Array(10).fill(9));
                 player.body.skill.set(Array(10).fill(0));
-                const score = player.body.skill.score;
+                let score = player.body.skill.score;
                 player.body.skill.reset();
                 player.body.skill.score = score;
-                let hasMaintained = true;
-                while (hasMaintained) {
-                    hasMaintained = player.body.skill.maintain();
-                }
+                while (player.body.skill.maintain()) { }
                 player.body.syncTurrets();
                 player.body.refreshBodyAttributes();
-
+                
             }
         },
         {
@@ -759,7 +580,7 @@ export function initKeyCommands() {
             skill: true,
             permissionLevel: 1,
             run: ({ player }) => {
-                const refundedSkillPoints = player.body.skill.raw.reduce((total, amount) => total + amount, 0);
+                let refundedSkillPoints = player.body.skill.raw.reduce((total, amount) => total + amount, 0);
                 player.body.skill.set(Array(10).fill(0));
                 player.body.skill.points += refundedSkillPoints;
                 player.body.syncTurrets();
@@ -794,8 +615,8 @@ export function initKeyCommands() {
             skill: true,
             permissionLevel: 1,
             run: ({ player }) => {
-                const currentUsedPoints = player.body.skill.raw.reduce((total, v) => total + v, 0);
-                const maxSkills = player.body.skill.caps.reduce((total, capAmount) => total + capAmount, 0);
+                let currentUsedPoints = player.body.skill.raw.reduce((total, v) => total + v, 0);
+                let maxSkills = player.body.skill.caps.reduce((total, capAmount) => total + capAmount, 0);
                 player.body.skill.points = Math.min(maxSkills - currentUsedPoints, player.body.skill.points + 1);
                 player.body.syncTurrets();
                 player.body.refreshBodyAttributes();
@@ -807,7 +628,7 @@ export function initKeyCommands() {
             skill: true,
             permissionLevel: 1,
             run: ({ player }) => {
-                const newSkillCaps = player.body.skill.caps.map((x) => Math.max(0, x - 1));
+                let newSkillCaps = player.body.skill.caps.map((x) => Math.max(0, x - 1));
                 let maxSkillPoints = newSkillCaps.reduce((total, x) => total + x, 0);
                 player.body.skill.setCaps(newSkillCaps);
                 maxSkillPoints -= player.body.skill.raw.reduce((total, x) => total + x, 0);
@@ -822,7 +643,7 @@ export function initKeyCommands() {
             skill: true,
             permissionLevel: 1,
             run: ({ player }) => {
-                const skills = player.body.skill.caps.map((cap) => Math.min(255, cap + 1));
+                let skills = player.body.skill.caps.map((cap) => cap = Math.min(20, cap + 1));
                 player.body.skill.setCaps(skills);
                 player.body.syncTurrets();
                 player.body.refreshBodyAttributes();
@@ -835,10 +656,8 @@ export function initKeyCommands() {
             run: ({ socket, player }) => {
                 const t = target(player);
                 const e = nearest(entities, t);
-                if (e.bond) {
-                    return;
-                }
-                const message = [
+                if (e.bond) return;
+                let message = [
                     `Selected ${e.name || (e.isPlayer ? "an unnamed player" : "a")}${(e.name || e.isPlayer) ? "'s" : ""} ${e.label} (ID #${e.id}).`,
                     `Score: ${e.skill.score};`,
                     `Build: ${e.skill.raw.join("/")};`
@@ -863,18 +682,16 @@ export function initKeyCommands() {
             run: ({ player }) => {
                 const range = 255; // 10 ** 2 was 100, but should be radius, not squared
                 const force = 45;
-                const t = target(player);
-                for (const entity of entities.values()) {
-                    if (entity.type == "wall" || entity.bond) {
-                        continue;
-                    }
-                    const dx = entity.x - t.x;
-                    const dy = entity.y - t.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
+                let t = target(player);
+                for (let entity of entities.values()) {
+                    if (entity.type == "wall" || entity.bond) continue;
+                    let dx = entity.x - t.x;
+                    let dy = entity.y - t.y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
                     if (dist < range && dist > 0) {
                         // Normalize direction and scale by force, inversely proportional to distance
-                        const fx = (dx / dist) * force * (1 - dist / range);
-                        const fy = (dy / dist) * force * (1 - dist / range);
+                        let fx = (dx / dist) * force * (1 - dist / range);
+                        let fy = (dy / dist) * force * (1 - dist / range);
                         entity.velocity.x += fx;
                         entity.velocity.y += fy;
                     }
@@ -887,22 +704,20 @@ export function initKeyCommands() {
             displayKey: "A+?",
             permissionLevel: 1,
             run: ({ socket }) => {
-                const lines = [
+                let lines = [
                     "Help menu:",
                     ...commands
                         .filter(
                             (c) =>
                                 socket.status.permissionLevel >= permissionLevelValue(c.permissionLevel) && !c.hidden && c.attribute
                         )
-                        .map((command) => makeHelpList(command, false))
+                        .map(command => makeHelpList(command, false))
                 ];
                 if (useOldMenu) {
-                    for (const line of lines.reverse()) {
+                    for (let line of lines.reverse()) {
                         socket.talk("m", 15_000, line);
                     }
-                } else {
-                    socket.talk("Em", 15_000, JSON.stringify(lines));
-                }
+                } else socket.talk("Em", 15_000, JSON.stringify(lines));
             }
         },
         {
@@ -991,33 +806,33 @@ export function initKeyCommands() {
             keys: [[["KEY_SPECIAL_BAN", "O"]]],
             permissionLevel: 6,
             run: ({ socket, player }) => {
-                const types = 2;
-                const typeNames = [["permanent", "permanently"], ["temporary", "temporarily"]];
+                const types = 2,
+                    typeNames = [["permanent", "permanently"], ["temporary", "temporarily"]];
                 function selectPlayer(player) {
                     let found = null;
                     for (const o of entities.values()) {
                         if (
                             o !== player.body &&
                             o.isPlayer &&
-                            getDistance(o, {
+                            util.getDistance(o, {
                                 x: player.target.x + player.body.x,
                                 y: player.target.y + player.body.y
-                            }) < o.size
+                            }) < o.size * 1
                         ) {
                             found = o;
                         }
                     };
                     return found;
                 }
-                const selected = selectPlayer(player);
+                let selected = selectPlayer(player);
                 if (selected && selected.socket) {
                     if (selected.socket.status.permissionLevel >= 5) {
                         socket.talk("m", 5_000, "You cannot ban this player!");
                         return;
                     }
-                    const type = player.body.store.banCommandType ?? 0;
-                    const name = selected.name ? selected.name.trim() : "unnamed";
-                    const typeName = typeNames[type][1];
+                    let type = player.body.store.banCommandType ?? 0;
+                    let name = selected.name ? selected.name.trim() : "unnamed";
+                    let typeName = typeNames[type][1];
                     socket.talk("m", 5_000, `${typeName.charAt(0).toUpperCase() + typeName.slice(1)} banned ${name}.`);
                     if (type === 1) {
                         selected.socket.ban("Banned by operator.");
@@ -1026,9 +841,7 @@ export function initKeyCommands() {
                     }
                 } else {
                     player.body.store.banCommandType = (player.body.store.banCommandType ?? -1) + 1;
-                    if (player.body.store.banCommandType >= types) {
-                        player.body.store.banCommandType = 0;
-                    }
+                    if (player.body.store.banCommandType >= types) player.body.store.banCommandType = 0;
                     socket.talk("m", 5_000, `Switched to ${typeNames[player.body.store.banCommandType][0]} bans.`);
                 }
             }
@@ -1086,23 +899,15 @@ export function initKeyCommands() {
             keys: [[["KEY_SPECIAL_PROMOTE", ";"]]],
             permissionLevel: 2,
             run: ({ player, socket }) => {
-                const role = socket.status.permissionLevel;
-                if (role < 2) {
-                    player.body.sendMessage("You do not have access to this command.");
-                    return;
-                }
+                let role = socket.status.permissionLevel;
+                if (role < 2) return player.body.sendMessage("You do not have access to this command.");
                 selectedEntities(player, (o) => {
-                    if (!o.isPlayer || !o.socket || o.socket === socket) {
-                        return;
-                    }
-                    const target = o.socket.status.permissionLevel;
-                    if (target >= 3 || (role === 2 && target !== 0)) {
-                        player.body.sendMessage("You do not have sufficient permission to promote this player!");
-                        return;
-                    }
+                    if (!o.isPlayer || !o.socket || o.socket === socket) return;
+                    let target = o.socket.status.permissionLevel;
+                    if (target >= 3 || (role === 2 && target !== 0)) return player.body.sendMessage("You do not have sufficient permission to promote this player!");
                     setPermissionLevel(o.socket, target + 1);
-                    o.socket.talk("m", 8_000, `You have been promoted to ${permissionLevelNames[target + 1]}!`);
-                    player.body.sendMessage(`Player promoted to ${permissionLevelNames[target + 1]}!`);
+                    o.socket.talk("m", 8_000, "You have been promoted to " + permissionLevelNames[target + 1] + "!");
+                    player.body.sendMessage("Player promoted to " + permissionLevelNames[target + 1] + "!");
                 });
             }
         },
@@ -1111,23 +916,15 @@ export function initKeyCommands() {
             keys: [[["KEY_SPECIAL_DEMOTE", "'"]]],
             permissionLevel: 2,
             run: ({ player, socket }) => {
-                const role = socket.status.permissionLevel;
-                if (role < 2) {
-                    player.body.sendMessage("You do not have access to this command.");
-                    return;
-                }
+                let role = socket.status.permissionLevel;
+                if (role < 2) return player.body.sendMessage("You do not have access to this command.");
                 selectedEntities(player, (o) => {
-                    if (!o.isPlayer || !o.socket || o.socket === socket) {
-                        return;
-                    }
-                    const target = o.socket.status.permissionLevel;
-                    if (!target || (target > 3 && target >= role) || (role === 2 && target !== 1)) {
-                        player.body.sendMessage("You do not have sufficient permission to demote this player!");
-                        return;
-                    }
+                    if (!o.isPlayer || !o.socket || o.socket === socket) return;
+                    let target = o.socket.status.permissionLevel;
+                    if (!target || (target > 3 && target >= role) || (role === 2 && target !== 1)) return player.body.sendMessage("You do not have sufficient permission to demote this player!");
                     setPermissionLevel(o.socket, target - 1);
-                    o.socket.talk("m", 8_000, `You have been demoted to ${permissionLevelNames[target - 1]}!`);
-                    player.body.sendMessage(`Player demoted to ${permissionLevelNames[target - 1]}!`);
+                    o.socket.talk("m", 8_000, "You have been demoted to " + permissionLevelNames[target - 1] + "!");
+                    player.body.sendMessage("Player demoted to " + permissionLevelNames[target - 1] + "!");
                 });
             }
         },
@@ -1139,22 +936,16 @@ export function initKeyCommands() {
             run: ({ socket }) => {
                 if (!socket.status.givenOperatorTips) {
                     socket.status.givenOperatorTips = true;
-                    socket.talk("m", 10_000, `Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
+                    socket.talk("m", 10_000, `Press ${key("sandbox")} + ¹ or ${key("sandbox")} + ${key("help")} for help.`);
                 }
             }
         }
     ];
-
-    runKeyCommandInternal = (socket, codes) => {
-        if (!socket?.player?.body) {
-            return;
-        }
-        if (!codes.length) {
-            codes = ["default"];
-        }
-        const name = codes.find((code) => code.startsWith("-")) || codes[codes.length - 1];
-        let command;
-        let length = 0;
+    global.runKeyCommand = (socket, codes) => {
+        if (!socket?.player?.body) return 1;
+        if (!codes.length) codes = ["default"];
+        let name = codes.find((code) => code.startsWith("-")) || codes[codes.length - 1];
+        let command, length = 0;
         for (const cmd of commands) {
             for (const keys of cmd.keys) {
                 if (keys.length > length && keys[keys.length - 1][0] === name && keys.slice(0, -1).every((key) => codes.includes(key[0]))) {
@@ -1163,27 +954,23 @@ export function initKeyCommands() {
                 }
             }
         }
-        if (!command) {
-            return;
-        }
-        if (socket.status.permissionLevel >= permissionLevelValue(command.permissionLevel) || (command.tokenClass && socket.permissions?.class === command.tokenClass)) {
+        if (command && (socket.status.permissionLevel >= permissionLevelValue(command.permissionLevel) || (command.tokenClass && socket.permissions?.class === command.tokenClass))) {
             try {
                 command.run({
                     socket,
                     player: socket.player,
-                    gameManager: gameManager
+                    gameManager: global.gameManager
                 });
                 socket.player.body.refreshBodyAttributes();
                 socket.player.body.minimapColor = "lime";
-            } catch (e) {
+            } catch(e) {
                 console.error(`${command.name.toLowerCase()} key command error`, e);
             }
         }
     };
 }
 
-let runKeyCommandInternal = () => undefined;
 
-export function runKeyCommand(socket, codes) {
-    runKeyCommandInternal(socket, codes);
-}
+// If you dont want to add the key commands, just uncomment the return line.
+// return;
+init();

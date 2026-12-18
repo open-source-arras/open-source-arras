@@ -1,1 +1,3 @@
-export const room_setup = ["rock"];
+module.exports = {
+    room_setup: ["room_rock"]
+};

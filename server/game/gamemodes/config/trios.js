@@ -1,1 +1,3 @@
-export const groups = 3;
+module.exports = {
+    groups: 3
+};

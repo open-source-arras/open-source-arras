@@ -1,1 +1,3 @@
-export const outbreak = true;
+module.exports = {
+    outbreak: true
+};

@@ -1,29 +1,23 @@
-import { combineStats, makeMenu, removeUpgrades } from "../../facilitators.js";
-import { base } from "../../constants.js";
-import * as g from "../../gunvals.js";
-import { Config } from "../../../../loaders/global.js";
-import * as tanks from "./main.js";
-
+const { combineStats, makeHat, makeMenu, removeUpgrades } = require("../../facilitators.js");
+const { base } = require("../../constants.js");
+const g = require("../../gunvals.js");
 let dreadnought = "dreadnought_dreadsV2";
 if (Config.classic_food) {
     dreadnought = "dreadnought_dreadsV1";
-}
-let mothership = "mothership";
-if (Config.arms_race) {
-    mothership = "flagship";
-}
+};
+
+// Set the below variable to true to enable OSA-specific fixes and adjustments to the menus.
+const better_menus = false;
 
 // Set the below variable to true to enable the Retrograde menu in Retrograde.
+// This will replace the Daily Tank if one is set!
 const enable_retrograde_menu = false;
 
-// Set the below variable to true to re-enable removed special tanks.
-const unremove = true;
-
 // Menus
-export const menu_special = makeMenu("Special Menu", {
+Class.menu_special = makeMenu("Special Menu", {
     upgrades: [
         Config.spawn_class,
-        "menu_gameAdmin",
+        //"menu_gameAdmin",
         "eggGenerator",
         "menu_specialTanks",
         "menu_bosses",
@@ -37,52 +31,64 @@ export const menu_special = makeMenu("Special Menu", {
 });
 
 // Moderation/Testing Menus
-export const menu_gameAdmin = makeMenu("Game Admin Menu", {
+Class.menu_gameAdmin = makeMenu("Game Admin Menu", {
     upgrades: [
         Config.spawn_class,
         "menu_gameMod",
         "spectator",
         "guillotine",
         "banHammer"
+        //"menu_nostalgia",
+        //"menu_scrapped"
     ]
 });
-export const menu_gameMod = makeMenu("Game Mod Menu", {
+Class.menu_gameMod = makeMenu("Game Mod Menu", {
     upgrades: [
         Config.spawn_class,
         "menu_betaTester",
         "spectator",
         "guillotine"
+        //"menu_nostalgia",
+        //"menu_scrapped"
     ]
 });
-export const menu_betaTester = makeMenu("Beta Tester Menu", {
+Class.menu_betaTester = makeMenu("Beta Tester Menu", {
     upgrades: [
         Config.spawn_class,
+        //"spectator",
         "menu_tankChanges"
+        //"menu_nostalgia",
+        //"menu_scrapped"
     ]
 });
-export const menu_tankChanges = makeMenu("Tank Changes Menu", {
+Class.menu_tankChanges = makeMenu("Tank Changes Menu", {
     upgrades: [
         "menu_betaTester",
-        Config.spawn_class
+        Config.spawn_class,
+
+        "coil",
+        "duplicator"
     ]
 });
 
 // Special Tanks Menu
-export const menu_specialTanks = makeMenu("Special Tanks Menu", {
+Class.menu_specialTanks = makeMenu("Special Tanks Menu", {
     upgrades: [
+        //"menu_healers",
         "menu_dominators",
         "menu_sanctuaries",
         "arenaCloser",
         "bacteria",
         "literallyAMachineGun",
         "manager_special",
-        mothership,
+        "mothership",
+        "flagship",
         "turkey",
         //"developer",
         "undercoverCop"
     ]
 });
-export const menu_healers = makeMenu("Healer Menu", {
+Class.menu_healers = makeMenu("Healer Menu", {
     upgrades: [
         "healer",
         "medic",
@@ -129,7 +135,7 @@ export const menu_healers = makeMenu("Healer Menu", {
         }
     ]
 });
-export const menu_dominators = makeMenu("Dominator Menu", {
+Class.menu_dominators = makeMenu("Dominator Menu", {
     upgrades: [
         "menu_specialTanks",
         "dominator",
@@ -144,7 +150,7 @@ export const menu_dominators = makeMenu("Dominator Menu", {
         "baseProtector_diep"
     ]
 });
-export const menu_sanctuaries = makeMenu("Sanctuary Menu", {
+Class.menu_sanctuaries = makeMenu("Sanctuary Tier Menu", {
     upgrades: [
         "menu_specialTanks",
         "sanctuaryTier1",
@@ -157,7 +163,7 @@ export const menu_sanctuaries = makeMenu("Sanctuary Menu", {
 });
 
 // Bosses Menu
-export const menu_bosses = makeMenu("Bosses Menu", {
+Class.menu_bosses = makeMenu("Bosses Menu", {
     upgrades: [
         "elite",
         "nester",
@@ -165,10 +171,10 @@ export const menu_bosses = makeMenu("Bosses Menu", {
         "mystical",
         "terrestrial",
         "celestial",
-        "secret"
-    ].map((x) => `menu_${x}Bosses`)
+        "diep"
+    ].map(x => `menu_${x}Bosses`)
 });
-export const menu_sentries = makeMenu("Sentries Menu", {
+Class.menu_sentries = makeMenu("Sentries Menu", {
     color: "pink",
     upgrades: [
         "sentryGun",
@@ -185,7 +191,7 @@ export const menu_sentries = makeMenu("Sentries Menu", {
         "sentinelMinigun"
     ]
 });
-export const menu_eliteBosses = makeMenu("Elite Menu", {
+Class.menu_eliteBosses = makeMenu("Elite Bosses Menu", {
     color: "pink",
     upgrades: [
         "eliteDestroyer",
@@ -204,7 +210,7 @@ export const menu_eliteBosses = makeMenu("Elite Menu", {
         "spawnerLegion"
     ]
 });
-export const menu_nesterBosses = makeMenu("Nester Menu", {
+Class.menu_nesterBosses = makeMenu("Nester Bosses Menu", {
     color: "purple",
     upgrades: [
         "nestKeeper",
@@ -212,24 +218,25 @@ export const menu_nesterBosses = makeMenu("Nester Menu", {
         "nestGuardian"
     ]
 });
-export const menu_rogueBosses = makeMenu("Rogue Menu", {
-    color: "darkGrey",
+Class.menu_rogueBosses = makeMenu("Rogue Bosses Menu", {
+    color: "rogue",
     upgrades: [
         "roguePalisade",
         "rogueArmada"
     ]
 });
-export const menu_mysticalBosses = makeMenu("Mystical Menu", {
+Class.menu_mysticalBosses = makeMenu("Mystical Bosses Menu", {
     color: "rainbow",
     upgrades: [
         "sorcerer",
         "summoner",
         "enchantress",
         "exorcistor",
-        "shaman"
+        "shaman",
+        "witch"
     ]
 });
-export const menu_terrestrialBosses = makeMenu("Terrestrial Menu", {
+Class.menu_terrestrialBosses = makeMenu("Terrestrial Bosses Menu", {
     color: "veryLightGrey",
     upgrades: [
         "ares",
@@ -239,7 +246,7 @@ export const menu_terrestrialBosses = makeMenu("Terrestrial Menu", {
         "selene"
     ]
 });
-export const menu_celestialBosses = makeMenu("Celestial Menu", {
+Class.menu_celestialBosses = makeMenu("Celestial Bosses Menu", {
     color: "pureBlack",
     upgrades: [
         "paladin",
@@ -281,43 +288,42 @@ export const menu_celestialBosses = makeMenu("Celestial Menu", {
         "napoleon"
     ]
 });
-export const menu_diepBosses = makeMenu("Secret Menu", {
+Class.menu_diepBosses = makeMenu("Diep Bosses Menu", {
     color: "flashBlueRed",
     upgrades: [
-        //"defender_diep",
-        //"guardian_diep",
-        //"fallenBooster_diep",
-        //"fallenOverlord_diep",
-        "bob"
-    ]
+        //"defender",
+        //"guardian",
+        //"fallenBooster",
+        //"fallenOverlord"
+    ].map(x => x + "_diep")
 });
-export const menu_devBosses = makeMenu("Dev Menu", {
+Class.menu_devBosses = makeMenu("Dev Bosses Menu", {
     color: "lime",
     shape: 4,
     upgrades: [
-        "AEMKShipBoss",
         "dogeiscutBoss",
-        "taureonBoss",
         "tgsBoss",
         "toothlessBoss",
         "zyrafaqBoss",
         "menu_retiredDevBosses"
     ]
 });
-export const menu_retiredDevBosses = makeMenu("Retired Dev Menu", {
+Class.menu_retiredDevBosses = makeMenu("Retired Dev Bosses Menu", {
     boxLabel: "Retired",
     boxColor: "pureBlack",
     color: "pureBlack",
     shape: 4,
     upgrades: [
+        "AEMKShipBoss",
         "frostBoss",
         "helenaBoss",
+        "taureonBoss",
         "trplnrBoss"
     ]
 });
 
 // Nostalgia/Scrapped Menus
-export const menu_nostalgia = makeMenu("Nostalgia Menu", {
+Class.menu_nostalgia = makeMenu("Nostalgia Menu", {
     upgrades: [
         "oldSpreadshot",
         "oldBentBoomer",
@@ -333,8 +339,9 @@ export const menu_nostalgia = makeMenu("Nostalgia Menu", {
         "oldArmsman"
     ]
 });
-export const menu_scrapped = makeMenu("Scrapped Menu", {
+Class.menu_scrapped = makeMenu("Scrapped Menu", {
     upgrades: [
+        "menu_scrapped2",
         "rocketeer",
         "crowbar",
         "peashooter",
@@ -342,8 +349,15 @@ export const menu_scrapped = makeMenu("Scrapped Menu", {
         "megaTrapper",
         "railgun",
         "megaSpawner",
-        "badDreadnought",
+        "badDreadnought"
+    ]
+});
+Class.menu_scrapped2 = makeMenu("Scrapped Menu 2", {
+    upgrades: [
+        "menu_gameMod",
+        "menu_scrapped",
         "mender",
+        //"infestor",
         "prodigy",
         "spawnerdrive",
         "rimfire",
@@ -353,7 +367,7 @@ export const menu_scrapped = makeMenu("Scrapped Menu", {
 });
 
 // Memes/Miscellaneous
-export const menu_memes = makeMenu("Memes", {
+Class.menu_memes = makeMenu("Memes", {
     upgrades: [
         "menu_diep",
         "menu_adminTanks",
@@ -361,13 +375,13 @@ export const menu_memes = makeMenu("Memes", {
         "menu_digdig"
     ]
 });
-export const menu_diep = makeMenu("Diep Tanks", {
+Class.menu_diep = makeMenu("Diep Tanks", {
     upgrades: [
-        "menu_diep2"
+        "menu_diep2",
         //"tank_diep"
     ]
 });
-export const menu_diep2 = makeMenu("Diep2 Menu", {
+Class.menu_diep2 = makeMenu("Diep2 Menu", {
     upgrades: [
         "blaster",
         "gatlingGun",
@@ -385,7 +399,7 @@ export const menu_diep2 = makeMenu("Diep2 Menu", {
         "doubleTrapGuard"
     ]
 });
-export const menu_adminTanks = makeMenu("Admin Tanks", {
+Class.menu_adminTanks = makeMenu("Admin Tanks", {
     upgrades: [
         "developer",
         "cxATMG",
@@ -398,7 +412,7 @@ export const menu_adminTanks = makeMenu("Admin Tanks", {
         "aeolus"
     ]
 });
-export const menu_misc = makeMenu("Misc", {
+Class.menu_misc = makeMenu("Misc", {
     upgrades: [
         "theAmalgamation",
         "theConglomerate",
@@ -419,18 +433,7 @@ export const menu_misc = makeMenu("Misc", {
         "alas"
     ]
 });
-export const menu_misc2 = makeMenu("Misc. Menu", {
-    upgrades: [
-        "tracker3",
-        "meOnMyWayToDoYourMom",
-        "meDoingYourMom",
-        "rapture",
-        "bigBalls",
-        "tetraGunner",
-        "worstTank"
-    ]
-});
-export const menu_digdig = makeMenu("DigDig", {
+Class.menu_digdig = makeMenu("DigDig", {
     upgrades: [
         "digDigSmile",
         "digDigSmile_kirk",
@@ -440,19 +443,27 @@ export const menu_digdig = makeMenu("DigDig", {
 });
 
 // Shiny Member Menu
-export const menu_shinyMember = makeMenu("Shiny Member Menu", {
+Class.menu_shinyMember = makeMenu("Shiny Member Menu", {
     upgrades: [
+        "eggGenerator",
         "menu_specialTanks",
         "menu_bosses",
         "menu_nostalgia",
         "menu_scrapped",
-        "menu_diep2",
+        "menu_diep",
         dreadnought,
-        "menu_misc2"
+        "tracker3",
+        "meOnMyWayToDoYourMom",
+        "meDoingYourMom",
+        "rapture",
+        "bigBalls",
+        "tetraGunner",
+        "worstTank",
+        "machineShot"
     ]
 });
-export const menu_youtuber = {
-    PARENT: "genericTank",
+Class.menu_youtuber = {
+    PARENT: "menu_shinyMember",
     LABEL: "YouTuber",
     COLOR: "#FF0000",
     BODY: {
@@ -465,7 +476,7 @@ export const menu_youtuber = {
     },
     PROPS: [
         {
-            TYPE: ["triangleHat", { COLOR: "pureWhite" }],
+            TYPE: ["triangleHat", {COLOR: "pureWhite"}],
             POSITION: {
                 SIZE: 6,
                 LAYER: 1,
@@ -483,14 +494,14 @@ export const menu_youtuber = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic]),
-                TYPE: ["bullet", { COLOR: "#FFFFFF" }]
+                TYPE: ["bullet", {COLOR: "#FFFFFF"}]
             }
         }
     ]
 };
 
 // Retrograde Menus
-export const menu_retrograde = makeMenu("Retrograde", {
+Class.menu_retrograde = makeMenu("Retrograde", {
     upgrades: [
         "menu_diep",
         "menu_digdig",
@@ -502,7 +513,7 @@ export const menu_retrograde = makeMenu("Retrograde", {
         "menu_miscRetrograde"
     ]
 });
-export const menu_miscRetrograde = makeMenu("Misc Retrograde", {
+Class.menu_miscRetrograde = makeMenu("Misc Retrograde", {
     upgrades: [
         "tracker3",
         "tetraGunner",
@@ -510,12 +521,15 @@ export const menu_miscRetrograde = makeMenu("Misc Retrograde", {
     ]
 });
 if (Config.retrograde && enable_retrograde_menu) {
-    tanks.basic.UPGRADES_TIER_3 ??= [];
-    tanks.basic.UPGRADES_TIER_3.push("menu_retrograde");
+    Config.daily_tank =  {
+        tank: "menu_retrograde",
+        tier: 3,
+        ads: false
+    };
 };
 
 // Dynamic Addon Menu + OSA fixes
-export const menu_addons = makeMenu("Addons Menu", {
+Class.menu_addons = makeMenu("Addons Menu", {
     tooltip: "Content that is (usually) not part of Open Source Arras but was added by someone else.",
     boxColor: "rainbow",
     upgrades: [
@@ -528,38 +542,13 @@ export const menu_addons = makeMenu("Addons Menu", {
         "bob"
     ]
 });
-export const menu_armsRace = makeMenu("Special AR Tanks", {
-    tooltip: "Contains arms race tanks that have been removed, edited or changed or got a redesign.\nAnd the aspected minigun used for generating bird tanks",
-    boxColor: "black",
-    upgrades: [
-        "menu_editedArmsRace",
-        "menu_removedArmsRace",
-        "menu_changedArmsRace",
-        "minigunAspected"
-    ]
-});
-export const menu_editedArmsRace = makeMenu("Edited AR Tanks",
-    {
-        boxLabel: "Edited AR",
-        upgrades: ["oldBand", "oldHewnTriple"]
-    }
-);
+Class.menu_armsRace = makeMenu("Unused Arms Race", { boxLabel: "Unused AR", upgrades: ["aeronaut", "autoProdigy", "band", "duster", "oldHewnTriple", "shikra", "virago"] });
 
-export const menu_changedArmsRace = makeMenu("Old AR Tank Designs",
-    {
-        boxLabel: "Old AR",
-        upgrades: [/*"oldDustStorm", "oldGrazer",*/"oldRattler"]
-    }
-);
+if (better_menus) {
+    removeUpgrades("menu_nostalgia", 0, ["quintuplet", "vulcan", "sniper3", "oldArmsman"]);
+    removeUpgrades("menu_scrapped", 0, ["menu_scrapped2", "rocketeer", "crowbar", "peashooter", "megaTrapper", "railgun", "megaSpawner"]);
 
-export const menu_removedArmsRace = makeMenu("Removed AR Tanks",
-    {
-        boxLabel: "Unused AR",
-        upgrades: ["aeronaut", "autoProdigy", "duster", "shikra", "virago"]
-    }
-);
-
-if (!unremove) {
-    removeUpgrades(menu_misc2, 0, ["meOnMyWayToDoYourMom", "meDoingYourMom", "bigBalls", "machineShot"]);
-    removeUpgrades(menu_specialTanks, 0, ["bacteria", "manager_special"]);
+    Class.menu_bosses.UPGRADES_TIER_0.push("menu_devBosses", "menu_sentries", "bob");
+    Class.menu_nostalgia.UPGRADES_TIER_0.push(...Class.menu_armsRace.UPGRADES_TIER_0);
+    Class.menu_scrapped.UPGRADES_TIER_0.push("mender");
 };

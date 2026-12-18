@@ -1,1 +1,3 @@
-export const train = true;
+module.exports = {
+    train: true
+};

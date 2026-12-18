@@ -1,15 +1,13 @@
-import { MockupEntity } from "./mockupEntity.js";
-import { rounder } from "../lib/util.js";
-import { definitionMap, mockupData, mockupMap } from "../loaders/global.js";
-import { getDimensions } from "./mockupDimensions.js";
+let { MockupEntity } = require("./mockupEntity");
+let { getDimensions } = require("./mockupDimensions.js");
 
 function getMockup(e, positionInfo) {
-    const turretsAndProps = e.turrets.concat(e.props);
+    let turretsAndProps = e.turrets.concat(e.props);
     return {
         index: e.index,
         name: e.label,
-        x: rounder(e.x),
-        y: rounder(e.y),
+        x: util.rounder(e.x),
+        y: util.rounder(e.y),
         upgradeName: e.upgradeLabel,
         upgradeTooltip: e.upgradeTooltip,
         color: e.color,
@@ -22,8 +20,8 @@ function getMockup(e, positionInfo) {
         censor: e.censor,
         shape: e.shapeData,
         imageInterpolation: e.imageInterpolation,
-        size: rounder(e.size),
-        realSize: rounder(e.realSize),
+        size: util.rounder(e.size),
+        realSize: util.rounder(e.realSize),
         mirrorMasterAngle: e.settings.mirrorMasterAngle,
         layer: e.layer,
         statnames: e.settings.skillNames,
@@ -31,18 +29,18 @@ function getMockup(e, positionInfo) {
         position: positionInfo,
         rerootUpgradeTree: e.rerootUpgradeTree,
         className: e.className,
-        upgrades: e.upgrades.map((r) => ({
+        upgrades: e.upgrades.map(r => ({
             tier: r.tier,
             index: r.index
         })),
-        guns: e.guns.map((gun) => {
+        guns: e.guns.map(function(gun) {
             return {
-                offset: rounder(gun.offset),
-                direction: rounder(gun.direction),
-                length: rounder(gun.length),
-                width: rounder(gun.width),
-                aspect: rounder(gun.aspect),
-                angle: rounder(gun.angle),
+                offset: util.rounder(gun.offset),
+                direction: util.rounder(gun.direction),
+                length: util.rounder(gun.length),
+                width: util.rounder(gun.width),
+                aspect: util.rounder(gun.aspect),
+                angle: util.rounder(gun.angle),
                 color: gun.color,
                 strokeWidth: gun.strokeWidth,
                 alpha: gun.alpha,
@@ -52,24 +50,24 @@ function getMockup(e, positionInfo) {
                 layer: gun.layer
             };
         }),
-        turrets: turretsAndProps.map((t) => {
+        turrets: turretsAndProps.map(function(t) {
             // Merge turrets and props for the entity images.
-            const out = getMockup(t, {});
-            out.sizeFactor = rounder(t.bound.size);
-            out.offset = rounder(t.bound.offset);
-            out.direction = rounder(t.bound.direction);
-            out.layer = rounder(t.bound.layer);
-            out.angle = rounder(t.bound.angle);
+            let out = getMockup(t, {});
+            out.sizeFactor = util.rounder(t.bound.size);
+            out.offset = util.rounder(t.bound.offset);
+            out.direction = util.rounder(t.bound.direction);
+            out.layer = util.rounder(t.bound.layer);
+            out.angle = util.rounder(t.bound.angle);
             out.isProp = t.isProp;
             return out;
         }),
-        props: e.props.map((p) => {
-            const out = getMockup(p, {});
-            out.sizeFactor = rounder(p.bound.size);
-            out.offset = rounder(p.bound.offset);
-            out.direction = rounder(p.bound.direction);
-            out.layer = rounder(p.bound.layer);
-            out.angle = rounder(p.bound.angle);
+        props: e.props.map(function(p) {
+            let out = getMockup(p, {});
+            out.sizeFactor = util.rounder(p.bound.size);
+            out.offset = util.rounder(p.bound.offset);
+            out.direction = util.rounder(p.bound.direction);
+            out.layer = util.rounder(p.bound.layer);
+            out.angle = util.rounder(p.bound.angle);
             out.forceAngle = p.forceAngle;
             out.isProp = true;
             return out;
@@ -77,10 +75,10 @@ function getMockup(e, positionInfo) {
     };
 }
 
-export function buildMockup(className, Manager) {
+function buildMockup(className, Manager) {
     try {
-        const type = definitionMap.get(className);
-        const mockup = new MockupEntity(Manager);
+        let type = Class[className];
+        let mockup = new MockupEntity(Manager);
         mockup.set(className);
         mockup.className = className;
         mockup.name = type.LABEL; // Rename it (for the upgrades menu).
@@ -89,15 +87,16 @@ export function buildMockup(className, Manager) {
             position: getDimensions(mockup)
         };
         // Add the new data to the thing.
-        // TODO: Why nested reference? or rather renaming these later may be necessary
-        mockupMap.set(mockup.index, mockupData.size);
-        mockupData.set(mockupData.size, getMockup(mockup, type.mockup.position));
-    } catch (error) {
-        error("[WARNING]: An error has occured during mockup loading:");
-        error(`When attempting to generate mockup "${className}":`);
-        for (const [key, definition] of definitionMap.entries()) {
-            error(`\t${key}: ${definition}`);
-        }
+        mockupMap[mockup.index] = mockupData.length;
+        mockupData.push(getMockup(mockup, type.mockup.position));
+    } catch(error) {
+        util.error("[WARNING]: An error has occured during mockup loading:");
+        util.error(`When attempting to generate mockup "${className}":`);
+        for (let i in Class[className]) util.error("\t" + i + ": " + Class[className][i]);
         throw error;
     }
 }
+
+module.exports = {
+    buildMockup
+};
