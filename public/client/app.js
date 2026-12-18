@@ -18,7 +18,7 @@ const THEME_PALETTE_KEYS = [
 ];
 const THEME_V1_MAGIC = "\x6a\xba\xda\xb3\xf0";
 const WALL_SCALE = 1.2;
-const BODY_SCALE = 1.015;
+const BODY_LIFT = 16;
 const SIDE_BORDER = 0.5;
 const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
 
@@ -1757,11 +1757,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const exposed = [];
         let t = 0;
         for (const [a, b] of covered) {
-            if (a > t) exposed.push([t, a]);
+            if (a > t + 0.5 / len) exposed.push([t, a]);
             if (b > t) t = b;
             if (t >= 1) break;
         }
-        if (t < 1) exposed.push([t, 1]);
+        if (t < 1 - 0.5 / len) exposed.push([t, 1]);
         return exposed;
     }
 
@@ -1775,6 +1775,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         outlineSX = new Float32Array(384),
         outlineSY = new Float32Array(384),
         outlineVis = new Uint8Array(384),
+        outlineExp = new Uint8Array(384),
         cameraFor3dProjection = { x: 0, y: 0, z: -1 },
         cameraFor4dProjection = { x: 0, y: 0, z: 0, w: -1 },
         projectPoint3d = p => {
@@ -2229,21 +2230,26 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
             return n;
         },
-        sweepSide = (context, x, y, radius, sides, angle, px, py, scale, fill, stroke, width, alpha, borderless = false, wallId = null) => {
-            if (!(scale > 1) || typeof fill !== "string") return;
+        sweepSide = (context, x, y, radius, sides, angle, proj, fill, stroke, width, alpha, borderless = false, wallId = null) => {
+            if (!proj || typeof fill !== "string") return;
             const n = outline(x, y, radius, sides, angle);
             if (n < 3) return;
             let area = 0, visible = false;
             for (let i = 0; i < n; i++) {
-                outlineSX[i] = px + scale * (outlineX[i] - px);
-                outlineSY[i] = py + scale * (outlineY[i] - py);
+                if (proj.lift) {
+                    outlineSX[i] = outlineX[i] + proj.shiftX;
+                    outlineSY[i] = outlineY[i] + proj.shiftY;
+                } else {
+                    outlineSX[i] = proj.x + proj.scale * (outlineX[i] - proj.x);
+                    outlineSY[i] = proj.y + proj.scale * (outlineY[i] - proj.y);
+                }
             }
             for (let i = 0, j = n - 1; i < n; j = i++) area += outlineX[j] * outlineY[i] - outlineX[i] * outlineY[j];
             const flip = area > 0 ? 1 : -1;
             for (let i = 0; i < n; i++) {
                 const j = i + 1 === n ? 0 : i + 1;
                 const ex = outlineX[j] - outlineX[i], ey = outlineY[j] - outlineY[i];
-                const facing = flip * ey * (px - outlineX[i]) - flip * ex * (py - outlineY[i]) > 0;
+                const facing = flip * ey * (proj.x - outlineX[i]) - flip * ex * (proj.y - outlineY[i]) > 0;
                 outlineVis[i] = facing ? 1 : 0;
                 if (facing) visible = true;
             }
@@ -2272,6 +2278,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             if (!borderless) {
                 const path = wallId === null ? context : new Path2D();
                 if (wallId === null) context.beginPath();
+                else outlineExp.fill(0, 0, n);
                 for (let i = 0; i < n; i++) {
                     if (!outlineVis[i]) continue;
                     const j = i + 1 === n ? 0 : i + 1;
@@ -2280,12 +2287,17 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     if (!ranges) {
                         path.moveTo(x1, y1);
                         path.lineTo(x2, y2);
+                        if (wallId !== null) outlineExp[i] = outlineExp[j] = 1;
                         continue;
                     }
                     const dx = x2 - x1, dy = y2 - y1;
                     for (const [a, b] of ranges) {
                         path.moveTo(x1 + dx * a, y1 + dy * a);
                         path.lineTo(x1 + dx * b, y1 + dy * b);
+                        if (wallId !== null) {
+                            if (a <= 0) outlineExp[i] = 1;
+                            if (b >= 1) outlineExp[j] = 1;
+                        }
                     }
                 }
                 const smooth = !sides;
@@ -2293,6 +2305,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     const curr = outlineVis[i], prev = outlineVis[i === 0 ? n - 1 : i - 1];
                     if (!curr && !prev) continue;
                     if (smooth && curr && prev) continue;
+                    if (wallId !== null && !outlineExp[i]) continue;
                     path.moveTo(outlineX[i], outlineY[i]);
                     path.lineTo(outlineSX[i], outlineSY[i]);
                 }
@@ -2324,12 +2337,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             const world = points.map(([px, py]) => [px * cosT - py * sinT + x, px * sinT + py * cosT + y]);
             if (projection && fill) {
-                sweepSide(sideContext || context, 0, 0, 1, world, 0, projection.x, projection.y, projection.scale,
+                sweepSide(sideContext || context, 0, 0, 1, world, 0, projection,
                     context.fillStyle, context.strokeStyle, context.lineWidth, alpha, !!borderless);
             }
 
             context.beginPath();
-            const face = projection ? world.map(([px, py]) => [
+            const face = projection ? world.map(([px, py]) => projection.lift ? [px + projection.shiftX, py + projection.shiftY] : [
                 projection.x + projection.scale * (px - projection.x),
                 projection.y + projection.scale * (py - projection.y)
             ]) : world;
@@ -2402,11 +2415,23 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             const isWall = isWallMockup(m);
             let proj = null;
             if (config.graphical.threeDimensional && !flat && !dmcaDesign && !isPlayer && projection !== false && (typeof m.shape === "number" || m.shape instanceof Array)) {
-                proj = projection && projection.scale ? projection : {
-                    x: global.screenWidth / 2 + (global.player.screenx || 0),
-                    y: global.screenHeight / 2 + (global.player.screeny || 0),
-                    scale: isWall ? WALL_SCALE : BODY_SCALE
-                };
+                if (projection && projection.scale) {
+                    proj = projection;
+                } else if (isWall) {
+                    proj = {
+                        x: global.screenWidth / 2 + (global.player.screenx || 0),
+                        y: global.screenHeight / 2 + (global.player.screeny || 0),
+                        scale: WALL_SCALE
+                    };
+                } else {
+                    const px = global.screenWidth / 2 + (global.player.screenx || 0),
+                        py = global.screenHeight / 2 + (global.player.screeny || 0),
+                        dx = x - px, dy = y - py,
+                        dist = Math.hypot(dx, dy),
+                        maxLift = BODY_LIFT * (global.ratio || 1),
+                        lift = dist ? maxLift * Math.min(1, dist / (maxLift * 2)) / dist : 0;
+                    proj = { x: px, y: py, scale: 1, lift: true, shiftX: dx * lift, shiftY: dy * lift };
+                }
             }
             const useFancyCanvas = !dmcaDesign && DEAIC(assignedContext, alphaFade, m.shape, m.glow, source.guns.length, turrets.length);
 
@@ -2415,13 +2440,13 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 context.canvas.width = context.canvas.height = drawSize * m.position.axis + (ratio * 20 + (proj ? sizeRatio * proj.scale : 0)) * m.position.axis;
                 xx = context.canvas.width / 2 - (drawSize * m.position.axis * m.position.middle.x * Math.cos(rot)) / 4;
                 yy = context.canvas.height / 2 - (drawSize * m.position.axis * m.position.middle.x * Math.sin(rot)) / 4;
-                if (proj) proj = { x: proj.x - x + xx, y: proj.y - y + yy, scale: proj.scale };
+                if (proj) proj = { ...proj, x: proj.x - x + xx, y: proj.y - y + yy };
                 context.translate(0.5, 0.5);
             } else if (alphaFade < 0.5 && !config.graphical.fancyAnimations) {
                 return;
             }
-            const faceX = proj ? proj.x + proj.scale * (xx - proj.x) : xx;
-            const faceY = proj ? proj.y + proj.scale * (yy - proj.y) : yy;
+            const faceX = proj ? (proj.lift ? xx + proj.shiftX : proj.x + proj.scale * (xx - proj.x)) : xx;
+            const faceY = proj ? (proj.lift ? yy + proj.shiftY : proj.y + proj.scale * (yy - proj.y)) : yy;
             const faceRadius = proj ? sizeRatio * proj.scale : sizeRatio;
 
             // --- Batch context property settings ---
@@ -2607,10 +2632,10 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     const bodyFill = (instance.isProp ? instance.drawFill : m.drawFill) && !config.graphical.wireframes;
                     if (proj && bodyFill) {
                         // drawBody halves the width for circles and unfilled bodies
-                        const width = context.lineWidth * (!m.shape ? 0.5 : m.shape instanceof Array || bodyFill ? 1 : 0.5);
+                        const width = context.lineWidth * (!m.shape && !proj.lift ? 0.5 : 1);
                         if (global.probe) global.probe[sideContext === ctx[0] ? 0 : 1]++;
                         const wallId = isWall && sideContext === ctx[0] && wallRects.length > 1 ? instance.id : null;
-                        sweepSide(sideContext, xx, yy, sizeRatio, m.shape, rot, proj.x, proj.y, proj.scale,
+                        sweepSide(sideContext, xx, yy, sizeRatio, m.shape, rot, proj,
                             bodyColor, gameDraw.getColorDark(bodyColor), width, sideAlpha, bodyBorderless, wallId);
                     }
                     drawBody(context, faceX, faceY, faceRadius, m.shape, rot, bodyBorderless, bodyFill, m.imageInterpolation);
@@ -5096,8 +5121,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     const secretPanelHeight = () => SECRET_PANEL_H + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
     global.secretPanelHeight = secretPanelHeight;
     const SECRET_SECTION_LAYOUT = {
-        secret: { title: "Secret Options",       titleY: 30  },
-        beta:   { title: "Beta Options",         titleY: 390 },
+        beta:   { title: "Beta Options",         titleY: 30  },
+        secret: { title: "Secret Options",       titleY: 150 },
         legacy: { title: "Legacy Options",       titleY: 510 },
     };
     const isSecretSection = (section) => section === "secret" || section === "beta" || section === "legacy";
@@ -5823,7 +5848,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             if (cb.section === "ui")    baseY = PANEL_Y + 365;
             if (cb.section === "extra") baseY = PANEL_Y + 525;
             if (cb.section === "perf")  baseY = PANEL_Y + 725;
-            if (cb.section === "beta")  baseY = PANEL_Y + 405;
+            if (cb.section === "secret") baseY = PANEL_Y + 165;
+            if (cb.section === "beta")   baseY = PANEL_Y + 45;
             if (cb.section === "legacy")  baseY = PANEL_Y + 525 + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
 
             const baseXLeft  = PANEL_X + 20;
