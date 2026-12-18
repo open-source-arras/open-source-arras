@@ -101,20 +101,22 @@ export class DefinitionCombiner {
             const exports = await import(filepath);
             for (const definitionKey in exports) {
                 const definition = exports[definitionKey];
-                const referenceKey = definition.REFERENCE_KEY;
-
-                if ("REFERENCE_KEY" in definition && definitionKey !== referenceKey) {
-                    if (definitionMap.has(referenceKey)) {
-                        warn(`Skipping dublicate definition: ${referenceKey} (reference key)`);
-                    } else {
-                        definitionMap.set(referenceKey, definition);
-                    }
-                }
 
                 if (definitionMap.has(definitionKey)) {
                     warn(`Skipping dublicate definition: ${definitionKey} (export key)`);
                 } else {
                     definitionMap.set(definitionKey, definition);
+                }
+
+                const referenceKey = definition.REFERENCE_KEY;
+                if (referenceKey === undefined || definitionKey === referenceKey) {
+                    continue;
+                }
+
+                if (definitionMap.has(referenceKey)) {
+                    warn(`Skipping dublicate definition: ${referenceKey} (reference key)`);
+                } else {
+                    definitionMap.set(referenceKey, definition);
                 }
             }
         }
