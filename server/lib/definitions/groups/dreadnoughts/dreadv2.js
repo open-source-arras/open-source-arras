@@ -1896,6 +1896,7 @@ export const trojan_dreadsV2 = {
 
 // T4 Weapons
 export const arbitrator_dreadsV2 = {
+    REFERENCE_KEY: "arbitrator_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Arbitrator",
     GUNS: weaponArray([
@@ -1935,6 +1936,7 @@ export const arbitrator_dreadsV2 = {
     ], 5)
 };
 export const cerberus_dreadsV2 = {
+    REFERENCE_KEY: "cerberus_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Cerberus",
     GUNS: weaponArray([
@@ -1986,6 +1988,7 @@ export const cerberus_dreadsV2 = {
     ], 5)
 };
 export const diplomat_dreadsV2 = {
+    REFERENCE_KEY: "diplomat_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Diplomat",
     GUNS: weaponArray([
@@ -2014,6 +2017,7 @@ export const diplomat_dreadsV2 = {
     ], 5)
 };
 export const gladiator_dreadsV2 = {
+    REFERENCE_KEY: "gladiator_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Gladiator",
     BODY: {
@@ -2056,6 +2060,7 @@ for (const gun of gladiator_dreadsV2.GUNS) {
     minionIndex = setGladiatorMinion(gun, minionIndex);
 }
 export const javelin_dreadsV2 = {
+    REFERENCE_KEY: "javelin_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Javelin",
     BODY: {
@@ -2084,6 +2089,7 @@ export const javelin_dreadsV2 = {
     ], 5)
 };
 export const lucifer_dreadsV2 = {
+    REFERENCE_KEY: "lucifer_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Lucifer",
     GUNS: weaponArray([
@@ -2109,6 +2115,7 @@ export const lucifer_dreadsV2 = {
     ], 5)
 };
 export const raider_dreadsV2 = {
+    REFERENCE_KEY: "raider_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Raider",
     BODY: {
@@ -2154,6 +2161,7 @@ export const raider_dreadsV2 = {
     ], 5)
 };
 export const rapier_dreadsV2 = {
+    REFERENCE_KEY: "rapier_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Rapier",
     BODY: {
@@ -2180,6 +2188,7 @@ export const rapier_dreadsV2 = {
     ], 5)
 };
 export const retardant_dreadsV2 = {
+    REFERENCE_KEY: "retardant_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Retardant",
     GUNS: weaponArray({
@@ -2194,6 +2203,7 @@ export const retardant_dreadsV2 = {
     }, 5)
 };
 export const tyrant_dreadsV2 = {
+    REFERENCE_KEY: "tyrant_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Tyrant",
     GUNS: weaponArray([
@@ -2218,6 +2228,7 @@ export const tyrant_dreadsV2 = {
     ], 5)
 };
 export const woomera_dreadsV2 = {
+    REFERENCE_KEY: "woomera_dreadsV2",
     PARENT: "genericPentanought",
     LABEL: "Woomera",
     CONTROLLERS: [["zoom", { distance: 450 }]],
@@ -3159,9 +3170,6 @@ function setGladiatorMinion(gun, index) {
     return index + 1;
 }
 function mergeHexnoughtWeaponV2(weapon1, weapon2) {
-    weapon1 = ensureIsClass(weapon1);
-    weapon2 = ensureIsClass(weapon2);
-
     const PARENT = "genericHexnought";
     const GUNS = [];
     const gunsOnOneSide = [];
@@ -3262,10 +3270,7 @@ function mergeHexnoughtWeaponV2(weapon1, weapon2) {
     }
 
     // Smash it together
-    Class[className] = {
-        PARENT, LABEL, GUNS, TURRETS,
-        BODY: bodyStatFactors
-    };
+    console.log(`export const ${className} = ${JSON.stringify({ PARENT, LABEL, GUNS, TURRETS, BODY: bodyStatFactors }, undefined, 4)};`);
     return className;
 }
 function makeHexnoughtBodyV2(body) {
@@ -3322,12 +3327,10 @@ function makeHexnoughtBodyV2(body) {
                 type = [type];
             }
             type[0] = type[0].replace("pentagon", "hexagon");
-            PROPS.push(
-                {
-                    POSITION: [prop.POSITION[0], 0, 0, prop.POSITION[3], prop.POSITION[4]],
-                    TYPE: type
-                }
-            );
+            PROPS.push({
+                POSITION: [prop.POSITION[0], 0, 0, prop.POSITION[3], prop.POSITION[4]],
+                TYPE: type
+            });
         }
     }
 
@@ -3339,32 +3342,31 @@ function makeHexnoughtBodyV2(body) {
     }
 
     // Smash it together
-    Class[className] = {
-        PARENT, BODY, LABEL, TURRETS, PROPS
-    };
-    return [className];
+    console.log(`export const ${className} = ${JSON.stringify({ PARENT, BODY, LABEL, TURRETS, PROPS }, undefined, 4)};`);
+    return className;
 }
 
 // Merge hexdreads
 const pentanoughtWeapons = [
-    "rapier_dreadsV2",
-    "javelin_dreadsV2",
-    "diplomat_dreadsV2",
-    "arbitrator_dreadsV2",
-    "retardant_dreadsV2",
-    "tyrant_dreadsV2",
-    "raider_dreadsV2",
-    "gladiator_dreadsV2",
-    "cerberus_dreadsV2",
-    "lucifer_dreadsV2"
+    rapier_dreadsV2,
+    javelin_dreadsV2,
+    diplomat_dreadsV2,
+    arbitrator_dreadsV2,
+    retardant_dreadsV2,
+    tyrant_dreadsV2,
+    raider_dreadsV2,
+    gladiator_dreadsV2,
+    cerberus_dreadsV2,
+    lucifer_dreadsV2
 ];
 if (Config.arms_race) {
-    pentanoughtWeapons.splice(2, 0, "woomera_dreadsV2");
+    pentanoughtWeapons.splice(2, 0, woomera_dreadsV2);
 }
 if (buildHexnoughts) {
     for (const i of pentanoughtWeapons) {
         for (const j of pentanoughtWeapons) {
-            Class[i][`UPGRADES_TIER_${tier5}`].push(mergeHexnoughtWeaponV2(i, j));
+            const upgradeKey = mergeHexnoughtWeaponV2(i, j);
+            console.log(`${i.REFERENCE_KEY}.UPGRADES_TIER_${tier5}.push("${upgradeKey}");`);
         }
     }
 }
