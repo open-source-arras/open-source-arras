@@ -1757,11 +1757,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const exposed = [];
         let t = 0;
         for (const [a, b] of covered) {
-            if (a > t) exposed.push([t, a]);
+            if (a > t + 0.5 / len) exposed.push([t, a]);
             if (b > t) t = b;
             if (t >= 1) break;
         }
-        if (t < 1) exposed.push([t, 1]);
+        if (t < 1 - 0.5 / len) exposed.push([t, 1]);
         return exposed;
     }
 
@@ -1775,6 +1775,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         outlineSX = new Float32Array(384),
         outlineSY = new Float32Array(384),
         outlineVis = new Uint8Array(384),
+        outlineExp = new Uint8Array(384),
         cameraFor3dProjection = { x: 0, y: 0, z: -1 },
         cameraFor4dProjection = { x: 0, y: 0, z: 0, w: -1 },
         projectPoint3d = p => {
@@ -2277,6 +2278,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             if (!borderless) {
                 const path = wallId === null ? context : new Path2D();
                 if (wallId === null) context.beginPath();
+                else outlineExp.fill(0, 0, n);
                 for (let i = 0; i < n; i++) {
                     if (!outlineVis[i]) continue;
                     const j = i + 1 === n ? 0 : i + 1;
@@ -2285,12 +2287,17 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     if (!ranges) {
                         path.moveTo(x1, y1);
                         path.lineTo(x2, y2);
+                        if (wallId !== null) outlineExp[i] = outlineExp[j] = 1;
                         continue;
                     }
                     const dx = x2 - x1, dy = y2 - y1;
                     for (const [a, b] of ranges) {
                         path.moveTo(x1 + dx * a, y1 + dy * a);
                         path.lineTo(x1 + dx * b, y1 + dy * b);
+                        if (wallId !== null) {
+                            if (a <= 0) outlineExp[i] = 1;
+                            if (b >= 1) outlineExp[j] = 1;
+                        }
                     }
                 }
                 const smooth = !sides;
@@ -2298,6 +2305,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     const curr = outlineVis[i], prev = outlineVis[i === 0 ? n - 1 : i - 1];
                     if (!curr && !prev) continue;
                     if (smooth && curr && prev) continue;
+                    if (wallId !== null && !outlineExp[i]) continue;
                     path.moveTo(outlineX[i], outlineY[i]);
                     path.lineTo(outlineSX[i], outlineSY[i]);
                 }
