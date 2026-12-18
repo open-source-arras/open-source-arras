@@ -100,7 +100,7 @@ global.loadServerSelector = (serverData, text) => {
                     get text() {
                         let uptime = localStorage.getItem("optServerUptimeChecked") === "true" ? liveUptime(server) : null;
                         return `${server.location} - #${server.id}`
-                            + (uptime ? ` - up ${uptime}` : "");
+                            + (uptime ? ` - open for ${uptime}` : "");
                     },
                     x: 0, y: 0, targetAlpha: 0,
                     alpha: global.Smoothbar(0, 2, 3, 0.06, 0.025, true),
