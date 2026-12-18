@@ -1,14 +1,15 @@
-const { combineStats, removeUpgrades, weaponArray, weaponMirror, weaponStack, makeAuto, makeBattle, makeBird, makeCap, makeFore, makeGuard, makeGunner, makeOver } = require("../../facilitators.js");
-const { base } = require("../../constants.js");
-const g = require("../../gunvals.js");
-const preset = require("../../presets.js");
+import { Config } from "../../../../loaders/global.js";
+import { combineStats, weaponMirror, makeBird } from "../../facilitators.js";
+import * as g from "../../gunvals.js";
+import * as preset from "../../presets.js";
+import * as tanks from "../tanks/main.js";
 
 // Tier 2 (Level 30)
-Class.crossfire = {
+export const crossfire = {
     PARENT: "genericTank",
     LABEL: "Crossfire",
     DANGER: 6,
-    BODY: Class.sniper.BODY,
+    BODY: tanks.sniper.BODY,
     ...preset.placeholder,
     GUNS: [
         {
@@ -48,7 +49,7 @@ Class.crossfire = {
     UPGRADES_TIER_3: [/*"dispute", "puncturer", "vigilante", "forager", "spitfire", "quickdraw"*/],
     UPGRADES_TIER_4: [/*"brushguard", "hailshot", "sheepfold"*/]
 };
-Class.fusion = {
+export const fusion = {
     PARENT: "genericTank",
     LABEL: "Fusion",
     DANGER: 6,
@@ -74,7 +75,7 @@ Class.fusion = {
 };
 
 // Tier 3 (Level 45)
-Class.concussor = {
+export const concussor = {
     PARENT: "genericTank",
     LABEL: "Concussor",
     DANGER: 7,
@@ -94,7 +95,7 @@ Class.concussor = {
                 TYPE: "bullet",
                 LABEL: "Secondary"
             }
-        }, {delayIncrement: 0.5}),
+        }, { delayIncrement: 0.5 }),
         {
             POSITION: {
                 LENGTH: 19,
@@ -111,8 +112,8 @@ Class.concussor = {
     ],
     UPGRADES_TIER_4: [/*"tremor", "aether", "blacksmith", "superorganism", "megaton", "caliber", "warforge", "flak", "siegecraft", "parabola", "autoConcussor"*/]
 };
-Class.kingfisher = makeBird("fusion", "Kingfisher");
-Class.nexus = {
+export const kingfisher = makeBird(fusion, "Kingfisher");
+export const nexus = {
     PARENT: "genericTank",
     LABEL: "Nexus",
     DANGER: 7,
@@ -135,7 +136,7 @@ Class.nexus = {
     ],
     UPGRADES_TIER_4: [/*"rasengan", "proliferator", "aether", "disintegrator", "bricklayer"*/]
 };
-Class.payload = {
+export const payload = {
     PARENT: "genericTank",
     LABEL: "Payload",
     DANGER: 7,
@@ -165,7 +166,7 @@ Class.payload = {
     ],
     UPGRADES_TIER_4: [/*"proliferator", "swooper", "maelstrom", "hornet", "ouroboros", "caliber", "skybreaker", "amplifier", "behemoth", "tossup", "autoPayload", "injector", "primordial", "boulder"*/]
 };
-Class.slugger = {
+export const slugger = {
     PARENT: "genericTank",
     LABEL: "Slugger",
     DANGER: 7,
@@ -190,10 +191,8 @@ Class.slugger = {
 };
 
 // Existing Upgrade Management
-const enable_missing_tanks = require("../../groups/tanks/armsRace.js");
-if (!enable_missing_tanks) return;
-
-if (Config.arms_race) {
-    Class.pounder.UPGRADES_TIER_2.push("fusion");
-    Class.sniper.UPGRADES_TIER_2.push("crossfire");
-};
+import enable_missing_tanks from "../../groups/tanks/armsRace.js";
+if (enable_missing_tanks && Config.arms_race) {
+    tanks.pounder.UPGRADES_TIER_2.push("fusion");
+    tanks.sniper.UPGRADES_TIER_2.push("crossfire");
+}

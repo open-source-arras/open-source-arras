@@ -1,9 +1,9 @@
-const { combineStats, skillSet, makeAuto, weaponMirror } = require("../../facilitators.js");
-const { base } = require("../../constants.js");
-const g = require("../../gunvals.js");
+import { combineStats, skillSet, makeAuto, weaponMirror } from "../../facilitators.js";
+import { base } from "../../constants.js";
+import * as g from "../../gunvals.js";
 
 // Sentries
-Class.sentry = {
+export const sentry = {
     PARENT: "genericTank",
     TYPE: "crasher",
     LABEL: "Sentry",
@@ -44,7 +44,7 @@ Class.sentry = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.sentrySwarm = {
+export const sentrySwarm = {
     PARENT: "sentry",
     UPGRADE_LABEL: "Swarm Sentry",
     UPGRADE_COLOR: "pink",
@@ -59,26 +59,26 @@ Class.sentrySwarm = {
         }
     ]
 };
-Class.sentryGun = makeAuto("sentry", "Sentry", {
+export const sentryGun = makeAuto(sentry, "Sentry", {
     type: "megaAutoTankGun",
     size: 12
 });
-Class.sentryGun.UPGRADE_LABEL = "Gun Sentry";
-Class.sentryTrap = makeAuto("sentry", "Sentry", {
+sentryGun.UPGRADE_LABEL = "Gun Sentry";
+export const sentryTrap = makeAuto(sentry, "Sentry", {
     type: "trapTurret",
     size: 12
 });
-Class.sentryTrap.UPGRADE_LABEL = "Trap Sentry";
-Class.sentrySwarmMinion = {
+sentryTrap.UPGRADE_LABEL = "Trap Sentry";
+export const sentrySwarmMinion = {
     PARENT: "drone",
     LABEL: "sentry",
     COLOR: "pink",
     UPGRADE_COLOR: "pink",
     DRAW_HEALTH: true,
     HAS_NO_RECOIL: true,
-    GUNS: Class.sentrySwarm.GUNS
+    GUNS: sentrySwarm.GUNS
 };
-Class.sentryGunMinion = {
+export const sentryGunMinion = {
     PARENT: "drone",
     LABEL: "sentry",
     COLOR: "pink",
@@ -87,10 +87,10 @@ Class.sentryGunMinion = {
     HAS_NO_RECOIL: true,
     TURRETS: [{
         POSITION: [12, 0, 0, 0, 360, 1],
-        TYPE: ["megaAutoTankGun", {GUN_STAT_SCALE: {health: 0.8}}]
+        TYPE: ["megaAutoTankGun", { GUN_STAT_SCALE: { health: 0.8 } }]
     }]
 };
-Class.sentryTrapMinion = {
+export const sentryTrapMinion = {
     PARENT: "drone",
     LABEL: "sentry",
     COLOR: "pink",
@@ -104,7 +104,7 @@ Class.sentryTrapMinion = {
 };
 
 // Shiny Sentries
-Class.shinySentry = {
+export const shinySentry = {
     PARENT: "sentry",
     COLOR: "lime",
     UPGRADE_COLOR: "lime",
@@ -116,7 +116,7 @@ Class.shinySentry = {
         HEALTH: 0.6 * base.HEALTH
     }
 };
-Class.shinySentrySwarm = {
+export const shinySentrySwarm = {
     PARENT: "shinySentry",
     UPGRADE_LABEL: "Shiny Swarm Sentry",
     UPGRADE_COLOR: "lime",
@@ -131,19 +131,19 @@ Class.shinySentrySwarm = {
         }
     ]
 };
-Class.shinySentryGun = makeAuto("shinySentry", "Sentry", {
+export const shinySentryGun = makeAuto(shinySentry, "Sentry", {
     type: "artilleryTurret",
     size: 12
 });
-Class.shinySentryGun.UPGRADE_LABEL = "Shiny Gun Sentry";
-Class.shinySentryTrap = makeAuto("shinySentry", "Sentry", {
+shinySentryGun.UPGRADE_LABEL = "Shiny Gun Sentry";
+export const shinySentryTrap = makeAuto(shinySentry, "Sentry", {
     type: "barricadeTurret",
     size: 12
 });
-Class.shinySentryTrap.UPGRADE_LABEL = "Shiny Trap Sentry";
+shinySentryTrap.UPGRADE_LABEL = "Shiny Trap Sentry";
 
 // Sentinels
-Class.sentinel = {
+export const sentinel = {
     PARENT: "genericTank",
     TYPE: "crasher",
     LABEL: "Sentinel",
@@ -180,7 +180,7 @@ Class.sentinel = {
     FACING_TYPE: "smoothToTarget",
     HITS_OWN_TYPE: "hard"
 };
-Class.sentinelLauncher = {
+export const sentinelLauncher = {
     PARENT: "sentinel",
     UPGRADE_LABEL: "Missile Sentinel",
     UPGRADE_COLOR: "purple",
@@ -199,7 +199,7 @@ Class.sentinelLauncher = {
         }
     ]
 };
-Class.sentinelCrossbow = {
+export const sentinelCrossbow = {
     PARENT: "sentinel",
     UPGRADE_LABEL: "Crossbow Sentinel",
     UPGRADE_COLOR: "purple",
@@ -240,7 +240,7 @@ Class.sentinelCrossbow = {
         }
     ]
 };
-Class.sentinelMinigun = {
+export const sentinelMinigun = {
     PARENT: "sentinel",
     UPGRADE_LABEL: "Minigun Sentinel",
     UPGRADE_COLOR: "purple",
@@ -292,7 +292,7 @@ Class.sentinelMinigun = {
 };
 
 // Sentinels (Arms Race)
-Class.sentinelSwarm = {
+export const sentinelSwarm = {
     PARENT: "sentry",
     LABEL: "Sentinel",
     UPGRADE_LABEL: "Swarm Sentinel",
@@ -304,15 +304,15 @@ Class.sentinelSwarm = {
             TYPE: "swarm",
             STAT_CALCULATOR: "swarm"
         }
-    }, {delayIncrement: 0.5})
+    }, { delayIncrement: 0.5 })
 };
-Class.sentinelGun = makeAuto("sentry", "Sentinel", {
+export const sentinelGun = makeAuto(sentry, "Sentinel", {
     type: "ultraAutoTankGun",
     size: 12
 });
-Class.sentinelGun.UPGRADE_LABEL = "Gun Sentinel";
-Class.sentinelTrap = makeAuto("sentry", "Sentinel", {
+sentinelGun.UPGRADE_LABEL = "Gun Sentinel";
+export const sentinelTrap = makeAuto(sentry, "Sentinel", {
     type: "megaTrapTurret",
     size: 12
 });
-Class.sentinelTrap.UPGRADE_LABEL = "Trap Sentinel";
+sentinelTrap.UPGRADE_LABEL = "Trap Sentinel";

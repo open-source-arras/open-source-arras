@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<menu name="Options" show_mainmenu="true" show_ingame="true">
+    <tab name="Options" resetable="true">
+        <section name="Game Appearance">
+            <option id="render_names" desc="Show player names." default="true">Player Names</option>
+            <option id="render_chat" desc="Show chat messages." default="true">Chat Messages</option>
+            <option id="render_scores" desc="Show player scores." default="true">Player Scores</option>
+            <option id="render_health" desc="Show health bars." default="true">Health Bars</option>
+            <option id="render_grid" desc="Show the background grid." default="true">Background Grid</option>
+            <option id="shieldbars" desc="Separate the shield bar from the health bar.">Separate Shield Bar</option>
+            <option id="miter_stars" desc="Sharpen the corners of traps.">Sharp Traps</option>
+            <option id="quadratic_stars" desc="Add curvature to the sides of traps.&#10;May slightly lower the frame rate.">Curvy Traps</option>
+            <option id="miter" desc="Sharpen the corners of all polygons.&#10;May slightly lower the frame rate.">Sharp Polygons</option>
+            <option id="render_skins" desc="Show tank skins.&#10;Note: Skins will be in grayscale if the low WebGL driver is selected.">Tank Skins</option>
+            <slider id="border_thickness" desc="Choose the thickness of the borders of entities." default="1">Border Thickness</slider>
+        </section>
+        <section name="UI Elements">
+            <option id="upgrades" desc="Toggle the visibility of the class and skill upgrade menus." default="true">Upgrades</option>
+            <option id="leaderboard" desc="Toggle the visibility of the leaderboard." default="true">Leaderboard</option>
+            <option id="player_bars" desc="Toggle the visibility of the score and level bars." default="true">Player Bars</option>
+            <option id="minimap" desc="Toggle the visibility of the minimap." default="true">Minimap</option>
+            <option id="kill_bar" desc="Toggle the visibility of the kill bar, which shows the number of kills, assists, and boss kills." default="true">Kill Bar</option>
+            <option id="extra_info" desc="Show some extra information in the bottom right corner." default="true">Extra Info</option>
+        </section>
+        <section name="Extra">
+            <dropdown id="size" desc="Configure the size of the user interface." default="auto">
+                <entry id="small">Small</entry>
+                <entry id="regular">Regular</entry>
+                <entry id="large">Large</entry>
+                <entry id="mobile">Mobile</entry>
+                <entry id="auto">Auto (Recommended)</entry>
+            </dropdown>
+            <dropdown id="censor_chat" desc="Select what word filter to use.&#10;Each tier includes the tiers above it. Inappropriate is the default." default="inappropriate">
+                <entry id="none">No Filter</entry>
+                <entry id="offensive">Filter Offensive Words</entry>
+                <entry id="inappropriate">Filter Inappropriate Words</entry>
+                <entry id="profane">Filter Profane Words</entry>
+                <entry id="brainrot" hidden="true">Filter "Brainrot" Words</entry>
+            </dropdown>
+            <option id="smooth_camera" desc="Make the camera follow your tank instead of being fixed on it.">Smooth Camera</option>
+            <option id="alpha_animations" desc="Make dying entities fade out instead of shrinking until disappearing.&#10;May slightly lower the frame rate." default="true">Fading Animation</option>
+            <option id="auto_max" desc="Automatically level you up to level 45 upon joining the game." default="true">Auto-Level Up</option>
+            <option id="incognito" desc="Hide you from the leaderboard and make your score appear low to other players.">Incognito Mode</option>
+            <option id="auto_reconnect" desc="Automatically reconnect after a disconnection." default="true">Auto-Reconnect</option>
+        </section>
+        <section name="Performance">
+            <dropdown id="resolution" desc="Select the game's resolution.&#10;May affect the frame rate." default="normal">
+                <entry id="normal">Normal Resolution</entry>
+                <entry id="3/4">3/4 Resolution</entry>
+                <entry id="2/3">2/3 Resolution</entry>
+                <entry id="1/2">1/2 Resolution</entry>
+                <entry id="1/3">1/3 Resolution</entry>
+            </dropdown>
+            <dropdown id="frame_rate" desc="Limit rendering to the selected frame rate." default="normal">
+                <entry id="normal">Normal FPS</entry>
+                <entry id="80">Limit to 80 FPS</entry>
+                <entry id="60">Limit to 60 FPS</entry>
+                <entry id="40">Limit to 40 FPS</entry>
+                <entry id="30">Limit to 30 FPS</entry>
+                <entry id="20">Limit to 20 FPS</entry>
+            </dropdown>
+            <dropdown id="renderer" desc="Select which canvas rendering driver to use.&#10;May affect the frame rate." default="auto">
+                <entry id="2d-high">High (Canvas 2D)</entry>
+                <entry id="gl-low">Low (WebGL)</entry>
+                <entry id="gl-high">High (WebGL + MSAA)</entry>
+                <entry id="auto">Auto (Recommended)</entry>
+            </dropdown>
+        </section>
+    </tab>
+    <tab name="Theme">
+        <section name="Theme">
+            <textinput id="name">Name</textinput>
+            <textinput id="author">Author</textinput>
+            <textinput id="themeCode"></textinput><!-- Not sure what the placeholder text here (if any) says -->
+            <dropdown id="theme" desc="Select which theme to use." default="light">
+                <entry id="light">Light</entry>
+                <entry id="dark">Dark</entry>
+                <entry id="classic">Classic</entry>
+                <entry id="natural">Natural</entry>
+                <entry id="discord">Discord</entry>
+                <entry id="midnight">Midnight</entry>
+                <entry id="solarizedDark">Solarized Dark</entry>
+                <entry id="retro">Retro</entry>
+                <entry id="snow">Snow</entry>
+                <entry id="navigator">Navigator</entry>
+                <entry id="coralReef">Coral Reef</entry>
+                <entry id="gruvbox">Gruvbox</entry>
+                <entry id="eggplant">Eggplant</entry>
+                <entry id="worldRecordSheet">World Record Sheet</entry>
+                <entry id="lyric">Lyric</entry>
+                <entry id="bleach" hidden="true">Bleach</entry>
+                <entry id="nebula" hidden="true">Nebula</entry>
+                <entry id="forest" hidden="true">Forest</entry>
+                <entry id="pastel" hidden="true">Pastel</entry>
+                <entry id="descent" hidden="true">Descent</entry>
+                <entry id="badlands" hidden="true">Badlands</entry>
+                <entry id="pumpkinSkeleton" hidden="true">Pumpkin Skeleton</entry>
+                <entry id="blindness" hidden="true">Blindness</entry>
+                <entry id="custom">Custom</entry>
+            </dropdown>
+            <dropdown id="themeBorder" desc="Select which border theme to use.">
+                <entry id="light">Light</entry>
+                <entry id="dark">Dark</entry>
+                <entry id="classicLight">Classic Light</entry>
+                <entry id="classicDark">Classic Dark</entry>
+                <entry id="glass">Glass</entry>
+                <entry id="custom">Custom</entry>
+            </dropdown>
+        </section>
+        <section name="Colors" width="3">
+            <color id="blue" desc="Blue team (ID 10)">Blue</color>
+            <color id="vlgrey" desc="Eggs (ID 6)">Eggs</color>
+            <color id="lgrey" desc="Maze walls, as well as rocks (ID 7)">Walls</color>
+            <color id="green" desc="Green team (ID 11)">Green</color>
+            <color id="gold" desc="Squares (ID 13)">Squares</color>
+            <color id="lgreen" desc="Health bars, as well as shiny polygons (ID 1)">Health Bars</color>
+            <color id="red" desc="Red team (ID 12)">Red</color>
+            <color id="orange" desc="Triangles (ID 2)">Triangles</color>
+            <color id="teal" desc="Shield bars, as well as legendary polygons (ID 0)">Shield Bars</color>
+            <color id="magenta" desc="Purple team (ID 15)">Purple</color>
+            <color id="purple" desc="Pentagons (ID 14)">Pentagons</color>
+            <color id="grey" desc="Barrels, as well as bar backgrounds (ID 16)">Barrels</color>
+            <color id="yellow" desc="Neutral team (ID 3)">Neutral</color>
+            <color id="aqua" desc="Hexagons (ID 4)">Hexagons</color>
+            <color id="white" desc="Arena background (ID 18)">Background</color>
+            <color id="dgrey" desc="Rogue team (ID 17)">Rogues</color>
+            <color id="pink" desc="Crashers (ID 5)">Crashers</color>
+            <color id="guiblack" desc="The map's grid and edges, as well as the color of your minimap dot (ID 19)&#10;Note: It's highly recommended for this color to contrast with the background color.&#10;Tip: If you want to remove the background grid, you can do that in the options tab.">Grid</color>
+            <color id="guiwhite" desc="Text color, as well as the flash blend color (ID 8)&#10;Note: It's highly recommended for this color to be a light color and contrast with the border color.">Text</color>
+            <color id="black" desc="The borders of all text, bars, and other UI elements, as well as the color of shells (ID 9)&#10;Note: It's highly recommended for this color to be a dark color and contrast with the text color.">Borders</color>
+        </section>
+        <section name="Borders" width="3">
+            <slider id="blend" desc="Choose how dark the borders of entities are." default="0.6">Blend Ratio</slider>
+            <color id="blendColor" desc="The border blend color of all entities">Borders</color>
+            <option id="neon" desc="Use neon borders, where the border is the entity color and the central color is blended.">Neon Borders</option>
+        </section>
+    </tab>
+    <tab name="Keybinds" resetable="true">
+        <!--
+            NOTE FOR KEYBINDS:
+            - If "LMB", "RMB", "MMB", "BMB", or "FMB", treat as respective mouse button
+            - Otherwise, use event.code
+
+            If possible, use arras's system for keybinds instead 👍
+        -->
+        <section name="Main Controls">
+            <keybindGroup name="Primary Control" desc="Keybinds for firing bullets and controlling drones, defaulting to space and LMB.">
+                <keybind id="control_0" default="Space"></keybind>
+                <keybind id="control_0_other" default="LMB"></keybind>
+            </keybindGroup>
+            <!-- TODO: Check if control_2 and control_1 were swapped -->
+            <keybindGroup name="Secondary Control" desc="Keybinds for repelling drones and a few other things, defaulting to left shift and RMB.">
+                <keybind id="control_2" default="ShiftLeft"></keybind>
+                <keybind id="control_2_other" default="RMB"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Tertiary Control" desc="Keybinds for reversing orbits and a few other things, defaulting to X and MMB.">
+                <keybind id="control_1" default="KeyX"></keybind>
+                <keybind id="control_1_other" default="MMB"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Scope" desc="Keybinds to scope, defaulting to V and BMB.">
+                <keybind id="scope" default="KeyV"></keybind>
+                <keybind id="scope_other" default="BMB"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Move Up" desc="Keybinds for moving up, defaulting to W and up arrow.">
+                <keybind id="movement_up" default="KeyW"></keybind>
+                <keybind id="movement_up_other" default="ArrowUp"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Move Left" desc="Keybinds for moving left, defaulting to A and left arrow.">
+                <keybind id="movement_left" default="KeyA"></keybind>
+                <keybind id="movement_left_other" default="ArrowLeft"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Move Down" desc="Keybinds for moving down, defaulting to S and down arrow.">
+                <keybind id="movement_down" default="KeyS"></keybind>
+                <keybind id="movement_down_other" default="ArrowDown"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Move Right" desc="Keybinds for moving right, defaulting to D and right arrow.">
+                <keybind id="movement_right" default="KeyD"></keybind>
+                <keybind id="movement_right_other" default="ArrowRight"></keybind>
+            </keybindGroup>
+        </section>
+        <section name="Additional Keybinds">
+            <keybind id="toggle_autofire" desc="Keybind to toggle autofire, defaulting to E." default="KeyE">Autofire</keybind>
+            <keybind id="toggle_autospin" desc="Keybind to toggle autospin, defaulting to C." default="KeyC">Autospin</keybind>
+            <keybind id="toggle_override" desc="Keybind to toggle override, defaulting to R." default="KeyR">Override</keybind>
+            <keybind id="toggle_alternate_controls" desc="Keybind to switch between main and alternate controls, defaulting to B." default="KeyB">Alternate Controls</keybind>
+            <keybind id="toggle_reverse_aim" desc="Keybind to toggle reverse aim, where your aim is rotated 180 degrees, defaulting to N." default="KeyN">Reverse Aim</keybind>
+            <keybind id="display_class_tree" desc="Keybind to display the class tree, defaulting to T." default="KeyT">Class Tree</keybind>
+            <keybind id="event_ability" desc="Keybind to activate ability, defaulting to F." default="KeyF">Ability</keybind>
+            <keybind id="event_sandbox" desc="Modifier for sandbox actions when held, defaulting to `." default="Backquote">Sandbox</keybind>
+            <keybind id="event_pause" desc="Keybind for a score pause, defaulting to P." default="KeyP">Score Pause</keybind>
+            <keybind id="event_self_destruct" desc="Keybind to self-destruct, defaulting to O." default="KeyO">Self-Destruct</keybind>
+            <keybind id="upgrade_0" desc="Keybind to use upgrade #1, defaulting to 1." default="Digit1">Upgrade #1</keybind>
+            <keybind id="upgrade_1" desc="Keybind to use upgrade #2, defaulting to 2." default="Digit2">Upgrade #2</keybind>
+            <keybind id="upgrade_2" desc="Keybind to use upgrade #3, defaulting to 3." default="Digit3">Upgrade #3</keybind>
+            <keybind id="upgrade_3" desc="Keybind to use upgrade #4, defaulting to 4." default="Digit4">Upgrade #4</keybind>
+            <keybind id="upgrade_4" desc="Keybind to use upgrade #5, defaulting to 5." default="Digit5">Upgrade #5</keybind>
+            <keybind id="upgrade_5" desc="Keybind to use upgrade #6, defaulting to 6." default="Digit6">Upgrade #6</keybind>
+            <keybind id="upgrade_6" desc="Keybind to use upgrade #7, defaulting to 7." default="Digit7">Upgrade #7</keybind>
+            <keybind id="upgrade_7" desc="Keybind to use upgrade #8, defaulting to 8." default="Digit8">Upgrade #8</keybind>
+            <keybind id="upgrade_8" desc="Keybind to use upgrade #9, defaulting to 9." default="Digit9">Upgrade #9</keybind>
+            <keybind id="upgrade_9" desc="Keybind to use upgrade #10, defaulting to 0." default="Digit0">Upgrade #10</keybind>
+            <keybind id="upgrade_class" desc="Modifier to select a class upgrade instead of a skill upgrade when held, defaulting to Y." default="KeyY">Class Upgrade</keybind>
+            <keybind id="upgrade_max" desc="Modifier to maximize a skill upgrade when held, defaulting to M." default="KeyM">Maximize Upgrade</keybind>
+            <keybind id="upgrade_quick" desc="Modifier to use a quick upgrade when held, defaulting to Q." default="KeyQ">Quick Upgrade</keybind>
+            <keybind id="upgrade_save" desc="Modifier to save a quick upgrade when held, defaulting to I.&#10;Note: Press this key for more information on how to use the quick upgrade system." default="KeyI">Save Quick Upgrade</keybind>
+            <keybind id="display_debug_info" desc="Keybind to display debug info, defaulting to L." default="KeyL">Debug Info</keybind>
+            <keybind id="event_level_up" desc="Keybind to level up when auto-level up is disabled.">Level Up</keybind>
+            <keybind id="capture_image" desc="Keybind to take a screenshot, defaulting to F2." default="F2">Take Screenshot</keybind>
+            <keybind id="capture_video" desc="Keybind to start or stop a video recording, defaulting to F3." default="F3">Record Video</keybind>
+        </section>
+        <section name="Alternate Controls">
+            <keybindGroup name="Primary Control" desc="Alternate keybinds for firing bullets and controlling drones, defaulting to left shift and RMB.">
+                <keybind id="control_0_alt" default="ShiftLeft"></keybind>
+                <keybind id="control_0_other_alt" default="RMB"></keybind>
+            </keybindGroup>
+            <!-- TODO: Check if control_2 and control_1 were swapped -->
+            <keybindGroup name="Secondary Control" desc="Alternate keybinds for repelling drones and a few other things, defaulting to space and LMB.">
+                <keybind id="control_2_alt" default="Space"></keybind>
+                <keybind id="control_2_other_alt" default="LMB"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Tertiary Control" desc="Alternate keybinds for reversing orbits and a few other things, defaulting to X and MMB.">
+                <keybind id="control_1_alt" default="KeyX"></keybind>
+                <keybind id="control_1_other_alt" default="MMB"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Scope" desc="Alternate keybinds to scope, defaulting to V and BMB.">
+                <keybind id="scope_alt" default="KeyV"></keybind>
+                <keybind id="scope_other_alt" default="BMB"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Move Up" desc="Alternate keybinds for moving up, defaulting to W and up arrow.">
+                <keybind id="movement_up_alt" default="KeyW"></keybind>
+                <keybind id="movement_up_other_alt" default="ArrowUp"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Move Left" desc="Alternate keybinds for moving left, defaulting to A and left arrow.">
+                <keybind id="movement_left_alt" default="KeyA"></keybind>
+                <keybind id="movement_left_other_alt" default="ArrowLeft"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Move Down" desc="Alternate keybinds for moving down, defaulting to S and down arrow.">
+                <keybind id="movement_down_alt" default="KeyS"></keybind>
+                <keybind id="movement_down_other_alt" default="ArrowDown"></keybind>
+            </keybindGroup>
+            <keybindGroup name="Move Right" desc="Alternate keybinds for moving right, defaulting to D and right arrow.">
+                <keybind id="movement_right_alt" default="KeyD"></keybind>
+                <keybind id="movement_right_other_alt" default="ArrowRight"></keybind>
+            </keybindGroup>
+        </section>
+    </tab>
+    <tab name="Secrets" hidden="true" resetable="true">
+        <section name="Beta Options">
+            <option id="player_list" desc="Display a list of players you have recently interacted with.">Player Menu</option>
+            <option id="anonymous_mode" desc="Prevent other players from seeing which account you logged in as.&#10;Note: This option is enabled by default to protect the privacy of users without access to the secret options menu." default="true">Anonymous Mode</option>
+            <option id="stealth_mode" desc="Hide you on minimaps. This requires your score to be at least 750k.&#10;Note: This experimental option takes effect between 11/22 and 11/29 UTC.">Stealth Mode</option>
+            <option id="spytab_mode" desc="Note: This experimental option takes effect between 11/27 and 12/2 UTC.">Spytab Mode</option>
+            <option id="changelog_menu" desc="Enable the experimental changelog menu.">Changelog Menu</option>
+            <option id="rules_menu" desc="Enable the experimental rules menu.">Rules Menu</option>
+            <option id="hold_input" desc="Add the ability to toggle input holding, where you'll continue moving in the direction you were last moving in, when you press H.">Hold Input</option>
+            <option id="map_overview" desc="Add the ability to display the map overview when you press G.">Map Overview</option>
+        </section>
+        <section name="Secret Options">
+            <option id="crosshair" desc="Use a crosshair for the cursor.">Crosshair Cursor</option>
+            <option id="rainbow_player_teams" desc="Replace the colors of the teams with the colors of the rainbow.">Rainbow Team Colors</option>
+            <option id="copy_captures" desc="Copy screenshots instead of downloading them.">Copy Screenshots</option>
+            <option id="force_aspect_ratio" desc="Always use a 16:9 aspect ratio to render the game.">Force 16:9 Aspect Ratio</option>
+            <option id="self_centered_minimap" desc="Make yourself always centered on the minimap.">Self-Centered Minimap</option>
+            <option id="self_centered_tree" desc="Start the class tree from your current class.">Self-Centered Tree</option>
+            <option id="brainrot_filter" desc="Add the option to filter &quot;Brainrot&quot; words.">"Brainrot" Filter</option>
+            <option id="render_old_nest" desc="Color the middle third of the arena purple.&#10;Note: This does not accurately show where the nest is.">Render Old Nest</option>
+            <option id="wireframes" desc="Skip entity fills, leaving only their borders.">Wireframes</option>
+            <option id="alpha_large" desc="Make large entities transparent.">Fade Large Entities</option>
+            <option id="all_servers" desc="List all servers, including normally hidden servers, in the server list.">List All Servers</option>
+            <option id="debug_hitboxes" desc="Show hitboxes.">Debug Hitboxes</option>
+            <option id="health_percentages" desc="Show the health percentages on health bars.">Health Percentages</option>
+            <option id="keyboard_display" desc="Display movement and mouse control inputs beside the minimap.">Keyboard Display</option>
+            <option id="direct_network" desc="Connect to game servers directly.&#10;Note: This option may cause connections to fail depending on server firewall settings.">Direct Network</option>
+            <option id="movement_timeout" desc="Stop moving when you're lagging instead of continuing to move in the same direction.">Movement Timeout</option>
+            <option id="show_background_image" desc="Display the configured custom background image.&#10;Note: The site hosting the image must allow cross-origin embedding, such as Discord or Imgur.">Background Image</option>
+            <option id="recording_parameters" desc="Use the configured custom video recording parameters.">Recording Parameters</option>
+        </section>
+        <section name="Background Image" width="1" hidden="true">
+            <textinput id="background_image">Image URL (site must allow cross-origin embedding)</textinput>
+        </section>
+        <section name="Recording Parameters" hidden="true">
+            <dropdown id="recording_preset" desc="Select a recording preset or edit the parameters to use custom settings." default="medium">
+                <entry id="low">Low Quality</entry>
+                <entry id="medium">Medium Quality</entry>
+                <entry id="max">Max Quality</entry>
+                <entry id="custom">Custom</entry>
+            </dropdown>
+            <textinput id="recording_parameter_list">Recording Parameter List</textinput>
+        </section>
+        <section name="Legacy Options">
+            <option id="3d_mode" desc="Make arras.io 3D.&#10;May lower the frame rate.">3D Mode</option>
+            <option id="legacy_themes" desc="Display legacy themes in the options menu.">Legacy Themes</option>
+            <option id="uncapped_framerate" desc="Attempt to render as many frames as possible, regardless of your monitor FPS.&#10;Note that this option is unlikely to actually improve game performance, and may cause crashes or significant lag on weaker devices.">Uncapped Frame Rate</option>
+            <option id="legacy_unscaled_spawn_panel" desc="Scale the original spawn panel to look the same regardless of display size.">Unscaled Old Spawn Panel</option>
+        </section>
+    </tab>
+</menu>

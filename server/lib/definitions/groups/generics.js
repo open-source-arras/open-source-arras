@@ -1,12 +1,14 @@
-const { combineStats, skillSet, makePolyhedron } = require("../facilitators.js");
-const { base, dfltskl, smshskl, statnames } = require("../constants.js");
-const g = require("../gunvals.js");
+import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "../facilitators.js";
+import { base, dfltskl, smshskl, statnames } from "../constants.js";
+import * as g from "../gunvals.js";
+import { clamp } from "../../util.js";
+import { Config, entities } from "../../../loaders/global.js";
 
 // Set the below variable to true to enable the flat ball from arras.io.
 const classic_ball = false;
 
 // Entities
-Class.genericEntity = {
+export const genericEntity = {
     NAME: "",
     LABEL: "Unknown Entity",
     TYPE: "unknown",
@@ -16,7 +18,7 @@ Class.genericEntity = {
     SHAPE: 0,
     SIZE: 10,
     COLOR: {
-        BASE: 16, // ID
+        BASE: "grey", // ID
         HUE_SHIFT: 0, // Additive, degrees
         SATURATION_SHIFT: 1, // Multiplicative
         BRIGHTNESS_SHIFT: 0, // Additive, ranges from -100 to 100
@@ -98,7 +100,7 @@ Class.genericEntity = {
 };
 
 // Tanks
-Class.genericTank = {
+export const genericTank = {
     LABEL: "Unknown Class",
     TYPE: "tank",
     DAMAGE_CLASS: 2,
@@ -153,7 +155,7 @@ Class.genericTank = {
     PROPS: [],
     ON: []
 };
-Class.genericFlail = {
+export const genericFlail = {
     PARENT: "genericTank",
     STAT_NAMES: statnames.flail,
     SYNC_WITH_TANK: true,
@@ -170,7 +172,7 @@ Class.genericFlail = {
         SHIELD_CAPACITY: dfltskl
     }
 };
-Class.genericHealer = {
+export const genericHealer = {
     PARENT: "genericTank",
     HEALING_TANK: true, // Mainly for bots to recognize the tank
     STAT_NAMES: statnames.healer,
@@ -184,7 +186,7 @@ Class.genericHealer = {
         }
     ]
 };
-Class.genericSmasher = {
+export const genericSmasher = {
     PARENT: "genericTank",
     DANGER: 7,
     IS_SMASHER: true,
@@ -209,10 +211,10 @@ Class.genericSmasher = {
 };
 
 // Map Objects
-Class.flag = {
+export const flag = {
     LABEL: "Flag",
     SIZE: 20,
-    COLOR: 3,
+    COLOR: "yellow",
     TURRETS: [
         {
             TYPE: "flagHat",
@@ -223,7 +225,7 @@ Class.flag = {
         }
     ]
 };
-Class.food = {
+export const food = {
     TYPE: "food",
     DAMAGE_CLASS: 1,
     CONTROLLERS: ["moveInCircles"],
@@ -242,7 +244,7 @@ Class.food = {
     RATEFFECTS: false,
     HEALTH_WITH_LEVEL: false
 };
-Class.genericObstacle = {
+export const genericObstacle = {
     TYPE: "wall",
     DAMAGE_CLASS: 1,
     FACING_TYPE: "turnWithSpeed",
@@ -257,7 +259,7 @@ Class.genericObstacle = {
         STEALTH: 1
     },
     VALUE: 0,
-    COLOR: "lightGray",
+    COLOR: "lightGrey",
     ACCEPTS_SCORE: false,
     VARIES_IN_SIZE: true
 };
@@ -265,7 +267,7 @@ Class.genericObstacle = {
 // Colour each face by its vertex count: a truncated icosahedron (football) has 12 PENTAGONS
 // (5 verts → black) and 20 HEXAGONS (6 verts → white). Reading it from the geometry means the
 // right faces are always coloured, regardless of face order — no hand-made list to get wrong.
-let ballShape = makePolyhedron({
+const ballShape = makePolyhedron({
     VERTEXES: [
         [0.742344, 0.28355, -0.350487],
         [0.850651, 0, -0.175244],
@@ -365,13 +367,13 @@ let ballShape = makePolyhedron({
     SCALE: 12,
     VERTEXES_SCALE: 0.1
 });
-Class.ball = {
+export const ball = {
     PARENT: "food",
     LABEL: "Ball",
     VALUE: 2e7,
     SIZE: 30,
     COLOR: "veryLightGrey",
-    SHAPE: ballShape + "/" + ballShape.split("/")[1].split(";").map(face => face.split(",").length === 5 ? "black" : "veryLightGrey").join(","),
+    SHAPE: `${ballShape}/${ballShape.split("/")[1].split(";").map((face) => face.split(",").length === 5 ? "black" : "veryLightGrey").join(",")}`,
     BODY: {
         DAMAGE: 4.8,
         DENSITY: 20,
@@ -385,9 +387,9 @@ Class.ball = {
     GIVE_KILL_MESSAGE: true
 };
 if (classic_ball) {
-    Class.ball.SHAPE = 0;
-    Class.ball.COLOR = "black";
-    Class.ball.PROPS = [
+    ball.SHAPE = 0;
+    ball.COLOR = "black";
+    ball.PROPS = [
         {
             TYPE: "ballHat",
             POSITION: {
@@ -399,7 +401,7 @@ if (classic_ball) {
 };
 
 // Projectiles
-Class.bullet = {
+export const bullet = {
     LABEL: "Bullet",
     TYPE: "bullet",
     ACCEPTS_SCORE: false,
@@ -417,8 +419,9 @@ Class.bullet = {
     HITS_OWN_TYPE: "never",
     DIE_AT_RANGE: true
 };
-Class.drone = {
+export const drone = {
     LABEL: "Drone",
+    REFERENCE_KEY: "drone",
     TYPE: "drone",
     ACCEPTS_SCORE: false,
     DANGER: 2,
@@ -452,7 +455,7 @@ Class.drone = {
     CLEAR_ON_MASTER_UPGRADE: true,
     BUFF_VS_FOOD: true
 };
-Class.satellite = { 
+export const satellite = {
     LABEL: "Satellite",
     TYPE: "satellite",
     ACCEPTS_SCORE: false,
@@ -478,8 +481,9 @@ Class.satellite = {
     BUFF_VS_FOOD: true,
     MOTION_TYPE: "motor"
 };
-Class.swarm = {
+export const swarm = {
     LABEL: "Swarm Drone",
+    REFERENCE_KEY: "swarm",
     TYPE: "swarm",
     ACCEPTS_SCORE: false,
     SHAPE: 3,
@@ -502,7 +506,7 @@ Class.swarm = {
     DIE_AT_RANGE: true,
     BUFF_VS_FOOD: true
 };
-Class.trap = {
+export const trap = {
     LABEL: "Thrown Trap",
     TYPE: "trap",
     ACCEPTS_SCORE: false,
@@ -522,7 +526,7 @@ Class.trap = {
 };
 
 // Bosses
-Class.genericBoss = {
+export const genericBoss = {
     PARENT: "genericTank",
     TYPE: "miniboss",
     DANGER: 6,
@@ -540,20 +544,20 @@ Class.genericBoss = {
     }),
     LEVEL: 45,
     CONTROLLERS: [["nearestDifferentMaster", { lockThroughWalls: true }], "canRepel"],
-    FACING_TYPE: ["spin", {speed: 0.04}],
+    FACING_TYPE: ["spin", { speed: 0.04 }],
     HITS_OWN_TYPE: "hardOnlyBosses",
     BROADCAST_MESSAGE: "A visitor has left!",
     BODY: { PUSHABILITY: 0.05 }
 };
-Class.miniboss = {
+export const miniboss = {
     PARENT: "genericBoss",
     RENDER_ON_LEADERBOARD: true,
-    CONTROLLERS: ["nearestDifferentMaster", ["minion", {turnwiserange: 360}], "canRepel"],
+    CONTROLLERS: ["nearestDifferentMaster", ["minion", { turnwiserange: 360 }], "canRepel"],
     AI: { NO_LEAD: true }
 };
 
 // Aura Components
-Class.auraBase = {
+export const auraBase = {
     TYPE: "aura",
     ACCEPTS_SCORE: false,
     FACING_TYPE: "smoothWithMotion",
@@ -574,7 +578,7 @@ Class.auraBase = {
         PUSHABILITY: 0
     }
 };
-Class.aura = {
+export const aura = {
     PARENT: "auraBase",
     LABEL: "Aura",
     COLOR: "teal",
@@ -582,7 +586,7 @@ Class.aura = {
         DAMAGE: 0.4
     }
 };
-Class.healAura = {
+export const healAura = {
     PARENT: "auraBase",
     LABEL: "Heal Aura",
     COLOR: "red",
@@ -591,16 +595,16 @@ Class.healAura = {
         DAMAGE: 0.4 / 3
     }
 };
-Class.auraSymbol = {
+export const auraSymbol = {
     PARENT: "genericTank",
-    CONTROLLERS: [["spin", {speed: -0.04}]],
+    CONTROLLERS: [["spin", { speed: -0.04 }]],
     INDEPENDENT: true,
     COLOR: "teal",
     SHAPE: [[-0.598, -0.7796], [-0.3817, -0.9053], [0.9688, -0.1275], [0.97, 0.125], [-0.3732, 0.9116], [-0.593, 0.785]]
 };
 
 // Server Travel Portal
-Class.portalAura = {
+export const portalAura = {
     PARENT: "bullet",
     MOTION_TYPE: "withMaster",
     CLEAR_ON_MASTER_UPGRADE: true,
@@ -620,16 +624,20 @@ Class.portalAura = {
             handler: ({ body }) => {
                 if (body.growing) {
                     body.SIZE += 1.2;
-                    if (body.SIZE > 45) body.growing = false;
+                    if (body.SIZE > 45) {
+                        body.growing = false;
+                    }
                 } else {
                     body.SIZE -= 1.2;
-                    if (body.SIZE < 32) body.growing = true;
+                    if (body.SIZE < 32) {
+                        body.growing = true;
+                    }
                 }
             }
         }
     ]
 };
-Class.serverPortal = {
+export const serverPortal = {
     PARENT: "genericTank",
     LABEL: "Travel Portal",
     UPGRADE_LABEL: "Portal",
@@ -658,7 +666,7 @@ Class.serverPortal = {
     ALPHA: 1,
     TURRETS: [
         {
-            TYPE: ["circleHat", {COLOR: "#000000"}],
+            TYPE: ["circleHat", { COLOR: "#000000" }],
             POSITION: {
                 SIZE: 20.1,
                 LAYER: 1
@@ -669,32 +677,36 @@ Class.serverPortal = {
         {
             event: "tick",
             handler: ({ body }) => {
-                for (let instance of entities.values()) {
-                    if (instance.immuneToPortals) continue;
-                    let diffX = instance.x - body.x,
-                        diffY = instance.y - body.y,
-                        dist2 = diffX ** 2 + diffY ** 2;
+                for (const instance of entities.values()) {
+                    if (instance.immuneToPortals) {
+                        continue;
+                    }
+                    const diffX = instance.x - body.x;
+                    const diffY = instance.y - body.y;
+                    const dist2 = diffX ** 2 + diffY ** 2;
                     if (dist2 <= ((body.size / 12) * 250) ** 1.9) {
                         let forceMulti = (0.2 / instance.size);
                         if (instance.isPlayer && instance.socket) {
-                            if (dist2 < body.size ** 2.5 + instance.size ** 2.5) forceMulti = (3 / instance.size);
-                            instance.velocity.x += util.clamp(body.x - instance.x, -90, 90) * instance.damp * forceMulti;//0.05
-                            instance.velocity.y += util.clamp(body.y - instance.y, -90, 90) * instance.damp * forceMulti;//0.05
+                            if (dist2 < body.size ** 2.5 + instance.size ** 2.5) {
+                                forceMulti = (3 / instance.size);
+                            }
+                            instance.velocity.x += clamp(body.x - instance.x, -90, 90) * instance.damp * forceMulti;//0.05
+                            instance.velocity.y += clamp(body.y - instance.y, -90, 90) * instance.damp * forceMulti;//0.05
                         } else if (
-                            !instance.isDominator && 
-                            !instance.isArenaCloser && 
-                            !instance.godmode && 
-                            !instance.invuln && 
-                            instance.id != body.id && 
+                            !instance.isDominator &&
+                            !instance.isArenaCloser &&
+                            !instance.godmode &&
+                            !instance.invuln &&
+                            instance.id != body.id &&
                             instance.type !== "wall" &&
-                            instance.team != body.team && 
+                            instance.team != body.team &&
                             instance.type === "bullet" ||
                             instance.type === "drone" ||
                             instance.type === "trap" ||
                             instance.type === "minion") {
                             forceMulti = (3 / instance.size);
-                            instance.velocity.x -= util.clamp(body.x - instance.x, -90, 90) * instance.damp * forceMulti;//0.05
-                            instance.velocity.y -= util.clamp(body.y - instance.y, -90, 90) * instance.damp * forceMulti;//0.05
+                            instance.velocity.x -= clamp(body.x - instance.x, -90, 90) * instance.damp * forceMulti;//0.05
+                            instance.velocity.y -= clamp(body.y - instance.y, -90, 90) * instance.damp * forceMulti;//0.05
                         }
                     }
                 }
@@ -704,9 +716,17 @@ Class.serverPortal = {
 };
 for (let i = 0; i < 60; i++) {
     let spawnDelay = Math.random() * 252;
-    if (spawnDelay < 20) spawnDelay = Math.random() * 4;
-    Class.serverPortal.GUNS.push({
-        POSITION: [2, 8, 1, -150, 0, 360 / 60 * i, spawnDelay],
+    if (spawnDelay < 20) {
+        spawnDelay = Math.random() * 4;
+    }
+    serverPortal.GUNS.push({
+        POSITION: {
+            LENGTH: 2,
+            WIDTH: 8,
+            X: -150,
+            ANGLE: 360 / 60 * i,
+            DELAY: spawnDelay
+        },
         PROPERTIES: {
             SHOOT_SETTINGS: combineStats([
                 g.basic,
@@ -718,7 +738,7 @@ for (let i = 0; i < 60; i++) {
             BORDERLESS: true,
             NO_LIMITATIONS: true,
             TYPE: [
-                Class.bullet,
+                bullet,
                 {
                     NO_COLLISIONS: true,
                     ALPHA: 0,
@@ -727,7 +747,11 @@ for (let i = 0; i < 60; i++) {
                         {
                             event: "tick",
                             handler: ({ body }) => {
-                                if (body.alpha < 0.9) body.alpha += 0.06; else body.alpha = 0;
+                                if (body.alpha < 0.9) {
+                                    body.alpha += 0.06;
+                                } else {
+                                    body.alpha = 0;
+                                }
                             }
                         }
                     ]
@@ -737,11 +761,18 @@ for (let i = 0; i < 60; i++) {
     });
 };
 for (let i = 0; i < 2; i++) {
-    if (i & 1) i++;
-    Class.serverPortal.GUNS.push({
-        POSITION: [2, 14, 1, 2.5, 0, 0, i],
+    if (i & 1) {
+        i++;
+    }
+    serverPortal.GUNS.push({
+        POSITION: {
+            LENGTH: 2,
+            WIDTH: 14,
+            X: 2.5,
+            DELAY: i
+        },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.basic, {damage: 0, speed: 0, maxSpeed: 0, reload: 0.4, recoil: 0, size: 3}]),
+            SHOOT_SETTINGS: combineStats([g.basic, { damage: 0, speed: 0, maxSpeed: 0, reload: 0.4, recoil: 0, size: 3 }]),
             TYPE: "portalAura",
             SYNCS_SKILLS: true,
             AUTOFIRE: true,
@@ -751,27 +782,35 @@ for (let i = 0; i < 2; i++) {
     });
 };
 
+export const rogueEgg6 = makeRogueEgg(6);
+export const rogueEgg7 = makeRogueEgg(7);
+export const rogueEgg9 = makeRogueEgg(9);
+export const rogueEgg11 = makeRogueEgg(11); // Troll
+
 // Technical
-Class.bot = {
+export const bot = {
     FACING_TYPE: "looseToTarget",
     CONTROLLERS: [
         "nearestDifferentMaster",
         "mapAltToFire",
         "minion",
         "fleeAtLowHealth",
-        ["mapFireToAlt", {onlyIfHasAltFireGun: true}],
-        ["wanderAroundMap", {replicatePlayerMovement: true, lookAtGoal: true}]
+        ["mapFireToAlt", { onlyIfHasAltFireGun: true }],
+        ["wanderAroundMap", { replicatePlayerMovement: true, lookAtGoal: true }]
     ],
-    AI: {IGNORE_SHAPES: true}
+    AI: { IGNORE_SHAPES: true }
 };
-Class.hp = { // HP for mothership or your custom gamemodes
+export const hp = { // HP for mothership or your custom gamemodes
     SHAPE: [],
     LABEL: "##% HP"
 };
-Class.selectionOrb = {
-    COLOR: "white"
+export const selectionOrb = {
+    COLOR: "pureWhite",
+    NO_COLLISIONS: true,
+    INTANGIBLE: true,
+    LAYER: 100
 };
-Class.tagMode = {
+export const tagMode = {
     SHAPE: "",
     LABEL: "Players"
 };

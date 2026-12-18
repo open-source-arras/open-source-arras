@@ -1,27 +1,32 @@
-const { combineStats, makeAuto, weaponArray, weaponMirror } = require("../facilitators.js");
-const { base } = require("../constants.js");
-const g = require("../gunvals.js");
-const preset = require("../presets.js");
+import { combineStats, makeAuto, weaponArray, weaponMirror } from "../facilitators.js";
+import { base } from "../constants.js";
+import * as g from "../gunvals.js";
+import * as preset from "../presets.js";
+import { Entity } from "../../../game/entities/entity.js";
+import { clamp } from "../../util.js";
+import { entities } from "../../../loaders/global.js";
+import * as generics from "../groups/generics.js";
+import * as tanks from "../groups/tanks/main.js";
 
 // Bullets
-Class.casing = {
+export const casing = {
     PARENT: "bullet",
     LABEL: "Shell",
     TYPE: "swarm"
 };
-Class.developerBullet = {PARENT: "bullet", SHAPE: [[-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]]};
-Class.flare = {
+export const developerBullet = { PARENT: "bullet", SHAPE: [[-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]] };
+export const flare = {
     PARENT: "growBullet",
     LABEL: "Flare",
     SHAPE: 4
 };
-Class.growBullet = {
+export const growBullet = {
     PARENT: "bullet",
-    MOTION_TYPE: ["grow", {speed: 0.75}]
+    MOTION_TYPE: ["grow", { speed: 0.75 }]
 };
-Class.masterBullet = {
+export const masterBullet = {
     PARENT: "missile",
-    FACING_TYPE: ["spin", {speed: 2}],
+    FACING_TYPE: ["spin", { speed: 2 }],
     MOTION_TYPE: "motor",
     HAS_NO_RECOIL: false,
     DIE_AT_RANGE: false,
@@ -73,24 +78,24 @@ Class.masterBullet = {
         }
     ]
 };
-Class.satelliteBullet = {
+export const satelliteBullet = {
     PARENT: "bullet",
     ANGLE: 90,
-    CONTROLLERS: [["whirlwind", {useOwnMaster: true}]],
+    CONTROLLERS: [["whirlwind", { useOwnMaster: true }]],
     HAS_NO_RECOIL: true,
     AI: {
-        SPEED: 2 
+        SPEED: 2
     },
-    GUNS: (() => { 
-        let output = [];
+    GUNS: (() => {
+        const output = [];
         for (let i = 0; i < 2; i++) {
             output.push({
-                POSITION: {WIDTH: 16, LENGTH: 1, DELAY: 0},
+                POSITION: { WIDTH: 16, LENGTH: 1, DELAY: 0 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.satellite, {reload: 0}]), 
-                    TYPE: ["satellite", {ANGLE: i * 180, INDEPENDENT: true}], 
-                    MAX_CHILDREN: 1,   
-                    AUTOFIRE: true,  
+                    SHOOT_SETTINGS: combineStats([g.satellite, { reload: 0 }]),
+                    TYPE: ["satellite", { ANGLE: i * 180, INDEPENDENT: true }],
+                    MAX_CHILDREN: 1,
+                    AUTOFIRE: true,
                     SYNCS_SKILLS: false,
                     WAIT_TO_CYCLE: true
                 }
@@ -99,27 +104,27 @@ Class.satelliteBullet = {
         return output;
     })()
 };
-Class.speedBullet = {
+export const speedBullet = {
     PARENT: "bullet",
-    MOTION_TYPE: ["glide", {damp: -0.0125}]
+    MOTION_TYPE: ["glide", { damp: -0.0125 }]
 };
-Class.spiralBulletSegment = {
+export const spiralBulletSegment = {
     PARENT: "bullet",
     CLEAR_ON_MASTER_UPGRADE: true
 };
-Class.spiralBullet = {
+export const spiralBullet = {
     PARENT: "bullet",
     ON: [
         {
             event: "tick",
-            handler: ({body}) => {
+            handler: ({ body }) => {
                 const numOfSegments = 4;
                 const segmentClass = "spiralBulletSegment";
 
                 body.store.snakeSegments ??= [];
 
                 for (let i = body.store.snakeSegments.length; i < numOfSegments; i++) {
-                    let seg = new Entity(body, body);
+                    const seg = new Entity(body, body);
                     //seg.health = body.health;
                     //seg.shield = body.shield;
                     seg.master = body;
@@ -132,13 +137,13 @@ Class.spiralBullet = {
                 body.store.snakeSegments = body.store.snakeSegments.filter((x) => !x.isDead());
                 let previous = body;
                 const children = body.store.snakeSegments;
-            
+
                 for (const child of children) {
                     const dx = child.x - previous.x;
                     const dy = child.y - previous.y;
                     const distance = Math.hypot(dx, dy) || 1; // /0 possible ig
                     const factor = (child.size + previous.size) * 1 / distance;
-        
+
                     child.x = previous.x + dx * factor;
                     child.y = previous.y + dy * factor;
                     child.velocity.x = 0; // No natural move!
@@ -150,19 +155,19 @@ Class.spiralBullet = {
         }
     ]
 };
-Class.pythonBullet = {
+export const pythonBullet = {
     PARENT: "bullet",
     ON: [
         {
             event: "tick",
-            handler: ({body}) => {
+            handler: ({ body }) => {
                 const numOfSegments = 8;
                 const segmentClass = "spiralBulletSegment";
 
                 body.store.snakeSegments ??= [];
 
                 for (let i = body.store.snakeSegments.length; i < numOfSegments; i++) {
-                    let seg = new Entity(body, body);
+                    const seg = new Entity(body, body);
                     //seg.health = body.health;
                     //seg.shield = body.shield;
                     seg.master = body;
@@ -174,13 +179,13 @@ Class.pythonBullet = {
                 body.store.snakeSegments = body.store.snakeSegments.filter((x) => !x.isDead());
                 let previous = body;
                 const children = body.store.snakeSegments;
-            
+
                 for (const child of children) {
                     const dx = child.x - previous.x;
                     const dy = child.y - previous.y;
                     const distance = Math.hypot(dx, dy) || 1; // /0 possible ig
                     const factor = (child.size + previous.size) * 1 / distance;
-        
+
                     child.x = previous.x + dx * factor;
                     child.y = previous.y + dy * factor;
                     child.velocity.x = 0; // No natural move!
@@ -192,29 +197,28 @@ Class.pythonBullet = {
         }
     ]
 };
-Class.undertowBullet = {
+export const undertowBullet = {
     PARENT: "bullet",
     ON: [
         {
             event: "tick",
             handler: ({ body }) => {
-                for (let instance of entities.values()) {
-                    let diffX = instance.x - body.x,
-                        diffY = instance.y - body.y,
-                        dist2 = diffX ** 2 + diffY ** 2;
+                for (const instance of entities.values()) {
+                    const diffX = instance.x - body.x;
+                    const diffY = instance.y - body.y;
+                    const dist2 = diffX ** 2 + diffY ** 2;
                     if (dist2 <= ((body.size / 12) * 250) ** 1.9) {
                         if ((instance.team != body.team || (instance.type == "undertowEffect" && instance.master.id == body.master.id)) && instance.type != "wall" && instance.isTurret != true) {
+                            let forceMulti = 2 / instance.size;
                             if (instance.type == "undertowEffect") {
                                 forceMulti = 1;
                             } else if (instance.type == "food") {
-                                forceMulti = (6 / instance.size);
-                            } else {
-                                forceMulti = (2 / instance.size);
+                                forceMulti = 6 / instance.size;
                             }
-                            instance.velocity.x += util.clamp(body.x - instance.x, -90, 90) * instance.damp * forceMulti;//0.05
-                            instance.velocity.y += util.clamp(body.y - instance.y, -90, 90) * instance.damp * forceMulti;//0.05
+                            instance.velocity.x += clamp(body.x - instance.x, -90, 90) * instance.damp * forceMulti;//0.05
+                            instance.velocity.y += clamp(body.y - instance.y, -90, 90) * instance.damp * forceMulti;//0.05
                             if (instance.type != "undertowEffect" && instance.type != "bullet" && instance.type != "swarm" && instance.type != "drone" && instance.type != "trap" && instance.type != "dominator") {
-                                let o = new Entity({x: instance.x, y: instance.y});
+                                const o = new Entity({ x: instance.x, y: instance.y });
                                 o.define("undertowEffect");
                                 o.team = body.team;
                                 o.color = instance.color;
@@ -235,11 +239,11 @@ Class.undertowBullet = {
         }
     ]
 };
-Class.undertowEffect = {
+export const undertowEffect = {
     PARENT: "genericTank",
     TYPE: "undertowEffect",
     SIZE: 5,
-    COLOR: 1,
+    COLOR: "lime",
     HITS_OWN_TYPE: "never",
     GIVE_KILL_MESSAGE: false,
     ACCEPTS_SCORE: false,
@@ -252,7 +256,7 @@ Class.undertowEffect = {
         PUSHABILITY: 0
     }
 };
-Class.assemblerEffect = {
+export const assemblerEffect = {
     PARENT: "bullet",
     MOTION_TYPE: "assembler",
     LABEL: "",
@@ -262,13 +266,13 @@ Class.assemblerEffect = {
     },
     ALPHA: 0.8
 };
-Class.cxATMGBullet = {
+export const cxATMGBullet = {
     PARENT: "bullet",
     SHAPE: preset.shape.flatCube
 };
 
 // Missiles
-Class.missile = {
+export const missile = {
     PARENT: "bullet",
     LABEL: "Missile",
     INDEPENDENT: true,
@@ -278,7 +282,7 @@ Class.missile = {
             POSITION: [14, 6, 1, 0, -2, 130, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {speed: 1.3, maxSpeed: 1.3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { speed: 1.3, maxSpeed: 1.3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster",
                 WAIT_TO_CYCLE: true
@@ -288,7 +292,7 @@ Class.missile = {
             POSITION: [14, 6, 1, 0, 2, 230, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {speed: 1.3, maxSpeed: 1.3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { speed: 1.3, maxSpeed: 1.3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster",
                 WAIT_TO_CYCLE: true
@@ -296,14 +300,14 @@ Class.missile = {
         }
     ]
 };
-Class.hypermissile = {
+export const hypermissile = {
     PARENT: "missile",
     GUNS: [
         {
             POSITION: [14, 6, 1, 0, -2, 150, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster"
             }
@@ -312,7 +316,7 @@ Class.hypermissile = {
             POSITION: [14, 6, 1, 0, 2, 210, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster"
             }
@@ -321,7 +325,7 @@ Class.hypermissile = {
             POSITION: [14, 6, 1, 0, -2, 90, 0.5],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }]
             }
         },
@@ -329,14 +333,13 @@ Class.hypermissile = {
             POSITION: [14, 6, 1, 0, 2, 270, 0.5],
             PROPERTIES: {
                 AUTOFIRE: true,
-                AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, {reload: 3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }]
             }
         }
     ]
 };
-Class.launcherMissile = {
+export const launcherMissile = {
     PARENT: "missile",
     GUNS: [
         {
@@ -350,33 +353,33 @@ Class.launcherMissile = {
         }
     ]
 };
-Class.spinmissile = {
+export const spinmissile = {
     PARENT: "missile",
-    FACING_TYPE: ["spin", {speed: 0.2}],
+    FACING_TYPE: ["spin", { speed: 0.2 }],
     GUNS: weaponArray({
         POSITION: [14, 8, 1, 0, 0, 0, 0.5],
         PROPERTIES: {
             AUTOFIRE: true,
-            SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {reload: 0.6, size: 1.1, shudder: 0.3}]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { reload: 0.6, size: 1.1, shudder: 0.3 }]),
             TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
             STAT_CALCULATOR: "thruster",
             WAIT_TO_CYCLE: true
         }
     }, 2)
 };
-Class.hyperspinmissile = {
+export const hyperspinmissile = {
     PARENT: "spinmissile",
     GUNS: weaponArray({
         POSITION: [14, 8, 1, 0, 0, 0, 0],
         PROPERTIES: {
             AUTOFIRE: true,
-            SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {size: 1.1}]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { size: 1.1 }]),
             TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
             STAT_CALCULATOR: "thruster"
         }
     }, 4)
 };
-Class.hive = {
+export const hive = {
     PARENT: "bullet",
     LABEL: "Hive",
     BODY: {
@@ -397,9 +400,9 @@ Class.hive = {
             STAT_CALCULATOR: "swarm",
             AUTOFIRE: true
         }
-    }, 5, {delayIncrement: 0.2})
+    }, 5, { delayIncrement: 0.2 })
 };
-Class.protoHive = {
+export const protoHive = {
     PARENT: "bullet",
     LABEL: "Proto-Hive",
     BODY: {
@@ -418,9 +421,9 @@ Class.protoHive = {
             STAT_CALCULATOR: "swarm",
             AUTOFIRE: true
         }
-    }, 3, {delayIncrement: 1 / 3})
+    }, 3, { delayIncrement: 1 / 3 })
 };
-Class.hyperHive = {
+export const hyperHive = {
     PARENT: "bullet",
     LABEL: "Hyper-Hive",
     BODY: {
@@ -439,9 +442,9 @@ Class.hyperHive = {
             STAT_CALCULATOR: "swarm",
             AUTOFIRE: true
         }
-    }, 7, {delayIncrement: 1 / 7})
+    }, 7, { delayIncrement: 1 / 7 })
 };
-Class.snake = {
+export const snake = {
     PARENT: "missile",
     LABEL: "Snake",
     GUNS: [
@@ -466,7 +469,7 @@ Class.snake = {
         }
     ]
 };
-Class.rocketeerMissile = {
+export const rocketeerMissile = {
     PARENT: "missile",
     GUNS: [
         {
@@ -480,9 +483,9 @@ Class.rocketeerMissile = {
         }
     ]
 };
-Class.aeronautMissile = {
+export const aeronautMissile = {
     PARENT: "missile",
-    GUNS: Class.rocketeerMissile.GUNS,
+    GUNS: rocketeerMissile.GUNS,
     TURRETS: [
         {
             TYPE: "aeronautMissileTurret",
@@ -492,7 +495,7 @@ Class.aeronautMissile = {
         }
     ]
 };
-Class.sentinelMissile = {
+export const sentinelMissile = {
     PARENT: "bullet",
     LABEL: "Missile",
     INDEPENDENT: true,
@@ -528,14 +531,14 @@ Class.sentinelMissile = {
         }
     ]
 };
-Class.kronosMissile = {
+export const kronosMissile = {
     PARENT: "missile",
     GUNS: [
         {
             POSITION: [4, 6, 1.6, 13, 0, 90, 0.5],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.trap, g.lowPower, {reload: 2, speed: 1.3, maxSpeed: 1.3, range: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.lowPower, { reload: 2, speed: 1.3, maxSpeed: 1.3, range: 0.5 }]),
                 TYPE: ["trap", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "trap"
             }
@@ -543,7 +546,7 @@ Class.kronosMissile = {
             POSITION: [4, 6, 1.6, 13, 0, -90, 0.5],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.trap, g.lowPower, {reload: 2, speed: 1.3, maxSpeed: 1.3, range: 0.5}]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.lowPower, { reload: 2, speed: 1.3, maxSpeed: 1.3, range: 0.5 }]),
                 TYPE: ["trap", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "trap"
             }
@@ -551,7 +554,7 @@ Class.kronosMissile = {
             POSITION: [14, 6, 1, 0, -2, 150, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {speed: 1.3, maxSpeed: 1.3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { speed: 1.3, maxSpeed: 1.3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster"
             }
@@ -559,7 +562,7 @@ Class.kronosMissile = {
             POSITION: [14, 6, 1, 0, 2, 210, 0],
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, {speed: 1.3, maxSpeed: 1.3}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.lowPower, { speed: 1.3, maxSpeed: 1.3 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
                 STAT_CALCULATOR: "thruster"
             }
@@ -570,7 +573,7 @@ Class.kronosMissile = {
         }
     ]
 };
-Class.autoSmasherMissile = {
+export const autoSmasherMissile = {
     PARENT: "missile",
     HITS_OWN_TYPE: "never",
     GUNS: [],
@@ -586,31 +589,31 @@ Class.autoSmasherMissile = {
 };
 
 // Healer Projectiles
-Class.healerBullet = {
+export const healerBullet = {
     PARENT: "bullet",
     HITS_OWN_TYPE: "push",
     BODY: {
-        PENETRATION: Class.bullet.BODY.PENETRATION,
-        SPEED: Class.bullet.BODY.SPEED,
-        RANGE: Class.bullet.BODY.RANGE,
-        DENSITY: Class.bullet.BODY.DENSITY,
-        HEALTH: Class.bullet.BODY.HEALTH,
-        DAMAGE: Class.bullet.BODY.DAMAGE + 20,
-        PUSHABILITY: Class.bullet.BODY.PENETRATION
+        PENETRATION: generics.bullet.BODY.PENETRATION,
+        SPEED: generics.bullet.BODY.SPEED,
+        RANGE: generics.bullet.BODY.RANGE,
+        DENSITY: generics.bullet.BODY.DENSITY,
+        HEALTH: generics.bullet.BODY.HEALTH,
+        DAMAGE: generics.bullet.BODY.DAMAGE + 20,
+        PUSHABILITY: generics.bullet.BODY.PENETRATION
     },
     HEALER: true
 };
-Class.healerSatellite = {
+export const healerSatellite = {
     PARENT: "satellite",
     HITS_OWN_TYPE: "push",
     BODY: {
-        PENETRATION: Class.satellite.BODY.PENETRATION,
-        SPEED: Class.satellite.BODY.SPEED,
-        RANGE: Class.satellite.BODY.RANGE,
-        DENSITY: Class.satellite.BODY.DENSITY,
-        HEALTH: Class.satellite.BODY.HEALTH,
-        DAMAGE: Class.satellite.BODY.DAMAGE + 20,
-        PUSHABILITY: Class.satellite.BODY.PENETRATION
+        PENETRATION: generics.satellite.BODY.PENETRATION,
+        SPEED: generics.satellite.BODY.SPEED,
+        RANGE: generics.satellite.BODY.RANGE,
+        DENSITY: generics.satellite.BODY.DENSITY,
+        HEALTH: generics.satellite.BODY.HEALTH,
+        DAMAGE: generics.satellite.BODY.DAMAGE + 20,
+        PUSHABILITY: generics.satellite.BODY.PENETRATION
     },
     HEALER: true,
     TURRETS: [
@@ -623,14 +626,14 @@ Class.healerSatellite = {
         }
     ]
 };
-Class.healerSanctuaryBullet = {
+export const healerSanctuaryBullet = {
     PARENT: "healerBullet",
     HITS_OWN_TYPE: "never"
 };
 
 // Drones
-Class.bigBall = {PARENT: "drone", SHAPE: 8};
-Class.sunchip = {
+export const bigBall = { PARENT: "drone", SHAPE: 8 };
+export const sunchip = {
     PARENT: "drone",
     SHAPE: 4,
     NECRO: [4],
@@ -644,21 +647,28 @@ Class.sunchip = {
     },
     DRAW_HEALTH: false
 };
-Class.eggchip = {PARENT: "sunchip", NECRO: [0], SHAPE: 0};
-Class.pentachip = {PARENT: "sunchip", NECRO: [5], SHAPE: 5};
+export const eggchip = {
+    PARENT: "sunchip",
+    REFERENCE_KEY: "eggchip",
+    NECRO: [0],
+    SHAPE: 0
+};
+export const pentachip = {
+    PARENT: "sunchip",
+    REFERENCE_KEY: "pentachip",
+    NECRO: [5],
+    SHAPE: 5
+};
 
 // Mystical Drones
-Class.summonerDrone = {PARENT: "sunchip", NECRO: false};
-Class.sorcererDrone = {...Class.summonerDrone, SHAPE: 0};
-Class.enchantressDrone = {...Class.summonerDrone, SHAPE: 3};
-Class.exorcistorDrone = {...Class.summonerDrone, SHAPE: 5};
-Class.shamanDrone = {...Class.summonerDrone, SHAPE: 6};
-Class.sangomaDrone = {...Class.summonerDrone, SHAPE: 7};
-Class.preacherDrone = {...Class.summonerDrone, SHAPE: 8};
-Class.herbalistDrone = {...Class.summonerDrone, SHAPE: 9};
+export const summonerDrone = { PARENT: "sunchip", NECRO: false };
+export const sorcererDrone = { ...summonerDrone, SHAPE: 0 };
+export const enchantressDrone = { ...summonerDrone, SHAPE: 3 };
+export const exorcistorDrone = { ...summonerDrone, SHAPE: 5 };
+export const shamanDrone = { ...summonerDrone, SHAPE: 6 };
 
 // Minions
-Class.genericMinion = {
+export const genericMinion = {
     PARENT: "genericTank",
     LABEL: "Minion",
     TYPE: "minion",
@@ -689,8 +699,9 @@ Class.genericMinion = {
         "hangOutNearMaster"
     ]
 };
-Class.minion = {
+export const minion = {
     PARENT: "genericMinion",
+    REFERENCE_KEY: "minion",
     GUNS: [
         {
             POSITION: {
@@ -705,9 +716,10 @@ Class.minion = {
         }
     ]
 };
-Class.tinyMinion = {
+export const tinyMinion = {
     PARENT: "minion",
     LABEL: "Swarm Minion",
+    REFERENCE_KEY: "tinyMinion",
     ACCEPTS_SCORE: false,
     SHAPE: 0,
     MOTION_TYPE: "swarm",
@@ -723,7 +735,7 @@ Class.tinyMinion = {
         PUSHABILITY: 0.5,
         FOV: 1.5
     },
-    AI: {BLIND: true},
+    AI: { BLIND: true },
     GUNS: [
         {
             POSITION: [17, 9, 1, 0, 0, 0, 0],
@@ -731,15 +743,16 @@ Class.tinyMinion = {
                 SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.lowPower]),
                 WAIT_TO_CYCLE: true,
                 TYPE: "bullet"
-            } 
+            }
         }
     ],
     DIE_AT_RANGE: true,
     BUFF_VS_FOOD: true
 };
-Class.megaMinion = {
+export const megaMinion = {
     PARENT: "minion",
     LABEL: "Mega Minion",
+    REFERENCE_KEY: "megaMinion",
     BODY: {
         FOV: 0.5,
         SPEED: 3,
@@ -762,7 +775,7 @@ Class.megaMinion = {
         }
     ]
 };
-Class.desmosMinion = {
+export const desmosMinion = {
     PARENT: "minion",
     GUNS: [
         {
@@ -773,7 +786,7 @@ Class.desmosMinion = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.desmos]),
-                TYPE: ["bullet", {CONTROLLERS: ["snake"]}]
+                TYPE: ["bullet", { CONTROLLERS: ["snake"] }]
             }
         },
         ...weaponMirror({
@@ -788,19 +801,19 @@ Class.desmosMinion = {
         })
     ]
 };
-Class.wranglerMinion = {
+export const wranglerMinion = {
     PARENT: "minion",
     ON: [
         {
             event: "tick",
-            handler: ({body}) => {
+            handler: ({ body }) => {
                 const numOfSegments = 2;
                 const segmentClass = "genericEntity";
 
                 body.store.snakeSegments ??= [];
 
                 for (let i = body.store.snakeSegments.length; i < numOfSegments; i++) {
-                    let seg = new Entity(body, body);
+                    const seg = new Entity(body, body);
                     //seg.health = body.health;
                     //seg.shield = body.shield;
                     seg.master = body;
@@ -812,13 +825,13 @@ Class.wranglerMinion = {
                 body.store.snakeSegments = body.store.snakeSegments.filter((x) => !x.isDead());
                 let previous = body;
                 const children = body.store.snakeSegments;
-            
+
                 for (const child of children) {
                     const dx = child.x - previous.x;
                     const dy = child.y - previous.y;
                     const distance = Math.hypot(dx, dy) || 1; // /0 possible ig
                     const factor = (child.size + previous.size) * 1 / distance;
-        
+
                     child.x = previous.x + dx * factor;
                     child.y = previous.y + dy * factor;
                     child.velocity.x = 0; // No natural move!
@@ -832,7 +845,7 @@ Class.wranglerMinion = {
 };
 
 // Satellites
-Class.satellite_old = {
+export const satellite_old = {
     PARENT: "satellite",
     TURRETS: [
         {
@@ -841,28 +854,28 @@ Class.satellite_old = {
         }
     ]
 };
-Class.squareSatellite = { PARENT: "satellite", SHAPE: 4 };
+export const squareSatellite = { PARENT: "satellite", SHAPE: 4 };
 
 // Traps
-Class.autoTrap = makeAuto("trap", "Auto-Trap", {type: "droneAutoTurret"}); //sorta counts
-Class.satelliteTrap = {
+export const autoTrap = makeAuto(tanks.trap, "Auto-Trap", { type: "droneAutoTurret" }); //sorta counts
+export const satelliteTrap = {
     PARENT: "trap",
     ANGLE: 60,
     CONTROLLERS: ["whirlwind"],
     HAS_NO_RECOIL: true,
     AI: {
-        SPEED: 2 
+        SPEED: 2
     },
-    GUNS: (() => { 
-        let output = [];
+    GUNS: (() => {
+        const output = [];
         for (let i = 0; i < 3; i++) {
             output.push({
-                POSITION: {WIDTH: 16, LENGTH: 1, DELAY: 0},
+                POSITION: { WIDTH: 16, LENGTH: 1, DELAY: 0 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.satellite, {reload: 0}]), 
-                    TYPE: ["satellite", {ANGLE: i * 120, INDEPENDENT: true}], 
-                    MAX_CHILDREN: 1,   
-                    AUTOFIRE: true,  
+                    SHOOT_SETTINGS: combineStats([g.satellite, { reload: 0 }]),
+                    TYPE: ["satellite", { ANGLE: i * 120, INDEPENDENT: true }],
+                    MAX_CHILDREN: 1,
+                    AUTOFIRE: true,
                     SYNCS_SKILLS: false,
                     WAIT_TO_CYCLE: true,
                     ALPHA: 0
@@ -872,7 +885,7 @@ Class.satelliteTrap = {
         return output;
     })()
 };
-Class.setTrap = {
+export const setTrap = {
     PARENT: "trap",
     LABEL: "Set Trap",
     SHAPE: -4,
@@ -883,7 +896,7 @@ Class.setTrap = {
         DENSITY: 5
     }
 };
-Class.unsetTrap = {
+export const unsetTrap = {
     PARENT: "trap",
     LABEL: "Set Trap",
     SHAPE: -4,
@@ -893,7 +906,7 @@ Class.unsetTrap = {
         DENSITY: 5
     }
 };
-Class.assemblent = {
+export const assemblent = {
     PARENT: "setTrap",
     LABEL: "Assemblent",
     BODY: {
@@ -910,7 +923,7 @@ Class.assemblent = {
     ],
     HITS_OWN_TYPE: "assembler"
 };
-Class.boomerang = {
+export const boomerang = {
     PARENT: "trap",
     LABEL: "Boomerang",
     CONTROLLERS: ["boomerang"],
@@ -922,17 +935,17 @@ Class.boomerang = {
         RANGE: 120
     }
 };
-Class.shotTrapBox = {
+export const shotTrapBox = {
     PARENT: "unsetTrap",
     MOTION_TYPE: "glide"
 };
-Class.oroborosTrapSegment = {
+export const oroborosTrapSegment = {
     PARENT: "unsetTrap",
     COLOR: "mirror",
     DIE_AT_RANGE: false,
     CLEAR_ON_MASTER_UPGRADE: true
 };
-Class.oroborosTrap = {
+export const oroborosTrap = {
     PARENT: "unsetTrap",
     ON: [
         {
@@ -944,7 +957,7 @@ Class.oroborosTrap = {
                 body.store.snakeSegments ??= [];
 
                 for (let i = body.store.snakeSegments.length; i < numOfSegments; i++) {
-                    let seg = new Entity(body, body);
+                    const seg = new Entity(body, body);
                     seg.define(segmentClass);
                     seg.master = body;
                     seg.source = body;
@@ -962,13 +975,13 @@ Class.oroborosTrap = {
                 body.store.snakeSegments = body.store.snakeSegments.filter((x) => !x.isDead());
                 let previous = body;
                 const children = body.store.snakeSegments;
-            
+
                 for (const child of children) {
                     const dx = child.x - previous.x;
                     const dy = child.y - previous.y;
                     const distance = Math.hypot(dx, dy) || 1; // /0 possible ig
                     const factor = (child.size + previous.size) * 1 / distance;
-        
+
                     child.x = previous.x + dx * factor;
                     child.y = previous.y + dy * factor;
                     child.velocity.x = 0; // No natural move!
@@ -980,7 +993,7 @@ Class.oroborosTrap = {
         }
     ]
 };
-Class.beemanTrap = {
+export const beemanTrap = {
     PARENT: "setTrap",
     SHAPE: 9,
     INDEPENDENT: true,
@@ -998,7 +1011,7 @@ Class.beemanTrap = {
 };
 
 // Pillboxes
-Class.pillbox = {
+export const pillbox = {
     PARENT: "setTrap",
     LABEL: "Pillbox",
     INDEPENDENT: true,
@@ -1010,7 +1023,7 @@ Class.pillbox = {
         }
     ]
 };
-Class.legionaryPillbox = {
+export const legionaryPillbox = {
     PARENT: "unsetTrap",
     LABEL: "Pillbox",
     BODY: {
@@ -1025,7 +1038,7 @@ Class.legionaryPillbox = {
         }
     ]
 };
-Class.unsetPillbox = {
+export const unsetPillbox = {
     PARENT: "unsetTrap",
     LABEL: "Pillbox",
     INDEPENDENT: true,
@@ -1037,7 +1050,7 @@ Class.unsetPillbox = {
         }
     ]
 };
-Class.medkit = {
+export const medkit = {
     PARENT: "trap",
     LABEL: "Medkit",
     SHAPE: -6,
@@ -1062,46 +1075,46 @@ Class.medkit = {
 };
 
 // Swarms
-Class.bee = {
+export const bee = {
     PARENT: "swarm",
     PERSISTS_AFTER_DEATH: true,
     SHAPE: 4,
     LABEL: "Drone",
     HITS_OWN_TYPE: "hardWithBuffer"
 };
-Class.baseSwarmTurret_swarm = {
+export const baseSwarmTurret_swarm = {
     PARENT: "swarm",
     MOTION_TYPE: ["swarm", { turnVelocity: 10 }],
     AI: { IGNORE_SHAPES: true },
     BODY: {
-        ACCELERATION: Class.swarm.BODY.ACCELERATION,
-        PENETRATION: Class.swarm.BODY.PENETRATION,
-        HEALTH: Class.swarm.BODY.HEALTH,
-        DAMAGE: Class.swarm.BODY.DAMAGE,
-        SPEED: Class.swarm.BODY.SPEED,
-        RESIST: Class.swarm.BODY.RESIST,
+        ACCELERATION: generics.swarm.BODY.ACCELERATION,
+        PENETRATION: generics.swarm.BODY.PENETRATION,
+        HEALTH: generics.swarm.BODY.HEALTH,
+        DAMAGE: generics.swarm.BODY.DAMAGE,
+        SPEED: generics.swarm.BODY.SPEED,
+        RESIST: generics.swarm.BODY.RESIST,
         RANGE: 345,
-        DENSITY: Class.swarm.BODY.DENSITY,
-        PUSHABILITY: Class.swarm.BODY.PUSHABILITY,
+        DENSITY: generics.swarm.BODY.DENSITY,
+        PUSHABILITY: generics.swarm.BODY.PUSHABILITY,
         FOV: 1.7,
         KNOCKBACK: 15
     }
 };
-Class.homingBullet = {
+export const homingBullet = {
     PARENT: "bullet",
     LABEL: "Homing Bullet",
     MOTION_TYPE: "swarm",
     FACING_TYPE: "smoothWithMotion",
     CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal"]
 };
-Class.autoHomingBullet = {
+export const autoHomingBullet = {
     PARENT: "homingBullet",
     AI: {
         FARMER: true
     },
     INDEPENDENT: true
 };
-Class.splitterBullet = {
+export const splitterBullet = {
     PARENT: "bullet",
     INDEPENDENT: true,
     GUNS: [
@@ -1140,7 +1153,7 @@ Class.splitterBullet = {
         }
     ]
 };
-Class.superSplitterBullet = {
+export const superSplitterBullet = {
     PARENT: "bullet",
     INDEPENDENT: true,
     GUNS: [
@@ -1192,7 +1205,7 @@ const averageMinionStats = {
         SPEED: 1.8,
         ACCELERATION: 0.5
     },
-    AI: {BLIND: true},
+    AI: { BLIND: true },
     CLEAR_ON_MASTER_UPGRADE: true,
     GIVE_KILL_MESSAGE: false,
     CONTROLLERS: [
@@ -1203,7 +1216,7 @@ const averageMinionStats = {
     ],
     TURRETS: [] // for some reason DRAW_HEALTH and NAME will not work without this
 };
-Class.average4tdmScoreOctoTank = {
+export const average4tdmScoreOctoTank = {
     PARENT: "genericTank",
     NAME: "- (◉) 🛧 ĐZY ツ 〜 ⛵︎", // couldn't find the original plane and ship symbols
     DANGER: 7,
@@ -1211,7 +1224,7 @@ Class.average4tdmScoreOctoTank = {
     FACING_TYPE: "spin",
     LABEL: "Octo Tank",
     GUNS: weaponArray([
-    // Must be kept like this to preserve visual layering
+        // Must be kept like this to preserve visual layering
         {
             POSITION: {
                 LENGTH: 18,
@@ -1238,7 +1251,7 @@ Class.average4tdmScoreOctoTank = {
         }
     ], 4)
 };
-Class.average4tdmScoreSpike = {
+export const average4tdmScoreSpike = {
     PARENT: "genericSmasher",
     LABEL: "Spike",
     DANGER: 7,
@@ -1249,11 +1262,11 @@ Class.average4tdmScoreSpike = {
     },
     ...averageMinionStats,
     TURRETS: weaponArray([{
-        TYPE: ["triangleHat_spin", {COLOR: "black"}],
-        POSITION: {SIZE: 18}
+        TYPE: ["triangleHat_spin", { COLOR: "black" }],
+        POSITION: { SIZE: 18 }
     }], 4)
 };
-Class.average4tdmScoreCyclone = {
+export const average4tdmScoreCyclone = {
     PARENT: "genericTank",
     LABEL: "Cyclone",
     DANGER: 7,
@@ -1313,7 +1326,7 @@ Class.average4tdmScoreCyclone = {
         }
     ], 3)
 };
-Class.average4tdmScorePentaShot = {
+export const average4tdmScorePentaShot = {
     PARENT: "genericTank",
     LABEL: "Penta Shot",
     DANGER: 7,
@@ -1361,12 +1374,12 @@ Class.average4tdmScorePentaShot = {
         }
     ]
 };
-Class.averageL39HuntOctoTank = {
+export const averageL39HuntOctoTank = {
     PARENT: "average4tdmScoreOctoTank",
     NAME: "[L-39]",
     TURRETS: [] // need to reapply for it to work again
 };
-Class.averageL39HuntSidewinder = {
+export const averageL39HuntSidewinder = {
     PARENT: "genericTank",
     LABEL: "Sidewinder",
     NAME: "[L-39]",
@@ -1400,7 +1413,7 @@ Class.averageL39HuntSidewinder = {
         }
     ]
 };
-Class.averageL39HuntMegaSmasher = {
+export const averageL39HuntMegaSmasher = {
     PARENT: "genericSmasher",
     LABEL: "Mega-Smasher",
     NAME: "Salt",
@@ -1412,12 +1425,12 @@ Class.averageL39HuntMegaSmasher = {
     ...averageMinionStats,
     TURRETS: [
         {
-            TYPE: ["hexagonHat_spin", {COLOR: "black"}],
+            TYPE: ["hexagonHat_spin", { COLOR: "black" }],
             POSITION: { SIZE: 25 }
         }
     ]
 };
-Class.averageL39HuntSeptaTrapper = {
+export const averageL39HuntSeptaTrapper = {
     PARENT: "genericTank",
     LABEL: "Septa-Trapper",
     DANGER: 7,
@@ -1521,10 +1534,10 @@ Class.averageL39HuntSeptaTrapper = {
                     AUTOFIRE: true
                 }
             }
-        ], {delayOverflow: true})
+        ], { delayOverflow: true })
     ]
 };
-Class.averageL39HuntSurfer = {
+export const averageL39HuntSurfer = {
     PARENT: "genericTank",
     LABEL: "Surfer",
     BODY: {

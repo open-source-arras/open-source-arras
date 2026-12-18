@@ -1,19 +1,20 @@
 # Active Developers
 - `TGS`: Current Project Owner, Creator of `aps-template` (original OSA)\
+- `AE0Hello`: Former Project Owner, Mobile Controls, Daily Tanks, In-Game UI\
 - `Dogeiscut`: TODO\
+- `Taureon`: Founder of `aps-plus-plus` (pre-rewrite OSA), Major Refactoring\
 - `Toothless`: TODO\
 - `ZyraFAQ`: Overall accuracy improvements, Skins\
 
 # Former Developers
-- `AE0Hello`: Former Project Owner, Mobile Controls, Daily Tanks, In-Game UI\
 - `Frostbyte`: Split upgrades, Dreadnoughts (V1 + V2 + V2AR)\
 - `Helena`: March Madness\
-- `Taureon`: Founder of `aps-plus-plus` (pre-rewrite OSA), Major Refactoring\
 - `Trioplane`: TODO\
 
 # Notable Contributors
 - `Anguisj`: Oroboros\
 - `DenisC!!!`: Hexagonal Grid, Growth Curve, 3D and 4D shapes\
+- `Dolan the Protogen`: Arms Race content, Meme tanks, Team Walls, Labyrinth\
 - `DRGNBOY`: Segmented 3D/4D shape colours\
 - `Excel`: Clan Wars\
 - `funny0_0`: More Maze Generations, Shiny Tanks, SVG Shapes, Kill Bars\

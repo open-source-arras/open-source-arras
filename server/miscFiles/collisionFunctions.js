@@ -1,12 +1,20 @@
+import { gameManager } from "../game.js";
+import { getRealSizeLazy } from "../game/entities/subFunctions.js";
+import { Vector } from "../game/entities/vector.js";
+import { clamp, getDistance } from "../lib/util.js";
+import { Config } from "../loaders/global.js";
+
 function simplecollide(my, n) {
     // Cache values to avoid redundant calculations
-    const dx = my.x - n.x, dy = my.y - n.y;
+    const dx = my.x - n.x;
+    const dy = my.y - n.y;
     const dist = Math.hypot(dx, dy);
-    const difference = (1 + dist / 2) * global.gameManager.runSpeed;
+    const difference = (1 + dist / 2) * gameManager.runSpeed;
     const pushability1 = my.intangibility ? 1 : my.pushability;
     const pushability2 = n.intangibility ? 1 : n.pushability;
     const factor = pushability1 / (pushability2 + 0.3) * 0.05 / difference;
-    const fx = dx * factor, fy = dy * factor;
+    const fx = dx * factor;
+    const fy = dy * factor;
     my.accel.x += fx;
     my.accel.y += fy;
     n.accel.x -= fx;
@@ -15,31 +23,40 @@ function simplecollide(my, n) {
 
 function firmcollide(my, n, buffer = 0) {
     // Cache positions and motions
-    const mx = my.x + my.xMotion, myy = my.y + my.yMotion;
-    const nx = n.x + n.xMotion, ny = n.y + n.yMotion;
-    const dx = nx - mx, dy = ny - myy;
+    const mx = my.x + my.xMotion;
+    const myy = my.y + my.yMotion;
+    const nx = n.x + n.xMotion;
+    const ny = n.y + n.yMotion;
+    const dx = nx - mx;
+    const dy = ny - myy;
     const distSq = dx * dx + dy * dy;
-    if (distSq === 0) return; // Prevent divide-by-zero
+    if (distSq === 0) {
+        return;
+    } // Prevent divide-by-zero
 
     const totalSize = my.realSize + n.realSize;
     const bufferLimit = totalSize + buffer;
     if (buffer > 0 && distSq <= bufferLimit * bufferLimit) {
         const dist = Math.sqrt(distSq);
         const factor = ((my.acceleration + n.acceleration) * (bufferLimit - dist)) /
-            (buffer * global.gameManager.runSpeed * dist);
-        const accelX = dx * factor, accelY = dy * factor;
+            (buffer * gameManager.runSpeed * dist);
+        const accelX = dx * factor;
+        const accelY = dy * factor;
         my.accel.x -= accelX;
         my.accel.y -= accelY;
         n.accel.x += accelX;
         n.accel.y += accelY;
     }
-    if (distSq > totalSize * totalSize) return;
+    if (distSq > totalSize * totalSize) {
+        return;
+    }
 
     const dist = Math.sqrt(distSq);
     const overlap = totalSize - dist;
     const iterations = Math.min(20, (overlap * 20) | 0);
-    const factor = 0.01 * iterations / (dist * global.gameManager.runSpeed);
-    const adjustX = dx * factor, adjustY = dy * factor;
+    const factor = 0.01 * iterations / (dist * gameManager.runSpeed);
+    const adjustX = dx * factor;
+    const adjustY = dy * factor;
 
     const mySpeed = Math.hypot(my.velocity.x, my.velocity.y);
     const nSpeed = Math.hypot(n.velocity.x, n.velocity.y);
@@ -60,7 +77,9 @@ function firmcollide(my, n, buffer = 0) {
         const nx = dx / dist;
         const ny = dy / dist;
         const dot = my.velocity.x * nx + my.velocity.y * ny;
-        if (dist === 0) return;
+        if (dist === 0) {
+            return;
+        }
         const dot2 = n.velocity.x * (-nx) + n.velocity.y * (-ny);
         my.velocity.x = (my.velocity.x - 2 * dot * nx) * bounceFactor;
         my.velocity.y = (my.velocity.y - 2 * dot * ny) * bounceFactor;
@@ -78,18 +97,20 @@ function firmcollidehard(my, n, buffer = 0) {
         x: n.x + n.xMotion,
         y: n.y + n.yMotion
     };
-    let dist = util.getDistance(item1, item2);
-    let s1 = Math.max(my.velocity.length, my.topSpeed);
-    let s2 = Math.max(n.velocity.length, n.topSpeed);
-    let strike1, strike2;
+    let dist = getDistance(item1, item2);
+    const s1 = Math.max(my.velocity.length, my.topSpeed);
+    const s2 = Math.max(n.velocity.length, n.topSpeed);
+    let strike1;
+    let strike2;
     if (buffer > 0 && dist <= my.realSize + n.realSize + buffer) {
-        let repel = (my.acceleration + n.acceleration) * (my.realSize + n.realSize + buffer - dist) / buffer / Config.runSpeed;
+        const repel = (my.acceleration + n.acceleration) * (my.realSize + n.realSize + buffer - dist) / buffer / Config.runSpeed;
         my.accel.x += repel * (item1.x - item2.x) / dist;
         my.accel.y += repel * (item1.y - item2.y) / dist;
         n.accel.x -= repel * (item1.x - item2.x) / dist;
         n.accel.y -= repel * (item1.y - item2.y) / dist;
     }
-    let cycles = 0; while (dist <= my.realSize + n.realSize && !(strike1 && strike2) && cycles < 150) {
+    let cycles = 0;
+    while (dist <= my.realSize + n.realSize && !(strike1 && strike2) && cycles < 150) {
         cycles += 1;
         strike1 = false;
         strike2 = false;
@@ -113,13 +134,14 @@ function firmcollidehard(my, n, buffer = 0) {
             x: n.x + n.xMotion,
             y: n.y + n.yMotion
         };
-        dist = util.getDistance(item1, item2);
+        dist = getDistance(item1, item2);
     }
 }
 
 function reflectcollide(wall, bounce) {
     // Use cached values and avoid repeated Math.sqrt
-    const dx = wall.x - bounce.x, dy = wall.y - bounce.y;
+    const dx = wall.x - bounce.x;
+    const dy = wall.y - bounce.y;
     const dist = Math.hypot(dx, dy);
     const difference = wall.size + bounce.size - dist;
     if (difference > 0) {
@@ -132,40 +154,42 @@ function reflectcollide(wall, bounce) {
 }
 
 function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
-    let tock = Math.min(my.stepRemaining, n.stepRemaining),
-        combinedRadius = n.size + my.size,
-        motion = {
-            _me: new Vector(my.xMotion, my.yMotion),
-            _n: new Vector(n.xMotion, n.yMotion)
-        },
-        delta = new Vector(
-            tock * (motion._me.x - motion._n.x),
-            tock * (motion._me.y - motion._n.y)
-        ),
-        difference = new Vector(my.x - n.x, my.y - n.y),
-        direction = new Vector((n.x - my.x) / difference.length, (n.y - my.y) / difference.length),
-        component = Math.max(0, direction.x * delta.x + direction.y * delta.y);
+    const tock = Math.min(my.stepRemaining, n.stepRemaining);
+    const combinedRadius = n.size + my.size;
+    const motion = {
+        _me: new Vector(my.xMotion, my.yMotion),
+        _n: new Vector(n.xMotion, n.yMotion)
+    };
+    const delta = new Vector(
+        tock * (motion._me.x - motion._n.x),
+        tock * (motion._me.y - motion._n.y)
+    );
+    let difference = new Vector(my.x - n.x, my.y - n.y);
+    let direction = new Vector((n.x - my.x) / difference.length, (n.y - my.y) / difference.length);
+    let component = Math.max(0, direction.x * delta.x + direction.y * delta.y);
 
     // radius check
-    if (component < difference.length - combinedRadius) return;
+    if (component < difference.length - combinedRadius) {
+        return;
+    }
 
     // A more complex check
-    let goahead = false,
-        tmin = 1 - tock,
-        tmax = 1,
-        deltaLengthSquared = delta.lengthSquared,
-        B = 2 * delta.x * difference.x + 2 * delta.y * difference.y,
-        C = difference.lengthSquared - combinedRadius ** 2,
-        det = B ** 2 - (4 * deltaLengthSquared * C),
-        t;
+    let goahead = false;
+    let t;
+    const tmin = 1 - tock;
+    const tmax = 1;
+    const deltaLengthSquared = delta.lengthSquared;
+    const B = 2 * delta.x * difference.x + 2 * delta.y * difference.y;
+    const C = difference.lengthSquared - combinedRadius ** 2;
+    const det = B ** 2 - (4 * deltaLengthSquared * C);
     if (!deltaLengthSquared || det < 0 || C < 0) { // This shall catch mathematical errors
         t = 0;
         if (C < 0) { // We have already hit without moving
             goahead = true;
         }
     } else {
-        let t1 = (-B - Math.sqrt(det)) / (2 * deltaLengthSquared),
-            t2 = (-B + Math.sqrt(det)) / (2 * deltaLengthSquared);
+        const t1 = (-B - Math.sqrt(det)) / (2 * deltaLengthSquared);
+        const t2 = (-B + Math.sqrt(det)) / (2 * deltaLengthSquared);
         if (t1 < tmin || t1 > tmax) { // 1 is out of range
             if (t2 < tmin || t2 > tmax) { // 2 is out of range;
                 t = false;
@@ -184,7 +208,9 @@ function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
         }
     }
 
-    if (!goahead) return;
+    if (!goahead) {
+        return;
+    }
     /********* PROCEED ********/
 
     // Add to record
@@ -203,41 +229,40 @@ function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
         component = Math.max(0, direction.x * delta.x + direction.y * delta.y);
     }
 
-    let componentNorm = component / delta.length;
-    let reductionFactor = 1,
-        deathFactor = {
-            _me: 1,
-            _n: 1
+    const componentNorm = component / delta.length;
+    const deathFactor = {
+        _me: 1,
+        _n: 1
+    };
+    const accelerationFactor = (delta.length) ? (
+        (combinedRadius / 4) / (Math.floor(combinedRadius / delta.length) + 1)
+    ) : (
+        0.001
+    );
+    const depth = {
+        _me: clamp((combinedRadius - difference.length) / (2 * my.size), 0, 1), //1: I am totally within it
+        _n: clamp((combinedRadius - difference.length) / (2 * n.size), 0, 1) //1: It is totally within me
+    };
+    const combinedDepth = {
+        up: depth._me * depth._n,
+        down: (1 - depth._me) * (1 - depth._n)
+    };
+    const pen = {
+        _me: {
+            sqr: Math.pow(my.penetration, 2),
+            sqrt: Math.sqrt(my.penetration)
         },
-        accelerationFactor = (delta.length) ? (
-            (combinedRadius / 4) / (Math.floor(combinedRadius / delta.length) + 1)
-        ) : (
-            0.001
-        ),
-        depth = {
-            _me: util.clamp((combinedRadius - difference.length) / (2 * my.size), 0, 1), //1: I am totally within it
-            _n: util.clamp((combinedRadius - difference.length) / (2 * n.size), 0, 1) //1: It is totally within me
-        },
-        combinedDepth = {
-            up: depth._me * depth._n,
-            down: (1 - depth._me) * (1 - depth._n)
-        },
-        pen = {
-            _me: {
-                sqr: Math.pow(my.penetration, 2),
-                sqrt: Math.sqrt(my.penetration)
-            },
-            _n: {
-                sqr: Math.pow(n.penetration, 2),
-                sqrt: Math.sqrt(n.penetration)
-            }
-        },
-        savedHealthRatio = {
-            _me: my.health.ratio,
-            _n: n.health.ratio
-        };
+        _n: {
+            sqr: Math.pow(n.penetration, 2),
+            sqrt: Math.sqrt(n.penetration)
+        }
+    };
+    const savedHealthRatio = {
+        _me: my.health.ratio,
+        _n: n.health.ratio
+    };
     if (doDamage) {
-        let speedFactor = { // Avoid NaNs and infinities
+        const speedFactor = { // Avoid NaNs and infinities
             _me: my.maxSpeed ? Math.pow(motion._me.length / my.maxSpeed, 0.25) : 1,
             _n: n.maxSpeed ? Math.pow(motion._n.length / n.maxSpeed, 0.25) : 1
         };
@@ -250,11 +275,11 @@ function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
         }
         if (!bail && !my.invuln && !n.invuln) {
             // Calculate base damage
-            let resistDiff = my.health.resist - n.health.resist,
-                damage = {
-                    _me: Config.damage_multiplier * my.damage * (1 + resistDiff) * (1 + n.heteroMultiplier  * (my.settings.damageClass === n.settings.damageClass)) * ((my.settings.buffVsFood && n.settings.damageType === 1) ? 3 : 1) * my.damageMultiplier() * Math.min(2, Math.max(speedFactor._me, 1) * speedFactor._me),
-                    _n:  Config.damage_multiplier * n.damage  * (1 - resistDiff) * (1 + my.heteroMultiplier * (my.settings.damageClass === n.settings.damageClass)) * ((n.settings.buffVsFood && my.settings.damageType === 1) ? 3 : 1) * n.damageMultiplier()  * Math.min(2, Math.max(speedFactor._n, 1) * speedFactor._n)
-                };
+            const resistDiff = my.health.resist - n.health.resist;
+            const damage = {
+                _me: Config.damage_multiplier * my.damage * (1 + resistDiff) * (1 + n.heteroMultiplier  * (my.settings.damageClass === n.settings.damageClass)) * ((my.settings.buffVsFood && n.settings.damageType === 1) ? 3 : 1) * my.damageMultiplier() * Math.min(2, Math.max(speedFactor._me, 1) * speedFactor._me),
+                _n:  Config.damage_multiplier * n.damage  * (1 - resistDiff) * (1 + my.heteroMultiplier * (my.settings.damageClass === n.settings.damageClass)) * ((n.settings.buffVsFood && my.settings.damageType === 1) ? 3 : 1) * n.damageMultiplier()  * Math.min(2, Math.max(speedFactor._n, 1) * speedFactor._n)
+            };
             // Advanced damage calculations
             if (my.settings.ratioEffects) {
                 damage._me *= Math.min(1, Math.pow(Math.max(my.health.ratio, my.shield.ratio), 1 / my.penetration));
@@ -275,7 +300,7 @@ function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
                     (1 + pen._me.sqrt * depth._me - depth._me) / pen._me.sqrt;
             }
             // Find out if you'll die in this cycle, and if so how much damage you are able to do to the other target
-            let damageToApply = {
+            const damageToApply = {
                 _me: damage._me,
                 _n: damage._n
             };
@@ -292,7 +317,6 @@ function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
             if (deathFactor._me < 1 && deathFactor._n < 1 && my.isPlayer && n.isPlayer) {
                 my.spared = n.spared = true;
             }
-            reductionFactor = Math.min(deathFactor._me, deathFactor._n);
             // Now apply it
             // my.damageReceived += damage._n * deathFactor._n;
             // n.damageReceived += damage._me * deathFactor._me;
@@ -300,15 +324,19 @@ function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
             const __n = damage._me * deathFactor._me;
             my.damageReceived += __my * Number(__my > 0
                 ? my.team != n.team
-                : !!n.healer && n.team == my.team && my.type == "tank" && n.master.id != my.id);
+                : Boolean(n.healer) && n.team == my.team && my.type == "tank" && n.master.id != my.id);
             n.damageReceived += __n * Number(__n > 0
                 ? my.team != n.team
-                : !!my.healer && n.team == my.team && n.type == "tank" && my.master.id != n.id);
+                : Boolean(my.healer) && n.team == my.team && n.type == "tank" && my.master.id != n.id);
         }
     }
     // Exit if healer (healers don't push on collide)
-    if (n.healer && n.team == my.team && n.master.id != my.id) return;
-    if (my.healer && n.team == my.team && my.master.id != n.id) return;
+    if (n.healer && n.team == my.team && n.master.id != my.id) {
+        return;
+    }
+    if (my.healer && n.team == my.team && my.master.id != n.id) {
+        return;
+    }
     /************* DO MOTION ***********/
     if (nIsFirmCollide < 0) {
         nIsFirmCollide *= -0.5;
@@ -328,29 +356,31 @@ function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
             knockback = my.knockback;
         } else if (n.knockback) {
             knockback = n.knockback;
-        } else knockback = Config.knockback_multiplier;
+        } else {
+            knockback = Config.knockback_multiplier;
+        }
         let elasticity = 2 - 4 * Math.atan(my.penetration * n.penetration) / Math.PI;
         if (doInelastic && my.settings.motionEffects && n.settings.motionEffects) {
             elasticity *= savedHealthRatio._me / pen._me.sqrt + savedHealthRatio._n / pen._n.sqrt;
         } else {
             elasticity *= 2;
         }
-        let spring = 2 * Math.sqrt(savedHealthRatio._me * savedHealthRatio._n) / Config.run_speed,
-            elasticImpulse =
-                Math.pow(combinedDepth.down, 2) *
+        const spring = 2 * Math.sqrt(savedHealthRatio._me * savedHealthRatio._n) / Config.run_speed;
+        const elasticImpulse =
+            Math.pow(combinedDepth.down, 2) *
             elasticity * component *
-            my.mass * n.mass / (my.mass + n.mass),
-            springImpulse =
-                knockback * spring * combinedDepth.up,
-            impulse = -(elasticImpulse + springImpulse) * (1 - my.intangibility) * (1 - n.intangibility),
-            force = {
-                x: impulse * direction.x,
-                y: impulse * direction.y
-            },
-            modifiers = {
-                _me: knockback * my.pushability / my.mass * deathFactor._n,
-                _n: knockback * n.pushability / n.mass * deathFactor._me
-            };
+            my.mass * n.mass / (my.mass + n.mass);
+        const springImpulse =
+            knockback * spring * combinedDepth.up;
+        const impulse = -(elasticImpulse + springImpulse) * (1 - my.intangibility) * (1 - n.intangibility);
+        const force = {
+            x: impulse * direction.x,
+            y: impulse * direction.y
+        };
+        const modifiers = {
+            _me: knockback * my.pushability / my.mass * deathFactor._n,
+            _n: knockback * n.pushability / n.mass * deathFactor._me
+        };
         // Apply impulse as force
         my.accel.x += modifiers._me * force.x;
         my.accel.y += modifiers._me * force.y;
@@ -361,31 +391,37 @@ function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
 }
 
 function mooncollide(moon, bounce) {
-    if (bounce.ac) return;
-    let collisionRadius = util.getDistance(moon, bounce);
-    let properCollisionRadius = moon.size + bounce.size;
+    if (bounce.ac) {
+        return;
+    }
+    const collisionRadius = getDistance(moon, bounce);
+    const properCollisionRadius = moon.size + bounce.size;
     // Exit if too far
-    if (collisionRadius >= properCollisionRadius) return;
-    
+    if (collisionRadius >= properCollisionRadius) {
+        return;
+    }
+
     // Get elasticity
-    let elasticity = bounce.type == "tank" ? 0 : bounce.type == "bullet" ? 1 : bounce.pushability;
+    const elasticity = bounce.type == "tank" ? 0 : bounce.type == "bullet" ? 1 : bounce.pushability;
 
     // Place at edge of the moon
-    let angleFromMoonToBounce = Math.atan2(bounce.y - moon.y, bounce.x - moon.x);
+    const angleFromMoonToBounce = Math.atan2(bounce.y - moon.y, bounce.x - moon.x);
     bounce.x = moon.x + properCollisionRadius * Math.cos(angleFromMoonToBounce);
     bounce.y = moon.y + properCollisionRadius * Math.sin(angleFromMoonToBounce);
-    
+
     // Find relative velocity vectors to the moon's surface
-    let velocityDirection = bounce.velocity.direction;
-    let tangentVelocity = bounce.velocity.length * Math.sin(angleFromMoonToBounce - velocityDirection);
-    let perpendicularVelocity = bounce.velocity.length * Math.cos(angleFromMoonToBounce - velocityDirection) * elasticity * -1;
+    const velocityDirection = bounce.velocity.direction;
+    const tangentVelocity = bounce.velocity.length * Math.sin(angleFromMoonToBounce - velocityDirection);
+    const perpendicularVelocity = bounce.velocity.length * Math.cos(angleFromMoonToBounce - velocityDirection) * elasticity * -1;
 
     // Exit if the reflection moves the bounced entity closer to the moon
-    if (perpendicularVelocity < 0) return;
+    if (perpendicularVelocity < 0) {
+        return;
+    }
 
     // Get angle and magnitude of new velocity
-    let newVelocityMagnitude = Math.sqrt(tangentVelocity ** 2 + perpendicularVelocity ** 2);
-    let relativeVelocityAngle = Math.atan2(perpendicularVelocity, tangentVelocity);
+    const newVelocityMagnitude = Math.sqrt(tangentVelocity ** 2 + perpendicularVelocity ** 2);
+    const relativeVelocityAngle = Math.atan2(perpendicularVelocity, tangentVelocity);
 
     // Assign velocity after rotating to the new angle
     bounce.velocity.x = newVelocityMagnitude * Math.sin(Math.PI - relativeVelocityAngle - angleFromMoonToBounce);
@@ -403,15 +439,25 @@ function mazewallcollidekill(bounce, wall) {
 }
 
 function mazewallcollide(wall, bounce) {
-    if (bounce.ac || bounce.god === true || bounce.passive === true || bounce.isArenaCloser || (bounce.isArenaCloser !== false && bounce.master.isArenaCloser)) return;
-    if (bounce.store.noWallCollision) return;
-    if (bounce.team === wall.team && bounce.type === "tank") return;
-    const trueWallSize = wall.size * lazyRealSizes[4] / Math.SQRT2 + 2;
+    if (bounce.ac || bounce.god === true || bounce.passive === true || bounce.isArenaCloser || (bounce.isArenaCloser !== false && bounce.master.isArenaCloser)) {
+        return;
+    }
+    if (bounce.store.noWallCollision) {
+        return;
+    }
+    if (bounce.team === wall.team && bounce.type === "tank") {
+        return;
+    }
+    const trueWallSize = wall.size * getRealSizeLazy(4) / Math.SQRT2 + 2;
     if (bounce.x + bounce.size < wall.x - trueWallSize ||
         bounce.x - bounce.size > wall.x + trueWallSize ||
         bounce.y + bounce.size < wall.y - trueWallSize ||
-        bounce.y - bounce.size > wall.y + trueWallSize) return 0;
-    if (wall.intangibility) return 0;
+        bounce.y - bounce.size > wall.y + trueWallSize) {
+        return;
+    }
+    if (wall.intangibility) {
+        return;
+    }
 
     const collisionFaces = [
         bounce.x < wall.x,
@@ -432,13 +478,15 @@ function mazewallcollide(wall, bounce) {
         { y: wall.y + trueWallSize + bounce.size }
     ];
     for (let i = 0; i < 4; i++) {
-        if (!collisionFaces[i] | extendedOverFaces[(i + 3) % 4] | extendedOverFaces[(i + 1) % 4]) continue;
+        if (!collisionFaces[i] | extendedOverFaces[(i + 3) % 4] | extendedOverFaces[(i + 1) % 4]) {
+            continue;
+        }
         mazewallcollidekill(bounce, wall);
-        for (let axis in wallPushPositions[i]) {
+        for (const axis in wallPushPositions[i]) {
             bounce[axis] = wallPushPositions[i][axis];
             bounce.velocity[axis] = 0;
             bounce.justHittedAWall = true;
-            return true;
+            return;
         }
     }
     const cornerPositions = [
@@ -451,21 +499,28 @@ function mazewallcollide(wall, bounce) {
         if (
             !collisionFaces[i] | !collisionFaces[(i + 1) % 4] |
             !extendedOverFaces[i] | !extendedOverFaces[(i + 1) % 4]
-        ) continue;
+        ) {
+            continue;
+        }
         const cornerX = cornerPositions[i].x;
         const cornerY = cornerPositions[i].y;
-        if (Math.hypot(bounce.x - cornerX, bounce.y - cornerY) > bounce.size) return;
+        if (Math.hypot(bounce.x - cornerX, bounce.y - cornerY) > bounce.size) {
+            return;
+        }
         mazewallcollidekill(bounce, wall);
         const angleFromCornerToBounce = Math.atan2(bounce.y - cornerY, bounce.x - cornerX);
         bounce.x = cornerX + bounce.size * Math.cos(angleFromCornerToBounce);
         bounce.y = cornerY + bounce.size * Math.sin(angleFromCornerToBounce);
         bounce.justHittedAWall = true;
-        return true;
+        return;
     }
 }
+const bounceFactor = 18.5;
 function mazewallcustomcollide(wall, bounce) {
     /* By LA3T */
-    if (!bounce || bounce.ac || bounce.passive) return;
+    if (!bounce || bounce.ac || bounce.passive) {
+        return;
+    }
     const canResize = bounce.type === "tank";
     if (canResize) {
         if (!bounce.originalSize) {
@@ -475,22 +530,22 @@ function mazewallcustomcollide(wall, bounce) {
             bounce.originalFov = bounce.FOV;
         }
     }
-    
-    const trueWallSize = wall.size * lazyRealSizes[4] / Math.SQRT2 + 2;
+
+    const trueWallSize = wall.size * getRealSizeLazy(4) / Math.SQRT2 + 2;
     const isColliding = !(
         bounce.x + bounce.size < wall.x - trueWallSize ||
         bounce.x - bounce.size > wall.x + trueWallSize ||
         bounce.y + bounce.size < wall.y - trueWallSize ||
         bounce.y - bounce.size > wall.y + trueWallSize
     );
-    
+
 
     if (!isColliding) {
         bounce.touchingSizeWall = false;
         bounce.touchingFovWall = false;
         return;
     }
-    
+
     const collisionFaces = [
         bounce.x < wall.x,
         bounce.y < wall.y,
@@ -510,13 +565,15 @@ function mazewallcustomcollide(wall, bounce) {
         { y: wall.y + trueWallSize + bounce.size }
     ];
     for (let i = 0; i < 4; i++) {
-        if (!collisionFaces[i] | extendedOverFaces[(i + 3) % 4] | extendedOverFaces[(i + 1) % 4]) continue;
+        if (!collisionFaces[i] | extendedOverFaces[(i + 3) % 4] | extendedOverFaces[(i + 1) % 4]) {
+            continue;
+        }
         bounce.collisionArray.push(wall);
         switch (wall.walltype) {
             case 2:
                 if (bounce.health && !bounce.godmode && !bounce.passive && !bounce.isInvulnerable && !bounce.invuln) {
                     bounce.health.amount -= bounce.health.max * 0.2;
-                    for (let axis in wallPushPositions[i]) {
+                    for (const axis in wallPushPositions[i]) {
                         bounce.velocity[axis] *= -1;
                     }
                 }
@@ -527,11 +584,12 @@ function mazewallcustomcollide(wall, bounce) {
                 }
                 break;
             case 4:
-                const bounceFactor = 18.5;
-                for (let axis in wallPushPositions[i]) {
+                for (const axis in wallPushPositions[i]) {
                     if (i === 0 || i === 1) {
                         bounce.accel[axis] -= bounceFactor;
-                    } else bounce.accel[axis] += bounceFactor;
+                    } else {
+                        bounce.accel[axis] += bounceFactor;
+                    }
                 }
                 break;
             case 5:
@@ -555,17 +613,17 @@ function mazewallcustomcollide(wall, bounce) {
                 }
                 break;
             case 8:
-                for (let axis in wallPushPositions[i]) {
-                }
+                // for (const axis in wallPushPositions[i]) {
+                // }
                 break;
         }
-        
-        for (let axis in wallPushPositions[i]) {
+
+        for (const axis in wallPushPositions[i]) {
             bounce[axis] = wallPushPositions[i][axis];
             if (wall.walltype !== 2 && wall.walltype !== 4 && wall.walltype !== 8) {
                 bounce.velocity[axis] = 0;
             }
-            return true;
+            return;
         }
     }
     const cornerPositions = [
@@ -576,12 +634,16 @@ function mazewallcustomcollide(wall, bounce) {
     ];
     for (let i = 0; i < 4; i++) {
         if (!collisionFaces[i] | !collisionFaces[(i + 1) % 4] |
-            !extendedOverFaces[i] | !extendedOverFaces[(i + 1) % 4]) continue;
+            !extendedOverFaces[i] | !extendedOverFaces[(i + 1) % 4]) {
+            continue;
+        }
         const cornerX = cornerPositions[i].x;
         const cornerY = cornerPositions[i].y;
-        if (Math.hypot(bounce.x - cornerX, bounce.y - cornerY) > bounce.size) continue;
+        if (Math.hypot(bounce.x - cornerX, bounce.y - cornerY) > bounce.size) {
+            continue;
+        }
         bounce.collisionArray.push(wall);
-        
+
         const angleFromCornerToBounce = Math.atan2(bounce.y - cornerY, bounce.x - cornerX);
         switch (wall.walltype) {
             case 2:
@@ -595,15 +657,17 @@ function mazewallcustomcollide(wall, bounce) {
                 }
                 break;
             case 4:
-                const bounceFactor = 18.5;
-                const dx = bounce.x - cornerX;
-                const dy = bounce.y - cornerY;
-                const dist = Math.hypot(dx, dy);
-                const nx = dx / dist;
-                const ny = dy / dist;
-                const dot = bounce.accel.x * nx + bounce.accel.y * ny;
-                bounce.accel.x += (bounce.accel.x - 2 * dot * nx) * bounceFactor;
-                bounce.accel.y += (bounce.accel.y - 2 * dot * ny) * bounceFactor;
+                {
+                    const bounceFactor = 18.5;
+                    const dx = bounce.x - cornerX;
+                    const dy = bounce.y - cornerY;
+                    const dist = Math.hypot(dx, dy);
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+                    const dot = bounce.accel.x * nx + bounce.accel.y * ny;
+                    bounce.accel.x += (bounce.accel.x - 2 * dot * nx) * bounceFactor;
+                    bounce.accel.y += (bounce.accel.y - 2 * dot * ny) * bounceFactor;
+                }
                 break;
             case 5:
                 if (canResize) {
@@ -625,8 +689,8 @@ function mazewallcustomcollide(wall, bounce) {
                     bounce.FOV = bounce.originalFov * 2.5;
                 }
                 break;
-            case 8: 
-                for (let axis in cornerPositions[i]) {
+            case 8:
+                for (const axis in cornerPositions[i]) {
                     if (i == 2) {
                         bounce.velocity[axis] *= 2.5;
                     }
@@ -637,10 +701,10 @@ function mazewallcustomcollide(wall, bounce) {
             bounce.x = cornerX + bounce.size * Math.cos(angleFromCornerToBounce);
             bounce.y = cornerY + bounce.size * Math.sin(angleFromCornerToBounce);
         }
-        return true;
+        return;
     }
 }
-module.exports = {
+export {
     simplecollide,
     firmcollide,
     firmcollidehard,

@@ -8,22 +8,20 @@ const U_COLOR_TABLE = [
     "grey 0 1 0 false", "16 0 1 0 false", "black 0 1 0 false", "blue 0 1 0 false",
     "red 0 1 0 false", "green 0 1 0 false", "gold 0 1 0 false", "orange 0 1 0 false",
     "purple 0 1 0 false", "aqua 0 1 0 false", "pink 0 1 0 false", "white 0 1 0 false",
-    "lightGray 0 1 0 false", "veryLightGrey 0 1 0 false", "lightGrey 0 1 0 false", "darkGrey 0 1 0 false",
+    "veryLightGrey 0 1 0 false", "lightGrey 0 1 0 false", "darkGrey 0 1 0 false",
     "lavender 0 1 0 false", "yellow 0 1 0 false", "teal 0 1 0 false", "pureBlack 0 1 0 false",
     "magenta 0 1 0 false", "mirror 0 1 0 false", "-1 0 1 0 false", "10 0 1 0 false",
     "11 0 1 0 false", "12 0 1 0 false", "0 0 1 0 false", "13 0 1 0 false",
-    "36 0 1 0 false", "mustard 0 1 0 false", "tangerine 0 1 0 false", "brown 0 1 0 false",
-    "cyan 0 1 0 false", "dgrey 0 1 0 false", "gray 0 1 0 false", "darkGray 0 1 0 false",
-    "veryLightGray 0 1 0 false", "vlgrey 0 1 0 false", "lgrey 0 1 0 false", "lgreen 0 1 0 false",
-    "egg 0 1 0 false", "crasher 0 1 0 false", "triangle 0 1 0 false", "square 0 1 0 false",
-    "hexagon 0 1 0 false", "pentagon 0 1 0 false", "lime 0 1 0 false", "pureWhite 0 1 0 false",
+    "rainbow 0 1 0 false", "mustard 0 1 0 false", "tangerine 0 1 0 false", "brown 0 1 0 false",
+    "cyan 0 1 0 false", "dgrey 0 1 0 false", "vlgrey 0 1 0 false", "lgrey 0 1 0 false", "lgreen 0 1 0 false",
+    "lime 0 1 0 false", "pureWhite 0 1 0 false",
     "trans 0 1 0 false", "1 0 1 0 false", "2 0 1 0 false", "3 0 1 0 false",
     "4 0 1 0 false", "5 0 1 0 false", "6 0 1 0 false", "7 0 1 0 false",
     "8 0 1 0 false", "9 0 1 0 false", "14 0 1 0 false", "15 0 1 0 false",
-    "17 0 1 0 false", "18 0 1 0 false", "19 0 1 0 false", "#000000 0 1 0 false",
+    "18 0 1 0 false", "19 0 1 0 false", "#000000 0 1 0 false",
     "#96794E 0 1 0 false", "#226ef6 0 1 0 false", "#1c3766 0 1 0 false", "#ff1000 0 1 0 false",
     "#FFFFFF 0 1 0 false", "#5C533F 0 1 0 false", "#ff9000 0 1 0 false", "#f6c6a2 0 1 0 false",
-    "#F49EFF 0 1 0 false", "#fff 0 1 0 false", "#FF0000 0 1 0 false",
+    "#F49EFF 0 1 0 false", "#fff 0 1 0 false", "#FF0000 0 1 0 false"
 ];
 const FALLBACK_COLOR = U_COLOR_TABLE[1];
 const decodeColor = value => typeof value === "number" ? (U_COLOR_TABLE[value] ?? FALLBACK_COLOR) : value;
@@ -132,7 +130,7 @@ gui = {
     visibleEntities: false,
     dailyTank: {tank: null, ads: false},
     fps: 0,
-    color: 0,
+    color: "grey 0 1 0 false",
     accel: 0,
     topspeed: 1,
 };
@@ -858,32 +856,23 @@ const convert = {
     // Make a data convertor
     data: () => {
         let output = [];
-        if (global.deltaEntities) {
-            for (let i = 0, len = get.next(); i < len; i++) {
-                output.push(process());
-            }
-            for (let i = 0, len = get.next(); i < len; i++) {
-                let id = get.next(),
-                    mask = get.next(),
-                    index = global.entities.findIndex(x => x.id === id),
-                    z = index !== -1 ? global.entities.splice(index, 1)[0] : null;
-                patch(z, mask);
-                if (z) output.push(z);
-            }
-            for (let i = 0, len = get.next(); i < len; i++) {
-                let id = get.next();
-                let index = global.entities.findIndex(x => x.id === id);
-                if (index !== -1) killEntity(global.entities.splice(index, 1)[0], output);
-            }
-            for (let e of global.entities) if (e.render.status.getFade() !== 0) output.push(e);
-        } else {
-            // Get the number of entities and work through them
-            for (let i = 0, len = get.next(); i < len; i++) {
-                output.push(process());
-            }
-            // Handle the dead/leftover entities
-            for (let e of global.entities) killEntity(e, output);
+        for (let i = 0, len = get.next(); i < len; i++) {
+            output.push(process());
         }
+        for (let i = 0, len = get.next(); i < len; i++) {
+            let id = get.next(),
+                mask = get.next(),
+                index = global.entities.findIndex(x => x.id === id),
+                z = index !== -1 ? global.entities.splice(index, 1)[0] : null;
+            patch(z, mask);
+            if (z) output.push(z);
+        }
+        for (let i = 0, len = get.next(); i < len; i++) {
+            let id = get.next();
+            let index = global.entities.findIndex(x => x.id === id);
+            if (index !== -1) killEntity(global.entities.splice(index, 1)[0], output);
+        }
+        for (let e of global.entities) if (e.render.status.getFade() !== 0) output.push(e);
         // Save the new entities list
         global.entities = output;
         global.entities.sort((a, b) => {
@@ -1054,7 +1043,7 @@ let incoming = async function(message, socket) {
         case "W": {
             if (m[0]) {
                 global.message = "";
-                socket.talk("k", global.playerKey, config.game.deltaEntities ? 1 : 0);
+                socket.talk("k", global.playerKey);
                 // define a pinging function
                 socket.ping = (payload) => {
                     socket.talk("p", payload);
@@ -1067,11 +1056,16 @@ let incoming = async function(message, socket) {
 
 
             case "w": { // welcome to the game
-                socket.welcomeReceived = true;
-                global.deltaEntities = m[1] === 1; // server tells us if it will send delta entity packets
                 if (m[0]) { // Ask to get the room data first
-                    socket.talk("s", "", 1, 0, false, 0);
+                    socket.talk("s", "", 1, 0, global.travelToken ?? false, 0);
+                    global.travelToken = undefined;
                 }
+            }; break;
+            case "key": { // keep the linked account secret for next login
+                let secret = (m[0] || "").toString().substring(0, 64);
+                localStorage.setItem("playerKeyInputValue", secret);
+                let input = document.getElementById("playerKeyInput");
+                if (input) input.value = secret;
             }; break;
             case "R": { // room setup
                 global.gameWidth = m[0];
@@ -1103,25 +1097,6 @@ let incoming = async function(message, socket) {
                     global.roomSetup[y][x].color = m[2];
                     global.roomSetup[y][x].image = m[3];
                 }
-            } break;
-            /*
-                TODO:
-                - Display ban ID when trying to connect under any of these circumstances (right now just a "XXXXXXXX" placeholder)
-                - Ban IDs are always 8 chars long, in hex, and (seemingly) randomly generated
-                - Each IP ban generates a different code, each temp/perm ban uses the same one from the ban it's referring to
-                - Try to avoid duplicate ban IDs just in case of a 1 in 4 billion chance
-            */
-            case "ipBan": {
-                global.message = `Your network has been flagged and is currently restricted.\nIf you are using a VPN or proxy, please turn it off.\nIf you are not using a VPN or proxy of any kind, please contact support at [DISCORD LINK HERE].\nConnection ID: C-${"XXXXXXXX"}`;
-            } break;
-            case "temporaryBan": {
-                global.message = `You have been temporarily banned from the game.\nYou will be able to rejoin after a server restart.\nBan ID: B-${"XXXXXXXX"}`;
-            } break;
-            case "tempModBan": {
-                global.message = `You have been temporarily banned by a game moderator.\nYou will be able to rejoin after a server restart.\nBan ID: M-${"XXXXXXXX"}`;
-            } break;
-            case "permanentBan": {
-                global.message = `You have been permanently banned from the game.\nReason: \nBan ID: U-${"XXXXXXXX"}`;
             } break;
             case "svInfo": {
                 // For debugging.
@@ -1186,8 +1161,7 @@ let incoming = async function(message, socket) {
                     util.pullTotalPlayers();
                     global.gameUpdate = true;
                     // Now we can ask for spawn.
-                    socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp, global.bodyID ? global.bodyID : false, 1 * config.game.incognitoMode);
-                    global.bodyID = undefined;
+                    socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp, false, 1 * config.game.incognitoMode);
                 }
             } break;
         case "m": { // message
@@ -1340,6 +1314,9 @@ let incoming = async function(message, socket) {
             for (let i = 0; i < m[7]; i++) {
                 global.finalKillers.push(String(m[8 + i]));
             }
+            global.finalSaveCode = m[8 + m[7]] || "";
+            global.saveCodeCopied = false;
+            global.saveCodeDismissed = false;
             global.canvas.reverseDirection = false;
             global.died = true;
             global.autoSpin = false;
@@ -1464,7 +1441,7 @@ let incoming = async function(message, socket) {
             // Setup
             global.gameLoading = true;
             global.serverAdd = m[0];
-            global.bodyID = m[1];
+            global.travelToken = m[1];
             if (global.serverMap[global.serverAdd]) global.serverMap[global.serverAdd].onclick();
 
             // Update the location hash
@@ -1481,7 +1458,8 @@ let incoming = async function(message, socket) {
         } break;
 
         case "K": { // kicked
-            // Put your code while being kicked from the server.
+            socket.kicked = true;
+            if (m[0]) global.message = m[0];
         } break;
         case "z": { // name color
             global.nameColor = decodeColor(m[0]);
@@ -1579,6 +1557,15 @@ const socketInit = () => {
             x: commands[3] - commands[2],
             y: commands[1] - commands[0],
         }),
+        getInputs: () => ({
+            up: commands[0],
+            down: commands[1],
+            left: commands[2],
+            right: commands[3],
+            lmb: commands[4],
+            mmb: commands[5],
+            rmb: commands[6],
+        }),
         reactNow: () => {
             flag = true;
             return flag;
@@ -1611,9 +1598,9 @@ const socketInit = () => {
         socket.open = false;
         global.disconnected = true;
         global.disconnectTimestamp = Date.now();
-        if (socket.welcomeReceived && !global.died && localStorage.getItem("optAutoReconnectChecked") === "true") {
+        if (global.gameStart && !global.died && !socket.kicked && localStorage.getItem("optAutoReconnectChecked") === "true") {
             setTimeout(() => {
-                if (global.disconnected && !global.died) global.reconnect();
+                if (global.disconnected && !global.died && !socket.kicked) global.reconnect();
             }, config.game.autoReconnectDelay);
         }
     };

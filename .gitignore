@@ -1,5 +1,11 @@
 node_modules/
+control/data/
 package-lock.json
 pnpm-lock.yaml
 *.lock
 *.lnk
+bot/data/
+bot/.env
+control/.env
+server/.env
+*.db*

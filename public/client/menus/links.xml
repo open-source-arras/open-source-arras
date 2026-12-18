@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<menu name="Links" show_mainmenu="true">
+    <tab name="Links">
+        <section name="Original Game">
+            <link href="https://arras.io">arras.io</link>
+            <link href="https://github.com/nepphhh/arrasio">Original Source Code</link>
+        </section>
+        <section name="Featured ArrasTubers">
+            <link href="https://www.youtube.com/@infynotarras328">infynotarras</link>
+            <link href="https://www.youtube.com/@PentragonYT">Pentragon</link>
+            <link href="https://www.youtube.com/@troyotasupraaa">Troyota</link>
+            <link href="https://www.youtube.com/@d2arras">Double Square</link>
+            <link href="https://www.youtube.com/@thenexushybrid">The Nexus Hybrid</link>
+            <link href="https://www.youtube.com/@gotterdammerungarrasio">Gotterdammerung</link>
+            <link href="https://www.youtube.com/@OK-hr1fn">OK [YT]</link>
+            <link href="https://www.youtube.com/@NightBladezzz">NightBladezz</link>
+            <link href="https://www.youtube.com/@wdiutn">wditun</link>
+            <link href="https://www.youtube.com/@arrasgameplayGM">arrasgameplay</link>
+            <link href="https://www.youtube.com/@ArrasPillbox">Arras Pillbox</link>
+            <link href="https://www.youtube.com/@thearrasnoob">The Arras Noob</link>
+            <link href="https://www.youtube.com/@ArrasBeam">Arras Beam</link>
+        </section>
+        <section name="Resources">
+            <link href="https://codepen.io/cx88/full/rNbVGmQ">Theme Code Converter</link>
+            <text>Open Source Arras is not affiliated with any of the linked external websites.</text>
+        </section>
+    </tab>
+</menu>

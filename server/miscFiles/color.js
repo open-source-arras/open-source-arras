@@ -1,5 +1,7 @@
-class Color {
-    #base = -1;
+import { gameManager } from "../game.js";
+
+export class Color {
+    #base = "mirror";
     #hueShift = 0;
     #saturationShift = 1;
     #brightnessShift = 0;
@@ -9,56 +11,60 @@ class Color {
         this.isTile = isTile;
         this.interpret(color);
     }
-
     reset() {
-        this.#base = -1;
+        this.#base = "mirror";
         this.#hueShift = 0;
         this.#saturationShift = 1;
         this.#brightnessShift = 0;
         this.#allowBrightnessInvert = false;
         this.recompile();
     }
-
     get base() {
-        return this.#base; 
+        return this.#base;
     }
     get hueShift() {
-        return this.#hueShift; 
+        return this.#hueShift;
     }
     get saturationShift() {
-        return this.#saturationShift; 
+        return this.#saturationShift;
     }
     get brightnessShift() {
-        return this.#brightnessShift; 
+        return this.#brightnessShift;
     }
     get allowBrightnessInvert() {
-        return this.#allowBrightnessInvert; 
+        return this.#allowBrightnessInvert;
     }
-
     set base(value) {
-        this.#base = value; this.recompile(); 
+        this.#base = value;
+        this.recompile();
     }
     set hueShift(value) {
-        this.#hueShift = value; this.recompile(); 
+        this.#hueShift = value;
+        this.recompile();
     }
     set saturationShift(value) {
-        this.#saturationShift = value; this.recompile(); 
+        this.#saturationShift = value;
+        this.recompile();
     }
     set brightnessShift(value) {
-        this.#brightnessShift = value; this.recompile(); 
+        this.#brightnessShift = value;
+        this.recompile();
     }
     set allowBrightnessInvert(value) {
-        this.#allowBrightnessInvert = value; this.recompile(); 
+        this.#allowBrightnessInvert = value;
+        this.recompile();
     }
-
-    //lets just say we have to deal with some kind of color value and we dont know what it is
+    /**
+     * lets just say we have to deal with some kind of color value and we dont know what it is
+     * @param {number | string | { BASE?: number | string, HUE_SHIFT?: number, SATURATION_SHIFT?: number, BRIGHTNESS_SHIFT?: number, ALLOW_BRIGHTNESS_INVERT?: number, base?: number, hueShift?: number, saturationShift?: number, brightnessShift?: number, allowBrightnessInvert?: number }} color
+     */
     interpret(color) {
         switch (typeof color) {
             case "number":
                 this.#base = color;
                 break;
             case "object":
-                this.#base = color.BASE ?? color.base ?? this.#base ?? 16;
+                this.#base = color.BASE ?? color.base ?? this.#base ?? "grey";
                 this.#hueShift = color.HUE_SHIFT ?? color.hueShift ?? this.#hueShift ?? 0;
                 this.#saturationShift = color.SATURATION_SHIFT ?? color.saturationShift ?? this.#saturationShift ?? 1;
                 this.#brightnessShift = color.BRIGHTNESS_SHIFT ?? color.brightnessShift ?? this.#brightnessShift ?? 0;
@@ -71,7 +77,7 @@ class Color {
                 }
 
                 color = color.split(" ");
-                this.#base = color[0] ?? 16;
+                this.#base = color[0] ?? "grey";
                 this.#hueShift = parseFloat(color[1]) ?? 0;
                 this.#saturationShift = parseFloat(color[2]) ?? 1;
                 this.#brightnessShift = parseFloat(color[3]) ?? 0;
@@ -79,15 +85,12 @@ class Color {
         }
         this.recompile();
     }
-
     recompile() {
-        let oldColor = this.compiled;
-        this.compiled = this.#base + " " + this.#hueShift + " " + this.#saturationShift + " " + this.#brightnessShift + " " + this.#allowBrightnessInvert;
+        const oldColor = this.compiled;
+        this.compiled = `${this.#base} ${this.#hueShift} ${this.#saturationShift} ${this.#brightnessShift} ${this.#allowBrightnessInvert}`;
         if (this.isTile && this.compiled != oldColor) {
-            room.sendColorsToClient = true;
+            gameManager.sendTileColorsToClient = true;
         }
         return this.compiled;
     }
 }
-
-module.exports = { Color };
