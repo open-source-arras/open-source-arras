@@ -2030,23 +2030,32 @@ export function makePolychoron(info) {
 
 // Boss Generators
 export class LayeredBoss {
-    constructor(identifier, NAME, PARENT = "celestial", SHAPE = 9, COLOR = 0, trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
-        this.identifier = identifier ?? NAME.charAt(0).toLowerCase() + NAME.slice(1);
+    constructor(NAME, PARENT = "celestial", SHAPE = 9, COLOR = 0, trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
+        const PascalCase = NAME.replaceAll(/[- ]/, "");
+        this.identifier = PascalCase.charAt(0).toLowerCase() + PascalCase.slice(1);
         this.layerID = 0;
-        Class[this.identifier] = {
-            PARENT, SHAPE, NAME, COLOR, BODY, SIZE, VALUE,
-            UPGRADE_LABEL: NAME,
-            UPGRADE_COLOR: COLOR,
-            NO_SIZE_ANIMATION: noSizeAn,
-            TURRETS: Array(SHAPE).fill().map((_, i) => ({
-                TYPE: trapTurretType,
-                POSITION: {
-                    SIZE: trapTurretSize,
-                    X: 9,
-                    ANGLE: 360 / SHAPE * (i + 0.5),
-                    ARC: 180
-                }
-            }))
+        this.definitions = {
+            output: {
+                PARENT,
+                SHAPE,
+                NAME,
+                COLOR,
+                BODY,
+                SIZE,
+                VALUE,
+                UPGRADE_LABEL: NAME,
+                UPGRADE_COLOR: COLOR,
+                NO_SIZE_ANIMATION: noSizeAn,
+                TURRETS: Array(SHAPE).fill().map((_, i) => ({
+                    TYPE: trapTurretType,
+                    POSITION: {
+                        SIZE: trapTurretSize,
+                        X: 9,
+                        ANGLE: 360 / SHAPE * (i + 0.5),
+                        ARC: 180
+                    }
+                }))
+            }
         };
         this.layerScale = layerScale;
         this.shape = SHAPE;
@@ -2056,9 +2065,11 @@ export class LayeredBoss {
         this.layerID++;
         this.shape -= decreaseSides ? 2 : 0;
         this.layerSize -= layerScale ?? this.layerScale;
+        const layerKey = `${this.identifier}Layer${this.layerID}`;
         const layer = {
             PARENT: "genericTank",
             LABEL: "",
+            REFERENCE_KEY: layerKey,
             SHAPE: this.shape,
             COLOR: -1,
             INDEPENDENT: true,
@@ -2084,15 +2095,18 @@ export class LayeredBoss {
             }
         }
 
-        Class[`${this.identifier}Layer${this.layerID}`] = layer;
-        Class[this.identifier].TURRETS.push({
-            TYPE: `${this.identifier}Layer${this.layerID}`,
+        this.definitions[layerKey] = layer;
+        this.definitions.output.TURRETS.push({
+            TYPE: layerKey,
             POSITION: {
                 SIZE: this.layerSize,
                 ARC: 360,
                 LAYER: 1
             }
         });
+    }
+    finish() {
+        return this.definitions;
     }
 }
 

@@ -35,8 +35,8 @@ export const menu_terrestrials = makeMenu("Terrestrials", {
     shape: 7.5
 });
 
-const ares = new LayeredBoss(null, "Ares", "terrestrial", 7, "purple", "terrestrialTrapTurret", 7, 5.5);
-ares.addLayer({
+const aresBuilder = new LayeredBoss("Ares", "terrestrial", 7, "purple", "terrestrialTrapTurret", 7, 5.5);
+aresBuilder.addLayer({
     gun: {
         POSITION: [3.75, 7, 1.2, 8, 0, null, 0],
         PROPERTIES: {
@@ -49,29 +49,31 @@ ares.addLayer({
         }
     }
 }, false, null, 18);
-ares.addLayer({
+aresBuilder.addLayer({
     turret: {
         POSITION: [10, 8.5, 0, null, 160, 0],
         TYPE: ["protoSwarmerTurret", { INDEPENDENT: true }]
     }
 }, true, 6.5);
+export const { output: ares, aresLayer1, aresLayer2 } = aresBuilder.finish();
 
-const gersemi = new LayeredBoss(null, "Gersemi", "terrestrial", 7, "aqua", "terrestrialTrapTurret", 7, 5.5);
-gersemi.addLayer({
+const gersemiBuilder = new LayeredBoss("Gersemi", "terrestrial", 7, "aqua", "terrestrialTrapTurret", 7, 5.5);
+gersemiBuilder.addLayer({
     turret: {
         POSITION: [9, 8, 0, null, 160, 0],
         TYPE: ["swarmTurret", { INDEPENDENT: true, GUN_STAT_SCALE: { health: 1.7, damage: 1.2 } }]
     }
 });
-gersemi.addLayer({
+gersemiBuilder.addLayer({
     turret: {
         POSITION: [9.5, 7.5, 0, null, 160, 0],
         TYPE: ["basicTurret", { INDEPENDENT: true, GUN_STAT_SCALE: { health: 1.8, damage: 1.3 } }]
     }
 }, true, 6.5);
+export const { output: gersemi, gersemiLayer1, gersemiLayer2 } = gersemiBuilderaresBuilder.finish();
 
-const ezekiel = new LayeredBoss(null, "Ezekiel", "terrestrial", 7, "orange", "terrestrialTrapTurret", 7, 5.5);
-ezekiel.addLayer({
+const ezekielBuilder = new LayeredBoss("Ezekiel", "terrestrial", 7, "orange", "terrestrialTrapTurret", 7, 5.5);
+ezekielBuilder.addLayer({
     gun: {
         POSITION: [3.75, 7, 1.2, 8, 0, null, 0],
         PROPERTIES: {
@@ -84,15 +86,16 @@ ezekiel.addLayer({
         }
     }
 }, true, null, 18);
-ezekiel.addLayer({
+ezekielBuilder.addLayer({
     turret: {
         POSITION: [10, 7.5, 0, null, 160, 0],
         TYPE: [setTurretProjectileRecoil("skimmerTurret", 0.5), { COLOR: "grey", INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.5 } }]
     }
 }, true, 6.5);
+export const { output: ezekiel, ezekielLayer1, ezekielLayer2 } = ezekielBuilderaresBuilder.finish();
 
-const eris = new LayeredBoss(null, "Eris", "terrestrial", 7, "pink", "terrestrialTrapTurret", 7, 5.5);
-eris.addLayer({
+const erisBuilder = new LayeredBoss("Eris", "terrestrial", 7, "pink", "terrestrialTrapTurret", 7, 5.5);
+erisBuilder.addLayer({
     gun: {
         POSITION: [3.75, 7, 1.2, 8, 0, null, 0],
         PROPERTIES: {
@@ -105,15 +108,16 @@ eris.addLayer({
         }
     }
 }, false, null, 14);
-eris.addLayer({
+erisBuilder.addLayer({
     turret: {
         POSITION: [10, 8.5, 0, null, 160, 0],
         TYPE: [setTurretProjectileRecoil("rocketeerTurret", 0.43), { INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.43 } }]
     }
 }, true, 6.5);
+export const { output: eris, erisLayer1, erisLayer2 } = erisBuilderaresBuilder.finish();
 
-const selene = new LayeredBoss(null, "Selene", "terrestrial", 7, "gold", "terrestrialTrapTurret", 7, 5.5);
-selene.addLayer({
+const seleneBuilder = new LayeredBoss("Selene", "terrestrial", 7, "gold", "terrestrialTrapTurret", 7, 5.5);
+seleneBuilder.addLayer({
     gun: {
         POSITION: [3.75, 7, 1.2, 8, 0, null, 0],
         PROPERTIES: {
@@ -126,9 +130,10 @@ selene.addLayer({
         }
     }
 }, true, null, 18);
-selene.addLayer({
+seleneBuilder.addLayer({
     turret: {
         POSITION: [10, 7.5, 0, null, 160, 0],
         TYPE: ["hyperTwisterTurret", { COLOR: "grey", INDEPENDENT: true }]
     }
 }, true, 6.5);
+export const { output: selene, seleneLayer1, seleneLayer2 } = seleneBuilderaresBuilder.finish();

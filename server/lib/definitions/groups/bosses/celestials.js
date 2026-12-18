@@ -36,8 +36,8 @@ export const rogueCelestial = {
     COLOR: "darkGrey"
 };
 
-const paladin = new LayeredBoss(null, "Paladin", "celestial", 9, "purple", "baseTrapTurret", 6.5, 5.5);
-paladin.addLayer({
+const paladinBuilder = new LayeredBoss("Paladin", "celestial", 9, "purple", "baseTrapTurret", 6.5, 5.5);
+paladinBuilder.addLayer({
     gun: {
         POSITION: [3.8, 6, 1.4, 8, 0, null, 0],
         PROPERTIES: {
@@ -50,29 +50,31 @@ paladin.addLayer({
         }
     }
 }, true, null, 16);
-paladin.addLayer({
+paladinBuilder.addLayer({
     turret: {
         POSITION: [10, 7.5, 0, null, 160, 0],
         TYPE: ["swarmerTurret", { GUN_STAT_SCALE: { speed: 1.45, maxSpeed: 0.5, health: 1.3, range: 1.3 } }]
     }
 }, true, 6);
+export const { output: paladin, paladinLayer1, paladinLayer2 } = paladin.finish();
 
-const freyja = new LayeredBoss(null, "Freyja", "celestial", 9, "aqua", "baseTrapTurret", 6.5, 5.5);
-freyja.addLayer({
+const freyjaBuilder = new LayeredBoss("Freyja", "celestial", 9, "aqua", "baseTrapTurret", 6.5, 5.5);
+freyjaBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: ["cruiserTurret", { GUN_STAT_SCALE: { health: 1.2, damage: 1.3, speed: 1.1, maxSpeed: 1.1, resist: 1.05 } }]
     }
 });
-freyja.addLayer({
+freyjaBuilder.addLayer({
     turret: {
         POSITION: [10.6, 7.5, 0, null, 160, 0],
         TYPE: ["auto4gun", { GUN_STAT_SCALE: { health: 1.2, damage: 1.2, speed: 1.15, maxSpeed: 0.9, resist: 1.2 } }]
     }
 }, true, 6);
+export const { output: freyja, freyjaLayer1, freyjaLayer2 } = freyja.finish();
 
-const zaphkiel = new LayeredBoss(null, "Zaphkiel", "celestial", 9, "orange", "baseTrapTurret", 6.5, 5.5);
-zaphkiel.addLayer({
+const zaphkielBuilder = new LayeredBoss("Zaphkiel", "celestial", 9, "orange", "baseTrapTurret", 6.5, 5.5);
+zaphkielBuilder.addLayer({
     gun: {
         POSITION: [3.8, 6, 1.4, 8, 0, null, 0],
         PROPERTIES: {
@@ -83,15 +85,16 @@ zaphkiel.addLayer({
         }
     }
 }, true, null, 16);
-zaphkiel.addLayer({
+zaphkielBuilder.addLayer({
     turret: {
         POSITION: [10, 7.5, 0, null, 160, 0],
         TYPE: [setTurretProjectileRecoil("skimmerTurret", 0.65), { COLOR: "grey", INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.65 } }]
     }
 }, true, 6);
+export const { output: zaphkiel, zaphkielLayer1, zaphkielLayer2 } = zaphkiel.finish();
 
-const nyx = new LayeredBoss(null, "Nyx", "celestial", 9, "pink", "baseTrapTurret", 6.5, 5.5);
-nyx.addLayer({
+const nyxBuilder = new LayeredBoss("Nyx", "celestial", 9, "pink", "baseTrapTurret", 6.5, 5.5);
+nyxBuilder.addLayer({
     gun: {
         POSITION: [3.8, 7, -1.4, 8, 0, null, 0],
         PROPERTIES: {
@@ -102,15 +105,16 @@ nyx.addLayer({
         }
     }
 }, true, null, 16);
-nyx.addLayer({
+nyxBuilder.addLayer({
     turret: {
         POSITION: [10, 7.5, 0, null, 160, 0],
         TYPE: [setTurretProjectileRecoil("rocketeerTurret", 0.5), { INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.5 } }]
     }
 }, true, 6);
+export const { output: nyx, nyxLayer1, nyxLayer2 } = nyx.finish();
 
-const theia = new LayeredBoss(null, "Theia", "celestial", 9, "gold", "baseTrapTurret", 6.5, 5.5);
-theia.addLayer({
+const theiaBuilder = new LayeredBoss("Theia", "celestial", 9, "gold", "baseTrapTurret", 6.5, 5.5);
+theiaBuilder.addLayer({
     gun: {
         POSITION: [3.8, 6, 1.4, 8, 0, null, 1],
         PROPERTIES: {
@@ -122,170 +126,182 @@ theia.addLayer({
         }
     }
 }, true, null, 35);
-theia.addLayer({
+theiaBuilder.addLayer({
     turret: {
         POSITION: [10, 7.5, 0, null, 160, 0],
         TYPE: ["hyperTwisterTurret", { INDEPENDENT: true, COLOR: "grey", GUN_STAT_SCALE: { health: 1.3, damage: 1.1, resist: 1.2, speed: 1.1, maxSpeed: 0.8 } }]
     }
 }, true, 6);
+export const { output: theia, theiaLayer1, theiaLayer2 } = theia.finish();
 
-const atlas = new LayeredBoss(null, "Atlas", "celestial", 9, "#EDB854", "baseTrapTurret", 6.5, 5.5);
-atlas.addLayer({
+const atlasBuilder = new LayeredBoss("Atlas", "celestial", 9, "#EDB854", "baseTrapTurret", 6.5, 5.5);
+atlasBuilder.addLayer({
     turret: {
         POSITION: [7, 9, 0, null, 180, 0],
         TYPE: "artilleryTurret"
     }
 });
-atlas.addLayer({
+atlasBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: ["nailgunTurret", { GUN_STAT_SCALE: { speed: 1.1, maxSpeed: 1.1, resist: 1.3 } }]
     }
 }, true, 6);
+export const { output: atlas, atlasLayer1, atlasLayer2 } = atlas.finish();
 
-const rhea = new LayeredBoss(null, "Rhea", "celestial", 9, "#D7B070", "baseTrapTurret", 6.5, 5.5);
-rhea.addLayer({
+const rheaBuilder = new LayeredBoss("Rhea", "celestial", 9, "#D7B070", "baseTrapTurret", 6.5, 5.5);
+rheaBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "wrenchTurret"
     }
 });
-rhea.addLayer({
+rheaBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "crowbarTurret"
     }
 }, true, 6);
+export const { output: rhea, rheaLayer1, rheaLayer2 } = rhea.finish();
 
-const hyperion = new LayeredBoss(null, "Hyperion", "celestial", 9, "#aec996", "baseTrapTurret", 6.5, 5.5);
-hyperion.addLayer({
+const hyperionBuilder = new LayeredBoss("Hyperion", "celestial", 9, "#aec996", "baseTrapTurret", 6.5, 5.5);
+hyperionBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "destroyerTurret"
     }
 });
-hyperion.addLayer({
+hyperionBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "skimmerTurret" // should be old sidewinder
     }
 }, true, 6);
+export const { output: hyperion, hyperionLayer1, hyperionLayer2 } = hyperion.finish();
 // color: light - #aec996, dark - #36A5B3, natural - #a0b36e, solarized dark - #399c9e, lyric - #8c3131
 
-const aether = new LayeredBoss(null, "Aether", "celestial", 9, "#dca171", "baseTrapTurret", 6.5, 5.5);
-aether.addLayer({
+const aetherBuilder = new LayeredBoss("Aether", "celestial", 9, "#dca171", "baseTrapTurret", 6.5, 5.5);
+aetherBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "rifleTurret"
     }
 });
-aether.addLayer({
+aetherBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "streamlinerTurret"
     }
 }, true, 6);
+export const { output: aether, aetherLayer1, aetherLayer2 } = aether.finish();
 
-const styx = new LayeredBoss(null, "Styx", "celestial", 9, "#EFA5A5", "baseTrapTurret", 6.5, 5.5);
-styx.addLayer({
+const styxBuilder = new LayeredBoss("Styx", "celestial", 9, "#EFA5A5", "baseTrapTurret", 6.5, 5.5);
+styxBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "gunnerTurret"
     }
 });
-styx.addLayer({
+styxBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "hunterTurret"
     }
 }, true, 6);
+export const { output: styx, styxLayer1, styxLayer2 } = styx.finish();
 
-const eros = new LayeredBoss(null, "Eros", "celestial", 9, "#D1818A", "baseTrapTurret", 6.5, 5.5);
-eros.addLayer({
+const erosBuilder = new LayeredBoss("Eros", "celestial", 9, "#D1818A", "baseTrapTurret", 6.5, 5.5);
+erosBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "sprayerTurret"
     }
 });
-eros.addLayer({
+erosBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "singleTurret"
     }
 }, true, 6);
+export const { output: eros, erosLayer1, erosLayer2 } = eros.finish();
 
-const tethys = new LayeredBoss(null, "Tethys", "celestial", 9, "#E2CF58", "baseTrapTurret", 6.5, 5.5);
-tethys.addLayer({
+const tethysBuilder = new LayeredBoss("Tethys", "celestial", 9, "#E2CF58", "baseTrapTurret", 6.5, 5.5);
+tethysBuilder.addLayer({
     turret: {
         POSITION: [7.5, 9, 0, null, 180, 0],
         TYPE: ["bentBuilderTurret", { GUN_STAT_SCALE: { reload: 1.1, health: 0.91 } }]
     }
 });
-tethys.addLayer({
+tethysBuilder.addLayer({
     turret: {
         POSITION: [11.5, 8, 0, null, 160, 0],
         TYPE: ["boomerTurret", { COLOR: "grey" }]
     }
 }, true, 6);
+export const { output: tethys, tethysLayer1, tethysLayer2 } = tethys.finish();
 
-const iapetus = new LayeredBoss(null, "Iapetus", "celestial", 9, "#ED95AE", "baseTrapTurret", 6.5, 5.5);
-iapetus.addLayer({
+const iapetusBuilder = new LayeredBoss("Iapetus", "celestial", 9, "#ED95AE", "baseTrapTurret", 6.5, 5.5);
+iapetusBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "volleyTurret"
     }
 });
-iapetus.addLayer({
+iapetusBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "rimflakTurret"
     }
 }, true, 6);
+export const { output: iapetus, iapetusLayer1, iapetusLayer2 } = iapetus.finish();
 
-const apollo = new LayeredBoss(null, "Apollo", "celestial", 9, "#D4C1A1", "baseTrapTurret", 6.5, 5.5);
-apollo.addLayer({
+const apolloBuilder = new LayeredBoss("Apollo", "celestial", 9, "#D4C1A1", "baseTrapTurret", 6.5, 5.5);
+apolloBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: ["blunderbussTurret", { GUN_STAT_SCALE: { reload: 1.1, health: 1.1 } }]
     }
 });
-apollo.addLayer({
+apolloBuilder.addLayer({
     turret: {
         POSITION: [11, 9, 0, null, 180, 0],
         TYPE: "heavyTurret" // https://discord.com/channels/1004907608018264094/1051533268861857863/1445496968406368266
     }
 });
+export const { output: apollo, apolloLayer1, apolloLayer2 } = apollo.finish();
 
-const hera = new LayeredBoss(null, "Hera", "celestial", 9, "#A472C3", "baseTrapTurret", 6.5, 5.5);
-hera.addLayer({
+const heraBuilder = new LayeredBoss("Hera", "celestial", 9, "#A472C3", "baseTrapTurret", 6.5, 5.5);
+heraBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "barricadeTurret"
     }
 });
-hera.addLayer({
+heraBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "engineerTurret"
     }
 });
+export const { output: hera, heraLayer1, heraLayer2 } = hera.finish();
 
-const sif = new LayeredBoss(null, "Sif", "celestial", 9, "#C7E071", "baseTrapTurret", 6.5, 5.5);
-sif.addLayer({
+const sifBuilder = new LayeredBoss("Sif", "celestial", 9, "#C7E071", "baseTrapTurret", 6.5, 5.5);
+sifBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "warkTurret"
     }
 });
-sif.addLayer({
+sifBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "crossbowTurret"
     }
 });
+export const { output: sif, sifLayer1, sifLayer2 } = sif.finish();
 
-const freyr = new LayeredBoss(null, "Freyr", "celestial", 9, "#E98D83", "baseTrapTurret", 6.5, 5.5);
-freyr.addLayer({
+const freyrBuilder = new LayeredBoss("Freyr", "celestial", 9, "#E98D83", "baseTrapTurret", 6.5, 5.5);
+freyrBuilder.addLayer({
     gun: {
         POSITION: [3.8, 6, 1.4, 8, 0, null, 0],
         PROPERTIES: {
@@ -296,127 +312,136 @@ freyr.addLayer({
         }
     }
 }, true, null, 16);
-freyr.addLayer({
+freyrBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "carrierTurret"
     }
 });
+export const { output: freyr, freyrLayer1, freyrLayer2 } = freyr.finish();
 
-const tyr = new LayeredBoss(null, "Tyr", "celestial", 9, "#D78DCA", "baseTrapTurret", 6.5, 5.5);
-tyr.addLayer({
+const tyrBuilder = new LayeredBoss("Tyr", "celestial", 9, "#D78DCA", "baseTrapTurret", 6.5, 5.5);
+tyrBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "machineGunTurret"
     }
 });
-tyr.addLayer({
+tyrBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "musketTurret"
     }
 });
+export const { output: tyr, tyrLayer1, tyrLayer2 } = tyr.finish();
 
-const hjordis = new LayeredBoss(null, "Hjordis", "celestial", 9, "#988AC7", "baseTrapTurret", 6.5, 5.5); // renamed from "Gersemi"
-hjordis.addLayer({
+const hjordisBuilder = new LayeredBoss("Hjordis", "celestial", 9, "#988AC7", "baseTrapTurret", 6.5, 5.5); // renamed from "Gersemi"
+hjordisBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "tripleShotTurret"
     }
 });
-hjordis.addLayer({
+hjordisBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "constructorTurret"
     }
 });
+export const { output: hjordis, hjordisLayer1, hjordisLayer2 } = hjordis.finish();
 
-const vor = new LayeredBoss(null, "Vor", "celestial", 9, "#C5D07A", "baseTrapTurret", 6.5, 5.5);
-vor.addLayer({
+const vorBuilder = new LayeredBoss("Vor", "celestial", 9, "#C5D07A", "baseTrapTurret", 6.5, 5.5);
+vorBuilder.addLayer({
     turret: {
         POSITION: [7.5, 9, 0, null, 180, 0],
         TYPE: "tripletTurret"
     }
 });
-vor.addLayer({
+vorBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "builderTurret"
     }
 });
+export const { output: vor, vorLayer1, vorLayer2 } = vor.finish();
 
-const alcis = new LayeredBoss(null, "Alcis", "celestial", 9, "#E99965", "baseTrapTurret", 6.5, 5.5);
-alcis.addLayer({
+const alcisBuilder = new LayeredBoss("Alcis", "celestial", 9, "#E99965", "baseTrapTurret", 6.5, 5.5);
+alcisBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "trapperTurret"
     }
 });
-alcis.addLayer({
+alcisBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "spreadshotTurret"
     }
 });
+export const { output: alcis, alcisLayer1, alcisLayer2 } = alcis.finish();
 
-const baldr = new LayeredBoss(null, "Baldr", "celestial", 9, "#EFBC69", "baseTrapTurret", 6.5, 5.5);
-baldr.addLayer({
+const baldrBuilder = new LayeredBoss("Baldr", "celestial", 9, "#EFBC69", "baseTrapTurret", 6.5, 5.5);
+baldrBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "minigunTurret"
     }
 });
-baldr.addLayer({
+baldrBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "rangerTurret"
     }
 });
+export const { output: baldr, baldrLayer1, baldrLayer2 } = baldr.finish();
 
-const dellingr = new LayeredBoss(null, "Dellingr", "celestial", 9, "#BE82D1", "baseTrapTurret", 6.5, 5.5);
-dellingr.addLayer({
+const dellingrBuilder = new LayeredBoss("Dellingr", "celestial", 9, "#BE82D1", "baseTrapTurret", 6.5, 5.5);
+dellingrBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "sniperTurret"
     }
 });
-dellingr.addLayer({
+dellingrBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "pentaShotTurret"
     }
 });
+export const { output: dellingr, dellingrLayer1, dellingrLayer2 } = dellingr.finish();
 
-const ullr = new LayeredBoss(null, "Ullr", "celestial", 9, "#CB4969", "baseTrapTurret", 6.5, 5.5);
-ullr.addLayer({
+const ullrBuilder = new LayeredBoss("Ullr", "celestial", 9, "#CB4969", "baseTrapTurret", 6.5, 5.5);
+ullrBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "ullrLowerTurret"
     }
 }, true, null, 32);
-ullr.addLayer({
+ullrBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "dualTurret"
     }
 });
+export const { output: ullr, ullrLayer1, ullrLayer2 } = ullr.finish();
 
-const isis = new LayeredBoss(null, "Isis", "celestial", 9, "#C78795", "baseTrapTurret", 6.5, 5.5);
-isis.addLayer({
+const isisBuilder = new LayeredBoss("Isis", "celestial", 9, "#C78795", "baseTrapTurret", 6.5, 5.5);
+isisBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "isisLowerTurret"
     }
 });
-isis.addLayer({
+isisBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "predatorTurret"
     }
 });
+export const { output: isis, isisLayer1, isisLayer2 } = isis.finish();
 
-const nephthys = new LayeredBoss(null, "Nephthys", "celestial", 9, "#679DB4", "baseTrapTurret", 6.5, 5.5);
-nephthys.addLayer({
+const nephthysBuilder = new LayeredBoss("Nephthys", "celestial", 9, "#679DB4", "baseTrapTurret", 6.5, 5.5);
+nephthysBuilder.addLayer({
     gun: {
         POSITION: [4.6, 6, 1.4, 8, 0, null, 0],
         PROPERTIES: {
@@ -427,122 +452,131 @@ nephthys.addLayer({
         }
     }
 }, true, null, 16);
-nephthys.addLayer({
+nephthysBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "rangerTurret"
     }
 });
+export const { output: nephthys, nephthysLayer1, nephthysLayer2 } = nephthys.finish();
 
-const osiris = new LayeredBoss(null, "Osiris", "celestial", 9, "#A3BF42", "baseTrapTurret", 6.5, 5.5);
-osiris.addLayer({
+const osirisBuilder = new LayeredBoss("Osiris", "celestial", 9, "#A3BF42", "baseTrapTurret", 6.5, 5.5);
+osirisBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "fieldGunTurret"
     }
 });
-osiris.addLayer({
+osirisBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "beekeeperTurret"
     }
 });
+export const { output: osiris, osirisLayer1, osirisLayer2 } = osiris.finish();
 
-const horus = new LayeredBoss(null, "Horus", "celestial", 9, "#8BA867", "baseTrapTurret", 6.5, 5.5);
-horus.addLayer({
+const horusBuilder = new LayeredBoss("Horus", "celestial", 9, "#8BA867", "baseTrapTurret", 6.5, 5.5);
+horusBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: ["basicTurret", { INDEPENDENT: true, GUN_STAT_SCALE: { health: 1.8, damage: 1.3 } }]
     }
 });
-horus.addLayer({
+horusBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: ["basicTurret", { INDEPENDENT: true, GUN_STAT_SCALE: { health: 1.8, damage: 1.3 } }]
     }
 });
+export const { output: horus, horusLayer1, horusLayer2 } = horus.finish();
 
-const anubis = new LayeredBoss(null, "Anubis", "celestial", 9, "#D66950", "baseTrapTurret", 6.5, 5.5);
-anubis.addLayer({
+const anubisBuilder = new LayeredBoss("Anubis", "celestial", 9, "#D66950", "baseTrapTurret", 6.5, 5.5);
+anubisBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: ["basicTurret", { INDEPENDENT: true, GUN_STAT_SCALE: { health: 1.8, damage: 1.3 } }]
     }
 });
-anubis.addLayer({
+anubisBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "annihilatorTurret"
     }
 });
+export const { output: anubis, anubisLayer1, anubisLayer2 } = anubis.finish();
 
-const khonsu = new LayeredBoss(null, "Khonsu", "celestial", 9, "#D36F90", "baseTrapTurret", 6.5, 5.5);
-khonsu.addLayer({
+const khonsuBuilder = new LayeredBoss("Khonsu", "celestial", 9, "#D36F90", "baseTrapTurret", 6.5, 5.5);
+khonsuBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "sprayerTurret"
     }
 });
-khonsu.addLayer({
+khonsuBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "mortarTurret"
     }
 });
+export const { output: khonsu, khonsuLayer1, khonsuLayer2 } = khonsu.finish();
 
-const ptah = new LayeredBoss(null, "Ptah", "celestial", 9, "#69A1C9", "baseTrapTurret", 6.5, 5.5);
-ptah.addLayer({
+const ptahBuilder = new LayeredBoss("Ptah", "celestial", 9, "#69A1C9", "baseTrapTurret", 6.5, 5.5);
+ptahBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "ordnanceTurret"
     }
 });
-ptah.addLayer({
+ptahBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "focalTurret"
     }
 });
+export const { output: ptah, ptahLayer1, ptahLayer2 } = ptah.finish();
 
 // Rogue Celestials
-const julius = new LayeredBoss(null, "Julius", "rogueCelestial", 9, "darkGrey", "baseTrapTurret", 6.5, 5.5); // ??? / Charon
-julius.addLayer({
+const juliusBuilder = new LayeredBoss("Julius", "rogueCelestial", 9, "darkGrey", "baseTrapTurret", 6.5, 5.5); // ??? / Charon
+juliusBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "juliusLowerTurret"
     }
 });
-julius.addLayer({
+juliusBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: [setTurretProjectileRecoil("launcherTurret", 0.82), { GUN_STAT_SCALE: { health: 1.3, damage: 1.3, maxSpeed: 0.82 } }]
     }
 }, true, 6);
+export const { output: julius, juliusLayer1, juliusLayer2 } = julius.finish();
 
-const genghis = new LayeredBoss(null, "Genghis", "rogueCelestial", 9, "darkGrey", "baseTrapTurret", 6.5, 5.5); // Tyr
-genghis.addLayer({
+const genghisBuilder = new LayeredBoss("Genghis", "rogueCelestial", 9, "darkGrey", "baseTrapTurret", 6.5, 5.5); // Tyr
+genghisBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "genghisLowerTurret"
     }
 });
-genghis.addLayer({
+genghisBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: ["auto4gun", { GUN_STAT_SCALE: { speed: 1.2, maxSpeed: 0.85, health: 1.15, damage: 1.2, resist: 1.2 } }]
     }
 }, true, 6);
+export const { output: genghis, genghisLayer1, genghisLayer2 } = genghis.finish();
 
-const napoleon = new LayeredBoss(null, "Napoleon", "rogueCelestial", 9, "darkGrey", "baseTrapTurret", 6.5, 5.5); // Fiolnir
-napoleon.addLayer({
+const napoleonBuilder = new LayeredBoss("Napoleon", "rogueCelestial", 9, "darkGrey", "baseTrapTurret", 6.5, 5.5); // Fiolnir
+napoleonBuilder.addLayer({
     turret: {
         POSITION: [8.5, 9, 0, null, 180, 0],
         TYPE: "napoleonLowerTurret"
     }
 });
-napoleon.addLayer({
+napoleonBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
         TYPE: "napoleonUpperTurret"
     }
 }, true, 6);
+export const { output: napoleon, napoleonLayer1, napoleonLayer2 } = napoleon.finish();

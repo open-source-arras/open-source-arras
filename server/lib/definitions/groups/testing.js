@@ -1307,8 +1307,8 @@ export const backwardsExports = {
     BODY: tanks.basic.BODY,
     GUNS: tanks.basic.GUNS
 };
-const testLayeredBoss = new LayeredBoss("testLayeredBoss", "Test Layered Boss", "terrestrial", 7, 3, "terrestrialTrapTurret", 5, 7, true, { SPEED: 10 });
-testLayeredBoss.addLayer({
+const testLayeredBossBuilder = new LayeredBoss("Test Layered Boss", "terrestrial", 7, 3, "terrestrialTrapTurret", 5, 7, true, { SPEED: 10 });
+testLayeredBossBuilder.addLayer({
     gun: {
         POSITION: [3.6, 7, -1.4, 8, 0, null, 0],
         PROPERTIES: {
@@ -1319,12 +1319,13 @@ testLayeredBoss.addLayer({
         }
     }
 }, true, null, 16);
-testLayeredBoss.addLayer({
+testLayeredBossBuilder.addLayer({
     turret: {
         POSITION: [10, 7.5, 0, null, 160, 0],
         TYPE: "crowbarTurret"
     }
 }, true);
+export const { output: testLayeredBoss, testLayeredBossLayer1, testLayeredBossLayer2 } = testLayeredBossBuilder.finish();
 export const overrideTest = {
     PARENT: "genericTank",
     LABEL: "Stat Override Test",
