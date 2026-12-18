@@ -129,10 +129,10 @@ export class Editor {
                     const context = {
                         console,
                         Config,
-                        ...(await import("../../lib/definitions/constants")),
-                        ...(await import("../../lib/definitions/facilitators")),
-                        g: (await import("../../lib/definitions/gunvals")),
-                        preset: (await import("../../lib/definitions/presets"))
+                        ...(await import("../../lib/definitions/constants.js")),
+                        ...(await import("../../lib/definitions/facilitators.js")),
+                        g: (await import("../../lib/definitions/gunvals.js")),
+                        preset: (await import("../../lib/definitions/presets.js"))
                     };
                     const code = `${request.data.replaceAll("export default Class", "")}\nClass;`;
                     const definitions = runInNewContext(code, context);
