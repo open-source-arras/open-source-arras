@@ -6,6 +6,7 @@ import * as hats from "./hats.js";
 import * as projectiles from "./projectiles.js";
 import * as food from "./food.js";
 import * as generics from "./generics.js";
+import * as tanks from "./tanks/main.js";
 
 // Radial Auto Guns
 export const autoTankGun = makeTurret({
@@ -274,9 +275,9 @@ export const machineTripleTurret = {
         }
     }, 3)
 };
-export const cycloneTurret = makeTurret("cyclone", { hasAI: false });
-export const launcherTurret = makeTurret("launcher", { canRepel: true, limitFov: true, extraStats: [] });
-export const skimmerTurret = makeTurret("skimmer", { canRepel: true, limitFov: true, extraStats: [], color: "mirror" });
+export const cycloneTurret = makeTurret(tanks.cyclone, { hasAI: false });
+export const launcherTurret = makeTurret(tanks.launcher, { canRepel: true, limitFov: true, extraStats: [] });
+export const skimmerTurret = makeTurret(tanks.skimmer, { canRepel: true, limitFov: true, extraStats: [], color: "mirror" });
 export const hyperSkimmerTurret = makeTurret({
     GUNS: [
         {
@@ -328,7 +329,7 @@ export const autoSmasherLauncherTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, fov: 10, independent: true, extraStats: [] });
-export const twisterTurret = makeTurret("twister", { canRepel: true, limitFov: true, color: "mirror", extraStats: [{ speed: 1.3, maxSpeed: 1.3 }] });
+export const twisterTurret = makeTurret(tanks.twister, { canRepel: true, limitFov: true, color: "mirror", extraStats: [{ speed: 1.3, maxSpeed: 1.3 }] });
 export const hyperTwisterTurret = makeTurret({
     GUNS: [
         {
@@ -382,7 +383,7 @@ export const rocketeerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true });
-export const boomerTurret = makeTurret("boomer", { canRepel: true, limitFov: true, color: "mirror", extraStats: [] });
+export const boomerTurret = makeTurret(tanks.boomer, { canRepel: true, limitFov: true, color: "mirror", extraStats: [] });
 export const ultraBoomerTurret = makeTurret({
     GUNS: [
         {
@@ -459,7 +460,7 @@ export const eliteSpinnerCyclone = {
         }
     ], 3)
 };
-export const barricadeTurret = makeTurret("barricade", { aiSettings: { SKYNET: true, FULL_VIEW: true, independent: true, extraStats: [] } });
+export const barricadeTurret = makeTurret(tanks.barricade, { aiSettings: { SKYNET: true, FULL_VIEW: true, independent: true, extraStats: [] } });
 export const ultraBarricadeTurret = makeTurret({
     GUNS: [
         {
@@ -499,8 +500,8 @@ export const ultraBarricadeTurret = makeTurret({
         }
     ]
 }, { aiSettings: { SKYNET: true, FULL_VIEW: true, independent: true, extraStats: [] } });
-export const artilleryTurret = makeTurret("artillery", { canRepel: true, limitFov: true, extraStats: [] });
-export const nailgunTurret = makeTurret("nailgun", { canRepel: true, limitFov: true, extraStats: [] });
+export const artilleryTurret = makeTurret(tanks.artillery, { canRepel: true, limitFov: true, extraStats: [] });
+export const nailgunTurret = makeTurret(tanks.nailgun, { canRepel: true, limitFov: true, extraStats: [] });
 export const crowbarTurret = makeTurret({
     GUNS: [
         {
@@ -620,8 +621,8 @@ export const genghisLowerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-export const cruiserTurret = makeTurret("cruiser", { canRepel: true, limitFov: true });
-export const carrierTurret = makeTurret("carrier", { canRepel: true, limitFov: true });
+export const cruiserTurret = makeTurret(tanks.cruiser, { canRepel: true, limitFov: true });
+export const carrierTurret = makeTurret(tanks.carrier, { canRepel: true, limitFov: true });
 export const napoleonLowerTurret = makeTurret({
     GUNS: [
         {
@@ -685,7 +686,7 @@ export const juliusLowerTurret = makeTurret({
         }
     ]
 }, { canRepel: true, limitFov: true, extraStats: [] });
-export const swarmerTurret = makeTurret("swarmer", { canRepel: true, limitFov: true, extraStats: [] });
+export const swarmerTurret = makeTurret(tanks.swarmer, { canRepel: true, limitFov: true, extraStats: [] });
 export const basicTurret = makeTurret({
     GUNS: [
         {
@@ -1547,37 +1548,37 @@ export const crowbarTurretTank = {
 };
 
 // Arras celestial leaks
-export const desmosTurret = makeTurret("desmos", { canRepel: true, limitFov: true, extraStats: [] });
-export const undertowTurret = makeTurret("undertow", { canRepel: true, limitFov: true, extraStats: [] });
-export const forkTurret = makeTurret("fork", { canRepel: true, limitFov: true, extraStats: [] });
-export const destroyerTurret = makeTurret("destroyer", { canRepel: true, limitFov: true, extraStats: [] });
-export const rifleTurret = makeTurret("rifle", { canRepel: true, limitFov: true, extraStats: [] });
-export const streamlinerTurret = makeTurret("streamliner", { canRepel: true, limitFov: true, extraStats: [] });
-export const gunnerTurret = makeTurret("gunner", { canRepel: true, limitFov: true, extraStats: [] });
-export const singleTurret = makeTurret("single", { canRepel: true, limitFov: true, extraStats: [] });
-export const sprayerTurret = makeTurret("sprayer", { canRepel: true, limitFov: true, extraStats: [] });
-export const crossbowTurret = makeTurret("crossbow", { canRepel: true, limitFov: true, extraStats: [] });
-export const machineGunTurret = makeTurret("machineGun", { canRepel: true, limitFov: true, extraStats: [] });
-export const tripleShotTurret = makeTurret("tripleShot", { canRepel: true, limitFov: true, extraStats: [] });
-export const constructorTurret = makeTurret("construct", { canRepel: true, limitFov: true, extraStats: [] });
-export const musketTurret = makeTurret("musket", { canRepel: true, limitFov: true, extraStats: [] });
-export const builderTurret = makeTurret("builder", { canRepel: true, limitFov: true, extraStats: [] });
-export const trapperTurret = makeTurret("trapper", { canRepel: true, limitFov: true, extraStats: [] });
-export const spreadshotTurret = makeTurret("spreadshot", { canRepel: true, limitFov: true, extraStats: [] });
-export const minigunTurret = makeTurret("minigun", { canRepel: true, limitFov: true, extraStats: [] });
-export const rangerTurret = makeTurret("ranger", { canRepel: true, limitFov: true, extraStats: [] });
-export const sniperTurret = makeTurret("sniper", { canRepel: true, limitFov: true, extraStats: [] });
-export const pentaShotTurret = makeTurret("pentaShot", { canRepel: true, limitFov: true, extraStats: [] });
-export const dualTurret = makeTurret("dual", { canRepel: true, limitFov: true, extraStats: [] });
-export const predatorTurret = makeTurret("predator", { canRepel: true, limitFov: true, extraStats: [] });
-export const fieldGunTurret = makeTurret("fieldGun", { canRepel: true, limitFov: true, extraStats: [] });
-export const beekeeperTurret = makeTurret("beekeeper", { canRepel: true, limitFov: true, extraStats: [] });
-export const annihilatorTurret = makeTurret("annihilator", { canRepel: true, limitFov: true, extraStats: [] });
-export const mortarTurret = makeTurret("mortar", { canRepel: true, limitFov: true, extraStats: [] });
-export const ordnanceTurret = makeTurret("ordnance", { canRepel: true, limitFov: true, extraStats: [] });
-export const focalTurret = makeTurret("focal", { canRepel: true, limitFov: true, extraStats: [] });
-export const hunterTurret = makeTurret("hunter", { canRepel: true, limitFov: true, extraStats: [] });
-export const tripletTurret = makeTurret("triplet", { canRepel: true, limitFov: true, extraStats: [] });
+export const desmosTurret = makeTurret(tanks.desmos, { canRepel: true, limitFov: true, extraStats: [] });
+export const undertowTurret = makeTurret(tanks.undertow, { canRepel: true, limitFov: true, extraStats: [] });
+export const forkTurret = makeTurret(tanks.fork, { canRepel: true, limitFov: true, extraStats: [] });
+export const destroyerTurret = makeTurret(tanks.destroyer, { canRepel: true, limitFov: true, extraStats: [] });
+export const rifleTurret = makeTurret(tanks.rifle, { canRepel: true, limitFov: true, extraStats: [] });
+export const streamlinerTurret = makeTurret(tanks.streamliner, { canRepel: true, limitFov: true, extraStats: [] });
+export const gunnerTurret = makeTurret(tanks.gunner, { canRepel: true, limitFov: true, extraStats: [] });
+export const singleTurret = makeTurret(tanks.single, { canRepel: true, limitFov: true, extraStats: [] });
+export const sprayerTurret = makeTurret(tanks.sprayer, { canRepel: true, limitFov: true, extraStats: [] });
+export const crossbowTurret = makeTurret(tanks.crossbow, { canRepel: true, limitFov: true, extraStats: [] });
+export const machineGunTurret = makeTurret(tanks.machineGun, { canRepel: true, limitFov: true, extraStats: [] });
+export const tripleShotTurret = makeTurret(tanks.tripleShot, { canRepel: true, limitFov: true, extraStats: [] });
+export const constructorTurret = makeTurret(tanks.construct, { canRepel: true, limitFov: true, extraStats: [] });
+export const musketTurret = makeTurret(tanks.musket, { canRepel: true, limitFov: true, extraStats: [] });
+export const builderTurret = makeTurret(tanks.builder, { canRepel: true, limitFov: true, extraStats: [] });
+export const trapperTurret = makeTurret(tanks.trapper, { canRepel: true, limitFov: true, extraStats: [] });
+export const spreadshotTurret = makeTurret(tanks.spreadshot, { canRepel: true, limitFov: true, extraStats: [] });
+export const minigunTurret = makeTurret(tanks.minigun, { canRepel: true, limitFov: true, extraStats: [] });
+export const rangerTurret = makeTurret(tanks.ranger, { canRepel: true, limitFov: true, extraStats: [] });
+export const sniperTurret = makeTurret(tanks.sniper, { canRepel: true, limitFov: true, extraStats: [] });
+export const pentaShotTurret = makeTurret(tanks.pentaShot, { canRepel: true, limitFov: true, extraStats: [] });
+export const dualTurret = makeTurret(tanks.dual, { canRepel: true, limitFov: true, extraStats: [] });
+export const predatorTurret = makeTurret(tanks.predator, { canRepel: true, limitFov: true, extraStats: [] });
+export const fieldGunTurret = makeTurret(tanks.fieldGun, { canRepel: true, limitFov: true, extraStats: [] });
+export const beekeeperTurret = makeTurret(tanks.beekeeper, { canRepel: true, limitFov: true, extraStats: [] });
+export const annihilatorTurret = makeTurret(tanks.annihilator, { canRepel: true, limitFov: true, extraStats: [] });
+export const mortarTurret = makeTurret(tanks.mortar, { canRepel: true, limitFov: true, extraStats: [] });
+export const ordnanceTurret = makeTurret(tanks.ordnance, { canRepel: true, limitFov: true, extraStats: [] });
+export const focalTurret = makeTurret(tanks.focal, { canRepel: true, limitFov: true, extraStats: [] });
+export const hunterTurret = makeTurret(tanks.hunter, { canRepel: true, limitFov: true, extraStats: [] });
+export const tripletTurret = makeTurret(tanks.triplet, { canRepel: true, limitFov: true, extraStats: [] });
 export const heavyTurret = makeTurret({
     GUNS: [
         {

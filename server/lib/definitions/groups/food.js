@@ -711,17 +711,17 @@ for (const [gemColor, name] of [
         console.log(`export const ${name}Gem = { PARENT: "gem", LABEL: "${name} Gem", SHAPE: 6, COLOR: "${gemColor}" };`);
     }
 
-    console.log(`export const ${name}EggRelic = makeRelic("egg", 0.5, "${name}Gem", 7);`);
-    console.log(`export const ${name}SquareRelic = makeRelic("square", 1, "${name}Gem");`);
-    console.log(`export const ${name}TriangleRelic = makeRelic("triangle", 1.45, "${name}Gem");`);
-    console.log(`export const ${name}PentagonRelic = makeRelic("pentagon", -0.6, "${name}Gem");`);
-    console.log(`export const ${name}BetaPentagonRelic = makeRelic("betaPentagon", -0.6, "${name}Gem");`);
-    console.log(`export const ${name}AlphaPentagonRelic = makeRelic("alphaPentagon", -0.6, "${name}Gem");`);
-    console.log(`export const ${name}HexagonRelic = makeRelic("hexagon", -0.4, "${name}Gem", undefined, 6.25);`);
-    console.log(`export const ${name}Hexagon_oldRelic = makeRelic("hexagon_old", -0.4, "${name}Gem", undefined, 6.25);`);
-    console.log(`export const ${name}SeptagonRelic = makeRelic("septagon", -0.325, "${name}Gem", undefined, 5.25);`);
-    console.log(`export const ${name}OctagonRelic = makeRelic("octagon", -0.3, "${name}Gem", undefined, 4.75);`);
-    console.log(`export const ${name}NonagonRelic = makeRelic("nonagon", -0.25, "${name}Gem", undefined, 4);`);
+    console.log(`export const ${name}EggRelic = makeRelic(egg, 0.5, "${name}Gem", 7);`);
+    console.log(`export const ${name}SquareRelic = makeRelic(square, 1, "${name}Gem");`);
+    console.log(`export const ${name}TriangleRelic = makeRelic(triangle, 1.45, "${name}Gem");`);
+    console.log(`export const ${name}PentagonRelic = makeRelic(pentagon, -0.6, "${name}Gem");`);
+    console.log(`export const ${name}BetaPentagonRelic = makeRelic(betaPentagon, -0.6, "${name}Gem");`);
+    console.log(`export const ${name}AlphaPentagonRelic = makeRelic(alphaPentagon, -0.6, "${name}Gem");`);
+    console.log(`export const ${name}HexagonRelic = makeRelic(hexagon, -0.4, "${name}Gem", undefined, 6.25);`);
+    console.log(`export const ${name}Hexagon_oldRelic = makeRelic(hexagon_old, -0.4, "${name}Gem", undefined, 6.25);`);
+    console.log(`export const ${name}SeptagonRelic = makeRelic(septagon, -0.325, "${name}Gem", undefined, 5.25);`);
+    console.log(`export const ${name}OctagonRelic = makeRelic(octagon, -0.3, "${name}Gem", undefined, 4.75);`);
+    console.log(`export const ${name}NonagonRelic = makeRelic(nonagon, -0.25, "${name}Gem", undefined, 4);`);
 }
 */
 export const PowerGem = { PARENT: gem, LABEL: "Power Gem", SHAPE: 6, COLOR: "#a913cf" };
@@ -825,8 +825,8 @@ for (let tier = 0; tier < 4; tier++) {
             const baseScale = polyName === "Triangle" && tier > 0 ? ", 2 / 3" : "";
 
             const normalFoodKey = `laby_${poly}_${tier}_${shiny}_0`;
-            result += `export const ${normalFoodKey} = makeLaby("${food}", ${poly}, ${shiny}, ${tier}${baseScale});\n`;
-            result += `export const laby_${poly}_${tier}_${shiny}_1 = makeCrasher("${normalFoodKey}");\n`;
+            result += `export const ${normalFoodKey} = makeLaby(${food}, ${poly}, ${shiny}, ${tier}${baseScale});\n`;
+            result += `export const laby_${poly}_${tier}_${shiny}_1 = makeCrasher(${normalFoodKey});\n`;
         }
     }
 }

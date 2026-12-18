@@ -70,7 +70,7 @@ gersemiBuilder.addLayer({
         TYPE: ["basicTurret", { INDEPENDENT: true, GUN_STAT_SCALE: { health: 1.8, damage: 1.3 } }]
     }
 }, true, 6.5);
-export const { output: gersemi, gersemiLayer1, gersemiLayer2 } = gersemiBuilderaresBuilder.finish();
+export const { output: gersemi, gersemiLayer1, gersemiLayer2 } = gersemiBuilder.finish();
 
 const ezekielBuilder = new LayeredBoss("Ezekiel", "terrestrial", 7, "orange", "terrestrialTrapTurret", 7, 5.5);
 ezekielBuilder.addLayer({
@@ -92,7 +92,7 @@ ezekielBuilder.addLayer({
         TYPE: [setTurretProjectileRecoil("skimmerTurret", 0.5), { COLOR: "grey", INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.5 } }]
     }
 }, true, 6.5);
-export const { output: ezekiel, ezekielLayer1, ezekielLayer2 } = ezekielBuilderaresBuilder.finish();
+export const { output: ezekiel, ezekielLayer1, ezekielLayer2 } = ezekielBuilder.finish();
 
 const erisBuilder = new LayeredBoss("Eris", "terrestrial", 7, "pink", "terrestrialTrapTurret", 7, 5.5);
 erisBuilder.addLayer({
@@ -114,7 +114,7 @@ erisBuilder.addLayer({
         TYPE: [setTurretProjectileRecoil("rocketeerTurret", 0.43), { INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.43 } }]
     }
 }, true, 6.5);
-export const { output: eris, erisLayer1, erisLayer2 } = erisBuilderaresBuilder.finish();
+export const { output: eris, erisLayer1, erisLayer2 } = erisBuilder.finish();
 
 const seleneBuilder = new LayeredBoss("Selene", "terrestrial", 7, "gold", "terrestrialTrapTurret", 7, 5.5);
 seleneBuilder.addLayer({
@@ -136,4 +136,4 @@ seleneBuilder.addLayer({
         TYPE: ["hyperTwisterTurret", { COLOR: "grey", INDEPENDENT: true }]
     }
 }, true, 6.5);
-export const { output: selene, seleneLayer1, seleneLayer2 } = seleneBuilderaresBuilder.finish();
+export const { output: selene, seleneLayer1, seleneLayer2 } = seleneBuilder.finish();

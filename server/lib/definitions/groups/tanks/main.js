@@ -877,7 +877,7 @@ export const architect = makeRadialAuto(turrets.architectGun, {
         SPEED: base.SPEED * 1.125
     }
 });
-export const armsman = makeOver("rifle", "Armsman", preset.hybrid);
+export const armsman = makeOver(rifle, "Armsman", preset.hybrid);
 export const assembler = {
     PARENT: "genericTank",
     LABEL: "Assembler",
@@ -1099,7 +1099,7 @@ export const beekeeper = {
     ]
 };
 export const bentDouble = makeFlank(tripleShot, 2, "Bent Double", { extraStats: [g.doubleTwin] });
-export const bentHybrid = makeOver("tripleShot", "Bent Hybrid", preset.hybrid);
+export const bentHybrid = makeOver(tripleShot, "Bent Hybrid", preset.hybrid);
 export const bigCheese = {
     PARENT: "genericTank",
     LABEL: "Big Cheese",
@@ -1485,7 +1485,7 @@ export const construct = { // it's "construct" and not "constructor" because "co
         }
     ]
 };
-export const cropDuster = makeOver("minigun", "Crop Duster", preset.hybrid);
+export const cropDuster = makeOver(minigun, "Crop Duster", preset.hybrid);
 export const crossbow = {
     PARENT: "genericTank",
     LABEL: "Crossbow",
@@ -2052,8 +2052,8 @@ export const hewnDouble = {
     ]
 };
 export const hexaTrapper = makeAuto(makeFlank(trapper, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 6 }), "Hexa-Trapper");
-export const hexaWhirl = makeWhirlwind("hexaTank", { label: "Hexa Whirl", satellites: 3 });
-export const hybrid = makeOver("destroyer", "Hybrid", preset.hybrid);
+export const hexaWhirl = makeWhirlwind(hexaTank, { label: "Hexa Whirl", satellites: 3 });
+export const hybrid = makeOver(destroyer, "Hybrid", preset.hybrid);
 export const infestor = {
     PARENT: "genericTank",
     LABEL: "Infestor",
@@ -2312,7 +2312,7 @@ export const mortar = {
         }
     ]
 };
-export const munition = makeWhirlwind("artillery", { label: "Munition" });
+export const munition = makeWhirlwind(artillery, { label: "Munition" });
 export const musket = {
     PARENT: "genericTank",
     LABEL: "Musket",
@@ -2705,7 +2705,7 @@ export const pentaShot = {
     ]
 };
 export const phoenix = makeBird(sprayer, "Phoenix");
-export const poacher = makeOver("hunter", "Poacher", preset.hybrid);
+export const poacher = makeOver(hunter, "Poacher", preset.hybrid);
 export const predator = {
     PARENT: "genericTank",
     LABEL: "Predator",
@@ -2750,7 +2750,7 @@ export const predator = {
         }
     ]
 };
-export const prophet = makeWhirlwind("underseer", { label: "Prophet", satelliteType: "squareSatellite" });
+export const prophet = makeWhirlwind(underseer, { label: "Prophet", satelliteType: "squareSatellite" });
 export const quadruplex = {
     PARENT: "genericTank",
     LABEL: "Quadruplex",
@@ -3608,7 +3608,7 @@ export const typhoon = makeWhirlwind({
         FOV: base.FOV * 1.2
     }
 }, { hat: "decagonHat_spin", satellites: 10, label: "Typhoon", danger: 7 });
-export const vortex = makeWhirlwind("launcher", { label: "Vortex" });
+export const vortex = makeWhirlwind(launcher, { label: "Vortex" });
 export const vulture = makeBird({
     PARENT: "genericTank",
     DANGER: 6,
@@ -3651,8 +3651,8 @@ export const vulture = makeBird({
         }
     ]
 }, "Vulture");
-export const whirlGuard = makeWhirlwind("trapGuard", { label: "Whirl Guard" });
-export const whirl3 = makeWhirlwind("auto3", { label: "Whirl-3" });
+export const whirlGuard = makeWhirlwind(trapGuard, { label: "Whirl Guard" });
+export const whirl3 = makeWhirlwind(auto3, { label: "Whirl-3" });
 export const xHunter = {
     PARENT: "genericTank",
     LABEL: "X-Hunter",

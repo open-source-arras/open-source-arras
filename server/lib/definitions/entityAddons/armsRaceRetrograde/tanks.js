@@ -42,16 +42,16 @@ export const doubleSprayer = makeFlank(tanks.sprayer, 2, `Double ${tanks.sprayer
 export const tripleSprayer = makeFlank(tanks.sprayer, 3, `Triple ${tanks.sprayer.LABEL}`, { extraStats: [g.doubleTwin, g.tripleTwin], danger: tanks.sprayer.DANGER + 2 });
 doubleSprayer.UPGRADES_TIER_4 = ["triple"].map((x) => `${x}Sprayer`);
 
-export const ripoff = makeOver("blaster", "Ripoff", preset.hybrid);
-export const overblaster = makeOver("blaster", "Overblaster");
+export const ripoff = makeOver(retrograde.blaster, "Ripoff", preset.hybrid);
+export const overblaster = makeOver(retrograde.blaster, "Overblaster");
 export const pirate = makeBattle(retrograde.blaster, "Pirate", preset.hybrid);
 export const sweatshop = makeCap(retrograde.blaster, "Sweatshop", preset.hybrid);
 export const bootleg = makeFore(retrograde.blaster, "Bootleg", preset.makeFore.hybrid);
 export const ripoffdrive = makeDrive(ripoff, "Ripoffdrive").output;
 ripoff.UPGRADES_TIER_4 = ["overblaster", "pirate", "sweatshop", "ripoffdrive", "bootleg"];
 
-export const gator = makeOver("gatlingGun", "Gator", preset.hybrid);
-export const overgatling = makeOver("gatlingGun", "Overgatling");
+export const gator = makeOver(retrograde.gatlingGun, "Gator", preset.hybrid);
+export const overgatling = makeOver(retrograde.gatlingGun, "Overgatling");
 export const alagarto = makeBattle(retrograde.gatlingGun, "Alagarto", preset.hybrid);
 export const caiman = makeCap(retrograde.gatlingGun, "Caiman", preset.hybrid);
 export const crocodile = makeFore(retrograde.gatlingGun, "Crocodile", preset.makeFore.hybrid);
@@ -132,7 +132,7 @@ export const doubleFocal = makeFlank(tanks.focal, 2, `Double ${tanks.focal.LABEL
 export const doubleRedistributor = makeFlank(tanks.redistributor, 2, `Double ${tanks.redistributor.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
 export const doubleSplasher = makeFlank(retrograde.splasher, 2, `Double ${retrograde.splasher.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
 export const doubleSpudger = makeFlank(spudger, 2, `Double ${spudger.LABEL.replace(/\s+Gun$/, "")}`, { extraStats: [g.doubleTwin] });
-export const accugator = makeOver("accurator", "Accugator", preset.hybrid);
+export const accugator = makeOver(retrograde.accurator, "Accugator", preset.hybrid);
 
 export const ak47 = attachTank(retrograde.rimfire, retrograde.blaster, "AK-47");
 export const assassinator = attachTank(retrograde.chainGun, retrograde.blaster, "Assassinator");
@@ -228,7 +228,7 @@ export const twoThirdsNThird = {
         })
     ]
 };
-export const overmachineFlank = makeOver("machineFlank", "Overmachine Flank", { angle: 90 });
+export const overmachineFlank = makeOver(retrograde.machineFlank, "Overmachine Flank", { angle: 90 });
 armsRace.sniper3.UPGRADES_TIER_4.push("gatling3");
 
 export const winder = {

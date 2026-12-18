@@ -2,7 +2,9 @@ import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, mak
 import { base, smshskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
+import * as generics from "..//generics.js";
 import * as tanks from "./main.js";
+import * as turrets from "../turrets.js";
 import { prodigy } from "./armsRace.js";
 
 // Tier 1 (Level 15)
@@ -112,7 +114,7 @@ export const spiral = {
     ],
     UPGRADES_TIER_3: ["coil", "python"]
 };
-export const whirlwind_old = makeWhirlwind("genericTank", { hat: "circleHat", hatSize: 24, hatLayer: 0, satellites: 6, satelliteType: "satellite_old", label: "Whirlwind" });
+export const whirlwind_old = makeWhirlwind(generics.genericTank, { hat: "circleHat", hatSize: 24, hatLayer: 0, satellites: 6, satelliteType: "satellite_old", label: "Whirlwind" });
 whirlwind_old.UPGRADE_LABEL = "Old Whirlwind";
 whirlwind_old.UPGRADES_TIER_3 = ["monsoon", "maelstrom", "tornado_old", "typhoon_old", "vortex_old"];
 
@@ -541,9 +543,9 @@ export const oldSpreadshot = {
         }
     ]
 };
-export const tornado_old = makeWhirlwind("genericTank", { hat: "circleHat", hatSize: 30, hatLayer: 0, satellites: 1, satelliteSize: 16, satelliteType: "satellite_old", extraStats: [g.pounder, g.destroyer], label: "Tornado", danger: 7 });
-export const typhoon_old = makeWhirlwind("genericTank", { dualLayer: true, hat: "circleHat", hatSize: 28, hatLayer: 0, hat2: "circleHat", hat2Size: 24, hat2Layer: 0, satellites: 6, satelliteType: "satellite_old", label: "Typhoon" });
-export const vortex_old = makeWhirlwind("genericTank", { enableHat2: true, hat: "pentagonHat_spin", hatSize: 21.5, hatLayer: 0, hat2: "pentagonHat_spin", hat2Size: 21.5, hat2Layer: 0, satellites: 10, satelliteType: "satellite_old", label: "Vortex" });
+export const tornado_old = makeWhirlwind(generics.genericTank, { hat: "circleHat", hatSize: 30, hatLayer: 0, satellites: 1, satelliteSize: 16, satelliteType: "satellite_old", extraStats: [g.pounder, g.destroyer], label: "Tornado", danger: 7 });
+export const typhoon_old = makeWhirlwind(generics.genericTank, { dualLayer: true, hat: "circleHat", hatSize: 28, hatLayer: 0, hat2: "circleHat", hat2Size: 24, hat2Layer: 0, satellites: 6, satelliteType: "satellite_old", label: "Typhoon" });
+export const vortex_old = makeWhirlwind(generics.genericTank, { enableHat2: true, hat: "pentagonHat_spin", hatSize: 21.5, hatLayer: 0, hat2: "pentagonHat_spin", hat2Size: 21.5, hat2Layer: 0, satellites: 10, satelliteType: "satellite_old", label: "Vortex" });
 
 // Tier 4 (Level 60)
 export const aeronaut = {

@@ -498,7 +498,7 @@ export const bigMama = {
         }]
     }]
 };
-export const cocci = makeSnake("smasher", 5, "Cocci");
+export const cocci = makeSnake(tanks.smasher, 5, "Cocci");
 export const flace = {
     PARENT: "genericFlail",
     LABEL: "Flace",
