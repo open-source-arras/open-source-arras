@@ -1,17 +1,11 @@
-import { combineStats, skillSet, makeAuto, makeRadialAuto, weaponArray, weaponMirror, weaponStack } from "../../facilitators.js";
-import { base, dfltskl, statnames } from "../../constants.js";
-import * as g from "../../gunvals.js";
-import * as preset from "../../presets.js";
-import { key, entities } from "../../../../loaders/global.js";
-import "./main.js";
-import { gameManager } from "../../../../game.js";
-import * as food from "./../food.js";
-import * as tanks from "./../tanks/main.js";
-import * as generics from "./../generics.js";
-import * as turrets from "./../turrets.js";
+const { combineStats, skillSet, makeAuto, makeRadialAuto, weaponArray, weaponMirror, weaponStack } = require("../../facilitators.js");
+const { base, dfltskl, statnames } = require("../../constants.js");
+const { getDistance } = require("../../../util.js");
+const g = require("../../gunvals.js");
+const preset = require("../../presets.js");
 
 // Admin Tanks
-export const aeolus = {
+Class.aeolus = {
     PARENT: "genericTank",
     LABEL: "Aeolus",
     ANGLE: 60,
@@ -28,7 +22,7 @@ export const aeolus = {
         SPEED: 2
     },
     GUNS: (() => {
-        const output = [];
+        let output = [];
         for (let j = 0; j < 9; j++) {
             for (let i = 3; i < 4; i++) {
                 output.push({
@@ -203,10 +197,13 @@ export const aeolus = {
         return output;
     })()
 };
-export const alas = {
-    PARENT: "manager",
+Class.alas = {
+    PARENT: "genericTank",
     LABEL: "Alas",
     DANGER: 9,
+    STAT_NAMES: statnames.drone,
+    BODY: Class.manager.BODY,
+    INVISIBLE: [0.08, 0.03],
     GUNS: [
         {
             POSITION: {
@@ -243,9 +240,13 @@ export const alas = {
         }
     ]
 };
-export const average4tdmScore = {
-    PARENT: "overlord",
+Class.average4tdmScore = {
+    PARENT: "genericTank",
     LABEL: "Average 4TDM Score",
+    DANGER: 7,
+    STAT_NAMES: statnames.drone,
+    BODY: Class.overlord.BODY,
+    MAX_CHILDREN: 8,
     GUNS: [
         ...weaponArray({
             POSITION: {
@@ -269,7 +270,7 @@ export const average4tdmScore = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
+                SHOOT_SETTINGS: combineStats([{reload: 20}]),
                 TYPE: "average4tdmScoreOctoTank",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -283,7 +284,7 @@ export const average4tdmScore = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
+                SHOOT_SETTINGS: combineStats([{reload: 20}]),
                 TYPE: "average4tdmScoreSpike",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -297,7 +298,7 @@ export const average4tdmScore = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
+                SHOOT_SETTINGS: combineStats([{reload: 20}]),
                 TYPE: "average4tdmScoreCyclone",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -311,7 +312,7 @@ export const average4tdmScore = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
+                SHOOT_SETTINGS: combineStats([{reload: 20}]),
                 TYPE: "average4tdmScorePentaShot",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -321,10 +322,14 @@ export const average4tdmScore = {
         }
     ]
 };
-export const averageL39Hunt = {
-    PARENT: "overlord",
+Class.averageL39Hunt = {
+    PARENT: "genericTank",
     LABEL: "Average L-39 Hunt",
     NAME: "[L-39] overprot?",
+    DANGER: 7,
+    STAT_NAMES: statnames.drone,
+    BODY: Class.overlord.BODY,
+    MAX_CHILDREN: 8,
     GUNS: [
         ...weaponArray({
             POSITION: {
@@ -348,7 +353,7 @@ export const averageL39Hunt = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
+                SHOOT_SETTINGS: combineStats([{reload: 20}]),
                 TYPE: "averageL39HuntOctoTank",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -362,7 +367,7 @@ export const averageL39Hunt = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
+                SHOOT_SETTINGS: combineStats([{reload: 20}]),
                 TYPE: "averageL39HuntSidewinder",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -376,7 +381,7 @@ export const averageL39Hunt = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
+                SHOOT_SETTINGS: combineStats([{reload: 20}]),
                 TYPE: "averageL39HuntMegaSmasher",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -390,7 +395,7 @@ export const averageL39Hunt = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
+                SHOOT_SETTINGS: combineStats([{reload: 20}]),
                 TYPE: "averageL39HuntSeptaTrapper",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -404,7 +409,7 @@ export const averageL39Hunt = {
                 WIDTH: 20
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{ reload: 20 }]),
+                SHOOT_SETTINGS: combineStats([{reload: 20}]),
                 TYPE: "averageL39HuntSurfer",
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -414,7 +419,7 @@ export const averageL39Hunt = {
         }
     ]
 };
-export const beeman = {
+Class.beeman = {
     PARENT: "genericTank",
     LABEL: "Beeman",
     GUNS: [
@@ -430,10 +435,12 @@ export const beeman = {
         }
     ]
 };
-export const bigBalls = {
-    PARENT: "overseer",
+Class.bigBalls = {
+    PARENT: "genericTank",
     LABEL: "BIG Balls",
     DANGER: 7,
+    STAT_NAMES: statnames.drone,
+    BODY: Class.overseer.BODY,
     GUNS: weaponArray({
         POSITION: {
             LENGTH: 14,
@@ -452,10 +459,11 @@ export const bigBalls = {
         }
     }, 2)
 };
-export const cocogoat = { // WIP!!
-    PARENT: "basic",
+Class.cocogoat = { // WIP!!
+    PARENT: "genericTank",
     LABEL: "Cocogoat",
     COLOR: "#A2BCD2",
+    GUNS: Class.basic.GUNS,
     TURRETS: [
         {
             TYPE: ["cocoHorn1", { MIRROR_MASTER_ANGLE: true }],
@@ -480,7 +488,7 @@ export const cocogoat = { // WIP!!
             POSITION: {
                 SIZE: 20.125,
                 X: -1,
-                Y: -2,
+                Y: -2, 
                 ANGLE: -5,
                 LAYER: 1
             }
@@ -497,11 +505,11 @@ export const cocogoat = { // WIP!!
         }
     ]
 };
-export const cxATMG = {
+Class.cxATMG = {
     PARENT: "dominator",
     LABEL: "CX-ATMG",
     UPGRADE_LABEL: "CX-ATMG",
-    COLOR: food.cube.COLOR,
+    COLOR: Class.cube.COLOR,
     SHAPE: preset.shape.flatCube,
     SIZE: 12,
     BODY: {
@@ -522,28 +530,28 @@ export const cxATMG = {
         {
             POSITION: [15, 2.5, 1, 0, 2, 0, 0.2],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
                 TYPE: "cxATMGBullet"
             }
         },
         {
             POSITION: [15, 2.5, 1, 0, -2, 0, 0.2],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
                 TYPE: "cxATMGBullet"
             }
         },
         {
             POSITION: [1, 2.5, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
                 TYPE: "cxATMGBullet"
             }
         },
         {
             POSITION: [16.5, 3.5, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.5}]),
                 TYPE: "cxATMGBullet"
             }
         },
@@ -568,7 +576,7 @@ export const cxATMG = {
         TYPE: ["dominationBody"]
     }]
 };
-export const damoclone = {
+Class.damoclone = {
     PARENT: "genericTank",
     LABEL: "Damoclone",
     COLOR: "trans",
@@ -582,9 +590,9 @@ export const damoclone = {
             SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone, g.spam]),
             TYPE: "bullet"
         }
-    }, 24, { delayIncrement: 1 / 24 })
+    }, 24, {delayIncrement: 1 / 24})
 };
-export const developer = {
+Class.developer = {
     PARENT: "genericTank",
     LABEL: "Developer",
     BODY: {
@@ -628,26 +636,17 @@ export const developer = {
                 ASPECT: -1.4
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.op, { reload: 0.2, spray: 0, speed: 3, damage: 3 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.2, spray: 0, speed: 3, damage: 3}]),
                 TYPE: "developerBullet"
             }
         }
     ]
 };
-export const fat456 = makeRadialAuto(turrets.architectGun, {
-    isTurret: true,
-    danger: 7,
-    size: 12,
-    label: "Fat456",
-    body: {
-        FOV: base.FOV * 1.15,
-        SPEED: base.SPEED * 4
-    }
-});
-fat456.COLOR = "#654321";
-fat456.SIZE = 30;
-export const heptaAutoBasic = makeAuto(tanks.basic, "Hepta Auto-Basic", preset.makeAuto.hepta);
-export const literallyAMachineGun = {
+Class.fat456 = makeRadialAuto("architectGun", { isTurret: true, danger: 7, size: 12, label: "Fat456", body: { FOV: base.FOV * 1.15, SPEED: base.SPEED * 4 } });
+Class.fat456.COLOR = "#654321";
+Class.fat456.SIZE = 30;
+Class.heptaAutoBasic = makeAuto("basic", "Hepta Auto-Basic", preset.makeAuto.hepta);
+Class.literallyAMachineGun = {
     PARENT: "genericTank",
     LABEL: "Literally a Machine Gun",
     UPGRADE_LABEL: "L.a.M.G.",
@@ -673,7 +672,7 @@ export const literallyAMachineGun = {
                 DELAY: 2
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([{ spray: 0, recoil: 0, shudder: 0, reload: 2, speed: 5, maxSpeed: 5 }]),
+                SHOOT_SETTINGS: combineStats([{spray: 0, recoil: 0, shudder: 0, reload: 2, speed: 5, maxSpeed: 5}]),
                 TYPE: "bullet",
                 FIXED_RELOAD: true
             }
@@ -686,11 +685,11 @@ export const literallyAMachineGun = {
         }
     ]
 };
-export const machineShot = {
+Class.machineShot = {
     PARENT: "genericTank",
     LABEL: "Machine Shot",
     DANGER: 7,
-    BODY: tanks.pentaShot.BODY,
+    BODY: Class.pentaShot.BODY,
     HAS_NO_RECOIL: true,
     GUNS: [
         ...weaponMirror([{
@@ -731,7 +730,7 @@ export const machineShot = {
         }
     ]
 };
-export const meDoingYourMom = {
+Class.meDoingYourMom = {
     PARENT: "genericTank",
     LABEL: "Me doing your mom",
     UPGRADE_LABEL: "M.D.Y.M.",
@@ -760,7 +759,7 @@ export const meDoingYourMom = {
         }
     ]
 };
-export const meOnMyWayToDoYourMom = {
+Class.meOnMyWayToDoYourMom = {
     PARENT: "genericTank",
     LABEL: "Me on my way to do your mom",
     UPGRADE_LABEL: "MOMWTDYM",
@@ -778,7 +777,7 @@ export const meOnMyWayToDoYourMom = {
         }
     ]
 };
-export const quadCyclone = {
+Class.quadCyclone = {
     PARENT: "genericTank",
     LABEL: "Quad-Cyclone",
     DANGER: 7,
@@ -798,7 +797,7 @@ export const quadCyclone = {
         }
     }, 4)
 };
-export const rapture = {
+Class.rapture = {
     PARENT: "genericTank",
     LABEL: "Rapture",
     DANGER: 7,
@@ -830,7 +829,7 @@ export const rapture = {
         }
     ]
 };
-export const schoolShooter = {
+Class.schoolShooter = {
     PARENT: "genericTank",
     LABEL: "School Shooter",
     SHAPE: "m 7.93294,0.3852 c -0.0125,-0.025 -0.01,-0.2325 -0.01,-0.2325 l -0.0025,-0.105 -0.1025,0.0025 -0.095,0.2025 -0.095,0.145 c 0,0 -0.37496,0.0082 -0.535,0.005 -0.25,-0.005 -0.3925,-0.1425 -0.3925,-0.1425 l -0.0075,-0.095 -0.815,-0.005 c 0,0 0.005,-0.035 -0.015,-0.04 -0.02,-0.005 -0.99,-0.0025 -0.99,-0.0025 l -0.015,-0.0325 c 0,0 -0.1625,0 -0.2025,0.0025 -0.04,0.0025 -0.0875,0.055 -0.12,0.06 -0.0325,0.005 -0.1125,0.0025 -0.1125,0.0025 L 4.42044,0.0127 4.29794,0.0102 c 0,0 -0.005,0.05 0,0.115 -0.215,0 -1.80008,0.0032 -1.8775,0.0075 -0.045,0.0025 -0.09184,0.0296 -0.11302,0.05188 -0.02356,0.02476 -0.03814,0.06458 -0.03948,0.08562 -0.0675,0.005 -0.0825,0.0175 -0.12,0.055 -0.0375,0.0375 -0.03,0.125 -0.03,0.125 0,0 -0.57478,0.07816 -0.625,0.08 -0.16482,0.00598 -0.1125,-0.07 -0.3025,-0.05 -0.1014,0.01066 -1.09,0.125 -1.115,0.125 -0.025,0 -0.08438,0.01132 -0.0625,0.075 0.08812,0.25652 0.11084,0.58902 0.1025,0.69 -0.01078,0.13054 0.4025,-0.06 0.9225,-0.215 0.52,-0.155 1.095,-0.37 1.095,-0.37 0,0 0.05824,0.03246 0.0875,0.1025 0.02988,0.07156 0.0225,0.1575 0.0225,0.1575 0,0 -0.19,0.445 -0.24,0.52 -0.05,0.075 0.03,0.08 0.03,0.08 l 0.34,0.0925 c 0.035,0.00836 0.05582,-0.0025 0.06582,-0.03832 0.01532,-0.05488 0.02336,-0.27168 0.06336,-0.33168 0.04,-0.06 0.2175,-0.2675 0.2175,-0.2675 h 0.75832 l -0.00082,-0.31168 c 0,0 0.0025,0.01168 0.04914,0.005 0,0.80296 0.67824,1.48692 0.89502,1.59918 0.05768,0.02988 0.075,-0.005 0.09,-0.0325 0.015,-0.0275 0.18832,-0.30664 0.215,-0.36 0.02666,-0.05332 0.05332,-0.07332 -0.02668,-0.12664 C 4.0857,1.46426 4.10294,0.7702 4.10294,0.7702 c 0,0 0.285,-0.005 0.3175,-0.0025 0.0325,0.0025 0.13982,0.09734 0.1975,0.0975 0.23206,0.00074 0.2725,-0.1125 0.4475,-0.115 0.08006,-0.00114 0.9275,0 0.9275,0 v -0.1475 l 2.0025,0.0025 0.0025,-0.1975 c 0,0 -0.0525,0.0025 -0.065,-0.0225 z m -5.17634,0.66116 0.00134,-0.25164 0.5175,0.0025 c -0.02058,0.00796 0.0225,0.245 0.0225,0.245 l -0.54134,0.00414 z",
@@ -851,15 +850,15 @@ export const schoolShooter = {
                 Y: 5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.op, { damage: 1e6, reload: 0.3, spray: 0, speed: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, {damage: 1e6, reload: 0.3, spray: 0, speed: 2}]),
                 TYPE: "developerBullet",
                 ALPHA: 0
             }
         }
     ]
 };
-export const smasher3 = makeRadialAuto(turrets.flailBall, { isTurret: true, danger: 8, label: "Smasher-3" });
-export const tetraGunner = {
+Class.smasher3 = makeRadialAuto("flailBall", { isTurret: true, danger: 8, label: "Smasher-3" });
+Class.tetraGunner = {
     PARENT: "genericTank",
     LABEL: "Tetra Gunner",
     DANGER: 7,
@@ -888,7 +887,7 @@ export const tetraGunner = {
         }
     ], 4)
 };
-export const theAmalgamation = makeAuto({
+Class.theAmalgamation = makeAuto({
     PARENT: "genericTank",
     DANGER: 12,
     STAT_NAMES: statnames.mixed,
@@ -975,7 +974,7 @@ export const theAmalgamation = makeAuto({
                 SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
                 TYPE: "bullet"
             }
-        }, 3, { lengthOffset: 2, delayIncrement: 1 / 3 }),
+        }, 3, {lengthOffset: 2, delayIncrement: 1 / 3}),
         {
             POSITION: [19, 2, 1, 0, -2.5, 0, 0],
             PROPERTIES: {
@@ -1002,7 +1001,7 @@ export const theAmalgamation = makeAuto({
         }
     ]
 }, "The Amalgamation");
-export const theConglomerate = {
+Class.theConglomerate = {
     PARENT: "genericTank",
     LABEL: "The Conglomerate",
     DANGER: 13,
@@ -1079,7 +1078,7 @@ export const theConglomerate = {
         {
             POSITION: [24, 5, 1, 0, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, { speed: 2, reload: 2 }]), // not sure about damage/penetration/health stats
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, {speed: 2, reload: 2}]), // not sure about damage/penetration/health stats
                 TYPE: "bullet"
             }
         },
@@ -1150,7 +1149,7 @@ export const theConglomerate = {
                 SHOOT_SETTINGS: combineStats([g.basic, g.twin]),
                 TYPE: "bullet"
             }
-        }, { delayIncrement: 0.5 }),
+        }, {delayIncrement: 0.5}),
         {
             POSITION: [22, 10, 1, 0, 0, 0, 0],
             PROPERTIES: {
@@ -1199,27 +1198,27 @@ export const theConglomerate = {
         },
         ...weaponMirror({
             POSITION: [13, 8, 0, -90, 190, 0],
-            TYPE: ["sniper3gun", { INDEPENDENT: true }]
+            TYPE: ["sniper3gun", {INDEPENDENT: true}]
         }),
         {
-            TYPE: ["triangleHat", { COLOR: "grey" }],
+            TYPE: ["triangleHat", {COLOR: "grey"}],
             POSITION: { SIZE: 6, LAYER: 1 }
         }
     ]
 };
-export const tracker3 = makeRadialAuto(turrets.tracker3gun, { isTurret: true, danger: 7, label: "Tracker-3" });
-export const undercoverCop = {
+Class.tracker3 = makeRadialAuto("tracker3gun", { isTurret: true, danger: 7, label: "Tracker-3" });
+Class.undercoverCop = {
     PARENT: "genericTank",
     LABEL: "Undercover Cop",
     BODY: {
-        ...tanks.booster.BODY,
+        ...Class.booster.BODY,
         SPEED: base.SPEED * 1.3875,
         FOV: base.FOV * 3
     },
-    GUNS: tanks.booster.GUNS,
+    GUNS: Class.booster.GUNS,
     TURRETS: [
         {
-            TYPE: ["hexagonHat", { COLOR: "flashBlueGrey" }],
+            TYPE: ["hexagonHat", { COLOR: 21 }],
             POSITION: {
                 SIZE: 6,
                 Y: 8,
@@ -1227,7 +1226,7 @@ export const undercoverCop = {
             }
         },
         {
-            TYPE: ["hexagonHat", { COLOR: "flashGreyRed" }],
+            TYPE: ["hexagonHat", { COLOR: 24 }],
             POSITION: {
                 SIZE: 6,
                 Y: -8,
@@ -1235,7 +1234,7 @@ export const undercoverCop = {
             }
         },
         {
-            TYPE: ["squareHat", { COLOR: "flashGreyBlue" }],
+            TYPE: ["squareHat", { COLOR: 22 }],
             POSITION: {
                 SIZE: 6,
                 Y: 3,
@@ -1243,7 +1242,7 @@ export const undercoverCop = {
             }
         },
         {
-            TYPE: ["squareHat", { COLOR: "flashRedGrey" }],
+            TYPE: ["squareHat", { COLOR: 23 }],
             POSITION: {
                 SIZE: 6,
                 Y: -3,
@@ -1252,7 +1251,7 @@ export const undercoverCop = {
         }
     ]
 };
-export const unknownClass = {
+Class.unknownClass = {
     PARENT: "genericTank",
     SHAPE: 0, // custom "wobbly" circle
     SIZE: 1,
@@ -1261,7 +1260,7 @@ export const unknownClass = {
         FOV: base.FOV * 5
     }
 };
-export const wifeBeater = {
+Class.wifeBeater = {
     PARENT: "overlord",
     LABEL: "Wife Beater",
     DANGER: 8,
@@ -1285,7 +1284,7 @@ export const wifeBeater = {
         }
     }, 4)
 };
-export const worstTank = {
+Class.worstTank = {
     PARENT: "genericTank",
     LABEL: "Worst Tank",
     DANGER: 7,
@@ -1322,7 +1321,7 @@ export const worstTank = {
                 SHOOT_SETTINGS: combineStats([g.basic, g.worstTank]),
                 TYPE: "bullet"
             }
-        }], { delayIncrement: 0.2 }),
+        }], {delayIncrement: 0.2}),
         {
             POSITION: {
                 LENGTH: 14,
@@ -1339,7 +1338,7 @@ export const worstTank = {
 };
 
 // Dominators
-export const dominator = {
+Class.dominator = {
     PARENT: "genericTank",
     LABEL: "Dominator",
     UPGRADE_LABEL: "Unknown",
@@ -1382,7 +1381,7 @@ export const dominator = {
     ACCEPTS_SCORE: false,
     HITS_OWN_TYPE: "pushOnlyTeam"
 };
-export const destroyerDominator = {
+Class.destroyerDominator = {
     PARENT: "dominator",
     UPGRADE_LABEL: "Destroyer",
     GUNS: [
@@ -1398,7 +1397,7 @@ export const destroyerDominator = {
         }
     ]
 };
-export const gunnerDominator = {
+Class.gunnerDominator = {
     PARENT: "dominator",
     UPGRADE_LABEL: "Gunner",
     GUNS: [
@@ -1428,10 +1427,10 @@ export const gunnerDominator = {
         }
     ]
 };
-export const trapperDominator = {
+Class.trapperDominator = {
     PARENT: "dominator",
     UPGRADE_LABEL: "Trapper",
-    FACING_TYPE: ["spin", { speed: 0.02 }],
+    FACING_TYPE: ["spin", {speed: 0.02}],
     GUNS: weaponArray([
         {
             POSITION: [4, 3.75, 1, 8, 0, 0, 0]
@@ -1449,14 +1448,14 @@ export const trapperDominator = {
 };
 
 // Sanctuaries
-export const sanctuary = {
+Class.sanctuary = {
     PARENT: "dominator",
     LABEL: "Sanctuary",
     DISPLAY_NAME: false,
     DISPLAY_SCORE: false,
     LEVEL: 45,
     SIZE: 20,
-    FACING_TYPE: ["spin", { speed: 0.025 }],
+    FACING_TYPE: ["spin", {speed: 0.025}],
     SKILL: skillSet({
         rld: 1.25,
         dam: 1.25,
@@ -1476,43 +1475,73 @@ export const sanctuary = {
         }
     ]
 };
-/* Generated using:
-const sancTiers = [3, 6, 8, 9, 10, 12];
-const sancHealerTiers = [2, 3, 4];
-let result = "";
-for (const tier of sancHealerTiers) {
-    result += `export const sanctuaryHealerTier${sancHealerTiers.indexOf(tier) + 1} = { PARENT: "sanctuaryHealer", FACING_TYPE: ["spin", { speed: -0.06 }], GUNS: weaponArray([ { POSITION: { LENGTH: 6, WIDTH: 9, ASPECT: -0.5, X: 12.5 } }, { POSITION: { LENGTH: 5.5, WIDTH: 10, X: 10 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]), SPAWN_OFFSET: 0, TYPE: "healerSanctuaryBullet", AUTOFIRE: true } } ], ${tier}) };\n`;
+let sancTiers = [3, 6, 8, 9, 10, 12];
+let sancHealerTiers = [2, 3, 4];
+for (let tier of sancHealerTiers) {
+    Class["sanctuaryHealerTier" + (sancHealerTiers.indexOf(tier) + 1)] = {
+        PARENT: "sanctuaryHealer",
+        FACING_TYPE: ["spin", {speed: -0.06}],
+        GUNS: weaponArray([
+            {
+                POSITION: {
+                    LENGTH: 6,
+                    WIDTH: 9,
+                    ASPECT: -0.5,
+                    X: 12.5
+                }
+            },
+            {
+                POSITION: {
+                    LENGTH: 5.5,
+                    WIDTH: 10,
+                    X: 10
+                },
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]),
+                    SPAWN_OFFSET: 0,
+                    TYPE: "healerSanctuaryBullet",
+                    AUTOFIRE: true
+                }
+            }
+        ], tier)
+    };
 };
-for (const tier of sancTiers) {
-    const sancIndex = sancTiers.indexOf(tier);
-    result += `export const sanctuaryTier${sancIndex + 1} = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier ${sancIndex + 1}", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], ${tier}) };\n`;
-    result += `sanctuaryTier${sancIndex + 1}.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier${sancIndex < 2 ? 1 : sancIndex < 4 ? 2 : sancIndex < 6 ? 3 : 3}" });\n`;
+for (let tier of sancTiers) {
+    let sancIndex = sancTiers.indexOf(tier);
+    Class["sanctuaryTier" + (sancIndex + 1)] = {
+        PARENT: "sanctuary",
+        TURRETS: [],
+        UPGRADE_LABEL: "Tier " + (sancIndex + 1),
+        GUNS: weaponArray([
+            {
+                POSITION: {LENGTH: 12, WIDTH: 4}
+            }, {
+                POSITION: {LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12},
+                PROPERTIES: {
+                    SHOOT_SETTINGS: combineStats([g.trap, {shudder: 0.15, health: 7, reload: 1.5, speed: 1}]),
+                    TYPE: ["trap", {BODY: {PUSHABILITY: 0.5}}],
+                    STAT_CALCULATOR: "trap",
+                    AUTOFIRE: true
+                }
+            }
+        ], tier)
+    };
+    Class["sanctuaryTier" + (sancIndex + 1)].TURRETS.push({
+        POSITION: { SIZE: 22 },
+        TYPE: "dominationBody"
+    }, {
+        POSITION: { SIZE: 9.3, LAYER: 1 },
+        TYPE: "sanctuaryHealerTier" + (sancIndex < 2 ? 1 : sancIndex < 4 ? 2 : sancIndex < 6 ? 3 : 3)
+    });
 };
-console.log(result);
-*/
-export const sanctuaryHealerTier1 = { PARENT: "sanctuaryHealer", FACING_TYPE: ["spin", { speed: -0.06 }], GUNS: weaponArray([{ POSITION: { LENGTH: 6, WIDTH: 9, ASPECT: -0.5, X: 12.5 } }, { POSITION: { LENGTH: 5.5, WIDTH: 10, X: 10 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]), SPAWN_OFFSET: 0, TYPE: "healerSanctuaryBullet", AUTOFIRE: true } }], 2) };
-export const sanctuaryHealerTier2 = { PARENT: "sanctuaryHealer", FACING_TYPE: ["spin", { speed: -0.06 }], GUNS: weaponArray([{ POSITION: { LENGTH: 6, WIDTH: 9, ASPECT: -0.5, X: 12.5 } }, { POSITION: { LENGTH: 5.5, WIDTH: 10, X: 10 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]), SPAWN_OFFSET: 0, TYPE: "healerSanctuaryBullet", AUTOFIRE: true } }], 3) };
-export const sanctuaryHealerTier3 = { PARENT: "sanctuaryHealer", FACING_TYPE: ["spin", { speed: -0.06 }], GUNS: weaponArray([{ POSITION: { LENGTH: 6, WIDTH: 9, ASPECT: -0.5, X: 12.5 } }, { POSITION: { LENGTH: 5.5, WIDTH: 10, X: 10 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, { range: 0.5, reload: 1.1, speed: 0.80 }, g.healer]), SPAWN_OFFSET: 0, TYPE: "healerSanctuaryBullet", AUTOFIRE: true } }], 4) };
-export const sanctuaryTier1 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 1", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 3) };
-sanctuaryTier1.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier1" });
-export const sanctuaryTier2 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 2", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 6) };
-sanctuaryTier2.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier1" });
-export const sanctuaryTier3 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 3", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 8) };
-sanctuaryTier3.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier2" });
-export const sanctuaryTier4 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 4", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 9) };
-sanctuaryTier4.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier2" });
-export const sanctuaryTier5 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 5", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 10) };
-sanctuaryTier5.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier3" });
-export const sanctuaryTier6 = { PARENT: "sanctuary", TURRETS: [], UPGRADE_LABEL: "Tier 6", GUNS: weaponArray([{ POSITION: { LENGTH: 12, WIDTH: 4 } }, { POSITION: { LENGTH: 1.5, WIDTH: 4, ASPECT: 1.7, X: 12 }, PROPERTIES: { SHOOT_SETTINGS: combineStats([g.trap, { shudder: 0.15, health: 7, reload: 1.5, speed: 1 }]), TYPE: ["trap", { BODY: { PUSHABILITY: 0.5 } }], STAT_CALCULATOR: "trap", AUTOFIRE: true } }], 12) };
-sanctuaryTier6.TURRETS.push({ POSITION: { SIZE: 22 }, TYPE: "dominationBody" }, { POSITION: { SIZE: 9.3, LAYER: 1 }, TYPE: "sanctuaryHealerTier3" });
 
 // Motherships
-export const mothership = {
+Class.mothership = {
     PARENT: "genericTank",
     LABEL: "Mothership",
     NAME: "Mothership",
     DANGER: 10,
-    SIZE: generics.genericTank.SIZE * (12 / 3),
+    SIZE: Class.genericTank.SIZE * (12 / 3),
     SHAPE: 16,
     STAT_NAMES: statnames.drone,
     VALUE: 5e5,
@@ -1529,38 +1558,38 @@ export const mothership = {
         DAMAGE: 1.5
     },
     HITS_OWN_TYPE: "pushOnlyTeam",
-    GUNS:
-        weaponArray([
-            {
-                POSITION: [4.3, 3.1, 1.2, 8, 0, 22.5, 0],
-                PROPERTIES: {
-                    MAX_CHILDREN: 2,
-                    SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
-                    TYPE: "drone",
-                    AUTOFIRE: true,
-                    SYNCS_SKILLS: true,
-                    STAT_CALCULATOR: "drone",
-                    WAIT_TO_CYCLE: true
-                }
-            }, {
-                POSITION: [4.3, 3.1, 1.2, 8, 0, 45, 1 / 32],
-                PROPERTIES: {
-                    MAX_CHILDREN: 2,
-                    SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
-                    TYPE: ["drone", {
-                        AI: { skynet: true },
-                        INDEPENDENT: true,
-                        BODY: { FOV: 2 }
-                    }],
-                    AUTOFIRE: true,
-                    SYNCS_SKILLS: true,
-                    STAT_CALCULATOR: "drone",
-                    WAIT_TO_CYCLE: true
-                }
+    GUNS: 
+    weaponArray([
+        {
+            POSITION: [4.3, 3.1, 1.2, 8, 0, 22.5, 0],
+            PROPERTIES: {
+                MAX_CHILDREN: 2,
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
+                TYPE: "drone",
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                WAIT_TO_CYCLE: true
             }
-        ], 8, { delayIncrement: 1 / 16 })
+        }, {
+            POSITION: [4.3, 3.1, 1.2, 8, 0, 45, 1 / 32],
+            PROPERTIES: {
+                MAX_CHILDREN: 2,
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
+                TYPE: ["drone", {
+                    AI: {skynet: true},
+                    INDEPENDENT: true,
+                    BODY: {FOV: 2}
+                }],
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                WAIT_TO_CYCLE: true
+            }
+        }
+    ], 8, {delayIncrement: 1 / 16})
 };
-export const flagship = {
+Class.flagship = {
     PARENT: "mothership",
     LABEL: "Flagship",
     NAME: "Flagship",
@@ -1575,22 +1604,22 @@ export const flagship = {
         }
     ]
 };
-export const turkeyNose = {
-    COLOR: "pureBlack",
+Class.turkeyNose = {
+    COLOR: 19,
     LABEL: "",
     SIZE: 6.45
 };
-export const turkeyEye = {
-    COLOR: "white",
+Class.turkeyEye = {
+    COLOR: 18,
     LABEL: "",
     TURRETS: [
         {
             POSITION: [10.75, 1, 0, 0, 360, 1],
             TYPE: "turkeyNose"
         }
-    ]
+    ] 
 };
-export const turkeyHead = {
+Class.turkeyHead = {
     LABEL: "Turkey",
     SIZE: 26.9,
     GUNS: [
@@ -1610,7 +1639,7 @@ export const turkeyHead = {
         }
     ]
 };
-export const turkey = {
+Class.turkey = {
     PARENT: "genericTank",
     LABEL: "Turkey",
     NAME: "Turkey",
@@ -1618,6 +1647,7 @@ export const turkey = {
     MAX_CHILDREN: 16,
     SHAPE: 16,
     BODY: {
+        SPEED: base.SPEED * 0.2,
         FOV: 1.5,
         SHIELD: 0,
         ACCEL: 0.2,
@@ -1639,7 +1669,7 @@ export const turkey = {
                 WAIT_TO_CYCLE: true
             }
         },
-        {
+        { 
             POSITION: [20.96, 6.69, 1, 0, 0, 157.5, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
@@ -1648,7 +1678,7 @@ export const turkey = {
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
                 WAIT_TO_CYCLE: true
-            }
+            } 
         },
         {
             POSITION: [18, 4.69, 1, 0, 0, 225, 0],
@@ -1659,7 +1689,7 @@ export const turkey = {
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
                 WAIT_TO_CYCLE: true
-            }
+            }  
         },
         {
             POSITION: [20.96, 6.69, 1, 0, 0, 202.5, 0],
@@ -1670,7 +1700,7 @@ export const turkey = {
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
                 WAIT_TO_CYCLE: true
-            }
+            } 
         },
         {
             POSITION: [24.09, 8.69, 1, 0, 0, 180, 0],
@@ -1694,7 +1724,7 @@ export const turkey = {
                 WAIT_TO_CYCLE: true
             }
         },
-        {
+        { 
             POSITION: [4, 5, 1, 10, 0, 105, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
@@ -1703,10 +1733,9 @@ export const turkey = {
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
                 WAIT_TO_CYCLE: true
-            }
+            } 
         },
-        {
-            POSITION: [4, 5, 1, 10, 0, -105, 0],
+        {   POSITION: [4, 5, 1, 10, 0, -105, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "drone",
@@ -1714,7 +1743,7 @@ export const turkey = {
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
                 WAIT_TO_CYCLE: true
-            }
+            } 
         }
     ],
     TURRETS: [
@@ -1731,24 +1760,17 @@ function spectatorSelect(body, playersOnly, canSelectSelf) {
         x: body.control.target.x + body.x,
         y: body.control.target.y + body.y
     };
-    let lowest = Infinity;
-    let closest;
+    let lowest = Infinity, closest;
     for (const instance of entities.values()) {
-        if (instance.source === body && (instance !== body || !canSelectSelf)) {
-            continue;
-        }
-        if (playersOnly && (!instance.isPlayer || instance.isBot)) {
-            continue;
-        }
+        if (instance.source === body && (instance !== body || !canSelectSelf)) continue;
+        if (playersOnly && (!instance.isPlayer || instance.isBot)) continue;
         const distance = (instance.x - cursor.x) ** 2 + (instance.y - cursor.y) ** 2;
         if (distance < lowest) {
             lowest = distance;
             closest = instance;
         }
     }
-    if (!closest || closest.bond) {
-        return;
-    }
+    if (!closest || closest.bond) return;
     const message = [
         `Selected ${closest.name || (closest.isPlayer ? "an unnamed player" : "a")}${(closest.name || closest.isPlayer) ? "'s" : ""} ${closest.label} (ID #${closest.id}).`,
         `Score: ${closest.skill.score};`,
@@ -1757,7 +1779,7 @@ function spectatorSelect(body, playersOnly, canSelectSelf) {
     body.socket.talk("Em", 20_000, JSON.stringify(message));
     body.store.selectedEntity = closest;
 }
-export const spectator = {
+Class.spectator = {
     PARENT: "genericTank",
     LABEL: "Spectator",
     ALPHA: 0,
@@ -1791,7 +1813,7 @@ export const spectator = {
             WIDTH: 0
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.2 }, g.fake]),
+            SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.2}, g.fake]),
             TYPE: "bullet",
             ALPHA: 0,
             IDENTIFIER: "spectatorSelect"
@@ -1817,14 +1839,12 @@ export const spectator = {
     }, {
         event: "fire",
         handler: ({ body, gun }) => {
-            if (!body.socket || gun.identifier !== "spectatorSelect") {
-                return;
-            }
+            if (!body.socket || gun.identifier !== "spectatorSelect") return;
             spectatorSelect(body, !body.socket.player.command.mmb, body.settings.canSelectSelf);
         }
     }]
 };
-export const guillotine = {
+Class.guillotine = {
     PARENT: "spectator",
     LABEL: "Guillotine",
     CAN_SELECT_SELF: false,
@@ -1854,7 +1874,7 @@ export const guillotine = {
                 Y: 7
             }
         }),
-        ...spectator.GUNS
+        ...Class.spectator.GUNS
     ],
     TURRETS: [
         {
@@ -1863,54 +1883,50 @@ export const guillotine = {
                 X: 35,
                 LAYER: 1
             },
-            TYPE: ["circleHat", { COLOR: "grey" }]
+            TYPE: ["circleHat", {COLOR: "grey"}]
         }
     ],
     ON: [
         {
             event: "control",
-            handler: ({ body }) => {
+            handler: ({body}) => {
                 const s = body.store;
-                if (!s.selectedEntity) {
-                    return;
-                }
+                if (!s.selectedEntity) return;
                 s.selectedEntity.kill();
                 body.sendMessage("Killed the selected entity.");
             }
         }
     ]
 };
-export const banHammer = {
+Class.banHammer = {
     PARENT: "spectator",
     LABEL: "Ban Hammer",
     CAN_SELECT_SELF: false,
     TOOLTIP: `Use left click to inspect players and middle click to inspect any entity. Right click to teleport. Press ${key("ability")} to ban the selected player.`,
     GUNS: [
-        { POSITION: [30, 7, 1.3, 0, 0, 0, 0] },
-        { POSITION: [3, 11, 0.75, 7.5, -36, 90, 0] },
-        { POSITION: [3, 11, 0.75, 7.5, 36, -90, 0] },
-        { POSITION: [11, 14, 1, 30.5, 0, 0, 0] },
-        { POSITION: [13, 10.5, -1.2, 0, 0, 0, 0] },
-        ...spectator.GUNS
+        {POSITION: [30, 7, 1.3, 0, 0, 0, 0]},
+        {POSITION: [3, 11, 0.75, 7.5, -36, 90, 0]},
+        {POSITION: [3, 11, 0.75, 7.5, 36, -90, 0]},
+        {POSITION: [11, 14, 1, 30.5, 0, 0, 0]},
+        {POSITION: [13, 10.5, -1.2, 0, 0, 0, 0]},
+        ...Class.spectator.GUNS
     ],
     ON: [
         {
             event: "control",
-            handler: ({ body }) => {
+            handler: ({body}) => {
                 const selected = body.store.selectedEntity;
-                if (!selected || !selected.isPlayer || !selected.socket) {
-                    return;
-                }
+                if (!selected || !selected.isPlayer || !selected.socket) return;
                 if (selected.socket.status.opera >= 4) {
                     body.sendMessage("You cannot ban this player!");
                     return;
                 }
-                const type = body.store.banCommandType ?? 1;
+                let type = body.store.banCommandType ?? 1;
                 if (type === 1) {
-                    gameManager.socketManager.ban(selected.socket, "Ban Hammer");
+                    global.gameManager.socketManager.ban(selected.socket, "Ban Hammer");
                     body.sendMessage("Banned the selected player.");
                 } else {
-                    gameManager.socketManager.permaban(selected.socket, "Ban Hammer");
+                    global.gameManager.socketManager.permaban(selected.socket, "Ban Hammer");
                     body.sendMessage("Permanently banned the selected player.");
                 }
             }
@@ -1919,11 +1935,11 @@ export const banHammer = {
 };
 
 // Other
-export const antiTankMachineGun = {
+Class.antiTankMachineGun = {
     PARENT: "dominator",
     LABEL: "Anti-Tank Machine Gun",
     UPGRADE_LABEL: "A.T.M.G.",
-    CONTROLLERS: [["spin", { onlyWhenIdle: true }], "nearestDifferentMaster"],
+    CONTROLLERS: [["spin", {onlyWhenIdle: true}], "nearestDifferentMaster"],
     LEVEL: 45,
     SIZE: 32,
     BODY: {
@@ -1944,21 +1960,21 @@ export const antiTankMachineGun = {
         {
             POSITION: { LENGTH: 15, WIDTH: 3.0000001192092896, X: -6.556708751634699e-8, Y: 1.5000000596046434, ANGLE: 0 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.op, { reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: { LENGTH: 15, WIDTH: 3.0000001192092896, X: -6.556708770004402e-8, Y: -1.5000000596046434, ANGLE: 0 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.op, { reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: { LENGTH: 17.000000476837158, WIDTH: 3.0000001192092896, X: 0, Y: 0, ANGLE: 0 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.op, { reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.op, {reload: 0.5, health: 100, damage: 100, recoil: 0, spray: 0.1, speed: 2, maxSpeed: 2}]),
                 TYPE: "bullet"
             }
         },
@@ -1983,7 +1999,7 @@ export const antiTankMachineGun = {
         TYPE: ["dominationBody"]
     }]
 };
-export const arenaCloser = {
+Class.arenaCloser = {
     PARENT: "genericTank",
     LABEL: "Arena Closer",
     DISPLAY_NAME: false,
@@ -1999,7 +2015,7 @@ export const arenaCloser = {
         FOV: 10,
         SPEED: 4
     },
-    SKILL: skillSet({ rld: 1, dam: 1, pen: 1, str: 1, spd: 1, atk: 1, hlt: 1, shi: 1, rgn: 1, mob: 1 }),
+    SKILL: skillSet({rld: 1, dam: 1, pen: 1, str: 1, spd: 1, atk: 1, hlt: 1, shi: 1, rgn: 1, mob: 1}),
     DRAW_HEALTH: false,
     HITS_OWN_TYPE: "never",
     ARENA_CLOSER: true,
@@ -2011,20 +2027,20 @@ export const arenaCloser = {
                 WIDTH: 10
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, { reload: 0.8, recoil: 0.25, health: 1e3, damage: 1e3, pen: 1e3, speed: 3, maxSpeed: 1, range: 1.8, density: 4, spray: 0.25 }]),
-                TYPE: ["bullet", { LAYER: 12 }]
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 0.8, recoil: 0.25, health: 1e3, damage: 1e3, pen: 1e3, speed: 3, maxSpeed: 1, range: 1.8, density: 4, spray: 0.25}]),
+                TYPE: ["bullet", {LAYER: 12}]
             }
         }
     ]
 };
-export const arrasPolice = {
+Class.arrasPolice = {
     PARENT: "undercoverCop",
     LABEL: "ARRAS POLICE",
     SIZE: 60,
-    COLOR: "grey",
-    UPGRADE_COLOR: "flashBlueRed"
+    COLOR: 16,
+    UPGRADE_COLOR: 20
 };
-export const baseProtector = {
+Class.baseProtector = {
     PARENT: "genericTank",
     LABEL: "Base",
     ON_MINIMAP: false,
@@ -2053,7 +2069,7 @@ export const baseProtector = {
         RESIST: 10000,
         HETERO: 0
     },
-    FACING_TYPE: ["spin", { speed: 0.04 }],
+    FACING_TYPE: ["spin", {speed: 0.04}],
     TURRETS: [
         {
             POSITION: [25, 0, 0, 0, 360, 0],
@@ -2073,7 +2089,7 @@ export const baseProtector = {
         }
     ], 4)
 };
-export const baseProtector_diep = {
+Class.baseProtector_diep = {
     PARENT: "genericTank",
     LABEL: "Base",
     STAT_NAMES: statnames.drone,
@@ -2103,7 +2119,7 @@ export const baseProtector_diep = {
         RESIST: 10000,
         HETERO: 0
     },
-    FACING_TYPE: ["spin", { speed: 0.04 }],
+    FACING_TYPE: ["spin", {speed: 0.04}],
     ALPHA: 0,
     GUNS: [
         {
@@ -2126,7 +2142,7 @@ export const baseProtector_diep = {
         }
     ]
 };
-export const manager_special = {
+Class.manager_special = {
     PARENT: "spectator",
     LABEL: "Manager",
     MIDDLE_FIRE: false,
@@ -2141,7 +2157,7 @@ export const manager_special = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { reload: 0.05, speed: 2, maxSpeed: 2, damage: 100 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, { reload: 0.05, speed: 2, maxSpeed: 2, damage: 100}]),
                 TYPE: ["drone", { ARENA_CLOSER: false }],
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",

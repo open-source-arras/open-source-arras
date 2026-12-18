@@ -1,65 +1,58 @@
-import { combineStats, LayeredBoss, makeAura, makeMenu, makeRadialAuto, weaponArray, weaponMirror, weaponStack, getStatFrom, skillSet } from "../facilitators.js";
-import { base, statnames } from "../constants.js";
-import * as g from "../gunvals.js";
-import { IO, ioTypes } from "../../../miscFiles/controllers.js";
-import { Entity } from "../../../game/entities/entity.js";
-import * as tanks from "../groups/tanks/main.js";
-import * as food from "../groups/food.js";
-import * as generics from "../groups/generics.jsjs";
+const { combineStats, LayeredBoss, makeAura, makeMenu, makeRadialAuto, weaponArray, weaponMirror, weaponStack, getStatFrom, skillSet } = require("../facilitators.js");
+const { base, statnames } = require("../constants.js");
+const g = require("../gunvals.js");
 
-export const menu_testing = makeMenu("Testing", {
-    upgrades: [
-        "ball",
-        "rainbowTesseract",
-        "tagger",
-        "roaringLancer",
-        "gunLayerTest",
-        "diamondShape",
-        "miscTest",
-        "mmaTest",
-        "vulnturrettest",
-        "onTest",
-        "alphaGunTest",
-        "strokeWidthTest",
-        "testLayeredBoss",
-        "tooltipTank",
-        "turretLayerTesting",
-        "bulletSpawnTest",
-        "propTest",
-        "weaponArrayTest",
-        "radialAutoTest",
-        "imageShapeTest",
-        "screenShakeTest",
-        "turretStatScaleTest",
-        "auraBasic",
-        "auraHealer",
-        "ghoster",
-        "gunBenchmark",
-        "switcheroo",
-        "armyOfOne",
-        ["developer", "developer"],
-        "vanquisher",
-        "syncWithTankTest",
-        "airblast",
-        "anglemancer",
-        "backwardsExports",
-        "overrideTest",
-        "bulletStatsTest"
-    ], tooltip: "A large selection of tanks that use many of the features of Open Source Arras.\n" + "WARNING: There are a lot of entities in here and having this menu open may cause noticeable frame drops!"
-});
+Class.menu_testing = makeMenu("Testing", {upgrades: [
+    "ball",
+    "rainbowTesseract",
+    "tagger",
+    "roaringLancer",
+    "gunLayerTest",
+    "diamondShape",
+    "miscTest",
+    "mmaTest",
+    "vulnturrettest",
+    "onTest",
+    "alphaGunTest",
+    "strokeWidthTest",
+    "testLayeredBoss",
+    "tooltipTank",
+    "turretLayerTesting",
+    "bulletSpawnTest",
+    "propTest",
+    "weaponArrayTest",
+    "radialAutoTest",
+    "imageShapeTest",
+    "screenShakeTest",
+    "turretStatScaleTest",
+    "auraBasic",
+    "auraHealer",
+    "ghoster",
+    "gunBenchmark",
+    "switcheroo",
+    "armyOfOne",
+    ["developer", "developer"],
+    "vanquisher",
+    "syncWithTankTest",
+    "airblast",
+    "anglemancer",
+    "backwardsExports",
+    "overrideTest",
+    "bulletStatsTest"
+], tooltip: "A large selection of tanks that use many of the features of Open Source Arras.\n" + "WARNING: There are a lot of entities in here and having this menu open may cause noticeable frame drops!"});
 
 const tessFaceColors = Array.from({ length: 20 }, (_, i) =>
     ["red", "orange", "yellow", "green", "blue", "purple"][i % 6]
 );
-export const rainbowTesseract = {
+Class.rainbowTesseract = {
     PARENT: "tesseract",
     LABEL: "Rainbow Tesseract",
     NAME: "Rainbow Tesseract",
-    SHAPE: `${food.tesseract.SHAPE}/${tessFaceColors.join(",")}`
+    SHAPE: Class.tesseract.SHAPE + "/" + tessFaceColors.join(",")
 };
 
 // Tagger
-export const tagBullet = {
+Class.tagBullet = {
     PARENT: "bullet",
     ON: [
         {
@@ -73,7 +66,7 @@ export const tagBullet = {
         }
     ]
 };
-export const tagger = {
+Class.tagger = {
     PARENT: "genericTank",
     LABEL: "Tagger",
     GUNS: [
@@ -96,7 +89,7 @@ statnames.lancer = {
     RELOAD: "Recharge Time"
 };
 
-export const roaringParent = {
+Class.roaringParent = {
     HITS_OWN_TYPE: "never",
     DISPLAY_NAME: false,
     IGNORED_BY_AI: true,
@@ -121,15 +114,15 @@ export const roaringParent = {
     ON: [
         {
             event: "tick",
-            handler: ({ body }) => {
+            handler: ({body}) => {
                 body.ticking ??= 0;
                 body.ticking++;
 
-                const k = body.master.facing;
+                let k = body.master.facing;
                 Object.defineProperty(body, "facing", {
-                    get: () => {
-                        return k;
-                    }, set: () => { }
+                    get:() => {
+                        return k; 
+                    }, set:() => {}
                 });
 
                 body.alpha -= 0.1;
@@ -140,17 +133,17 @@ export const roaringParent = {
         }
     ]
 };
-export const roaringHat = {
+Class.roaringHat = {
     PARENT: "circleHat",
     COLOR: "#000000",
     BORDERLESS: true
 };
-export const roaringHat2 = {
+Class.roaringHat2 = {
     PARENT: "circleHat",
     COLOR: "#FFFFFF",
     BORDERLESS: true
 };
-export const roaringLancer = {
+Class.roaringLancer = {
     PARENT: "genericTank",
     LABEL: "Roaring Lancer",
     COLOR: "#000000",
@@ -160,23 +153,25 @@ export const roaringLancer = {
     ON: [
         {
             event: "fire",
-            handler: ({ body, gun }) => {
-                function afterImage() {
-                    const o = new Entity({ x: body.x, y: body.y });
-                    o.master = body;
+            handler: ({body, gun}) => {
+                switch (gun.identifier) {
+                    case "charge":
+                        function afterImage() {
+                            o = new Entity({x: body.x, y: body.y});
+                            o.master = body;
 
-                    o.define(body.defs[0]);
-                    o.define("roaringParent");
+                            o.define(body.defs[0]);
+                            o.define("roaringParent");
 
-                    o.team = body.team;
-                    o.SIZE = body.size;
-                    o.color.base = body.color.base;
-                    o.master = body;
-                }
+                            o.team = body.team;
+                            o.SIZE = body.size;
+                            o.color.base = body.color.base;
+                            o.master = body;
+                        }
 
-                if (gun.identifier === "charge") {
-                    const interval = setInterval(afterImage, 100);
-                    setTimeout(() => clearInterval(interval), 1_000);
+                        let interval = setInterval(afterImage, 100);
+                        setTimeout(() => clearInterval(interval), 1_000);
+                        break;
                 };
             }
         }
@@ -207,13 +202,13 @@ export const roaringLancer = {
             },
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([{ reload: 6, recoil: 0, health: 0.5, damage: 2, pen: 1.6, speed: 2 / 3, range: 0.08, spray: 180 }]),
+                SHOOT_SETTINGS: combineStats([{reload: 6, recoil: 0, health: 0.5, damage: 2, pen: 1.6, speed: 2 / 3, range: 0.08, spray: 180}]),
                 TYPE: ["bullet", {
                     ALPHA: 0,
                     LABEL: "Lance"
                 }]
             }
-        }, 2, { xPosOffset: 1.5 }),
+        }, 2, {xPosOffset: 1.5}),
         {
             POSITION: {
                 LENGTH: 30,
@@ -244,14 +239,14 @@ export const roaringLancer = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, { reload: 11, recoil: 9.75 * 2 }]),
-                TYPE: ["bullet", { ALPHA: 0 }],
+                TYPE: ["bullet", {ALPHA: 0}],
                 IDENTIFIER: "charge"
             }
         }
     ]
 };
 
-export const gunLayerTest = {
+Class.gunLayerTest = {
     PARENT: "genericTank",
     LABEL: "Gun Layer Test",
     GUNS: [
@@ -293,7 +288,7 @@ export const gunLayerTest = {
 };
 
 // to be sorted later
-export const bacteria = {
+Class.bacteria = {
     PARENT: "genericTank",
     LABEL: "Bacteria",
     MAX_BULLETS: 32,
@@ -305,7 +300,7 @@ export const bacteria = {
                 WIDTH: 32
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, { reload: 2, recoil: 0.25, shudder: 0.1, size: 0.62, speed: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 2, recoil: 0.25, shudder: 0.1, size: 0.62, speed: 2}]),
                 TYPE: "bacteriaClone",
                 NO_LIMITATIONS: true,
                 WAIT_TO_CYCLE: true
@@ -313,7 +308,7 @@ export const bacteria = {
         }
     ]
 };
-export const bacteriaClone = {
+Class.bacteriaClone = {
     PARENT: "genericTank",
     LABEL: "Bacteria",
     FACING_TYPE: "smoothToTarget",
@@ -331,13 +326,13 @@ export const bacteriaClone = {
             }
         }
     ]
-    //GUNS: bacteria.GUNS // server stress test mode
+    //GUNS: Class.bacteria.GUNS // server stress test mode
 };
 class io_turretWithMotion extends IO {
-    constructor(b) {
+    constructor(b, opts = {}) {
         super(b);
     }
-    think() {
+    think(input) {
         return {
             target: this.body.master.velocity,
             main: true
@@ -345,7 +340,7 @@ class io_turretWithMotion extends IO {
     }
 }
 ioTypes.turretWithMotion = io_turretWithMotion;
-export const latDeco1 = {
+Class.latDeco1 = {
     PARENT: "genericTank",
     LABEL: "Tank Deco",
     FACING_TYPE: ["turnWithSpeed"],
@@ -353,7 +348,7 @@ export const latDeco1 = {
     SHAPE: "M -1 -2 C -1 -2 -1 -3 0 -3 C 1 -3 1 -2 1 -2 V 2 C 1 2 1 3 0 3 C -1 3 -1 2 -1 2 V -2",
     MIRROR_MASTER_ANGLE: true
 };
-export const latDeco2 = {
+Class.latDeco2 = {
     PARENT: "genericTank",
     LABEL: "Tank Deco",
     FACING_TYPE: ["turnWithSpeed"],
@@ -361,7 +356,7 @@ export const latDeco2 = {
     SHAPE: "M -2 0 H 2 L 0 1 L -2 0",
     MIRROR_MASTER_ANGLE: true
 };
-export const latDeco3 = {
+Class.latDeco3 = {
     PARENT: "genericTank",
     LABEL: "Tank Deco",
     FACING_TYPE: ["turnWithSpeed"],
@@ -369,7 +364,7 @@ export const latDeco3 = {
     SHAPE: "M -10 -1 L 10 -1 L 10 1 L -10 1 L -10 -1",
     MIRROR_MASTER_ANGLE: true
 };
-export const latRight = {
+Class.latRight = {
     PARENT: "genericTank",
     LABEL: "Tank Side",
     FACING_TYPE: ["turnWithSpeed"],
@@ -407,7 +402,7 @@ export const latRight = {
         }
     ]
 };
-export const latLeft = {
+Class.latLeft = {
     PARENT: "genericTank",
     LABEL: "Tank Side",
     FACING_TYPE: ["turnWithSpeed"],
@@ -445,7 +440,7 @@ export const latLeft = {
         }
     ]
 };
-export const latBase = {
+Class.latBase = {
     PARENT: "genericTank",
     LABEL: "Tank Base",
     CONTROLLERS: ["turretWithMotion"],
@@ -517,7 +512,7 @@ export const latBase = {
         }
     ]
 };
-export const literallyATank = {
+Class.literallyATank = {
     PARENT: "genericTank",
     LABEL: "Literally A Tank",
     DANGER: 6,
@@ -560,8 +555,8 @@ export const literallyATank = {
 };
 
 // airblast testing
-export const airblastBullet = { PARENT: "bullet", ALPHA: 0.5, BODY: { KNOCKBACK: 30 } };
-export const airblast = {
+Class.airblastBullet = {PARENT: "bullet", ALPHA: 0.5, BODY: {KNOCKBACK: 30}};
+Class.airblast = {
     PARENT: "genericTank",
     LABEL: "Airblast",
     GUNS: [
@@ -587,12 +582,12 @@ export const airblast = {
         }
     ]
 };
-export const trichip = {
+Class.trichip = {
     PARENT: "sunchip",
     NECRO: [3],
     SHAPE: 3
 };
-export const anglemancer = {
+Class.anglemancer = {
     PARENT: "genericTank",
     LABEL: "Anglemancer",
     DANGER: 7,
@@ -617,7 +612,7 @@ export const anglemancer = {
         }
     }, 3)
 };
-export const cycloneM1 = {
+Class.cycloneM1 = {
     PARENT: "genericTank",
     LABEL: "",
     DANGER: 6,
@@ -658,7 +653,7 @@ export const cycloneM1 = {
         }
     ], 3)
 };
-export const gunnerCruiser = {
+Class.gunnerCruiser = {
     PARENT: "genericTank",
     LABEL: "Gunner Cruiser",
     DANGER: 7,
@@ -690,7 +685,7 @@ export const gunnerCruiser = {
                     TYPE: "bullet"
                 }
             }
-        ], { delayIncrement: 0.5 }),
+        ], {delayIncrement: 0.5}),
         {
             POSITION: {
                 LENGTH: 12,
@@ -701,33 +696,33 @@ export const gunnerCruiser = {
 };
 
 // Testing tanks
-export const diamondShape = {
+Class.diamondShape = {
     PARENT: "basic",
     LABEL: "Rotated Body",
     SHAPE: 4.5
 };
-export const miscTestHelper2 = {
+Class.miscTestHelper2 = {
     PARENT: "genericTank",
     LABEL: "Turret Reload 3",
     MIRROR_MASTER_ANGLE: true,
-    COLOR: "mirror",
+    COLOR: -1,
     GUNS: [
         {
             POSITION: [18, 8, 1, 0, 0, 0, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.noSpread]),
                 TYPE: "bullet",
-                COLOR: "mirror"
+                COLOR: -1
             }
         }
     ]
 };
-export const miscTestHelper = {
+Class.miscTestHelper = {
     PARENT: "genericTank",
     LABEL: "Turret Reload 2",
     //MIRROR_MASTER_ANGLE: true,
     COLOR: {
-        BASE: "mirror",
+        BASE: -1,
         BRIGHTNESS_SHIFT: 15
     },
     GUNS: [
@@ -736,7 +731,7 @@ export const miscTestHelper = {
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic, g.noSpread]),
                 TYPE: "bullet",
-                COLOR: "mirror"
+                COLOR: -1
             }
         }
     ],
@@ -747,7 +742,7 @@ export const miscTestHelper = {
         }
     ]
 };
-export const miscTest = {
+Class.miscTest = {
     PARENT: "genericTank",
     LABEL: "Turret Reload",
     COLOR: "teal",
@@ -767,7 +762,7 @@ export const miscTest = {
         }
     ]
 };
-export const mmaTest2 = {
+Class.mmaTest2 = {
     PARENT: "genericTank",
     MIRROR_MASTER_ANGLE: true,
     COLOR: "grey",
@@ -775,9 +770,9 @@ export const mmaTest2 = {
         POSITION: [40, 4, 1, -20, 0, 0, 0]
     }]
 };
-export const mmaTest1 = {
+Class.mmaTest1 = {
     PARENT: "genericTank",
-    COLOR: "mirror",
+    COLOR: -1,
     TURRETS: [
         {
             POSITION: [10, 0, 0, 0, 360, 1],
@@ -785,7 +780,7 @@ export const mmaTest1 = {
         }
     ]
 };
-export const mmaTest = {
+Class.mmaTest = {
     PARENT: "genericTank",
     LABEL: "Mirror Master Angle",
     TURRETS: [
@@ -799,13 +794,14 @@ export const mmaTest = {
         }
     ]
 };
-export const vulnturrettest_turret = {
+Class.vulnturrettest_turret = {
     PARENT: "genericTank",
+    COLOR: "grey",
     HITS_OWN_TYPE: "hard",
     LABEL: "Shield",
     COLOR: "teal"
 };
-export const vulnturrettest = {
+Class.vulnturrettest = {
     PARENT: "genericTank",
     LABEL: "Vulnerable Turrets",
     TOOLTIP: "[DEV NOTE] Vulnerable turrets are still being worked on and may not function as intended!",
@@ -821,38 +817,38 @@ export const vulnturrettest = {
         }
     }],
     TURRETS: weaponArray({
-        POSITION: { SIZE: 20, X: 40 },
+        POSITION: {SIZE: 20, X: 40},
         TYPE: "vulnturrettest_turret",
         VULNERABLE: true
     }, 10)
 };
-export const turretLayerTesting = {
+Class.turretLayerTesting = {
     PARENT: "genericTank",
     LABEL: "Turret Layer Testing",
     TURRETS: [
         {
             POSITION: [20, 10, 10, 0, 0, 2],
-            TYPE: ["basic", { COLOR: "lightGrey", MIRROR_MASTER_ANGLE: true }]
+            TYPE: ["basic", {COLOR: "lightGrey", MIRROR_MASTER_ANGLE: true}]
         },
         {
             POSITION: [20, 15, 5, 0, 0, 2],
-            TYPE: ["basic", { COLOR: "grey", MIRROR_MASTER_ANGLE: true }]
+            TYPE: ["basic", {COLOR: "grey", MIRROR_MASTER_ANGLE: true}]
         },
         {
             POSITION: [20, 10, -5, 0, 0, 1],
-            TYPE: ["basic", { COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true }]
+            TYPE: ["basic", {COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true}]
         },
         {
             POSITION: [20, -10, -5, 0, 0, -2],
-            TYPE: ["basic", { COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true }]
+            TYPE: ["basic", {COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true}]
         },
         {
             POSITION: [20, -10, 5, 0, 0, -1],
-            TYPE: ["basic", { COLOR: "grey", MIRROR_MASTER_ANGLE: true }]
+            TYPE: ["basic", {COLOR: "grey", MIRROR_MASTER_ANGLE: true}]
         }
     ]
 };
-export const alphaGunTest = {
+Class.alphaGunTest = {
     PARENT: "basic",
     LABEL: "Translucent Guns",
     GUNS: [{
@@ -864,10 +860,11 @@ export const alphaGunTest = {
         }
     }]
 };
-export const { output: radialAutoTest, radialAutoTurret: radialAutoTestTurret } = makeRadialAuto(tanks.gunner, {
+Class.radialAutoTest = makeRadialAuto("gunner", {
     count: 5,
     isTurret: false,
-    extraStats: { spray: 4, speed: 1.4, maxSpeed: 1.4, recoil: 0.2 },
+    extraStats: {spray: 4, speed: 1.4, maxSpeed: 1.4, recoil: 0.2},
+    turretIdentifier: "radialAutoTestTurret",
     size: 8,
     x: 10,
     arc: 220,
@@ -876,16 +873,16 @@ export const { output: radialAutoTest, radialAutoTurret: radialAutoTestTurret } 
     rotation: 0.04,
     danger: 10
 });
-export const imageShapeTest = {
+Class.imageShapeTest = {
     PARENT: "genericTank",
     LABEL: "Image Shape Test",
-    SHAPE: "image=/favicon/256x256.png",
-    GUNS: tanks.basic.GUNS
+    SHAPE: "image=/example-image.png",
+    GUNS: Class.basic.GUNS
 };
-export const screenShakeTest = {
+Class.screenShakeTest = {
     PARENT: "genericTank",
     LABEL: "Screen Shake Test",
-    COLOR: "rainbow",
+    COLOR: 36,
     SHAKE: [
         {
             CAMERA_SHAKE: {
@@ -908,12 +905,12 @@ export const screenShakeTest = {
                 AMOUNT: 6
             },
             PUSH: true,
-            APPLY_ON_SHOOT: true
+            APPLY_ON_SHOOT: true   
         }
     ],
-    GUNS: tanks.basic.GUNS
+    GUNS: Class.basic.GUNS
 };
-export const strokeWidthTest = {
+Class.strokeWidthTest = {
     PARENT: "basic",
     LABEL: "Stroke Width Test",
     STROKE_WIDTH: 2,
@@ -926,10 +923,10 @@ export const strokeWidthTest = {
         }
     }]
 };
-export const onTest = {
+Class.onTest = {
     PARENT: "genericTank",
     LABEL: "ON property test",
-    TOOLTIP: "Refer to onTest in dev/tanks.js to know more.",
+    TOOLTIP: "Refer to Class.onTest in dev/tanks.js to know more.",
     ON: [{
         event: "fire",
         handler: ({ body, gun }) => {
@@ -944,12 +941,12 @@ export const onTest = {
         }
     }, {
         event: "altFire",
-        handler: ({ body }) => {
+        handler: ({ body, gun }) => {
             body.sendMessage("I fired my alt gun.");
         }
     }, {
         event: "dead",
-        handler: ({ body, killers }) => {
+        handler: ({ body, killers, killTools }) => {
             const killedOrDied = killers.length === 0 ? "died." : "got killed.";
             body.sendMessage(`I ${killedOrDied}`);
         }
@@ -962,7 +959,7 @@ export const onTest = {
         }
     }, {
         event: "damage",
-        handler: ({ body }) => {
+        handler: ({ body, damageInflictor, damageTool }) => { 
             body.sendMessage("I got hurt.");
         }
     }],
@@ -989,16 +986,16 @@ export const onTest = {
         }
     }]
 };
-export const turretStatScaleTest = {
+Class.turretStatScaleTest = {
     PARENT: "genericTank",
     LABEL: "Turret Stat Test",
     TURRETS: Array(5).fill().map((_, i) => ({
         POSITION: [15, 0, -40 + 20 * i, 0, 360, 1],
-        TYPE: ["autoTankGun", { GUN_STAT_SCALE: { speed: 1 + i / 5, maxSpeed: 1 + i / 5, reload: 1 + i / 5, recoil: 0 } }]
+        TYPE: ["autoTankGun", {GUN_STAT_SCALE: {speed: 1 + i / 5, maxSpeed: 1 + i / 5, reload: 1 + i / 5, recoil: 0}}]
     }))
 };
-export const auraBasicGen = makeAura();
-export const auraBasic = {
+Class.auraBasicGen = makeAura();
+Class.auraBasic = {
     PARENT: "genericTank",
     LABEL: "Aura Basic",
     TURRETS: [
@@ -1007,10 +1004,10 @@ export const auraBasic = {
             TYPE: "auraBasicGen"
         }
     ],
-    GUNS: tanks.basic.GUNS
+    GUNS: Class.basic.GUNS
 };
-export const auraHealerGen = makeAura(-1);
-export const auraHealer = {
+Class.auraHealerGen = makeAura(-1);
+Class.auraHealer = {
     PARENT: "genericTank",
     LABEL: "Aura Healer",
     TURRETS: [
@@ -1019,9 +1016,9 @@ export const auraHealer = {
             TYPE: "auraHealerGen"
         }
     ],
-    GUNS: tanks.healer.GUNS
+    GUNS: Class.healer.GUNS
 };
-export const ghoster_ghosted = {
+Class.ghoster_ghosted = {
     PARENT: "genericTank",
     TOOLTIP: "You are now invisible, roam around and find your next target. You will be visible again in 5 seconds",
     LABEL: "Ghoster",
@@ -1035,7 +1032,7 @@ export const ghoster_ghosted = {
     }],
     ALPHA: 0.6
 };
-export const ghoster = {
+Class.ghoster = {
     PARENT: "genericTank",
     LABEL: "Ghoster",
     TOOLTIP: "Shooting will turn you invisible for 5 seconds",
@@ -1060,7 +1057,7 @@ export const ghoster = {
         }
     ],
     GUNS: [{
-        POSITION: { WIDTH: 20, LENGTH: 20 },
+        POSITION: {WIDTH: 20, LENGTH: 20},
         PROPERTIES: {
             TYPE: "bullet",
             SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.annihilator])
@@ -1068,7 +1065,7 @@ export const ghoster = {
     }],
     ALPHA: 1
 };
-export const switcheroo = {
+Class.switcheroo = {
     PARENT: "basic",
     LABEL: "Switcheroo",
     UPGRADES_TIER_0: [],
@@ -1077,13 +1074,11 @@ export const switcheroo = {
         {
             event: "fire",
             handler: ({ body, globalMasterStore: store, gun }) => {
-                if (gun.identifier !== "switcherooGun") {
-                    return;
-                }
+                if (gun.identifier !== "switcherooGun") return;
                 store.switcheroo_i ??= 0;
                 store.switcheroo_i++;
                 store.switcheroo_i %= 6;
-                body.define(tanks.basic.UPGRADES_TIER_1[store.switcheroo_i]);
+                body.define(Class.basic.UPGRADES_TIER_1[store.switcheroo_i]);
                 setTimeout(() => body.define("switcheroo"), 6000);
             }
         }
@@ -1097,7 +1092,7 @@ export const switcheroo = {
         }
     }]
 };
-export const vanquisher = {
+Class.vanquisher = {
     PARENT: "genericTank",
     DANGER: 8,
     LABEL: "Vanquisher",
@@ -1114,7 +1109,7 @@ export const vanquisher = {
             TYPE: "bullet"
         }
 
-        //builder
+    //builder
     }, {
         POSITION: [18, 12, 1, 0, 0, 0, 0]
     }, {
@@ -1125,14 +1120,14 @@ export const vanquisher = {
             STAT_CALCULATOR: "block"
         }
 
-        //launcher
+    //launcher
     }, {
         POSITION: [10, 9, 1, 9, 0, 90, 0]
     }, {
         POSITION: [17, 13, 1, 0, 0, 90, 0],
         PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.artillery, g.artillery]), TYPE: "launcherMissile", STAT_CALCULATOR: "sustained" }
 
-        //shotgun
+    //shotgun
     }, {
         POSITION: [4, 3, 1, 11, -3, 270, 0],
         PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun]), TYPE: "bullet" }
@@ -1167,7 +1162,7 @@ export const vanquisher = {
         POSITION: [8, 14, -1.3, 4, 0, 270, 0]
     }]
 };
-export const armyOfOneBullet = {
+Class.armyOfOneBullet = {
     PARENT: "bullet",
     LABEL: "Unstoppable",
     TURRETS: [
@@ -1181,7 +1176,7 @@ export const armyOfOneBullet = {
         }
     ]
 };
-export const armyOfOne = {
+Class.armyOfOne = {
     PARENT: "genericTank",
     LABEL: "Army Of One",
     DANGER: 9,
@@ -1206,50 +1201,50 @@ export const armyOfOne = {
         }
     ]
 };
-export const tooltipTank = {
+Class.tooltipTank = {
     PARENT: "genericTank",
     LABEL: "Tooltips",
     UPGRADE_TOOLTIP: "Allan please add details"
 };
-export const bulletSpawnTest = {
+Class.bulletSpawnTest = {
     PARENT: "genericTank",
     LABEL: "Bullet Spawn Position",
     GUNS: [
         {
             POSITION: [20, 10, 1, 0, -5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, { speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0 }]),
-                TYPE: ["bullet", { BORDERLESS: true }],
+                SHOOT_SETTINGS: combineStats([g.basic, {speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0}]),
+                TYPE: ["bullet", {BORDERLESS: true}],
                 BORDERLESS: true
             }
         }, {
             POSITION: [50, 10, 1, 0, 5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, { speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0 }]),
-                TYPE: ["bullet", { BORDERLESS: true }],
+                SHOOT_SETTINGS: combineStats([g.basic, {speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0}]),
+                TYPE: ["bullet", {BORDERLESS: true}],
                 BORDERLESS: true
             }
         }
     ]
 };
-export const propTestProp = {
+Class.propTestProp = {
     PARENT: "genericTank",
     SHAPE: 6,
-    COLOR: "teal",
+    COLOR: 0,
     GUNS: [
         {
             POSITION: [20, 10, 1, 0, 0, 45, 0],
-            PROPERTIES: { COLOR: "gold" }
+            PROPERTIES: {COLOR: 13}
         }, {
             POSITION: [20, 10, 1, 0, 0, -45, 0],
-            PROPERTIES: { COLOR: "gold" }
+            PROPERTIES: {COLOR: 13}
         }
     ]
 };
-export const propTest = {
+Class.propTest = {
     PARENT: "genericTank",
     LABEL: "Deco Prop Test",
-    GUNS: tanks.basic.GUNS,
+    GUNS: Class.basic.GUNS,
     PROPS: [
         {
             POSITION: [10, 0, 0, 0, 1],
@@ -1257,24 +1252,24 @@ export const propTest = {
         }
     ]
 };
-export const weaponArrayTest = {
+Class.weaponArrayTest = {
     PARENT: "genericTank",
     LABEL: "Weapon Array Test",
     GUNS: weaponArray([
         {
             POSITION: [20, 8, 1, 0, 0, 25, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, { reload: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 2}]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [17, 8, 1, 0, 0, 25, 0.1],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, { reload: 2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, {reload: 2}]),
                 TYPE: "bullet"
             }
         }
-    ], 5, { delayIncrement: 0.4, delayOverflow: true }),
+    ], 5, {delayIncrement: 0.4, delayOverflow: true}),
     TURRETS: weaponArray(
         {
             POSITION: [7, 10, 0, -11, 180, 0],
@@ -1282,51 +1277,46 @@ export const weaponArrayTest = {
         },
         5)
 };
-export const gunBenchmark = {
+Class.gunBenchmark = {
     PARENT: "genericTank",
     LABEL: "Gun Benchmark",
     GUNS: weaponArray({
         POSITION: [60, 0.2, 0, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.basic, { size: 0, reload: 0.15, range: 0.05 }]),
-            TYPE: ["bullet", { DRAW_SELF: false }]
+            SHOOT_SETTINGS: combineStats([g.basic, {size: 0, reload: 0.15, range: 0.05}]),
+            TYPE: ["bullet", {DRAW_SELF: false}]
         }
     }, 720)
 };
-export const syncWithTankTest = {
+Class.syncWithTankTest = {
     PARENT: "genericTank",
     LABEL: "Sync With Tank Test",
     SHAPE: 6,
     SYNC_WITH_TANK: true,
     FACING_TYPE: ["smoothToTarget", { smoothness: 30 }],
-    GUNS: tanks.basic.GUNS
+    GUNS: Class.basic.GUNS
 };
-export const backwardsExports = {
+exports.backwardsExports = {
     PARENT: "genericTank",
     LABEL: "Basic `Exports` exported tank",
-    BODY: tanks.basic.BODY,
-    GUNS: tanks.basic.GUNS
+    BODY: Class.basic.BODY,
+    GUNS: Class.basic.GUNS
 };
-const testLayeredBossBuilder = new LayeredBoss("Test Layered Boss", "terrestrial", 7, "yellow", "terrestrialTrapTurret", 5, 7, true, { SPEED: 10 });
-testLayeredBossBuilder.addLayer({
-    gun: {
-        POSITION: [3.6, 7, -1.4, 8, 0, null, 0],
-        PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.minion, { size: 0.5 }]),
-            TYPE: ["minion", { INDEPENDENT: true }],
-            AUTOFIRE: true,
-            SYNCS_SKILLS: true
-        }
+let testLayeredBoss = new LayeredBoss("testLayeredBoss", "Test Layered Boss", "terrestrial", 7, 3, "terrestrialTrapTurret", 5, 7, true, {SPEED: 10});
+testLayeredBoss.addLayer({gun: {
+    POSITION: [3.6, 7, -1.4, 8, 0, null, 0],
+    PROPERTIES: {
+        SHOOT_SETTINGS: combineStats([g.minion, { size: 0.5 }]),
+        TYPE: ["minion", {INDEPENDENT: true}],
+        AUTOFIRE: true,
+        SYNCS_SKILLS: true
     }
-}, true, null, 16);
-testLayeredBossBuilder.addLayer({
-    turret: {
-        POSITION: [10, 7.5, 0, null, 160, 0],
-        TYPE: "crowbarTurret"
-    }
-}, true);
-export const { output: testLayeredBoss, testLayeredBossLayer1, testLayeredBossLayer2 } = testLayeredBossBuilder.finish();
-export const overrideTest = {
+}}, true, null, 16);
+testLayeredBoss.addLayer({turret: {
+    POSITION: [10, 7.5, 0, null, 160, 0],
+    TYPE: "crowbarTurret"
+}}, true);
+Class.overrideTest = {
     PARENT: "genericTank",
     LABEL: "Stat Override Test",
     DANGER: 7,
@@ -1356,23 +1346,23 @@ export const overrideTest = {
         }
     ]
 };
-export const bulletStatsTestBullet = {
+Class.bulletStatsTestBullet = {
     PARENT: "bullet",
     GUNS: [{
-        POSITION: { LENGTH: 15 },
+        POSITION: {LENGTH: 15},
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.basic, { recoil: 0 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, {recoil: 0}]),
             TYPE: "bullet",
             AUTOFIRE: true
         }
     }]
 };
-export const bulletStatsTest = {
+Class.bulletStatsTest = {
     PARENT: "genericTank",
     LABEL: "Bullet Stats Test",
     GUNS: [
         {
-            POSITION: { WIDTH: 12 },
+            POSITION: {WIDTH: 12},
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: "bulletStatsTestBullet",
@@ -1393,11 +1383,11 @@ export const bulletStatsTest = {
     ]
 };
 // DigDig (WIP)
-export const genericDigDig = {
+Class.genericDigDig = {
     PARENT: "genericSmasher",
     LABEL: "Digger",
     COLOR: "grey",
-    SIZE: generics.genericTank.SIZE * 3,
+    SIZE: Class.genericTank.SIZE * 3,
     TURRETS: [
         {
             TYPE: "digDigHat",
@@ -1405,19 +1395,21 @@ export const genericDigDig = {
         }
     ]
 };
-export const digDigSmile = {
+Class.digDigSmile = {
     PARENT: "genericDigDig",
     PROPS: []
 };
-export const digDigSmile_kirk = {
+Class.digDigSmile_kirk = {
     PARENT: "genericDigDig",
     PROPS: []
 };
-export const digDigFrown = {
+Class.digDigFrown = {
     PARENT: "genericDigDig",
     PROPS: []
 };
-export const digDigFrown_kirk = {
+Class.digDigFrown_kirk = {
     PARENT: "genericDigDig",
     PROPS: []
 };
+
+global.convertExportsToClass(exports);

@@ -1,1 +1,3 @@
-export const space = true;
+module.exports = {
+    space: true
+};

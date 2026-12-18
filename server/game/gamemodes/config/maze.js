@@ -1,2 +1,4 @@
-export const maze = true;
-export const maze_type = 1;
+module.exports = {
+    maze: true,
+    maze_type: 1
+};

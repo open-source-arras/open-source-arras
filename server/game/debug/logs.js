@@ -1,5 +1,3 @@
-import { averageArray, sumArray } from "../../lib/util.js";
-
 class Logger {
     constructor() {
         this.logTimes = [];
@@ -13,13 +11,13 @@ class Logger {
         this.logTimes.push(performance.now() - this.trackingStart);
     }
     record() {
-        const average = averageArray(this.logTimes);
-        const sum = sumArray(this.logTimes);
+        let average = util.averageArray(this.logTimes);
+        let sum = util.sumArray(this.logTimes);
         this.logTimes = [];
         return { sum: sum, average: average };
     }
     sum() {
-        const sum = sumArray(this.logTimes);
+        let sum = util.sumArray(this.logTimes);
         this.logTimes = [];
         return sum;
     }
@@ -27,44 +25,29 @@ class Logger {
         this.tallyCount++;
     }
     getTallyCount() {
-        const tally = this.tallyCount;
+        let tally = this.tallyCount;
         this.tallyCount = 0;
         return tally;
     }
 }
 
-const entities = new Logger();
-const update = new Logger();
-const collide = new Logger();
-const network = new Logger();
-const minimap = new Logger();
-const misc2 = new Logger();
-const misc3 = new Logger();
-const physics = new Logger();
-const life = new Logger();
-const though = new Logger();
-const selfie = new Logger();
-const master = new Logger();
-const activation = new Logger();
-const loops = new Logger();
-const gamemodeLoop = new Logger();
-const lagtesting = new Logger();
-
-export {
-    entities,
-    update,
-    collide,
-    network,
-    minimap,
-    misc2,
-    misc3,
-    physics,
-    life,
-    though,
-    selfie,
-    master,
-    activation,
-    loops,
-    gamemodeLoop,
-    lagtesting
+let logs = {
+    entities: new Logger(),
+    update: new Logger(),
+    collide: new Logger(),
+    network: new Logger(),
+    minimap: new Logger(),
+    misc2: new Logger(),
+    misc3: new Logger(),
+    physics: new Logger(),
+    life: new Logger(),
+    though: new Logger(),
+    selfie: new Logger(),
+    master: new Logger(),
+    activation: new Logger(),
+    loops: new Logger(),
+    gamemodeLoop: new Logger(),
+    lagtesting: new Logger()
 };
+
+module.exports = { logs };

@@ -3,5 +3,9 @@
 	"authors": [
 		"TGS"
 	],
-	"version": "0.1.0"
+	"addon-version": "v0.1.0",
+	"osa-version": {
+		"minimum": "v2.1.0",
+		"target": "v2.1.2"
+	}
 }

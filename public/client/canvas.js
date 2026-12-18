@@ -10,18 +10,6 @@ function getSkillSaves() {
     try { return JSON.parse(localStorage.getItem(skillSavesKey)) || []; }
     catch { return []; }
 }
-function parseSkillSave(save) {
-    const values = typeof save === "string" ? save.split("/").map(Number) : [];
-    return values.length === 10 && values.every(Number.isInteger) ? values : null;
-}
-function pointsNeeded(saved) {
-    let points = 0;
-    for (let i = 0; i < 10; i++) {
-        const stat = gui.skills[9 - i], target = Math.min(saved[i], stat.softcap), missing = (target - stat.amount) & 255;
-        if (missing <= target) points += missing;
-    }
-    return points;
-}
 
 class Canvas {
     constructor() {
@@ -49,7 +37,7 @@ class Canvas {
         this.cv.resize(innerWidth, innerHeight);
         this.reverseDirection = false;
         this.reverseSpam = [];
-        this.alternateControls = false;
+        this.inverseMouse = false;
         this.spinLock = false;
         this.mouseMoved = false;
         this.treeScrollSpeed = 0.5;
@@ -119,7 +107,7 @@ class Canvas {
         this.reverseSpam.push(now);
         if (this.reverseSpam.length >= 7) return global.createMessage("Please slow down!");
         this.reverseDirection = !this.reverseDirection;
-        global.createMessage(`Reverse tank ${this.reverseDirection ? "enabled." : "disabled."}`);
+        global.createMessage(this.reverseDirection ? "Reverse tank enabled." : "Reverse tank disabled.");
     }
 
     wheel(event) {
@@ -266,66 +254,35 @@ class Canvas {
                 }
                 break;
 
-            case global.KEY_UP_ARROW:
-            case global.KEY_UP_ARROW_ALT:
+            case "ArrowUp":
                 if (!global.died && global.showTree) return (global.classTreeDrag.isDragging = true, global.classTreeDrag.momentum.y = -this.treeScrollSpeed * this.treeScrollSpeedMultiplier);
             case global.KEY_UP:
-            case global.KEY_UP_ALT:
                 this.socket.cmd.set(0, true);
                 break;
-
-            case global.KEY_DOWN_ARROW:
-            case global.KEY_DOWN_ARROW_ALT:
+            case "ArrowDown":
                 if (!global.died && global.showTree) return (global.classTreeDrag.isDragging = true, global.classTreeDrag.momentum.y = +this.treeScrollSpeed * this.treeScrollSpeedMultiplier);
             case global.KEY_DOWN:
-            case global.KEY_DOWN_ALT:
                 this.socket.cmd.set(1, true);
                 break;
-
-            case global.KEY_LEFT_ARROW:
-            case global.KEY_LEFT_ARROW_ALT:
+            case "ArrowLeft":
                 if (!global.died && global.showTree) return (global.classTreeDrag.isDragging = true, global.classTreeDrag.momentum.x = -this.treeScrollSpeed * this.treeScrollSpeedMultiplier);
             case global.KEY_LEFT:
-            case global.KEY_LEFT_ALT:
                 this.socket.cmd.set(2, true);
                 break;
-
-            case global.KEY_RIGHT_ARROW:
-            case global.KEY_RIGHT_ARROW_ALT:
+            case "ArrowRight":
                 if (!global.died && global.showTree) return (global.classTreeDrag.isDragging = true, global.classTreeDrag.momentum.x = +this.treeScrollSpeed * this.treeScrollSpeedMultiplier);
             case global.KEY_RIGHT:
-            case global.KEY_RIGHT_ALT:
                 this.socket.cmd.set(3, true);
                 break;
-
-            case global.KEY_PRIMARY:
-            case global.KEY_PRIMARY_ALT:
-            case global.KEY_PRIMARY_MOUSE:
-            case global.KEY_PRIMARY_MOUSE_ALT:
+            case global.KEY_MOUSE_0:
                 this.socket.cmd.set(4, true);
                 break;
-
-            case global.KEY_SECONDARY:
-            case global.KEY_SECONDARY_ALT:
-            case global.KEY_SECONDARY_MOUSE:
-            case global.KEY_SECONDARY_MOUSE_ALT:
-                this.socket.cmd.set(6, true); //todo: switch 5 and 6
-                break;
-
-            case global.KEY_TERTIARY:
-            case global.KEY_TERTIARY_ALT:
-            case global.KEY_TERTIARY_MOUSE:
-            case global.KEY_TERTIARY_MOUSE_ALT:
+            case global.KEY_MOUSE_1:
                 this.socket.cmd.set(5, true);
                 break;
-
-            case global.KEY_SCOPE:
-            case global.KEY_SCOPE_ALT:
-            case global.KEY_SCOPE_MOUSE:
-            case global.KEY_SCOPE_MOUSE_ALT:
-                //this.socket.talk("scope");
+            case global.KEY_MOUSE_2:
+                this.socket.cmd.set(6, true);
                 break;
-
             case global.KEY_LEVEL_UP:
                 this.socket.talk("L");
                 break;
@@ -335,13 +292,13 @@ class Canvas {
             case global.KEY_SKILL_MAX:
                 global.statMaxing = true;
                 break;
-            case global.KEY_SKILL_SAVE:
+            case global.KEY_UPGRADE_SKILL_SAVE:
                 global.skillSavePressed = true;
                 break;
-            case global.KEY_SKILL_LOAD:
+            case global.KEY_UPGRADE_SKILL_LOAD:
                 global.skillLoadPressed = true;
                 break;
-            case global.KEY_SELF_DESTRUCT:
+            case global.KEY_SUICIDE:
                 this.socket.talk("1");
                 break;
         }
@@ -367,11 +324,11 @@ class Canvas {
                     break;
                 case global.KEY_SPIN_LOCK:
                     this.spinLock = !this.spinLock;
-                    global.createMessage(`Spinlock ${this.spinLock ? "enabled." : "disabled."}`);
+                    global.createMessage(this.spinLock ? "Spinlock enabled." : "Spinlock disabled.");
                     break;
-                case global.KEY_ALT_CONTROLS:
-                    this.alternateControls = !this.alternateControls;
-                    global.createMessage(`Alternate controls ${this.alternateControls ? "enabled." : "disabled."}`);
+                case global.KEY_REVERSE_MOUSE:
+                    this.inverseMouse = !this.inverseMouse;
+                    global.createMessage(this.inverseMouse ? "Reverse mouse enabled." : "Reverse mouse disabled.");
                     break;
                 case global.KEY_REVERSE_TANK:
                     this.toggleReverse();
@@ -392,47 +349,39 @@ class Canvas {
                 case global.KEY_PAUSE:
                     this.socket.talk("G");
                     break;
-                case global.KEY_UPGRADE_CLASS:
-                    global.upgradingClass = true;
-                    break;
             }
             const skill = [
-                global.KEY_UPGRADE_1,
-                global.KEY_UPGRADE_2,
-                global.KEY_UPGRADE_3,
-                global.KEY_UPGRADE_4,
-                global.KEY_UPGRADE_5,
-                global.KEY_UPGRADE_6,
-                global.KEY_UPGRADE_7,
-                global.KEY_UPGRADE_8,
-                global.KEY_UPGRADE_9,
-                global.KEY_UPGRADE_10
+                global.KEY_SKILL_1,
+                global.KEY_SKILL_2,
+                global.KEY_SKILL_3,
+                global.KEY_SKILL_4,
+                global.KEY_SKILL_5,
+                global.KEY_SKILL_6,
+                global.KEY_SKILL_7,
+                global.KEY_SKILL_8,
+                global.KEY_SKILL_9,
+                global.KEY_SKILL_10
             ].indexOf(event.code);
-            if (skill >= 0 && (global.skillSavePressed || global.skillLoadPressed)) {
+            if (skill >= 0 && localStorage.getItem("optSaveSkillUpgradesChecked") === "true" && (global.skillSavePressed || global.skillLoadPressed)) {
                 if (!event.repeat) {
                     const saves = getSkillSaves();
                     if (global.skillSavePressed) {
-                        saves[skill] = gui.skills.map(s => s.amount).reverse().join("/");
+                        saves[skill] = gui.skills.map(s => s.amount);
                         localStorage.setItem(skillSavesKey, JSON.stringify(saves));
-                    } else {
-                        const saved = parseSkillSave(saves[skill]);
-                        if (saved && pointsNeeded(saved) <= gui.points) {
-                            let applied = false;
-                            for (let i = 0; i < 10; i++) {
-                                const target = Math.min(saved[i], gui.skills[9 - i].softcap);
-                                if (target > gui.skills[9 - i].amount) {
-                                    this.socket.talk("x", i, target);
-                                    applied = true;
-                                }
-                            }
-                            global.createMessage(applied ? "The saved skill and class upgrades have been applied." : "The saved upgrades are already applied!", 10_000_000);
-                        } else if (saved) global.createMessage("No saved upgrades can be applied right now!", 10_000_000);
+                    } else if (saves[skill]) {
+                        let points = gui.points;
+                        for (let i = 9; i >= 0 && points > 0; i--) {
+                            const stat = gui.skills[i];
+                            const target = Math.min(saves[skill][i] || 0, stat.cap);
+                            const missing = Math.min(Math.max(0, target - stat.amount), points);
+                            for (let j = 0; j < missing; j++) this.socket.talk("x", 9 - i, 0);
+                            points -= missing;
+                        }
                     }
                 }
-            } else if (global.canSkill && skill >= 0 && !global.upgradingClass) {
-                this.socket.talk("x", skill, global.statMaxing ? 255 : -1); // TODO: Make the applied skill random if brain damage mode is activated
+            } else if (global.canSkill && skill >= 0) {
+                this.socket.talk("x", skill, 1 * global.statMaxing);
             }
-            // todo: map below to require a KEY_UPGRADE_CLASS press
             const upgradeMap = {
                 [global.KEY_UPGRADE_1]: 0,
                 [global.KEY_UPGRADE_2]: 1,
@@ -442,10 +391,9 @@ class Canvas {
                 [global.KEY_UPGRADE_6]: 5,
                 [global.KEY_UPGRADE_7]: 6,
                 [global.KEY_UPGRADE_8]: 7,
-                [global.KEY_UPGRADE_9]: 8,
-                [global.KEY_UPGRADE_10]: 9
+                [global.KEY_UPGRADE_9]: 8
             }
-            if (global.canUpgrade && !global.died && global.upgradingClass) {
+            if (global.canUpgrade && !global.died) {
                 const i = upgradeMap[event.code];
                 if (i !== undefined) this.socket.talk("U", i, parseInt(gui.upgrades[i][0]));
             }
@@ -487,24 +435,21 @@ class Canvas {
             case global.KEY_RIGHT:
                 this.socket.cmd.set(3, false);
                 break;
-            case global.KEY_PRIMARY:
+            case global.KEY_MOUSE_0:
                 this.socket.cmd.set(4, false);
                 break;
-            case global.KEY_TERTIARY:
+            case global.KEY_MOUSE_1:
                 this.socket.cmd.set(5, false);
                 break;
-            case global.KEY_SECONDARY:
+            case global.KEY_MOUSE_2:
                 this.socket.cmd.set(6, false);
                 break;
             case global.KEY_SKILL_MAX:
                 global.statMaxing = false;
                 break;
-            case global.KEY_SKILL_SAVE:
-            case global.KEY_SKILL_LOAD:
+            case global.KEY_UPGRADE_SKILL_SAVE:
+            case global.KEY_UPGRADE_SKILL_LOAD:
                 global.skillSavePressed = global.skillLoadPressed = false;
-                break;
-            case global.KEY_UPGRADE_CLASS:
-                global.upgradingClass = false;
                 break;
         }
         if (global.specialPressed) {
@@ -551,7 +496,7 @@ class Canvas {
     mouseDown(mouse) {
         let primaryFire = 4,
             secondaryFire = 6;
-        if (this.alternateControls) [primaryFire, secondaryFire] = [secondaryFire, primaryFire];
+        if (this.inverseMouse) [primaryFire, secondaryFire] = [secondaryFire, primaryFire];
         global.clickables.clicked = true;
         switch (mouse.button) {
             case 0:
@@ -586,7 +531,7 @@ class Canvas {
                 let upgradeCheck = global.clickables.upgrade.check(mpos);
                 let optionsMenu_toggleBox = global.clickables.optionsMenu.toggleBoxes.check(mpos);
                 if (optionsMenu_toggleBox !== -1) {
-                    let box = global[global.optionsMenu_Anim.storageName[global.optionsMenu_Anim.activeTab]][optionsMenu_toggleBox];
+                    let box = global.optionsCheckboxes[optionsMenu_toggleBox];
                     if (box.type === "slidingBar") {
                         box.trigger?.(mpos, box);
                         global.optionsMenu_Anim.sliderMoving = box;
@@ -611,7 +556,7 @@ class Canvas {
                     }
                 }
                 if (statIndex !== -1) {
-                    for (let i = 0; i < global.skillClickLevel; i++) this.socket.talk("x", statIndex, -1);
+                    this.socket.talk("x", statIndex, 0);
                 } else if (
                     !global.dailyTankAd.renderUI &&
                     global.clickables.optionsMenu.toggleBoxes.check(mpos) == -1 && 
@@ -636,7 +581,7 @@ class Canvas {
    mouseUp(mouse) {
         let primaryFire = 4,
             secondaryFire = 6;
-        if (this.alternateControls) [primaryFire, secondaryFire] = [secondaryFire, primaryFire];
+        if (this.inverseMouse) [primaryFire, secondaryFire] = [secondaryFire, primaryFire];
         global.clickables.clicked = false;
         switch (mouse.button) {
             case 0:
@@ -658,8 +603,6 @@ class Canvas {
                 let dailyTankCloseAd = global.clickables.dailyTankCloseAd.check(mpos);
                 let respawnCheck = global.clickables.deathRespawn.check(mpos);
                 let exitGame = global.clickables.exitGame.check(mpos);
-                let copySaveCode = global.clickables.copySaveCode.check(mpos);
-                let closeSaveCode = global.clickables.closeSaveCode.check(mpos);
                 let reconnectCheck = global.clickables.reconnect.check(mpos);
                 let optionsMenu_Switch = global.clickables.optionsMenu.switchButton.check(mpos);
                 let optionsMenu_toggleBox = global.clickables.optionsMenu.toggleBoxes.check(mpos);
@@ -678,7 +621,7 @@ class Canvas {
                     global.optionsMenu_Anim.switchMenu_button.set(0);
                     global.optionsMenu_Anim.mainMenu.set(-500);
                     global.optionsMenu_Anim.isOpened = false;
-                    if (global.optionsMenu_Anim.scrollTarget) global.optionsMenu_Anim.scrollTarget = 0;
+                    if (global.optionsMenu_Anim.scrollTargets) global.optionsMenu_Anim.scrollTargets = [0, 0, 0, 0];
                     if (global.optionsMenu_Anim._wheelHandler) {
                         window.removeEventListener("wheel", global.optionsMenu_Anim._wheelHandler);
                         global.optionsMenu_Anim._wheelHandler = undefined;
@@ -699,7 +642,7 @@ class Canvas {
                 if (optionsMenu_tabClick !== -1) {
                     global.optionsMenu_Anim.activeTab = optionsMenu_tabClick;
                     global.optionsMenu_Anim.tabOffset.set(optionsMenu_tabClick);
-                    global.optionsMenu_Anim.mainMenuHeight.set(optionsMenu_tabClick === 3 ? global.secretPanelHeight() : global.optionsMenu_Anim.tabs[optionsMenu_tabClick][1]);
+                    global.optionsMenu_Anim.mainMenuHeight.set(global.optionsMenu_Anim.tabs[optionsMenu_tabClick][1]);
                     if (optionsMenu_tabClick !== 2) global.ingameKeybindRects = null;
                     if (global.optionsMenu_Anim.currentOptionMenu) {
                         global.optionsMenu_Anim.currentOptionMenu.optionService.opened = false;
@@ -708,12 +651,11 @@ class Canvas {
                     global.clickables.optionsMenu.toggleBoxes.hide();
                     global.clickables.optionsMenu.HoverBoxes.hide();
                     global.clickables.optionsMenu.optionBoxes.hide();
-                    if (global.optionsMenu_Anim.scrollTarget) global.optionsMenu_Anim.scrollTarget = 0;
+                    if (global.optionsMenu_Anim.scrollTargets) global.optionsMenu_Anim.scrollTargets[optionsMenu_tabClick] = 0;
                     break;
                 }
                 if (optionsMenu_toggleBox !== -1) {
-                    let box = global[global.optionsMenu_Anim.storageName[global.optionsMenu_Anim.activeTab]][optionsMenu_toggleBox];
-                    console.log(box)
+                    let box = global.optionsCheckboxes[optionsMenu_toggleBox];
                     if (box.placeholder) break;
                     if (box.type === "checkbox") {
                         let doc = document.getElementById(box.id);
@@ -721,7 +663,6 @@ class Canvas {
                         if (doc) doc.checked = box.value;
                         if (doc) util.submitToLocalStorage(box.id);
                         else localStorage.setItem(box.id + "Checked", box.value ? "true" : "false");
-                        if (box.trigger) box.trigger(box);
                     }
                     break;
                 }
@@ -763,17 +704,6 @@ class Canvas {
                 } else {
                     global.searchBarActive = false;
                 }
-                if (closeSaveCode !== -1 && global.died && global.finalSaveCode) {
-                    global.saveCodeDismissed = true;
-                } else
-                if (copySaveCode !== -1 && global.died && global.finalSaveCode) {
-                    if (navigator.clipboard) {
-                        navigator.clipboard.writeText(`$ claim \`${global.finalSaveCode}\``).then(
-                            () => global.saveCodeCopied = true,
-                            () => {}
-                        );
-                    }
-                } else
                 if (respawnCheck !== -1 && !global.disconnected) {
                     this.respawn();
                 } else
@@ -1065,7 +995,7 @@ class Canvas {
                         if (global.disconnected) global.reconnect();
                     } else if (exitGame !== -1) {
                         if (global.disconnected || global.died) global.exit();
-                    } else if (statIndex !== -1) this.socket.talk("x", statIndex, -1);
+                    } else if (statIndex !== -1) this.socket.talk("x", statIndex, 0);
                     else if (global.clickables.skipUpgrades.check(mpos) !== -1)
                         global.clearUpgrades();
                     else {

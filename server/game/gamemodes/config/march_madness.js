@@ -1,1 +1,3 @@
-export const march_madness = true;
+module.exports = {
+    march_madness: true
+};

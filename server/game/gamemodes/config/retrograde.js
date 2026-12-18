@@ -1,1 +1,3 @@
-export const retrograde = true;
+module.exports = {
+    retrograde: true
+};

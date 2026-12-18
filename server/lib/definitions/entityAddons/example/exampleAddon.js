@@ -3,60 +3,48 @@
 // Addons that are dependant on other addons should be named something like
 // "[PARENT ADDON NAME]-[EXTENSION NAME].js", to make sure that it would run after that addon ran.
 
-import { ensureIsClass } from "../../../../loaders/global.js";
-import { base } from "../../constants.js";
-import { makeMenu } from "../../facilitators.js";
-import { menu_addons } from "../../groups/tanks/menus.js";
+const { base } = require("../../constants.js");
+const { makeMenu } = require("../../facilitators.js");
 
-// This addon is enabled by default.
-// You can disable any addon by not making them end with ".js"
+// This addon is disabled by default.
+// You can also disable addons by not making them end with ".js"
+// If you want to enable it, simply make the line below just not run.
+return;
 
-let MAX_CHILDREN = 0;
-const GUNS = [];
-const TURRETS = [];
+let MAX_CHILDREN = 0,
+    GUNS = [],
+    TURRETS = [],
 
-const alreadySeen = [];
-let next = ["basic"];
+    alreadySeen = [],
+    next = ["basic"],
 
-// We don't loop infinitely, because that's a bad idea if someone makes a circular upgrade path.
-// Also, RECURSION BAD. RECURSION BAD. RECURSION BAD. RECURSION BAD. RECURSION BAD. RECURSION BAD.
-let limit = 1000;
+    // We don't loop infinitely, because that's a bad idea if someone makes a circular upgrade path.
+    // Also, RECURSION BAD. RECURSION BAD. RECURSION BAD. RECURSION BAD. RECURSION BAD. RECURSION BAD.
+    limit = 1000;
 while (next.length && limit--) {
-    const current = next;
+    let current = next;
     next = [];
     for (let i = 0; i < current.length; i++) {
 
         // Handle string definition references
-        const now = ensureIsClass(current[i]);
+        let now = ensureIsClass(current[i]);
 
         // Handles tanks with multiple ways to upgrade to them, like Overgunner.
-        if (alreadySeen.includes(now.LABEL)) {
-            continue;
-        }
+        if (alreadySeen.includes(now.LABEL)) continue;
         alreadySeen.push(now.LABEL);
 
         // Add guns, turrets and additional max child count to our current list of stuff for our abomination to have.
-        if (now.MAX_CHILDREN) {
-            MAX_CHILDREN += now.MAX_CHILDREN;
-        }
-        if (now.GUNS) {
-            GUNS.push(...now.GUNS);
-        }
-        if (now.TURRETS) {
-            TURRETS.push(...now.TURRETS);
-        }
+        if (now.MAX_CHILDREN) MAX_CHILDREN += now.MAX_CHILDREN;
+        if (now.GUNS) GUNS.push(...now.GUNS);
+        if (now.TURRETS) TURRETS.push(...now.TURRETS);
 
         // Add upgrades of current tank to next iteration
-        for (const key of Object.keys(now)) {
-            if (key.startsWith("UPGRADES_TIER_")) {
-                next.push(...now[key]);
-            }
-        }
+        for (let key of Object.keys(now)) if (key.startsWith("UPGRADES_TIER_")) next.push(...now[key]);
     }
 }
 
 // This adds the tank to the definitions and to the addons menu
-export const abomination = {
+Class.abomination = {
     PARENT: "genericTank",
     LABEL: "The Abomination",
     SKILL_CAP: Array(10).fill(15),
@@ -78,6 +66,6 @@ export const abomination = {
     EXTRA_SKILL: 28,
     MAX_CHILDREN, GUNS, TURRETS
 };
-export const exampleAddon = makeMenu("Example Addon");
-exampleAddon.UPGRADES_TIER_0 = ["abomination"];
-menu_addons.UPGRADES_TIER_0.push("exampleAddon");
+Class.exampleAddon = makeMenu("Example Addon");
+Class.exampleAddon.UPGRADES_TIER_0 = ["abomination"];
+Class.menu_addons.UPGRADES_TIER_0.push("exampleAddon");

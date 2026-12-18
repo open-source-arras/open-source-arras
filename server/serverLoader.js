@@ -1,11 +1,12 @@
-import { workerData, parentPort } from "worker_threads";
+const { workerData, parentPort } = require("worker_threads");
 
 // Load required game components
-import GLOBAL from "./loaders/loader.js";
+let GLOBAL = require("./loaders/loader.js");
 
 // Create the game server
-import("./game.js").then(({gameServer}) => new gameServer(
+new (require("./game.js").gameServer)(
     workerData.host,
+    workerData.port,
     workerData.gamemode,
     workerData.region,
     workerData.location,
@@ -16,4 +17,4 @@ import("./game.js").then(({gameServer}) => new gameServer(
     workerData.isPrivate,
     parentPort,
     GLOBAL
-));
+);

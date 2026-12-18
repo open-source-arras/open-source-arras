@@ -1,49 +1,49 @@
-import { weaponArray } from "../facilitators.js";
+const { weaponArray } = require("../facilitators.js");
 
 // Rocks
-export const gravel = {
+Class.gravel = {
     PARENT: "genericObstacle",
     LABEL: "Gravel",
     SIZE: 16,
     SHAPE: 7
 };
-export const stone = {
+Class.stone = {
     PARENT: "genericObstacle",
     LABEL: "Stone",
     SIZE: 32,
     SHAPE: 7,
     VARIES_IN_SIZE: true
 };
-export const rock = {
+Class.rock = {
     PARENT: "genericObstacle",
     LABEL: "Rock",
     SIZE: 60,
     SHAPE: 9,
     VARIES_IN_SIZE: true
 };
-export const moon = {
+Class.moon = {
     PARENT: "genericObstacle",
     LABEL: "Moon",
     SIZE: 60
 };
-export const pumpkinLine = {
+Class.pumpkinLine = {
     LABEL: "Line",
     SHAPE: -1,
     COLOR: "#ff9000",
     MIRROR_MASTER_ANGLE: true
 };
-export const pumpkinCircle = {
+Class.pumpkinCircle = {
     LABEL: "Circle",
     SHAPE: 0,
     COLOR: "#654320"
 };
-export const pumpkinStar = {
+Class.pumpkinStar = {
     LABEL: "Star",
     SHAPE: -6,
     COLOR: "#267524",
     MIRROR_MASTER_ANGLE: true
 };
-export const pumpkin = {
+Class.pumpkin = {
     PARENT: "stone",
     LABEL: "Pumpkin",
     SHAPE: 9,
@@ -52,35 +52,22 @@ export const pumpkin = {
     SIZE: 63,
     TURRETS: [
         ...weaponArray({
-            POSITION: {
-                SIZE: 6,
-                X: -4.5,
-                ARC: 360,
-                LAYER: 1
-            },
+            POSITION: [6, -4.5, 0, 0, 360, 1],
             TYPE: "pumpkinLine"
         }, 9),
         {
-            POSITION: {
-                SIZE: 6.5,
-                ARC: 360,
-                LAYER: 2
-            },
+            POSITION: [6.5, 0, 0, 0, 360, 2],
             TYPE: "pumpkinCircle"
         },
         {
-            POSITION: {
-                SIZE: 4.5,
-                ARC: 360,
-                LAYER: 3
-            },
+            POSITION: [4.5, 0, 0, 0, 360, 3],
             TYPE: "pumpkinStar"
         }
     ]
 };
 
 // Walls
-export const wall = {
+Class.wall = {
     PARENT: "genericObstacle",
     LABEL: "Wall",
     SIZE: 25,
@@ -90,37 +77,37 @@ export const wall = {
     WALL_TYPE: 1,
     VARIES_IN_SIZE: false
 };
-export const labyrinthWall = {
+Class.labyrinthWall = {
     PARENT: "wall",
     COLOR: "black",
     ALPHA: 0.5
 };
-export const deadlyWall = {
+Class.deadlyWall = {
     PARENT: "wall",
     LABEL: "Deadly Wall",
     COLOR: "red"
 };
-export const healingWall = {
+Class.healingWall = {
     PARENT: "wall",
     LABEL: "Healing Wall",
     COLOR: "green"
 };
-export const bouncyWall = {
+Class.bouncyWall = {
     PARENT: "wall",
     LABEL: "Bouncy Wall",
     COLOR: "pureBlack"
 };
-export const breakerWall = {
+Class.breakerWall = {
     PARENT: "wall",
     LABEL: "Breaker Wall",
     COLOR: "pink"
 };
-export const chunksWall = {
+Class.chunksWall = {
     PARENT: "wall",
     LABEL: "Chunks Wall",
     COLOR: "aqua"
 };
-export const opticalWall = {
+Class.opticalWall = {
     PARENT: "wall",
     LABEL: "Optical Wall",
     COLOR: "gold",
@@ -136,7 +123,7 @@ export const opticalWall = {
         }
     ]
 };
-export const oneWayWallUp = {
+Class.oneWayWallUp = {
     PARENT: "wall",
     LABEL: "One-Way Wall (Up)",
     PROPS: [
@@ -151,7 +138,7 @@ export const oneWayWallUp = {
         }
     ]
 };
-export const oneWayWallDown = {
+Class.oneWayWallDown = {
     PARENT: "wall",
     LABEL: "One-Way Wall (Down)",
     PROPS: [
@@ -166,7 +153,7 @@ export const oneWayWallDown = {
         }
     ]
 };
-export const oneWayWallLeft = {
+Class.oneWayWallLeft = {
     PARENT: "wall",
     LABEL: "One-Way Wall (Left)",
     PROPS: [
@@ -181,7 +168,7 @@ export const oneWayWallLeft = {
         }
     ]
 };
-export const oneWayWallRight = {
+Class.oneWayWallRight = {
     PARENT: "wall",
     LABEL: "One-Way Wall (Right)",
     PROPS: [
@@ -195,17 +182,17 @@ export const oneWayWallRight = {
         }
     ]
 };
-export const stickyWall = {
+Class.stickyWall = {
     PARENT: "wall",
     LABEL: "Sticky Wall",
     COLOR: "veryLightGrey"
 };
-export const trickWall = {
+Class.trickWall = {
     PARENT: "wall",
     LABEL: "Trick Wall",
     COLOR: "aqua"
 };
-export const paintWall = {
+Class.paintWall = {
     PARENT: "wall",
     LABEL: "Paint Wall",
     COLOR: "veryLightGrey",
@@ -220,7 +207,7 @@ export const paintWall = {
         }
     ]
 };
-export const filterWall = {
+Class.filterWall = {
     PARENT: "wall",
     LABEL: "Filter Wall",
     COLOR: "veryLightGrey",
@@ -235,7 +222,7 @@ export const filterWall = {
         }
     ]
 };
-export const teamWall = {
+Class.teamWall = {
     PARENT: "wall",
     LABEL: "Team Wall",
     PROPS: [
@@ -260,17 +247,17 @@ export const teamWall = {
         }
     ]
 };
-export const baseWall = {
+Class.baseWall = {
     PARENT: "wall",
     LABEL: "Base Wall",
     COLOR: "red"
 };
-export const portalWall = {
+Class.portalWall = {
     PARENT: "wall",
     LABEL: "Portal Wall",
     COLOR: "blue"
 };
-export const checkpointWall = {
+Class.checkpointWall = {
     PARENT: "wall",
     LABEL: "Checkpoint Wall",
     COLOR: "green"
