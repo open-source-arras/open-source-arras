@@ -1,14 +1,14 @@
 import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "../facilitators.js";
 import { base, dfltskl, smshskl, statnames } from "../constants.js";
-import { basic } from "../gunvals.js";
+import * as g from "../gunvals.js";
 import { clamp } from "../../util.js";
-import { Config, entities, Class } from "../../../loaders/global.js";
+import { Config, entities } from "../../../loaders/global.js";
 
 // Set the below variable to true to enable the flat ball from arras.io.
 const classic_ball = false;
 
 // Entities
-Class.genericEntity = {
+export const genericEntity = {
     NAME: "",
     LABEL: "Unknown Entity",
     TYPE: "unknown",
@@ -100,7 +100,7 @@ Class.genericEntity = {
 };
 
 // Tanks
-Class.genericTank = {
+export const genericTank = {
     LABEL: "Unknown Class",
     TYPE: "tank",
     DAMAGE_CLASS: 2,
@@ -155,7 +155,7 @@ Class.genericTank = {
     PROPS: [],
     ON: []
 };
-Class.genericFlail = {
+export const genericFlail = {
     PARENT: "genericTank",
     STAT_NAMES: statnames.flail,
     SYNC_WITH_TANK: true,
@@ -172,7 +172,7 @@ Class.genericFlail = {
         SHIELD_CAPACITY: dfltskl
     }
 };
-Class.genericHealer = {
+export const genericHealer = {
     PARENT: "genericTank",
     HEALING_TANK: true, // Mainly for bots to recognize the tank
     STAT_NAMES: statnames.healer,
@@ -186,7 +186,7 @@ Class.genericHealer = {
         }
     ]
 };
-Class.genericSmasher = {
+export const genericSmasher = {
     PARENT: "genericTank",
     DANGER: 7,
     IS_SMASHER: true,
@@ -211,7 +211,7 @@ Class.genericSmasher = {
 };
 
 // Map Objects
-Class.flag = {
+export const flag = {
     LABEL: "Flag",
     SIZE: 20,
     COLOR: "yellow",
@@ -225,7 +225,7 @@ Class.flag = {
         }
     ]
 };
-Class.food = {
+export const food = {
     TYPE: "food",
     DAMAGE_CLASS: 1,
     CONTROLLERS: ["moveInCircles"],
@@ -244,7 +244,7 @@ Class.food = {
     RATEFFECTS: false,
     HEALTH_WITH_LEVEL: false
 };
-Class.genericObstacle = {
+export const genericObstacle = {
     TYPE: "wall",
     DAMAGE_CLASS: 1,
     FACING_TYPE: "turnWithSpeed",
@@ -367,7 +367,7 @@ const ballShape = makePolyhedron({
     SCALE: 12,
     VERTEXES_SCALE: 0.1
 });
-Class.ball = {
+export const ball = {
     PARENT: "food",
     LABEL: "Ball",
     VALUE: 2e7,
@@ -387,9 +387,9 @@ Class.ball = {
     GIVE_KILL_MESSAGE: true
 };
 if (classic_ball) {
-    Class.ball.SHAPE = 0;
-    Class.ball.COLOR = "black";
-    Class.ball.PROPS = [
+    ball.SHAPE = 0;
+    ball.COLOR = "black";
+    ball.PROPS = [
         {
             TYPE: "ballHat",
             POSITION: {
@@ -401,7 +401,7 @@ if (classic_ball) {
 };
 
 // Projectiles
-Class.bullet = {
+export const bullet = {
     LABEL: "Bullet",
     TYPE: "bullet",
     ACCEPTS_SCORE: false,
@@ -419,8 +419,9 @@ Class.bullet = {
     HITS_OWN_TYPE: "never",
     DIE_AT_RANGE: true
 };
-Class.drone = {
+export const drone = {
     LABEL: "Drone",
+    REFERENCE_KEY: "drone",
     TYPE: "drone",
     ACCEPTS_SCORE: false,
     DANGER: 2,
@@ -454,7 +455,7 @@ Class.drone = {
     CLEAR_ON_MASTER_UPGRADE: true,
     BUFF_VS_FOOD: true
 };
-Class.satellite = {
+export const satellite = {
     LABEL: "Satellite",
     TYPE: "satellite",
     ACCEPTS_SCORE: false,
@@ -480,8 +481,9 @@ Class.satellite = {
     BUFF_VS_FOOD: true,
     MOTION_TYPE: "motor"
 };
-Class.swarm = {
+export const swarm = {
     LABEL: "Swarm Drone",
+    REFERENCE_KEY: "swarm",
     TYPE: "swarm",
     ACCEPTS_SCORE: false,
     SHAPE: 3,
@@ -504,7 +506,7 @@ Class.swarm = {
     DIE_AT_RANGE: true,
     BUFF_VS_FOOD: true
 };
-Class.trap = {
+export const trap = {
     LABEL: "Thrown Trap",
     TYPE: "trap",
     ACCEPTS_SCORE: false,
@@ -524,7 +526,7 @@ Class.trap = {
 };
 
 // Bosses
-Class.genericBoss = {
+export const genericBoss = {
     PARENT: "genericTank",
     TYPE: "miniboss",
     DANGER: 6,
@@ -542,20 +544,20 @@ Class.genericBoss = {
     }),
     LEVEL: 45,
     CONTROLLERS: [["nearestDifferentMaster", { lockThroughWalls: true }], "canRepel"],
-    FACING_TYPE: ["spin", {speed: 0.04}],
+    FACING_TYPE: ["spin", { speed: 0.04 }],
     HITS_OWN_TYPE: "hardOnlyBosses",
     BROADCAST_MESSAGE: "A visitor has left!",
     BODY: { PUSHABILITY: 0.05 }
 };
-Class.miniboss = {
+export const miniboss = {
     PARENT: "genericBoss",
     RENDER_ON_LEADERBOARD: true,
-    CONTROLLERS: ["nearestDifferentMaster", ["minion", {turnwiserange: 360}], "canRepel"],
+    CONTROLLERS: ["nearestDifferentMaster", ["minion", { turnwiserange: 360 }], "canRepel"],
     AI: { NO_LEAD: true }
 };
 
 // Aura Components
-Class.auraBase = {
+export const auraBase = {
     TYPE: "aura",
     ACCEPTS_SCORE: false,
     FACING_TYPE: "smoothWithMotion",
@@ -576,7 +578,7 @@ Class.auraBase = {
         PUSHABILITY: 0
     }
 };
-Class.aura = {
+export const aura = {
     PARENT: "auraBase",
     LABEL: "Aura",
     COLOR: "teal",
@@ -584,7 +586,7 @@ Class.aura = {
         DAMAGE: 0.4
     }
 };
-Class.healAura = {
+export const healAura = {
     PARENT: "auraBase",
     LABEL: "Heal Aura",
     COLOR: "red",
@@ -593,16 +595,16 @@ Class.healAura = {
         DAMAGE: 0.4 / 3
     }
 };
-Class.auraSymbol = {
+export const auraSymbol = {
     PARENT: "genericTank",
-    CONTROLLERS: [["spin", {speed: -0.04}]],
+    CONTROLLERS: [["spin", { speed: -0.04 }]],
     INDEPENDENT: true,
     COLOR: "teal",
     SHAPE: [[-0.598, -0.7796], [-0.3817, -0.9053], [0.9688, -0.1275], [0.97, 0.125], [-0.3732, 0.9116], [-0.593, 0.785]]
 };
 
 // Server Travel Portal
-Class.portalAura = {
+export const portalAura = {
     PARENT: "bullet",
     MOTION_TYPE: "withMaster",
     CLEAR_ON_MASTER_UPGRADE: true,
@@ -635,7 +637,7 @@ Class.portalAura = {
         }
     ]
 };
-Class.serverPortal = {
+export const serverPortal = {
     PARENT: "genericTank",
     LABEL: "Travel Portal",
     UPGRADE_LABEL: "Portal",
@@ -664,7 +666,7 @@ Class.serverPortal = {
     ALPHA: 1,
     TURRETS: [
         {
-            TYPE: ["circleHat", {COLOR: "#000000"}],
+            TYPE: ["circleHat", { COLOR: "#000000" }],
             POSITION: {
                 SIZE: 20.1,
                 LAYER: 1
@@ -717,7 +719,7 @@ for (let i = 0; i < 60; i++) {
     if (spawnDelay < 20) {
         spawnDelay = Math.random() * 4;
     }
-    Class.serverPortal.GUNS.push({
+    serverPortal.GUNS.push({
         POSITION: {
             LENGTH: 2,
             WIDTH: 8,
@@ -727,7 +729,7 @@ for (let i = 0; i < 60; i++) {
         },
         PROPERTIES: {
             SHOOT_SETTINGS: combineStats([
-                basic,
+                g.basic,
                 { shudder: 0, speed: 2.7, spray: 0, reload: 0.8, recoil: 0, range: 0.15 }
             ]),
             SYNCS_SKILLS: true,
@@ -736,7 +738,7 @@ for (let i = 0; i < 60; i++) {
             BORDERLESS: true,
             NO_LIMITATIONS: true,
             TYPE: [
-                Class.bullet,
+                bullet,
                 {
                     NO_COLLISIONS: true,
                     ALPHA: 0,
@@ -762,7 +764,7 @@ for (let i = 0; i < 2; i++) {
     if (i & 1) {
         i++;
     }
-    Class.serverPortal.GUNS.push({
+    serverPortal.GUNS.push({
         POSITION: {
             LENGTH: 2,
             WIDTH: 14,
@@ -770,7 +772,7 @@ for (let i = 0; i < 2; i++) {
             DELAY: i
         },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, {damage: 0, speed: 0, maxSpeed: 0, reload: 0.4, recoil: 0, size: 3}]),
+            SHOOT_SETTINGS: combineStats([g.basic, { damage: 0, speed: 0, maxSpeed: 0, reload: 0.4, recoil: 0, size: 3 }]),
             TYPE: "portalAura",
             SYNCS_SKILLS: true,
             AUTOFIRE: true,
@@ -780,35 +782,35 @@ for (let i = 0; i < 2; i++) {
     });
 };
 
-Class.rogueEgg6 = makeRogueEgg(6);
-Class.rogueEgg7 = makeRogueEgg(7);
-Class.rogueEgg9 = makeRogueEgg(9);
-Class.rogueEgg11 = makeRogueEgg(11); // Troll
+export const rogueEgg6 = makeRogueEgg(6);
+export const rogueEgg7 = makeRogueEgg(7);
+export const rogueEgg9 = makeRogueEgg(9);
+export const rogueEgg11 = makeRogueEgg(11); // Troll
 
 // Technical
-Class.bot = {
+export const bot = {
     FACING_TYPE: "looseToTarget",
     CONTROLLERS: [
         "nearestDifferentMaster",
         "mapAltToFire",
         "minion",
         "fleeAtLowHealth",
-        ["mapFireToAlt", {onlyIfHasAltFireGun: true}],
-        ["wanderAroundMap", {replicatePlayerMovement: true, lookAtGoal: true}]
+        ["mapFireToAlt", { onlyIfHasAltFireGun: true }],
+        ["wanderAroundMap", { replicatePlayerMovement: true, lookAtGoal: true }]
     ],
-    AI: {IGNORE_SHAPES: true}
+    AI: { IGNORE_SHAPES: true }
 };
-Class.hp = { // HP for mothership or your custom gamemodes
+export const hp = { // HP for mothership or your custom gamemodes
     SHAPE: [],
     LABEL: "##% HP"
 };
-Class.selectionOrb = {
+export const selectionOrb = {
     COLOR: "pureWhite",
     NO_COLLISIONS: true,
     INTANGIBLE: true,
     LAYER: 100
 };
-Class.tagMode = {
+export const tagMode = {
     SHAPE: "",
     LABEL: "Players"
 };

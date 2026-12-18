@@ -1,11 +1,14 @@
 import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, makeRadialAuto, makeWhirlwind, weaponArray, weaponMirror } from "../../facilitators.js";
 import { base, smshskl, statnames } from "../../constants.js";
-import { basic, desmos, trap, setTrap, twin, sniper, rifle, blunderbuss, drone, commander, pounder, destroyer, flankGuard, triAngle, thruster, weak, gunner, hexaTrapper, artillery, spreadshot, launcher, rocketeer, pelleter, lowPower, machineGun, cyclone, swarm, bee, dustStorm, spam, doubleTwin, tripleTwin, hewnDouble, minigun } from "../../gunvals.js";
-import { placeholder } from "../../presets.js";
-import { Class } from "../../../../loaders/global.js";
+import * as g from "../../gunvals.js";
+import * as preset from "../../presets.js";
+import * as generics from "..//generics.js";
+import * as tanks from "./main.js";
+import * as turrets from "../turrets.js";
+import { prodigy } from "./armsRace.js";
 
 // Tier 1 (Level 15)
-Class.desmos = {
+export const desmos = {
     PARENT: "genericTank",
     LABEL: "Desmos",
     GUNS: [
@@ -16,8 +19,8 @@ Class.desmos = {
                 ASPECT: -1.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, desmos]),
-                TYPE: ["bullet", {CONTROLLERS: ["snake"]}]
+                SHOOT_SETTINGS: combineStats([g.basic, g.desmos]),
+                TYPE: ["bullet", { CONTROLLERS: ["snake"] }]
             }
         },
         ...weaponMirror({
@@ -35,7 +38,7 @@ Class.desmos = {
 };
 
 // Tier 2 (Level 30)
-Class.repeater = {
+export const repeater = {
     PARENT: "genericTank",
     LABEL: "Repeater",
     DANGER: 6,
@@ -47,8 +50,8 @@ Class.repeater = {
                 ASPECT: -1.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, desmos]),
-                TYPE: ["splitterBullet", {CONTROLLERS: ["snake"]}]
+                SHOOT_SETTINGS: combineStats([g.basic, g.desmos]),
+                TYPE: ["splitterBullet", { CONTROLLERS: ["snake"] }]
             }
         },
         ...weaponMirror([
@@ -76,7 +79,7 @@ Class.repeater = {
     ],
     UPGRADES_TIER_3: ["iterator", "duplicator"]
 };
-Class.spiral = {
+export const spiral = {
     PARENT: "genericTank",
     LABEL: "Spiral",
     DANGER: 6,
@@ -94,8 +97,8 @@ Class.spiral = {
                 ASPECT: -1.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, desmos, { reload: 5 / 3 }]),
-                TYPE: ["spiralBullet", {CONTROLLERS: ["snake"]}]
+                SHOOT_SETTINGS: combineStats([g.basic, g.desmos, { reload: 5 / 3 }]),
+                TYPE: ["spiralBullet", { CONTROLLERS: ["snake"] }]
             }
         },
         ...weaponMirror({
@@ -111,13 +114,13 @@ Class.spiral = {
     ],
     UPGRADES_TIER_3: ["coil", "python"]
 };
-Class.whirlwind_old = makeWhirlwind("genericTank", { hat: "circleHat", hatSize: 24, hatLayer: 0, satellites: 6, satelliteType: "satellite_old", label: "Whirlwind" });
-Class.whirlwind_old.UPGRADE_LABEL = "Old Whirlwind";
-Class.whirlwind_old.UPGRADES_TIER_3 = ["monsoon", "maelstrom", "tornado_old", "typhoon_old", "vortex_old"];
+export const whirlwind_old = makeWhirlwind(generics.genericTank, { hat: "circleHat", hatSize: 24, hatLayer: 0, satellites: 6, satelliteType: "satellite_old", label: "Whirlwind" });
+whirlwind_old.UPGRADE_LABEL = "Old Whirlwind";
+whirlwind_old.UPGRADES_TIER_3 = ["monsoon", "maelstrom", "tornado_old", "typhoon_old", "vortex_old"];
 
 // Tier 3 (Level 45)
-Class.oldArmsman = makeGuard("rifle", "Old Armsman");
-Class.oldBentBoomer = {
+export const oldArmsman = makeGuard(tanks.rifle, "Old Armsman");
+export const oldBentBoomer = {
     PARENT: "genericTank",
     LABEL: "Bent Boomer",
     DANGER: 7,
@@ -133,13 +136,13 @@ Class.oldBentBoomer = {
         {
             POSITION: [2, 10, 1.3, 16, -2, -35, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, setTrap, twin, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, g.twin, { speed: 1.2 }]),
                 TYPE: "boomerang"
             }
         }
-    ], {delayIncrement: 0.5})
+    ], { delayIncrement: 0.5 })
 };
-Class.blunderbuss = {
+export const blunderbuss = {
     PARENT: "genericTank",
     LABEL: "Blunderbuss",
     DANGER: 7,
@@ -155,7 +158,7 @@ Class.blunderbuss = {
                 ANGLE: 9
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, blunderbuss]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, g.blunderbuss]),
                 TYPE: "bullet",
                 LABEL: "Pellet"
             }
@@ -168,7 +171,7 @@ Class.blunderbuss = {
                 ANGLE: 6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, blunderbuss]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, g.blunderbuss]),
                 TYPE: "bullet",
                 LABEL: "Pellet"
             }
@@ -181,7 +184,7 @@ Class.blunderbuss = {
                 ANGLE: 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, blunderbuss]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, g.blunderbuss]),
                 TYPE: "bullet",
                 LABEL: "Pellet"
             }
@@ -192,7 +195,7 @@ Class.blunderbuss = {
                 WIDTH: 7
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle]),
                 TYPE: "bullet"
             }
         },
@@ -204,7 +207,7 @@ Class.blunderbuss = {
         }
     ]
 };
-Class.oldCommander = {
+export const oldCommander = {
     PARENT: "genericTank",
     LABEL: "Old Commander",
     DANGER: 7,
@@ -222,7 +225,7 @@ Class.oldCommander = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, commander]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.commander]),
                 TYPE: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -239,8 +242,8 @@ Class.oldCommander = {
                 ANGLE: 120
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, commander]),
-                TYPE: ["drone", {INDEPENDENT: true}],
+                SHOOT_SETTINGS: combineStats([g.drone, g.commander]),
+                TYPE: ["drone", { INDEPENDENT: true }],
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -249,7 +252,7 @@ Class.oldCommander = {
         })
     ]
 };
-Class.oldDeathStar = {
+export const oldDeathStar = {
     PARENT: "genericTank",
     LABEL: "Old Death Star",
     DANGER: 7,
@@ -260,7 +263,7 @@ Class.oldDeathStar = {
                 WIDTH: 14
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, {reload: 2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, { reload: 2 }]),
                 TYPE: "bullet"
             }
         },
@@ -272,15 +275,22 @@ Class.oldDeathStar = {
                 DELAY: 0.05
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, {reload: 2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, { reload: 2 }]),
                 TYPE: "bullet"
             }
         }
     ], 3)
 };
-Class.gunner3 = makeRadialAuto("auto4gun", { isTurret: true, danger: 7, size: 13, x: 6, label: "Gunner-3", count: 3 });
-Class.maelstrom = makeAuto("whirlwind_old", "Maelstrom");
-Class.master = {
+export const gunner3 = makeRadialAuto(turrets.auto4gun, {
+    isTurret: true,
+    danger: 7,
+    size: 13,
+    x: 6,
+    label: "Gunner-3",
+    count: 3
+});
+export const maelstrom = makeAuto(whirlwind_old, "Maelstrom");
+export const master = {
     PARENT: "genericTank",
     LABEL: "Master",
     DANGER: 7,
@@ -296,7 +306,7 @@ Class.master = {
                 WIDTH: 16
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic]),
+                SHOOT_SETTINGS: combineStats([g.basic]),
                 TYPE: "masterBullet",
                 MAX_CHILDREN: 4,
                 DESTROY_OLDEST_CHILD: true
@@ -311,7 +321,7 @@ Class.master = {
                     DELAY: 0.6
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster]),
                     TYPE: "bullet",
                     LABEL: "Thruster"
                 }
@@ -324,7 +334,7 @@ Class.master = {
                     DELAY: 0.1
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster]),
                     TYPE: "bullet",
                     LABEL: "Thruster"
                 }
@@ -332,17 +342,17 @@ Class.master = {
         ])
     ]
 };
-Class.monsoon = makeWhirlwind({
+export const monsoon = makeWhirlwind({
     PARENT: "genericTank",
     STAT_NAMES: statnames.satellite,
     TURRETS: [
         {
-            TYPE: ["hexagonHat_spin", {COLOR: "black"}],
-            POSITION: {SIZE: 26}
+            TYPE: ["hexagonHat_spin", { COLOR: "black" }],
+            POSITION: { SIZE: 26 }
         }
     ]
-}, {hat: "circleHat", hatSize: 24, hatLayer: 0, satellites: 6, satelliteType: "satellite_old", label: "Monsoon", danger: 7});
-Class.quadBuilder = {
+}, { hat: "circleHat", hatSize: 24, hatLayer: 0, satellites: 6, satelliteType: "satellite_old", label: "Monsoon", danger: 7 });
+export const quadBuilder = {
     PARENT: "genericTank",
     LABEL: "Quad-Builder",
     DANGER: 7,
@@ -368,13 +378,13 @@ Class.quadBuilder = {
                 ANGLE: 45
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, setTrap, weak]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, g.weak]),
                 TYPE: "setTrap"
             }
         }
     ], 4)
 };
-Class.oldRimfire = {
+export const oldRimfire = {
     PARENT: "genericTank",
     LABEL: "Old Rimfire",
     DANGER: 7,
@@ -388,7 +398,7 @@ Class.oldRimfire = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
         },
@@ -399,14 +409,14 @@ Class.oldRimfire = {
                 Y: 3.75
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, {speed: 1.2}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
         }
-    ], {delayIncrement: 0.25})
+    ], { delayIncrement: 0.25 })
 };
-Class.oldSeptaTrapper = makeFlank("trapper", 7, "Old Septa Trapper", { extraStats: [hexaTrapper], delayIncrement: 4 / 7, danger: 7, noRecoil: true });
-Class.weirdSpike = {
+export const oldSeptaTrapper = makeFlank(tanks.trapper, 7, "Old Septa Trapper", { extraStats: [g.hexaTrapper], delayIncrement: 4 / 7, danger: 7, noRecoil: true });
+export const weirdSpike = {
     PARENT: "genericSmasher",
     LABEL: "Weird Spike",
     DANGER: 7,
@@ -429,7 +439,7 @@ Class.weirdSpike = {
     },
     TURRETS: [
         {
-            TYPE: ["triangleHat_spinFast", {COLOR: "black"}],
+            TYPE: ["triangleHat_spinFast", { COLOR: "black" }],
             POSITION: {
                 SIZE: 20.5
             }
@@ -443,7 +453,7 @@ Class.weirdSpike = {
         }
     ]
 };
-Class.oldSpreadshot = {
+export const oldSpreadshot = {
     PARENT: "genericTank",
     LABEL: "Old Spreadshot",
     DANGER: 7,
@@ -457,7 +467,7 @@ Class.oldSpreadshot = {
                 DELAY: 5 / 6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, gunner, artillery, twin, spreadshot]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.gunner, g.artillery, g.twin, g.spreadshot]),
                 TYPE: "bullet",
                 LABEL: "Spread"
             }
@@ -471,7 +481,7 @@ Class.oldSpreadshot = {
                 DELAY: 4 / 6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, gunner, artillery, twin, spreadshot]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.gunner, g.artillery, g.twin, g.spreadshot]),
                 TYPE: "bullet",
                 LABEL: "Spread"
             }
@@ -485,7 +495,7 @@ Class.oldSpreadshot = {
                 DELAY: 3 / 6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, gunner, artillery, twin, spreadshot]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.gunner, g.artillery, g.twin, g.spreadshot]),
                 TYPE: "bullet",
                 LABEL: "Spread"
             }
@@ -499,7 +509,7 @@ Class.oldSpreadshot = {
                 DELAY: 2 / 6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, gunner, artillery, twin, spreadshot]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.gunner, g.artillery, g.twin, g.spreadshot]),
                 TYPE: "bullet",
                 LABEL: "Spread"
             }
@@ -513,7 +523,7 @@ Class.oldSpreadshot = {
                 DELAY: 1 / 6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, gunner, artillery, twin, spreadshot]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.gunner, g.artillery, g.twin, g.spreadshot]),
                 TYPE: "bullet",
                 LABEL: "Spread"
             }
@@ -526,23 +536,23 @@ Class.oldSpreadshot = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, spreadshot, spreadshot]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.spreadshot, g.spreadshot]),
                 TYPE: "bullet",
                 LABEL: "Pounder"
             }
         }
     ]
 };
-Class.tornado_old = makeWhirlwind("genericTank", { hat: "circleHat", hatSize: 30, hatLayer: 0, satellites: 1, satelliteSize: 16, satelliteType: "satellite_old", extraStats: [pounder, destroyer], label: "Tornado", danger: 7 });
-Class.typhoon_old = makeWhirlwind("genericTank", { dualLayer: true, hat: "circleHat", hatSize: 28, hatLayer: 0, hat2: "circleHat", hat2Size: 24, hat2Layer: 0, satellites: 6, satelliteType: "satellite_old", label: "Typhoon" });
-Class.vortex_old = makeWhirlwind("genericTank", { enableHat2: true, hat: "pentagonHat_spin", hatSize: 21.5, hatLayer: 0, hat2: "pentagonHat_spin", hat2Size: 21.5, hat2Layer: 0, satellites: 10, satelliteType: "satellite_old", label: "Vortex" });
+export const tornado_old = makeWhirlwind(generics.genericTank, { hat: "circleHat", hatSize: 30, hatLayer: 0, satellites: 1, satelliteSize: 16, satelliteType: "satellite_old", extraStats: [g.pounder, g.destroyer], label: "Tornado", danger: 7 });
+export const typhoon_old = makeWhirlwind(generics.genericTank, { dualLayer: true, hat: "circleHat", hatSize: 28, hatLayer: 0, hat2: "circleHat", hat2Size: 24, hat2Layer: 0, satellites: 6, satelliteType: "satellite_old", label: "Typhoon" });
+export const vortex_old = makeWhirlwind(generics.genericTank, { enableHat2: true, hat: "pentagonHat_spin", hatSize: 21.5, hatLayer: 0, hat2: "pentagonHat_spin", hat2Size: 21.5, hat2Layer: 0, satellites: 10, satelliteType: "satellite_old", label: "Vortex" });
 
 // Tier 4 (Level 60)
-Class.aeronaut = {
+export const aeronaut = {
     PARENT: "genericTank",
     LABEL: "Aeronaut",
     DANGER: 8,
-    BODY: Class.launcher.BODY,
+    BODY: tanks.launcher.BODY,
     GUNS: [
         {
             POSITION: {
@@ -559,7 +569,7 @@ Class.aeronaut = {
                 ASPECT: -1.4
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, launcher, rocketeer, { size: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.launcher, g.rocketeer, { size: 0.5 }]),
                 TYPE: "aeronautMissile",
                 STAT_CALCULATOR: "sustained"
             }
@@ -580,8 +590,8 @@ Class.aeronaut = {
         }
     ]
 };
-Class.autoProdigy = makeAuto("prodigy");
-Class.duster = {
+export const autoProdigy = makeAuto(prodigy);
+export const duster = {
     PARENT: "genericTank",
     LABEL: "Duster",
     DANGER: 8,
@@ -593,7 +603,7 @@ Class.duster = {
                 DELAY: 2 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pelleter, lowPower, machineGun, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.lowPower, g.machineGun, { recoil: 1.15 }]),
                 TYPE: "bullet"
             }
         },
@@ -604,7 +614,7 @@ Class.duster = {
                 DELAY: 1 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pelleter, lowPower, machineGun, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.lowPower, g.machineGun, { recoil: 1.15 }]),
                 TYPE: "bullet"
             }
         },
@@ -616,13 +626,13 @@ Class.duster = {
                 X: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun]),
                 TYPE: "bullet"
             }
         }
     ]
 };
-Class.oldBand = makeAuto({
+export const oldBand = makeAuto({
     PARENT: "genericTank",
     DANGER: 7,
     STAT_NAMES: statnames.mixed,
@@ -641,7 +651,7 @@ Class.oldBand = makeAuto({
                 X: 15
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, hexaTrapper]),
+                SHOOT_SETTINGS: combineStats([g.trap, g.hexaTrapper]),
                 TYPE: "trap",
                 STAT_CALCULATOR: "trap"
             }
@@ -657,7 +667,7 @@ Class.oldBand = makeAuto({
         }
     }, 3)
 }, "Old Band");
-Class.oldDustStorm = {
+export const oldDustStorm = {
     PARENT: "genericTank",
     LABEL: "Old Dust Storm",
     DANGER: 8,
@@ -669,7 +679,7 @@ Class.oldDustStorm = {
                 ANGLE: 25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -680,7 +690,7 @@ Class.oldDustStorm = {
                 ANGLE: 51
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, bee, dustStorm]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.bee, g.dustStorm]),
                 TYPE: ["bee", { INDEPENDENT: true }],
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -696,7 +706,7 @@ Class.oldDustStorm = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -708,7 +718,7 @@ Class.oldDustStorm = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, bee, dustStorm]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.bee, g.dustStorm]),
                 TYPE: ["bee", { INDEPENDENT: true }],
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -723,7 +733,7 @@ Class.oldDustStorm = {
                 ANGLE: 128
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -734,7 +744,7 @@ Class.oldDustStorm = {
                 ANGLE: 154
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, bee, dustStorm]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.bee, g.dustStorm]),
                 TYPE: ["bee", { INDEPENDENT: true }],
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -750,7 +760,7 @@ Class.oldDustStorm = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -762,7 +772,7 @@ Class.oldDustStorm = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, bee, dustStorm]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.bee, g.dustStorm]),
                 TYPE: ["bee", { INDEPENDENT: true }],
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -777,7 +787,7 @@ Class.oldDustStorm = {
                 ANGLE: 231
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -788,7 +798,7 @@ Class.oldDustStorm = {
                 ANGLE: 257
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, bee, dustStorm]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.bee, g.dustStorm]),
                 TYPE: ["bee", { INDEPENDENT: true }],
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -804,7 +814,7 @@ Class.oldDustStorm = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -816,7 +826,7 @@ Class.oldDustStorm = {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, bee, dustStorm]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.bee, g.dustStorm]),
                 TYPE: ["bee", { INDEPENDENT: true }],
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -831,7 +841,7 @@ Class.oldDustStorm = {
                 ANGLE: 334
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, gunner, cyclone]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, g.cyclone]),
                 TYPE: "bullet"
             }
         },
@@ -841,7 +851,7 @@ Class.oldDustStorm = {
                 WIDTH: 4.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, bee, dustStorm]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.bee, g.dustStorm]),
                 TYPE: ["bee", { INDEPENDENT: true }],
                 SYNCS_SKILLS: true,
                 STAT_CALCULATOR: "drone",
@@ -851,7 +861,7 @@ Class.oldDustStorm = {
         }
     ]
 };
-Class.oldHewnTriple = {
+export const oldHewnTriple = {
     PARENT: "genericTank",
     LABEL: "Old Hewn Triple",
     DANGER: 8,
@@ -864,10 +874,10 @@ Class.oldHewnTriple = {
                 ANGLE: -25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, twin, spam, doubleTwin, tripleTwin, hewnDouble, { recoil: 1.15 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.twin, g.spam, g.doubleTwin, g.tripleTwin, g.hewnDouble, { recoil: 1.15 }]),
                 TYPE: "bullet"
             }
-        }, {delayIncrement: 0.5}),
+        }, { delayIncrement: 0.5 }),
         ...weaponArray(weaponMirror({
             POSITION: {
                 LENGTH: 20,
@@ -875,17 +885,17 @@ Class.oldHewnTriple = {
                 Y: 5.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, spam, doubleTwin, tripleTwin, hewnDouble]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.spam, g.doubleTwin, g.tripleTwin, g.hewnDouble]),
                 TYPE: "bullet"
             }
-        }, {delayIncrement: 0.5}), 3)
+        }, { delayIncrement: 0.5 }), 3)
     ]
 };
-Class.oldRattler = {
+export const oldRattler = {
     PARENT: "genericTank",
     LABEL: "Old Rattler",
     DANGER: 8,
-    ...placeholder,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -920,10 +930,10 @@ Class.oldRattler = {
         }
     ]
 };
-Class.shikra = makeBird({
+export const shikra = makeBird({
     PARENT: "genericTank",
     DANGER: 7,
-    BODY: Class.minigun.BODY,
+    BODY: tanks.minigun.BODY,
     GUNS: [
         {
             POSITION: {
@@ -932,7 +942,7 @@ Class.shikra = makeBird({
                 ASPECT: -1.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
                 TYPE: "bullet"
             }
         },
@@ -944,7 +954,7 @@ Class.shikra = makeBird({
                 DELAY: 1 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, {size: 7 / 7.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 7.5 }]),
                 TYPE: "bullet"
             }
         },
@@ -956,10 +966,10 @@ Class.shikra = makeBird({
                 DELAY: 2 / 3
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, {size: 7 / 8}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 8 }]),
                 TYPE: "bullet"
             }
         }
     ]
 }, "Shikra", { surfer: true });
-Class.virago = makeGunner("eagle", "Virago", { gunLength: 20, renderBehind: true });
+export const virago = makeGunner(tanks.eagle, "Virago", { gunLength: 20, renderBehind: true });

@@ -23,7 +23,6 @@ import {
     entities,
     ensureIsClass,
     servers,
-    Class,
     getTeamColor,
     teamNames,
     chats,
@@ -34,10 +33,11 @@ import {
     getWeakestTeam,
     getRandomTeam,
     TEAM_RED,
-    classMap,
+    definitionIndexMap,
     mockupMap,
     becomeBulletChildren,
-    mockupData, viewGrid
+    mockupData, viewGrid,
+    definitionMap
 } from "../../loaders/global.js";
 import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
 import { Speedcheckloop } from "../debug/speedLoop.js";
@@ -350,6 +350,7 @@ const makeLeaderboardList = (list) => {
 };
 const makeLeaderboardHPList = (list) => {
     const topTen = [];
+    const hp = definitionMap.get("hp");
     for (let i = 0; i < 10 && list.length; i++) {
         let top;
         let is = 0;
@@ -373,7 +374,7 @@ const makeLeaderboardHPList = (list) => {
                 entry.color.compiled,
                 entry.color.compiled,
                 "#FFFFFF",
-                Class.hp.LABEL,
+                hp.LABEL,
                 false
             ]
         });
@@ -383,7 +384,7 @@ const makeLeaderboardHPList = (list) => {
     return topTen.sort((a, b) => a.id - b.id);
 };
 // Deltas
-const minimapAll = new Delta(5, () => {
+const minimapAll = new Delta(5, (_) => {
     const all = [];
     for (const my of entities.values()) {
         if (my.allowedOnMinimap && (
@@ -444,17 +445,18 @@ const globalLeaderboard = new Delta(7, (args) => {
     const list = [];
     if (Config.tag) {
         const teams = Config.tag_data.getData();
+        const tagMode = definitionMap.get("tagMode");
         for (let i = 0; i < teams.length; i++) {
             list.push({
                 id: i,
                 data: [
                     teams[i],
-                    Class.tagMode.index.toString(),
+                    tagMode.index.toString(),
                     teamNames[i],
                     getTeamColor(-i - 1, true),
                     getTeamColor(-i - 1, true),
                     "#FFFFFF",
-                    Class.tagMode.LABEL,
+                    tagMode.LABEL,
                     false
                 ]
             });
@@ -463,6 +465,7 @@ const globalLeaderboard = new Delta(7, (args) => {
     }
     if (Config.mothership) {
         const teams = Config.mothership_data.getData();
+        const hp = definitionMap.get("hp");
         for (let i = 0; i < teams.length; i++) {
             const m = teams[i];
             if (!m.isDead()) {
@@ -475,7 +478,7 @@ const globalLeaderboard = new Delta(7, (args) => {
                         getTeamColor(-i - 1, true),
                         getTeamColor(-i - 1, true),
                         "#FFFFFF",
-                        Class.hp.LABEL,
+                        hp.LABEL,
                         false
                     ]
                 });
@@ -568,7 +571,8 @@ setInterval(() => {
 
         leaderboardUpdate = getLeaderboard.update(
             socket.id,
-            (Config.groups || (Config.mode == "ffa" && !Config.tag)) && socket.player.body ? socket.player.body.id : null
+            (Config.groups || (Config.mode == "ffa" && !Config.tag)) &&
+            (socket.player.body?.id)
         );
         const seesAllTeams = socket.status.seesAllTeams || Boolean(socket.player.body?.settings.canSeeInvisible);
         if (seesAllTeams !== socket.status.seesAllTeamsOnMinimap) {
@@ -1565,8 +1569,8 @@ export class SocketManager {
                         }
                     }
                     for (const i of rerootUpgradeTree) {
-                        const ind = Class[i].index;
-                        this.sendMockupUpgrades(ind, socket);
+                        const j = definitionMap.get(i).index;
+                        this.sendMockupUpgrades(j, socket);
                     }
                 }
                 socket.talk("T");
@@ -2819,19 +2823,14 @@ export class SocketManager {
     }
     generateMockup(index) {
         index = parseInt(index);
-        let mock;
-        // let find = Object.keys(Class).find(o => Class[o] && Class[o].index === index); // Class(index)
-        const find = classMap.get(index);
-        if (find) {
-            // This function generates the mockup.
-            buildMockup(find, gameManager);
-            // Okay now we are able to find it without any problems.
-            mock = mockupData.get(mockupMap.get(index));
-        } else {
-            mock = null;
+        const find = definitionIndexMap.get(index);
+        if (!find) {
+            return null;
         }
-
-        return mock;
+        // This function generates the mockup.
+        buildMockup(find, gameManager);
+        // Okay now we are able to find it without any problems.
+        return mockupData.get(mockupMap.get(index));
     }
     sendMockup(index, socket) {
         for (const splittedIndex of index.toString().split("-")) {
@@ -2897,8 +2896,7 @@ export class SocketManager {
     eyes(socket) {
         const check = (camera, obj) => {
             const fov =
-                Math.min(camera.fov, Config.max_fov) *
-                (gameManager.arenaClosed ? 1.6 : 1);
+                Math.min(camera.fov, Config.max_fov) * (gameManager.arenaClosed ? 1.6 : 1);
             return (
                 Math.abs(obj.x - camera.x) < fov / 2 + Config.view_extra_margin + 1.5 * obj.size &&
                 Math.abs(obj.y - camera.y) < (fov * 9) / 32 + Config.view_extra_margin + 1.5 * obj.size
@@ -3159,7 +3157,7 @@ export class SocketManager {
         }
         const record = {
             name: socket.player.body.name,
-            definition: socket.player.body.defs.map((d) => Object.keys(Class).find((k) => Class[k] === d) || d),
+            definition: socket.player.body.defs.map((def) => definitionMap.values().find((definition) => definition === def) || def),
             score: socket.player.body.skill.score,
             killCount: socket.player.body.killCount,
             level: socket.player.body.skill.level,

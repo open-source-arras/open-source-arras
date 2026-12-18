@@ -1,8 +1,8 @@
 import { combineStats, makeAuto, weaponArray, makeTurret } from "../../facilitators.js";
 import { smshskl, base } from "../../constants.js";
-import { basic, pelleter, power, turret, flankGuard, healer, sniper, drone, overseer, trap, assassin, rifle, machineGun, twin, pounder, destroyer, triplet, minion, swarm, carrier, setTrap } from "../../gunvals.js";
-import { forcePush } from "../../../util.js";
-import { Class, ensureIsClass, TEAM_ROOM } from "../../../../loaders/global.js";
+import * as g from "../../gunvals.js";
+import { TEAM_ROOM } from "../../../../loaders/global.js";
+import * as generics from "../generics.js";
 
 const dreadnoughtBody = {
     SPEED: base.SPEED * 0.6,
@@ -56,6 +56,7 @@ const dreadv1Trap = {
 };
 
 // Set the below variable to true to disable the level requirements for upgrading.
+// TODO: Make convar
 const free_upgrades = true;
 
 // Map elements
@@ -63,40 +64,45 @@ function portalRings(color = "#1c3766") {
     return [
         {
             POSITION: [22, 0, 0, 0, 1],
-            TYPE: ["portalRing1_dreadsV1", {COLOR: color}]
+            TYPE: ["portalRing1_dreadsV1", { COLOR: color }]
         }, {
             POSITION: [20.5, 0, 0, -45, 1],
-            TYPE: ["portalRing2_dreadsV1", {COLOR: color}]
+            TYPE: ["portalRing2_dreadsV1", { COLOR: color }]
         }, {
             POSITION: [20.5, 0, 0, 135, 1],
-            TYPE: ["portalRing3_dreadsV1", {COLOR: color}]
+            TYPE: ["portalRing3_dreadsV1", { COLOR: color }]
         }, {
             POSITION: [21.2, 0, 0, 0, 1],
-            TYPE: ["portalRing4_dreadsV1", {COLOR: color}]
+            TYPE: ["portalRing4_dreadsV1", { COLOR: color }]
         }
     ];
 }
-Class.portalRing1_dreadsV1 = {
+export const portalRing1_dreadsV1 = {
+    REFERENCE_KEY: "portalRing1_dreadsV1",
     SHAPE: "M -1 0 A 1 1 90 0 0 1 0 L 0.7 0 A 0.7 0.7 90 0 1 -0.7 0 Z M -1 0 A 1 1 90 0 1 1 0 L 0.7 0 A 0.7 0.7 90 0 0 -0.7 0 Z",
     COLOR: "#1c3766",
     BORDERLESS: true
 };
-Class.portalRing2_dreadsV1 = {
+export const portalRing2_dreadsV1 = {
+    REFERENCE_KEY: "portalRing2_dreadsV1",
     SHAPE: "M -0.707 0.707 A 1 1 0 0 1 -0.707 -0.707 A 1 1.225 0 0 0 -0.707 0.707 Z",
-    COLOR: {BASE: "#1c3766", BRIGHTNESS_SHIFT: 16, SATURATION_SHIFT: 0.7},
+    COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: 16, SATURATION_SHIFT: 0.7 },
     BORDERLESS: true
 };
-Class.portalRing3_dreadsV1 = {
+export const portalRing3_dreadsV1 = {
+    REFERENCE_KEY: "portalRing3_dreadsV1",
     SHAPE: "M -0.5 0.866 A 1 1 0 0 1 -0.5 -0.866 A 1 1.1 0 0 0 -0.5 0.866 Z",
-    COLOR: {BASE: "#1c3766", BRIGHTNESS_SHIFT: -6, SATURATION_SHIFT: 1.1},
+    COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: -6, SATURATION_SHIFT: 1.1 },
     BORDERLESS: true
 };
-Class.portalRing4_dreadsV1 = {
+export const portalRing4_dreadsV1 = {
+    REFERENCE_KEY: "portalRing4_dreadsV1",
     SHAPE: "M -0.92 0 A 0.92 0.92 90 0 0 0.92 0 L 0.84 0 A 0.84 0.84 90 0 1 -0.84 0 Z M -0.92 0 A 0.92 0.92 90 0 1 0.92 0 L 0.84 0 A 0.84 0.84 90 0 0 -0.84 0 Z",
-    COLOR: {BASE: "#1c3766", BRIGHTNESS_SHIFT: 7, SATURATION_SHIFT: 0.9},
+    COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: 7, SATURATION_SHIFT: 0.9 },
     BORDERLESS: true
 };
-Class.portal_dreadsV1 = {
+export const portal_dreadsV1 = {
+    REFERENCE_KEY: "portal_dreadsV1",
     LABEL: "",
     TYPE: "portal",
     BODY: {
@@ -119,22 +125,25 @@ Class.portal_dreadsV1 = {
     DIE_AT_RANGE: true,
     INTANGIBLE: true
 };
-Class.spikyPortalSpikes_dreadsV1 = {
+export const spikyPortalSpikes_dreadsV1 = {
+    REFERENCE_KEY: "spikyPortalSpikes_dreadsV1",
     SHAPE: "",
     INDEPENDENT: true,
-    FACING_TYPE: ["spin", {speed: 0.07}],
+    FACING_TYPE: ["spin", { speed: 0.07 }],
     GUNS: weaponArray({
         POSITION: [30, 8, 0.001, 0, 0, 0, 0],
-        PROPERTIES: {COLOR: "veryLightGrey"}
+        PROPERTIES: { COLOR: "veryLightGrey" }
     }, 5)
 };
-Class.spikyPortalBumps_dreadsV1 = {
+export const spikyPortalBumps_dreadsV1 = {
+    REFERENCE_KEY: "spikyPortalBumps_dreadsV1",
     SHAPE: "M 1 0 L 0.666 0.216 L 0.566 0.41 L 0.41 0.566 L 0.309 0.951 L 0 0.7 L -0.215 0.665 L -0.412 0.565 L -0.809 0.588 L -0.666 0.217 L -0.699 0.001 L -0.664 -0.217 L -0.809 -0.588 L -0.412 -0.566 L -0.217 -0.664 L 0.001 -0.699 L 0.309 -0.951 L 0.411 -0.567 L 0.565 -0.412 L 0.665 -0.215 Z",
     COLOR: "veryLightGrey",
     INDEPENDENT: true,
-    FACING_TYPE: ["spin", {speed: 0.12}]
+    FACING_TYPE: ["spin", { speed: 0.12 }]
 };
-Class.spikyPortal_dreadsV1 = {
+export const spikyPortal_dreadsV1 = {
+    REFERENCE_KEY: "spikyPortal_dreadsV1",
     PARENT: "portal_dreadsV1",
     TURRETS: [
         {
@@ -148,34 +157,37 @@ Class.spikyPortal_dreadsV1 = {
     PROPS: [
         {
             POSITION: [20, 0, 0, 0, 1],
-            TYPE: ["egg", {COLOR: "#212121"}]
+            TYPE: ["egg", { COLOR: "#212121" }]
         },
         ...portalRings("#1c1c1c")
     ]
 };
-Class.bluePortal_dreadsV1 = {
+export const bluePortal_dreadsV1 = {
+    REFERENCE_KEY: "bluePortal_dreadsV1",
     PARENT: "portal_dreadsV1",
     PROPS: [
         {
             POSITION: [20, 0, 0, 0, 1],
-            TYPE: ["egg", {COLOR: "black"}]
+            TYPE: ["egg", { COLOR: "black" }]
         },
         ...portalRings()
     ]
 };
-Class.greenPortal_dreadsV1 = {
+export const greenPortal_dreadsV1 = {
+    REFERENCE_KEY: "greenPortal_dreadsV1",
     PARENT: "portal_dreadsV1",
     PROPS: [
         {
             POSITION: [20, 0, 0, 0, 1],
-            TYPE: ["egg", {COLOR: "black"}]
+            TYPE: ["egg", { COLOR: "black" }]
         },
         ...portalRings("#1c6620")
     ]
 };
 
 // Misc
-Class.genericDreadnought1 = {
+export const genericDreadnought1 = {
+    REFERENCE_KEY: "genericDreadnought1",
     PARENT: "genericTank",
     BODY: dreadnoughtBody,
     SHAPE: 6,
@@ -190,19 +202,20 @@ Class.genericDreadnought1 = {
 // Automation main: 1.6x
 // Mechanism secondary: 1.12x
 // Mechanism main: 1.8x
-Class.dreadv1BodyTurret = makeTurret({
+export const dreadv1BodyTurret = makeTurret({
     GUNS: [{
         POSITION: [22, 10, 1, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, pelleter, power, { recoil: 0.7 }, turret, { size: 0.8, damage: 1.05, speed: 0.4, maxSpeed: 0.4, reload: 0.7 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, { recoil: 0.7 }, g.turret, { size: 0.8, damage: 1.05, speed: 0.4, maxSpeed: 0.4, reload: 0.7 }]),
             TYPE: "bullet"
         }
     }]
-}, {limitFov: true, fov: 0.8, independent: true, label: "Turret", extraStats: []});
-Class.medicareTurret = {
+}, { limitFov: true, fov: 0.8, independent: true, label: "Turret", extraStats: [] });
+export const medicareTurret = {
+    REFERENCE_KEY: "medicareTurret",
     PARENT: "genericTank",
     LABEL: "Turret",
-    FACING_TYPE: ["spin", {speed: 0.04}],
+    FACING_TYPE: ["spin", { speed: 0.04 }],
     INDEPENDENT: true,
     COLOR: "grey",
     GUNS: weaponArray([
@@ -211,7 +224,7 @@ Class.medicareTurret = {
         }, {
             POSITION: [18, 10, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, flankGuard, healer]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.flankGuard, g.healer]),
                 TYPE: "healerBullet",
                 AUTOFIRE: true
             }
@@ -222,10 +235,11 @@ Class.medicareTurret = {
         TYPE: "healerHat"
     }]
 };
-Class.medicaidTurret = {
+export const medicaidTurret = {
+    REFERENCE_KEY: "medicaidTurret",
     PARENT: "genericTank",
     LABEL: "Turret",
-    FACING_TYPE: ["spin", {speed: 0.04}],
+    FACING_TYPE: ["spin", { speed: 0.04 }],
     INDEPENDENT: true,
     COLOR: "grey",
     GUNS: weaponArray([
@@ -234,7 +248,7 @@ Class.medicaidTurret = {
         }, {
             POSITION: [18, 10, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, flankGuard, flankGuard, flankGuard, healer]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.flankGuard, g.flankGuard, g.flankGuard, g.healer]),
                 TYPE: "healerBullet",
                 AUTOFIRE: true
             }
@@ -245,11 +259,12 @@ Class.medicaidTurret = {
         TYPE: "healerHat"
     }]
 };
-Class.turretedTrap = makeAuto("trap", "Auto-Trap", {size: 7.5, type: "droneAutoTurret"});
-Class.turretedTrap.BODY.RECOIL_MULTIPLIER = 0;
+export const turretedTrap = makeAuto(generics.trap, "Auto-Trap", { size: 7.5, type: "droneAutoTurret" });
+turretedTrap.BODY.RECOIL_MULTIPLIER = 0;
 
 // T0
-Class.dreadnought_dreadsV1 = {
+export const dreadnought_dreadsV1 = {
+    REFERENCE_KEY: "dreadnought_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Dreadnought",
     //UPGRADE_LABEL: "Dreads V1",
@@ -257,40 +272,43 @@ Class.dreadnought_dreadsV1 = {
 };
 
 // T1
-Class.sword_dreadsV1 = {
+export const sword_dreadsV1 = {
+    REFERENCE_KEY: "sword_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Sword",
     UPGRADE_TOOLTIP: "Snipers",
     GUNS: weaponArray({
         POSITION: [20, 7, 1, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, dreadv1Generic, dreadv1Sniper]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, dreadv1Generic, dreadv1Sniper]),
             TYPE: "bullet"
         }
     }, 3)
 };
 
-Class.pacifier_dreadsV1 = {
+export const pacifier_dreadsV1 = {
+    REFERENCE_KEY: "pacifier_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Pacifier",
     UPGRADE_TOOLTIP: "Bullet Spam",
     GUNS: weaponArray({
         POSITION: [15.5, 7.25, 1, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, dreadv1Generic, dreadv1Slow]),
+            SHOOT_SETTINGS: combineStats([g.basic, dreadv1Generic, dreadv1Slow]),
             TYPE: "bullet"
         }
     }, 3)
 };
 
-Class.invader_dreadsV1 = {
+export const invader_dreadsV1 = {
+    REFERENCE_KEY: "invader_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Invader",
     UPGRADE_TOOLTIP: "Drones",
     GUNS: weaponArray({
         POSITION: [5.5, 7.5, 1.3, 7.5, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, overseer, dreadv1Drone]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.overseer, dreadv1Drone]),
             TYPE: "drone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -301,7 +319,8 @@ Class.invader_dreadsV1 = {
     }, 3)
 };
 
-Class.centaur_dreadsV1 = {
+export const centaur_dreadsV1 = {
+    REFERENCE_KEY: "centaur_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Centaur",
     UPGRADE_TOOLTIP: "Thrown Traps",
@@ -311,15 +330,16 @@ Class.centaur_dreadsV1 = {
         }, {
             POSITION: [3, 7, 1.5, 13, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, dreadv1Generic, dreadv1Slow, dreadv1Trap]),
-                TYPE: ["trap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, dreadv1Generic, dreadv1Slow, dreadv1Trap]),
+                TYPE: ["trap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "trap"
             }
         }
     ], 3)
 };
 
-Class.automation_dreadsV1 = {
+export const automation_dreadsV1 = {
+    REFERENCE_KEY: "automation_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Automation",
     UPGRADE_TOOLTIP: "Auto Turrets",
@@ -330,12 +350,13 @@ Class.automation_dreadsV1 = {
         }, 6),
         {
             POSITION: [9, 0, 0, 0, 360, 1],
-            TYPE: ["dreadv1BodyTurret", {GUN_STAT_SCALE: {damage: 1.6}}]
+            TYPE: ["dreadv1BodyTurret", { GUN_STAT_SCALE: { damage: 1.6 } }]
         }
     ]
 };
 
-Class.juggernaut_dreadsV1 = {
+export const juggernaut_dreadsV1 = {
+    REFERENCE_KEY: "juggernaut_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Juggernaut",
     UPGRADE_TOOLTIP: "Health Buff",
@@ -350,7 +371,8 @@ Class.juggernaut_dreadsV1 = {
         TYPE: ["hexagon", { COLOR: "black", MIRROR_MASTER_ANGLE: true }]
     }]
 };
-Class.medicare_dreadsV1 = {
+export const medicare_dreadsV1 = {
+    REFERENCE_KEY: "medicare_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Medicare",
     UPGRADE_TOOLTIP: "Healing",
@@ -361,7 +383,8 @@ Class.medicare_dreadsV1 = {
 };
 
 // T2
-Class.sabre_dreadsV1 = {
+export const sabre_dreadsV1 = {
+    REFERENCE_KEY: "sabre_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Sabre",
     UPGRADE_TOOLTIP: "Assassins",
@@ -369,7 +392,7 @@ Class.sabre_dreadsV1 = {
         {
             POSITION: [27, 7, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, assassin, dreadv1Generic, dreadv1Sniper]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, dreadv1Generic, dreadv1Sniper]),
                 TYPE: "bullet"
             }
         }, {
@@ -377,7 +400,8 @@ Class.sabre_dreadsV1 = {
         }
     ], 3)
 };
-Class.gladius_dreadsV1 = {
+export const gladius_dreadsV1 = {
+    REFERENCE_KEY: "gladius_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Gladius",
     UPGRADE_TOOLTIP: "Rifles",
@@ -387,14 +411,15 @@ Class.gladius_dreadsV1 = {
         }, {
             POSITION: [20, 6, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, dreadv1Generic, dreadv1Sniper, {damage: 1.05}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, dreadv1Generic, dreadv1Sniper, { damage: 1.05 }]),
                 TYPE: "bullet"
             }
         }
     ], 3)
 };
 
-Class.appeaser_dreadsV1 = {
+export const appeaser_dreadsV1 = {
+    REFERENCE_KEY: "appeaser_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Appeaser",
     UPGRADE_TOOLTIP: "Machine Guns",
@@ -402,31 +427,33 @@ Class.appeaser_dreadsV1 = {
         {
             POSITION: [8.5, 8.875, 1.25, 7, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, twin, dreadv1Generic, dreadv1Slow, {health: 1.13, shudder: 1.2, speed: 0.9, maxSpeed: 0.7, range: 0.7, size: 0.6}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.twin, dreadv1Generic, dreadv1Slow, { health: 1.13, shudder: 1.2, speed: 0.9, maxSpeed: 0.7, range: 0.7, size: 0.6 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [8.5, 7.875, 1.2, 9, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, twin, dreadv1Generic, dreadv1Slow, {health: 1.13, shudder: 1.2, speed: 0.9, maxSpeed: 0.7, range: 0.7, size: 0.6 * 8.5 / 7.5}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.twin, dreadv1Generic, dreadv1Slow, { health: 1.13, shudder: 1.2, speed: 0.9, maxSpeed: 0.7, range: 0.7, size: 0.6 * 8.5 / 7.5 }]),
                 TYPE: "bullet"
             }
         }
     ], 3)
 };
-Class.peacekeeper_dreadsV1 = {
+export const peacekeeper_dreadsV1 = {
+    REFERENCE_KEY: "peacekeeper_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Peacekeeper",
     UPGRADE_TOOLTIP: "Heavy Bullets",
     GUNS: weaponArray({
         POSITION: [17.5, 9, 1, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, dreadv1Generic, dreadv1Slow, {reload: 1.3, health: 1.2, range: 1.1}]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, dreadv1Generic, dreadv1Slow, { reload: 1.3, health: 1.2, range: 1.1 }]),
             TYPE: "bullet"
         }
     }, 3)
 };
-Class.diplomat_dreadsV1 = {
+export const diplomat_dreadsV1 = {
+    REFERENCE_KEY: "diplomat_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Diplomat",
     UPGRADE_TOOLTIP: "Triplets",
@@ -434,33 +461,34 @@ Class.diplomat_dreadsV1 = {
         {
             POSITION: [15.25, 4.75, 1, 0, 3, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, dreadv1Generic, dreadv1Slow, {range: 0.9}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, dreadv1Generic, dreadv1Slow, { range: 0.9 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [15.25, 4.75, 1, 0, -3, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, dreadv1Generic, dreadv1Slow, {range: 0.9}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, dreadv1Generic, dreadv1Slow, { range: 0.9 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [16.25, 4.75, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, twin, triplet, dreadv1Generic, dreadv1Slow, {range: 0.9}]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.triplet, dreadv1Generic, dreadv1Slow, { range: 0.9 }]),
                 TYPE: "bullet"
             }
         }
     ], 3)
 };
 
-Class.inquisitor_dreadsV1 = {
+export const inquisitor_dreadsV1 = {
+    REFERENCE_KEY: "inquisitor_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Inquisitor",
     UPGRADE_TOOLTIP: "Drones",
     GUNS: weaponArray({
         POSITION: [7, 7.5, 1.3, 7.5, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([drone, overseer, dreadv1Drone, {speed: 0.95, maxSpeed: 0.95, damage: 0.93, health: 0.92}]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.overseer, dreadv1Drone, { speed: 0.95, maxSpeed: 0.95, damage: 0.93, health: 0.92 }]),
             TYPE: "drone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
@@ -470,7 +498,8 @@ Class.inquisitor_dreadsV1 = {
         }
     }, 3)
 };
-Class.assailant_dreadsV1 = {
+export const assailant_dreadsV1 = {
+    REFERENCE_KEY: "assailant_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Assailant",
     UPGRADE_TOOLTIP: "Minions",
@@ -480,8 +509,8 @@ Class.assailant_dreadsV1 = {
         }, {
             POSITION: [1.5, 10, 1, 14.25, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([minion, overseer, dreadv1Drone, {damage: 0.45}]),
-                TYPE: ["minion", {GUN_STAT_SCALE: {reload: 1.5, health: 0.75, speed: 0.8, maxSpeed: 0.8}}],
+                SHOOT_SETTINGS: combineStats([g.minion, g.overseer, dreadv1Drone, { damage: 0.45 }]),
+                TYPE: ["minion", { GUN_STAT_SCALE: { reload: 1.5, health: 0.75, speed: 0.8, maxSpeed: 0.8 } }],
                 STAT_CALCULATOR: "drone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -493,7 +522,8 @@ Class.assailant_dreadsV1 = {
         }
     ], 3)
 };
-Class.infiltrator_dreadsV1 = {
+export const infiltrator_dreadsV1 = {
+    REFERENCE_KEY: "infiltrator_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Infiltrator",
     UPGRADE_TOOLTIP: "Swarms",
@@ -501,21 +531,21 @@ Class.infiltrator_dreadsV1 = {
         {
             POSITION: [7, 6, 0.6, 5.5, 2.8, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [7, 6, 0.6, 5.5, -2.8, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
         }, {
             POSITION: [7, 6, 0.6, 8, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85}]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.carrier, { reload: 2, speed: 0.5, range: 0.9, health: 0.85 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -523,7 +553,8 @@ Class.infiltrator_dreadsV1 = {
     ], 3)
 };
 
-Class.cerberus_dreadsV1 = {
+export const cerberus_dreadsV1 = {
+    REFERENCE_KEY: "cerberus_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Cerberus",
     UPGRADE_TOOLTIP: "Thrown Trap Spam",
@@ -533,8 +564,8 @@ Class.cerberus_dreadsV1 = {
         }, {
             POSITION: [1.75, 2.25, 1.7, 13.25, 4, 0, 2 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
-                TYPE: ["trap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
+                TYPE: ["trap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "trap"
             }
         }, {
@@ -542,8 +573,8 @@ Class.cerberus_dreadsV1 = {
         }, {
             POSITION: [1.75, 2.25, 1.7, 13.25, -4, 0, 1 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
-                TYPE: ["trap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
+                TYPE: ["trap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "trap"
             }
         }, {
@@ -551,14 +582,15 @@ Class.cerberus_dreadsV1 = {
         }, {
             POSITION: [2, 3, 1.7, 14.75, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
-                TYPE: ["trap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { reload: 1.22, health: 0.67, damage: 0.7 }]),
+                TYPE: ["trap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "trap"
             }
         }
     ], 3)
 };
-Class.minotaur_dreadsV1 = {
+export const minotaur_dreadsV1 = {
+    REFERENCE_KEY: "minotaur_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Minotaur",
     UPGRADE_TOOLTIP: "\"Set\" Traps",
@@ -568,14 +600,15 @@ Class.minotaur_dreadsV1 = {
         }, {
             POSITION: [3, 9.5, 1.6, 13, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, setTrap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { damage: 0.9, reload: 1.55, range: 0.93, health: 1.55 }]),
-                TYPE: ["unsetTrap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, dreadv1Generic, dreadv1Slow, dreadv1Trap, { damage: 0.9, reload: 1.55, range: 0.93, health: 1.55 }]),
+                TYPE: ["unsetTrap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "block"
             }
         }
     ], 3)
 };
-Class.siren_dreadsV1 = {
+export const siren_dreadsV1 = {
+    REFERENCE_KEY: "siren_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Siren",
     UPGRADE_TOOLTIP: "Auto-Thrown Traps",
@@ -585,8 +618,8 @@ Class.siren_dreadsV1 = {
         }, {
             POSITION: [3, 7, 1.5, 13, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([trap, dreadv1Generic, dreadv1Slow, dreadv1Trap]),
-                TYPE: ["turretedTrap", {HITS_OWN_TYPE: "never"}],
+                SHOOT_SETTINGS: combineStats([g.trap, dreadv1Generic, dreadv1Slow, dreadv1Trap]),
+                TYPE: ["turretedTrap", { HITS_OWN_TYPE: "never" }],
                 STAT_CALCULATOR: "trap",
                 NO_LIMITATIONS: true
             }
@@ -594,23 +627,25 @@ Class.siren_dreadsV1 = {
     ], 3)
 };
 
-Class.mechanism_dreadsV1 = {
+export const mechanism_dreadsV1 = {
+    REFERENCE_KEY: "mechanism_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Mechanism",
     UPGRADE_TOOLTIP: "Auto Turrets",
     TURRETS: [
         ...weaponArray({
             POSITION: [4, 8.25, 0, 30, 180, 1],
-            TYPE: ["dreadv1BodyTurret", {GUN_STAT_SCALE: {damage: 1.12}}]
+            TYPE: ["dreadv1BodyTurret", { GUN_STAT_SCALE: { damage: 1.12 } }]
         }, 6),
         {
             POSITION: [9.5, 0, 0, 0, 360, 1],
-            TYPE: ["dreadv1BodyTurret", {GUN_STAT_SCALE: {damage: 1.8}}]
+            TYPE: ["dreadv1BodyTurret", { GUN_STAT_SCALE: { damage: 1.8 } }]
         }
     ]
 };
 
-Class.behemoth_dreadsV1 = {
+export const behemoth_dreadsV1 = {
+    REFERENCE_KEY: "behemoth_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Behemoth",
     UPGRADE_TOOLTIP: "Health Buff",
@@ -625,7 +660,8 @@ Class.behemoth_dreadsV1 = {
         TYPE: ["hexagon", { COLOR: "black", MIRROR_MASTER_ANGLE: true }]
     }]
 };
-Class.medicaid_dreadsV1 = {
+export const medicaid_dreadsV1 = {
+    REFERENCE_KEY: "medicaid_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Medicaid",
     UPGRADE_TOOLTIP: "Healing",
@@ -637,62 +673,58 @@ Class.medicaid_dreadsV1 = {
 
 // Account for lower level cap
 let tier1 = 10;
+let tier2 = 12;
 if (free_upgrades) {
     tier1 = 0;
+    tier2 = 0;
 }
 
-Class.dreadnought_dreadsV1[`UPGRADES_TIER_${tier1}`] = ["sword", "pacifier", "invader", "centaur"].map((x) => `${x}_dreadsV1`);
-Class.sword_dreadsV1.UPGRADE_M1 = ["sabre", "gladius"].map((x) => `${x}_dreadsV1`);
-Class.pacifier_dreadsV1.UPGRADE_M1 = ["appeaser", "peacekeeper", "diplomat"].map((x) => `${x}_dreadsV1`);
-Class.invader_dreadsV1.UPGRADE_M1 = ["inquisitor", "assailant", "infiltrator"].map((x) => `${x}_dreadsV1`);
-Class.centaur_dreadsV1.UPGRADE_M1 = ["cerberus", "minotaur", "siren"].map((x) => `${x}_dreadsV1`);
-Class.automation_dreadsV1.UPGRADE_M1 = ["mechanism"].map((x) => `${x}_dreadsV1`);
-Class.juggernaut_dreadsV1.UPGRADE_M1 = ["behemoth"].map((x) => `${x}_dreadsV1`);
-Class.medicare_dreadsV1.UPGRADE_M1 = ["medicaid"].map((x) => `${x}_dreadsV1`);
-
-const t1Bodies = ["sword", "pacifier", "invader", "centaur", "medicare", "automation", "juggernaut"].map((x) => `${x}_dreadsV1`);
+dreadnought_dreadsV1[`UPGRADES_TIER_${tier1}`] = ["sword", "pacifier", "invader", "centaur"].map((x) => `${x}_dreadsV1`);
+sword_dreadsV1.UPGRADE_M1 = [sabre_dreadsV1, gladius_dreadsV1];
+pacifier_dreadsV1.UPGRADE_M1 = [appeaser_dreadsV1, peacekeeper_dreadsV1, diplomat_dreadsV1];
+invader_dreadsV1.UPGRADE_M1 = [inquisitor_dreadsV1, assailant_dreadsV1, infiltrator_dreadsV1];
+centaur_dreadsV1.UPGRADE_M1 = [cerberus_dreadsV1, minotaur_dreadsV1, siren_dreadsV1];
+automation_dreadsV1.UPGRADE_M1 = [mechanism_dreadsV1];
+juggernaut_dreadsV1.UPGRADE_M1 = [behemoth_dreadsV1];
+medicare_dreadsV1.UPGRADE_M1 = [medicaid_dreadsV1];
 
 function mergeDreads(dread1, dread2, sourceDread, tier) {
-    const dread1Name = dread1;
-    const dread2Name = dread2;
-
-    dread1 = ensureIsClass(dread1);
-    dread2 = ensureIsClass(dread2);
-
     const GUNS = [];
     const TURRETS = [];
     const BODY = structuredClone(dreadnoughtBody);
     let LABEL = `${dread1.LABEL}-${dread2.LABEL}`;
     let UPGRADE_TOOLTIP = `${dread1.UPGRADE_TOOLTIP ?? ""} + ${dread2.UPGRADE_TOOLTIP ?? ""}`;
 
-    // Label it
     if (dread1.LABEL == dread2.LABEL) {
         LABEL = `${dread1.LABEL} II`;
     }
+
     if (dread1.UPGRADE_TOOLTIP == dread2.UPGRADE_TOOLTIP) {
         UPGRADE_TOOLTIP = dread1.UPGRADE_TOOLTIP;
     }
 
-    // Guns
     if (dread1.GUNS) {
         GUNS.push(...dread1.GUNS);
     }
-    for (const g in dread2.GUNS) {
-        const POSITION = structuredClone(dread2.GUNS[g].POSITION);
-        const PROPERTIES = dread2.GUNS[g].PROPERTIES;
-        POSITION[5] += 60;
+    for (const gun of structuredClone(dread2.GUNS)) {
+        const POSITION = gun.POSITION;
+        const PROPERTIES = gun.PROPERTIES;
+        if (Array.isArray(POSITION)) {
+            POSITION[5] += 60;
+        } else {
+            POSITION.ANGLE += 60;
+        }
         GUNS.push({ POSITION, PROPERTIES });
     }
 
-    // Turrets
     if (dread1.TURRETS) {
         TURRETS.push(...dread1.TURRETS);
     }
+
     if (dread2.TURRETS) {
         TURRETS.push(...dread2.TURRETS);
     }
 
-    // Body
     if (dread1.BODY) {
         for (const m in dread1.BODY) {
             BODY[m] += (dread1.BODY[m] - dreadnoughtBody[m]) / 2;
@@ -704,34 +736,32 @@ function mergeDreads(dread1, dread2, sourceDread, tier) {
         }
     }
 
-    // Definition name
-    const definitionName = dread1Name + dread2Name;
-
-    // Save definition to Class
-    Class[definitionName] = {
+    const definitionName = dread1.REFERENCE_KEY + dread2.REFERENCE_KEY;
+    const definition = {
         PARENT: "genericDreadnought1",
-        BODY, LABEL, UPGRADE_TOOLTIP, GUNS, TURRETS
+        BODY,
+        LABEL,
+        UPGRADE_TOOLTIP,
+        GUNS,
+        TURRETS
     };
 
-    // Save upgrade to previous dread
-    const upgradeLevel = `UPGRADES_TIER_${eval(`tier${tier}`)}`;
-    forcePush(Class[sourceDread], upgradeLevel, definitionName);
+    console.log(`export const ${definitionName} = ${JSON.stringify(definition, undefined, 4)};`);
+    console.log(`forcePush(${sourceDread.REFERENCE_KEY}, "UPGRADES_TIER_${[undefined, tier1, tier2][tier]}", "${definitionName}");`);
 
-    // Generate new dreads recursively
     if (!dread1.UPGRADE_M1 || !dread2.UPGRADE_M1) {
         return;
     }
 
     for (const upgrade1 of dread1.UPGRADE_M1) {
         for (const upgrade2 of dread2.UPGRADE_M1) {
-            mergeDreads(upgrade1, upgrade2, definitionName, tier + 1);
+            mergeDreads(upgrade1, upgrade2, definition, tier + 1);
         }
     }
 }
 
-// Initiate dread merge
-for (const branch1 of Class.dreadnought_dreadsV1[`UPGRADES_TIER_${tier1}`]) {
-    for (const branch2 of t1Bodies) {
+for (const branch1 of [sword_dreadsV1, pacifier_dreadsV1, invader_dreadsV1, centaur_dreadsV1]) {
+    for (const branch2 of [sword_dreadsV1, pacifier_dreadsV1, invader_dreadsV1, centaur_dreadsV1, medicare_dreadsV1, automation_dreadsV1, juggernaut_dreadsV1]) {
         mergeDreads(branch1, branch2, branch1, 1);
     }
 }

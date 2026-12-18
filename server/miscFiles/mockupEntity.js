@@ -2,7 +2,7 @@ import { getRealSizeLazy } from "../game/entities/subFunctions.js";
 import { Vector } from "../game/entities/vector.js";
 import { randomRange } from "../lib/random.js";
 import { rounder } from "../lib/util.js";
-import { Config, ensureIsClass, handleBatchUpgradeSplit, Class } from "../loaders/global.js";
+import { Config, ensureIsClass, handleBatchUpgradeSplit } from "../loaders/global.js";
 
 class MockupEntityGun {
     constructor(info) {
@@ -199,7 +199,7 @@ class MockupEntityProp {
 
 export class MockupEntity {
     constructor() {
-    // General stuff
+        // General stuff
         this.settings = {};
         this.upgrades = [];
         this.colorUnboxed = {
@@ -222,7 +222,7 @@ export class MockupEntity {
         this.censor = 0;
 
         // Call the set function to make everything set up.
-        this.set(Class.genericEntity);
+        this.set("genericEntity");
     }
     set(vclass) {
         if (!Array.isArray(vclass)) {

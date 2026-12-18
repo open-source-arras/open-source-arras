@@ -1,4 +1,4 @@
-import { Class, Config } from "../../../../loaders/global.js";
+import { Config, definitionMap } from "../../../../loaders/global.js";
 
 if (Config.march_madness) {
     const s = Math.floor(Math.random() * 5) + 1;
@@ -26,43 +26,47 @@ if (Config.march_madness) {
         "assemblent"
     ];
 
-    for (const e of Object.values(Class)) {
+    for (const e of definitionMap.values()) {
         if (e.NECRO) {
             continue;
         }
 
         const g = e?.GUNS;
 
-        if (g?.length) {
-            for (let i = 0; i < r; i++) {
-                const tg = g.slice();
-                for (let j = 0; j < g.length; j++) {
-                    const si = (j + s) % g.length;
-                    g[j] = { ...tg[si] };
+        if (!g?.length) {
+            continue;
+        }
+
+        for (let i = 0; i < r; i++) {
+            const tg = g.slice();
+            for (let j = 0; j < g.length; j++) {
+                const si = (j + s) % g.length;
+                g[j] = { ...tg[si] };
+            }
+
+            for (const y of g) {
+                const ct = y?.PROPERTIES?.TYPE;
+
+                if (t.some((type) => JSON.stringify(type) === JSON.stringify(ct))) {
+                    const ft = t.filter(
+                        (type) => JSON.stringify(type) !== JSON.stringify(ct)
+                    );
+
+                    y.PROPERTIES.TYPE = ft[Math.floor(Math.random() * ft.length)];
                 }
 
-                for (const y of g) {
-                    const ct = y?.PROPERTIES?.TYPE;
+                if (typeof y?.PROPERTIES?.TYPE !== "string") {
+                    continue;
+                }
 
-                    if (t.some((type) => JSON.stringify(type) === JSON.stringify(ct))) {
-                        const ft = t.filter(
-                            (type) => JSON.stringify(type) !== JSON.stringify(ct)
-                        );
-
-                        y.PROPERTIES.TYPE = ft[Math.floor(Math.random() * ft.length)];
-                    }
-
-                    if (typeof y?.PROPERTIES?.TYPE === "string") {
-                        if (["drone", "minion"].includes(y.PROPERTIES.TYPE)) {
-                            y.PROPERTIES.MAX_CHILDREN = 6;
-                        } else if (["missile", "launcherMissile", "spinmissile", "hypermissile", "swarm"].includes(y.PROPERTIES.TYPE)) {
-                            y.PROPERTIES.MAX_CHILDREN = 8;
-                            y.PROPERTIES.DESTROY_OLDEST_CHILD = true;
-                        } else if (["setTrap", "unsetTrap", "pillbox"].includes(y.PROPERTIES.TYPE)) {
-                            y.PROPERTIES.MAX_CHILDREN = 4;
-                            y.PROPERTIES.DESTROY_OLDEST_CHILD = true;
-                        }
-                    }
+                if (["drone", "minion"].includes(y.PROPERTIES.TYPE)) {
+                    y.PROPERTIES.MAX_CHILDREN = 6;
+                } else if (["missile", "launcherMissile", "spinmissile", "hypermissile", "swarm"].includes(y.PROPERTIES.TYPE)) {
+                    y.PROPERTIES.MAX_CHILDREN = 8;
+                    y.PROPERTIES.DESTROY_OLDEST_CHILD = true;
+                } else if (["setTrap", "unsetTrap", "pillbox"].includes(y.PROPERTIES.TYPE)) {
+                    y.PROPERTIES.MAX_CHILDREN = 4;
+                    y.PROPERTIES.DESTROY_OLDEST_CHILD = true;
                 }
             }
         }

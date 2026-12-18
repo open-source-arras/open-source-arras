@@ -1,15 +1,16 @@
-import { Class, Config } from "../../../../loaders/global.js";
+import { Config } from "../../../../loaders/global.js";
 import { combineStats, weaponMirror, makeBird } from "../../facilitators.js";
-import { basic, pelleter, artillery } from "../../gunvals.js";
-import { placeholder, turret } from "../../presets.js";
+import * as g from "../../gunvals.js";
+import * as preset from "../../presets.js";
+import * as tanks from "../tanks/main.js";
 
 // Tier 2 (Level 30)
-Class.crossfire = {
+export const crossfire = {
     PARENT: "genericTank",
     LABEL: "Crossfire",
     DANGER: 6,
-    BODY: Class.sniper.BODY,
-    ...placeholder,
+    BODY: tanks.sniper.BODY,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -48,12 +49,12 @@ Class.crossfire = {
     UPGRADES_TIER_3: [/*"dispute", "puncturer", "vigilante", "forager", "spitfire", "quickdraw"*/],
     UPGRADES_TIER_4: [/*"brushguard", "hailshot", "sheepfold"*/]
 };
-Class.fusion = {
+export const fusion = {
     PARENT: "genericTank",
     LABEL: "Fusion",
     DANGER: 6,
-    TURRETS: turret.assemblerHat,
-    ...placeholder,
+    TURRETS: preset.turret.assemblerHat,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -74,12 +75,12 @@ Class.fusion = {
 };
 
 // Tier 3 (Level 45)
-Class.concussor = {
+export const concussor = {
     PARENT: "genericTank",
     LABEL: "Concussor",
     DANGER: 7,
-    TURRETS: turret.assemblerHat,
-    ...placeholder,
+    TURRETS: preset.turret.assemblerHat,
+    ...preset.placeholder,
     GUNS: [
         ...weaponMirror({
             POSITION: {
@@ -90,11 +91,11 @@ Class.concussor = {
                 DELAY: 0.25
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pelleter, artillery]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.artillery]),
                 TYPE: "bullet",
                 LABEL: "Secondary"
             }
-        }, {delayIncrement: 0.5}),
+        }, { delayIncrement: 0.5 }),
         {
             POSITION: {
                 LENGTH: 19,
@@ -111,13 +112,13 @@ Class.concussor = {
     ],
     UPGRADES_TIER_4: [/*"tremor", "aether", "blacksmith", "superorganism", "megaton", "caliber", "warforge", "flak", "siegecraft", "parabola", "autoConcussor"*/]
 };
-Class.kingfisher = makeBird("fusion", "Kingfisher");
-Class.nexus = {
+export const kingfisher = makeBird(fusion, "Kingfisher");
+export const nexus = {
     PARENT: "genericTank",
     LABEL: "Nexus",
     DANGER: 7,
-    TURRETS: turret.doubleAssemblerHat,
-    ...placeholder,
+    TURRETS: preset.turret.doubleAssemblerHat,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -135,12 +136,12 @@ Class.nexus = {
     ],
     UPGRADES_TIER_4: [/*"rasengan", "proliferator", "aether", "disintegrator", "bricklayer"*/]
 };
-Class.payload = {
+export const payload = {
     PARENT: "genericTank",
     LABEL: "Payload",
     DANGER: 7,
-    TURRETS: turret.assemblerHat,
-    ...placeholder,
+    TURRETS: preset.turret.assemblerHat,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -165,12 +166,12 @@ Class.payload = {
     ],
     UPGRADES_TIER_4: [/*"proliferator", "swooper", "maelstrom", "hornet", "ouroboros", "caliber", "skybreaker", "amplifier", "behemoth", "tossup", "autoPayload", "injector", "primordial", "boulder"*/]
 };
-Class.slugger = {
+export const slugger = {
     PARENT: "genericTank",
     LABEL: "Slugger",
     DANGER: 7,
-    TURRETS: turret.assemblerHat,
-    ...placeholder,
+    TURRETS: preset.turret.assemblerHat,
+    ...preset.placeholder,
     GUNS: [
         {
             POSITION: {
@@ -192,6 +193,6 @@ Class.slugger = {
 // Existing Upgrade Management
 import enable_missing_tanks from "../../groups/tanks/armsRace.js";
 if (enable_missing_tanks && Config.arms_race) {
-    Class.pounder.UPGRADES_TIER_2.push("fusion");
-    Class.sniper.UPGRADES_TIER_2.push("crossfire");
+    tanks.pounder.UPGRADES_TIER_2.push("fusion");
+    tanks.sniper.UPGRADES_TIER_2.push("crossfire");
 }

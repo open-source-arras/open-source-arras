@@ -1,25 +1,13 @@
 import { Entity } from "../../game/entities/entity.js";
-import { ensureIsClass, Class, Config } from "../../loaders/global.js";
-import { getReversedJackpot } from "../util.js";
+import { getRealSizeLazy } from "../../game/entities/subFunctions.js";
+import { Config } from "../../loaders/global.js";
 import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./constants.js";
-import { swarm, battleship, basic, flankGuard, triAngle, thruster, trap, triAngleFront, minion, spawner, drone, honcho, pelleter, power, twin, overseer, satellite, autoTurret, aura, doper } from "./gunvals.js";
-const skcnv = {
-    atk: 6,
-    spd: 4,
-    dam: 3,
-    shi: 5,
-    str: 2,
-    mob: 9,
-    rld: 0,
-    pen: 1,
-    rgn: 8,
-    hlt: 7
-};
+import * as g from "./gunvals.js";
+import * as generics from "./groups/generics.js";
+import * as projectiles from "./groups/projectiles.js";
 
-// Core Functions
+/** structuredClone wrapper that removes upgrade tiers and fixes some references to other types */
 export function dereference(type) {
-    type = ensureIsClass(type);
-
     const output = structuredClone(type);
     if (type.GUNS) {
         for (let i = 0; i < type.GUNS.length; i++) {
@@ -71,13 +59,6 @@ function rotatePoint(px, py, cx, cy, degrees) {
         y: rotatedY + cy
     };
 };
-const pslazyRealSizes = [1, 1, 1];
-for (let i = 3; i < 17; i++) {
-    // We say that the real size of a 0-gon, 1-gon, 2-gon is one, then push the real sizes of triangles, squares, etc...
-    const circum = (2 * Math.PI) / i;
-    pslazyRealSizes.push(Math.sqrt(circum * (1 / Math.sin(circum))));
-};
-
 // Stat Modifiers
 export function combineStats(stats) {
     try {
@@ -137,9 +118,22 @@ export function setBuild(build) {
     return [6, 4, 3, 5, 2, 9, 0, 1, 8, 7].map((r) => skills[r]);
 }
 export function skillSet(args) {
+    const skcnv = {
+        rld: 0,
+        pen: 1,
+        str: 2,
+        dam: 3,
+        spd: 4,
+        shi: 5,
+        atk: 6,
+        hlt: 7,
+        rgn: 8,
+        mob: 9
+    };
     const skills = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     for (const s in args) {
-        if (!Object.prototype.hasOwnProperty.call(args, s)) {
+        const i = skcnv[s];
+        if (i === undefined) {
             continue;
         }
         skills[skcnv[s]] = Math.round(Config.skill_cap * args[s]);
@@ -149,24 +143,23 @@ export function skillSet(args) {
 
 // Upgrade Modifiers
 export function addUpgrades(type, tier, upgrades = [], options = {}) {
-    const name = ensureIsClass(type);
     const upgradeList = upgrades.map((x) => x + (options.suffix ?? ""));
     const index = options.index ?? -1;
 
-    if (name[`UPGRADES_TIER_${tier}`] == undefined) {
-        name[`UPGRADES_TIER_${tier}`] = upgradeList;
+    if (type[`UPGRADES_TIER_${tier}`] == undefined) {
+        type[`UPGRADES_TIER_${tier}`] = upgradeList;
         return;
     };
 
     if (index !== -1) {
-        name[`UPGRADES_TIER_${tier}`].splice(index, 0, ...upgradeList);
+        type[`UPGRADES_TIER_${tier}`].splice(index, 0, ...upgradeList);
         return;
     };
 
-    name[`UPGRADES_TIER_${tier}`].push(...upgradeList);
+    type[`UPGRADES_TIER_${tier}`].push(...upgradeList);
 }
 export function removeUpgrades(type, tier, upgrades = []) {
-    const typeUpgrades = Class[type][`UPGRADES_TIER_${tier}`];
+    const typeUpgrades = type[`UPGRADES_TIER_${tier}`];
     if (typeUpgrades == undefined) {
         return;
     }
@@ -181,14 +174,14 @@ export function removeUpgrades(type, tier, upgrades = []) {
 }
 
 // Projectile Generators
-export function makePresent(bodyColor, wrapColor) {
+export function makePresent(body, wrap) {
     return {
         PARENT: "food",
         LABEL: "Present",
         VALUE: 6e3,
         SHAPE: 4,
         SIZE: 25,
-        COLOR: bodyColor,
+        COLOR: body,
         BODY: {
             DAMAGE: basePolygonDamage,
             DENSITY: 50,
@@ -200,7 +193,7 @@ export function makePresent(bodyColor, wrapColor) {
         DRAW_HEALTH: true,
         PROPS: [
             {
-                TYPE: ["healerHat", { COLOR: wrapColor }],
+                TYPE: ["healerHat", { COLOR: wrap }],
                 POSITION: {
                     SIZE: 19.5,
                     LAYER: 1
@@ -343,7 +336,7 @@ export function weaponStack(weapons, count, options = {}) {
 export function attachTank(baseType, attachType, name, options = {}) {
     const angle = options.angle ??= 0;
 
-    const baseProperties = { ...Class[baseType] };
+    const baseProperties = { ...baseType };
     for (const key of Object.keys(baseProperties)) {
         if (/^UPGRADES_TIER_\d+$/.test(key)) {
             delete baseProperties[key];
@@ -354,14 +347,14 @@ export function attachTank(baseType, attachType, name, options = {}) {
         ...baseProperties,
         LABEL: name,
         GUNS: [
-            ...(Class[baseType].GUNS || []).map((gun) => ({
+            ...(baseType.GUNS || []).map((gun) => ({
                 ...gun,
                 POSITION: {
                     ...gun.POSITION,
                     ANGLE: ((gun.POSITION.ANGLE || 0) + angle) % 360
                 }
             })),
-            ...(Class[attachType].GUNS || []).map((gun) => ({
+            ...(attachType.GUNS || []).map((gun) => ({
                 ...gun,
                 POSITION: {
                     ...gun.POSITION,
@@ -389,22 +382,21 @@ export function makeAuto(type, name = -1, options = {}) {
     - clearTurrets: whether to clear the parent tank's existing turrets or not
     */
 
-    type = ensureIsClass(type);
     const output = dereference(type);
     const autogun = weaponArray({
         POSITION: {
-            SIZE: options.size ??= 10,
-            ANGLE: options.angle ??= 180,
-            X: options.x ??= 0,
-            Y: options.y ??= 0,
-            ARC: options.arc ??= 360,
-            LAYER: options.layer ??= 1
+            SIZE: options.size ?? 10,
+            ANGLE: options.angle ?? 180,
+            X: options.x ?? 0,
+            Y: options.y ?? 0,
+            ARC: options.arc ?? 360,
+            LAYER: options.layer ?? 1
         },
         TYPE: [
-            options.type ??= "autoTurret",
+            options.type ?? "autoTurret",
             {
                 CONTROLLERS: ["nearestDifferentMaster"],
-                INDEPENDENT: options.independent ??= true,
+                INDEPENDENT: options.independent ?? true,
                 COLOR: options.color ??= "grey"
             }
         ]
@@ -437,7 +429,6 @@ export function makeAuto(type, name = -1, options = {}) {
     return output;
 }
 export function makeBattle(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const widthOffset = options.widthOffset ?? 0;
@@ -452,13 +443,13 @@ export function makeBattle(type, name = -1, options = {}) {
 
     const spawners = [];
     const guidedSpawnerProperties = {
-        SHOOT_SETTINGS: combineStats([swarm, battleship, ...stats]),
+        SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, ...stats]),
         TYPE: ["swarm", { INDEPENDENT: independent }],
         STAT_CALCULATOR: "swarm",
         LABEL: "Guided"
     };
     const autoSpawnerProperties = {
-        SHOOT_SETTINGS: combineStats([swarm, ...stats]),
+        SHOOT_SETTINGS: combineStats([g.swarm, ...stats]),
         TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
         STAT_CALCULATOR: "swarm",
         LABEL: "Autonomous"
@@ -514,7 +505,6 @@ export function makeBattle(type, name = -1, options = {}) {
     return output;
 }
 export function makeBird(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
     const frontRecoilFactor = options.frontRecoil ?? 1;
     const backRecoilFactor = options.frontRecoil ?? 1;
@@ -532,7 +522,7 @@ export function makeBird(type, name = -1, options = {}) {
                 DELAY: 0.1
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster, { recoil: backRecoil }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster, { recoil: backRecoil }]),
                 TYPE: "bullet",
                 LABEL: "thruster"
             }
@@ -556,7 +546,7 @@ export function makeBird(type, name = -1, options = {}) {
                     ANGLE: 180
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster, trap, { recoil: backRecoil }]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster, g.trap, { recoil: backRecoil }]),
                     TYPE: "trap",
                     LABEL: "thruster"
                 }
@@ -570,7 +560,7 @@ export function makeBird(type, name = -1, options = {}) {
                     DELAY: 0.6
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster, { recoil: backRecoil }]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster, { recoil: backRecoil }]),
                     TYPE: "bullet",
                     LABEL: "thruster"
                 }
@@ -586,7 +576,7 @@ export function makeBird(type, name = -1, options = {}) {
                 DELAY: 0.6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, thruster, { recoil: backRecoil }/*, g.bitsmall*/]), // leaked jimmy (bird crowbar) code has "g.bitsmall" (whatever that does) on the side birds
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.thruster, { recoil: backRecoil }/*, g.bitsmall*/]), // leaked jimmy (bird crowbar) code has "g.bitsmall" (whatever that does) on the side birds
                 TYPE: "bullet",
                 LABEL: "thruster"
             }
@@ -603,7 +593,7 @@ export function makeBird(type, name = -1, options = {}) {
                 ANGLE: -90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm]),
+                SHOOT_SETTINGS: combineStats([g.swarm]),
                 TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
                 STAT_CALCULATOR: "swarm"
             }
@@ -618,7 +608,7 @@ export function makeBird(type, name = -1, options = {}) {
                 ANGLE: 90
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, triAngleFront]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
                 TYPE: "bullet",
                 LABEL: "Side"
             }
@@ -637,7 +627,7 @@ export function makeBird(type, name = -1, options = {}) {
             gun.PROPERTIES.ALT_FIRE = true;
             // Nerf front barrels
             if (gun.PROPERTIES.SHOOT_SETTINGS) {
-                gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, flankGuard, triAngle, triAngleFront, { recoil: frontRecoilFactor }]);
+                gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, g.flankGuard, g.triAngle, g.triAngleFront, { recoil: frontRecoilFactor }]);
             }
         }
     }
@@ -654,7 +644,6 @@ export function makeBird(type, name = -1, options = {}) {
     return output;
 }
 export function makeCap(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const widthOffset = options.widthOffset ?? 0;
@@ -670,7 +659,7 @@ export function makeCap(type, name = -1, options = {}) {
 
     const spawners = [];
     const spawnerProperties = {
-        SHOOT_SETTINGS: combineStats([minion, spawner]),
+        SHOOT_SETTINGS: combineStats([g.minion, g.spawner]),
         TYPE: ["minion", { INDEPENDENT: independent }],
         STAT_CALCULATOR: "drone",
         AUTOFIRE: true,
@@ -738,11 +727,14 @@ export function makeCap(type, name = -1, options = {}) {
     }
     return output;
 }
-export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
-    type = ensureIsClass(type);
+export function makeDrive(type, name = -1, projectile = generics.drone, options = {}) {
+    if (!("REFERENCE_KEY" in projectile)) {
+        throw new Error(`makeDrive: Projectile "${projectile.LABEL}" is missing the property "REFERENCE_KEY"!`);
+    }
+
     const output = dereference(type);
 
-    const hat = projectile === "swarm" || projectile === "tinyMinion" || options.forceTriangleHat ? {
+    const hat = projectile === generics.swarm || projectile === projectiles.tinyMinion || options.forceTriangleHat ? {
         TYPE: ["triangleHat", { COLOR: "grey" }],
         POSITION: {
             SIZE: 8,
@@ -764,22 +756,22 @@ export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
             TYPE: Array.isArray(gun.PROPERTIES.TYPE) ? [...gun.PROPERTIES.TYPE] : gun.PROPERTIES.TYPE
         }
     }));
+
+    const autoProjectile = `makeDrive_${projectile.REFERENCE_KEY}`;
+    const makeDriveProjectile = makeAuto(projectile, `Auto-${projectile.LABEL}`, { type: "droneAutoTurret", size: 9 });;
+    makeDriveProjectile.REFERENCE_KEY = autoProjectile;
+
     for (const gun of GUNS) {
         if (!gun.PROPERTIES?.TYPE) {
             continue;
         }
-        const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeDrive`;
-
-        if (!Class[autoProjectile]) {
-            Class[autoProjectile] = makeAuto(projectile, `Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "droneAutoTurret", size: 9 });
-        }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
-            if (gun.PROPERTIES.TYPE[0] === projectile) {
-                gun.PROPERTIES.TYPE[0] = autoProjectile;
-            }
-        } else if (gun.PROPERTIES.TYPE === projectile) {
-            gun.PROPERTIES.TYPE = autoProjectile;
+            gun.PROPERTIES.TYPE = [gun.PROPERTIES.TYPE];
+        }
+
+        if (gun.PROPERTIES.TYPE[0] === projectile) {
+            gun.PROPERTIES.TYPE[0] = autoProjectile;
         }
     }
 
@@ -790,14 +782,15 @@ export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
         output.TURRETS = [hat];
     } else {
         output.TURRETS = [...type.TURRETS, hat];
-    };
+    }
+
     output.LABEL = name == -1 ? `${type.LABEL}drive` : output.LABEL = name;
     output.UPGRADE_LABEL = undefined;
     output.DANGER = type.DANGER ? type.DANGER + 1 : undefined;
-    return output;
+
+    return { output, makeDriveProjectile };
 }
 export function makeFlank(type, count, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
     const extraStats = options.extraStats ??= [];
     for (const gun of output.GUNS) {
@@ -814,7 +807,6 @@ export function makeFlank(type, count, name = -1, options = {}) {
     return output;
 }
 export function makeFore(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const heightOffset = options.heightOffset ?? 0;
@@ -841,7 +833,7 @@ export function makeFore(type, name = -1, options = {}) {
     ];
     const spawners = [];
     const spawnerProperties = {
-        SHOOT_SETTINGS: combineStats([drone, honcho, ...stats]),
+        SHOOT_SETTINGS: combineStats([g.drone, g.honcho, ...stats]),
         TYPE: [droneType, { INDEPENDENT: independent }],
         AUTOFIRE: true,
         SYNCS_SKILLS: true,
@@ -900,7 +892,6 @@ export function makeFore(type, name = -1, options = {}) {
     return output;
 }
 export function makeGuard(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
     const dangerIncrement = options.danger ?? 2;
 
@@ -921,7 +912,7 @@ export function makeGuard(type, name = -1, options = {}) {
                     X: 13
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([trap]),
+                    SHOOT_SETTINGS: combineStats([g.trap]),
                     TYPE: "trap",
                     STAT_CALCULATOR: "trap"
                 }
@@ -955,7 +946,7 @@ export function makeGuard(type, name = -1, options = {}) {
         for (const gun of output.GUNS) {
             if (gun.PROPERTIES) {
                 if (gun.PROPERTIES.SHOOT_SETTINGS) {
-                    gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, flankGuard, flankGuard]);
+                    gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, g.flankGuard, g.flankGuard]);
                 }
             }
         }
@@ -972,7 +963,6 @@ export function makeGuard(type, name = -1, options = {}) {
     return output;
 }
 export function makeGunner(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     // Rear Gunner
@@ -985,7 +975,7 @@ export function makeGunner(type, name = -1, options = {}) {
                 ANGLE: 180
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, { recoil: 4 }, { recoil: 1.8 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pelleter, g.power, g.twin, { recoil: 4 }, { recoil: 1.8 }]),
                 TYPE: "bullet"
             }
         }, { delayIncrement: 0.5 })
@@ -1015,7 +1005,6 @@ export function makeGunner(type, name = -1, options = {}) {
     return output;
 }
 export function makeOver(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     const widthOffset = options.widthOffset ?? 0;
@@ -1031,7 +1020,7 @@ export function makeOver(type, name = -1, options = {}) {
 
     const spawners = [];
     const spawnerProperties = {
-        SHOOT_SETTINGS: combineStats([drone, overseer, ...stats]),
+        SHOOT_SETTINGS: combineStats([g.drone, g.overseer, ...stats]),
         TYPE: ["drone", { INDEPENDENT: independent }],
         AUTOFIRE: true,
         SYNCS_SKILLS: true,
@@ -1075,8 +1064,6 @@ export function makeOver(type, name = -1, options = {}) {
     return output;
 }
 export function makeSnake(type, count = 2, name = -1, options = {}) {
-    type = ensureIsClass(type);
-
     const segment = dereference(type);
     segment.CAN_BE_ON_LEADERBOARD = false;
     segment.CLEAR_ON_MASTER_UPGRADE = true;
@@ -1133,11 +1120,14 @@ export function makeSnake(type, count = 2, name = -1, options = {}) {
     ];
     return output;
 }
-export function makeStorm(type, name = -1, projectile = "drone") {
-    type = ensureIsClass(type);
+export function makeStorm(type, name = -1, projectile = generics.drone) {
+    if (!("REFERENCE_KEY" in projectile)) {
+        throw new Error(`makeStorm: Projectile "${projectile.LABEL}" is missing the property "REFERENCE_KEY"!`);
+    }
+
     const output = dereference(type);
 
-    const hat = projectile === "swarm" || projectile === "tinyMinion" ? {
+    const hat = projectile === projectiles.swarm || projectile === projectiles.tinyMinion ? {
         TYPE: ["triangleHat", { COLOR: "grey" }], // use base triangleHat as placeholder for now
         POSITION: {
             SIZE: 8,
@@ -1159,22 +1149,22 @@ export function makeStorm(type, name = -1, projectile = "drone") {
             TYPE: Array.isArray(gun.PROPERTIES.TYPE) ? [...gun.PROPERTIES.TYPE] : gun.PROPERTIES.TYPE
         }
     }));
+
+    const stormAutoProjectile = `makeStorm_${projectile.REFERENCE_KEY}`;
+    const makeStormProjectile = makeAuto(projectile, `Storm-${projectile.LABEL}`, { type: "stormAutoTurret", size: 9 });;
+    makeStormProjectile.REFERENCE_KEY = stormAutoProjectile;
+
     for (const gun of GUNS) {
         if (!gun.PROPERTIES?.TYPE) {
             continue;
         }
-        const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeStorm`;
-
-        if (!Class[autoProjectile]) {
-            Class[autoProjectile] = makeAuto(projectile, `Storm Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "stormTurret", size: 13 });
-        }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
-            if (gun.PROPERTIES.TYPE[0] === projectile) {
-                gun.PROPERTIES.TYPE[0] = autoProjectile;
-            }
-        } else if (gun.PROPERTIES.TYPE === projectile) {
-            gun.PROPERTIES.TYPE = autoProjectile;
+            gun.PROPERTIES.TYPE = [gun.PROPERTIES.TYPE];
+        }
+
+        if (gun.PROPERTIES.TYPE[0] === projectile) {
+            gun.PROPERTIES.TYPE[0] = stormAutoProjectile;
         }
     }
 
@@ -1189,10 +1179,14 @@ export function makeStorm(type, name = -1, projectile = "drone") {
     output.LABEL = name == -1 ? `${type.LABEL}storm` : output.LABEL = name;
     output.UPGRADE_LABEL = undefined;
     output.DANGER = type.DANGER ? type.DANGER + 2 : undefined;
-    return output;
+
+    return { output, makeStormProjectile };
 }
-export function makeVortex(type, name = -1, projectile = "drone") {
-    type = ensureIsClass(type);
+export function makeVortex(type, name = -1, projectile = generics.drone) {
+    if (!("REFERENCE_KEY" in projectile)) {
+        throw new Error(`makeVortex: Projectile "${projectile.LABEL}" is missing the property "REFERENCE_KEY"!`);
+    }
+
     const output = dereference(type);
 
     const hat = {
@@ -1210,22 +1204,22 @@ export function makeVortex(type, name = -1, projectile = "drone") {
             TYPE: Array.isArray(gun.PROPERTIES.TYPE) ? [...gun.PROPERTIES.TYPE] : gun.PROPERTIES.TYPE
         }
     }));
+
+    const vortexProjectile = `makeStorm_${projectile.REFERENCE_KEY}`;
+    const makeVortexProjectile = makeAuto(projectile, `Storm-${projectile.LABEL}`, { type: "vortexTurret", size: 9 });;
+    makeVortexProjectile.REFERENCE_KEY = vortexProjectile;
+
     for (const gun of GUNS) {
         if (!gun.PROPERTIES?.TYPE) {
             continue;
         }
-        const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeVortex`;
-
-        if (!Class[autoProjectile]) {
-            Class[autoProjectile] = makeAuto(projectile, `Vortex Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "vortexTurret", size: 13 });
-        }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
-            if (gun.PROPERTIES.TYPE[0] === projectile) {
-                gun.PROPERTIES.TYPE[0] = autoProjectile;
-            }
-        } else if (gun.PROPERTIES.TYPE === projectile) {
-            gun.PROPERTIES.TYPE = autoProjectile;
+            gun.PROPERTIES.TYPE = [gun.PROPERTIES.TYPE];
+        }
+
+        if (gun.PROPERTIES.TYPE[0] === projectile) {
+            gun.PROPERTIES.TYPE[0] = vortexProjectile;
         }
     }
 
@@ -1240,10 +1234,10 @@ export function makeVortex(type, name = -1, projectile = "drone") {
     output.LABEL = name == -1 ? `${type.LABEL}` : output.LABEL = name;
     output.UPGRADE_LABEL = undefined;
     output.DANGER = type.DANGER ? type.DANGER + 3 : undefined;
-    return output;
+
+    return { output, makeVortexProjectile };
 }
 export function makeWhirlwind(type, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
     options.satellites ??= 4;
     const hat = [
@@ -1265,7 +1259,7 @@ export function makeWhirlwind(type, options = {}) {
         satellites.push({
             POSITION: { WIDTH: options.satelliteSize ??= 6, LENGTH: 1 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([satellite, ...options.extraStats ??= [{}], { recoil: 0 }]),
+                SHOOT_SETTINGS: combineStats([g.satellite, ...options.extraStats ?? [], { recoil: 0 }]),
                 TYPE: [options.satelliteType ??= "satellite", { ANGLE: i * (360 / options.satellites) }],
                 MAX_CHILDREN: 1,
                 AUTOFIRE: true,
@@ -1279,7 +1273,7 @@ export function makeWhirlwind(type, options = {}) {
             satellites.push({
                 POSITION: { WIDTH: options.satelliteSize ??= 6, LENGTH: 1 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([satellite, ...options.extraStats ??= [{}], { recoil: 0 }]),
+                    SHOOT_SETTINGS: combineStats([g.satellite, ...options.extraStats ?? [], { recoil: 0 }]),
                     TYPE: [options.satelliteType ??= "satellite", { ANGLE: i * (360 / options.satellites), CONTROLLERS: [["orbit", { invert: true }]] }],
                     MAX_CHILDREN: 1,
                     AUTOFIRE: true,
@@ -1345,7 +1339,7 @@ export function makeMenu(name = -1, options = {}) {
                     ASPECT: -1.4
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic]),
+                    SHOOT_SETTINGS: combineStats([g.basic]),
                     TYPE: "bullet"
                 }
             }
@@ -1362,10 +1356,10 @@ export function makeRadialAuto(type, options = {}) {
 
     Available options:
     - count: number of turrets
-    - isTurret: whether or not the `type` is a turret already (if this option is `false`, the `type` is assumed to
-        not be a turret and the faciliator will create a new turret modeled after the `type`)
+    - isTurret: whether or not the `type` is a turret already
+                (if this option is `false`, the `type` is assumed to not be a turret and the faciliator will create a new turret modeled after the `type`)
     - extraStats: extra stats to append to all turret barrels, on top of g.autoTurret
-    - turretIdentifier: Class[turretIdentifier] to refer to the turret in other uses if necessary
+    - turret: the turret of which the guns to use instead of type
     - size: turret size
     - x: turret X
     - arc: turret FOV arc
@@ -1378,7 +1372,40 @@ export function makeRadialAuto(type, options = {}) {
 
     const count = options.count ?? 3;
     const isTurret = options.isTurret ?? false;
-    let turretIdentifier = type;
+    let turretIdentifier = type.REFERENCE_KEY;
+    if (!isTurret) {
+        turretIdentifier = `makeRadialAuto_${type.REFERENCE_KEY}`;
+    }
+    if (options.turret) {
+        if (!("REFERENCE_KEY" in type)) {
+            throw new Error(`makeRadialAuto: Turret "${options.turret.LABEL}" is missing the property "REFERENCE_KEY"!`);
+        }
+        turretIdentifier = `makeRadialAuto_${options.turret.REFERENCE_KEY}`;
+    } else if (!("REFERENCE_KEY" in type)) {
+        throw new Error(`makeRadialAuto: Definition "${type.LABEL}" is missing the property "REFERENCE_KEY"!`);
+    }
+
+    const definitions = {
+        output: {
+            PARENT: "genericTank",
+            LABEL: options.label ?? (`${type.LABEL}-${count}`),
+            HAS_NO_RECOIL: options.noRecoil ?? false,
+            FACING_TYPE: ["spin", { speed: options.rotation ?? 0.02 }],
+            DANGER: options.danger ?? (type.DANGER + 2),
+            BODY: options.body ?? undefined,
+            GUNS: [],
+            TURRETS: weaponArray({
+                TYPE: turretIdentifier,
+                POSITION: {
+                    SIZE: options.size ?? 11,
+                    X: options.x ?? 8,
+                    ANGLE: options.angle ?? 0,
+                    ARC: options.arc ?? 190,
+                    LAYER: options.layer ?? 0
+                }
+            }, count)
+        }
+    };
 
     if (!isTurret) {
         type = dereference(type);
@@ -1387,11 +1414,11 @@ export function makeRadialAuto(type, options = {}) {
         if (!Array.isArray(extraStats)) {
             extraStats = [extraStats];
         }
-        turretIdentifier = options.turretIdentifier ?? `auto${type.LABEL}Gun`;
 
-        Class[turretIdentifier] = {
+        definitions.autoGun = {
             PARENT: "genericTank",
             LABEL: "",
+            REFERENCE_KEY: turretIdentifier,
             BODY: {
                 FOV: 2
             },
@@ -1402,40 +1429,16 @@ export function makeRadialAuto(type, options = {}) {
             PROPS: type.PROPS
         };
 
-        for (const gun of Class[turretIdentifier].GUNS) {
-            if (!gun.PROPERTIES) {
-                continue;
-            }
-            if (!gun.PROPERTIES.SHOOT_SETTINGS) {
+        for (const gun of options.turret) {
+            if (!gun.PROPERTIES || !gun.PROPERTIES.SHOOT_SETTINGS) {
                 continue;
             }
 
-            gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, autoTurret, ...extraStats]);
+            gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, g.autoTurret, ...extraStats]);
         }
     }
 
-    const LABEL = options.label ?? (`${type.LABEL}-${count}`);
-    const HAS_NO_RECOIL = options.noRecoil ?? false;
-
-    return {
-        PARENT: "genericTank",
-        LABEL,
-        HAS_NO_RECOIL,
-        FACING_TYPE: ["spin", { speed: options.rotation ?? 0.02 }],
-        DANGER: options.danger ?? (type.DANGER + 2),
-        BODY: options.body ?? undefined,
-        GUNS: [],
-        TURRETS: weaponArray({
-            TYPE: turretIdentifier,
-            POSITION: {
-                SIZE: options.size ?? 11,
-                X: options.x ?? 8,
-                ANGLE: options.angle ?? 0,
-                ARC: options.arc ?? 190,
-                LAYER: options.layer ?? 0
-            }
-        }, count)
-    };
+    return definitions;
 }
 
 // Turret Modifiers
@@ -1473,6 +1476,9 @@ export function setTurretProjectileRecoil(type, recoilFactor) {
 
 // Turret Generators
 export function makeAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraColor) {
+    const isHeal = damageFactor < 0;
+    const auraType = isHeal ? "healAura" : "aura";
+    const symbolType = isHeal ? "healerHat" : "auraSymbol";
     auraColor = auraColor ?? (isHeal ? "red" : "teal");
     return {
         PARENT: "genericTank",
@@ -1486,7 +1492,7 @@ export function makeAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraCo
                     WIDTH: 20
                 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([aura, { size: sizeFactor, damage: damageFactor }]),
+                    SHOOT_SETTINGS: combineStats([g.aura, { size: sizeFactor, damage: damageFactor }]),
                     TYPE: [auraType, { COLOR: auraColor, ALPHA: opacity }],
                     MAX_CHILDREN: 1,
                     AUTOFIRE: true,
@@ -1558,7 +1564,7 @@ export function makeTurret(type, options = {}) {
     }
 
     const GUNS = type.GUNS;
-    let extraStats = options.extraStats ?? [autoTurret];
+    let extraStats = options.extraStats ?? [g.autoTurret];
     if (!Array.isArray(extraStats)) {
         extraStats = [extraStats];
     }
@@ -1614,7 +1620,6 @@ export function makeCrasher(type) {
     });
 }
 export function makeLaby(type, tier, rarity, level, baseScale = 1) {
-    type = ensureIsClass(type);
     const usableSHAPE = Math.max(type.SHAPE, 3);
     const downscale = Math.cos(Math.PI / usableSHAPE);
     const healthMultiplier = Math.pow(5, level) - (level > 2 ? Math.pow(5, level) / Math.pow(5, level - 2) : 0);
@@ -1639,10 +1644,14 @@ export function makeLaby(type, tier, rarity, level, baseScale = 1) {
         5: 10
     };
 
+    // TODO: simplify jackpot math, but why does it exist in the first place?
+    const valueCapped = Math.min(5e6, value);
+    const reversedJackpot = valueCapped > 39450 ? Math.pow(valueCapped - 26300, 1.15) + 26300 : valueCapped * 1.5;
+
     return {
         PARENT: "food",
         LABEL: ["", "Beta ", "Alpha ", "Omega "][level] + type.LABEL,
-        VALUE: getReversedJackpot(Math.min(5e6, value)),
+        VALUE: reversedJackpot,
         SHAPE: type.SHAPE,
         SIZE: (type.SIZE * baseScale) / downscale ** level,
         COLOR: type.COLOR,
@@ -1677,7 +1686,6 @@ export function makeLaby(type, tier, rarity, level, baseScale = 1) {
     };
 }
 export function makeRare(type, level) {
-    type = ensureIsClass(type);
     return {
         PARENT: "food",
         LABEL: `${["Shiny", "Legendary", "Shadow", "Rainbow", "Trans"][level]} ${type.LABEL}`,
@@ -1706,7 +1714,6 @@ export function makeRare(type, level) {
 }
 export function makeRelic(type, scale = 1, gem, SIZE, yBase = 8.25) {
     // Code by Damocles (albeit heavily modified because the math in the original didn't work LOL)
-    type = ensureIsClass(type);
     const relicCasing = {
         PARENT: "genericEntity",
         LABEL: "Relic Casing",
@@ -1723,8 +1730,6 @@ export function makeRelic(type, scale = 1, gem, SIZE, yBase = 8.25) {
         MIRROR_MASTER_ANGLE: true,
         SHAPE: type.SHAPE
     };
-    Class[Math.random().toString(36)] = relicCasing;
-    Class[Math.random().toString(36)] = relicBody;
     const width = 6 * scale;
     const y = yBase + ((scale % 1) * 5);
     const isEgg = type.SHAPE == 0;
@@ -1838,18 +1843,6 @@ export function makeRelic(type, scale = 1, gem, SIZE, yBase = 8.25) {
     return out;
 }
 
-// Polygon Batch Modifiers
-export function makeRarities(types = []) {
-    for (const type of types) {
-        const ct = type.charAt(0).toUpperCase() + type.slice(1);
-        const rarities = ["shiny", "legendary", "shadow", "rainbow", "trans"];
-        for (let i = 0; i < rarities.length; i++) {
-            const pn = `${rarities[i]}${ct}`;
-            Class[pn] = makeRare(`${type}`, [i]);
-        }
-    }
-}
-
 // Polygon Generators
 export function makePolygon(options = {}) {
     const svgPoints = [];
@@ -1865,9 +1858,7 @@ export function makePolygon(options = {}) {
     options.hollowMultiplier ??= 0.5;
     options.rotation ??= 0;
     if (options.fixSize === true) {
-        if (pslazyRealSizes.length > Math.abs(options.sides)) {
-            options.size = pslazyRealSizes[options.sides];
-        }
+        options.size = getRealSizeLazy(options.sides);
     }
     if (options.curvy === true) {
         for (let i = 0; i < options.sides + 1; i++) {
@@ -2043,23 +2034,32 @@ export function makePolychoron(info) {
 
 // Boss Generators
 export class LayeredBoss {
-    constructor(identifier, NAME, PARENT = "celestial", SHAPE = 9, COLOR = "teal", trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
-        this.identifier = identifier ?? NAME.charAt(0).toLowerCase() + NAME.slice(1);
+    constructor(NAME, PARENT = "celestial", SHAPE = 9, COLOR = "teal", trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
+        const PascalCase = NAME.replaceAll(/[- ]/, "");
+        this.identifier = PascalCase.charAt(0).toLowerCase() + PascalCase.slice(1);
         this.layerID = 0;
-        Class[this.identifier] = {
-            PARENT, SHAPE, NAME, COLOR, BODY, SIZE, VALUE,
-            UPGRADE_LABEL: NAME,
-            UPGRADE_COLOR: COLOR,
-            NO_SIZE_ANIMATION: noSizeAn,
-            TURRETS: Array(SHAPE).fill().map((_, i) => ({
-                TYPE: trapTurretType,
-                POSITION: {
-                    SIZE: trapTurretSize,
-                    X: 9,
-                    ANGLE: 360 / SHAPE * (i + 0.5),
-                    ARC: 180
-                }
-            }))
+        this.definitions = {
+            output: {
+                PARENT,
+                SHAPE,
+                NAME,
+                COLOR,
+                BODY,
+                SIZE,
+                VALUE,
+                UPGRADE_LABEL: NAME,
+                UPGRADE_COLOR: COLOR,
+                NO_SIZE_ANIMATION: noSizeAn,
+                TURRETS: Array(SHAPE).fill().map((_, i) => ({
+                    TYPE: trapTurretType,
+                    POSITION: {
+                        SIZE: trapTurretSize,
+                        X: 9,
+                        ANGLE: 360 / SHAPE * (i + 0.5),
+                        ARC: 180
+                    }
+                }))
+            }
         };
         this.layerScale = layerScale;
         this.shape = SHAPE;
@@ -2069,9 +2069,11 @@ export class LayeredBoss {
         this.layerID++;
         this.shape -= decreaseSides ? 2 : 0;
         this.layerSize -= layerScale ?? this.layerScale;
+        const layerKey = `${this.identifier}Layer${this.layerID}`;
         const layer = {
             PARENT: "genericTank",
             LABEL: "",
+            REFERENCE_KEY: layerKey,
             SHAPE: this.shape,
             COLOR: "mirror",
             INDEPENDENT: true,
@@ -2097,9 +2099,9 @@ export class LayeredBoss {
             }
         }
 
-        Class[`${this.identifier}Layer${this.layerID}`] = layer;
-        Class[this.identifier].TURRETS.push({
-            TYPE: `${this.identifier}Layer${this.layerID}`,
+        this.definitions[layerKey] = layer;
+        this.definitions.output.TURRETS.push({
+            TYPE: layerKey,
             POSITION: {
                 SIZE: this.layerSize,
                 ARC: 360,
@@ -2107,10 +2109,12 @@ export class LayeredBoss {
             }
         });
     }
+    finish() {
+        return this.definitions;
+    }
 }
 
 export function makeDope(type, name = -1, options = {}) {
-    type = ensureIsClass(type);
     const output = dereference(type);
 
     // const widthOffset = options.widthOffset ?? 0;
@@ -2126,7 +2130,7 @@ export function makeDope(type, name = -1, options = {}) {
 
     const spawners = [];
     const spawnerProperties = {
-        SHOOT_SETTINGS: combineStats([drone, doper]),
+        SHOOT_SETTINGS: combineStats([g.drone, g.doper]),
         TYPE: ["drone", { INDEPENDENT: independent }],
         STAT_CALCULATOR: "drone",
         AUTOFIRE: true,
@@ -2205,7 +2209,7 @@ export function makeDope(type, name = -1, options = {}) {
 };
 
 export function makeBomber(baseTank, newName, options = {}) {
-    const output = dereference(ensureIsClass(baseTank));
+    const output = dereference(baseTank);
 
     const bomberGuns = [
         ...weaponMirror({
@@ -2216,7 +2220,7 @@ export function makeBomber(baseTank, newName, options = {}) {
                 DELAY: 0.1
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle]),
                 TYPE: "bullet",
                 LABEL: "Wing"
             }
@@ -2230,7 +2234,7 @@ export function makeBomber(baseTank, newName, options = {}) {
                 WIDTH: 8
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, flankGuard, triAngle, triAngleFront]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.flankGuard, g.triAngle, g.triAngleFront]),
                 TYPE: "bullet",
                 LABEL: "Front"
             }

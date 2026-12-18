@@ -585,10 +585,8 @@ const commands = [
                 // Remove function so all for(let x in arr) loops work
                 delete Array.prototype.remove;
 
-                // Before we purge the class, we are going to stop the game interval first
                 gameManager.gameHandler.stop();
 
-                // Now we can purge Class
                 clearClasses();
 
                 // Log it.

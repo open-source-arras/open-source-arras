@@ -1,7 +1,7 @@
 import EventEmitter from "events";
 import { combineStats } from "../../lib/definitions/facilitators.js";
 import { Gun } from "./gun.js";
-import { bringToLife, chats, Class, classMap, Config, defineSplit, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities } from "../../loaders/global.js";
+import { bringToLife, chats, definitionIndexMap, Config, defineSplit, definitionMap, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities } from "../../loaders/global.js";
 import { Vector } from "./vector.js";
 import { buildMockup } from "../../miscFiles/mockups.js";
 import { Activation, getRealSizeLazy } from "./subFunctions.js";
@@ -26,8 +26,8 @@ function shapeMockupIndex(base, shape, shapeNum) {
     if (shapeMockups.has(key)) {
         return shapeMockups.get(key);
     }
-    const baseName = classMap.get(parseInt(base));
-    if (baseName == null || Class[baseName] == null) {
+    const baseName = definitionIndexMap.get(parseInt(base));
+    if (baseName == null || !definitionMap.has(baseName)) {
         return null;
     }
     const index = nextShapeIndex++;
@@ -36,8 +36,8 @@ function shapeMockupIndex(base, shape, shapeNum) {
     if (shapeNum != null) {
         def.SHAPE_NUM = shapeNum;
     }
-    Class[name] = def;
-    classMap.set(index, name);
+    definitionMap.set(name, def);
+    definitionIndexMap.set(index, name);
     buildMockup(name, gameManager);
     shapeMockups.set(key, index);
     shapeMockupBase.set(index, base);
@@ -1013,8 +1013,8 @@ export class Entity extends EventEmitter {
             const scoreSince45 = this.skill.score - 26263;
             // wall size is not accurate for some reason lol
             const multiplier = 1.065;
-            const wallSize = (gameManager.room.width / 32 / 2) * Math.SQRT2 * multiplier;
-            levelMultiplier += ((scoreSince45 / 3e6) * wallSize) / Class.genericTank.SIZE / 2;
+            const wallSize = gameManager.room.width * Math.SQRT2 * multiplier / 64;
+            levelMultiplier += scoreSince45 * wallSize / 6e7;
         }
         return (this.coreSize || this.SIZE) * this.sizeMultiplier * levelMultiplier;
     }

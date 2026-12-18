@@ -6,6 +6,7 @@ import { defineConfig } from "eslint/config";
 const IDENTIFIER_IGNORE_PATTERN = "^_+$";
 
 const BANNED_IDENTIFIERS = [
+    ["Class", "Do not use the Class object, use definitionMap instead."],
     ["global", "Do not use the global object, use ES6 imports and exports instead."],
     ["require", "Do not use CommonJS imports, use ES6 imports instead."],
     ["module", "Do not use CommonJS exports, use ES6 exports instead."],

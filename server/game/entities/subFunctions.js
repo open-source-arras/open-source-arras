@@ -124,17 +124,12 @@ const realSizesCache = new Map([
     [2, 1]
 ]);
 
-for (let i = 3; i < 17; i++) {
-    const circum = (2 * Math.PI) / i;
-    realSizesCache.set(i, Math.sqrt(circum * (1 / Math.sin(circum))));
-}
-
 export function getRealSizeLazy(i) {
     let realSize = realSizesCache.get(i);
 
     if (realSize === undefined) {
-        const circum = (2 * Math.PI) / i;
-        realSize = Math.sqrt(circum * (1 / Math.sin(circum)));
+        const circum = 2 * Math.PI / i;
+        realSize = Math.sqrt(circum / Math.sin(circum));
         realSizesCache.set(i, realSize);
     }
 

@@ -1,5 +1,5 @@
 import { gameManager } from "../../game.js";
-import { Config, flatten, setSyncedTimeout } from "../../loaders/global.js";
+import { Config, definitionMap, flatten, setSyncedTimeout } from "../../loaders/global.js";
 import { banMessage } from "../../lib/banId.js";
 
 function targets(gameManager, playerIds) {
@@ -38,12 +38,13 @@ function onTick(fn) {
 }
 
 function tankKey(label) {
-    return Object.keys(Class).find((key) => {
-        const def = flatten({}, Class[key]);
+    return definitionMap.values().find((definition) => {
+        const def = flatten({}, definition);
         return def.TYPE === "tank" && def.LABEL === label;
     });
 }
 
+// TODO: Map<> this
 const handlers = {
     "player.resetScore": ({ gameManager, target }) => onTick(() => {
         const found = targets(gameManager, target.playerIds);

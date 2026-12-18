@@ -1,21 +1,21 @@
 import { gameManager } from "../../game.js";
 import { getDistance } from "../../lib/util.js";
-import { Class, classMap, Config, entities, getTeamColor, key, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "../../loaders/global.js";
+import { definitionIndexMap, Config, definitionMap, entities, getTeamColor, key, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "../../loaders/global.js";
 import { Entity } from "../entities/entity.js";
 import { createRadialSelector, getRealSizeLazy } from "../entities/subFunctions.js";
 
 const wallTypes = [
-    { color: "grey", label: "Wall",    alpha: 1, class: "wall" },
-    { color: "red", label: "deadly",  alpha: 1, class: "deadlyWall" },
-    { color: "green", label: "heal",    alpha: 1, class: "healingWall" },
-    { color: "pureBlack", label: "bouncy",  alpha: 1, class: "bouncyWall" },
-    { color: "pink",  label: "breaker", alpha: 1, class: "breakerWall" },
-    { color: "teal",  label: "chunks",  alpha: 1, class: "chunksWall" },
+    { color: "grey", label: "Wall", alpha: 1, class: "wall" },
+    { color: "red", label: "deadly", alpha: 1, class: "deadlyWall" },
+    { color: "green", label: "heal", alpha: 1, class: "healingWall" },
+    { color: "pureBlack", label: "bouncy", alpha: 1, class: "bouncyWall" },
+    { color: "pink", label: "breaker", alpha: 1, class: "breakerWall" },
+    { color: "teal", label: "chunks", alpha: 1, class: "chunksWall" },
     { color: "gold", label: "optical", alpha: 1, class: "opticalWall" },
-    { color: "darkGrey", label: "!up",     alpha: 1, class: "oneWayWallUp" },
-    { color: "darkGrey", label: "!down",   alpha: 1, class: "oneWayWallDown" },
-    { color: "darkGrey", label: "!left",   alpha: 1, class: "oneWayWallLeft" },
-    { color: "darkGrey", label: "!right",  alpha: 1, class: "oneWayWallRight" }
+    { color: "darkGrey", label: "!up", alpha: 1, class: "oneWayWallUp" },
+    { color: "darkGrey", label: "!down", alpha: 1, class: "oneWayWallDown" },
+    { color: "darkGrey", label: "!left", alpha: 1, class: "oneWayWallLeft" },
+    { color: "darkGrey", label: "!right", alpha: 1, class: "oneWayWallRight" }
 ];
 
 export function initKeyCommands() {
@@ -154,7 +154,7 @@ export function initKeyCommands() {
         }
     }
 
-    const FOOD_CLASSES = classMap.keys().filter((name) => /^laby_\d+_\d+_\d+_0$/.test(name));
+    const FOOD_CLASSES = definitionIndexMap.keys().filter((name) => /^laby_\d+_\d+_\d+_0$/.test(name));
     const foodAxis = (index) => [...new Set(FOOD_CLASSES.map((name) => parseInt(name.split("_")[index])))].sort((a, b) => a - b);
     const FOOD_SHAPES = foodAxis(1);
     const FOOD_TIERS = foodAxis(2);
@@ -170,10 +170,10 @@ export function initKeyCommands() {
             ...vary(FOOD_RARITIES, rarity).map((option) => ({ shape, tier, rarity: option })),
             ...vary(FOOD_TIERS, tier).map((option) => ({ shape, tier: option, rarity })),
             ...vary(FOOD_SHAPES, shape).map((option) => ({ shape: option, tier, rarity }))
-        ].filter((choice) => foodClass(choice) in Class);
+        ].filter((choice) => definitionMap.has(foodClass(choice)));
     }
     function foodContext(entity) {
-        const match = /^laby_(\d+)_(\d+)_(\d+)_\d+$/.exec(classMap.get(parseInt(entity.index)) ?? "");
+        const match = /^laby_(\d+)_(\d+)_(\d+)_\d+$/.exec(definitionIndexMap.get(parseInt(entity.index)) ?? "");
         return match ? { shape: parseInt(match[1]), tier: parseInt(match[2]), rarity: parseInt(match[3]) } : null;
     }
     function startFoodSelector(player, socket, target) {
@@ -397,7 +397,9 @@ export function initKeyCommands() {
                 }
                 e.x = t.x;
                 e.y = t.y;
-                if (e.sleeping) e.wake();
+                if (e.sleeping) {
+                    e.wake();
+                }
                 e.takeSelfie();
                 e.updateAABB(true);
             }
@@ -424,11 +426,9 @@ export function initKeyCommands() {
                         if (e.bond) {
                             continue;
                         }
-                        if (
-                            !(e.type === "mazeWall" && e.shape === 4) &&
-                            (e.x - tx) * (e.x - tx) + (e.y - ty) * (e.y - ty) <
-                                e.size * e.size * 1
-                        ) {
+                        const isSquareWall = e.type === "mazeWall" && e.shape === 4;
+                        const isHovering = (e.x - tx) ** 2 + (e.y - ty) ** 2 < e.size ** 2;
+                        if (!isSquareWall && isHovering) {
                             dragged.push({ e, dx: e.x - tx, dy: e.y - ty });
                         }
                     };

@@ -27,7 +27,7 @@ export class Outbreak {
         const zombieColor = "green"; //"#267524";
         const zombieEntity = new Entity({ x: liveEntity.x, y: liveEntity.y });
         zombieEntity.define(liveEntity.defs);
-        zombieEntity.define({ AI: { CHASE: true }, FACING_TYPE: ["manual", {angle: liveEntity.facing}] });
+        zombieEntity.define({ AI: { CHASE: true }, FACING_TYPE: ["manual", { angle: liveEntity.facing }] });
         zombieEntity.color.base = "grey";
         zombieEntity.skill = liveEntity.skill;
         zombieEntity.name = liveEntity.name;
@@ -39,12 +39,12 @@ export class Outbreak {
         zombieEntity.minimapColor = zombieColor;
         zombieEntity.zombified = true;
         setTimeout(() => {
-            const Class = ensureIsClass(liveEntity.defs[0]);
+            const definition = ensureIsClass(liveEntity.defs[0]);
             zombieEntity.controllers.push(new ioTypes.nearestDifferentMaster(zombieEntity, {}, gameManager), new ioTypes.mapTargetToGoal(zombieEntity, {}, gameManager));
             zombieEntity.godmode = false;
             zombieEntity.invuln = false;
             zombieEntity.color.base = zombieColor;
-            zombieEntity.define({ FACING_TYPE: Class.FACING_TYPE != null ? Class.FACING_TYPE : "looseToTarget" });
+            zombieEntity.define({ FACING_TYPE: definition.FACING_TYPE != null ? definition.FACING_TYPE : "looseToTarget" });
         }, 1000);
     }
     start() {

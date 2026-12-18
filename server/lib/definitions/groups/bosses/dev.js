@@ -1,17 +1,16 @@
 import { combineStats, makeAura, makeHat, skillSet, weaponArray, weaponMirror } from "../../facilitators.js";
 import { base, smshskl } from "../../constants.js";
-import { basic, sniper, destroyer, machineGun, thruster, shotgun, twin, hunter, sidewinder, drone, summoner, pounder, assassin, minigun, skimmer, lowPower, noSpread, gunner, cyclone, annihilator, fake, aura, minionGun, turret, power, autoTurret, predator, trap, setTrap, hexaTrapper, minion, swarm, battleship, carrier, overseer, mothership, single, op } from "../../gunvals.js";
+import * as g from "../../gunvals.js";
 import { Entity } from "../../../../game/entities/entity.js";
-import { Class } from "../../../../loaders/global.js";
 import { gameManager } from "../../../../game.js";
-import "../generics.js";
+import * as generics from "../generics.js";
 
 // Taureon
-Class.taureonCoreBase = {
+export const taureonCoreBase = {
     SHAPE: 4,
     COLOR: "#00A2E8"
 };
-Class.taureonCore = {
+export const taureonCore = {
     PARENT: "genericTank",
     LABEL: "Core Turret",
     SHAPE: 4.5,
@@ -23,7 +22,7 @@ Class.taureonCore = {
     }, {
         POSITION: [21, 15, -1.1, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, destroyer, sniper]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.destroyer, g.sniper]),
             TYPE: "snake",
             STAT_CALCULATOR: "sustained"
         }
@@ -33,18 +32,18 @@ Class.taureonCore = {
         TYPE: "taureonCoreBase"
     }]
 };
-Class.taureonBase = {
+export const taureonBase = {
     SHAPE: 4.5,
     COLOR: "#161B54",
     MIRROR_MASTER_ANGLE: true
 };
 const d = 1 / 4;
-Class.taureonStar = {
+export const taureonStar = {
     SHAPE: [[0, 1], [d, d], [1, 0], [d, -d], [0, -1], [-d, -d], [-1, 0], [-d, d]],
     COLOR: "#3F48CC",
     MIRROR_MASTER_ANGLE: true
 };
-Class.taureonRailgunTurret = {
+export const taureonRailgunTurret = {
     PARENT: "genericTank",
     COLOR: "grey",
     LABEL: "Railgun Turret",
@@ -55,14 +54,14 @@ Class.taureonRailgunTurret = {
     }, {
         POSITION: [24, 5, 1, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, destroyer, { speed: 5, penetration: 0.8 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.destroyer, { speed: 5, penetration: 0.8 }]),
             TYPE: "bullet"
         }
     }, {
         POSITION: [5, 7.5, -1.6, 8, 0, 0, 0]
     }]
 };
-Class.taureonThruster = {
+export const taureonThruster = {
     PARENT: "genericTank",
     COLOR: "grey",
     LABEL: "Thruster",
@@ -70,18 +69,18 @@ Class.taureonThruster = {
     GUNS: [{
         POSITION: [14, 12, 1, 4, 0, 180, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, machineGun, machineGun, thruster, { range: 0.175, reload: 0.25, recoil: 0.25 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.machineGun, g.thruster, { range: 0.175, reload: 0.25, recoil: 0.25 }]),
             TYPE: ["bullet", { ALPHA: 0.5 }]
         }
     }, {
         POSITION: [12, 12, 1.4, 4, 0, 180, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, machineGun, machineGun, thruster, { range: 0.175, reload: 0.25, recoil: 0.25 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.machineGun, g.thruster, { range: 0.175, reload: 0.25, recoil: 0.25 }]),
             TYPE: ["bullet", { ALPHA: 0.5 }]
         }
     }]
 };
-Class.taureonMissile = {
+export const taureonMissile = {
     PARENT: "bullet",
     LABEL: "Missile",
     FACING_TYPE: "smoothToTarget",
@@ -100,7 +99,7 @@ Class.taureonMissile = {
         PROPERTIES: {
             AUTOFIRE: true,
             STAT_CALCULATOR: "thruster",
-            SHOOT_SETTINGS: combineStats([basic, machineGun, { reload: 0.25, range: 0.075 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, { reload: 0.25, range: 0.075 }]),
             TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true, ALPHA: 0.5 }]
         }
     }, {
@@ -108,19 +107,19 @@ Class.taureonMissile = {
         PROPERTIES: {
             AUTOFIRE: true,
             STAT_CALCULATOR: "thruster",
-            SHOOT_SETTINGS: combineStats([basic, machineGun, { reload: 0.25, range: 0.075 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, { reload: 0.25, range: 0.075 }]),
             TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true, ALPHA: 0.5 }]
         }
     }, ...Array(32).fill().map((_, i) => ({
         POSITION: [0, (i % 4) + 1, 0, 0, 0, 0, 9999],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, { spray: 1e6, range: 0.5, shudder: 1.5, damage: 1 + (i % 4) }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, { spray: 1e6, range: 0.5, shudder: 1.5, damage: 1 + (i % 4) }]),
             TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
             SHOOT_ON_DEATH: true
         }
     }))]
 };
-Class.taureonBoss = {
+export const taureonBoss = {
     PARENT: "miniboss",
     LABEL: "Diamond Marauder",
     NAME: "Taureon",
@@ -166,7 +165,7 @@ Class.taureonBoss = {
     GUNS: [...Array(6).fill().map((_, i) => ({
         POSITION: [18, 1.75, 1, 0, Math.cos(Math.PI * i / 3) * 2, 0, i / 6],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, twin, { speed: 2, maxSpeed: 2, damage: 0.75, size: 0.8 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.twin, { speed: 2, maxSpeed: 2, damage: 0.75, size: 0.8 }]),
             TYPE: "bullet"
         }
     })), {
@@ -174,7 +173,7 @@ Class.taureonBoss = {
     }, {
         POSITION: [10, 5, -1.2, 5, 0, -90, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, destroyer, { shudder: 0.1, reload: 0.6, speed: 5, range: 2 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, g.destroyer, { shudder: 0.1, reload: 0.6, speed: 5, range: 2 }]),
             TYPE: "taureonMissile",
             STAT_CALCULATOR: "sustained"
         }
@@ -183,7 +182,7 @@ Class.taureonBoss = {
     }, {
         POSITION: [10, 5, -1.2, 5, 0, 90, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, destroyer, { shudder: 0.1, reload: 0.6, speed: 5, range: 2 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, g.destroyer, { shudder: 0.1, reload: 0.6, speed: 5, range: 2 }]),
             TYPE: "taureonMissile",
             STAT_CALCULATOR: "sustained"
         }
@@ -199,7 +198,7 @@ Class.taureonBoss = {
 };
 
 // TGS
-Class.tgsSunchip = {
+export const tgsSunchip = {
     PARENT: "drone",
     LABEL: "Omega Sunchip",
     SHAPE: 4,
@@ -222,7 +221,7 @@ Class.tgsSunchip = {
         TYPE: "squareHat"
     }]
 };
-Class.tgsEggchip = {
+export const tgsEggchip = {
     PARENT: "drone",
     LABEL: "Beta Sunchip",
     SHAPE: 0,
@@ -244,7 +243,7 @@ Class.tgsEggchip = {
         }
     ]
 };
-Class.tgsBoss = {
+export const tgsBoss = {
     PARENT: "miniboss",
     LABEL: "Shiny Omega Thaumaturge",
     NAME: "TGS",
@@ -277,7 +276,7 @@ Class.tgsBoss = {
         ...weaponMirror({
             POSITION: [2.5, 3, 1.2, 8, 5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, summoner, pounder, { speed: 2.5 }, machineGun, { spray: 50, speed: 1.25, shudder: 1.25 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.summoner, g.pounder, { speed: 2.5 }, g.machineGun, { spray: 50, speed: 1.25, shudder: 1.25 }]),
                 TYPE: "tgsEggchip",
                 MAX_CHILDREN: 8,
                 AUTOFIRE: true,
@@ -290,7 +289,7 @@ Class.tgsBoss = {
         {
             POSITION: [3.5, 8.65, 1.2, 8, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([drone, summoner, destroyer, destroyer, { speed: 2.5 }, { maxSpeed: 3 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.summoner, g.destroyer, g.destroyer, { speed: 2.5 }, { maxSpeed: 3 }]),
                 TYPE: "tgsSunchip",
                 MAX_CHILDREN: 4,
                 AUTOFIRE: true,
@@ -314,18 +313,18 @@ Class.tgsBoss = {
 };
 
 // DogeisCut
-Class.dogeiscutBody = {
+export const dogeiscutBody = {
     PARENT: "genericTank",
     COLOR: "grey",
     SHAPE: [[1, 0], [-0.7, 0.7], [-0.35, 0], [-0.7, -0.7]]
 };
-Class.dogeiscutTurret = {
+export const dogeiscutTurret = {
     PARENT: "genericTank",
     COLOR: "grey",
     GUNS: [{
         POSITION: [50, 5, 2.5, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, assassin, minigun, { reload: 0.1 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.assassin, g.minigun, { reload: 0.1 }]),
             TYPE: "bullet"
         }
     }, {
@@ -351,10 +350,10 @@ function createDogeiscutMissileTurret(color) {
             POSITION: [15, 8, 2.5, 0, 0, 180, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([
-                    basic,
-                    skimmer,
+                    g.basic,
+                    g.skimmer,
                     { reload: 0.5 },
-                    lowPower,
+                    g.lowPower,
                     { recoil: 1.35 },
                     { speed: 1.3, maxSpeed: 1.3 },
                     { speed: 1.3, maxSpeed: 1.3 },
@@ -380,7 +379,7 @@ function createDogeiscutMissile(color) {
         GUNS: [...Array(11).fill().map((_, i) => ({
             POSITION: [0, 8, 0, 0, 0, ((360) / 11) * i, 9999],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, noSpread, { recoil: 0, range: 0.4, damage: 2.5, density: 30 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.noSpread, { recoil: 0, range: 0.4, damage: 2.5, density: 30 }]),
                 TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true, COLOR: color }],
                 SHOOT_ON_DEATH: true
             }
@@ -397,28 +396,28 @@ function createDogeiscutMissile(color) {
         ]
     };
 }
-Class.dogeiscutMissileTurret_red = createDogeiscutMissileTurret("red");
-Class.dogeiscutMissile_red = createDogeiscutMissile("red");
-Class.dogeiscutMissileTurret_orange = createDogeiscutMissileTurret("orange");
-Class.dogeiscutMissile_orange = createDogeiscutMissile("orange");
-Class.dogeiscutMissileTurret_yellow = createDogeiscutMissileTurret("yellow");
-Class.dogeiscutMissile_yellow = createDogeiscutMissile("yellow");
-Class.dogeiscutMissileTurret_green = createDogeiscutMissileTurret("green");
-Class.dogeiscutMissile_green = createDogeiscutMissile("green");
-Class.dogeiscutMissileTurret_cyan = createDogeiscutMissileTurret("cyan");
-Class.dogeiscutMissile_cyan = createDogeiscutMissile("cyan");
-Class.dogeiscutMissileTurret_blue = createDogeiscutMissileTurret("blue");
-Class.dogeiscutMissile_blue = createDogeiscutMissile("blue");
-Class.dogeiscutMissileTurret_purple = createDogeiscutMissileTurret("purple");
-Class.dogeiscutMissile_purple = createDogeiscutMissile("purple");
-Class.dogeiscutBomb = {
+export const dogeiscutMissileTurret_red = createDogeiscutMissileTurret("red");
+export const dogeiscutMissile_red = createDogeiscutMissile("red");
+export const dogeiscutMissileTurret_orange = createDogeiscutMissileTurret("orange");
+export const dogeiscutMissile_orange = createDogeiscutMissile("orange");
+export const dogeiscutMissileTurret_yellow = createDogeiscutMissileTurret("yellow");
+export const dogeiscutMissile_yellow = createDogeiscutMissile("yellow");
+export const dogeiscutMissileTurret_green = createDogeiscutMissileTurret("green");
+export const dogeiscutMissile_green = createDogeiscutMissile("green");
+export const dogeiscutMissileTurret_cyan = createDogeiscutMissileTurret("cyan");
+export const dogeiscutMissile_cyan = createDogeiscutMissile("cyan");
+export const dogeiscutMissileTurret_blue = createDogeiscutMissileTurret("blue");
+export const dogeiscutMissile_blue = createDogeiscutMissile("blue");
+export const dogeiscutMissileTurret_purple = createDogeiscutMissileTurret("purple");
+export const dogeiscutMissile_purple = createDogeiscutMissile("purple");
+export const dogeiscutBomb = {
     PARENT: "trap",
     LABEL: "Bomb",
     SHAPE: 0,
     GUNS: [...Array(32).fill().map((_, i) => ({
         POSITION: [0, 8, 0, 0, 0, ((360) / 32) * i, 9999],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun, noSpread, { recoil: 0, range: 0.4, damage: 2.5, size: 0.5 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.shotgun, g.noSpread, { recoil: 0, range: 0.4, damage: 2.5, size: 0.5 }]),
             TYPE: ["bullet", { PERSISTS_AFTER_DEATH: true }],
             SHOOT_ON_DEATH: true
         }
@@ -426,10 +425,10 @@ Class.dogeiscutBomb = {
         POSITION: [12, 3.5, 1, 0, 0, (360 / 10) * i, (i % 3) / 3],
         PROPERTIES: {
             SHOOT_SETTINGS: combineStats([
-                basic,
-                twin,
-                gunner,
-                cyclone,
+                g.basic,
+                g.twin,
+                g.gunner,
+                g.cyclone,
                 { reload: 3 }
             ]),
             TYPE: "bullet",
@@ -444,7 +443,7 @@ Class.dogeiscutBomb = {
         }
     ]
 };
-Class.dogeiscutBoss = {
+export const dogeiscutBoss = {
     PARENT: "miniboss",
     LABEL: "DOG",
     NAME: "DogeisCut",
@@ -467,7 +466,7 @@ Class.dogeiscutBoss = {
     GUNS: [{
         POSITION: [6, 8, 1.5, 3, 0, 180, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, annihilator, { size: 1, reload: 3, recoil: 5 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.annihilator, { size: 1, reload: 3, recoil: 5 }]),
             TYPE: ["dogeiscutBomb"],
             STAT_CALCULATOR: "sustained"
         }
@@ -481,7 +480,7 @@ Class.dogeiscutBoss = {
     {
         POSITION: [1, 2, 1, 4, -8, 68, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_red"],
             STAT_CALCULATOR: "sustained",
             COLOR: "red"
@@ -489,7 +488,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, -5.333, 68, 1 / 7],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_orange"],
             STAT_CALCULATOR: "sustained",
             COLOR: "orange"
@@ -497,7 +496,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, -2.666, 68, (1 / 7) * 2],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_yellow"],
             STAT_CALCULATOR: "sustained",
             COLOR: "yellow"
@@ -505,7 +504,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, 0, 68, (1 / 7) * 3],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_green"],
             STAT_CALCULATOR: "sustained",
             COLOR: "green"
@@ -513,7 +512,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, 2.666, 68, (1 / 7) * 4],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_cyan"],
             STAT_CALCULATOR: "sustained",
             COLOR: "cyan"
@@ -521,7 +520,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, 5.333, 68, (1 / 7) * 5],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_blue"],
             STAT_CALCULATOR: "sustained",
             COLOR: "blue"
@@ -529,18 +528,15 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, 8, 68, (1 / 7) * 6],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_purple"],
             STAT_CALCULATOR: "sustained",
             COLOR: "purple"
         }
-    },
-
-
-    {
+    }, {
         POSITION: [1, 2, 1, 4, 8, -68, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_red"],
             STAT_CALCULATOR: "sustained",
             COLOR: "red"
@@ -548,7 +544,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, 5.333, -68, 1 / 7],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_orange"],
             STAT_CALCULATOR: "sustained",
             COLOR: "orange"
@@ -556,7 +552,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, 2.666, -68, (1 / 7) * 2],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_yellow"],
             STAT_CALCULATOR: "sustained",
             COLOR: "yellow"
@@ -564,7 +560,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, 0, -68, (1 / 7) * 3],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_green"],
             STAT_CALCULATOR: "sustained",
             COLOR: "green"
@@ -572,7 +568,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, -2.666, -68, (1 / 7) * 4],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_cyan"],
             STAT_CALCULATOR: "sustained",
             COLOR: "cyan"
@@ -580,7 +576,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, -5.333, -68, (1 / 7) * 5],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_blue"],
             STAT_CALCULATOR: "sustained",
             COLOR: "blue"
@@ -588,7 +584,7 @@ Class.dogeiscutBoss = {
     }, {
         POSITION: [1, 2, 1, 4, -8, -68, (1 / 7) * 6],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, sniper, hunter, sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.hunter, g.sidewinder, { speed: 3, range: 0.8, reload: 4 }]),
             TYPE: ["dogeiscutMissile_purple"],
             STAT_CALCULATOR: "sustained",
             COLOR: "purple"
@@ -616,8 +612,8 @@ Class.dogeiscutBoss = {
 };
 
 // Trioplane
-Class.trplnrBossAuraBulletAura = makeAura(1, 0.8);
-Class.trplnrBossAuraBullet = {
+export const trplnrBossAuraBulletAura = makeAura(1, 0.8);
+export const trplnrBossAuraBullet = {
     PARENT: "genericTank",
     LABEL: "Nest",
     SHAPE: -4,
@@ -637,7 +633,7 @@ Class.trplnrBossAuraBullet = {
         POSITION: { ASPECT: -0.35, X: -5 },
         PROPERTIES: {
             COLOR: "white",
-            SHOOT_SETTINGS: combineStats([basic, pounder, { size: 0.8 }, { reload: 1.6, damage: 1.5 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.pounder, { size: 0.8 }, { reload: 1.6, damage: 1.5 }]),
             TYPE: ["swarm", { AI: { FARMER: true }, INDEPENDENT: true }],
             AUTOFIRE: true
         }
@@ -675,7 +671,7 @@ const trplnrBossDecor = {
         TYPE: ["triangle", { COLOR: "black", MIRROR_MASTER_ANGLE: true }]
     }]
 };
-Class.trplnrBoss = {
+export const trplnrBoss = {
     PARENT: "miniboss",
     ...trplnrBossDecor,
     NO_SIZE_ANIMATION: true,
@@ -737,7 +733,7 @@ Class.trplnrBoss = {
             POSITION: { WIDTH: 10, X: -5, ASPECT: -0.7, ANGLE: 180 },
             PROPERTIES: {
                 COLOR: "white",
-                SHOOT_SETTINGS: combineStats([basic, { reload: 100 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 100 }]),
                 TYPE: "trplnrBossAuraBullet",
                 INDEPENDENT_CHILDREN: true
             }
@@ -746,7 +742,7 @@ Class.trplnrBoss = {
             POSITION: { WIDTH: 10, X: -5, ASPECT: -0.7, ANGLE: 60 },
             PROPERTIES: {
                 COLOR: "white",
-                SHOOT_SETTINGS: combineStats([basic, { reload: 100 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, { reload: 100 }]),
                 TYPE: "trplnrBossAuraBullet",
                 INDEPENDENT_CHILDREN: true,
                 IDENTIFIER: "onHandler",
@@ -774,7 +770,7 @@ Class.trplnrBoss = {
         ], 3)
     ]
 };
-Class.trplnrBossBulletHellFormPentagonsAuraBullet = {
+export const trplnrBossBulletHellFormPentagonsAuraBullet = {
     PARENT: "bullet",
     PERSISTS_AFTER_DEATH: true,
     TURRETS: [{
@@ -782,7 +778,7 @@ Class.trplnrBossBulletHellFormPentagonsAuraBullet = {
         TYPE: "trplnrBossAuraBulletAura"
     }]
 };
-Class.trplnrBossBulletHellFormPentagons = {
+export const trplnrBossBulletHellFormPentagons = {
     PARENT: "bullet",
     LABEL: "Pentagon",
     SHAPE: -5,
@@ -793,14 +789,14 @@ Class.trplnrBossBulletHellFormPentagons = {
     GUNS: weaponArray({
         POSITION: { WIDTH: 10, HEIGHT: 10, ANGLE: 180, DELAY: 11.5 },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, pounder, { reload: 0.4 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.pounder, { reload: 0.4 }]),
             TYPE: "trplnrBossBulletHellFormPentagonsAuraBullet",
             AUTOFIRE: true,
             COLOR: "white"
         }
     }, 5)
 };
-Class.trplnrBossBulletHellForm = {
+export const trplnrBossBulletHellForm = {
     PARENT: "miniboss",
     ...trplnrBossDecor,
     LABEL: "Lavender - Bullet Hell Form",
@@ -857,7 +853,7 @@ Class.trplnrBossBulletHellForm = {
             {
                 POSITION: { WIDTH: 15, HEIGHT: 5, ANGLE: 180, ASPECT: 0, X: -25 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, annihilator, { reload: 1 }]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.annihilator, { reload: 1 }]),
                     TYPE: "trplnrBossBulletHellFormPentagonsAuraBullet",
                     COLOR: "black"
                 }
@@ -869,7 +865,7 @@ Class.trplnrBossBulletHellForm = {
             }, {
                 POSITION: { WIDTH: 10, HEIGHT: 5, ASPECT: 1.5, ANGLE: 180 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, annihilator, { reload: 3 }]),
+                    SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.annihilator, { reload: 3 }]),
                     TYPE: "trplnrBossBulletHellFormPentagons",
                     COLOR: "white"
                 }
@@ -888,7 +884,7 @@ Class.trplnrBossBulletHellForm = {
         {
             POSITION: { WIDTH: 0, HEIGHT: 0 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, annihilator, { reload: 2 }, fake]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.destroyer, g.annihilator, { reload: 2 }, g.fake]),
                 TYPE: "bullet",
                 IDENTIFIER: "onHandler",
                 ALPHA: 0
@@ -896,7 +892,7 @@ Class.trplnrBossBulletHellForm = {
         }
     ]
 };
-Class.trplnrBossVulnerableForm = {
+export const trplnrBossVulnerableForm = {
     PARENT: "miniboss",
     ...trplnrBossDecor,
     LABEL: "Lavender - Vulnerable Form",
@@ -938,7 +934,7 @@ Class.trplnrBossVulnerableForm = {
     GUNS: [{
         POSITION: { LENGTH: 0, WIDTH: 0 },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, { reload: 500 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, { reload: 500 }]),
             TYPE: "bullet",
             AUTOFIRE: true,
             IDENTIFIER: "onHandler",
@@ -948,7 +944,7 @@ Class.trplnrBossVulnerableForm = {
 };
 
 // Frostbyte
-Class.frostAuraSmall = {
+export const frostAuraSmall = {
     PARENT: "aura",
     LAYER: 30,
     FACING_TYPE: ["spin", { speed: -0.04 }],
@@ -959,7 +955,7 @@ Class.frostAuraSmall = {
         TYPE: "frostAuraSmallOutline"
     }]
 };
-Class.frostAuraSmallOutline = {
+export const frostAuraSmallOutline = {
     PARENT: "aura",
     MIRROR_MASTER_ANGLE: true,
     DRAW_FILL: false,
@@ -967,7 +963,7 @@ Class.frostAuraSmallOutline = {
         "L 0.309 0.951 L -0.809 0.588 L -0.809 -0.588 L 0.309 -0.951 L 1 0" +
         "L 0 0 L 0.309 0.951 M 0 0 L -0.809 0.588 M 0 0 L -0.809 -0.588 M 0 0 L 0.309 -0.951"
 };
-Class.frostAuraLarge = {
+export const frostAuraLarge = {
     PARENT: "aura",
     LAYER: 30,
     FACING_TYPE: ["spin", { speed: -0.04 }],
@@ -978,7 +974,7 @@ Class.frostAuraLarge = {
         TYPE: "frostAuraLargeOutline"
     }]
 };
-Class.frostAuraLargeOutline = {
+export const frostAuraLargeOutline = {
     PARENT: "aura",
     MIRROR_MASTER_ANGLE: true,
     DRAW_FILL: false,
@@ -994,7 +990,7 @@ Class.frostAuraLargeOutline = {
         "L -0.236 0.171 L -0.236 -0.171 L 0.09 -0.277 L 0.292 0 M 0 0 L 0.949 0" +
         "M 0 0 L 0.293 0.902 M 0 0 L -0.768 0.558 M 0 0 L -0.768 -0.558 M 0 0 L 0.293 -0.902"
 };
-Class.frostAuraSymbol = {
+export const frostAuraSymbol = {
     PARENT: "genericTank",
     CONTROLLERS: [["spin", { speed: -0.04 }]],
     INDEPENDENT: true,
@@ -1006,7 +1002,7 @@ Class.frostAuraSymbol = {
         TYPE: "frostAuraSymbolOutline"
     }]
 };
-Class.frostAuraSymbolOutline = {
+export const frostAuraSymbolOutline = {
     PARENT: "genericTank",
     MIRROR_MASTER_ANGLE: true,
     DRAW_FILL: false,
@@ -1024,7 +1020,7 @@ function addIcosphereAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraS
             {
                 POSITION: [0, 20, 1, 0, 0, 0, 0],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([aura, { size: sizeFactor, damage: damageFactor }]),
+                    SHOOT_SETTINGS: combineStats([g.aura, { size: sizeFactor, damage: damageFactor }]),
                     TYPE: [auraType, { ALPHA: opacity }],
                     MAX_CHILDREN: 1,
                     AUTOFIRE: true,
@@ -1040,12 +1036,12 @@ function addIcosphereAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraS
         ]
     };
 }
-Class.frostAuraBlockTop = {
+export const frostAuraBlockTop = {
     SHAPE: "M -1.3 -0.15 L -1.3 0.15 L -0.3 0.3 L -0.15 1.3 L 0.15 1.3 L 0.3 0.3 L 1.3 0.15 L 1.3 -0.15 L 0.3 -0.3 L 0.15 -1.3 L -0.15 -1.3 L -0.3 -0.3 Z",
     COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 5 },
     MIRROR_MASTER_ANGLE: true
 };
-Class.frostAuraBlockTurret = {
+export const frostAuraBlockTurret = {
     PARENT: "genericTank",
     INDEPENDENT: true,
     COLOR: "darkGrey",
@@ -1059,29 +1055,29 @@ Class.frostAuraBlockTurret = {
         {
             POSITION: [18, 15, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minionGun, turret, power, autoTurret, fake]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.turret, g.power, g.autoTurret, g.fake]),
                 TYPE: "bullet",
                 COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: -7.5 }
             }
         }, {
             POSITION: [23, 11, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minionGun, turret, power, autoTurret, { density: 0.2 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.turret, g.power, g.autoTurret, { density: 0.2 }]),
                 TYPE: "bullet",
                 COLOR: { BASE: "mirror", BRIGHTNESS_SHIFT: -10, SATURATION_SHIFT: 0.6 }
             }
         }, {
             POSITION: [15, 13, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minionGun, turret, power, autoTurret, fake]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.turret, g.power, g.autoTurret, g.fake]),
                 TYPE: "bullet",
                 COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 7.5 }
             }
         }
     ]
 };
-Class.frostAuraBlockAura = addIcosphereAura(0.25, 1.6, 0.15, "Small");
-Class.frostAuraBlock = {
+export const frostAuraBlockAura = addIcosphereAura(0.25, 1.6, 0.15, "Small");
+export const frostAuraBlock = {
     PARENT: "unsetTrap",
     TURRETS: [
         {
@@ -1096,8 +1092,8 @@ Class.frostAuraBlock = {
         }
     ]
 };
-Class.frostBossBigAura = addIcosphereAura(1.5, 1.45, 0.3, "Large");
-Class.frostBossAutoTurret = {
+export const frostBossBigAura = addIcosphereAura(1.5, 1.45, 0.3, "Large");
+export const frostBossAutoTurret = {
     PARENT: "autoTankGun",
     INDEPENDENT: true,
     COLOR: "darkGrey",
@@ -1105,21 +1101,21 @@ Class.frostBossAutoTurret = {
         {
             POSITION: [17, 14, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, autoTurret, { recoil: 0.1 }, fake]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.autoTurret, { recoil: 0.1 }, g.fake]),
                 TYPE: "bullet",
                 COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: -7.5 }
             }
         }, {
             POSITION: [22, 10, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, autoTurret, { recoil: 0.1 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.autoTurret, { recoil: 0.1 }]),
                 TYPE: "bullet",
                 COLOR: { BASE: "mirror", BRIGHTNESS_SHIFT: -10, SATURATION_SHIFT: 0.6 }
             }
         }, {
             POSITION: [14, 12, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, autoTurret, { recoil: 0.1 }, fake]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.autoTurret, { recoil: 0.1 }, g.fake]),
                 TYPE: "bullet",
                 COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 7.5 }
             }
@@ -1132,7 +1128,7 @@ Class.frostBossAutoTurret = {
         }
     ]
 };
-Class.frostBossBaseDeco = {
+export const frostBossBaseDeco = {
     SHAPE: "M -1.1 0 L -0.956 0.292 L -0.669 0.205 L -0.669 -0.205 L -0.956 -0.292 Z" +
         "M -0.55 0.952 L -0.225 0.974 L -0.157 0.682 L -0.512 0.477 L -0.731 0.682 Z" +
         "M -0.55 -0.952 L -0.225 -0.974 L -0.157 -0.682 L -0.512 -0.477 L -0.731 -0.682 Z" +
@@ -1151,8 +1147,8 @@ Class.frostBossBaseDeco = {
         }
     ], 6)
 };
-Class.frostBossBaseDeco2 = {
-    COLOR: { BASE: "mirror", BRIGHTNESS_SHIFT: 7.5 },
+export const frostBossBaseDeco2 = {
+    COLOR: { BASE: -1, BRIGHTNESS_SHIFT: 7.5 },
     GUNS: weaponArray([
         {
             POSITION: [5, 10, 0.001, 9.5, 0, 0, 0],
@@ -1163,9 +1159,9 @@ Class.frostBossBaseDeco2 = {
         }
     ], 6)
 };
-const trebuchetStats = [basic, sniper, predator, predator, predator, predator, { speed: 0.93, maxSpeed: 0.93, reload: 2, health: 1.7, damage: 1.4, size: 2 }];
-const hielamanStats = [trap, setTrap, hexaTrapper, { reload: 2.85, health: 3.2, range: 1.2 }];
-Class.frostBoss = {
+const trebuchetStats = [g.basic, g.sniper, g.predator, g.predator, g.predator, g.predator, { speed: 0.93, maxSpeed: 0.93, reload: 2, health: 1.7, damage: 1.4, size: 2 }];
+const hielamanStats = [g.trap, g.setTrap, g.hexaTrapper, { reload: 2.85, health: 3.2, range: 1.2 }];
+export const frostBoss = {
     PARENT: "miniboss",
     LABEL: "Extrasolar",
     NAME: "Frostbyte",
@@ -1207,7 +1203,7 @@ Class.frostBoss = {
             }, {
                 POSITION: [24, 6.65, -1.3, 0, 0, 0, 0],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([...trebuchetStats, fake]),
+                    SHOOT_SETTINGS: combineStats([...trebuchetStats, g.fake]),
                     TYPE: "bullet",
                     COLOR: { BASE: "mirror", BRIGHTNESS_SHIFT: -5, SATURATION_SHIFT: 0.6 },
                     BORDERLESS: true
@@ -1230,14 +1226,14 @@ Class.frostBoss = {
             }, {
                 POSITION: [4, 11.5, 1, 19.5, 0, 0, 0],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([...trebuchetStats, fake]),
+                    SHOOT_SETTINGS: combineStats([...trebuchetStats, g.fake]),
                     TYPE: "bullet",
                     COLOR: { BASE: "mirror", BRIGHTNESS_SHIFT: -5, SATURATION_SHIFT: 0.6 }
                 }
             }, {
                 POSITION: [2, 12, 1, 20.5, 0, 0, 0],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([...trebuchetStats, fake]),
+                    SHOOT_SETTINGS: combineStats([...trebuchetStats, g.fake]),
                     TYPE: "bullet",
                     COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 2.5 }
                 }
@@ -1265,7 +1261,7 @@ Class.frostBoss = {
             }, {
                 POSITION: [2, 6, 1.6, 16, 0, 60, 0],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([...hielamanStats, fake]),
+                    SHOOT_SETTINGS: combineStats([...hielamanStats, g.fake]),
                     TYPE: "bullet",
                     COLOR: { BASE: "darkGrey", BRIGHTNESS_SHIFT: 7.5 }
                 }
@@ -1297,7 +1293,7 @@ Class.frostBoss = {
 };
 
 // Toothless
-Class.toothlessBase = {
+export const toothlessBase = {
     PARENT: "genericTank",
     LABEL: "Absolute Solver",
     UPGRADE_TOOLTIP: "Easier to assimilate than explain",
@@ -1333,13 +1329,13 @@ Class.toothlessBase = {
         return 0;
     }
 };
-Class.toothlessBossDeco = {
+export const toothlessBossDeco = {
     PARENT: "genericTank",
     SHAPE: "m-.4239.5982c.009-.0756.0238-.1433.0314-.1504.0071-.0063.028-.0104.0457-.0071.0614.0077.0757-.0071.1363-.1361.0307-.0631.0534-.1204.0512-.1286C-.1611.1691-.1824.1279-.2071.0848l-.0449-.0802.0457-.0891c.0249-.0491.0456-.0949.0447-.1035C-.163-.2177-.2684-.4171-.2878-.4295-.2991-.436-.3262-.4389-.347-.437-.3682-.4343-.389-.4382-.3953-.4453-.4065-.4599-.4424-.7358-.4339-.7505c.006-.0104.0435.0147.169.1172l.0786.0639-.0249.0491c-.0133.027-.0236.0568-.021.0664.0033.0204.1304.2162.1451.2247.0061.0035.0507.0062.1004.006s.0978.0045.1082.0105.0385.0453.0632.0885.0494.0805.0554.084c.0147.0085.2479.0207.2671.0133.0096-.0026.0303-.0264.047-.0514l.0301-.0461.0946.0361c.1704.0649.193.0757.1855.0886-.008.0139-.2498.1167-.2768.1173C.5735.1187.5646.1101.5528.0825.5432.0631.5257.0414.5136.0344.4946.0234.2664.0326.2401.0462.2341.0485.2048.0893.1747.1355l-.0543.0841-.0919.0012c-.0511.0005-.0997.0048-.1077.0106-.0083.0044-.0458.0533-.084.1074C-.2408.451-.2454.4691-.2114.5142c.0121.0151.0202.0371.0181.0486-.0032.0155-.1795.1608-.2253.1863C-.4404.7607-.4418.7253-.4239.5982",
     LABEL: "",
     COLOR: "purple"
 };
-Class.absoluteSolver = {
+export const absoluteSolver = {
     PARENT: "toothlessBossDeco",
     FACING_TYPE: ["manual", { angle: 0 }],
     MOTION_TYPE: "withMaster",
@@ -1375,7 +1371,7 @@ Class.absoluteSolver = {
         }
     ]
 };
-Class.toothlessBossTurret = {
+export const toothlessBossTurret = {
     PARENT: "genericTank",
     LABEL: "",
     BODY: {
@@ -1388,9 +1384,9 @@ Class.toothlessBossTurret = {
             POSITION: [32, 8, 1, 0, 0, 0, 0.4],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([
-                    basic,
-                    sniper,
-                    assassin,
+                    g.basic,
+                    g.sniper,
+                    g.assassin,
                     {
                         pen: 0.8,
                         damage: 0.2,
@@ -1437,7 +1433,7 @@ Class.toothlessBossTurret = {
         }
     ]
 };
-Class.toothlessBoss = {
+export const toothlessBoss = {
     PARENT: "toothlessBase",
     UPGRADE_COLOR: "magenta",
     TURRETS: [
@@ -1462,12 +1458,12 @@ Class.toothlessBoss = {
 };
 
 // AESports
-Class.MKAura = makeAura(5, 0, 0.1, "aeBoss_magenta");
-Class.MKDoneAura = makeAura(2, 1, 0.3, "#ff1000");
-Class.MKFactoryAura = makeAura(2.6, 1, 0.3, "trans");
-Class.MKCarrierAura = makeAura(2.1, 1, 0.3, "lime");
-Class.MKMinionAura = makeAura(1.1, 1, 0.3, "#ff1000");
-Class.MKDrone = {
+export const MKAura = makeAura(5, 0, 0.1, "aeBoss_magenta");
+export const MKDoneAura = makeAura(2, 1, 0.3, "#ff1000");
+export const MKFactoryAura = makeAura(2.6, 1, 0.3, "trans");
+export const MKCarrierAura = makeAura(2.1, 1, 0.3, "lime");
+export const MKMinionAura = makeAura(1.1, 1, 0.3, "#ff1000");
+export const MKDrone = {
     PARENT: "drone",
     LABEL: "MKShip Drone",
     TURRETS: [
@@ -1477,7 +1473,7 @@ Class.MKDrone = {
         }
     ]
 };
-Class.MKMinion = {
+export const MKMinion = {
     PARENT: "minion",
     LABEL: "MKShip Minion",
     TURRETS: [
@@ -1487,7 +1483,7 @@ Class.MKMinion = {
         }
     ]
 };
-Class.MKTurretFactoryWithController = {
+export const MKTurretFactoryWithController = {
     PARENT: "MKTurretFactory",
     CONTROLLERS: ["nearestDifferentMaster"],
     INDEPENDENT: true,
@@ -1501,7 +1497,7 @@ Class.MKTurretFactoryWithController = {
         }
     ]
 };
-Class.MKTurretFactory = {
+export const MKTurretFactory = {
     PARENT: "genericTank",
     LABEL: "MKTurret factory",
     SKILL: [12, 12, 12, 12, 12, 12, 12, 12, 12, 12],
@@ -1515,7 +1511,7 @@ Class.MKTurretFactory = {
         {
             POSITION: [2, 14, 1, 15.5, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([minion]),
+                SHOOT_SETTINGS: combineStats([g.minion]),
                 TYPE: "MKMinion",
                 MAX_CHILDREN: 6,
                 AUTOFIRE: true,
@@ -1528,7 +1524,7 @@ Class.MKTurretFactory = {
         }
     ]
 };
-Class.MKTurretCarrier = {
+export const MKTurretCarrier = {
     PARENT: "carrier",
     LABEL: "MKTurret carrier",
     FACING_TYPE: "toTarget",
@@ -1536,7 +1532,7 @@ Class.MKTurretCarrier = {
         {
             POSITION: [7, 8, 0.6, 7, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, carrier, { reload: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, g.carrier, { reload: 0.5 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -1544,7 +1540,7 @@ Class.MKTurretCarrier = {
         {
             POSITION: [7, 8, 0.6, 7, 2, 30, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, carrier, { reload: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, g.carrier, { reload: 0.5 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -1552,7 +1548,7 @@ Class.MKTurretCarrier = {
         {
             POSITION: [7, 8, 0.6, 7, -2, -30, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, battleship, carrier, { reload: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.swarm, g.battleship, g.carrier, { reload: 0.5 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
@@ -1563,7 +1559,7 @@ Class.MKTurretCarrier = {
     IGNORED_BY_AI: true,
     DAMAGE_EFFECTS: false
 };
-Class.MKTurretCarrierWithController = {
+export const MKTurretCarrierWithController = {
     PARENT: "MKTurretCarrier",
     CONTROLLERS: ["nearestDifferentMaster"],
     INDEPENDENT: true,
@@ -1577,7 +1573,7 @@ Class.MKTurretCarrierWithController = {
         }
     ]
 };
-Class.MKTurretThruster = {
+export const MKTurretThruster = {
     PARENT: "genericTank",
     LABEL: "MKTurret Thruster",
     FACING_TYPE: "toTarget",
@@ -1587,18 +1583,18 @@ Class.MKTurretThruster = {
     GUNS: [{
         POSITION: [14, 12, 1, 4, 0, 180, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, machineGun, machineGun, thruster, { range: 0.375, reload: 0.75, recoil: 1.05 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.machineGun, g.thruster, { range: 0.375, reload: 0.75, recoil: 1.05 }]),
             TYPE: "bullet"
         }
     }, {
         POSITION: [12, 12, 1.4, 4, 0, 180, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, machineGun, machineGun, thruster, { range: 0.375, reload: 0.75, recoil: 1.05 }]),
+            SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.machineGun, g.thruster, { range: 0.375, reload: 0.75, recoil: 1.05 }]),
             TYPE: "bullet"
         }
     }]
 };
-Class.MKTurret = {
+export const MKTurret = {
     PARENT: "genericTank",
     FACING_TYPE: "toTarget",
     IGNORED_BY_AI: true,
@@ -1654,7 +1650,7 @@ Class.MKTurret = {
         }
     ]
 };
-Class.AEMKShipBoss = {
+export const AEMKShipBoss = {
     PARENT: "genericTank",
     LABEL: "MKShip",
     NAME: "Æ🚫Sports",
@@ -1673,7 +1669,7 @@ Class.AEMKShipBoss = {
     DANGER: 10,
     LEVEL_CAP: 45,
     LEVEL: 45,
-    SIZE: Class.genericTank.SIZE * (17 / 3),
+    SIZE: generics.genericTank.SIZE * (17 / 3),
     SHAPE: 16,
     VALUE: 5e5,
     SKILL: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10],
@@ -1710,7 +1706,7 @@ Class.AEMKShipBoss = {
             const S = 22.5 * (t + 1);
             const E = {
                 MAX_CHILDREN: 2,
-                SHOOT_SETTINGS: combineStats([drone, overseer, mothership]),
+                SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.mothership]),
                 TYPE: "MKDrone",
                 AUTOFIRE: true,
                 SYNCS_SKILLS: true,
@@ -1720,19 +1716,16 @@ Class.AEMKShipBoss = {
             };
             if (t % 2 == 0) {
                 E.NO_LIMITATIONS = true;
-                E.TYPE = [
-                    "MKDrone",
-                    {
-                        AI: {
-                            skynet: true
-                        },
-                        INDEPENDENT: true,
-                        LAYER: 10,
-                        BODY: {
-                            FOV: 2
-                        }
+                E.TYPE = ["MKDrone", {
+                    AI: {
+                        skynet: true
+                    },
+                    INDEPENDENT: true,
+                    LAYER: 10,
+                    BODY: {
+                        FOV: 2
                     }
-                ];
+                }];
             }
             const O = {
                 POSITION: [4.3, 3.1, 1.2, 8, 0, S, T[t]],
@@ -1745,8 +1738,8 @@ Class.AEMKShipBoss = {
 };
 
 // Helena
-Class.helenaBossBaseAura = makeAura(2, 2, 0);
-Class.helenaBossBase = {
+export const helenaBossBaseAura = makeAura(2, 2, 0);
+export const helenaBossBase = {
     PARENT: "genericTank",
     COLOR: "pink",
     UPGRADE_COLOR: "pink",
@@ -1781,9 +1774,9 @@ Class.helenaBossBase = {
         }
     ]
 };
-Class.helenaDpProp = makeHat(3.5, { color: "pink" });
-Class.helenaBossDpProp2 = makeHat(3.5, { color: "black" });
-Class.helenaBossDpPropArmed = {
+export const helenaDpProp = makeHat(3.5, { color: "pink" });
+export const helenaBossDpProp2 = makeHat(3.5, { color: "black" });
+export const helenaBossDpPropArmed = {
     PARENT: "genericTank",
     COLOR: "pink",
     SHAPE: 3,
@@ -1796,11 +1789,11 @@ Class.helenaBossDpPropArmed = {
         }, 3
     )
 };
-Class.helenaBossProp = makeHat(3.5, { color: "darkGrey" });
-Class.helenaBossPropMiddle = makeHat(3.5, { color: "white" });
-Class.helenaBossProp2 = makeHat(3.5, { color: "pink" });
-Class.helenaBossMinionProp = makeHat(3.5, { color: "black" });
-Class.helenaBossMinion = {
+export const helenaBossProp = makeHat(3.5, { color: "darkGrey" });
+export const helenaBossPropMiddle = makeHat(3.5, { color: "white" });
+export const helenaBossProp2 = makeHat(3.5, { color: "pink" });
+export const helenaBossMinionProp = makeHat(3.5, { color: "black" });
+export const helenaBossMinion = {
     PARENT: "minion",
     LABEL: "CMM-64-XX", // CrasherMachinery Minion 64-bit Xtra Xtra
     SHAPE: 3.5,
@@ -1824,7 +1817,7 @@ Class.helenaBossMinion = {
             {
                 POSITION: [10.5, 7.5, 1.3, 7, 0, 0, 0],
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([swarm, pounder, { reload: 1.15, damage: 4 }]),
+                    SHOOT_SETTINGS: combineStats([g.swarm, g.pounder, { reload: 1.15, damage: 4 }]),
                     TYPE: "swarm",
                     STAT_CALCULATOR: "swarm",
                     COLOR: "white"
@@ -1834,8 +1827,8 @@ Class.helenaBossMinion = {
         )
     ]
 };
-Class.helenaBossAuraBulletAura = makeAura(0.32, 1.5, 0.3, "pink");
-Class.helenaBossAuraBullet = {
+export const helenaBossAuraBulletAura = makeAura(0.32, 1.5, 0.3, "pink");
+export const helenaBossAuraBullet = {
     PARENT: "swarm",
     SHAPE: 0,
     INDEPENDENT: true,
@@ -1860,7 +1853,7 @@ Class.helenaBossAuraBullet = {
         }
     ]
 };
-Class.helenaBossChip = {
+export const helenaBossChip = {
     PARENT: "drone",
     LABEL: "CMD-16-XX", //CrasherMachinery Dorito 16-bit Xtra Xtra
     COLOR: "darkGrey",
@@ -1872,7 +1865,7 @@ Class.helenaBossChip = {
         }
     ]
 };
-Class.helenaBoss = {
+export const helenaBoss = {
     PARENT: "helenaBossBase",
     UPGRADE_TOOLTIP: "CrasherMachinery's Top Secret project. A crasher that will return glory to the crasher race.\nEngineered with binary-system weapons for a faster and faultless combat experience.\nProject name: \"Helena\".\nModel name: \"CrasherMachinery X 2048-bit Xtra Xtra\".\nPlease report all sightings to CrasherMachinery Corp.!",
     CONTROLLERS: ["nearestDifferentMaster", "mapTargetToGoal", "minion"],
@@ -1908,7 +1901,7 @@ Class.helenaBoss = {
                 {
                     POSITION: [8.5, 5, 1.25, 8.5, 0, 0, 0],
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([basic, single, { reload: 1.32, size: 1.5, health: 4, speed: 1.32, maxSpeed: 1.32 }]),
+                        SHOOT_SETTINGS: combineStats([g.basic, g.single, { reload: 1.32, size: 1.5, health: 4, speed: 1.32, maxSpeed: 1.32 }]),
                         TYPE: "helenaBossAuraBullet",
                         COLOR: "white"
                     }
@@ -1916,7 +1909,7 @@ Class.helenaBoss = {
                 {
                     POSITION: [8.5, 5, 1.25, 8.5, 0, 0, 0],
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([trap, setTrap, twin, pounder, { reload: 1.15, speed: 0.5, maxSpeed: 0.5, range: 0.25, size: 1.5 }]),
+                        SHOOT_SETTINGS: combineStats([g.trap, g.setTrap, g.twin, g.pounder, { reload: 1.15, speed: 0.5, maxSpeed: 0.5, range: 0.25, size: 1.5 }]),
                         TYPE: "unsetPillbox",
                         STAT_CALCULATOR: "block",
                         ALPHA: 0
@@ -1925,7 +1918,7 @@ Class.helenaBoss = {
                 {
                     POSITION: [8.5, 5, 1.25, 6.5, 5.5, 15, 0.5],
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([basic, single, { reload: 1.32, size: 1.5, health: 4, speed: 1.32, maxSpeed: 1.32 }]),
+                        SHOOT_SETTINGS: combineStats([g.basic, g.single, { reload: 1.32, size: 1.5, health: 4, speed: 1.32, maxSpeed: 1.32 }]),
                         TYPE: "helenaBossAuraBullet",
                         COLOR: "white"
                     }
@@ -1933,7 +1926,7 @@ Class.helenaBoss = {
                 {
                     POSITION: [8.5, 5, 1.25, 6.5, -5.5, -15, 0.5],
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([basic, single, { reload: 1.32, size: 1.5, health: 4, speed: 1.32, maxSpeed: 1.32 }]),
+                        SHOOT_SETTINGS: combineStats([g.basic, g.single, { reload: 1.32, size: 1.5, health: 4, speed: 1.32, maxSpeed: 1.32 }]),
                         TYPE: "helenaBossAuraBullet",
                         COLOR: "white"
                     }
@@ -1941,7 +1934,7 @@ Class.helenaBoss = {
                 {
                     POSITION: [8.5, 5, 1.25, 6.5, 5.5, 15, 0.5],
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([drone, overseer, pounder, { size: 1.75, speed: 1.64, maxSpeed: 1.64, health: 5.02 }]),
+                        SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.pounder, { size: 1.75, speed: 1.64, maxSpeed: 1.64, health: 5.02 }]),
                         TYPE: "helenaBossChip",
                         STAT_CALCULATOR: "drone",
                         ALPHA: 0,
@@ -1951,7 +1944,7 @@ Class.helenaBoss = {
                 {
                     POSITION: [8.5, 5, 1.25, 6.5, -5.5, -15, 0.5],
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([drone, overseer, pounder, { size: 1.75, speed: 1.64, maxSpeed: 1.64, health: 5.02 }]),
+                        SHOOT_SETTINGS: combineStats([g.drone, g.overseer, g.pounder, { size: 1.75, speed: 1.64, maxSpeed: 1.64, health: 5.02 }]),
                         TYPE: "helenaBossChip",
                         STAT_CALCULATOR: "drone",
                         ALPHA: 0,
@@ -1961,7 +1954,7 @@ Class.helenaBoss = {
                 {
                     POSITION: [5.32, 2.64, 1.25, 8.5, 0, 0, 0],
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([basic, single, fake, { reload: 1.32 }]),
+                        SHOOT_SETTINGS: combineStats([g.basic, g.single, g.fake, { reload: 1.32 }]),
                         TYPE: "bullet",
                         COLOR: "black"
                     }
@@ -1969,7 +1962,7 @@ Class.helenaBoss = {
                 {
                     POSITION: [3.08, 1.16, 0.16, 8.5, 0, 0, 0],
                     PROPERTIES: {
-                        SHOOT_SETTINGS: combineStats([basic, single, fake, { reload: 1.32 }]),
+                        SHOOT_SETTINGS: combineStats([g.basic, g.single, g.fake, { reload: 1.32 }]),
                         TYPE: "bullet",
                         COLOR: "pink"
                     }
@@ -2002,33 +1995,33 @@ Class.helenaBoss = {
 };
 
 // ZyraFAQ
-Class.zyrafaqBossAura = makeAura(2.5, 1.2, 0.3, "#226ef6");
-Class.zyrafaqBossMiniAura = makeAura(1.2, 0.5, 0.3, "#226ef6");
-Class.zyrafaqBossHexagon = {
+export const zyrafaqBossAura = makeAura(2.5, 1.2, 0.3, "#226ef6");
+export const zyrafaqBossMiniAura = makeAura(1.2, 0.5, 0.3, "#226ef6");
+export const zyrafaqBossHexagon = {
     PARENT: "genericTank",
     SHAPE: 6,
     COLOR: "mirror",
     MIRROR_MASTER_ANGLE: true,
     CONTROLLERS: [["spin", { speed: 0.04, independent: true }]]
 };
-Class.zyrafaqBossTurret = {
+export const zyrafaqBossTurret = {
     PARENT: "genericTank",
     COLOR: "#fff",
     BORDERLESS: true,
     CONTROLLERS: [["spin", { speed: 0.04, independent: true }]],
     GUNS: [{
         POSITION: [20, 7, 1, 0, 0, 0, 0],
-        PROPERTIES: { SHOOT_SETTINGS: combineStats([basic, sniper, op]), TYPE: "developerBullet" }
+        PROPERTIES: { SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.op]), TYPE: "developerBullet" }
     }]
 };
-Class.zyrafaqBossDrone = {
+export const zyrafaqBossDrone = {
     PARENT: "drone",
     SHAPE: [[-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]],
     COLOR: "#226ef6",
     BODY: { FOV: 1.5, SPEED: 2.5 * base.SPEED },
     TURRETS: [{ POSITION: [13, 0, 0, 0, 360, 1], TYPE: "zyrafaqBossMiniAura" }]
 };
-Class.zyrafaqBoss = {
+export const zyrafaqBoss = {
     PARENT: "miniboss",
     LABEL: "Developer",
     NAME: "ZyraFAQ",
@@ -2042,10 +2035,46 @@ Class.zyrafaqBoss = {
     UPGRADE_TOOLTIP: "Works on my machine.",
     BODY: { SPEED: 0.55 * base.SPEED, HEALTH: 18 * base.HEALTH, SHIELD: 8 * base.SHIELD, REGEN: 3 * base.REGEN, DAMAGE: 3.5 * base.DAMAGE, FOV: 1.5 * base.FOV, RESIST: 1.2 * base.RESIST },
     GUNS: [
-        { POSITION: [26, 14, -1.4, 0, 0, 0, 0], PROPERTIES: { SHOOT_SETTINGS: combineStats([basic, sniper, destroyer, op]), TYPE: "developerBullet" } },
-        ...weaponArray({ POSITION: [16, 5, 1.2, 10, 0, 0, 0], PROPERTIES: { SHOOT_SETTINGS: combineStats([basic, twin, machineGun, op, { reload: 2 }]), TYPE: "developerBullet" } }, 3),
-        { POSITION: [6, 12, 1.2, 8, 0, 180, 0], PROPERTIES: { SHOOT_SETTINGS: combineStats([drone, summoner, pounder, { speed: 1.5, maxSpeed: 1.5 }]), TYPE: "zyrafaqBossDrone", MAX_CHILDREN: 3, AUTOFIRE: true, SYNCS_SKILLS: true, STAT_CALCULATOR: "drone", WAIT_TO_CYCLE: true, NO_LIMITATIONS: true } },
-        ...weaponMirror({ POSITION: [6, 12, 1.2, 8, 0, 90, 0], PROPERTIES: { SHOOT_SETTINGS: combineStats([drone, summoner, pounder, { speed: 1.5, maxSpeed: 1.5 }]), TYPE: "zyrafaqBossDrone", MAX_CHILDREN: 3, AUTOFIRE: true, SYNCS_SKILLS: true, STAT_CALCULATOR: "drone", WAIT_TO_CYCLE: true, NO_LIMITATIONS: true } })
+        {
+            POSITION: [26, 14, -1.4, 0, 0, 0, 0],
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.destroyer, g.op]),
+                TYPE: "developerBullet"
+            }
+        },
+        ...weaponArray({
+            POSITION: [16, 5, 1.2, 10, 0, 0, 0],
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.machineGun, g.op, { reload: 2 }]),
+                TYPE: "developerBullet"
+            }
+        }, 3),
+        {
+            POSITION: [6, 12, 1.2, 8, 0, 180, 0],
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.summoner, g.pounder, { speed: 1.5, maxSpeed: 1.5 }]),
+                TYPE: "zyrafaqBossDrone",
+                MAX_CHILDREN: 3,
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                WAIT_TO_CYCLE: true,
+                NO_LIMITATIONS: true
+            }
+        },
+        ...weaponMirror({
+            POSITION: [6, 12, 1.2, 8, 0, 90, 0],
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.drone, g.summoner, g.pounder, { speed: 1.5, maxSpeed: 1.5 }]),
+                TYPE: "zyrafaqBossDrone",
+                MAX_CHILDREN: 3,
+                AUTOFIRE: true,
+                SYNCS_SKILLS: true,
+                STAT_CALCULATOR: "drone",
+                WAIT_TO_CYCLE: true,
+                NO_LIMITATIONS: true
+            }
+        })
     ],
     TURRETS: [
         { POSITION: [28, 0, 0, 0, 360, 0], TYPE: "zyrafaqBossHexagon", INDEPENDENT: true },

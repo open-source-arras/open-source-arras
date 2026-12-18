@@ -1,5 +1,5 @@
 import { gameManager } from "../game";
-import { Config } from "../loaders/global";
+import { Config, definitionMap } from "../loaders/global";
 
 const MIN_SCORE = 750_000;
 const IDLE_MS = 10000;//;
@@ -69,7 +69,7 @@ export function saveScore(socket) {
         serverId: `#${String(game.webProperties.id).replace(/[^A-Za-z0-9_-]/g, "")}`,
         mode: modes.join(","),
         tankLabel: body.label || "Basic",
-        tankDefs: (body.defs || []).map((def) => Object.keys(Class).find((key) => Class[key] === def) || def),
+        tankDefs: (body.defs || []).map((def) => definitionMap.values().find((definition) => definition === def) || def),
         build: body.skill.raw,
         score
     }).then((result) => {

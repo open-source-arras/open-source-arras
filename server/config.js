@@ -1,8 +1,8 @@
-export const index = "index.html";
 export const host = "localhost:3000";
-export const port = 3000;
+export const default_dev_token = false;
+export const enable_dev_eval = false;
 export const broadcast_divisor = 1;
-export const enable_entity_sleep = true;
+export const entity_sleep = true;
 export const load_all_mockups = false;
 export const verbose_logs = false;
 export const visible_list_interval = 250;
@@ -18,11 +18,14 @@ export const per_message_deflate = {
 export const max_fov = 25000;
 export const view_extra_margin = 150;
 export const editor = true;
+export const control = {
+    url: null, // Control websocket URL. Null means the loopback default. Override with CONTROL_URL for a remote control.
+    nodeKey: null // Node key. Null means CONTROL_NODE_KEY, then dev-keys.json. Prefer env, do not commit real keys.
+};
 export const servers = [
     {
         share_client_server: false,
         host: "localhost:3001",
-        port: 3001,
         id: "la",
 
         region: "Local",
@@ -57,7 +60,6 @@ export const servers = [
     {
         share_client_server: false,
         host: "localhost:3002",
-        port: 3002,
         id: "lb",
 
         region: "Local",
@@ -77,7 +79,6 @@ export const servers = [
     {
         share_client_server: false,
         host: "localhost:3003",
-        port: 3003,
         id: "lc",
 
         region: "Local",
@@ -110,7 +111,6 @@ export const servers = [
     {
         share_client_server: false,
         host: "localhost:3004",
-        port: 3004,
         id: "ld",
 
         region: "Local",
@@ -131,7 +131,6 @@ export const servers = [
     {
         share_client_server: false,
         host: "localhost:3101",
-        port: 3101,
         id: "lpa",
 
         region: "Local",
@@ -151,8 +150,7 @@ export const servers = [
 export const allow_ACAO = false;
 export const map_tile_width = 420;
 export const map_tile_height = 420;
-export const spawn_message = "You have spawned! Welcome to the game.\n"
-    + "You will be invulnerable until you move or shoot.";
+export const spawn_message = true;
 export const chat_message_duration = 15000;
 export const popup_message_duration = 10000;
 export const sanitize_chat_input = true;
@@ -310,5 +308,4 @@ export const random_body_colors = false;
 export const room_setup = ["room_default"];
 export const round_arena = false;
 export const mode = "ffa";
-export const dev_build = false // Whether this version is unstable and should be clearly marked as such.
-    ;
+export const dev_build = false; // Whether this version is unstable and should be clearly marked as such.

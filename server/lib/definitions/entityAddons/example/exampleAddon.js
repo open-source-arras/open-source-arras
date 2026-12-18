@@ -3,9 +3,10 @@
 // Addons that are dependant on other addons should be named something like
 // "[PARENT ADDON NAME]-[EXTENSION NAME].js", to make sure that it would run after that addon ran.
 
-import { Class, ensureIsClass } from "../../../../loaders/global.js";
+import { ensureIsClass } from "../../../../loaders/global.js";
 import { base } from "../../constants.js";
 import { makeMenu } from "../../facilitators.js";
+import { menu_addons } from "../../groups/tanks/menus.js";
 
 // This addon is enabled by default.
 // You can disable any addon by not making them end with ".js"
@@ -55,7 +56,7 @@ while (next.length && limit--) {
 }
 
 // This adds the tank to the definitions and to the addons menu
-Class.abomination = {
+export const abomination = {
     PARENT: "genericTank",
     LABEL: "The Abomination",
     SKILL_CAP: Array(10).fill(15),
@@ -77,6 +78,6 @@ Class.abomination = {
     EXTRA_SKILL: 28,
     MAX_CHILDREN, GUNS, TURRETS
 };
-Class.exampleAddon = makeMenu("Example Addon");
-Class.exampleAddon.UPGRADES_TIER_0 = ["abomination"];
-Class.menu_addons.UPGRADES_TIER_0.push("exampleAddon");
+export const exampleAddon = makeMenu("Example Addon");
+exampleAddon.UPGRADES_TIER_0 = ["abomination"];
+menu_addons.UPGRADES_TIER_0.push("exampleAddon");

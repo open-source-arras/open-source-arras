@@ -1,6 +1,6 @@
 import { MockupEntity } from "./mockupEntity.js";
 import { rounder } from "../lib/util.js";
-import { Class, mockupData, mockupMap } from "../loaders/global.js";
+import { definitionMap, mockupData, mockupMap } from "../loaders/global.js";
 import { getDimensions } from "./mockupDimensions.js";
 
 function getMockup(e, positionInfo) {
@@ -35,7 +35,7 @@ function getMockup(e, positionInfo) {
             tier: r.tier,
             index: r.index
         })),
-        guns: e.guns.map(function(gun) {
+        guns: e.guns.map((gun) => {
             return {
                 offset: rounder(gun.offset),
                 direction: rounder(gun.direction),
@@ -52,7 +52,7 @@ function getMockup(e, positionInfo) {
                 layer: gun.layer
             };
         }),
-        turrets: turretsAndProps.map(function(t) {
+        turrets: turretsAndProps.map((t) => {
             // Merge turrets and props for the entity images.
             const out = getMockup(t, {});
             out.sizeFactor = rounder(t.bound.size);
@@ -63,7 +63,7 @@ function getMockup(e, positionInfo) {
             out.isProp = t.isProp;
             return out;
         }),
-        props: e.props.map(function(p) {
+        props: e.props.map((p) => {
             const out = getMockup(p, {});
             out.sizeFactor = rounder(p.bound.size);
             out.offset = rounder(p.bound.offset);
@@ -79,7 +79,7 @@ function getMockup(e, positionInfo) {
 
 export function buildMockup(className, Manager) {
     try {
-        const type = Class[className];
+        const type = definitionMap.get(className);
         const mockup = new MockupEntity(Manager);
         mockup.set(className);
         mockup.className = className;
@@ -89,14 +89,14 @@ export function buildMockup(className, Manager) {
             position: getDimensions(mockup)
         };
         // Add the new data to the thing.
-        // TODO: Why nested reference?
+        // TODO: Why nested reference? or rather renaming these later may be necessary
         mockupMap.set(mockup.index, mockupData.size);
         mockupData.set(mockupData.size, getMockup(mockup, type.mockup.position));
     } catch (error) {
         error("[WARNING]: An error has occured during mockup loading:");
         error(`When attempting to generate mockup "${className}":`);
-        for (const i in Class[className]) {
-            error(`\t${i}: ${Class[className][i]}`);
+        for (const [key, definition] of definitionMap.entries()) {
+            error(`\t${key}: ${definition}`);
         }
         throw error;
     }

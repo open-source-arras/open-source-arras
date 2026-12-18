@@ -39,7 +39,7 @@ try {
     warn("Missing 'server/.env', using defaults. Copy or rename 'server/.env.example' to configure.", { cause: err });
 }
 
-if (require("./config.js").default_dev_token) {
+if (Config.default_dev_token) {
     process.env.DEVELOPER_AUTH_TOKEN ??= crypto.randomBytes(10).toString("hex");
 }
 
@@ -150,7 +150,7 @@ const server = createServer(async (req, res) => {
     // embedded instance instead of duplicating these endpoints here.
     if (PUBLIC_PATHS.has(pathname)) {
         if (webOnly) {
-            fetch(controlBase + req.url).then(async (response) => {
+            fetch(controlBaseUrl() + req.url).then(async (response) => {
                 res.writeHead(response.status, { "Content-Type": response.headers.get("content-type") || "application/json" });
                 res.end(Buffer.from(await response.arrayBuffer()));
             }, () => {
@@ -159,12 +159,12 @@ const server = createServer(async (req, res) => {
             });
             return;
         }
-        if (!global.controlHandle) {
+        if (!controlHandle) {
             res.writeHead(503);
             res.end("Control not ready");
             return;
         }
-        global.controlHandle.publicHandler(req, res);
+        controlHandle.publicHandler(req, res);
         return;
     }
 
@@ -343,7 +343,7 @@ async function startEmbeddedControl() {
     try {
         process.env.CONTROL_DEV_BUILD ??= Config.dev_build ? "1" : "0";
         process.env.CONTROL_ALLOW_ACAO ??= Config.allow_ACAO ? "1" : "0";
-        global.controlHandle = await startControl({
+        controlHandle = await startControl({
             server,
             panel: false,
             dataDir: process.env.CONTROL_DATA_DIR || join(dirname(), "../control/data"),

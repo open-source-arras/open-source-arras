@@ -1,10 +1,9 @@
 import { combineStats, skillSet, makeAuto, weaponMirror } from "../../facilitators.js";
 import { base } from "../../constants.js";
-import { swarm, machineGun, basic, pounder, launcher, sniper, rifle, crossbow, minigun, twin, spam } from "../../gunvals.js";
-import { Class } from "../../../../loaders/global.js";
+import * as g from "../../gunvals.js";
 
 // Sentries
-Class.sentry = {
+export const sentry = {
     PARENT: "genericTank",
     TYPE: "crasher",
     LABEL: "Sentry",
@@ -45,7 +44,7 @@ Class.sentry = {
     DRAW_HEALTH: true,
     GIVE_KILL_MESSAGE: true
 };
-Class.sentrySwarm = {
+export const sentrySwarm = {
     PARENT: "sentry",
     UPGRADE_LABEL: "Swarm Sentry",
     UPGRADE_COLOR: "pink",
@@ -53,33 +52,33 @@ Class.sentrySwarm = {
         {
             POSITION: [7, 14, 0.6, 7, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, { recoil: 1.15, range: 0.9 }]),
+                SHOOT_SETTINGS: combineStats([g.swarm, { recoil: 1.15, range: 0.9 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
         }
     ]
 };
-Class.sentryGun = makeAuto("sentry", "Sentry", {
+export const sentryGun = makeAuto(sentry, "Sentry", {
     type: "megaAutoTankGun",
     size: 12
 });
-Class.sentryGun.UPGRADE_LABEL = "Gun Sentry";
-Class.sentryTrap = makeAuto("sentry", "Sentry", {
+sentryGun.UPGRADE_LABEL = "Gun Sentry";
+export const sentryTrap = makeAuto(sentry, "Sentry", {
     type: "trapTurret",
     size: 12
 });
-Class.sentryTrap.UPGRADE_LABEL = "Trap Sentry";
-Class.sentrySwarmMinion = {
+sentryTrap.UPGRADE_LABEL = "Trap Sentry";
+export const sentrySwarmMinion = {
     PARENT: "drone",
     LABEL: "sentry",
     COLOR: "pink",
     UPGRADE_COLOR: "pink",
     DRAW_HEALTH: true,
     HAS_NO_RECOIL: true,
-    GUNS: Class.sentrySwarm.GUNS
+    GUNS: sentrySwarm.GUNS
 };
-Class.sentryGunMinion = {
+export const sentryGunMinion = {
     PARENT: "drone",
     LABEL: "sentry",
     COLOR: "pink",
@@ -88,10 +87,10 @@ Class.sentryGunMinion = {
     HAS_NO_RECOIL: true,
     TURRETS: [{
         POSITION: [12, 0, 0, 0, 360, 1],
-        TYPE: ["megaAutoTankGun", {GUN_STAT_SCALE: {health: 0.8}}]
+        TYPE: ["megaAutoTankGun", { GUN_STAT_SCALE: { health: 0.8 } }]
     }]
 };
-Class.sentryTrapMinion = {
+export const sentryTrapMinion = {
     PARENT: "drone",
     LABEL: "sentry",
     COLOR: "pink",
@@ -105,7 +104,7 @@ Class.sentryTrapMinion = {
 };
 
 // Shiny Sentries
-Class.shinySentry = {
+export const shinySentry = {
     PARENT: "sentry",
     COLOR: "lime",
     UPGRADE_COLOR: "lime",
@@ -117,7 +116,7 @@ Class.shinySentry = {
         HEALTH: 0.6 * base.HEALTH
     }
 };
-Class.shinySentrySwarm = {
+export const shinySentrySwarm = {
     PARENT: "shinySentry",
     UPGRADE_LABEL: "Shiny Swarm Sentry",
     UPGRADE_COLOR: "lime",
@@ -125,26 +124,26 @@ Class.shinySentrySwarm = {
         {
             POSITION: [6, 11, 1.3, 7, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([swarm, { recoil: 1.15 }, machineGun, { reload: 0.25 }]),
+                SHOOT_SETTINGS: combineStats([g.swarm, { recoil: 1.15 }, g.machineGun, { reload: 0.25 }]),
                 TYPE: "swarm",
                 STAT_CALCULATOR: "swarm"
             }
         }
     ]
 };
-Class.shinySentryGun = makeAuto("shinySentry", "Sentry", {
+export const shinySentryGun = makeAuto(shinySentry, "Sentry", {
     type: "artilleryTurret",
     size: 12
 });
-Class.shinySentryGun.UPGRADE_LABEL = "Shiny Gun Sentry";
-Class.shinySentryTrap = makeAuto("shinySentry", "Sentry", {
+shinySentryGun.UPGRADE_LABEL = "Shiny Gun Sentry";
+export const shinySentryTrap = makeAuto(shinySentry, "Sentry", {
     type: "barricadeTurret",
     size: 12
 });
-Class.shinySentryTrap.UPGRADE_LABEL = "Shiny Trap Sentry";
+shinySentryTrap.UPGRADE_LABEL = "Shiny Trap Sentry";
 
 // Sentinels
-Class.sentinel = {
+export const sentinel = {
     PARENT: "genericTank",
     TYPE: "crasher",
     LABEL: "Sentinel",
@@ -181,7 +180,7 @@ Class.sentinel = {
     FACING_TYPE: "smoothToTarget",
     HITS_OWN_TYPE: "hard"
 };
-Class.sentinelLauncher = {
+export const sentinelLauncher = {
     PARENT: "sentinel",
     UPGRADE_LABEL: "Missile Sentinel",
     UPGRADE_COLOR: "purple",
@@ -189,7 +188,7 @@ Class.sentinelLauncher = {
         {
             POSITION: [3, 12.45, -1.35, 17.2, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pounder, launcher]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.launcher]),
                 TYPE: "sentinelMissile",
                 NO_LIMITATIONS: true
             }
@@ -200,7 +199,7 @@ Class.sentinelLauncher = {
         }
     ]
 };
-Class.sentinelCrossbow = {
+export const sentinelCrossbow = {
     PARENT: "sentinel",
     UPGRADE_LABEL: "Crossbow Sentinel",
     UPGRADE_COLOR: "purple",
@@ -208,40 +207,40 @@ Class.sentinelCrossbow = {
         {
             POSITION: [15, 2.5, 1, 0, 3.5, 35 / 2, 2 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, { speed: 0.7, maxSpeed: 0.7 }, crossbow, { recoil: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, { speed: 0.7, maxSpeed: 0.7 }, g.crossbow, { recoil: 0.5 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [15, 2.5, 1, 0, -3.5, -35 / 2, 2 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, { speed: 0.7, maxSpeed: 0.7 }, crossbow, { recoil: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, { speed: 0.7, maxSpeed: 0.7 }, g.crossbow, { recoil: 0.5 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [20, 3.5, 1, 0, 4, 0, 1 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, { speed: 0.7, maxSpeed: 0.7 }, crossbow, { recoil: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, { speed: 0.7, maxSpeed: 0.7 }, g.crossbow, { recoil: 0.5 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [20, 3.5, 1, 0, -4, 0, 1 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, { speed: 0.7, maxSpeed: 0.7 }, crossbow, { recoil: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, { speed: 0.7, maxSpeed: 0.7 }, g.crossbow, { recoil: 0.5 }]),
                 TYPE: "bullet"
             }
         },
         {
             POSITION: [24, 7, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, sniper, rifle, { speed: 0.7, maxSpeed: 0.7, reload: 2, recoil: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, { speed: 0.7, maxSpeed: 0.7, reload: 2, recoil: 0.5 }]),
                 TYPE: "bullet"
             }
         }
     ]
 };
-Class.sentinelMinigun = {
+export const sentinelMinigun = {
     PARENT: "sentinel",
     UPGRADE_LABEL: "Minigun Sentinel",
     UPGRADE_COLOR: "purple",
@@ -249,43 +248,43 @@ Class.sentinelMinigun = {
         {
             POSITION: [16, 7.5, 1, 0, 4.5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, twin, spam, spam]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, g.twin, g.spam, g.spam]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [11.5, 7.5, -1.33, 1, 4.5, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, twin, spam, spam]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, g.twin, g.spam, g.spam]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [16, 7.5, 1, 0, -4.5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, twin, spam, spam]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, g.twin, g.spam, g.spam]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [11.5, 7.5, -1.33, 1, -4.5, 0, 0.5],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, twin, spam, spam]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, g.twin, g.spam, g.spam]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [22.5, 9, 1, 0, 0, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, twin, spam, spam]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, g.twin, g.spam, g.spam]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [20.4, 9, 1, 0, 0, 0, 1 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, twin, spam, spam]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, g.twin, g.spam, g.spam]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [18.3, 9, 1, 0, 0, 0, 2 / 3],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, minigun, twin, spam, spam]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, g.twin, g.spam, g.spam]),
                 TYPE: "bullet"
             }
         }
@@ -293,7 +292,7 @@ Class.sentinelMinigun = {
 };
 
 // Sentinels (Arms Race)
-Class.sentinelSwarm = {
+export const sentinelSwarm = {
     PARENT: "sentry",
     LABEL: "Sentinel",
     UPGRADE_LABEL: "Swarm Sentinel",
@@ -301,19 +300,19 @@ Class.sentinelSwarm = {
     GUNS: weaponMirror({
         POSITION: [7, 10, 0.6, 7, 5.5, 180, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([swarm, { recoil: 1.15, range: 0.9 }]),
+            SHOOT_SETTINGS: combineStats([g.swarm, { recoil: 1.15, range: 0.9 }]),
             TYPE: "swarm",
             STAT_CALCULATOR: "swarm"
         }
-    }, {delayIncrement: 0.5})
+    }, { delayIncrement: 0.5 })
 };
-Class.sentinelGun = makeAuto("sentry", "Sentinel", {
+export const sentinelGun = makeAuto(sentry, "Sentinel", {
     type: "ultraAutoTankGun",
     size: 12
 });
-Class.sentinelGun.UPGRADE_LABEL = "Gun Sentinel";
-Class.sentinelTrap = makeAuto("sentry", "Sentinel", {
+sentinelGun.UPGRADE_LABEL = "Gun Sentinel";
+export const sentinelTrap = makeAuto(sentry, "Sentinel", {
     type: "megaTrapTurret",
     size: 12
 });
-Class.sentinelTrap.UPGRADE_LABEL = "Trap Sentinel";
+sentinelTrap.UPGRADE_LABEL = "Trap Sentinel";
