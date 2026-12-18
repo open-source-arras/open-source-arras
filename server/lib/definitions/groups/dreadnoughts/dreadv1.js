@@ -1,8 +1,7 @@
 import { combineStats, makeAuto, weaponArray, makeTurret } from "../../facilitators.js";
 import { smshskl, base } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { forcePush } from "../../../util.js";
-import { ensureIsClass, TEAM_ROOM } from "../../../../loaders/global.js";
+import { TEAM_ROOM } from "../../../../loaders/global.js";
 import * as generics from "../generics.js";
 
 const dreadnoughtBody = {
@@ -57,6 +56,7 @@ const dreadv1Trap = {
 };
 
 // Set the below variable to true to disable the level requirements for upgrading.
+// TODO: Make convar
 const free_upgrades = true;
 
 // Map elements
@@ -78,26 +78,31 @@ function portalRings(color = "#1c3766") {
     ];
 }
 export const portalRing1_dreadsV1 = {
+    REFERENCE_KEY: "portalRing1_dreadsV1",
     SHAPE: "M -1 0 A 1 1 90 0 0 1 0 L 0.7 0 A 0.7 0.7 90 0 1 -0.7 0 Z M -1 0 A 1 1 90 0 1 1 0 L 0.7 0 A 0.7 0.7 90 0 0 -0.7 0 Z",
     COLOR: "#1c3766",
     BORDERLESS: true
 };
 export const portalRing2_dreadsV1 = {
+    REFERENCE_KEY: "portalRing2_dreadsV1",
     SHAPE: "M -0.707 0.707 A 1 1 0 0 1 -0.707 -0.707 A 1 1.225 0 0 0 -0.707 0.707 Z",
     COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: 16, SATURATION_SHIFT: 0.7 },
     BORDERLESS: true
 };
 export const portalRing3_dreadsV1 = {
+    REFERENCE_KEY: "portalRing3_dreadsV1",
     SHAPE: "M -0.5 0.866 A 1 1 0 0 1 -0.5 -0.866 A 1 1.1 0 0 0 -0.5 0.866 Z",
     COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: -6, SATURATION_SHIFT: 1.1 },
     BORDERLESS: true
 };
 export const portalRing4_dreadsV1 = {
+    REFERENCE_KEY: "portalRing4_dreadsV1",
     SHAPE: "M -0.92 0 A 0.92 0.92 90 0 0 0.92 0 L 0.84 0 A 0.84 0.84 90 0 1 -0.84 0 Z M -0.92 0 A 0.92 0.92 90 0 1 0.92 0 L 0.84 0 A 0.84 0.84 90 0 0 -0.84 0 Z",
     COLOR: { BASE: "#1c3766", BRIGHTNESS_SHIFT: 7, SATURATION_SHIFT: 0.9 },
     BORDERLESS: true
 };
 export const portal_dreadsV1 = {
+    REFERENCE_KEY: "portal_dreadsV1",
     LABEL: "",
     TYPE: "portal",
     BODY: {
@@ -121,6 +126,7 @@ export const portal_dreadsV1 = {
     INTANGIBLE: true
 };
 export const spikyPortalSpikes_dreadsV1 = {
+    REFERENCE_KEY: "spikyPortalSpikes_dreadsV1",
     SHAPE: "",
     INDEPENDENT: true,
     FACING_TYPE: ["spin", { speed: 0.07 }],
@@ -130,12 +136,14 @@ export const spikyPortalSpikes_dreadsV1 = {
     }, 5)
 };
 export const spikyPortalBumps_dreadsV1 = {
+    REFERENCE_KEY: "spikyPortalBumps_dreadsV1",
     SHAPE: "M 1 0 L 0.666 0.216 L 0.566 0.41 L 0.41 0.566 L 0.309 0.951 L 0 0.7 L -0.215 0.665 L -0.412 0.565 L -0.809 0.588 L -0.666 0.217 L -0.699 0.001 L -0.664 -0.217 L -0.809 -0.588 L -0.412 -0.566 L -0.217 -0.664 L 0.001 -0.699 L 0.309 -0.951 L 0.411 -0.567 L 0.565 -0.412 L 0.665 -0.215 Z",
     COLOR: "veryLightGrey",
     INDEPENDENT: true,
     FACING_TYPE: ["spin", { speed: 0.12 }]
 };
 export const spikyPortal_dreadsV1 = {
+    REFERENCE_KEY: "spikyPortal_dreadsV1",
     PARENT: "portal_dreadsV1",
     TURRETS: [
         {
@@ -155,6 +163,7 @@ export const spikyPortal_dreadsV1 = {
     ]
 };
 export const bluePortal_dreadsV1 = {
+    REFERENCE_KEY: "bluePortal_dreadsV1",
     PARENT: "portal_dreadsV1",
     PROPS: [
         {
@@ -165,6 +174,7 @@ export const bluePortal_dreadsV1 = {
     ]
 };
 export const greenPortal_dreadsV1 = {
+    REFERENCE_KEY: "greenPortal_dreadsV1",
     PARENT: "portal_dreadsV1",
     PROPS: [
         {
@@ -177,6 +187,7 @@ export const greenPortal_dreadsV1 = {
 
 // Misc
 export const genericDreadnought1 = {
+    REFERENCE_KEY: "genericDreadnought1",
     PARENT: "genericTank",
     BODY: dreadnoughtBody,
     SHAPE: 6,
@@ -201,6 +212,7 @@ export const dreadv1BodyTurret = makeTurret({
     }]
 }, { limitFov: true, fov: 0.8, independent: true, label: "Turret", extraStats: [] });
 export const medicareTurret = {
+    REFERENCE_KEY: "medicareTurret",
     PARENT: "genericTank",
     LABEL: "Turret",
     FACING_TYPE: ["spin", { speed: 0.04 }],
@@ -224,6 +236,7 @@ export const medicareTurret = {
     }]
 };
 export const medicaidTurret = {
+    REFERENCE_KEY: "medicaidTurret",
     PARENT: "genericTank",
     LABEL: "Turret",
     FACING_TYPE: ["spin", { speed: 0.04 }],
@@ -251,6 +264,7 @@ turretedTrap.BODY.RECOIL_MULTIPLIER = 0;
 
 // T0
 export const dreadnought_dreadsV1 = {
+    REFERENCE_KEY: "dreadnought_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Dreadnought",
     //UPGRADE_LABEL: "Dreads V1",
@@ -259,6 +273,7 @@ export const dreadnought_dreadsV1 = {
 
 // T1
 export const sword_dreadsV1 = {
+    REFERENCE_KEY: "sword_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Sword",
     UPGRADE_TOOLTIP: "Snipers",
@@ -272,6 +287,7 @@ export const sword_dreadsV1 = {
 };
 
 export const pacifier_dreadsV1 = {
+    REFERENCE_KEY: "pacifier_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Pacifier",
     UPGRADE_TOOLTIP: "Bullet Spam",
@@ -285,6 +301,7 @@ export const pacifier_dreadsV1 = {
 };
 
 export const invader_dreadsV1 = {
+    REFERENCE_KEY: "invader_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Invader",
     UPGRADE_TOOLTIP: "Drones",
@@ -303,6 +320,7 @@ export const invader_dreadsV1 = {
 };
 
 export const centaur_dreadsV1 = {
+    REFERENCE_KEY: "centaur_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Centaur",
     UPGRADE_TOOLTIP: "Thrown Traps",
@@ -321,6 +339,7 @@ export const centaur_dreadsV1 = {
 };
 
 export const automation_dreadsV1 = {
+    REFERENCE_KEY: "automation_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Automation",
     UPGRADE_TOOLTIP: "Auto Turrets",
@@ -337,6 +356,7 @@ export const automation_dreadsV1 = {
 };
 
 export const juggernaut_dreadsV1 = {
+    REFERENCE_KEY: "juggernaut_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Juggernaut",
     UPGRADE_TOOLTIP: "Health Buff",
@@ -352,6 +372,7 @@ export const juggernaut_dreadsV1 = {
     }]
 };
 export const medicare_dreadsV1 = {
+    REFERENCE_KEY: "medicare_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Medicare",
     UPGRADE_TOOLTIP: "Healing",
@@ -363,6 +384,7 @@ export const medicare_dreadsV1 = {
 
 // T2
 export const sabre_dreadsV1 = {
+    REFERENCE_KEY: "sabre_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Sabre",
     UPGRADE_TOOLTIP: "Assassins",
@@ -379,6 +401,7 @@ export const sabre_dreadsV1 = {
     ], 3)
 };
 export const gladius_dreadsV1 = {
+    REFERENCE_KEY: "gladius_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Gladius",
     UPGRADE_TOOLTIP: "Rifles",
@@ -396,6 +419,7 @@ export const gladius_dreadsV1 = {
 };
 
 export const appeaser_dreadsV1 = {
+    REFERENCE_KEY: "appeaser_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Appeaser",
     UPGRADE_TOOLTIP: "Machine Guns",
@@ -416,6 +440,7 @@ export const appeaser_dreadsV1 = {
     ], 3)
 };
 export const peacekeeper_dreadsV1 = {
+    REFERENCE_KEY: "peacekeeper_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Peacekeeper",
     UPGRADE_TOOLTIP: "Heavy Bullets",
@@ -428,6 +453,7 @@ export const peacekeeper_dreadsV1 = {
     }, 3)
 };
 export const diplomat_dreadsV1 = {
+    REFERENCE_KEY: "diplomat_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Diplomat",
     UPGRADE_TOOLTIP: "Triplets",
@@ -455,6 +481,7 @@ export const diplomat_dreadsV1 = {
 };
 
 export const inquisitor_dreadsV1 = {
+    REFERENCE_KEY: "inquisitor_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Inquisitor",
     UPGRADE_TOOLTIP: "Drones",
@@ -472,6 +499,7 @@ export const inquisitor_dreadsV1 = {
     }, 3)
 };
 export const assailant_dreadsV1 = {
+    REFERENCE_KEY: "assailant_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Assailant",
     UPGRADE_TOOLTIP: "Minions",
@@ -495,6 +523,7 @@ export const assailant_dreadsV1 = {
     ], 3)
 };
 export const infiltrator_dreadsV1 = {
+    REFERENCE_KEY: "infiltrator_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Infiltrator",
     UPGRADE_TOOLTIP: "Swarms",
@@ -525,6 +554,7 @@ export const infiltrator_dreadsV1 = {
 };
 
 export const cerberus_dreadsV1 = {
+    REFERENCE_KEY: "cerberus_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Cerberus",
     UPGRADE_TOOLTIP: "Thrown Trap Spam",
@@ -560,6 +590,7 @@ export const cerberus_dreadsV1 = {
     ], 3)
 };
 export const minotaur_dreadsV1 = {
+    REFERENCE_KEY: "minotaur_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Minotaur",
     UPGRADE_TOOLTIP: "\"Set\" Traps",
@@ -577,6 +608,7 @@ export const minotaur_dreadsV1 = {
     ], 3)
 };
 export const siren_dreadsV1 = {
+    REFERENCE_KEY: "siren_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Siren",
     UPGRADE_TOOLTIP: "Auto-Thrown Traps",
@@ -596,6 +628,7 @@ export const siren_dreadsV1 = {
 };
 
 export const mechanism_dreadsV1 = {
+    REFERENCE_KEY: "mechanism_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Mechanism",
     UPGRADE_TOOLTIP: "Auto Turrets",
@@ -612,6 +645,7 @@ export const mechanism_dreadsV1 = {
 };
 
 export const behemoth_dreadsV1 = {
+    REFERENCE_KEY: "behemoth_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Behemoth",
     UPGRADE_TOOLTIP: "Health Buff",
@@ -627,6 +661,7 @@ export const behemoth_dreadsV1 = {
     }]
 };
 export const medicaid_dreadsV1 = {
+    REFERENCE_KEY: "medicaid_dreadsV1",
     PARENT: "genericDreadnought1",
     LABEL: "Medicaid",
     UPGRADE_TOOLTIP: "Healing",
@@ -644,59 +679,52 @@ if (free_upgrades) {
     tier2 = 0;
 }
 
-
 dreadnought_dreadsV1[`UPGRADES_TIER_${tier1}`] = ["sword", "pacifier", "invader", "centaur"].map((x) => `${x}_dreadsV1`);
-sword_dreadsV1.UPGRADE_M1 = ["sabre", "gladius"].map((x) => `${x}_dreadsV1`);
-pacifier_dreadsV1.UPGRADE_M1 = ["appeaser", "peacekeeper", "diplomat"].map((x) => `${x}_dreadsV1`);
-invader_dreadsV1.UPGRADE_M1 = ["inquisitor", "assailant", "infiltrator"].map((x) => `${x}_dreadsV1`);
-centaur_dreadsV1.UPGRADE_M1 = ["cerberus", "minotaur", "siren"].map((x) => `${x}_dreadsV1`);
-automation_dreadsV1.UPGRADE_M1 = ["mechanism"].map((x) => `${x}_dreadsV1`);
-juggernaut_dreadsV1.UPGRADE_M1 = ["behemoth"].map((x) => `${x}_dreadsV1`);
-medicare_dreadsV1.UPGRADE_M1 = ["medicaid"].map((x) => `${x}_dreadsV1`);
-
-const t1Bodies = ["sword", "pacifier", "invader", "centaur", "medicare", "automation", "juggernaut"].map((x) => `${x}_dreadsV1`);
+sword_dreadsV1.UPGRADE_M1 = [sabre_dreadsV1, gladius_dreadsV1];
+pacifier_dreadsV1.UPGRADE_M1 = [appeaser_dreadsV1, peacekeeper_dreadsV1, diplomat_dreadsV1];
+invader_dreadsV1.UPGRADE_M1 = [inquisitor_dreadsV1, assailant_dreadsV1, infiltrator_dreadsV1];
+centaur_dreadsV1.UPGRADE_M1 = [cerberus_dreadsV1, minotaur_dreadsV1, siren_dreadsV1];
+automation_dreadsV1.UPGRADE_M1 = [mechanism_dreadsV1];
+juggernaut_dreadsV1.UPGRADE_M1 = [behemoth_dreadsV1];
+medicare_dreadsV1.UPGRADE_M1 = [medicaid_dreadsV1];
 
 function mergeDreads(dread1, dread2, sourceDread, tier) {
-    const dread1Name = dread1;
-    const dread2Name = dread2;
-
-    dread1 = ensureIsClass(dread1);
-    dread2 = ensureIsClass(dread2);
-
     const GUNS = [];
     const TURRETS = [];
     const BODY = structuredClone(dreadnoughtBody);
     let LABEL = `${dread1.LABEL}-${dread2.LABEL}`;
     let UPGRADE_TOOLTIP = `${dread1.UPGRADE_TOOLTIP ?? ""} + ${dread2.UPGRADE_TOOLTIP ?? ""}`;
 
-    // Label it
     if (dread1.LABEL == dread2.LABEL) {
         LABEL = `${dread1.LABEL} II`;
     }
+
     if (dread1.UPGRADE_TOOLTIP == dread2.UPGRADE_TOOLTIP) {
         UPGRADE_TOOLTIP = dread1.UPGRADE_TOOLTIP;
     }
 
-    // Guns
     if (dread1.GUNS) {
         GUNS.push(...dread1.GUNS);
     }
-    for (const g in dread2.GUNS) {
-        const POSITION = structuredClone(dread2.GUNS[g].POSITION);
-        const PROPERTIES = dread2.GUNS[g].PROPERTIES;
-        POSITION[5] += 60;
+    for (const gun of structuredClone(dread2.GUNS)) {
+        const POSITION = gun.POSITION;
+        const PROPERTIES = gun.PROPERTIES;
+        if (Array.isArray(POSITION)) {
+            POSITION[5] += 60;
+        } else {
+            POSITION.ANGLE += 60;
+        }
         GUNS.push({ POSITION, PROPERTIES });
     }
 
-    // Turrets
     if (dread1.TURRETS) {
         TURRETS.push(...dread1.TURRETS);
     }
+
     if (dread2.TURRETS) {
         TURRETS.push(...dread2.TURRETS);
     }
 
-    // Body
     if (dread1.BODY) {
         for (const m in dread1.BODY) {
             BODY[m] += (dread1.BODY[m] - dreadnoughtBody[m]) / 2;
@@ -708,11 +736,8 @@ function mergeDreads(dread1, dread2, sourceDread, tier) {
         }
     }
 
-    // Definition name
-    const definitionName = dread1Name + dread2Name;
-
-    // Save definition to Class
-    Class[definitionName] = {
+    const definitionName = dread1.REFERENCE_KEY + dread2.REFERENCE_KEY;
+    const definition = {
         PARENT: "genericDreadnought1",
         BODY,
         LABEL,
@@ -721,25 +746,22 @@ function mergeDreads(dread1, dread2, sourceDread, tier) {
         TURRETS
     };
 
-    // Save upgrade to previous dread
-    const upgradeLevel = `UPGRADES_TIER_${[undefined, tier1, tier2][tier]}`;
-    forcePush(Class[sourceDread], upgradeLevel, definitionName);
+    console.log(`export const ${definitionName} = ${JSON.stringify(definition, undefined, 4)};`);
+    console.log(`forcePush(${sourceDread.REFERENCE_KEY}, "UPGRADES_TIER_${[undefined, tier1, tier2][tier]}", "${definitionName}");`);
 
-    // Generate new dreads recursively
     if (!dread1.UPGRADE_M1 || !dread2.UPGRADE_M1) {
         return;
     }
 
     for (const upgrade1 of dread1.UPGRADE_M1) {
         for (const upgrade2 of dread2.UPGRADE_M1) {
-            mergeDreads(upgrade1, upgrade2, definitionName, tier + 1);
+            mergeDreads(upgrade1, upgrade2, definition, tier + 1);
         }
     }
 }
 
-// Initiate dread merge
-for (const branch1 of dreadnought_dreadsV1[`UPGRADES_TIER_${tier1}`]) {
-    for (const branch2 of t1Bodies) {
+for (const branch1 of [sword_dreadsV1, pacifier_dreadsV1, invader_dreadsV1, centaur_dreadsV1]) {
+    for (const branch2 of [sword_dreadsV1, pacifier_dreadsV1, invader_dreadsV1, centaur_dreadsV1, medicare_dreadsV1, automation_dreadsV1, juggernaut_dreadsV1]) {
         mergeDreads(branch1, branch2, branch1, 1);
     }
 }

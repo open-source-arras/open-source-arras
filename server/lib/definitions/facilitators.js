@@ -6,17 +6,18 @@ import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./cons
 import * as g from "./gunvals.js";
 import * as generics from "./groups/generics.js";
 import * as projectiles from "./groups/projectiles.js";
+
 const skcnv = {
-    atk: 6,
-    spd: 4,
-    dam: 3,
-    shi: 5,
-    str: 2,
-    mob: 9,
     rld: 0,
     pen: 1,
+    str: 2,
+    dam: 3,
+    spd: 4,
+    shi: 5,
+    atk: 6,
+    hlt: 7,
     rgn: 8,
-    hlt: 7
+    mob: 9
 };
 
 /** structuredClone wrapper that removes upgrade tiers and fixes some references to other types */
@@ -133,7 +134,8 @@ export function setBuild(build) {
 export function skillSet(args) {
     const skills = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     for (const s in args) {
-        if (!Object.prototype.hasOwnProperty.call(args, s)) {
+        const i = skcnv[s];
+        if (i === undefined) {
             continue;
         }
         skills[skcnv[s]] = Math.round(Config.skill_cap * args[s]);
