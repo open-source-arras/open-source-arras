@@ -926,7 +926,9 @@ export const crowbar = {
 };
 cruiserdrive.UPGRADES_TIER_4 = ["carrierdrive", "battledrive", "fortdrive", "autoCruiserdrive", "prescriber", "productiondrive", "helipad", "baltimoredrive", "moseydrive"];
 deviation.UPGRADES_TIER_4 = ["autoDeviation", "anomaly", "sire", "deviationdrive", "overmach", "contradictor"];
-export const directorstorm = makeStorm(tanks.director);
+const { output: makeStorm_directorstorm, makeStormProjectile: makeStorm_stormAutoDrone } = makeStorm(tanks.director);
+export const directorstorm = makeStorm_directorstorm;
+export const stormAutoDrone = makeStorm_stormAutoDrone;
 directorstorm.UPGRADES_TIER_4 = ["vortex_AR", "overstorm", "spawnerstorm", "autoDirectorstorm", "honchostorm"/*, "downpourer"*/, "doperstorm"];
 doperdrive.UPGRADES_TIER_4 = ["briskerdrive", "doperstorm", "dopeseerdrive", "moseydrive", "dosedrive", "issuerdrive", "junkiedrive", "autoDoperdrive"];
 export const dopeseer = {
@@ -3504,7 +3506,7 @@ export const doctor = {
         }
     ]
 };
-export const doperstorm = makeStorm(doper);
+export const doperstorm = makeStorm(doper).output;
 export const doubleCorvette = makeFlank({
     PARENT: "genericTank",
     LABEL: "Corvette",
@@ -4383,7 +4385,7 @@ export const hipwatch = {
         }
     }, 2)
 };
-export const honchostorm = makeStorm(honcho);
+export const honchostorm = makeStorm(honcho).output;
 export const injection = {
     PARENT: "genericHealer",
     LABEL: "Injection",
@@ -4656,7 +4658,7 @@ export const overdoubleGunner = makeOver({
 }, "Overdouble Gunner", { angle: 90, renderBehind: true });
 export const overdoubleTwin = makeOver(tanks.doubleTwin, "Overdouble Twin", { angle: 90, renderBehind: true });
 export const overnailer = makeOver(tanks.nailgun, "Overnailer");
-export const overstorm = makeStorm(tanks.overseer, "Overstorm");
+export const overstorm = makeStorm(tanks.overseer, "Overstorm").output;
 export const parasite = {
     PARENT: "genericTank",
     LABEL: "Parasite",
@@ -5093,7 +5095,9 @@ export const skewnDouble = {
         }, { delayIncrement: 0.5 }), 2)
     ]
 };
-export const spawnerstorm = makeStorm(tanks.spawner, "Spawnerstorm", "minion");
+const { output: makeStorm_spawnerstorm, makeStormProjectile: makeStorm_stormAutoMinion } = makeStorm(tanks.spawner, "Spawnerstorm", "minion");
+export const spawnerstorm = makeStorm_spawnerstorm;
+export const stormAutoMinion = makeStorm_stormAutoMinion;
 export const splitDouble = makeFlank(splitShot, 2, "Split Double", { extraStats: [g.doubleTwin] });
 export const superintendent = {
     PARENT: "genericTank",
