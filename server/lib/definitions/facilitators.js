@@ -81,7 +81,7 @@ for (let i = 3; i < 17; i++) {
 // Stat Modifiers
 export function combineStats(stats) {
     try {
-    // Build a blank array of the appropiate length
+        // Build a blank array of the appropiate length
         const data = {
             reload: 1,
             recoil: 1,
@@ -200,7 +200,7 @@ export function makePresent(bodyColor, wrapColor) {
         DRAW_HEALTH: true,
         PROPS: [
             {
-                TYPE: ["healerHat", {COLOR: wrapColor}],
+                TYPE: ["healerHat", { COLOR: wrapColor }],
                 POSITION: {
                     SIZE: 19.5,
                     LAYER: 1
@@ -343,7 +343,7 @@ export function weaponStack(weapons, count, options = {}) {
 export function attachTank(baseType, attachType, name, options = {}) {
     const angle = options.angle ??= 0;
 
-    const baseProperties = {...Class[baseType]};
+    const baseProperties = { ...Class[baseType] };
     for (const key of Object.keys(baseProperties)) {
         if (/^UPGRADES_TIER_\d+$/.test(key)) {
             delete baseProperties[key];
@@ -453,7 +453,7 @@ export function makeBattle(type, name = -1, options = {}) {
     const spawners = [];
     const guidedSpawnerProperties = {
         SHOOT_SETTINGS: combineStats([swarm, battleship, ...stats]),
-        TYPE: ["swarm", {INDEPENDENT: independent}],
+        TYPE: ["swarm", { INDEPENDENT: independent }],
         STAT_CALCULATOR: "swarm",
         LABEL: "Guided"
     };
@@ -474,7 +474,7 @@ export function makeBattle(type, name = -1, options = {}) {
                 ANGLE: 180
             },
             PROPERTIES: autoSpawnerProperties
-        }, {delayIncrement: 0.5}));
+        }, { delayIncrement: 0.5 }));
     }
     for (let i = 2; i <= (count - count % 2); i += 2) {
         spawners.push(
@@ -488,7 +488,7 @@ export function makeBattle(type, name = -1, options = {}) {
                     ANGLE: 180 - angle * i / 2
                 },
                 PROPERTIES: guidedSpawnerProperties
-            }, {delayIncrement: 0.5}),
+            }, { delayIncrement: 0.5 }),
             ...weaponMirror({
                 POSITION: {
                     LENGTH: 9,
@@ -499,7 +499,7 @@ export function makeBattle(type, name = -1, options = {}) {
                     ANGLE: 180 + angle * i / 2
                 },
                 PROPERTIES: autoSpawnerProperties
-            }, {delayIncrement: 0.5})
+            }, { delayIncrement: 0.5 })
         );
     }
     if (options.renderBehind) {
@@ -637,7 +637,7 @@ export function makeBird(type, name = -1, options = {}) {
             gun.PROPERTIES.ALT_FIRE = true;
             // Nerf front barrels
             if (gun.PROPERTIES.SHOOT_SETTINGS) {
-                gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, flankGuard, triAngle, triAngleFront, {recoil: frontRecoilFactor}]);
+                gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, flankGuard, triAngle, triAngleFront, { recoil: frontRecoilFactor }]);
             }
         }
     }
@@ -671,7 +671,7 @@ export function makeCap(type, name = -1, options = {}) {
     const spawners = [];
     const spawnerProperties = {
         SHOOT_SETTINGS: combineStats([minion, spawner]),
-        TYPE: ["minion", {INDEPENDENT: independent}],
+        TYPE: ["minion", { INDEPENDENT: independent }],
         STAT_CALCULATOR: "drone",
         AUTOFIRE: true,
         SYNCS_SKILLS: true,
@@ -685,8 +685,7 @@ export function makeCap(type, name = -1, options = {}) {
                 X: 10.5,
                 ANGLE: 180
             }
-        },
-        {
+        }, {
             POSITION: {
                 LENGTH: 1,
                 WIDTH: 11 + widthOffset,
@@ -694,8 +693,7 @@ export function makeCap(type, name = -1, options = {}) {
                 ANGLE: 180
             },
             PROPERTIES: spawnerProperties
-        },
-        {
+        }, {
             POSITION: {
                 LENGTH: 11.5,
                 WIDTH: 11 + widthOffset,
@@ -745,14 +743,14 @@ export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
     const output = dereference(type);
 
     const hat = projectile === "swarm" || projectile === "tinyMinion" || options.forceTriangleHat ? {
-        TYPE: ["triangleHat", {COLOR: "grey"}],
+        TYPE: ["triangleHat", { COLOR: "grey" }],
         POSITION: {
             SIZE: 8,
             ANGLE: 180,
             LAYER: 1
         }
     } : {
-        TYPE: ["squareHat", {COLOR: "grey"}],
+        TYPE: ["squareHat", { COLOR: "grey" }],
         POSITION: {
             SIZE: 9,
             LAYER: 1
@@ -773,7 +771,7 @@ export function makeDrive(type, name = -1, projectile = "drone", options = {}) {
         const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeDrive`;
 
         if (!Class[autoProjectile]) {
-            Class[autoProjectile] = makeAuto(projectile, `Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, {type: "droneAutoTurret", size: 9});
+            Class[autoProjectile] = makeAuto(projectile, `Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "droneAutoTurret", size: 9 });
         }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
@@ -809,7 +807,7 @@ export function makeFlank(type, count, name = -1, options = {}) {
             }
         }
     }
-    output.GUNS = weaponArray(output.GUNS, count ?? 3, {delayIncrement: options.delayIncrement ?? 0, delayOverflow: options.delayOverflow ?? false, startAngle: options.startAngle ?? 0});
+    output.GUNS = weaponArray(output.GUNS, count ?? 3, { delayIncrement: options.delayIncrement ?? 0, delayOverflow: options.delayOverflow ?? false, startAngle: options.startAngle ?? 0 });
     output.LABEL = name == -1 ? type.LABEL : name;
     output.DANGER = options.danger ??= 6;
     output.HAS_NO_RECOIL = options.noRecoil ??= false;
@@ -834,7 +832,7 @@ export function makeFore(type, name = -1, options = {}) {
 
     const driveHat = [
         {
-            TYPE: ["squareHat", {COLOR: "grey"}],
+            TYPE: ["squareHat", { COLOR: "grey" }],
             POSITION: {
                 SIZE: 9,
                 LAYER: 1
@@ -844,7 +842,7 @@ export function makeFore(type, name = -1, options = {}) {
     const spawners = [];
     const spawnerProperties = {
         SHOOT_SETTINGS: combineStats([drone, honcho, ...stats]),
-        TYPE: [droneType, {INDEPENDENT: independent}],
+        TYPE: [droneType, { INDEPENDENT: independent }],
         AUTOFIRE: true,
         SYNCS_SKILLS: true,
         STAT_CALCULATOR: "drone",
@@ -876,8 +874,7 @@ export function makeFore(type, name = -1, options = {}) {
                 ...spawnerProperties,
                 MAX_CHILDREN: maxChildren + 1
             }
-        },
-        {
+        }, {
             POSITION: {
                 LENGTH: 12 + heightOffset,
                 WIDTH: 14 + widthOffset,
@@ -949,7 +946,7 @@ export function makeGuard(type, name = -1, options = {}) {
     // Add two more if we're making a Tri-Guard
     if (options.triple) {
         trapper.GUNS.push(
-            ...weaponArray(trapper.GUNS, 2, {startAngle: 90})
+            ...weaponArray(trapper.GUNS, 2, { startAngle: 90 })
         );
     }
 
@@ -974,7 +971,7 @@ export function makeGuard(type, name = -1, options = {}) {
     output.STAT_NAMES = statnames.mixed;
     return output;
 }
-export function makeGunner(type, name = -1, options  = {}) {
+export function makeGunner(type, name = -1, options = {}) {
     type = ensureIsClass(type);
     const output = dereference(type);
 
@@ -988,10 +985,10 @@ export function makeGunner(type, name = -1, options  = {}) {
                 ANGLE: 180
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, {recoil: 4}, {recoil: 1.8}]),
+                SHOOT_SETTINGS: combineStats([basic, pelleter, power, twin, { recoil: 4 }, { recoil: 1.8 }]),
                 TYPE: "bullet"
             }
-        }, {delayIncrement: 0.5})
+        }, { delayIncrement: 0.5 })
     ];
     if (!options.noDeco) {
         gunner.push({
@@ -1035,7 +1032,7 @@ export function makeOver(type, name = -1, options = {}) {
     const spawners = [];
     const spawnerProperties = {
         SHOOT_SETTINGS: combineStats([drone, overseer, ...stats]),
-        TYPE: ["drone", {INDEPENDENT: independent}],
+        TYPE: ["drone", { INDEPENDENT: independent }],
         AUTOFIRE: true,
         SYNCS_SKILLS: true,
         STAT_CALCULATOR: "drone",
@@ -1094,7 +1091,7 @@ export function makeSnake(type, count = 2, name = -1, options = {}) {
     output.ON = [
         {
             event: "tick",
-            handler: ({body}) => {
+            handler: ({ body }) => {
                 const numOfSegments = count;
                 const segmentClass = segment;
 
@@ -1141,7 +1138,7 @@ export function makeStorm(type, name = -1, projectile = "drone") {
     const output = dereference(type);
 
     const hat = projectile === "swarm" || projectile === "tinyMinion" ? {
-        TYPE: ["triangleHat", {COLOR: "grey"}], // use base triangleHat as placeholder for now
+        TYPE: ["triangleHat", { COLOR: "grey" }], // use base triangleHat as placeholder for now
         POSITION: {
             SIZE: 8,
             ANGLE: 180,
@@ -1169,7 +1166,7 @@ export function makeStorm(type, name = -1, projectile = "drone") {
         const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeStorm`;
 
         if (!Class[autoProjectile]) {
-            Class[autoProjectile] = makeAuto(projectile, `Storm Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, {type: "stormTurret", size: 13});
+            Class[autoProjectile] = makeAuto(projectile, `Storm Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "stormTurret", size: 13 });
         }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
@@ -1220,7 +1217,7 @@ export function makeVortex(type, name = -1, projectile = "drone") {
         const autoProjectile = `${projectile.charAt(0).toUpperCase() + projectile.slice(1)}_makeVortex`;
 
         if (!Class[autoProjectile]) {
-            Class[autoProjectile] = makeAuto(projectile, `Vortex Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, {type: "vortexTurret", size: 13});
+            Class[autoProjectile] = makeAuto(projectile, `Vortex Auto-${dereference(gun.PROPERTIES.TYPE).LABEL}`, { type: "vortexTurret", size: 13 });
         }
 
         if (Array.isArray(gun.PROPERTIES.TYPE)) {
@@ -1251,25 +1248,25 @@ export function makeWhirlwind(type, options = {}) {
     options.satellites ??= 4;
     const hat = [
         {
-            POSITION: {SIZE: options.hatSize ??= 7.5, LAYER: options.hatLayer ??= 1},
-            TYPE: [options.hat ??= "squareHat_spin", {COLOR: options.hatColor ??= "grey"}]
+            POSITION: { SIZE: options.hatSize ??= 7.5, LAYER: options.hatLayer ??= 1 },
+            TYPE: [options.hat ??= "squareHat_spin", { COLOR: options.hatColor ??= "grey" }]
         }
     ];
     if (options.dualLayer || options.enableHat2) {
         hat.push(
             {
-                POSITION: {SIZE: options.hat2Size ??= 5.5, ANGLE: 180, LAYER: options.hat2Layer ??= 2},
-                TYPE: [options.hat2 ??= "squareHat_spin", {COLOR: options.hat2Color ??= "grey"}]
+                POSITION: { SIZE: options.hat2Size ??= 5.5, ANGLE: 180, LAYER: options.hat2Layer ??= 2 },
+                TYPE: [options.hat2 ??= "squareHat_spin", { COLOR: options.hat2Color ??= "grey" }]
             }
         );
     }
     const satellites = [];
     for (let i = 0; i < options.satellites; i++) {
         satellites.push({
-            POSITION: {WIDTH: options.satelliteSize ??= 6, LENGTH: 1},
+            POSITION: { WIDTH: options.satelliteSize ??= 6, LENGTH: 1 },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([satellite, ...options.extraStats ??= [{}], {recoil: 0}]),
-                TYPE: [options.satelliteType ??= "satellite", {ANGLE: i * (360 / options.satellites)}],
+                SHOOT_SETTINGS: combineStats([satellite, ...options.extraStats ??= [{}], { recoil: 0 }]),
+                TYPE: [options.satelliteType ??= "satellite", { ANGLE: i * (360 / options.satellites) }],
                 MAX_CHILDREN: 1,
                 AUTOFIRE: true,
                 SYNCS_SKILLS: false,
@@ -1280,10 +1277,10 @@ export function makeWhirlwind(type, options = {}) {
     if (options.dualLayer) {
         for (let i = 0; i < options.satellites; i++) {
             satellites.push({
-                POSITION: {WIDTH: options.satelliteSize ??= 6, LENGTH: 1},
+                POSITION: { WIDTH: options.satelliteSize ??= 6, LENGTH: 1 },
                 PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([satellite, ...options.extraStats ??= [{}], {recoil: 0}]),
-                    TYPE: [options.satelliteType ??= "satellite", {ANGLE: i * (360 / options.satellites), CONTROLLERS: [["orbit", {invert: true}]]}],
+                    SHOOT_SETTINGS: combineStats([satellite, ...options.extraStats ??= [{}], { recoil: 0 }]),
+                    TYPE: [options.satelliteType ??= "satellite", { ANGLE: i * (360 / options.satellites), CONTROLLERS: [["orbit", { invert: true }]] }],
                     MAX_CHILDREN: 1,
                     AUTOFIRE: true,
                     SYNCS_SKILLS: false,
@@ -1302,7 +1299,7 @@ export function makeWhirlwind(type, options = {}) {
     } else {
         output.TURRETS = [...type.TURRETS, ...hat];
     }
-    output.AI = {SPEED: options.satelliteSpeed ??= 2};
+    output.AI = { SPEED: options.satelliteSpeed ??= 2 };
     output.ANGLE = (360 / options.satellites);
     if (type.CONTROLLERS == null) {
         output.CONTROLLERS = ["whirlwind"];
@@ -1424,7 +1421,7 @@ export function makeRadialAuto(type, options = {}) {
         PARENT: "genericTank",
         LABEL,
         HAS_NO_RECOIL,
-        FACING_TYPE: ["spin", {speed: options.rotation ?? 0.02}],
+        FACING_TYPE: ["spin", { speed: options.rotation ?? 0.02 }],
         DANGER: options.danger ?? (type.DANGER + 2),
         BODY: options.body ?? undefined,
         GUNS: [],
@@ -1476,10 +1473,7 @@ export function setTurretProjectileRecoil(type, recoilFactor) {
 
 // Turret Generators
 export function makeAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraColor) {
-    const isHeal = damageFactor < 0;
-    const auraType = isHeal ? "healAura" : "aura";
-    const symbolType = isHeal ? "healerHat" : "auraSymbol";
-    auraColor = auraColor ?? (isHeal ? 12 : 0);
+    auraColor = auraColor ?? (isHeal ? "red" : "teal");
     return {
         PARENT: "genericTank",
         INDEPENDENT: true,
@@ -1493,7 +1487,7 @@ export function makeAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraCo
                 },
                 PROPERTIES: {
                     SHOOT_SETTINGS: combineStats([aura, { size: sizeFactor, damage: damageFactor }]),
-                    TYPE: [auraType, {COLOR: auraColor, ALPHA: opacity}],
+                    TYPE: [auraType, { COLOR: auraColor, ALPHA: opacity }],
                     MAX_CHILDREN: 1,
                     AUTOFIRE: true,
                     SYNCS_SKILLS: true
@@ -1502,7 +1496,7 @@ export function makeAura(damageFactor = 1, sizeFactor = 1, opacity = 0.3, auraCo
         ],
         TURRETS: [
             {
-                TYPE: [symbolType, {COLOR: auraColor, INDEPENDENT: true}],
+                TYPE: [symbolType, { COLOR: auraColor, INDEPENDENT: true }],
                 POSITION: {
                     SIZE: 20 - 7.5 * isHeal,
                     ARC: 360,
@@ -1516,7 +1510,7 @@ export function makeHat(shape = 0, options = {}) {
     options.rotationSpeed ??= 0;
     let spinProperties = ["toTarget"];
     if (!options.rotationSpeed == 0) {
-        spinProperties = ["spin", {speed: options.rotationSpeed}];
+        spinProperties = ["spin", { speed: options.rotationSpeed }];
     }
     return {
         LABEL: "",
@@ -1673,7 +1667,7 @@ export function makeLaby(type, tier, rarity, level, baseScale = 1) {
         GUNS: type.GUNS ?? [],
         TURRETS: type.TURRETS ?? [],
         PROPS: Array(level).fill().map((_, i) => ({
-            TYPE: [type, {COLOR: "mirror"}],
+            TYPE: [type, { COLOR: "mirror" }],
             POSITION: {
                 SIZE: 20 * downscale ** (i + 1),
                 ANGLE: !(i & 1) ? 180 / usableSHAPE : 0,
@@ -1690,7 +1684,7 @@ export function makeRare(type, level) {
         VALUE: [100, 500, 2000, 4000, 5000][level] * type.VALUE,
         SHAPE: type.SHAPE,
         SIZE: type.SIZE,
-        GLOW:  {
+        GLOW: {
             RADIUS: 2,
             STRENGTH: 25,
             COLOR: ["lime", "teal", "darkGrey", "rainbow", "trans"][level],
@@ -1876,27 +1870,27 @@ export function makePolygon(options = {}) {
         }
     }
     if (options.curvy === true) {
-        for(let i = 0; i < options.sides + 1; i++) {
+        for (let i = 0; i < options.sides + 1; i++) {
             svgPoints.push(rotatePoint(options.size, 0, 0, 0, options.rotation + (360 / options.sides) * i));
         }
     } else {
-        for(let i = 0; i < options.sides; i++) {
+        for (let i = 0; i < options.sides; i++) {
             svgPoints.push(rotatePoint(options.size, 0, 0, 0, options.rotation + (360 / options.sides) * i));
         }
     }
     if (options.hollow === true) {
         if (options.curvy === true) {
-            for(let i = 0; i < options.sides + 1; i++) {
+            for (let i = 0; i < options.sides + 1; i++) {
                 svgPoints.push(rotatePoint(options.size * options.hollowMultiplier, 0, 0, 0, options.rotation - (360 / options.sides) * i));
             }
         } else {
-            for(let i = 0; i < options.sides; i++) {
+            for (let i = 0; i < options.sides; i++) {
                 svgPoints.push(rotatePoint(options.size * options.hollowMultiplier, 0, 0, 0, options.rotation - (360 / options.sides) * i));
             }
         }
     }
     if (options.curvy === true) {
-        for(let i = 0; i < options.sides + 1; i++) {
+        for (let i = 0; i < options.sides + 1; i++) {
             if (i !== 0) {
                 svgPoints2.push(`A ${options.curve} ${options.curve} 0 0 0`, svgPoints[i].x);
                 svgPoints2.push(svgPoints[i].y);
@@ -1906,14 +1900,14 @@ export function makePolygon(options = {}) {
             }
         }
     } else {
-        for(let i = 0; i < options.sides; i++) {
+        for (let i = 0; i < options.sides; i++) {
             svgPoints2.push("L", svgPoints[i].x);
             svgPoints2.push(svgPoints[i].y);
         }
     }
     if (options.hollow === true) {
         if (options.curvy === true) {
-            for(let i = 0; i < options.sides + 1; i++) {
+            for (let i = 0; i < options.sides + 1; i++) {
                 if (i !== 0) {
                     svgPoints3.push(`A ${options.curve} ${options.curve} 0 0 0`, svgPoints[i].x);
                     svgPoints3.push(svgPoints[i + options.sides].y);
@@ -1923,14 +1917,14 @@ export function makePolygon(options = {}) {
                 }
             }
         } else {
-            for(let i = 0; i < options.sides; i++) {
+            for (let i = 0; i < options.sides; i++) {
                 svgPoints3.push("L", svgPoints[i + options.sides].x);
                 svgPoints3.push(svgPoints[i + options.sides].y);
             }
         }
     }
     if (options.hollow === true) {
-        return `M ${svgPoints2.toString().replaceAll(",", " ").slice(2)} Z` +  ` M ${svgPoints3.toString().replaceAll(",", " ").slice(2)} Z`;
+        return `M ${svgPoints2.toString().replaceAll(",", " ").slice(2)} Z` + ` M ${svgPoints3.toString().replaceAll(",", " ").slice(2)} Z`;
     } else {
         return `M ${svgPoints2.toString().replaceAll(",", " ").slice(2)} Z`;
     }
@@ -1985,12 +1979,9 @@ export function makePolyhedron(info) {
     }
 
     return (
-        `3d=${
-            vertexes.flat().join(",")
-        }/${
-            faces.map((i) => i.join(",")).join(";")
-        }/${
-            info.SCALE || 1}`
+        `3d=${vertexes.flat().join(",")
+        }/${faces.map((i) => i.join(",")).join(";")
+        }/${info.SCALE || 1}`
     );
 }
 /**
@@ -2044,18 +2035,15 @@ export function makePolychoron(info) {
     }
 
     return (
-        `4d=${
-            vertexes.flat().join(",")
-        }/${
-            faces.map((i) => i.join(",")).join(";")
-        }/${
-            info.SCALE || 1}`
+        `4d=${vertexes.flat().join(",")
+        }/${faces.map((i) => i.join(",")).join(";")
+        }/${info.SCALE || 1}`
     );
 }
 
 // Boss Generators
 export class LayeredBoss {
-    constructor(identifier, NAME, PARENT = "celestial", SHAPE = 9, COLOR = 0, trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
+    constructor(identifier, NAME, PARENT = "celestial", SHAPE = 9, COLOR = "teal", trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
         this.identifier = identifier ?? NAME.charAt(0).toLowerCase() + NAME.slice(1);
         this.layerID = 0;
         Class[this.identifier] = {
@@ -2077,7 +2065,7 @@ export class LayeredBoss {
         this.shape = SHAPE;
         this.layerSize = 20;
     }
-    addLayer({gun, turret}, decreaseSides = true, layerScale, MAX_CHILDREN) {
+    addLayer({ gun, turret }, decreaseSides = true, layerScale, MAX_CHILDREN) {
         this.layerID++;
         this.shape -= decreaseSides ? 2 : 0;
         this.layerSize -= layerScale ?? this.layerScale;
@@ -2085,7 +2073,7 @@ export class LayeredBoss {
             PARENT: "genericTank",
             LABEL: "",
             SHAPE: this.shape,
-            COLOR: -1,
+            COLOR: "mirror",
             INDEPENDENT: true,
             FACING_TYPE: ["spin", { speed: 0.1 / 1.5 * (this.layerID % 2 ? -1 : 1) }],
             MAX_CHILDREN,
@@ -2139,7 +2127,7 @@ export function makeDope(type, name = -1, options = {}) {
     const spawners = [];
     const spawnerProperties = {
         SHOOT_SETTINGS: combineStats([drone, doper]),
-        TYPE: ["drone", {INDEPENDENT: independent}],
+        TYPE: ["drone", { INDEPENDENT: independent }],
         STAT_CALCULATOR: "drone",
         AUTOFIRE: true,
         SYNCS_SKILLS: true,

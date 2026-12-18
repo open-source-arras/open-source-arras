@@ -121,10 +121,10 @@ export class Entity extends EventEmitter {
         this.aiSettings = {};
         this.children = [];
         this.bulletchildren = [];
-        this.color = new Color(16);
-        this.glow = { radius: null, color: new Color(-1).compiled, alpha: 1, recursion: 1 };
+        this.color = new Color("grey");
+        this.glow = { radius: null, color: new Color("mirror").compiled, alpha: 1, recursion: 1 };
         this.firingArc = [0, 360];
-        this.necro = () => {};
+        this.necro = () => { };
         this.lastMovementTime = Date.now();
         this.lastFiredTime = Date.now();
         // Define it
@@ -332,7 +332,7 @@ export class Entity extends EventEmitter {
                 this.addController(toAdd);
             } catch (err) {
                 const errorMessage = addedSuccess ? `Controller ${set.CONTROLLERS} ran into an error!` : `Controller "${set.CONTROLLERS}" was attempted to be gotten but does not exist!`;
-                throw new Error(errorMessage, {cause: err});
+                throw new Error(errorMessage, { cause: err });
             }
         }
         if (set.IGNORED_BY_AI != null) {
@@ -1044,7 +1044,7 @@ export class Entity extends EventEmitter {
         }
     }
     camera() {
-    // Get bound data
+        // Get bound data
         if (!this.turretsAndProps) {
             this.turretsAndProps = [];
         }
@@ -1191,8 +1191,8 @@ export class Entity extends EventEmitter {
         this.syncSkillsToGuns();
     }
     upgrade(number, branchId, skipDelay = false, dailyTankRequest = false) {
-    // Account for upgrades that are too high level for the player to access
-        if (!skipDelay && this.isPlayer && this.socket && !this.socket.permissions && Config.upgrade_delay !== 0) {
+        // Account for upgrades that are too high level for the player to access
+        if (!skipDelay && this.isPlayer && this.socket && !this.socket.permissions && !this.socket.sandboxOwner && Config.upgrade_delay !== 0) {
             const now = Date.now();
             const lastAction = Math.max(this.lastMovementTime, this.lastFiredTime);
             if (!this.inBase() && now - lastAction < Config.upgrade_delay) {
@@ -1573,7 +1573,7 @@ export class Entity extends EventEmitter {
                         ? `a visiting ${this.label}` : this.label.substring(0, 3) == "The"
                             ? this.label : addArticle(this.label)
                 : `${this.master.name}'s ${this.label}`;
-                // Calculate the jackpot
+            // Calculate the jackpot
             const jackpot = getJackpot(this.skill.score) / this.collisionArray.length;
             // Now for each of the things that kill me...
             for (let i = 0; i < this.collisionArray.length; i++) {
@@ -1730,7 +1730,7 @@ export class Entity extends EventEmitter {
         this.health.amount = -100;
     }
     destroy() {
-    // Remove from the protected entities list
+        // Remove from the protected entities list
         if (this.isProtected) {
             remove(entitiesToAvoid, entitiesToAvoid.indexOf(this));
         }

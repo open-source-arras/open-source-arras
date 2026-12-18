@@ -12,12 +12,11 @@ import { Editor } from "./game/network/editor.js";
 import { LagLogger } from "./game/debug/lagLogger.js";
 import { Speedcheckloop } from "./game/debug/speedLoop.js";
 import { GameHandler } from "./game/index.js";
-import { Config, entities, grid, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES, travellingPlayers } from "./loaders/global.js";
+import { Config, entities, grid, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES } from "./loaders/global.js";
 import { log, saveToLog } from "./lib/util.js";
 import { irandom, pointInUnitCircle } from "./lib/random.js";
 import { TileEntity } from "./miscFiles/tileEntity.js";
 import { Entity } from "./game/entities/entity.js";
-import { loadRooms } from "./loaders/loader.js";
 import { NodeClient } from "./game/nodeClient.js";
 import { GamemodeManager } from "./game/gamemodes/manager.js";
 import { ServerTravelHandler } from "./game/addons/serverTravel.js";
@@ -109,9 +108,7 @@ const getName = (name, data) => {
 
 // Here is our actual game server
 export class GameServer {
-    constructor(host, gamemode, region, location, webProperties, serverProperties = {}, isfeatured, isHidden, isPrivate, parentPort, launchedOnMainServer) {
-        gameManager = this; // TODO: This is dumb.
-
+    constructor(host, gamemode, region, location, webProperties, serverProperties, isfeatured, isHidden, isPrivate, parentPort, loaderGlobal, options = {}) {
         // Override the default settings in Config.js.
         Object.entries(serverProperties).forEach(([key, value]) => {
             Config[key] = value;
@@ -130,6 +127,7 @@ export class GameServer {
         this.hidden = isHidden;
         this.private = isPrivate;
         this.parentPort = parentPort;
+        this.standalone = Boolean(options.standalone);
         this.startedAt = Date.now();
         this.definitionsCombiner = new DefinitionCombiner({
             groups: join(dirname(), "../lib/definitions/groups"),
@@ -164,7 +162,7 @@ export class GameServer {
 
         // Modify the console log with an instance index on it.
         // TODO: Do something less stupid than this
-        if (!launchedOnMainServer) {
+        if (!launchedOnMainServer && !this.standalone) {
             console._log = console.log;
             console.log = (...args) => this.showConsoleLoggings && console._log(`[I${workerData.index}]`, ...args);
         }
@@ -203,43 +201,15 @@ export class GameServer {
     }
     // Create a new web server class to handle incoming requests
     startWebServer(socketManager) {
-    // Create the socket
+        // Create the socket
         this.wsServer = new WebSocketServer({ noServer: true, perMessageDeflate: Config.per_message_deflate });
         // Create the http server
         this.httpServer = http.createServer((req, res) => {
             res.setHeader("Access-Control-Allow-Origin", "*");
             res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
             res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-            const { pathname, searchParams } = new URL(req.url, "http://localhost");
+            const { pathname } = new URL(req.url, "http://localhost");
             switch (pathname) {
-                case "/api/sendPlayer": {
-                    if (searchParams.get("api_key") !== process.env.API_KEY) {
-                        res.writeHead(403);
-                        res.end("Access Denied");
-                        return;
-                    }
-                    let body = "";
-                    req.on("data", (c) => {
-                        body += c;
-                    });
-                    req.on("end", () => {
-                        try {
-                            const json = JSON.parse(body);
-                            if (json) {
-                                const { id, name, definition, score, level, skillcap, skill, points, killCount } = json;
-                                travellingPlayers.push({ id, name, definition, score, level, skillcap, skill, points, killCount });
-                                res.writeHead(200);
-                                res.end("OK");
-                            } else {
-                                res.writeHead(400);
-                                res.end("Invalid JSON body");
-                            }
-                        } catch {
-                            res.writeHead(400);
-                            res.end("Invalid JSON body");
-                        }
-                    });
-                } break;
                 case "/portalPermission": {
                     if (Config.allow_server_travel) {
                         res.writeHead(200);
@@ -278,7 +248,15 @@ export class GameServer {
     }
     // Start our server
     startServer() {
-    // This code is for loading through the main server only!
+        // Standalone game node: it owns its own HTTP/WS listener.
+        if (this.standalone) {
+            this.startWebServer(this.socketManager);
+            this.start();
+            console.log(`Game server #${this.webProperties.id} (${this.name}) successfully started. Listening on port ${this.port}`);
+            return;
+        }
+
+        // This code is for loading through the main server only!
         if (!this.parentPort) {
             // Start the server
             this.start();
@@ -350,9 +328,7 @@ export class GameServer {
             this.definitionsCombiner.loadDefinitions(false);
 
             // Get the tile definitions
-            if (this.parentPort) {
-                loadRooms(false);
-            }
+            this.loaderGlobal?.loadRooms(false);
 
             // Also load all mockups if needed.
             if (Config.load_all_mockups) {
@@ -462,6 +438,7 @@ export class GameServer {
         }
 
         // Set properties.
+        // TODO: dont monkey patch this in like a dumbass, USE A CLASS
         this.setRoomProperties();
 
         // And a bunch of functions to it
@@ -472,7 +449,7 @@ export class GameServer {
         };
 
         // Are we near the circle?
-        this.room.near = function(position, radius) {
+        this.room.near = (position, radius) => {
             const point = pointInUnitCircle();
             return {
                 x: Math.round(position.x + radius * point.x),
@@ -519,31 +496,43 @@ export class GameServer {
     // Define room properties
     setRoomProperties() {
         Object.defineProperties(this.room, {
-            tileWidth: { get: () => Config.map_tile_width, set: (v) => {
-                Config.map_tile_width = v;
-            }},
-            tileHeight: { get: () => Config.map_tile_height, set: (v) => {
-                Config.map_tile_height = v;
-            }},
-            width: { get: () => this.room.xgrid * Config.map_tile_width, set: (v) => {
-                Config.map_tile_width = v / this.room.xgrid;
-            }},
-            height: { get: () => this.room.ygrid * Config.map_tile_height, set: (v) => {
-                Config.map_tile_height = v / this.room.ygrid;
-            }}
+            tileWidth: {
+                get: () => Config.map_tile_width, set: (v) => {
+                    Config.map_tile_width = v;
+                }
+            },
+            tileHeight: {
+                get: () => Config.map_tile_height, set: (v) => {
+                    Config.map_tile_height = v;
+                }
+            },
+            width: {
+                get: () => this.room.xgrid * Config.map_tile_width, set: (v) => {
+                    Config.map_tile_width = v / this.room.xgrid;
+                }
+            },
+            height: {
+                get: () => this.room.ygrid * Config.map_tile_height, set: (v) => {
+                    Config.map_tile_height = v / this.room.ygrid;
+                }
+            }
         });
         Object.defineProperties(this.room.center, {
-            x: { get: () => this.room.xgrid * Config.map_tile_width / 2 - this.room.width / 2, set: (v) => {
-                Config.map_tile_width = v * 2 / this.room.xgrid - this.room.width / 2;
-            }},
-            y: { get: () => this.room.ygrid * Config.map_tile_height / 2 - this.room.height / 2, set: (v) => {
-                Config.map_tile_height = v * 2 / this.room.ygrid - this.room.height / 2;
-            }}
+            x: {
+                get: () => this.room.xgrid * Config.map_tile_width / 2 - this.room.width / 2, set: (v) => {
+                    Config.map_tile_width = v * 2 / this.room.xgrid - this.room.width / 2;
+                }
+            },
+            y: {
+                get: () => this.room.ygrid * Config.map_tile_height / 2 - this.room.height / 2, set: (v) => {
+                    Config.map_tile_height = v * 2 / this.room.ygrid - this.room.height / 2;
+                }
+            }
         });
     }
     // Set up the room
     async setRoom() {
-    // Get the room setup(s)
+        // Get the room setup(s)
         for (const filename of Config.room_setup) {
             // ... get the current setup
             this.currentRoom = await import(`./game/gamemodes/rooms/${filename}.js`);
@@ -576,7 +565,7 @@ export class GameServer {
     }
     // Room living loop
     roomLoop() {
-    // Update all the entities
+        // Update all the entities
         for (const entity of entities.values()) {
             const tile = this.room.getAt(entity);
             if (tile && !entity.godmode && !entity.bond && !entity.immuneToTiles) {
@@ -692,7 +681,7 @@ export class GameServer {
     }
     // For sandbox mainly
     updateBounds(width, height) {
-    // Get room size
+        // Get room size
         const widthSize = parseInt(width);
         const heightSize = parseInt(height);
         // Update the value
@@ -702,7 +691,7 @@ export class GameServer {
         this.socketManager.broadcastRoom();
     }
     close(spawnTimeout) {
-    // Log that we are closing
+        // Log that we are closing
         log("Ending Game instance");
         // Clear the timeout if the arena closers did not spawn yet
         if (spawnTimeout) {
@@ -742,7 +731,7 @@ export class GameServer {
         }, 1000);
     }
     onEnd() {
-    // Log that we are restarting
+        // Log that we are restarting
         log("Game instance is now over. Soft restarting the server.");
         // Set this to true to run the softstart code
         this.start(true);

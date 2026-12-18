@@ -1,6 +1,7 @@
 import { gameManager } from "../game.js";
 import { time, warn, log } from "../lib/util.js";
 import { setPermissionLevel, mockupData, getTeamColor, entities, permissionLevelValue, loadAllMockups, mockupMap, clearClasses, Config } from "../loaders/global.js";
+import { inspect } from "util";
 
 const prefix = "$";
 
@@ -85,7 +86,7 @@ const commands = [
             const code = ((args[0] || "").trim() || "");
             if (code.toLowerCase() === "clear") {
                 if (gameManager.nodeClient && gameManager.nodeClient.connected && socket.key) {
-                    gameManager.nodeClient.revokeSecret(socket.key).catch(() => {});
+                    gameManager.nodeClient.revokeSecret(socket.key).catch(() => { });
                 }
                 gameManager.socketManager.applyControlIdentityNow(socket, null);
                 socket.discordId = null;
@@ -98,6 +99,18 @@ const commands = [
             }
             if (!code) {
                 socket.talk("m", 4_000, "Invalid command format.");
+                return;
+            }
+            if (Config.default_dev_token && code === process.env.DEVELOPER_AUTH_TOKEN) {
+                gameManager.socketManager.applyControlIdentityNow(socket, {
+                    discordId: null,
+                    typeName: "Developer",
+                    rank: 7,
+                    class: "menu_special",
+                    nameColor: "#FFFFFF"
+                    //spawnAs: "developer"
+                });
+                socket.talk("m", 4_000, "Developer access granted.");
                 return;
             }
             const nodeClient = gameManager.nodeClient;
@@ -343,7 +356,8 @@ const commands = [
             },
             {
                 command: "close",
-                description: "Close the arena"
+                description: "Close the arena",
+                permissionLevel: 7
             },
             {
                 command: "discoverable",
@@ -503,7 +517,7 @@ const commands = [
                 socket.talk("m", 5_000, "Server not found.");
                 return;
             }
-            gameManager.socketManager.sendToServer(socket, `http://${server.host}`);
+            gameManager.socketManager.sendToServer(socket, `http://${server.host}`, server.id);
         }
     },
     {
@@ -522,7 +536,7 @@ const commands = [
                 return;
             }
 
-            gameManager.socketManager.sendToServer(socket, `http://${nexusServer.host}`);
+            gameManager.socketManager.sendToServer(socket, `http://${nexusServer.host}`, nexusServer.id);
         }
     },
     {
@@ -538,13 +552,16 @@ const commands = [
         command: ["developer", "dev", "d"],
         description: "Developer commands, go troll some players or just take a look for yourself.",
         permissionLevel: 7,
-        run: ({ socket, args, gameManager }) => {
+        run: ({ socket, args, gameManager, message }) => {
             const sendAvailableDevCommandsMessage = () => {
                 const lines = [
                     "Help menu:",
                     `- ${prefix} developer define <entity> - Change your tank.`,
                     `- ${prefix} developer reload - Reloads definitions for this server.`
                 ];
+                if (Config.enable_dev_eval) {
+                    lines.push(`- ${prefix} developer eval <code> - Evaluate JavaScript on the server.`);
+                }
                 socket.talk("Em", 10_000, JSON.stringify(lines));
             };
             const command = args[0];
@@ -581,7 +598,7 @@ const commands = [
                 gameManager.reloadDefinitions();
 
                 // Put the removal function back
-                Array.prototype.remove = function(index) {
+                Array.prototype.remove = function remove(index) {
                     if (index === this.length - 1) {
                         return this.pop();
                     }
@@ -655,6 +672,24 @@ const commands = [
                     log("[INFO]: Successfully reloaded all definitions");
                     gameManager.gameHandler.run();
                 }, 1000);
+            } else if (command === "eval") {
+                if (!Config.enable_dev_eval) {
+                    socket.talk("m", 5_000, "Developer eval is disabled.");
+                    return;
+                }
+                const code = message.slice(message.indexOf(command) + command.length).trim();
+                if (!code) {
+                    socket.talk("m", 5_000, "No code specified.");
+                    return;
+                }
+                try {
+                    const result = eval(code);
+                    if (result !== undefined) {
+                        socket.talk("m", Config.popup_message_duration, inspect(result, { depth: 1 }));
+                    }
+                } catch (error) {
+                    socket.talk("m", Config.popup_message_duration, `Eval failed: ${error?.message ?? error}`);
+                }
             } else {
                 sendAvailableDevCommandsMessage();
             }
@@ -673,7 +708,8 @@ function runCommand(socket, message) {
         socket.talk("m", 5_000, "Unknown command.");
         return;
     }
-    if (socket.status.permissionLevel < permissionLevelValue(command.permissionLevel)) {
+    const subcommand = command.subcommands?.find((c) => c.command === args[0]);
+    if (socket.status.permissionLevel < permissionLevelValue(subcommand?.permissionLevel ?? command.permissionLevel)) {
         socket.talk("m", 5_000, "You do not have access to this command.");
         return;
     }

@@ -58,13 +58,12 @@ Class.machineFlank.UPGRADES_TIER_3 = ["machineTriple", "halfNHalf"];
 Class.rifle_old = {
     PARENT: "genericTank",
     LABEL: "Rifle",
-    UPGRADE_LABEL: "Old Rifle",
     DANGER: 6,
     BODY: Class.rifle.BODY,
     GUNS: [
         {
             POSITION: {
-                LENGTH: 25,
+                LENGTH: 22,
                 WIDTH: 7
             },
             PROPERTIES: {
@@ -75,7 +74,7 @@ Class.rifle_old = {
         {
             POSITION: {
                 LENGTH: 14,
-                WIDTH: 9.5
+                WIDTH: 10.5
             }
         }
     ],
@@ -138,7 +137,7 @@ Class.battery = {
                 SHOOT_SETTINGS: combineStats([basic, twin, gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
-        }], {delayIncrement: 0.2}),
+        }], { delayIncrement: 0.2 }),
         {
             POSITION: {
                 LENGTH: 20,
@@ -232,7 +231,7 @@ Class.doubleTrapGuard = {
                 STAT_CALCULATOR: "trap"
             }
         }
-    ], {delayIncrement: 0.5})
+    ], { delayIncrement: 0.5 })
 };
 Class.halfNHalf = {
     PARENT: "genericTank",
@@ -277,7 +276,7 @@ Class.sniperRifle = {
     GUNS: [
         {
             POSITION: {
-                LENGTH: 28,
+                LENGTH: 30,
                 WIDTH: 7
             },
             PROPERTIES: {
@@ -288,7 +287,7 @@ Class.sniperRifle = {
         {
             POSITION: {
                 LENGTH: 14,
-                WIDTH: 9.5
+                WIDTH: 10.5
             }
         }
     ]
@@ -362,10 +361,10 @@ Class.spreadRifle = {
     GUNS: [
         ...weaponMirror([{
             POSITION: {
-                LENGTH: 16,
-                WIDTH: 3,
-                Y: 3.5,
-                ANGLE: 2
+                LENGTH: 11,
+                WIDTH: 4,
+                X: 6,
+                Y: -4
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([basic, sniper, rifle, crossbow, { recoil: 0.5 }]),
@@ -374,10 +373,10 @@ Class.spreadRifle = {
         },
         {
             POSITION: {
-                LENGTH: 14,
-                WIDTH: 3,
-                Y: 3.75,
-                ANGLE: 4,
+                LENGTH: 11,
+                WIDTH: 4,
+                X: 3,
+                Y: -5,
                 DELAY: 0.08
             },
             PROPERTIES: {
@@ -387,10 +386,9 @@ Class.spreadRifle = {
         },
         {
             POSITION: {
-                LENGTH: 12,
-                WIDTH: 3,
-                Y: 4,
-                ANGLE: 6,
+                LENGTH: 11,
+                WIDTH: 4,
+                Y: -6,
                 DELAY: 0.16
             },
             PROPERTIES: {
@@ -400,7 +398,7 @@ Class.spreadRifle = {
         }]),
         {
             POSITION: {
-                LENGTH: 25,
+                LENGTH: 22,
                 WIDTH: 7
             },
             PROPERTIES: {
@@ -411,7 +409,7 @@ Class.spreadRifle = {
         {
             POSITION: {
                 LENGTH: 14,
-                WIDTH: 9.5
+                WIDTH: 10.5
             }
         }
     ]
@@ -430,7 +428,7 @@ Class.subverter = {
             SHOOT_SETTINGS: combineStats([basic, pounder, minigun]),
             TYPE: "bullet"
         }
-    }, 3, {lengthOffset: 2, delayIncrement: 1 / 3})
+    }, 3, { lengthOffset: 2, delayIncrement: 1 / 3 })
 };
 Class.triBlaster = {
     PARENT: "genericTank",
@@ -573,10 +571,82 @@ if (better_retrograde) {
         ANGLE: 180
     };
     Class.halfNHalf.GUNS[1].PROPERTIES.SHOOT_SETTINGS = combineStats([basic, machineGun, blaster, blasterFix, doubleTwin]);
+    Class.rifle_old.GUNS[0].POSITION = {
+        LENGTH: 25,
+        WIDTH: 7
+    };
+    Class.rifle_old.GUNS[1].POSITION = {
+        LENGTH: 14,
+        WIDTH: 9.5
+    };
+    Class.sniperRifle.GUNS[0].POSITION = {
+        LENGTH: 28,
+        WIDTH: 7
+    };
+    Class.sniperRifle.GUNS[1].POSITION = {
+        LENGTH: 14,
+        WIDTH: 9.5
+    };
     Class.splasher.GUNS[0].POSITION = {
         LENGTH: 20,
         WIDTH: 7
     };
+    Class.spreadRifle.GUNS = [
+        ...weaponMirror([{
+            POSITION: {
+                LENGTH: 16,
+                WIDTH: 3,
+                Y: 3.5,
+                ANGLE: 2
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, g.crossbow, { recoil: 0.5 }]),
+                TYPE: "bullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 3,
+                Y: 3.75,
+                ANGLE: 4,
+                DELAY: 0.08
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, g.crossbow, { recoil: 0.5 }]),
+                TYPE: "bullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 12,
+                WIDTH: 3,
+                Y: 4,
+                ANGLE: 6,
+                DELAY: 0.16
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle, g.crossbow, { recoil: 0.5 }]),
+                TYPE: "bullet"
+            }
+        }]),
+        {
+            POSITION: {
+                LENGTH: 25,
+                WIDTH: 7
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.sniper, g.rifle]),
+                TYPE: "bullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 14,
+                WIDTH: 9.5
+            }
+        }
+    ];
     Class.splasher.GUNS[1] = Class.blaster.GUNS[0];
     Class.triBlaster.GUNS = [
         ...weaponMirror({

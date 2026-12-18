@@ -17,8 +17,10 @@ const THEME_PALETTE_KEYS = [
     "grey", "dgrey", "white", "guiblack",
 ];
 const THEME_V1_MAGIC = "\x6a\xba\xda\xb3\xf0";
-const SHADOW_DEPTH = 0.6;
+const WALL_SCALE = 1.2;
+const BODY_SCALE = 1.015;
 const SIDE_BORDER = 0.5;
+const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
 
 (async function (util, global, config, Canvas, color, gameDraw, socketStuff, keybinderHandler) {
     let { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
@@ -96,13 +98,7 @@ const SIDE_BORDER = 0.5;
 
     // Window setup <3
     global.mobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry/i.test(navigator.userAgent);
-    global.mobile && document.body.classList.add("mobile");
-    !global.mobile && document.body.classList.add("not-mobile");
-    if (global.mobile) {
-        document.getElementById("tabOptions").style.height = "84.5%";
-        document.getElementById("tabAbout").style.height = "84.5%";
-        document.getElementById("tabAddons").style.height = "84.5%";
-    };
+    global.mobile ? document.body.classList.add("mobile") : document.body.classList.add("not-mobile");
 
     window.onload = async () => {
         // Prepare the server selector
@@ -279,14 +275,12 @@ const SIDE_BORDER = 0.5;
 
         // OSA info
         let i_div = document.createElement("div");
-        i_div.classList.add("optionsHeader");
         i_div.textContent = `Open Source Arras ${global.version}` + `${global.dev_build ? " (dev build)" : ""}`;
         mainDoc.appendChild(i_div);
 
         // Addon stuff
         for (let e of data) {
             let divDoc = document.createElement("div");
-            divDoc.classList.add("optionsHeader");
             let name = document.createElement("ul");
             let addonVer = document.createElement("ul");
             let versionValue = document.createElement("ul2");
@@ -1394,9 +1388,11 @@ const SIDE_BORDER = 0.5;
 
     let tiles,
         branches,
+        tiers = [],
         tankTree,
         measureSize = (x, y, colorIndex, { index, tier = 0 }) => {
             tiles.push({ x, y, colorIndex, index });
+            if (tier) tiers[tier] = tiers[tier] === undefined ? y : Math.min(tiers[tier], y);
             let { upgrades } = global.mockups[parseInt(index)],
                 xStart = x,
                 cumulativeWidth = 1,
@@ -1444,6 +1440,7 @@ const SIDE_BORDER = 0.5;
     function generateTankTree(indexes) {
         tiles = [];
         branches = [];
+        tiers = [];
         tankTree = { width: 0, height: 0 };
         let rightmostSoFar = 0;
         if (!Array.isArray(indexes)) indexes = [indexes];
@@ -1605,6 +1602,31 @@ const SIDE_BORDER = 0.5;
         }
     }
 
+    function drawGuiCloseButton(x, y, width, height, alpha, hovered) {
+        ctx[2].save();
+        ctx[2].globalAlpha = alpha;
+        ctx[2].fillStyle = color.red;
+        if (hovered) {
+            ctx[2].fillStyle = global.clickables.clicked
+                ? gameDraw.mixColors(color.red, color.black, 76 / 256)
+                : gameDraw.mixColors(color.red, color.guiwhite, 38 / 256);
+        }
+        drawGuiRect(x, y, width, height);
+        ctx[2].lineWidth = width / 10;
+        ctx[2].lineJoin = "round";
+        gameDraw.setColor(ctx[2], color.black);
+        drawGuiRect(x, y, width, height, true);
+        ctx[2].strokeStyle = color.guiwhite;
+        ctx[2].lineCap = "round";
+        ctx[2].beginPath();
+        ctx[2].moveTo(x + width * 0.25, y + height * 0.25);
+        ctx[2].lineTo(x + width * 0.75, y + height * 0.75);
+        ctx[2].moveTo(x + width * 0.75, y + height * 0.25);
+        ctx[2].lineTo(x + width * 0.25, y + height * 0.75);
+        ctx[2].stroke();
+        ctx[2].restore();
+    }
+
     function drawGuiCircle(x, y, radius, stroke = false) {
         ctx[2].beginPath();
         ctx[2].arc(x, y, radius, 0, Math.PI * 2);
@@ -1667,6 +1689,10 @@ const SIDE_BORDER = 0.5;
         }
         let hover = false;
         if (clickable) hover = global.clickables[clickType].check({ x: global.mouse.x, y: global.mouse.y });
+        if (options.close) {
+            drawGuiCloseButton(x - width / 2, y, width, height, alpha, hover === true || (index !== false && hover == index));
+            return;
+        }
         // Draw boxes
         ctx[2].globalAlpha = /*0.5 * */alpha;
         ctx[2].fillStyle = color1 ? color1 : color.grey;
@@ -1702,6 +1728,43 @@ const SIDE_BORDER = 0.5;
         if (type == "rect") drawGuiRect(x - width / 2, y, width, height, true);
         else if (type == "bar") drawBarStroke(x - width / 2, y, width, color3 ? color3 : color.black, height);
     }
+    let wallRects = [], wallStrokes = [];
+
+    function wallExposed(id, x1, y1, x2, y2, flip) {
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+        if (!len) return null;
+        const nx = flip * dy / len, ny = -flip * dx / len;
+        const vertical = Math.abs(nx) > 0.999;
+        if (!vertical && Math.abs(ny) < 0.999) return null;
+        const probe = vertical ? x1 + nx * 10 : y1 + ny * 10;
+        const start = vertical ? y1 : x1;
+        const end = vertical ? y2 : x2;
+        const span = end - start;
+        const lo = Math.min(start, end), hi = Math.max(start, end);
+        const covered = [];
+        for (const r of wallRects) {
+            if (r.id === id) continue;
+            if (vertical ? probe < r.x0 || probe > r.x1 : probe < r.y0 || probe > r.y1) continue;
+            const a = Math.max(lo, vertical ? r.y0 : r.x0);
+            const b = Math.min(hi, vertical ? r.y1 : r.x1);
+            if (b <= a) continue;
+            let t0 = (a - start) / span, t1 = (b - start) / span;
+            if (t0 > t1) [t0, t1] = [t1, t0];
+            covered.push([Math.max(0, t0), Math.min(1, t1)]);
+        }
+        if (!covered.length) return null;
+        covered.sort((a, b) => a[0] - b[0]);
+        const exposed = [];
+        let t = 0;
+        for (const [a, b] of covered) {
+            if (a > t) exposed.push([t, a]);
+            if (b > t) t = b;
+            if (t >= 1) break;
+        }
+        if (t < 1) exposed.push([t, 1]);
+        return exposed;
+    }
+
     // Entity drawing (this is a function that makes a function)
     const drawEntity = (() => {
         let drawPolyImgs = [],
@@ -1709,6 +1772,8 @@ const SIDE_BORDER = 0.5;
         drawPoly4D = new Map(),
         outlineX = new Float32Array(384),
         outlineY = new Float32Array(384),
+        outlineSX = new Float32Array(384),
+        outlineSY = new Float32Array(384),
         outlineVis = new Uint8Array(384),
         cameraFor3dProjection = { x: 0, y: 0, z: -1 },
         cameraFor4dProjection = { x: 0, y: 0, z: 0, w: -1 },
@@ -2164,41 +2229,32 @@ const SIDE_BORDER = 0.5;
             }
             return n;
         },
-        towardsPlayer = (x, y) => {
-            const px = global.screenWidth / 2 + (global.player.screenx || 0),
-                py = global.screenHeight / 2 + (global.player.screeny || 0),
-                dx = px - x, dy = py - y, len = Math.hypot(dx, dy);
-            return len > 1 ? [dx / len, dy / len] : null;
-        },
-        sweepSide = (context, x, y, radius, sides, angle, dx, dy, fill, stroke, width, alpha, borderless = false) => {
-            const len = Math.sqrt(dx * dx + dy * dy);
-            if (len < 1.5 || typeof fill !== "string") return;
+        sweepSide = (context, x, y, radius, sides, angle, px, py, scale, fill, stroke, width, alpha, borderless = false, wallId = null) => {
+            if (!(scale > 1) || typeof fill !== "string") return;
             const n = outline(x, y, radius, sides, angle);
             if (n < 3) return;
-            const ux = dx / len, uy = dy / len;
-            let area = 0, visible = false, minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+            let area = 0, visible = false;
+            for (let i = 0; i < n; i++) {
+                outlineSX[i] = px + scale * (outlineX[i] - px);
+                outlineSY[i] = py + scale * (outlineY[i] - py);
+            }
             for (let i = 0, j = n - 1; i < n; j = i++) area += outlineX[j] * outlineY[i] - outlineX[i] * outlineY[j];
-            const flip = area > 0 ? 1 : -1; // outward normal = flip·(dy, -dx)
+            const flip = area > 0 ? 1 : -1;
             for (let i = 0; i < n; i++) {
                 const j = i + 1 === n ? 0 : i + 1;
                 const ex = outlineX[j] - outlineX[i], ey = outlineY[j] - outlineY[i];
-                const facing = (flip * ey * ux - flip * ex * uy) / (Math.sqrt(ex * ex + ey * ey) || 1) > 0;
+                const facing = flip * ey * (px - outlineX[i]) - flip * ex * (py - outlineY[i]) > 0;
                 outlineVis[i] = facing ? 1 : 0;
                 if (facing) visible = true;
-                minX = Math.min(minX, outlineX[i]);
-                maxX = Math.max(maxX, outlineX[i]);
-                minY = Math.min(minY, outlineY[i]);
-                maxY = Math.max(maxY, outlineY[i]);
             }
             if (!visible) return;
-            if (maxX + dx < 0 || minX + dx > context.canvas.width) return; // off screen
-            if (maxY + dy < 0 || minY + dy > context.canvas.height) return;
 
             context.save();
             context.globalAlpha = alpha;
             context.fillStyle = fill;
             context.strokeStyle = stroke;
-            context.lineWidth = Math.max(1, width * SIDE_BORDER);
+            const lineWidth = Math.max(1, width * SIDE_BORDER);
+            context.lineWidth = lineWidth;
             context.lineJoin = context.lineCap = config.graphical.sharpEdges ? "miter" : "round";
 
             context.beginPath();
@@ -2207,41 +2263,49 @@ const SIDE_BORDER = 0.5;
                 const j = i + 1 === n ? 0 : i + 1;
                 context.moveTo(outlineX[i], outlineY[i]);
                 context.lineTo(outlineX[j], outlineY[j]);
-                context.lineTo(outlineX[j] + dx, outlineY[j] + dy);
-                context.lineTo(outlineX[i] + dx, outlineY[i] + dy);
+                context.lineTo(outlineSX[j], outlineSY[j]);
+                context.lineTo(outlineSX[i], outlineSY[i]);
                 context.closePath();
             }
             context.fill();
 
             if (!borderless) {
+                const path = wallId === null ? context : new Path2D();
+                if (wallId === null) context.beginPath();
                 for (let i = 0; i < n; i++) {
-                    if (!outlineVis[i] || outlineVis[i === 0 ? n - 1 : i - 1]) continue;
-                    context.beginPath();
-                    context.moveTo(outlineX[i], outlineY[i]);
-                    context.lineTo(outlineX[i] + dx, outlineY[i] + dy);
-                    let k = 0;
-                    for (; k < n && outlineVis[(i + k) % n]; k++) {
-                        const j = (i + k + 1) % n;
-                        context.lineTo(outlineX[j] + dx, outlineY[j] + dy);
+                    if (!outlineVis[i]) continue;
+                    const j = i + 1 === n ? 0 : i + 1;
+                    const x1 = outlineX[i], y1 = outlineY[i], x2 = outlineX[j], y2 = outlineY[j];
+                    const ranges = wallId === null ? null : wallExposed(wallId, x1, y1, x2, y2, flip);
+                    if (!ranges) {
+                        path.moveTo(x1, y1);
+                        path.lineTo(x2, y2);
+                        continue;
                     }
-                    const e = (i + k) % n;
-                    context.lineTo(outlineX[e], outlineY[e]);
-                    context.stroke();
-                }
-                if (len > 5 && (sides instanceof Array || !!sides)) { // creases
-                    context.beginPath();
-                    for (let i = 0; i < n; i++) {
-                        if (!outlineVis[i] || !outlineVis[i === 0 ? n - 1 : i - 1]) continue;
-                        context.moveTo(outlineX[i], outlineY[i]);
-                        context.lineTo(outlineX[i] + dx, outlineY[i] + dy);
+                    const dx = x2 - x1, dy = y2 - y1;
+                    for (const [a, b] of ranges) {
+                        path.moveTo(x1 + dx * a, y1 + dy * a);
+                        path.lineTo(x1 + dx * b, y1 + dy * b);
                     }
-                    context.stroke();
                 }
+                const smooth = !sides;
+                for (let i = 0; i < n; i++) {
+                    const curr = outlineVis[i], prev = outlineVis[i === 0 ? n - 1 : i - 1];
+                    if (!curr && !prev) continue;
+                    if (smooth && curr && prev) continue;
+                    path.moveTo(outlineX[i], outlineY[i]);
+                    path.lineTo(outlineSX[i], outlineSY[i]);
+                }
+                if (wallId === null) context.stroke();
+                else wallStrokes.push({
+                    context, path, color: stroke, alpha, lineWidth,
+                    lineJoin: context.lineJoin, lineCap: context.lineCap
+                });
             }
             context.restore();
         },
         // Draw gun function, (AKA: drawTrapezoid)
-        drawGun = (context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, dx = 0, dy = 0, sideContext = null) => {
+        drawGun = (context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, sideContext = null, projection = null) => {
             let h = [];
             h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
             fill = fill && !config.graphical.wireframes;
@@ -2259,13 +2323,17 @@ const SIDE_BORDER = 0.5;
             context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
 
             const world = points.map(([px, py]) => [px * cosT - py * sinT + x, px * sinT + py * cosT + y]);
-            if ((dx !== 0 || dy !== 0) && fill) {
-                sweepSide(sideContext || context, 0, 0, 1, world, 0, dx, dy,
+            if (projection && fill) {
+                sweepSide(sideContext || context, 0, 0, 1, world, 0, projection.x, projection.y, projection.scale,
                     context.fillStyle, context.strokeStyle, context.lineWidth, alpha, !!borderless);
             }
 
             context.beginPath();
-            for (const [px, py] of world) context.lineTo(px, py);
+            const face = projection ? world.map(([px, py]) => [
+                projection.x + projection.scale * (px - projection.x),
+                projection.y + projection.scale * (py - projection.y)
+            ]) : world;
+            for (const [px, py] of face) context.lineTo(px, py);
             context.closePath();
             if (!borderless) context.stroke();
             context.lineWidth /= fill ? 1 : 0.5; // Maintain constant border width
@@ -2285,7 +2353,7 @@ const SIDE_BORDER = 0.5;
             context.fillRect(left, top, Math.max(...xs) - left + pad, Math.max(...ys) - top + pad);
         };
         // The actual drawEntity function
-        return (baseColor, x, y, instance, ratio, alpha = 1, scale = 1, lineWidthMult = 1, rot = 0, turretsObeyRot = false, assignedContext = false, turretInfo = false, render = instance.render, smoothsize = false, flat = false, shadow = null) => {
+        return (baseColor, x, y, instance, ratio, alpha = 1, scale = 1, lineWidthMult = 1, rot = 0, turretsObeyRot = false, assignedContext = false, turretInfo = false, render = instance.render, smoothsize = false, flat = false, projection = null) => {
             // --- Fast early exit for invisible objects ---
             const fade = turretInfo ? 1 : render.status.getFade();
             if (fade === 0 || alpha === 0) return;
@@ -2331,23 +2399,30 @@ const SIDE_BORDER = 0.5;
             // --- 3D mode ---
             const sizeRatio = (drawSize / m.size) * m.realSize;
             const isPlayer = instance.id === gui.playerid;
-            let dir = null;
-            if (config.graphical.threeDimensional && !flat && !dmcaDesign && !isPlayer && shadow !== false &&
-                (typeof m.shape === "number" || m.shape instanceof Array)) dir = shadow || towardsPlayer(x, y);
-            const depth = shadow && shadow.length > 2 ? shadow[2] : sizeRatio * SHADOW_DEPTH;
-            const sideX = dir ? dir[0] * depth : 0;
-            const sideY = dir ? dir[1] * depth : 0;
+            const isWall = isWallMockup(m);
+            let proj = null;
+            if (config.graphical.threeDimensional && !flat && !dmcaDesign && !isPlayer && projection !== false && (typeof m.shape === "number" || m.shape instanceof Array)) {
+                proj = projection && projection.scale ? projection : {
+                    x: global.screenWidth / 2 + (global.player.screenx || 0),
+                    y: global.screenHeight / 2 + (global.player.screeny || 0),
+                    scale: isWall ? WALL_SCALE : BODY_SCALE
+                };
+            }
             const useFancyCanvas = !dmcaDesign && DEAIC(assignedContext, alphaFade, m.shape, m.glow, source.guns.length, turrets.length);
 
             if (useFancyCanvas) {
                 context = ctx2;
-                context.canvas.width = context.canvas.height = drawSize * m.position.axis + (ratio * 20 + (dir ? sizeRatio * (SHADOW_DEPTH + 0.2) : 0)) * m.position.axis;
+                context.canvas.width = context.canvas.height = drawSize * m.position.axis + (ratio * 20 + (proj ? sizeRatio * proj.scale : 0)) * m.position.axis;
                 xx = context.canvas.width / 2 - (drawSize * m.position.axis * m.position.middle.x * Math.cos(rot)) / 4;
                 yy = context.canvas.height / 2 - (drawSize * m.position.axis * m.position.middle.x * Math.sin(rot)) / 4;
+                if (proj) proj = { x: proj.x - x + xx, y: proj.y - y + yy, scale: proj.scale };
                 context.translate(0.5, 0.5);
             } else if (alphaFade < 0.5 && !config.graphical.fancyAnimations) {
                 return;
             }
+            const faceX = proj ? proj.x + proj.scale * (xx - proj.x) : xx;
+            const faceY = proj ? proj.y + proj.scale * (yy - proj.y) : yy;
+            const faceRadius = proj ? sizeRatio * proj.scale : sizeRatio;
 
             // --- Batch context property settings ---
             const sharp = config.graphical.sharpEdges;
@@ -2405,7 +2480,7 @@ const SIDE_BORDER = 0.5;
                         render,
                         false,
                         flat,
-                        t.offset ? (dir && dir.length > 2 ? [dir[0], dir[1]] : dir || false) : false // cores flat, children inherit direction only
+                        t.offset ? proj || false : false
                     );
                 }
             }
@@ -2450,11 +2525,10 @@ const SIDE_BORDER = 0.5;
                     let gunColor = g.color == null ? color.grey : gameDraw.modifyColor(g.color, baseColor);
                     const gunAlpha = g.alpha === undefined ? 1 : g.alpha;
                     let mixedColor = gameDraw.mixColors(gunColor, statusColor, blend);
-                    global.gameUpdate && instance.invuln !== 0 && 100 > (Date.now() - instance.invuln) % 200 && ((mixedColor = gameDraw.mixColors(gunColor, gameDraw.getColor(6), 0.3)));
+                    global.gameUpdate && instance.invuln !== 0 && 100 > (Date.now() - instance.invuln) % 200 && ((mixedColor = gameDraw.mixColors(gunColor, gameDraw.getColor("veryLightGrey"), 0.3)));
                     gameDraw.setColor(context, mixedColor);
 
                     // Draw gun with precalculated values
-                    const gunDepth = drawSize * g.width / 2 * SHADOW_DEPTH;
                     drawGun(
                         context,
                         xx + drawSize * gx,
@@ -2468,9 +2542,8 @@ const SIDE_BORDER = 0.5;
                         gunAlpha,
                         g.strokeWidth,
                         drawSize * positions[i],
-                        dir ? dir[0] * gunDepth : 0,
-                        dir ? dir[1] * gunDepth : 0,
-                        sideContext
+                        sideContext,
+                        proj
                     );
                 }
 
@@ -2489,7 +2562,7 @@ const SIDE_BORDER = 0.5;
                         statusColor,
                         blend
                     );
-                    global.gameUpdate && instance.invuln !== 0 && 100 > (Date.now() - instance.invuln) % 200 && ((bodyColor = gameDraw.mixColors(gameDraw.modifyColor(instance.color, baseColor), gameDraw.getColor(6), 0.3)));
+                    global.gameUpdate && instance.invuln !== 0 && 100 > (Date.now() - instance.invuln) % 200 && ((bodyColor = gameDraw.mixColors(gameDraw.modifyColor(instance.color, baseColor), gameDraw.getColor("veryLightGrey"), 0.3)));
                     gameDraw.setColor(context, bodyColor);
 
                     // Optimized glow effect
@@ -2506,7 +2579,7 @@ const SIDE_BORDER = 0.5;
                                 0
                             );
 
-                        const glowSize = glowRadius * sizeRatio;
+                        const glowSize = glowRadius * faceRadius;
                         context.shadowBlur = glowSize;
                         context.shadowOffsetX = 0;
                         context.shadowOffsetY = 0;
@@ -2517,7 +2590,7 @@ const SIDE_BORDER = 0.5;
 
                         // Draw glow with minimal state changes
                         for (let i = 0; i < recursion; ++i) {
-                            drawBody(context, xx, yy, sizeRatio, shape, rot, true, m.drawFill, false, true);
+                            drawBody(context, faceX, faceY, faceRadius, shape, rot, true, m.drawFill, false, true);
                         }
 
                         context.globalAlpha = 1;
@@ -2532,15 +2605,16 @@ const SIDE_BORDER = 0.5;
 
                     const bodyBorderless = instance.isProp ? instance.borderless : m.borderless;
                     const bodyFill = (instance.isProp ? instance.drawFill : m.drawFill) && !config.graphical.wireframes;
-                    if (dir && bodyFill) {
+                    if (proj && bodyFill) {
                         // drawBody halves the width for circles and unfilled bodies
                         const width = context.lineWidth * (!m.shape ? 0.5 : m.shape instanceof Array || bodyFill ? 1 : 0.5);
                         if (global.probe) global.probe[sideContext === ctx[0] ? 0 : 1]++;
-                        sweepSide(sideContext, xx, yy, sizeRatio, m.shape, rot, sideX, sideY,
-                            bodyColor, gameDraw.getColorDark(bodyColor), width, sideAlpha, bodyBorderless);
+                        const wallId = isWall && sideContext === ctx[0] && wallRects.length > 1 ? instance.id : null;
+                        sweepSide(sideContext, xx, yy, sizeRatio, m.shape, rot, proj.x, proj.y, proj.scale,
+                            bodyColor, gameDraw.getColorDark(bodyColor), width, sideAlpha, bodyBorderless, wallId);
                     }
-                    drawBody(context, xx, yy, sizeRatio, m.shape, rot, bodyBorderless, bodyFill, m.imageInterpolation);
-                    if (skin) drawBody(context, xx, yy, 0.9 * (drawSize - 3 * ratio), skin, 0, instance.isProp ? instance.borderless : m.borderless, instance.isProp ? instance.drawFill : m.drawFill, true);
+                    drawBody(context, faceX, faceY, faceRadius, m.shape, rot, bodyBorderless, bodyFill, m.imageInterpolation);
+                    if (skin) drawBody(context, faceX, faceY, 0.9 * ((proj ? drawSize * proj.scale : drawSize) - 3 * ratio), skin, 0, instance.isProp ? instance.borderless : m.borderless, instance.isProp ? instance.drawFill : m.drawFill, true);
                 }
             }
 
@@ -2593,7 +2667,7 @@ const SIDE_BORDER = 0.5;
                         render,
                         false,
                         flat,
-                        t.offset ? (dir && dir.length > 2 ? [dir[0], dir[1]] : dir || false) : false
+                        t.offset ? proj || false : false
                     );
                 }
             }
@@ -2856,50 +2930,6 @@ const SIDE_BORDER = 0.5;
         }
     }
 
-    let wallGroups = null, wallGroupsAt = 0;
-    function updateWallShadows(ratio) {
-        if (!config.graphical.threeDimensional) return;
-        if (!wallGroups || Date.now() - wallGroupsAt > 300) {
-            wallGroupsAt = Date.now();
-            wallGroups = [];
-            const blocks = global.entities.filter(e => {
-                const m = global.mockups[+String(e.index).split("-")[0]];
-                return m && e.id !== gui.playerid && (m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
-            });
-            for (const entity of global.entities) entity.render.shadow3d = null;
-            const taken = new Set();
-            for (const block of blocks) {
-                if (taken.has(block)) continue;
-                taken.add(block);
-                const group = [block];
-                for (let i = 0; i < group.length; i++) {
-                    const a = group[i];
-                    for (const b of blocks) {
-                        if (taken.has(b)) continue;
-                        if (Math.abs(a.x - b.x) > a.size + b.size + 2) continue;
-                        if (Math.abs(a.y - b.y) > a.size + b.size + 2) continue;
-                        taken.add(b);
-                        group.push(b);
-                    }
-                }
-                const m = global.mockups[+String(block.index).split("-")[0]];
-                wallGroups.push({
-                    blocks: group,
-                    x: group.reduce((sum, e) => sum + e.render.x, 0) / group.length,
-                    y: group.reduce((sum, e) => sum + e.render.y, 0) / group.length,
-                    depth: (block.size / m.size) * m.realSize,
-                    shadow: [0.7071, 0.7071, 0]
-                });
-            }
-        }
-        for (const wall of wallGroups) {
-            const dx = global.player.renderx - wall.x, dy = global.player.rendery - wall.y, len = Math.hypot(dx, dy);
-            if (len > 1) { wall.shadow[0] = dx / len; wall.shadow[1] = dy / len; }
-            wall.shadow[2] = ratio * SHADOW_DEPTH * wall.depth;
-            for (const entity of wall.blocks) entity.render.shadow3d = wall.shadow;
-        }
-    }
-
     function drawEntities(px, py, ratio, tick) {
         if (global.advanced.blackout.active) {
             document.getElementById("gameCanvas-background").style.display = "none";
@@ -2908,7 +2938,20 @@ const SIDE_BORDER = 0.5;
             ctx[1].drawImage(ctx[0].canvas, offsetX, offsetY, fullScreenWidth, fullScreenHeight);
             if (global.glCanvas) ctx[1].drawImage(global.glCanvas, offsetX, offsetY, fullScreenWidth, fullScreenHeight);
         } else if (document.getElementById("gameCanvas-background").style.display === "none") document.getElementById("gameCanvas-background").style.display = "block";
-        updateWallShadows(ratio);
+        wallRects = [];
+        wallStrokes = [];
+        if (config.graphical.threeDimensional) {
+            for (const instance of global.entities) {
+                const em = global.mockups[+String(instance.index).split("-")[0]];
+                if (!instance.render || !instance.render.draws || !isWallMockup(em)) continue;
+                const radius = ratio * instance.size / em.size * em.realSize;
+                const angle = instance.render.f + Math.PI / 4;
+                const extent = radius * Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle)));
+                const x = ratio * instance.render.x - px + global.screenWidth / 2;
+                const y = ratio * instance.render.y - py + global.screenHeight / 2;
+                wallRects.push({ id: instance.id, x0: x - extent, x1: x + extent, y0: y - extent, y1: y + extent });
+            }
+        }
         // Draw things
         for (let instance of global.entities) {
             if (!instance.render.draws) {
@@ -2965,7 +3008,18 @@ const SIDE_BORDER = 0.5;
             y += global.screenHeight / 2;
             let alpha = instance.id === gui.playerid ? 1 : instance.alpha;
             alpha = handleScreenDistance(alpha, instance, false);
-            drawEntity(baseColor, x, y, instance, ratio, instance.alpha * alpha, 1, 1, instance.render.f, false, false, false, instance.render, isize, false, instance.render.shadow3d || null);
+            drawEntity(baseColor, x, y, instance, ratio, instance.alpha * alpha, 1, 1, instance.render.f, false, false, false, instance.render, isize, false);
+        }
+        for (const item of wallStrokes) {
+            const c = item.context;
+            c.save();
+            c.globalAlpha = item.alpha;
+            c.strokeStyle = item.color;
+            c.lineWidth = item.lineWidth;
+            c.lineJoin = item.lineJoin;
+            c.lineCap = item.lineCap;
+            c.stroke(item.path);
+            c.restore();
         }
         for (let instance of global.entities) {
             let alpha = instance.id === gui.playerid ? 1 : instance.alpha;
@@ -3213,7 +3267,7 @@ const SIDE_BORDER = 0.5;
             global.scrollVelocityY = classTreeDrag.momentum.y;
 
             global.fixedScrollX = Math.max(
-                dividedWidth - padding,
+                dividedWidth - padding - 1,
                 Math.min(
                     tankTree.width * treeFactor + padding - dividedWidth,
                     global.fixedScrollX + global.scrollVelocityX
@@ -3279,6 +3333,14 @@ const SIDE_BORDER = 0.5;
                     ay < -scaledTileSize - CULL_MARGIN || ay > global.screenHeight + CULL_MARGIN) continue;
 
                 drawEntityIcon(index.toString(), ax, ay, scaledTileSize, scaledTileSize, global.treeScale, angle, 1, colorIndex, false, false, 1);
+            }
+
+            let tierX = (-1 - global.scrollX) * scaledSpacing + halfWidth + scaledTileSize / 2,
+                tierSize = 13.5 * global.treeScale;
+            for (let tier in tiers) {
+                let tierY = (tiers[tier] - global.scrollY) * scaledSpacing + halfHeight + scaledTileSize / 2;
+                drawText("Tier " + tier, tierX, tierY, tierSize, color.guiwhite, "center", true);
+                drawText("Upgrades", tierX, tierY + 18 * global.treeScale, tierSize, color.guiwhite, "center", true);
             }
         }
 
@@ -3383,7 +3445,6 @@ const SIDE_BORDER = 0.5;
         const closeButtonSize = 35;
         const closeButtonX = searchBarX - buttonSpacing * 2.6;
         const closeButtonY = uiY;
-        // Draw close button
         drawButton(
             closeButtonX,
             closeButtonY,
@@ -3401,7 +3462,7 @@ const SIDE_BORDER = 0.5;
             global.canvas.height / global.screenHeight / global.ratio,
             {
                 index: 0,
-                textOutline: false
+                close: true
             }
         );
 
@@ -3965,16 +4026,15 @@ const SIDE_BORDER = 0.5;
             x = global.screenWidth - spacing - len;
             y = global.screenHeight - spacing;
         }
-        if (global.showDebug) {
+        if (global.showDebug && global.showLagGraph) {
             drawGuiRect(x, y - 40, len, 30);
             lagGraph(lag.get(), x, y - 40, len, 30, color.teal);
             gapGraph(global.metrics.rendergap, x, y - 40, len, 30, color.pink);
             timingGraph(GRAPHDATA, x, y - 40, len, 30, color.yellow);
+            y -= 39;
         }
-        // Minimap stuff ends here
-        // Debug stuff
-        if (!global.showDebug) y += 13 * 3;
-        // Text
+
+        // Draw dymanic text colorings for FPS/player entries
         handleSpeedMonitor();
 
         if (!global.metrics.latency.length) global.metrics.latency.push(0);
@@ -3984,8 +4044,7 @@ const SIDE_BORDER = 0.5;
         let watermarkText = "Open Source Arras";
         let versionLength = (measureText(global.version ?? "v?", 32)) / 2;
         let length = Math.max(measureText(watermarkText, 32)) / 16;
-        let gradientTransition = global.showDebug ? 4.1 : 2;
-        let watermarkTextPos1 = Math.round(x + len / gradientTransition) + 0.5;
+        let watermarkTextPos1 = Math.round(x + len / 2) + 0.5;
         let watermarkColor = gameDraw.getColor({gradient: true, asset: [{color: `${color.blue}`}, {color: `${color.green}`}]}, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
         if (global.showDebug) {
             let getRenderingInfo = (data, isTurret) => {
@@ -4005,26 +4064,26 @@ const SIDE_BORDER = 0.5;
             let tankSpeed = global.tankSpeedHistory.reduce((sum, val) => sum + val, 0) / global.tankSpeedHistory.length;
             let fmtData = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : n >= 1048576 ? (n / 1048576).toFixed(2) + " MB" : n >= 1024 ? (n / 1024).toFixed(1) + " KB" : n + " B";
             let lastPacketMs = global.metrics.lastPacketTime ? Math.max(0, Date.now() - global.metrics.lastPacketTime) : 0;
-            drawText(watermarkText, x + len - versionLength - 4, y - 50 - 12 * 14 - 2, 15, watermarkColor, "right");
-            drawText(global.version ?? "v?", x + len, y - 50 - 12 * 14 - 2, 15, color.guiwhite, "right");
-            drawText(`§${global.serverStats.lag_color}§ ${(100 * gui.fps).toFixed(2)}% §reset§/ ` + global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 50 - 11 * 14, 10, color.guiwhite, "right");
-            drawText(`Coordinates: (${xloc.toFixed(2)}, ${yloc.toFixed(2)})`, x + len, y - 50 - 10 * 14, 10, color.guiwhite, "right");
-            drawText("Speed: " + tankSpeed.toFixed(2) + " gu/s", x + len, y - 50 - 9 * 14, 10, color.guiwhite, "right");
-            drawText("Memory: " + global.metrics.rendergap.toFixed(1) + " MiB", x + len, y - 50 - 8 * 14, 10, color.guiwhite, "right");
-            drawText(`Rendering: e ${global.renderingInfo.entities} t: ${global.renderingInfo.turretEntities} n: ${global.renderingInfo.entitiesWithName}`, x + len, y - 50 - 7 * 14, 10, color.guiwhite, "right");
-            drawText(`WS sent: ${fmtData(global.bandwidth.totalHa)}`, x + len, y - 50 - 6 * 14, 10, color.guiwhite, "right");
-            drawText(`WS received: ${fmtData(global.bandwidth.totalFa)}`, x + len, y - 50 - 5 * 14, 10, color.guiwhite, "right");
-            drawText("Update Rate: " + global.metrics.updatetime + "Hz", x + len, y - 50 - 4 * 14, 10, color.guiwhite, "right");
-            drawText("Prediction: " + Math.round(GRAPHDATA) + "ms", x + len, y - 50 - 3 * 14, 10, color.guiwhite, "right");
-            drawText("Last packet: " + lastPacketMs + "ms ago", x + len, y - 50 - 2 * 14, 10, color.guiwhite, "right");
-            drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt : ${global.metrics.mspt.toFixed(1)} gmspt`, x + len, y - 50 - 1 * 14, 10, color.guiwhite, "right");
-            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 50, 10, color.guiwhite, "right");
+            drawText(watermarkText, x + len, y - 11 - 13 * 14.25 - 2, 16.5, watermarkColor, "right");
+            drawText(`§${global.serverStats.lag_color}§ ${(100 * gui.fps).toFixed(2)}% §reset§/ ` + global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 11 - 12 * 14, 10, color.guiwhite, "right");
+            drawText(`Coordinates: (${xloc.toFixed(2)}, ${yloc.toFixed(2)})`, x + len, y - 11 - 11 * 14, 10, color.guiwhite, "right");
+            drawText("Speed: " + tankSpeed.toFixed(2) + " gu/s", x + len, y - 11 - 10 * 14, 10, color.guiwhite, "right");
+            drawText("Memory: " + global.metrics.rendergap.toFixed(1) + " MiB", x + len, y - 11 - 9 * 14, 10, color.guiwhite, "right");
+            drawText(`Rendering: e ${global.renderingInfo.entities} t: ${global.renderingInfo.turretEntities} n: ${global.renderingInfo.entitiesWithName}`, x + len, y - 11 - 8 * 14, 10, color.guiwhite, "right");
+            drawText(`WS sent: ${fmtData(global.bandwidth.totalHa)}`, x + len, y - 11 - 7 * 14, 10, color.guiwhite, "right");
+            drawText(`WS received: ${fmtData(global.bandwidth.totalFa)}`, x + len, y - 11 - 6 * 14, 10, color.guiwhite, "right");
+            drawText("Update Rate: " + global.metrics.updatetime + "Hz", x + len, y - 11 - 5 * 14, 10, color.guiwhite, "right");
+            drawText("Prediction: " + Math.round(GRAPHDATA) + "ms", x + len, y - 11 - 4 * 14, 10, color.guiwhite, "right");
+            drawText("Last packet: " + lastPacketMs + "ms ago", x + len, y - 11 - 3 * 14, 10, color.guiwhite, "right");
+            drawText("Build ID: " + global.version ?? "v?", x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
+            drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt : ${global.metrics.mspt.toFixed(1)} gmspt`, x + len, y - 11 - 1 * 14, 10, color.guiwhite, "right");
+            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 11, 10, color.guiwhite, "right");
         } else if (!global.GUIStatus.minimapReducedInfo) {
-            drawText(watermarkText, x + len, y - 50 - 3 * 14 - 2, 15, watermarkColor, "right");
-            drawText(global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 50 - 2 * 14, 10, color.guiwhite, "right");
-            drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt`, x + len, y - 50 - 1 * 14, 10, color.guiwhite, "right");
-            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 50, 10, color.guiwhite, "right");
-        } else drawText(watermarkText, x + len, y - 22 - 2 * 14 - 2, 15, watermarkColor, "right");
+            drawText(watermarkText, x + len, y - 11 - 3 * 14.5 - 2, 16.5, watermarkColor, "right");
+            drawText(global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
+            drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt`, x + len, y - 11 - 1 * 14, 10, color.guiwhite, "right");
+            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 11, 10, color.guiwhite, "right");
+        } else drawText(watermarkText, x + len, y + 17 - 2 * 14.5 - 2, 16.5, watermarkColor, "right");
     }
 
     function drawLeaderboard(spacing, alcoveSize, max) {
@@ -4633,7 +4692,8 @@ const SIDE_BORDER = 0.5;
                     }, 1000)
                 }
                 drawButton(x + width - 25, y + 7, 35, 35, global.dailyTankAd.closebtnAnim.get(), "rect", "✕", 24, color.red, color.red, false, true, "dailyTankCloseAd", global.canvas.height / global.screenHeight / global.ratio, {
-                    index: false
+                    index: false,
+                    close: true
                 });
             }
         } else {
@@ -4685,9 +4745,7 @@ const SIDE_BORDER = 0.5;
                 txt += " " + util.addArticle(util.getEntityImageFromMockup(e).name) + " and";
             }
             txt = txt.slice(0, -4);
-        } /*else if () { //todo: check for self-destruct
-            txt += "💣 Self-destruct completed";
-        }*/ else {
+        } else {
             txt += "⛈  Vanished into thin air";
         }
         return txt;
@@ -4738,6 +4796,38 @@ const SIDE_BORDER = 0.5;
         drawText(getDeath(), x - 170, y + 125, 14, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(2, 2.25, glide);
         drawText("📋 The server was " + (100 * gui.fps).toFixed(0) + "%" + " active", x - 170, y + 150, 14, color.guiwhite);
+        if (global.finalSaveCode && !global.saveCodeDismissed) {
+            let label = "$ claim `" + global.finalSaveCode + "`";
+            let boxWidth = Math.min(global.screenWidth - 20, 528);
+            let boxX = x - boxWidth / 2;
+            let boxTop = 20;
+            let boxHeight = 60;
+            let buttonY = boxTop + 13;
+            let buttonHeight = 34;
+            let xWidth = 35;
+            let copyWidth = 98;
+            let copyX = boxX + boxWidth - 12 - copyWidth;
+            let fieldX = boxX + 63;
+            let fieldWidth = copyX - 16 - fieldX;
+            let maxWidth = fieldWidth - 16;
+            while (label.length > 20 && measureText(label, 15) > maxWidth) {
+                label = label.slice(0, -1);
+            }
+            ctx[2].globalAlpha = 1;
+            ctx[2].fillStyle = "#3c3c3c";
+            ctx[2].fillRect(boxX, boxTop, boxWidth, boxHeight);
+            ctx[2].strokeStyle = color.guiblack;
+            ctx[2].lineWidth = 3;
+            ctx[2].strokeRect(boxX, boxTop, boxWidth, boxHeight);
+            ctx[2].fillStyle = color.guiwhite;
+            ctx[2].fillRect(fieldX, buttonY, fieldWidth, buttonHeight);
+            ctx[2].strokeStyle = color.guiblack;
+            ctx[2].lineWidth = 3;
+            ctx[2].strokeRect(fieldX, buttonY, fieldWidth, buttonHeight);
+            drawText(label, fieldX + 8, buttonY + buttonHeight / 2 + 5, 15, color.black, "left", false, 1, false);
+            drawButton(copyX + copyWidth / 2, buttonY, copyWidth, buttonHeight, 1, "rect", global.saveCodeCopied ? "Copied!" : "Copy", 16, "#7c7c81", color.guiblack, color.guiblack, true, "copySaveCode", global.canvas.height / global.screenHeight / global.ratio, { index: 0 });
+            drawButton(boxX + 12 + xWidth / 2, buttonY, xWidth, buttonHeight, 1, "rect", "", 0, color.red, color.red, color.guiblack, true, "closeSaveCode", global.canvas.height / global.screenHeight / global.ratio, { index: 0, close: true });
+        }
         ctx[2].globalAlpha = global.lerp(3, 3.25, glide);
         if (global.cannotRespawn || global.mobile || global.gamepadMode) drawText(global.cannotRespawn ?
             global.respawnTimeout ?
@@ -6437,31 +6527,7 @@ const SIDE_BORDER = 0.5;
         );
 
         const cstate = global.clickables.optionsMenu.switchButton.check(mpos);
-        ctx[2].save();
-        ctx[2].globalAlpha = 1;
-
-        gameDraw.setColor(ctx[2], color.red);
-        ctx[2].lineWidth = 3;
-        drawGuiRect(closeX, closeY, CLOSE_SIZE, CLOSE_SIZE);
-        if (cstate === 1) {
-            gameDraw.setColor(ctx[2], global.clickables.clicked ? "#000" : "#fff");
-            ctx[2].globalAlpha = 0.25;
-            drawGuiRect(closeX, closeY, CLOSE_SIZE, CLOSE_SIZE);
-            ctx[2].globalAlpha = 1;
-        }
-        gameDraw.setColor(ctx[2], color.black);
-        drawGuiRect(closeX, closeY, CLOSE_SIZE, CLOSE_SIZE, true);
-
-        ctx[2].strokeStyle = "#FFFFFF";
-        ctx[2].lineWidth = 4;
-        ctx[2].beginPath();
-        ctx[2].moveTo(closeX + 8, closeY + 8);
-        ctx[2].lineTo(closeX + CLOSE_SIZE - 8, closeY + CLOSE_SIZE - 8);
-        ctx[2].moveTo(closeX + CLOSE_SIZE - 8, closeY + 8);
-        ctx[2].lineTo(closeX + 8, closeY + CLOSE_SIZE - 8);
-        ctx[2].stroke();
-
-        ctx[2].restore();
+        drawGuiCloseButton(closeX, closeY, CLOSE_SIZE, CLOSE_SIZE, 1, cstate === 1);
 
         ctx[2].restore();
     }

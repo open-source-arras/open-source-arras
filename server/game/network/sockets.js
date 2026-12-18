@@ -37,9 +37,7 @@ import {
     classMap,
     mockupMap,
     becomeBulletChildren,
-    mockupData,
-    travellingPlayers,
-    viewGrid
+    mockupData, viewGrid
 } from "../../loaders/global.js";
 import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
 import { Speedcheckloop } from "../debug/speedLoop.js";
@@ -47,6 +45,7 @@ import { serverStartTime } from "../../lib/util.js";
 import { gameManager } from "../../game.js";
 import { encode, decode } from "../../lib/fasttalk.js";
 import { banMessage, newBanId } from "../../lib/banId.js";
+import { saveScore } from "../saveScore.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
@@ -245,12 +244,8 @@ const encodeRoom = (grid, blackout) => {
     return JSON.stringify([cols, forms, runs]);
 };
 
+
 const Delta = class {
-    /**
-   *
-   * @param {number} dataLength
-   * @param {(any[]) => any[]} finder
-   */
     constructor(dataLength, finder) {
         this.dataLength = dataLength;
         this.finder = finder;
@@ -332,10 +327,8 @@ const makeLeaderboardList = (list) => {
             break;
         }
         const entry = list[top];
-        const color = entry.leaderboardColor
-            ? `${entry.leaderboardColor} 0 1 0 false`
-            : Config.groups || (Config.mode == "ffa" && !Config.tag)
-                ? "11 0 1 0 false"
+        const color = entry.leaderboardColor ? `${entry.leaderboardColor} 0 1 0 false`
+            : Config.groups || (Config.mode == "ffa" && !Config.tag) ? "green 0 1 0 false"
                 : entry.color.compiled;
         topTen.push({
             id: entry.id,
@@ -343,11 +336,7 @@ const makeLeaderboardList = (list) => {
                 Math.round(entry.skill.score),
                 entry.index,
                 entry.name,
-                entry.leaderboardColor
-                    ? color
-                    : Config.mode == "ffa" && !Config.tag
-                        ? "12 0 1 0 false"
-                        : color,
+                entry.leaderboardColor ? color : Config.mode == "ffa" && !Config.tag ? "red 0 1 0 false" : color,
                 color,
                 entry.nameColor || "#FFFFFF",
                 entry.label,
@@ -393,46 +382,25 @@ const makeLeaderboardHPList = (list) => {
     gameManager.room.topPlayerID = topTen.length ? topTen[0].id : -1;
     return topTen.sort((a, b) => a.id - b.id);
 };
-    // Deltas
-const minimapAll = new Delta(5, (_) => {
+// Deltas
+const minimapAll = new Delta(5, () => {
     const all = [];
     for (const my of entities.values()) {
-        if (
-            my.allowedOnMinimap &&
-            (my.alwaysShowOnMinimap ||
-                (my.type === "wall" && my.alpha > 0.2) ||
-                my.type === "miniboss" ||
-                my.type == "portal" ||
-                my.isMothership)
-        ) {
-            const x = Config.blackout
-                ? Math.floor(
-                    Math.random() * gameManager.room.width - gameManager.room.width / 2
-                )
-                : my.x;
-            const y = Config.blackout
-                ? Math.floor(
-                    Math.random() * gameManager.room.height -
-                    gameManager.room.height / 2
-                )
-                : my.y;
+        if (my.allowedOnMinimap && (
+            my.alwaysShowOnMinimap ||
+            (my.type === "wall" && my.alpha > 0.2) ||
+            my.type === "miniboss" || my.type == "portal" ||
+            my.isMothership
+        )) {
+            const x = Config.blackout ? Math.floor(Math.random() * gameManager.room.width - gameManager.room.width / 2) : my.x;
+            const y = Config.blackout ? Math.floor(Math.random() * gameManager.room.height - gameManager.room.height / 2) : my.y;
             all.push({
                 id: my.id,
                 data: [
-                    Config.blackout
-                        ? 0
-                        : my.type === "wall" || my.isMothership
-                            ? my.shape === 4
-                                ? 2
-                                : 1
-                            : 0,
+                    Config.blackout ? 0 : my.type === "wall" || my.isMothership ? my.shape === 4 ? 2 : 1 : 0,
                     clamp(Math.floor((256 * x) / gameManager.room.width), -128, 127),
                     clamp(Math.floor((256 * y) / gameManager.room.height), -128, 127),
-                    Config.blackout
-                        ? `${Config.blackout_minimap_color} 0 1 0 false`
-                        : my.minimapColor
-                            ? `${my.minimapColor} 0 1 0 false`
-                            : my.color.compiled,
+                    Config.blackout ? `${Config.blackout_minimap_color} 0 1 0 false` : my.minimapColor ? `${my.minimapColor} 0 1 0 false` : my.color.compiled,
                     Math.round(my.SIZE)
                 ]
             });
@@ -443,60 +411,36 @@ const minimapAll = new Delta(5, (_) => {
 const minimapTeams = new Delta(3, (args) => {
     const all = [];
     for (const my of entities.values()) {
-        if (
-            my.type === "tank" &&
-            my.team === args[0] &&
-            my.master === my &&
-            my.allowedOnMinimap &&
-            !my.settings.fullyInvisible
-        ) {
+        if (my.type === "tank" && my.team === args[0] && my.master === my && my.allowedOnMinimap && !my.settings.fullyInvisible) {
             all.push({
                 id: my.id,
                 data: [
                     clamp(Math.floor((256 * my.x) / gameManager.room.width), -128, 127),
                     clamp(Math.floor((256 * my.y) / gameManager.room.height), -128, 127),
-                    my.minimapColor
-                        ? `${my.minimapColor} 0 1 0 false`
-                        : Config.groups ||
-                            Config.mode == "ffa" ||
-                            (Config.mode == "clan" && !Config.tag)
-                            ? "10 0 1 0 false"
-                            : my.color.compiled
+                    my.minimapColor ? `${my.minimapColor} 0 1 0 false` : Config.groups || (Config.mode == "ffa" || Config.mode == "clan" && !Config.tag) ? "blue 0 1 0 false" : my.color.compiled
                 ]
             });
         }
     }
     return all;
 });
-const minimapAllTeams = new Delta(3, (_) => {
+const minimapAllTeams = new Delta(3, () => {
     const all = [];
     for (const my of entities.values()) {
-        if (
-            my.type === "tank" &&
-            my.master === my &&
-            my.allowedOnMinimap &&
-            !my.lifetime &&
-            !my.settings.fullyInvisible
-        ) {
+        if (my.type === "tank" && my.master === my && my.allowedOnMinimap && !my.lifetime && !my.settings.fullyInvisible) {
             all.push({
                 id: my.id,
                 data: [
                     clamp(Math.floor((256 * my.x) / gameManager.room.width), -128, 127),
                     clamp(Math.floor((256 * my.y) / gameManager.room.height), -128, 127),
-                    my.minimapColor
-                        ? `${my.minimapColor} 0 1 0 false`
-                        : Config.groups ||
-                            Config.mode == "ffa" ||
-                            (Config.mode == "clan" && !Config.tag)
-                            ? "12 0 1 0 false"
-                            : my.color.compiled
+                    my.minimapColor ? `${my.minimapColor} 0 1 0 false` : Config.groups || (Config.mode == "ffa" || Config.mode == "clan" && !Config.tag) ? "red 0 1 0 false" : my.color.compiled
                 ]
             });
         }
     }
     return all;
 });
-const globalLeaderboard = new Delta(7, (_) => {
+const globalLeaderboard = new Delta(7, (args) => {
     const list = [];
     if (Config.tag) {
         const teams = Config.tag_data.getData();
@@ -540,37 +484,37 @@ const globalLeaderboard = new Delta(7, (_) => {
         return list;
     }
     for (const instance of entities.values()) {
-        if (
-            instance.settings.leaderboardable &&
+        if (instance.settings.leaderboardable &&
             instance.settings.drawShape &&
             !instance.incognito &&
             (instance.type === "tank" ||
                 instance.killCount.solo ||
-                instance.killCount.assists)
+                instance.killCount.assists
+            )
         ) {
             list.push(instance);
         }
     }
-    return makeLeaderboardList(list);
+    return makeLeaderboardList(list, args);
 });
-const defaultLeaderboard = new Delta(7, (_) => {
+const defaultLeaderboard = new Delta(7, (args) => {
     const list = [];
     for (const instance of entities.values()) {
-        if (
-            instance.settings.leaderboardable &&
+        if (instance.settings.leaderboardable &&
             instance.settings.drawShape &&
             !instance.incognito &&
             instance.type !== "food" &&
             (instance.type === "tank" ||
                 instance.killCount.solo ||
-                instance.killCount.assists)
+                instance.killCount.assists
+            )
         ) {
             list.push(instance);
         }
     }
-    return makeLeaderboardList(list);
+    return makeLeaderboardList(list, args);
 });
-const playerLeaderboard = new Delta(7, (_) => {
+const playerLeaderboard = new Delta(7, (args) => {
     const list = [];
     for (const instance of entities.values()) {
         if (
@@ -582,13 +526,15 @@ const playerLeaderboard = new Delta(7, (_) => {
             list.push(instance);
         }
     }
-    return makeLeaderboardList(list);
+    return makeLeaderboardList(list, args);
 });
-const bossLeaderboard = new Delta(7, (_) => {
+const bossLeaderboard = new Delta(7, () => {
     const list = [];
     for (const instance of entities.values()) {
         if (
-            (instance.isBoss || instance.type == "miniboss") &&
+            (instance.isBoss ||
+                instance.type == "miniboss"
+            ) &&
             instance.settings.leaderboardable &&
             instance.settings.drawShape
         ) {
@@ -600,46 +546,31 @@ const bossLeaderboard = new Delta(7, (_) => {
 const subscribers = [];
 setInterval(() => {
     minimap.set();
-    let leaderboardUpdate;
-    let minimapTeamUpdates;
     const minimapUpdate = minimapAll.update();
+    let leaderboardUpdate;
     const minimapAllTeamsUpdate = minimapAllTeams.update();
+    let minimapTeamUpdates;
     for (const socket of subscribers) {
-        minimapTeamUpdates = minimapTeams.update(
-            socket.id,
-            socket.player.body ? socket.player.body.team : socket.player.team
-        );
+        minimapTeamUpdates = minimapTeams.update(socket.id, socket.player.body ? socket.player.body.team : socket.player.team);
         if (!socket.status.selectedLeaderboard) {
             socket.status.selectedLeaderboard = "global";
         }
-        if (
-            !socket.status.hasSpawned ||
-            socket.status.selectedLeaderboard == "stop"
-        ) {
+        if (!socket.status.hasSpawned || socket.status.selectedLeaderboard == "stop") {
             continue;
         }
         const sl = socket.status.selectedLeaderboard;
         const getLeaderboard =
-            sl == "global"
-                ? globalLeaderboard
-                : sl == "default"
-                    ? defaultLeaderboard
-                    : sl == "players"
-                        ? playerLeaderboard
-                        : sl == "bosses"
-                            ? bossLeaderboard
-                            : globalLeaderboard;
+            sl == "global" ? globalLeaderboard :
+                sl == "default" ? defaultLeaderboard :
+                    sl == "players" ? playerLeaderboard :
+                        sl == "bosses" ? bossLeaderboard :
+                            globalLeaderboard;
 
         leaderboardUpdate = getLeaderboard.update(
             socket.id,
-            (Config.groups || (Config.mode == "ffa" && !Config.tag)) &&
-            socket.player.body
-                ? socket.player.body.id
-                : null
+            (Config.groups || (Config.mode == "ffa" && !Config.tag)) && socket.player.body ? socket.player.body.id : null
         );
-        const seesAllTeams =
-            socket.status.seesAllTeams ||
-            Boolean(socket.player.body?.settings.canSeeInvisible);
+        const seesAllTeams = socket.status.seesAllTeams || Boolean(socket.player.body?.settings.canSeeInvisible);
         if (seesAllTeams !== socket.status.seesAllTeamsOnMinimap) {
             socket.status.seesAllTeamsOnMinimap = seesAllTeams;
             socket.status.needsNewBroadcast = true;
@@ -697,7 +628,6 @@ const broadcast = {
         }
     }
 };
-
 export class SocketManager {
     constructor(parent) {
         this.clients = parent.clients;
@@ -753,8 +683,8 @@ export class SocketManager {
             ip: socket.ip,
             time: time,
             name:
-        (socket.player && socket.player.body && socket.player.body.name) ||
-        "Unnamed",
+                (socket.player && socket.player.body && socket.player.body.name) ||
+                "Unnamed",
             reason: reason
         });
     }
@@ -783,8 +713,8 @@ export class SocketManager {
             ip: socket.ip,
             time: time,
             name:
-        (socket.player && socket.player.body && socket.player.body.name) ||
-        "Unnamed",
+                (socket.player && socket.player.body && socket.player.body.name) ||
+                "Unnamed",
             reason: reason
         });
 
@@ -849,7 +779,7 @@ export class SocketManager {
         }
     }
     chatLoop() {
-    // clean up expired messages
+        // clean up expired messages
         const now = Date.now();
         for (const i in chats) {
             chats[i].messages = chats[i].messages.filter(
@@ -977,17 +907,12 @@ export class SocketManager {
         );
         // Remove the socket
         remove(this.clients, this.clients.indexOf(socket));
-        if (
-            Config.sandbox &&
-            this.clients.length &&
-            !this.clients.some((c) => c.status.permissionLevel >= 3)
-        ) {
-            setPermissionLevel(this.clients[0], 3);
-            this.clients[0].talk(
-                "m",
-                8_000,
-                `You have inherited the sandbox. Press ${key("sandbox")} + ¹ or ${key("sandbox")} + ${key("help")} for help.`
-            );
+        if (Config.sandbox && this.clients.length && !this.clients.some((c) => c.status.permissionLevel >= 3)) {
+            if (this.clients[0].status.permissionLevel < 3) {
+                setPermissionLevel(this.clients[0], 3);
+            };
+            this.clients[0].sandboxOwner = true;
+            this.clients[0].talk("m", 8_000, `You have inherited the sandbox. Press ${key("sandbox")} + ¹ or ${key("sandbox")} + ${key("help")} for help.`);
         }
         if (!gameManager.parentPort) {
             for (let i = 0; i < servers.length; i++) {
@@ -1054,7 +979,10 @@ export class SocketManager {
                     return;
                 }
                 socket.status.spawning = true;
-                if (gameManager.private && !socket.permissions) {
+                if (this.redeemTravelToken(m, socket, message)) {
+                    return;
+                }
+                if (gameManager.private && !socket.permissions && !socket.traveling) {
                     socket.talk("message", "This server seems to be private.");
                     socket.kick("Tried to join private server without valid token.");
                     return;
@@ -1093,7 +1021,6 @@ export class SocketManager {
                 let name = m[0];
                 const needsRoom = m[1];
                 const autoLVLup = m[2];
-                let transferbodyID = m[3];
                 const incognitoMode = m[4];
                 if (incognitoMode) {
                     socket.status.incognito = true;
@@ -1130,14 +1057,6 @@ export class SocketManager {
                     socket.kick("Bad spawn request. (incognito)");
                     return;
                 }
-                if (transferbodyID && typeof transferbodyID != "string") {
-                    socket.kick("Bad body transfer. (transferbodyID)");
-                    return;
-                }
-                if (transferbodyID) {
-                    transferbodyID = transferbodyID.replace(name, "");
-                }
-
                 // Get rid of the banned characters
                 name = name.replace(Config.banned_characters, "");
 
@@ -1172,7 +1091,6 @@ export class SocketManager {
                         const epackage = {};
                         epackage.name = name;
                         epackage.autoLVLup = autoLVLup;
-                        epackage.transferbodyID = transferbodyID;
                         // Easter eggs
                         epackage.braindamagemode = false;
                         if (Config.brain_damage && name.toLowerCase().includes("brain damage")) {
@@ -1495,7 +1413,7 @@ export class SocketManager {
                                 return;
                             }
                             player.body.sendMessage(`You only have ${Math.floor(Config.mothership_time_limit / 1000)} second${Math.floor(Config.mothership_time_limit / 1000) == 1 ? "" : "s"} in control of the mothership!`);
-                            setTimeout(function() {
+                            setTimeout(() => {
                                 if (player.body == null) {
                                     return;
                                 }
@@ -1503,12 +1421,12 @@ export class SocketManager {
                                 body.giveUp(player, body.isDominator ? "" : undefined);
                             }, Config.mothership_time_limit);
                         } else {
-                            setTimeout(function() {
+                            setTimeout(() => {
                                 if (player.body == null) {
                                     return;
                                 }
                                 player.body.sendMessage("You only have 10 seconds left in control of the mothership!");
-                                setTimeout(function() {
+                                setTimeout(() => {
                                     if (player.body == null) {
                                         return;
                                     }
@@ -1600,11 +1518,13 @@ export class SocketManager {
                     break;
                 }
 
-                Events.emit("chatMessage", { gameManager: gameManager, message: original, socket, preventDefault: () => {
-                    abort = true;
-                }, setMessage: (str) => {
-                    message = str;
-                } });
+                Events.emit("chatMessage", {
+                    gameManager: gameManager, message: original, socket, preventDefault: () => {
+                        abort = true;
+                    }, setMessage: (str) => {
+                        message = str;
+                    }
+                });
 
                 // we are not anti-choice here.
                 if (abort) {
@@ -1659,7 +1579,7 @@ export class SocketManager {
                 if (player.body && player.body.skill.level >= Config.tier_multiplier * Config.daily_tank.tier && Config.daily_tank.ads && !socket.status.daily_tank_watched_ad) {
                     const chosenAd = choose(Config.daily_tank.ad_sources);
                     const isImage = chosenAd.file.endsWith(".png") || chosenAd.file.endsWith(".jpg") || chosenAd.file.endsWith(".jpeg");
-                    socket.talk("DTA", JSON.stringify({src: chosenAd.file, normalAdSize: chosenAd.use_regular_ad_size ?? true, waitTime: isImage ? chosenAd.image_wait_time : "isVideo"}));
+                    socket.talk("DTA", JSON.stringify({ src: chosenAd.file, normalAdSize: chosenAd.use_regular_ad_size ?? true, waitTime: isImage ? chosenAd.image_wait_time : "isVideo" }));
                     if (isImage) {
                         setTimeout(() => {
                             setTimeout(() => {
@@ -1698,8 +1618,7 @@ export class SocketManager {
                 socket.status.forceNewBroadcast = true;
                 break;
             case "G": {
-                // TODO: Actually make this do something
-                socket.talk("m", Config.popup_message_duration, "Score saving is WIP.");
+                saveScore(socket);
             } break;
             default: {
                 console.log(`Unknown packet type: ${packetType}`);
@@ -1993,7 +1912,7 @@ export class SocketManager {
             visibleName: gui.visibleName.publish(),
             dailyTank: gui.dailyTank.publish()
         };
-            // Encode which we'll be updating and capture those values only
+        // Encode which we'll be updating and capture those values only
         const oo = [0];
         if (o.fps != null) {
             oo[0] += 0x0001;
@@ -2054,7 +1973,7 @@ export class SocketManager {
     }
 
     newgui = (player) => {
-    // This is the protected gui data
+        // This is the protected gui data
         const gui = {
             master: player,
             fps: this.floppy(),
@@ -2080,25 +1999,47 @@ export class SocketManager {
         };
     };
 
+    // Redeem the travel token before spawning, then replay the packet.
+    redeemTravelToken(m, socket, message) {
+        const token = typeof m[3] === "string" ? m[3] : null;
+        if (!token || socket.travelAttempted) {
+            return false;
+        }
+        socket.travelAttempted = true;
+        const nodeClient = gameManager.nodeClient;
+        const redeem = nodeClient && nodeClient.connected
+            ? nodeClient.redeemTravel(token)
+            : Promise.resolve({ ok: false });
+        redeem.then((result) => {
+            if (socket.closed) {
+                return;
+            }
+            if (result.ok) {
+                socket.traveling = true;
+                socket.travelRecord = result.record;
+            }
+            socket.status.spawning = false;
+            this.incoming(message, socket);
+        });
+        return true;
+    }
     initalizePlayer(epackage, socket) {
         const name = epackage.name;
         const autoLVLup = epackage.autoLVLup;
-        const transferbodyID = epackage.transferbodyID;
         const eastereggs = {
             braindamage: epackage.braindamagemode
         };
         // Bring to life
         socket.status.deceased = false;
+        socket.status.saveCode = null;
+        socket.status.savingScore = false;
         if (Config.sandbox && !socket.status.hasSpawned) {
             if (!this.players.length) {
                 if (socket.status.permissionLevel < 3) {
                     setPermissionLevel(socket, 3);
-                }
-                socket.talk(
-                    "m",
-                    8_000,
-                    `You have created a new sandbox. Press ${key("sandbox")} + ¹ or ${key("sandbox")} + ${key("help")} for help.`
-                );
+                };
+                socket.sandboxOwner = true;
+                socket.talk("m", 8_000, `You have created a new sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
             } else {
                 socket.talk("m", 8_000, "You have joined a sandbox.");
             }
@@ -2118,19 +2059,12 @@ export class SocketManager {
 
         let spawn = true;
 
-        if (transferbodyID) {
-            const bodyInfo = travellingPlayers.find(
-                (i) => i.id === transferbodyID
-            );
-            if (bodyInfo) {
-                spawn = false;
-                socket.player = socket.spawn(name);
-                socket.player.body.importBody(bodyInfo);
-                remove(
-                    travellingPlayers,
-                    travellingPlayers.indexOf(bodyInfo)
-                );
-            }
+        if (socket.travelRecord) {
+            spawn = false;
+            const record = socket.travelRecord;
+            socket.travelRecord = null;
+            socket.player = socket.spawn(name);
+            socket.player.body.importBody(record);
         }
         if (spawn) {
             socket.player = socket.spawn(name);
@@ -2325,15 +2259,14 @@ export class SocketManager {
     };
 
     preparePlayer(socket, player, body, doNotTakeAction = {}) {
-    // Decide what to do about colors when sending updates and stuff
-        player.teamColor = new Color(
-            !Config.random_body_colors &&
-            (Config.groups ||
+        // Decide what to do about colors when sending updates and stuff
+        player.teamColor = new Color(!Config.random_body_colors && (
+            Config.groups || (
                 Config.mode == "ffa" ||
-                (Config.mode == "clan" && !Config.tag))
-                ? 10
-                : getTeamColor(body.team)
-        ).compiled; // blue
+                Config.mode == "clan" &&
+                !Config.tag
+            )
+        ) ? "blue" : getTeamColor(body.team)).compiled; // blue
         // Set up the targeting structure
         player.target = { x: 0, y: 0 };
         // Set up the command structure
@@ -2354,17 +2287,21 @@ export class SocketManager {
         // Set up the recording commands
         if (!doNotTakeAction.dontOverrideRecords) {
             const begin = time();
-            player.records = () => [
-                player.body.skill.score,
-                Math.floor((time() - begin) / 1000),
-                Config.respawn_delay,
-                player.body.killCount.solo,
-                player.body.killCount.assists,
-                player.body.killCount.bosses,
-                player.body.killCount.polygons,
-                player.body.killCount.killers.length,
-                ...player.body.killCount.killers
-            ];
+            player.records = () => {
+                const saveCode = (player.socket && player.socket.status && player.socket.status.saveCode) || "";
+                return [
+                    player.body.skill.score,
+                    Math.floor((time() - begin) / 1000),
+                    Config.respawn_delay,
+                    player.body.killCount.solo,
+                    player.body.killCount.assists,
+                    player.body.killCount.bosses,
+                    player.body.killCount.polygons,
+                    player.body.killCount.killers.length,
+                    ...player.body.killCount.killers,
+                    saveCode
+                ];
+            };
         }
         // Set up the player's gui
         player.gui = this.newgui(player);
@@ -2828,14 +2765,13 @@ export class SocketManager {
             if (player.body.id === e.master.id) {
                 data = data.slice(); // So we don't mess up references to the original
                 // Set the proper color if it's on our team and decide what to do about colors when sending updates and stuff
-                player.teamColor = new Color(
-                    !Config.random_body_colors &&
-                    (Config.groups ||
+                player.teamColor = new Color(!Config.random_body_colors && (
+                    Config.groups || (
                         Config.mode == "ffa" ||
-                        (Config.mode == "clan" && !Config.tag))
-                        ? 10
-                        : getTeamColor(player.body.team)
-                ).compiled; // blue
+                        Config.mode == "clan" &&
+                        !Config.tag
+                    )
+                ) ? "blue" : getTeamColor(player.body.team)).compiled; // blue
                 // And make it force to our mouse if it ought to
                 if (player.command.autospin) {
                     data[10] = 1;
@@ -2964,10 +2900,8 @@ export class SocketManager {
                 Math.min(camera.fov, Config.max_fov) *
                 (gameManager.arenaClosed ? 1.6 : 1);
             return (
-                Math.abs(obj.x - camera.x) <
-                    fov / 2 + Config.view_extra_margin + 1.5 * obj.size &&
-                    Math.abs(obj.y - camera.y) <
-                        (fov * 9) / 32 + Config.view_extra_margin + 1.5 * obj.size
+                Math.abs(obj.x - camera.x) < fov / 2 + Config.view_extra_margin + 1.5 * obj.size &&
+                Math.abs(obj.y - camera.y) < (fov * 9) / 32 + Config.view_extra_margin + 1.5 * obj.size
             );
         };
         let lastVisibleUpdate = 0;
@@ -3031,6 +2965,7 @@ export class SocketManager {
                             }
                             // Let the client know it died
                             socket.talk("F", ...player.records());
+                            socket.status.saveCode = null;
                             purge(); // Call the function so it can remove the body.
                             // Start the timeout
                             socket.timeout.start();
@@ -3212,54 +3147,48 @@ export class SocketManager {
         unsubscribe: (socket) => broadcast.remove(socket)
     };
 
-    sendToServer(socket, server) {
+    sendToServer(socket, server, destNodeId) {
         if (!socket.player?.body || socket.status.transferred) {
             return;
         }
         socket.status.transferred = true;
-        const id = Math.floor(Math.random() * 0xffffffff)
-            .toString(16)
-            .padStart(8, "0");
-        fetch(`${server}/api/sendPlayer?api_key=${process.env.API_KEY}`, {
-            method: "POST",
-            body: JSON.stringify({
-                id: id,
-                name: socket.player.body.name,
-                definition: socket.player.body.defs.map(
-                    (d) => Object.keys(Class).find((k) => Class[k] === d) || d
-                ),
-                score: socket.player.body.skill.score,
-                killCount: socket.player.body.killCount,
-                level: socket.player.body.skill.level,
-                skillcap: socket.player.body.skill.caps,
-                skill: socket.player.body.skill.raw,
-                points: socket.player.body.skill.points
-            })
-        })
-            .then(async (r) => {
-                if (r.status === 200) {
-                    socket.talk(
-                        "t",
-                        server.replace("http://", "").replace("https://", ""),
-                        id
-                    );
-                }
-            })
-            .catch((e) => {
-                console.log(e);
-                socket.status.transferred = false;
-            });
-    }
+        const nodeClient = gameManager.nodeClient;
+        if (!nodeClient || !nodeClient.connected) {
+            socket.talk("m", 5_000, "Unable to arrange server travel right now.");
+            return;
+        }
+        const record = {
+            name: socket.player.body.name,
+            definition: socket.player.body.defs.map((d) => Object.keys(Class).find((k) => Class[k] === d) || d),
+            score: socket.player.body.skill.score,
+            killCount: socket.player.body.killCount,
+            level: socket.player.body.skill.level,
+            skillcap: socket.player.body.skill.caps,
+            skill: socket.player.body.skill.raw,
+            points: socket.player.body.skill.points
+        };
+        // Control keeps the record, the client only gets the token.
+        nodeClient.createTravel(destNodeId, record).then((result) => {
+            if (result.ok) {
+                socket.talk("t", server.replace("http://", "").replace("https://", ""), result.token);
+                return;
+            }
+            socket.talk("m", 5_000, "Unable to arrange server travel right now.");
+        });
+    };
     connect(socket, req) {
         log("[INFO]: A client wants to connect...");
         socket.player = { camera: {} };
         socket.nearby = [];
         socket.spectateEntity = null;
         socket.id = crypto.randomUUID();
+        socket.traveling = false;
+        socket.travelAttempted = false;
+        socket.travelRecord = null;
         socket.binaryType = "arraybuffer";
-        socket.onerror = () => {};
+        socket.onerror = () => { };
         socket.spawn = (name) => this.spawn(socket, name);
-        socket.onerror = () => {};
+        socket.onerror = () => { };
         socket.kick = (reason, message) => {
             warn(`${reason} Kicking.`);
             if (message) {
@@ -3360,6 +3289,8 @@ export class SocketManager {
             hasOperator: false,
             permissionLevel: 0,
             readyToBroadcast: false,
+            saveCode: null,
+            savingScore: false,
             mockupData: socket.initMockupList(),
             lastHeartbeat: time()
         };
@@ -3466,8 +3397,9 @@ export class SocketManager {
             const tank = ensureIsClass(Config.daily_tank.tank);
             if (tank) {
                 Config.daily_tank_INDEX = tank.index.toString();
-                !Config.load_all_mockups &&
-                this.sendMockup(Config.daily_tank_INDEX, socket);
+                if (!Config.load_all_mockups) {
+                    this.sendMockup(Config.daily_tank_INDEX, socket);
+                }
             }
         }
 

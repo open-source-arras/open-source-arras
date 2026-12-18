@@ -9,6 +9,44 @@ import { dirtyCheck } from "./entities/subFunctions.js";
 import { Vector } from "./entities/vector.js";
 import { Tag } from "./gamemodes/scripts/tag.js";
 
+function handlePortalInteraction(instance, other) {
+    const [portal, otherBody] = instance.isPortal ? [instance, other] : [other, instance];
+
+    if (portal.settings.destination && otherBody.isPlayer && otherBody.socket && !otherBody.immuneToPortals) {
+        gameManager.socketManager.sendToServer(otherBody.socket, portal.settings.destination, portal.settings.destNodeId);
+    } else if (["bullet", "drone", "trap", "satellite"].includes(otherBody.type)) {
+        if (otherBody.master !== portal) {
+            otherBody.kill();
+        }
+    } else if (!["wall", "aura"].includes(otherBody.type)) {
+        advancedcollide(portal, otherBody, false, false);
+    }
+}
+
+function handleWallInteraction(instance, other) {
+    if (instance.type === "wall" && other.type === "wall") {
+        return;
+    }
+    if (instance.type === "aura" || other.type === "aura") {
+        return;
+    }
+    const wall = instance.type === "wall" ? instance : other;
+    const entity = instance.type === "wall" ? other : instance;
+    if (entity.isArenaCloser || (entity.isArenaCloser !== false && entity.master.isArenaCloser)) {
+        return;
+    }
+    if (wall.shape !== 4) {
+        mooncollide(wall, entity);
+        return;
+    }
+    if (wall.walltype === 1) {
+        mazewallcollide(wall, entity);
+        return;
+    }
+
+    mazewallcustomcollide(wall, entity);
+}
+
 export class GameHandler {
     constructor() {
         this.loopCounter = 0;
@@ -47,7 +85,7 @@ export class GameHandler {
             instance.master.master.settings.no_collisions ||
             other.settings.no_collisions ||
             other.master.master.settings.no_collisions
-        )  {
+        ) {
             return;
         }
 
@@ -88,50 +126,11 @@ export class GameHandler {
         }
         switch (true) {
             case instance.isPortal || other.isPortal:
-            {
-                const [portal, otherBody] = instance.isPortal ? [instance, other] : [other, instance];
-
-                if (portal.settings.destination && otherBody.isPlayer && otherBody.socket && !otherBody.immuneToPortals) {
-                    gameManager.socketManager.sendToServer(otherBody.socket, portal.settings.destination);
-                } else if (["bullet", "drone", "trap", "satellite"].includes(otherBody.type)) {
-                    if (otherBody.master !== portal) {
-                        otherBody.kill();
-                    }
-                } else if (!["wall", "aura"].includes(otherBody.type)) {
-                    advancedcollide(portal, otherBody, false, false);
-                }
+                handlePortalInteraction(instance, other);
                 break;
-            }
             case instance.type === "wall" || other.type === "wall":
-            {
-                if (instance.type === "wall" && other.type === "wall") {
-                    return;
-                }
-                if (instance.type === "aura" || other.type === "aura") {
-                    return;
-                }
-                const wall = instance.type === "wall" ? instance : other;
-                const entity = instance.type === "wall" ? other : instance;
-                if (entity.isArenaCloser || (entity.isArenaCloser !== false && entity.master.isArenaCloser)) {
-                    return;
-                }
-                switch (wall.shape) {
-                    case 4:
-                        switch (wall.walltype) {
-                            case 1:
-                                mazewallcollide(wall, entity);
-                                break;
-                            default:
-                                mazewallcustomcollide(wall, entity);
-                                break;
-                        }
-                        break;
-                    default:
-                        mooncollide(wall, entity);
-                        break;
-                }
+                handleWallInteraction(instance, other);
                 break;
-            }
             case instance.team === other.team &&
                 (instance.settings.hitsOwnType === "pushOnlyTeam" ||
                     other.settings.hitsOwnType === "pushOnlyTeam"):
@@ -471,7 +470,7 @@ export class GameHandler {
     };
 
     maintainloop = () => {
-    // Upgrade bots' skill
+        // Upgrade bots' skill
         for (let i = 0; i < this.bots.length; i++) {
             const o = this.bots[i];
             if (o.skill.level < Config.level_cap && o.skill.level >= Config.bot_start_level) {
@@ -516,7 +515,7 @@ export class GameHandler {
     };
 
     quickMaintainLoop = () => {
-    // Auto get score
+        // Auto get score
         for (let i = 0; i < this.bots.length; i++) {
             const o = this.bots[i];
             o.skill.maintain();

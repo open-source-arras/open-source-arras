@@ -15,7 +15,6 @@ import { defeatedTeams } from "../game/gamemodes/scripts/mothership.js";
 import { choose } from "../lib/random.js";
 
 const Events = new EventEmitter();
-
 function chooseUpgradeFromBranch(remaining, my) {
     if (remaining > 0) {
         const branchUpgrades = my.tempUpgrades[my.defs.length - remaining];
@@ -113,7 +112,7 @@ const teamColors = new Map([
 ]);
 const getTeamName = (team) => teamNames.get(team) ?? "NEUTRAL";
 function getTeamColor(team, fixMode = false) {
-    let color = teamColors.get(team) ?? 3;
+    let color = teamColors.get(team) ?? "yellow";
     if (fixMode) {
         color = `${color} 0 1 0 false`;
     }
@@ -798,11 +797,11 @@ class Tile {
         if ("object" !== typeof this.data) {
             throw new Error("'data' property must be an object!");
         }
-        this.init = args.INIT || (() => {});
+        this.init = args.INIT || (() => { });
         if ("function" !== typeof this.init) {
             throw new Error("'init' property must be a function!");
         }
-        this.tick = args.TICK || (() => {});
+        this.tick = args.TICK || (() => { });
         if ("function" !== typeof this.tick) {
             throw new Error("'tick' property must be a function!");
         }

@@ -31,7 +31,7 @@ const COMMAND_TYPES = {
 };
 
 export function createHub(deps) {
-    const { registry, bus, bans, perms, auth } = deps;
+    const { registry, bus, bans, perms, auth, saves, travel } = deps;
     const options = deps.options || {};
     const keys = deps.keys || {};
     const now = options.now || (() => Date.now());
@@ -354,6 +354,35 @@ export function createHub(deps) {
                 send(ws, "revokeSecretResult", { ok: revoked }, id);
                 break;
             }
+            case "saveScore": {
+                const saved = saves.insert(data);
+                if (saved.ok) {
+                    log(`node "${conn.nodeId}" saved a score code`);
+                }
+                send(ws, "saveScoreResult", saved, id);
+                break;
+            }
+            case "createTravel": {
+                const destNodeId = (data.destNodeId || "").toString();
+                if (!destNodeId || !registry.getNode(destNodeId)) {
+                    send(ws, "createTravelResult", { ok: false, error: "unknown_destination" }, id);
+                    break;
+                }
+                const minted = travel.mint(destNodeId, data.record);
+                if (minted.ok) {
+                    log(`node "${conn.nodeId}" minted a travel token for "${destNodeId}"`);
+                }
+                send(ws, "createTravelResult", minted, id);
+                break;
+            }
+            case "redeemTravel": {
+                const redeemed = travel.redeem(conn.nodeId, data.token);
+                if (redeemed.ok) {
+                    log(`node "${conn.nodeId}" redeemed a travel token`);
+                }
+                send(ws, "redeemTravelResult", redeemed, id);
+                break;
+            }
             case "commandAck": {
                 bus.onAck(data.commandId, conn.nodeId, data);
                 break;
@@ -427,6 +456,13 @@ export function createHub(deps) {
             send(ws, "mintCodeResult", minted, id);
             return;
         }
+        if (type === "saveOp") {
+            const target = (data.discordId || conn.discordId || "").toString() || null;
+            const result = await saveOperation(conn, data, target);
+            log(`save ${data.op || "?"} ${target || "?"} -> ${result.ok ? "ok" : result.error}`);
+            send(ws, "saveOpResult", result, id);
+            return;
+        }
         if (type === "query") {
             // Bot connections assert the acting Discord user per query.
             let identity = conn.identity;
@@ -498,6 +534,100 @@ export function createHub(deps) {
             }
         }
         return true;
+    }
+
+    async function saveOperation(conn, data, discordId) {
+        const op = data.op;
+        if (op === "get") {
+            return saves.read(data.code);
+        }
+        if (op === "list") {
+            return saves.list(discordId);
+        }
+        if (op === "restore") {
+            return restoreSave(conn, data, discordId);
+        }
+        if (op === "restoreBan") {
+            return restoreBanOperation(conn, data, discordId);
+        }
+        if (!discordId) {
+            return { ok: false, error: "bad_args" };
+        }
+        if (!checkCommandRate(actorKey(conn.kind, discordId))) {
+            return { ok: false, error: "rate_limited" };
+        }
+        if (op === "claim") {
+            return saves.claim(data.code, discordId);
+        }
+        if (op === "discard") {
+            return saves.discard(data.code, discordId);
+        }
+        if (op === "reinstate") {
+            return saves.reinstate(data.code, discordId);
+        }
+        return { ok: false, error: "bad_op" };
+    }
+
+    async function restoreBanOperation(conn, data, discordId) {
+        if (!discordId) {
+            return { ok: false, error: "bad_args" };
+        }
+        if (!checkCommandRate(actorKey(conn.kind, discordId))) {
+            return { ok: false, error: "rate_limited" };
+        }
+        const identity = await perms.identityFor(discordId);
+        const allowed = perms.canRun(identity, "restore-ban");
+        if (!allowed.ok) {
+            return { ok: false, error: "forbidden", detail: allowed.reason };
+        }
+        const target = String(data.targetDiscordId || "").trim();
+        if (!target) {
+            return { ok: false, error: "bad_args" };
+        }
+        return saves.toggleRestoreBan(target, discordId, String(data.reason || "").slice(0, 256), data.durationMs);
+    }
+
+    async function restoreSave(conn, data, discordId) {
+        if (!discordId) {
+            return { ok: false, error: "bad_args" };
+        }
+        const found = saves.read(data.code);
+        if (!found.ok) {
+            return found;
+        }
+        const row = found.save;
+        const target = String(data.targetDiscordId || discordId);
+        if (row.expired) {
+            return { ok: false, error: "expired" };
+        }
+        if (row.used_at) {
+            return { ok: false, error: "used" };
+        }
+        if (row.discord_id !== target) {
+            return { ok: false, error: "forbidden" };
+        }
+        if (saves.isRestoreBanned(target)) {
+            return { ok: false, error: "restore_banned" };
+        }
+        if (!data.nodeId || data.playerId === undefined) {
+            return { ok: false, error: "bad_args" };
+        }
+        if (!checkCommandRate(actorKey(conn.kind, discordId))) {
+            return { ok: false, error: "rate_limited" };
+        }
+
+        const summary = await bus.dispatch({
+            type: "player.restore",
+            targets: { [data.nodeId]: [data.playerId] },
+            args: { score: row.score, tank: row.tank_label, tankDefs: row.tank_defs, build: row.build },
+            actor: { source: "bot", user: discordId }
+        });
+        if (!summary.ok) {
+            const failed = summary.results.find((result) => !result.ok);
+            return { ok: false, error: (failed && failed.error) || "failed" };
+        }
+        saves.markUsed(row.secret);
+        return { ok: true, score: row.score };
     }
 
     function needsPlayers(ast) {
@@ -867,6 +997,8 @@ export function createHub(deps) {
         auth.pruneCodes().catch(() => {
             // Gone with the next sweep anyway, retry then.
         });
+        saves.expireDue();
+        travel.expireDue();
     }
 
     function close() {

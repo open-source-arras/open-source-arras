@@ -3,7 +3,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { fileURLToPath } from "url";
-export const BOT_ACTIONS = ["reset", "kill", "broadcast", "kick", "ban", "unban", "restart"];
+export const BOT_ACTIONS = ["reset", "kill", "broadcast", "kick", "ban", "unban", "restart", "restore-ban"];
 export const DEFAULT_TYPE = "player";
 const TYPES_FILE = join(fileURLToPath(import.meta.url), "../types.json");
 

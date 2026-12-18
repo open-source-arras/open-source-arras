@@ -235,7 +235,6 @@ let initializeFilter = () => {
                     C.element.style.display = F ? "" : "none";
                     X = X && !F;
                   }
-                  noServerMatches.style.display = X ? "" : "none";
                   if (storageKey) localStorage.setItem(storageKey, textContent);
             });
         }

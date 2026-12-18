@@ -4,10 +4,10 @@
 import { randomUUID } from "crypto";
 import { readFileSync } from "fs";
 import { BlockList } from "net";
-import { dirname, join } from "path";
 import WebSocket from "ws";
 import { Config } from "../loaders/global.js";
 import packageJson from "../../package.json" with { type: "json" };
+import { dirname, join } from "path";
 
 const KEY_TIMEOUT_MS = 4000;
 const HEARTBEAT_MS = 5000;
@@ -16,7 +16,7 @@ function devKeysFile() {
     if (process.env.CONTROL_DATA_DIR) {
         return join(process.env.CONTROL_DATA_DIR, "dev-keys.json");
     }
-    return join(dirname, "../control/data/dev-keys.json");
+    return join(dirname(), "../../control/data/dev-keys.json");
 }
 
 function backoff(attempt) {
@@ -62,7 +62,8 @@ export class NodeClient {
     }
     controlUrl() {
         // Exported env wins, then server/config.js, then loopback default.
-        const url = process.env.CONTROL_URL || (Config.control || {}).url || `ws://127.0.0.1:${(Config.host || "").split(":")[1]}/control`;
+        const port = this.gameManager.standalone ? 4000 : (Config.host || "").split(":")[1];
+        const url = process.env.CONTROL_URL || (Config.control || {}).url || `ws://127.0.0.1:${port}/control`;
         try {
             const parsed = new URL(url);
             const host = parsed.hostname.toLowerCase();
@@ -278,6 +279,24 @@ export class NodeClient {
             () => ({ ok: false, error: "offline" })
         );
     }
+    saveScore(data) {
+        return this.request("saveScore", data, 10_000).then(
+            (result) => result || { ok: false, error: "bad_response" },
+            () => ({ ok: false, error: "offline" })
+        );
+    }
+    createTravel(destNodeId, record) {
+        return this.request("createTravel", { destNodeId, record }).then(
+            (result) => result || { ok: false, error: "bad_response" },
+            () => ({ ok: false, error: "offline" })
+        );
+    }
+    redeemTravel(token) {
+        return this.request("redeemTravel", { token }).then(
+            (result) => result || { ok: false, error: "bad_response" },
+            () => ({ ok: false, error: "offline" })
+        );
+    }
     revokeSecret(secret) {
         this.resolveCache.delete(secret);
         return this.request("revokeSecret", { secret }).then(
@@ -317,7 +336,10 @@ export class NodeClient {
             }
             case "resolveKeyResult":
             case "authCodeResult":
-            case "revokeSecretResult": {
+            case "revokeSecretResult":
+            case "saveScoreResult":
+            case "createTravelResult":
+            case "redeemTravelResult": {
                 const entry = this.pending.get(frame.id);
                 if (entry) {
                     clearTimeout(entry.timer);

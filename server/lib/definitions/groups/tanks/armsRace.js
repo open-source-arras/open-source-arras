@@ -3240,6 +3240,7 @@ Class.cozen = makeAuto(makeFlank({
     ]
 }, 6, "", { extraStats: [hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Cozen");
 Class.custodian = makeGuard("single", "Custodian");
+Class.cyclic = makeAuto("cyclone", "Cyclic", preset.makeAuto.hybrid);
 Class.dam = {
     PARENT: "genericTank",
     LABEL: "Dam",

@@ -5,44 +5,46 @@ import { IO, ioTypes } from "../../../miscFiles/controllers.js";
 import { Entity } from "../../../game/entities/entity.js";
 import { Class } from "../../../loaders/global.js";
 
-Class.menu_testing = makeMenu("Testing", {upgrades: [
-    "ball",
-    "rainbowTesseract",
-    "tagger",
-    "roaringLancer",
-    "gunLayerTest",
-    "diamondShape",
-    "miscTest",
-    "mmaTest",
-    "vulnturrettest",
-    "onTest",
-    "alphaGunTest",
-    "strokeWidthTest",
-    "testLayeredBoss",
-    "tooltipTank",
-    "turretLayerTesting",
-    "bulletSpawnTest",
-    "propTest",
-    "weaponArrayTest",
-    "radialAutoTest",
-    "imageShapeTest",
-    "screenShakeTest",
-    "turretStatScaleTest",
-    "auraBasic",
-    "auraHealer",
-    "ghoster",
-    "gunBenchmark",
-    "switcheroo",
-    "armyOfOne",
-    ["developer", "developer"],
-    "vanquisher",
-    "syncWithTankTest",
-    "airblast",
-    "anglemancer",
-    "backwardsExports",
-    "overrideTest",
-    "bulletStatsTest"
-], tooltip: "A large selection of tanks that use many of the features of Open Source Arras.\n" + "WARNING: There are a lot of entities in here and having this menu open may cause noticeable frame drops!"});
+Class.menu_testing = makeMenu("Testing", {
+    upgrades: [
+        "ball",
+        "rainbowTesseract",
+        "tagger",
+        "roaringLancer",
+        "gunLayerTest",
+        "diamondShape",
+        "miscTest",
+        "mmaTest",
+        "vulnturrettest",
+        "onTest",
+        "alphaGunTest",
+        "strokeWidthTest",
+        "testLayeredBoss",
+        "tooltipTank",
+        "turretLayerTesting",
+        "bulletSpawnTest",
+        "propTest",
+        "weaponArrayTest",
+        "radialAutoTest",
+        "imageShapeTest",
+        "screenShakeTest",
+        "turretStatScaleTest",
+        "auraBasic",
+        "auraHealer",
+        "ghoster",
+        "gunBenchmark",
+        "switcheroo",
+        "armyOfOne",
+        ["developer", "developer"],
+        "vanquisher",
+        "syncWithTankTest",
+        "airblast",
+        "anglemancer",
+        "backwardsExports",
+        "overrideTest",
+        "bulletStatsTest"
+    ], tooltip: "A large selection of tanks that use many of the features of Open Source Arras.\n" + "WARNING: There are a lot of entities in here and having this menu open may cause noticeable frame drops!"
+});
 
 const tessFaceColors = Array.from({ length: 20 }, (_, i) =>
     ["red", "orange", "yellow", "green", "blue", "purple"][i % 6]
@@ -117,15 +119,15 @@ Class.roaringParent = {
     ON: [
         {
             event: "tick",
-            handler: ({body}) => {
+            handler: ({ body }) => {
                 body.ticking ??= 0;
                 body.ticking++;
 
                 const k = body.master.facing;
                 Object.defineProperty(body, "facing", {
-                    get:() => {
+                    get: () => {
                         return k;
-                    }, set:() => {}
+                    }, set: () => { }
                 });
 
                 body.alpha -= 0.1;
@@ -156,9 +158,9 @@ Class.roaringLancer = {
     ON: [
         {
             event: "fire",
-            handler: ({body, gun}) => {
+            handler: ({ body, gun }) => {
                 function afterImage() {
-                    const o = new Entity({x: body.x, y: body.y});
+                    const o = new Entity({ x: body.x, y: body.y });
                     o.master = body;
 
                     o.define(body.defs[0]);
@@ -172,11 +174,11 @@ Class.roaringLancer = {
 
                 switch (gun.identifier) {
                     case "charge":
-                    {
-                        const interval = setInterval(afterImage, 100);
-                        setTimeout(() => clearInterval(interval), 1_000);
-                        break;
-                    }
+                        {
+                            const interval = setInterval(afterImage, 100);
+                            setTimeout(() => clearInterval(interval), 1_000);
+                            break;
+                        }
                 };
             }
         }
@@ -207,13 +209,13 @@ Class.roaringLancer = {
             },
             PROPERTIES: {
                 AUTOFIRE: true,
-                SHOOT_SETTINGS: combineStats([{reload: 6, recoil: 0, health: 0.5, damage: 2, pen: 1.6, speed: 2 / 3, range: 0.08, spray: 180}]),
+                SHOOT_SETTINGS: combineStats([{ reload: 6, recoil: 0, health: 0.5, damage: 2, pen: 1.6, speed: 2 / 3, range: 0.08, spray: 180 }]),
                 TYPE: ["bullet", {
                     ALPHA: 0,
                     LABEL: "Lance"
                 }]
             }
-        }, 2, {xPosOffset: 1.5}),
+        }, 2, { xPosOffset: 1.5 }),
         {
             POSITION: {
                 LENGTH: 30,
@@ -244,7 +246,7 @@ Class.roaringLancer = {
             },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([basic, { reload: 11, recoil: 9.75 * 2 }]),
-                TYPE: ["bullet", {ALPHA: 0}],
+                TYPE: ["bullet", { ALPHA: 0 }],
                 IDENTIFIER: "charge"
             }
         }
@@ -305,7 +307,7 @@ Class.bacteria = {
                 WIDTH: 32
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, {reload: 2, recoil: 0.25, shudder: 0.1, size: 0.62, speed: 2}]),
+                SHOOT_SETTINGS: combineStats([basic, { reload: 2, recoil: 0.25, shudder: 0.1, size: 0.62, speed: 2 }]),
                 TYPE: "bacteriaClone",
                 NO_LIMITATIONS: true,
                 WAIT_TO_CYCLE: true
@@ -560,7 +562,7 @@ Class.literallyATank = {
 };
 
 // airblast testing
-Class.airblastBullet = {PARENT: "bullet", ALPHA: 0.5, BODY: {KNOCKBACK: 30}};
+Class.airblastBullet = { PARENT: "bullet", ALPHA: 0.5, BODY: { KNOCKBACK: 30 } };
 Class.airblast = {
     PARENT: "genericTank",
     LABEL: "Airblast",
@@ -690,7 +692,7 @@ Class.gunnerCruiser = {
                     TYPE: "bullet"
                 }
             }
-        ], {delayIncrement: 0.5}),
+        ], { delayIncrement: 0.5 }),
         {
             POSITION: {
                 LENGTH: 12,
@@ -710,14 +712,14 @@ Class.miscTestHelper2 = {
     PARENT: "genericTank",
     LABEL: "Turret Reload 3",
     MIRROR_MASTER_ANGLE: true,
-    COLOR: -1,
+    COLOR: "mirror",
     GUNS: [
         {
             POSITION: [18, 8, 1, 0, 0, 0, 0],
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([basic, noSpread]),
                 TYPE: "bullet",
-                COLOR: -1
+                COLOR: "mirror"
             }
         }
     ]
@@ -727,7 +729,7 @@ Class.miscTestHelper = {
     LABEL: "Turret Reload 2",
     //MIRROR_MASTER_ANGLE: true,
     COLOR: {
-        BASE: -1,
+        BASE: "mirror",
         BRIGHTNESS_SHIFT: 15
     },
     GUNS: [
@@ -736,7 +738,7 @@ Class.miscTestHelper = {
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([basic, noSpread]),
                 TYPE: "bullet",
-                COLOR: -1
+                COLOR: "mirror"
             }
         }
     ],
@@ -777,7 +779,7 @@ Class.mmaTest2 = {
 };
 Class.mmaTest1 = {
     PARENT: "genericTank",
-    COLOR: -1,
+    COLOR: "mirror",
     TURRETS: [
         {
             POSITION: [10, 0, 0, 0, 360, 1],
@@ -821,7 +823,7 @@ Class.vulnturrettest = {
         }
     }],
     TURRETS: weaponArray({
-        POSITION: {SIZE: 20, X: 40},
+        POSITION: { SIZE: 20, X: 40 },
         TYPE: "vulnturrettest_turret",
         VULNERABLE: true
     }, 10)
@@ -832,23 +834,23 @@ Class.turretLayerTesting = {
     TURRETS: [
         {
             POSITION: [20, 10, 10, 0, 0, 2],
-            TYPE: ["basic", {COLOR: "lightGrey", MIRROR_MASTER_ANGLE: true}]
+            TYPE: ["basic", { COLOR: "lightGrey", MIRROR_MASTER_ANGLE: true }]
         },
         {
             POSITION: [20, 15, 5, 0, 0, 2],
-            TYPE: ["basic", {COLOR: "grey", MIRROR_MASTER_ANGLE: true}]
+            TYPE: ["basic", { COLOR: "grey", MIRROR_MASTER_ANGLE: true }]
         },
         {
             POSITION: [20, 10, -5, 0, 0, 1],
-            TYPE: ["basic", {COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true}]
+            TYPE: ["basic", { COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true }]
         },
         {
             POSITION: [20, -10, -5, 0, 0, -2],
-            TYPE: ["basic", {COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true}]
+            TYPE: ["basic", { COLOR: "darkGrey", MIRROR_MASTER_ANGLE: true }]
         },
         {
             POSITION: [20, -10, 5, 0, 0, -1],
-            TYPE: ["basic", {COLOR: "grey", MIRROR_MASTER_ANGLE: true}]
+            TYPE: ["basic", { COLOR: "grey", MIRROR_MASTER_ANGLE: true }]
         }
     ]
 };
@@ -867,7 +869,7 @@ Class.alphaGunTest = {
 Class.radialAutoTest = makeRadialAuto("gunner", {
     count: 5,
     isTurret: false,
-    extraStats: {spray: 4, speed: 1.4, maxSpeed: 1.4, recoil: 0.2},
+    extraStats: { spray: 4, speed: 1.4, maxSpeed: 1.4, recoil: 0.2 },
     turretIdentifier: "radialAutoTestTurret",
     size: 8,
     x: 10,
@@ -995,7 +997,7 @@ Class.turretStatScaleTest = {
     LABEL: "Turret Stat Test",
     TURRETS: Array(5).fill().map((_, i) => ({
         POSITION: [15, 0, -40 + 20 * i, 0, 360, 1],
-        TYPE: ["autoTankGun", {GUN_STAT_SCALE: {speed: 1 + i / 5, maxSpeed: 1 + i / 5, reload: 1 + i / 5, recoil: 0}}]
+        TYPE: ["autoTankGun", { GUN_STAT_SCALE: { speed: 1 + i / 5, maxSpeed: 1 + i / 5, reload: 1 + i / 5, recoil: 0 } }]
     }))
 };
 Class.auraBasicGen = makeAura();
@@ -1061,7 +1063,7 @@ Class.ghoster = {
         }
     ],
     GUNS: [{
-        POSITION: {WIDTH: 20, LENGTH: 20},
+        POSITION: { WIDTH: 20, LENGTH: 20 },
         PROPERTIES: {
             TYPE: "bullet",
             SHOOT_SETTINGS: combineStats([basic, pounder, destroyer, annihilator])
@@ -1115,7 +1117,7 @@ Class.vanquisher = {
             TYPE: "bullet"
         }
 
-    //builder
+        //builder
     }, {
         POSITION: [18, 12, 1, 0, 0, 0, 0]
     }, {
@@ -1126,14 +1128,14 @@ Class.vanquisher = {
             STAT_CALCULATOR: "block"
         }
 
-    //launcher
+        //launcher
     }, {
         POSITION: [10, 9, 1, 9, 0, 90, 0]
     }, {
         POSITION: [17, 13, 1, 0, 0, 90, 0],
         PROPERTIES: { SHOOT_SETTINGS: combineStats([basic, pounder, artillery, artillery]), TYPE: "launcherMissile", STAT_CALCULATOR: "sustained" }
 
-    //shotgun
+        //shotgun
     }, {
         POSITION: [4, 3, 1, 11, -3, 270, 0],
         PROPERTIES: { SHOOT_SETTINGS: combineStats([basic, machineGun, shotgun]), TYPE: "bullet" }
@@ -1219,15 +1221,15 @@ Class.bulletSpawnTest = {
         {
             POSITION: [20, 10, 1, 0, -5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, {speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0}]),
-                TYPE: ["bullet", {BORDERLESS: true}],
+                SHOOT_SETTINGS: combineStats([basic, { speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0 }]),
+                TYPE: ["bullet", { BORDERLESS: true }],
                 BORDERLESS: true
             }
         }, {
             POSITION: [50, 10, 1, 0, 5, 0, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, {speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0}]),
-                TYPE: ["bullet", {BORDERLESS: true}],
+                SHOOT_SETTINGS: combineStats([basic, { speed: 0, maxSpeed: 0, shudder: 0, spray: 0, recoil: 0 }]),
+                TYPE: ["bullet", { BORDERLESS: true }],
                 BORDERLESS: true
             }
         }
@@ -1240,10 +1242,10 @@ Class.propTestProp = {
     GUNS: [
         {
             POSITION: [20, 10, 1, 0, 0, 45, 0],
-            PROPERTIES: {COLOR: "gold"}
+            PROPERTIES: { COLOR: "gold" }
         }, {
             POSITION: [20, 10, 1, 0, 0, -45, 0],
-            PROPERTIES: {COLOR: "gold"}
+            PROPERTIES: { COLOR: "gold" }
         }
     ]
 };
@@ -1265,17 +1267,17 @@ Class.weaponArrayTest = {
         {
             POSITION: [20, 8, 1, 0, 0, 25, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, {reload: 2}]),
+                SHOOT_SETTINGS: combineStats([basic, { reload: 2 }]),
                 TYPE: "bullet"
             }
         }, {
             POSITION: [17, 8, 1, 0, 0, 25, 0.1],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([basic, {reload: 2}]),
+                SHOOT_SETTINGS: combineStats([basic, { reload: 2 }]),
                 TYPE: "bullet"
             }
         }
-    ], 5, {delayIncrement: 0.4, delayOverflow: true}),
+    ], 5, { delayIncrement: 0.4, delayOverflow: true }),
     TURRETS: weaponArray(
         {
             POSITION: [7, 10, 0, -11, 180, 0],
@@ -1289,8 +1291,8 @@ Class.gunBenchmark = {
     GUNS: weaponArray({
         POSITION: [60, 0.2, 0, 0, 0, 0, 0],
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, {size: 0, reload: 0.15, range: 0.05}]),
-            TYPE: ["bullet", {DRAW_SELF: false}]
+            SHOOT_SETTINGS: combineStats([basic, { size: 0, reload: 0.15, range: 0.05 }]),
+            TYPE: ["bullet", { DRAW_SELF: false }]
         }
     }, 720)
 };
@@ -1308,20 +1310,24 @@ export const backwardsExports = {
     BODY: Class.basic.BODY,
     GUNS: Class.basic.GUNS
 };
-const testLayeredBoss = new LayeredBoss("testLayeredBoss", "Test Layered Boss", "terrestrial", 7, 3, "terrestrialTrapTurret", 5, 7, true, {SPEED: 10});
-testLayeredBoss.addLayer({gun: {
-    POSITION: [3.6, 7, -1.4, 8, 0, null, 0],
-    PROPERTIES: {
-        SHOOT_SETTINGS: combineStats([minion, { size: 0.5 }]),
-        TYPE: ["minion", {INDEPENDENT: true}],
-        AUTOFIRE: true,
-        SYNCS_SKILLS: true
+const testLayeredBoss = new LayeredBoss("testLayeredBoss", "Test Layered Boss", "terrestrial", 7, "yellow", "terrestrialTrapTurret", 5, 7, true, { SPEED: 10 });
+testLayeredBoss.addLayer({
+    gun: {
+        POSITION: [3.6, 7, -1.4, 8, 0, null, 0],
+        PROPERTIES: {
+            SHOOT_SETTINGS: combineStats([minion, { size: 0.5 }]),
+            TYPE: ["minion", { INDEPENDENT: true }],
+            AUTOFIRE: true,
+            SYNCS_SKILLS: true
+        }
     }
-}}, true, null, 16);
-testLayeredBoss.addLayer({turret: {
-    POSITION: [10, 7.5, 0, null, 160, 0],
-    TYPE: "crowbarTurret"
-}}, true);
+}, true, null, 16);
+testLayeredBoss.addLayer({
+    turret: {
+        POSITION: [10, 7.5, 0, null, 160, 0],
+        TYPE: "crowbarTurret"
+    }
+}, true);
 Class.overrideTest = {
     PARENT: "genericTank",
     LABEL: "Stat Override Test",
@@ -1355,9 +1361,9 @@ Class.overrideTest = {
 Class.bulletStatsTestBullet = {
     PARENT: "bullet",
     GUNS: [{
-        POSITION: {LENGTH: 15},
+        POSITION: { LENGTH: 15 },
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([basic, {recoil: 0}]),
+            SHOOT_SETTINGS: combineStats([basic, { recoil: 0 }]),
             TYPE: "bullet",
             AUTOFIRE: true
         }
@@ -1368,7 +1374,7 @@ Class.bulletStatsTest = {
     LABEL: "Bullet Stats Test",
     GUNS: [
         {
-            POSITION: {WIDTH: 12},
+            POSITION: { WIDTH: 12 },
             PROPERTIES: {
                 SHOOT_SETTINGS: combineStats([basic]),
                 TYPE: "bulletStatsTestBullet",
