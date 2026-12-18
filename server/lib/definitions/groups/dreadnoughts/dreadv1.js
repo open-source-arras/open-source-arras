@@ -638,9 +638,12 @@ export const medicaid_dreadsV1 = {
 
 // Account for lower level cap
 let tier1 = 10;
+let tier2 = 12;
 if (free_upgrades) {
     tier1 = 0;
+    tier2 = 0;
 }
+
 
 dreadnought_dreadsV1[`UPGRADES_TIER_${tier1}`] = ["sword", "pacifier", "invader", "centaur"].map((x) => `${x}_dreadsV1`);
 sword_dreadsV1.UPGRADE_M1 = ["sabre", "gladius"].map((x) => `${x}_dreadsV1`);
@@ -711,11 +714,15 @@ function mergeDreads(dread1, dread2, sourceDread, tier) {
     // Save definition to Class
     Class[definitionName] = {
         PARENT: "genericDreadnought1",
-        BODY, LABEL, UPGRADE_TOOLTIP, GUNS, TURRETS
+        BODY,
+        LABEL,
+        UPGRADE_TOOLTIP,
+        GUNS,
+        TURRETS
     };
 
     // Save upgrade to previous dread
-    const upgradeLevel = `UPGRADES_TIER_${eval(`tier${tier}`)}`;
+    const upgradeLevel = `UPGRADES_TIER_${[undefined, tier1, tier2][tier]}`;
     forcePush(Class[sourceDread], upgradeLevel, definitionName);
 
     // Generate new dreads recursively
