@@ -38,7 +38,7 @@ Fixes #
 - [ ] I have [searched](https://github.com/open-source-arras/open-source-arras/search?q=is%3Apr&type=Issues) the tracker for similar pull requests
 
 ### In order to be accepted and merged into Open Source Arras, each piece of code must be in public domain or released under OSA's [MIT License](https://github.com/open-source-arras/open-source-arras/blob/main/LICENSE/) or the [Unlicense](https://unlicense.org/). Check those that apply and remove the others:
-- [ ] I am the original author of the code in this PR, and I am willing to release it under the [Unlicense](http://unlicense.org/) or OSA's [MIT License](http://unlicense.org/
+- [ ] I am the original author of the code in this PR, and I am willing to release it under the [Unlicense](http://unlicense.org/) or OSA's [MIT License](http://unlicense.org/)
 - [ ] I am not the original author of the code in this PR, but it is in the public domain or released under [Unlicense](https://unlicense.org/) or OSA's [MIT License](https://github.com/open-source-arras/open-source-arras/blob/main/LICENSE/) (provide reliable evidence)
 
 ### What is the purpose of your *pull request*? Check those that apply and remove the others:
