@@ -36,7 +36,8 @@ function snapshotToList(snapshot) {
             serverhost: row.serverhost || "",
             location: row.location || "",
             gameMode: row.displayName || "Unknown",
-            uptime: typeof row.uptimeMs === "number" ? formatUptime(row.uptimeMs) : null
+            uptime: typeof row.uptimeMs === "number" ? formatUptime(row.uptimeMs) : null,
+            uptimeMs: typeof row.uptimeMs === "number" ? row.uptimeMs : null
         }));
 }
 
