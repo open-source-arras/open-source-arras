@@ -5121,8 +5121,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     const secretPanelHeight = () => SECRET_PANEL_H + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
     global.secretPanelHeight = secretPanelHeight;
     const SECRET_SECTION_LAYOUT = {
-        secret: { title: "Secret Options",       titleY: 30  },
-        beta:   { title: "Beta Options",         titleY: 390 },
+        beta:   { title: "Beta Options",         titleY: 30  },
+        secret: { title: "Secret Options",       titleY: 150 },
         legacy: { title: "Legacy Options",       titleY: 510 },
     };
     const isSecretSection = (section) => section === "secret" || section === "beta" || section === "legacy";
@@ -5848,7 +5848,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             if (cb.section === "ui")    baseY = PANEL_Y + 365;
             if (cb.section === "extra") baseY = PANEL_Y + 525;
             if (cb.section === "perf")  baseY = PANEL_Y + 725;
-            if (cb.section === "beta")  baseY = PANEL_Y + 405;
+            if (cb.section === "secret") baseY = PANEL_Y + 165;
+            if (cb.section === "beta")   baseY = PANEL_Y + 45;
             if (cb.section === "legacy")  baseY = PANEL_Y + 525 + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
 
             const baseXLeft  = PANEL_X + 20;
