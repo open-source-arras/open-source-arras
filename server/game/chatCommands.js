@@ -408,7 +408,7 @@ const commands = [
             }
         ],
         run: ({ socket, args, command }) => {
-            if (args[0]) {
+            if (args.length) {
                 socket.talk("m", 4_000, "Unknown subcommand.");
                 return;
             }
@@ -678,7 +678,7 @@ function resolveCommand(commandList, tokens) {
 
 function runCommand(socket, message) {
     if (!socket?.player?.body) return;
-    let tokens = message.slice(prefix.length).trimStart().split(/\s+/);
+    let tokens = message.slice(prefix.length).trim().split(/\s+/).filter(Boolean);
     let name = tokens[0];
     let resolved = resolveCommand(commands, tokens);
     if (!resolved) {
