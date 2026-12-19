@@ -278,10 +278,10 @@ module.exports = {
     // How long (in milliseconds) you have to stay still to save your score.
     save_score_delay: 300_000,
 
-    // How long (in milliseconds) you have to stay still to upgrade outside of a base. Set to 0 to disable.
+    // How long (in milliseconds) you have to stay still to upgrade outside a base. Set to 0 to disable.
     upgrade_delay: 3_000,
 
-    // How often (in milliseconds) you will be reminded to stay still and not shoot to upgrade outside of a base if you haven't upgraded yet.
+    // How often (in milliseconds) you will be reminded to stay still and not shoot to upgrade outside a base if you haven't upgraded yet.
     upgrade_delay_reminder: 20_000,
 
     // Enable the "Please slow down!" cooldown when spamming Reverse Tank.
