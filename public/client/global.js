@@ -603,13 +603,11 @@ handleOperatorKeyDown: function (key) {
             global.pullUpgradeMenu = false;
             global.pullSkillBar = false;
             global.targetTreeScale = global.treeScale = 1;
-            global.scrollX = global.scrollY = global.fixedScrollX = global.fixedScrollY = -1;
             global.scrollVelocityY = global.scrollVelocityX = 0;
             global.classTreeDrag.isDragging = false;
             global.classTreeDrag.momentum = { x: 0, y: 0 };
             global.searchQuery = "";
             global.searchBarActive = false;
-            global.canvas.tankTreeProps.enabled = false;
         }
     },
     exit: () => { // When exiting and going back to the menu, reset things.
