@@ -1540,6 +1540,18 @@ class socketManager {
             }
             if (Config.dev_build) socket.talk("m", 30_000, "This server is running a development build of Open Source Arras. Please report any bugs you encounter!");
         }
+        if (Config.adblock_test) {
+            const adblockMsg = "You're using an ad blocker. Please consider disabling it to support the game!";
+            socket.talk("m", 30_000, adblockMsg);
+            const timeout = setInterval(() => {
+                if (socket.status.deceased) {
+                    clearInterval(timeout);
+                    return;
+                }
+                socket.talk("m", 30_000, adblockMsg);
+            }, 300_000);
+        }
+
         // Move the client camera
         socket.talk("c", socket.camera.x, socket.camera.y, socket.camera.fov);
         // Mark it so the server gives broadcast.

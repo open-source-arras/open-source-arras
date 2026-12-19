@@ -6,6 +6,9 @@ module.exports = {
     // Access-Control-Allow-Origin, allows any server/client to access data from the web server.
     allow_ACAO: false,
 
+    // Show the adblock message no matter what.
+    adblock_test: true,
+
 
     /** SERVER **/
     // Toggle the default developer token that gets printed for you in the server log.
