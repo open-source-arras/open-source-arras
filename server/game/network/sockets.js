@@ -987,8 +987,8 @@ class socketManager {
         let flagged = true;
         return {
             // The update method
-            update: (newValue) => {
-                let eh = false;
+            update: (newValue, force = false) => {
+                let eh = force;
                 if (value == null) {
                     eh = true;
                 } else {
@@ -1024,6 +1024,7 @@ class socketManager {
                     flagged = true;
                     value = newValue;
                 }
+                return eh;
             },
             // The return method
             publish: () => {
@@ -1118,8 +1119,9 @@ class socketManager {
         let dailyTank = null;
         // Update most things
         gui.fps.update(Math.min(1, (global.fps / global.gameManager.roomSpeed / 1000) * 30)); 
-        gui.color.update(gui.master.teamColor);
-        gui.label.update(b.index);
+        let color = Config.groups || (Config.mode == "ffa" || Config.mode == "clan" && !Config.tag) ? gui.master.teamColor : b.color.compiled;
+        let colorChanged = gui.color.update(color);
+        gui.label.update(b.index, colorChanged);
         gui.score.update(JSON.stringify([b.skill.score, b.killCount.solo, b.killCount.assists, b.killCount.bosses]));
         gui.points.update(b.skill.points);
         // Update the upgrades
@@ -1139,7 +1141,7 @@ class socketManager {
                 }
             }
             b.skippedUpgrades = skippedUpgrades;
-            gui.upgrades.update(upgrades);
+            gui.upgrades.update(upgrades, colorChanged);
         } else gui.upgrades.update([]);
         // Update daily tank
         if (Config.daily_tank) {
