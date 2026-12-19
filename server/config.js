@@ -275,6 +275,9 @@ module.exports = {
     // Allow AFK players to use key commands.
     afk_key_commands: false,
 
+    // How long (in milliseconds) you have to stay still to save your score.
+    save_score_delay: 300_000,
+
     // How long (in milliseconds) you have to stay still to upgrade outside of a base. Set to 0 to disable.
     upgrade_delay: 3_000,
 

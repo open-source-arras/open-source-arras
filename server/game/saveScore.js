@@ -1,5 +1,4 @@
 const MIN_SCORE = 750_000;
-const IDLE_MS = 5 * 60_000;
 
 const NORMAL_MODES = new Set([
     "ffa", "tdm", "open_tdm", "duos", "trios", "squads", "clan_wars",
@@ -41,8 +40,8 @@ function saveScore(socket) {
     }
 
     let idleFor = Date.now() - Math.max(body.lastMovementTime || 0, body.lastFiredTime || 0);
-    if (idleFor < IDLE_MS) {
-        socket.talk("m", 8_000, `You must stay still for another ${formatRemaining(IDLE_MS - idleFor)} to pause your score.`);
+    if (idleFor < Config.save_score_delay) {
+        socket.talk("m", 8_000, `You must stay still for another ${formatRemaining(Config.save_score_delay - idleFor)} to pause your score.`);
         return;
     }
 
