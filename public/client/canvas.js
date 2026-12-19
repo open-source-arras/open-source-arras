@@ -59,6 +59,7 @@ class Canvas {
             searchQuery: "",
             enabled: false,
         }
+        this.screenshotPending = false;
         global.canvas = this;
     }
     init() {
@@ -392,7 +393,7 @@ class Canvas {
                     this.record();
                     break;
                 case global.KEY_SCREENSHOT:
-                    this.screenshot();
+                    this.screenshotPending = true;
                     break;
                 case global.KEY_PAUSE:
                     this.socket.talk("G");

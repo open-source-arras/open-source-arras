@@ -4851,7 +4851,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].strokeStyle = color.guiblack;
             ctx[2].lineWidth = 3;
             ctx[2].strokeRect(fieldX, buttonY, fieldWidth, buttonHeight);
-            drawText(label, fieldX + 8, buttonY + buttonHeight / 2 + 5, 15, color.black, "left", false, 1, false);
+            if (!global.canvas.screenshotPending) drawText(label, fieldX + 8, buttonY + buttonHeight / 2 + 5, 15, color.black, "left", false, 1, false);
             drawButton(copyX + copyWidth / 2, buttonY, copyWidth, buttonHeight, 1, "rect", global.saveCodeCopied ? "Copied!" : "Copy", 16, "#7c7c81", color.guiblack, color.guiblack, true, "copySaveCode", global.canvas.height / global.screenHeight / global.ratio, { index: 0 });
             drawButton(boxX + 12 + xWidth / 2, buttonY, xWidth, buttonHeight, 1, "rect", "", 0, color.red, color.red, color.guiblack, true, "closeSaveCode", global.canvas.height / global.screenHeight / global.ratio, { index: 0, close: true });
         }
@@ -6742,6 +6742,10 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             if (global.dailyTankAd.renderUI) drawAdScreen();
             drawOptionsMenu(tick, 20, util.getScreenRatio());
             if (global.GUIStatus.fullHDMode) ctx[2].translate(-0.5, -0.5);
+            if (global.canvas.screenshotPending) {
+                global.canvas.screenshotPending = false;
+                global.canvas.screenshot();
+            }
 
             //oh no we need to throw an error!
         } catch (e) {
