@@ -2160,10 +2160,15 @@ class socketManager {
                 this.finder = finder;
                 this.data = [];
             }
+            compute(...args) {
+                return this.finder(args);
+            }
             update(id = 0, ...args) {
-                if (!this.data[id]) this.data[id] = this.finder([]);
+                return this.updateFrom(id, this.finder(args));
+            }
+            updateFrom(id = 0, now) {
+                if (!this.data[id]) this.data[id] = [];
                 let old = this.data[id];
-                let now = this.finder(args);
                 this.data[id] = now;
                 this.now = now;
                 let oldIndex = 0;
@@ -2440,8 +2445,9 @@ class socketManager {
         setInterval(() => {
             logs.minimap.set();
             let minimapUpdate = minimapAll.update(),
-                leaderboardUpdate,
                 minimapAllTeamsUpdate = minimapAllTeams.update(),
+                leaderboardsNow = new Map(),
+                leaderboardUpdate,
                 minimapTeamUpdates;
             for (let socket of subscribers) {
                 minimapTeamUpdates = minimapTeams.update(socket.id, socket.player.body ? socket.player.body.team : socket.player.team);
@@ -2454,21 +2460,24 @@ class socketManager {
                             sl == "players" ? playerLeaderboard :
                                 sl == "bosses" ? bossLeaderboard :
                                     globalLeaderboard;
-
-                leaderboardUpdate = getLeaderboard.update(
-                    socket.id,
-                    (Config.groups || (Config.mode == "ffa" && !Config.tag)) && socket.player.body ? socket.player.body.id : null
-                );
+                let leaderboardNow = leaderboardsNow.get(getLeaderboard);
+                if (leaderboardNow === undefined) {
+                    leaderboardNow = getLeaderboard.compute(
+                        (Config.groups || (Config.mode == "ffa" && !Config.tag)) && socket.player.body ? socket.player.body.id : null
+                    );
+                    leaderboardsNow.set(getLeaderboard, leaderboardNow);
+                }
+                leaderboardUpdate = getLeaderboard.updateFrom(socket.id, leaderboardNow);
                 let seesAllTeams = socket.status.seesAllTeams || !!socket.player.body?.settings.canSeeInvisible;
                 if (seesAllTeams !== socket.status.seesAllTeamsOnMinimap) {
                     socket.status.seesAllTeamsOnMinimap = seesAllTeams;
                     socket.status.needsNewBroadcast = true;
                 }
                 let team = seesAllTeams ? minimapAllTeamsUpdate : minimapTeamUpdates;
-                
+
                 // Send the leaderboard tanks' mockups
                 if (global.gameManager.gameHandler.active) {
-                    for (let e of getLeaderboard.now) {
+                    for (let e of leaderboardNow) {
                         this.sendMockup(e.data[1], socket);
                     }
                 }
