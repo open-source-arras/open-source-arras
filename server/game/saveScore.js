@@ -1,5 +1,5 @@
 const MIN_SCORE = 750_000;
-const IDLE_MS = 10000;//;
+const IDLE_MS = 5 * 60_000;
 
 const NORMAL_MODES = new Set([
     "ffa", "tdm", "open_tdm", "duos", "trios", "squads", "clan_wars",
