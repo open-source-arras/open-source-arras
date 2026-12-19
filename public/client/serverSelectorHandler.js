@@ -98,7 +98,7 @@ global.loadServerSelector = (serverData, text) => {
             const tooltip = {
                 tooltipService: {
                     get text() {
-                        let uptime = localStorage.getItem("optServerUptimeChecked") === "true" ? liveUptime(server) : null;
+                        let uptime = liveUptime(server);
                         return `${server.location} - #${server.id}`
                             + (uptime ? ` - open for ${uptime}` : "");
                     },

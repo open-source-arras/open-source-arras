@@ -5773,11 +5773,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
                 // Beta
                 { type: "checkbox", id: "optPlayerList",    label: "Player List",    column: 0, row: 0, section: "beta", placeholder: true, tooltip: "[WIP] Display a list of players you have recently interacted with." },
-                { type: "checkbox", id: "optServerUptime",  label: "Server Uptime",  column: 1, row: 0, section: "beta", tooltip: "Show how long each server has been up for.",
-                    trigger: (cb) => {
-                        global.loadServerSelector(global.servers);
-                    } 
-                },
                 { type: "checkbox", id: "optAnonymousMode", label: "Anonymous Mode", column: 0, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Prevent other players from seeing which account you logged in as\nNote: This option is enabled by default to protect the privacy of users without access to the secret options menu." },
                 { type: "checkbox", id: "optStealthMode",   label: "Stealth Mode",   column: 1, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Hide you on your teammates' maps." },
                 { type: "checkbox", id: "optMapOverview",   label: "Map Overview",   column: 0, row: 2, section: "beta", tooltip: "Add the ability to display the map overview when you press G." },
