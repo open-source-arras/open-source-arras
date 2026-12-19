@@ -5122,8 +5122,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     global.secretPanelHeight = secretPanelHeight;
     const SECRET_SECTION_LAYOUT = {
         beta:   { title: "Beta Options",         titleY: 30  },
-        secret: { title: "Secret Options",       titleY: 150 },
-        legacy: { title: "Legacy Options",       titleY: 510 },
+        secret: { title: "Secret Options",       titleY: 190 },
+        legacy: { title: "Legacy Options",       titleY: 550 },
     };
     const isSecretSection = (section) => section === "secret" || section === "beta" || section === "legacy";
 
@@ -5772,10 +5772,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 { type: "checkbox", id: "optMovementTimeout",     label: "Movement Timeout",        column: 1, row: 7, section: "secret", placeholder: true, tooltip: "[WIP] Stop moving when you're lagging instead of continuing to move in the same direction.", },
 
                 // Beta
-                { type: "checkbox", id: "optPlayerList",    label: "Player List",    column: 0, row: 0, section: "beta", placeholder: true, tooltip: "[WIP] Display a list of players you have recently interacted with." },
-                { type: "checkbox", id: "optAnonymousMode", label: "Anonymous Mode", column: 0, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Prevent other players from seeing which account you logged in as\nNote: This option is enabled by default to protect the privacy of users without access to the secret options menu." },
-                { type: "checkbox", id: "optStealthMode",   label: "Stealth Mode",   column: 1, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Hide you on your teammates' maps." },
-                { type: "checkbox", id: "optMapOverview",   label: "Map Overview",   column: 1, row: 0, section: "beta", tooltip: "Add the ability to display the map overview when you press G." },
+                { type: "checkbox", id: "optPlayerList",    label: "Player Menu",    column: 0, row: 0, section: "beta", placeholder: true, tooltip: "[WIP] Display a list of players you have recently interacted with." },
+                { type: "checkbox", id: "optAnonymousMode", label: "Anonymous Mode", column: 1, row: 0, section: "beta", placeholder: true, tooltip: "[WIP] Prevent other players from seeing which account you logged in as\nNote: This option is enabled by default to protect the privacy of users without access to the secret options menu." },
+                { type: "checkbox", id: "optChangelogMenu", label: "Changelog Menu", column: 0, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Enable the experimental changelog menu." },
+                { type: "checkbox", id: "optHoldInput",     label: "Hold Input",     column: 1, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Add the ability to toggle input holding, where you'll continue moving in the direction you were last moving in, when you press H." },
+                { type: "checkbox", id: "optMapOverview",   label: "Map Overview",   column: 0, row: 2, section: "beta", tooltip: "Add the ability to display the map overview when you press G." },
 
                 // Legacy
                 { type: "checkbox", id: "opt3DMode",                label: "3D Mode",                  column: 0, row: 0, section: "legacy", tooltip: "[WIP] Make arras.io 3D.\nMay lower the frame rate." },
@@ -5844,9 +5845,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             if (cb.section === "ui")    baseY = PANEL_Y + 365;
             if (cb.section === "extra") baseY = PANEL_Y + 525;
             if (cb.section === "perf")  baseY = PANEL_Y + 725;
-            if (cb.section === "secret") baseY = PANEL_Y + 165;
+            if (cb.section === "secret") baseY = PANEL_Y + 205;
             if (cb.section === "beta")   baseY = PANEL_Y + 45;
-            if (cb.section === "legacy")  baseY = PANEL_Y + 525 + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
+            if (cb.section === "legacy")  baseY = PANEL_Y + 565 + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
 
             const baseXLeft  = PANEL_X + 20;
             const baseXRight = PANEL_X + PANEL_WIDTH / 2 + 7.5;
