@@ -6,9 +6,6 @@ module.exports = {
     // Access-Control-Allow-Origin, allows any server/client to access data from the web server.
     allow_ACAO: false,
 
-    // Show the adblock message no matter what.
-    adblock_test: false,
-
 
     /** SERVER **/
     // Toggle the default developer token that gets printed for you in the server log.
@@ -231,6 +228,9 @@ module.exports = {
 
     // Whether to send the popup message(s) that appear on spawn.
     spawn_message: true,
+
+    // Show the adblock message no matter what.
+    force_adblock_message: false,
 
     // How long a chat message lasts in milliseconds.
     chat_message_duration: 15_000,

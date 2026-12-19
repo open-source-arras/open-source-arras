@@ -1543,7 +1543,7 @@ class socketManager {
             }
             if (Config.dev_build) socket.talk("m", 30_000, "This server is running a development build of Open Source Arras. Please report any bugs you encounter!");
         }
-        if (Config.adblock_test) {
+        if (Config.force_adblock_message) {
             const adblockMsg = "You're using an ad blocker. Please consider disabling it to support the game!";
             socket.talk("m", 30_000, adblockMsg);
             const timeout = setInterval(() => {
