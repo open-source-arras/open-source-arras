@@ -325,7 +325,7 @@ class socketManager {
                 setPermissionLevel(this.clients[0], 3);
             };
             this.clients[0].sandboxOwner = true;
-            this.clients[0].talk("m", 8_000, `You have inherited the sandbox. Press ${key("sandbox")} + ¹ or ${key("sandbox")} + ${key("help")} for help.`);
+            this.clients[0].talk("m", 8_000, `You have inherited the sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
         }
         if (!global.gameManager.parentPort) {
             for (let i = 0; i < global.servers.length; i++) {
@@ -1419,9 +1419,12 @@ class socketManager {
                 body.nameColor = socket.permissions.nameColor;
                 socket.talk("z", body.nameColor);
             }
-            body.become(player); // become it so it can speak and listen.
-            socket.spectateEntity = null; // Dont break the camera.
+            body.become(player);
+            socket.spectateEntity = null; // Don't break the camera.
             body.invuln = true;
+            setTimeout(() => {
+                body.invuln = false;
+            }, 60_000);
         }
         player.body = body;
         body.socket = socket;
