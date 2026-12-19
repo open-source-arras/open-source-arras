@@ -266,6 +266,9 @@ module.exports = {
     // How long (in milliseconds) a socket can be disconnected before their tank self-destructs.
     max_heartbeat_interval: 300_000,
 
+    // How long (in milliseconds) a socket can stay on the death screen before being kicked. Set to -1 to disable.
+    death_screen_timeout: 300_000,
+
     // How long (in seconds) you have to wait to respawn. Set to 0 to disable.
     respawn_delay: 0,
 

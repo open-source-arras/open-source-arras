@@ -1362,7 +1362,7 @@ class socketManager {
             if (nodeClient) nodeClient.playerJoin(socket);
         }
         // Stop the timeout
-        socket.timeout.stop();
+        socket.status.deathTime = 0;
     }
     newPlayer(socket) {
         let { player, loc } = this.getSpawnLocation(socket.rememberedTeam);
@@ -2027,7 +2027,7 @@ class socketManager {
                             socket.status.saveCode = null;
                             purge(); // Call the function so it can remove the body.
                             // Start the timeout
-                            socket.timeout.start();
+                            socket.status.deathTime = performance.now();
                             if (Config.tartarus) {
                                 let banId = newBanId("user");
                                 socket.permaban("Player died in Tartarus.", banId);
@@ -2511,7 +2511,10 @@ class socketManager {
             logs.minimap.mark();
             let time = performance.now();
             for (let socket of this.clients) {
-                if (socket.timeout.check(time)) socket.lastWords("K");
+                if (socket.status.deathTime && Config.death_screen_timeout >= 0 && time - socket.status.deathTime > Config.death_screen_timeout) {
+                    socket.status.deathTime = 0;
+                    socket.kick("Socket closed due to AFK timeout.", "Socket closed due to AFK timeout.");
+                }
                 if (time - socket.status.lastHeartbeat > Config.max_heartbeat_interval) socket.kick("Lost heartbeat.");
             }
         }, 250);
@@ -2630,22 +2633,13 @@ class socketManager {
         };
         socket.messageManager = socket.on("message", message => this.incoming(message, socket));
         socket.connectedTo = global.gameManager.name;
-        let timer = 0;
-        socket.timeout = {
-            check: (time) => timer && time - timer > Config.max_heartbeat_interval,
-            start: () => {
-                timer = performance.now();
-            },
-            stop: () => {
-                timer = 0;
-            }
-        };
         // Set up the status container
         socket.status = {
             verified: false,
             receiving: 0,
             spawning: false,
             deceased: true,
+            deathTime: 0,
             requests: 0,
             hasSpawned: false,
             needsFullMap: true,
