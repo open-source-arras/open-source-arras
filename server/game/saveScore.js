@@ -39,6 +39,11 @@ function saveScore(socket) {
         return;
     }
 
+    if (body.savedScore != null && Config.save_score_restore_min > 0 && score - body.savedScore < Config.save_score_restore_min) {
+        socket.talk("m", 8_000, `You must earn at least ${Config.save_score_restore_min / 1000}k score after restoring before you can pause your score.`);
+        return;
+    }
+
     let idleFor = Date.now() - Math.max(body.lastMovementTime || 0, body.lastFiredTime || 0);
     if (idleFor < Config.save_score_delay) {
         socket.talk("m", 8_000, `You must stay still for another ${formatRemaining(Config.save_score_delay - idleFor)} to pause your score.`);

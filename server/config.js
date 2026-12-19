@@ -276,7 +276,10 @@ module.exports = {
     afk_key_commands: false,
 
     // How long (in milliseconds) you have to stay still to save your score.
-    save_score_delay: 300_000,
+    save_score_delay: 0,
+
+    // Score required to save after restoring. Set to 0 to disable.
+    save_score_restore_min: 500_000,
 
     // How long (in milliseconds) you have to stay still to upgrade outside a base. Set to 0 to disable.
     upgrade_delay: 3_000,

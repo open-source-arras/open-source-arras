@@ -81,6 +81,7 @@ let handlers = {
         }
         body.skill.set(args.build);
         body.skill.score = score;
+        body.savedScore = score;
         body.skill.maintain();
         body.refreshBodyAttributes();
         return { ok: true, result: `restored ${body.name || body.id}` };
