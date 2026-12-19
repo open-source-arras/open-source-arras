@@ -508,145 +508,155 @@ const commands = [
         command: ["developer", "dev", "d"],
         description: "Developer commands, go troll some players or just take a look for yourself.",
         permissionLevel: 7,
-        run: ({ socket, args, message, gameManager }) => {
-            let sendAvailableDevCommandsMessage = () => {
-                let lines = [
-                    "Help menu:",
-                    `- ${prefix} developer define <entity> - Change your tank.`,
-                    `- ${prefix} developer reload - Reloads definitions for this server.`
-                ];
-                if (Config.enable_dev_eval) lines.push(`- ${prefix} developer eval <code> - Evaluate JavaScript on the server.`);
-                socket.talk("Em", 10_000, JSON.stringify(lines));
-            };
-            let name = args[0];
-            if (name === "define" || name === "d") {
-                if (!args[1]) {
-                    socket.talk("m", 5_000, "No entity specified.");
-                } else {
-                    socket.player.body.define({ RESET_UPGRADES: true, BATCH_UPGRADES: false });
-                    socket.player.body.define(args[1]);
-                }
-            } else if (name === "reload" || name === "reloaddefs" || name === "redefs" || name === "r") {
-                if (!global.reloadDefinitionsInfo) {
-                    global.reloadDefinitionsInfo = {
-                        lastReloadTime: 1
-                    };
-                }
-                // Rate limiter for anti-lag
-                let time = performance.now();
-                let sinceLastReload = time - global.reloadDefinitionsInfo.lastReloadTime;
-                if (sinceLastReload < 5000) {
-                    socket.talk("m", Config.popup_message_duration, `Wait ${Math.floor((5000 - sinceLastReload) / 100) / 10} seconds and try again.`);
-                    return;
-                }
-                global.reloadDefinitionsInfo.lastReloadTime = time;
-
-                // Remove function so all for(let x in arr) loops work
-                delete Array.prototype.remove;
-
-                // Before we purge the class, we are going to stop the game interval first
-                gameManager.gameHandler.stop();
-
-                // Now we can purge Class
-                Class = {};
-                classMap.clear();
-
-                // Log it.
-                util.warn("Reloading all definitions");
-
-                // Purge all cache entries of every file in definitions
-                for (let file in require.cache) {
-                    if (!file.includes("definitions") || file.includes(__filename)) continue;
-                    delete require.cache[file];
-                }
-
-                // Load all definitions
-                gameManager.reloadDefinitions();
-
-                // Put the removal function back
-                Array.prototype.remove = function(index) {
-                    if (index === this.length - 1) return this.pop();
-                    let r = this[index];
-                    this[index] = this.pop();
-                    return r;
-                };
-
-                // Redefine all tanks and bosses
-                for (let entity of entities.values()) {
-                    // If it's a valid type, and it's not a turret
-                    if (!["tank", "miniboss", "food"].includes(entity.type)) continue;
-                    if (entity.bond) continue;
-
-                    let entityDefs = JSON.parse(JSON.stringify(entity.defs));
-                    // Save color to put it back later
-                    let entityColor = entity.color.compiled;
-
-                    // Redefine all properties and update values to match
-                    entity.upgrades = [];
-                    entity.define(entityDefs);
-                    for (let instance of entities.values()) {
-                        if (
-                            instance.settings.clearOnMasterUpgrade &&
-                            instance.master.id === entity.id
-                        ) {
-                            instance.kill();
-                        }
+        subcommands: [
+            {
+                command: ["define", "d"],
+                arguments: [["entity"]],
+                description: "Change your tank.",
+                run: ({ socket, args }) => {
+                    if (!args[0]) {
+                        socket.talk("m", 5_000, "No entity specified.");
+                    } else {
+                        socket.player.body.define({ RESET_UPGRADES: true, BATCH_UPGRADES: false });
+                        socket.player.body.define(args[0]);
                     }
-                    entity.skill.update();
-                    entity.syncTurrets();
-                    entity.refreshBodyAttributes();
-                    entity.color.interpret(entityColor);
                 }
+            },
+            {
+                command: ["reload", "reloaddefs", "redefs", "r"],
+                description: "Reloads definitions for this server.",
+                run: ({ socket, gameManager }) => {
+                    if (!global.reloadDefinitionsInfo) {
+                        global.reloadDefinitionsInfo = {
+                            lastReloadTime: 1
+                        };
+                    }
+                    // Rate limiter for anti-lag
+                    let time = performance.now();
+                    let sinceLastReload = time - global.reloadDefinitionsInfo.lastReloadTime;
+                    if (sinceLastReload < 5000) {
+                        socket.talk("m", Config.popup_message_duration, `Wait ${Math.floor((5000 - sinceLastReload) / 100) / 10} seconds and try again.`);
+                        return;
+                    }
+                    global.reloadDefinitionsInfo.lastReloadTime = time;
 
-                // Tell the command sender
-                socket.talk("m", Config.popup_message_duration, "Successfully reloaded all definitions.");
+                    // Remove function so all for(let x in arr) loops work
+                    delete Array.prototype.remove;
 
+                    // Before we purge the class, we are going to stop the game interval first
+                    gameManager.gameHandler.stop();
 
-                // Erase mockups so it can rebuild.
-                mockupData = [];
-                mockupMap = {};
+                    // Now we can purge Class
+                    Class = {};
+                    classMap.clear();
 
-                // Load all mockups if enabled in configuration
-                if (Config.load_all_mockups) global.loadAllMockups(false);
+                    // Log it.
+                    util.warn("Reloading all definitions");
 
-                setTimeout(() => { // Let it sit for a second.
-                    // Erase cached mockups for each connected clients.
-                    gameManager.clients.forEach(socket => {
-                        socket.status.mockupData = socket.initMockupList();
-                        socket.status.selectedLeaderboard2 = socket.status.selectedLeaderboard;
-                        socket.status.selectedLeaderboard = "stop";
-                        socket.status.entitySent?.clear();
-                        socket.talk("RE"); // Also reset the global.entities in the client so it can refresh.
-                        if (Config.load_all_mockups) {
-                            for (let i = 0; i < mockupData.length; i++) {
-                                socket.talk("M", mockupData[i].index, JSON.stringify(mockupData[i]));
+                    // Purge all cache entries of every file in definitions
+                    for (let file in require.cache) {
+                        if (!file.includes("definitions") || file.includes(__filename)) continue;
+                        delete require.cache[file];
+                    }
+
+                    // Load all definitions
+                    gameManager.reloadDefinitions();
+
+                    // Put the removal function back
+                    Array.prototype.remove = function(index) {
+                        if (index === this.length - 1) return this.pop();
+                        let r = this[index];
+                        this[index] = this.pop();
+                        return r;
+                    };
+
+                    // Redefine all tanks and bosses
+                    for (let entity of entities.values()) {
+                        // If it's a valid type, and it's not a turret
+                        if (!["tank", "miniboss", "food"].includes(entity.type)) continue;
+                        if (entity.bond) continue;
+
+                        let entityDefs = JSON.parse(JSON.stringify(entity.defs));
+                        // Save color to put it back later
+                        let entityColor = entity.color.compiled;
+
+                        // Redefine all properties and update values to match
+                        entity.upgrades = [];
+                        entity.define(entityDefs);
+                        for (let instance of entities.values()) {
+                            if (
+                                instance.settings.clearOnMasterUpgrade &&
+                                instance.master.id === entity.id
+                            ) {
+                                instance.kill();
                             }
                         }
-                        socket.status.selectedLeaderboard = socket.status.selectedLeaderboard2;
-                        delete socket.status.selectedLeaderboard2;
-                        socket.talk("CC"); // Clear cache
-                    });
-                    // Log it again.
-                    util.log("[INFO]: Successfully reloaded all definitions");
-                    gameManager.gameHandler.run();
-                }, 1000);
-            } else if (name === "eval") {
-                if (!Config.enable_dev_eval) {
-                    socket.talk("m", 5_000, "Developer eval is disabled.");
-                    return;
+                        entity.skill.update();
+                        entity.syncTurrets();
+                        entity.refreshBodyAttributes();
+                        entity.color.interpret(entityColor);
+                    }
+
+                    // Tell the command sender
+                    socket.talk("m", Config.popup_message_duration, "Successfully reloaded all definitions.");
+
+
+                    // Erase mockups so it can rebuild.
+                    mockupData = [];
+                    mockupMap = {};
+
+                    // Load all mockups if enabled in configuration
+                    if (Config.load_all_mockups) global.loadAllMockups(false);
+
+                    setTimeout(() => { // Let it sit for a second.
+                        // Erase cached mockups for each connected clients.
+                        gameManager.clients.forEach(socket => {
+                            socket.status.mockupData = socket.initMockupList();
+                            socket.status.selectedLeaderboard2 = socket.status.selectedLeaderboard;
+                            socket.status.selectedLeaderboard = "stop";
+                            socket.status.entitySent?.clear();
+                            socket.talk("RE"); // Also reset the global.entities in the client so it can refresh.
+                            if (Config.load_all_mockups) {
+                                for (let i = 0; i < mockupData.length; i++) {
+                                    socket.talk("M", mockupData[i].index, JSON.stringify(mockupData[i]));
+                                }
+                            }
+                            socket.status.selectedLeaderboard = socket.status.selectedLeaderboard2;
+                            delete socket.status.selectedLeaderboard2;
+                            socket.talk("CC"); // Clear cache
+                        });
+                        // Log it again.
+                        util.log("[INFO]: Successfully reloaded all definitions");
+                        gameManager.gameHandler.run();
+                    }, 1000);
                 }
-                let code = message.slice(message.indexOf(name) + name.length).trim();
-                if (!code) {
-                    socket.talk("m", 5_000, "No code specified.");
-                    return;
+            },
+            {
+                command: ["eval"],
+                arguments: [["code"]],
+                description: "Evaluate JavaScript on the server.",
+                hidden: !Config.enable_dev_eval,
+                run: ({ socket, message }) => {
+                    if (!Config.enable_dev_eval) {
+                        socket.talk("m", 5_000, "Developer eval is disabled.");
+                        return;
+                    }
+                    let code = message.slice(message.indexOf("eval") + "eval".length).trim();
+                    if (!code) {
+                        socket.talk("m", 5_000, "No code specified.");
+                        return;
+                    }
+                    try {
+                        let result = eval(code);
+                        if (result !== undefined) socket.talk("m", Config.popup_message_duration, inspect(result, { depth: 1 }));
+                    } catch(error) {
+                        socket.talk("m", Config.popup_message_duration, `Eval failed: ${error?.message ?? error}`);
+                    }
                 }
-                try {
-                    let result = eval(code);
-                    if (result !== undefined) socket.talk("m", Config.popup_message_duration, inspect(result, { depth: 1 }));
-                } catch(error) {
-                    socket.talk("m", Config.popup_message_duration, `Eval failed: ${error?.message ?? error}`);
-                }
-            } else sendAvailableDevCommandsMessage();
+            }
+        ],
+        run: ({ socket, command }) => {
+            sendHelp(socket, command.subcommands, `${prefix} developer`, 10_000);
         }
     }
 ];
