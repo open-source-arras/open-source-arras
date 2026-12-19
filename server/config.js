@@ -7,7 +7,7 @@ module.exports = {
     allow_ACAO: false,
 
     // Show the adblock message no matter what.
-    adblock_test: true,
+    adblock_test: false,
 
 
     /** SERVER **/
