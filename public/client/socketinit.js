@@ -1318,7 +1318,6 @@ let incoming = async function(message, socket) {
             global.saveCodeCopied = false;
             global.saveCodeDismissed = false;
             global.canvas.reverseDirection = false;
-            if (global.showTree) global.tankTree("exit");
             global.died = true;
             global.autoSpin = false;
             global.syncingWithTank = false;
