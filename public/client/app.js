@@ -5174,8 +5174,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
     function keybindsPanelHeight() {
         const rows = Math.max(1, Math.ceil(getKeybindEntries().length / 2));
-        return KB_ROW_TOP + (rows - 1) * KB_ROW_PITCH + OV_BADGE + 13;
+        return KB_ROW_TOP + (rows - 1) * KB_ROW_PITCH + OV_BADGE + 28;
     }
+    global.keybindsPanelHeight = keybindsPanelHeight;
 
     function themeCode(palette, name, author) {
         const bytes = [0x6a, 0xba, 0xda, 0xb3, 0xf0, 1];
