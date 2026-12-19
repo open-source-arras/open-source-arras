@@ -8,21 +8,32 @@ function formatCommandArguments(argumentSpec) {
     return alternatives.length === 1 ? alternatives[0] : `<${alternatives.join("|")}>`;
 }
 
+function hasCommandName(command, name) {
+    return Array.isArray(command.command) ? command.command.includes(name) : command.command === name;
+}
+
+function sendHelp(socket, commandList, parent, duration) {
+    let lines = [
+        "Help menu:",
+        ...commandList.filter((c) => !c.hidden).map((c) => {
+            let names = Array.isArray(c.command) ? c.command : [c.command];
+            let usage = c.arguments ? ` ${formatCommandArguments(c.arguments)}` : c.usage ? ` ${c.usage}` : "";
+            let name = parent ? `${parent} ${names[0]}` : `${prefix} ${names.join(` or ${prefix} `)}`;
+            let text = `- ${name}${usage}`;
+            if (c.description) text += ` - ${c.description}`;
+            return text;
+        })
+    ];
+    socket.talk("Em", duration, JSON.stringify(lines));
+}
+
 const commands = [
     {
         command: ["help"],
         permissionLevel: 0,
         run: ({ socket }) => {
-            let lines = [
-                "Help menu:",
-                ...commands.filter((c) => socket.status.permissionLevel >= permissionLevelValue(c.permissionLevel) && !c.hidden).map((c) => {
-                    let usage = c.arguments ? ` ${formatCommandArguments(c.arguments)}` : c.usage ? ` ${c.usage}` : "";
-                    let text = `- ${prefix} ${c.command.join(` or ${prefix} `)}${usage}`;
-                    if (c.description) text += ` - ${c.description}`;
-                    return text;
-                })
-            ];
-            socket.talk("Em", 15_000, JSON.stringify(lines));
+            const visible = commands.filter((c) => socket.status.permissionLevel >= permissionLevelValue(c.permissionLevel) && !c.hidden);
+            sendHelp(socket, visible, "", 15_000);
         }
     },
     {
@@ -317,102 +328,91 @@ const commands = [
             {
                 command: "size",
                 arguments: ["dynamic", ["width", "height"]],
-                description: "Set the size of the arena, or scale it with the number of players"
+                description: "Set the size of the arena, or scale it with the number of players",
+                run: ({ socket, args, gameManager }) => {
+                    if (args[0] === "dynamic") {
+                        if (!Config.sandbox) return socket.talk("m", 3_000, "This command is only available on sandbox.");
+                        gameManager.room.settings.sandbox.do_not_change_arena_size = false;
+                    } else {
+                        if (!args[0] || !args[1]) return socket.talk("m", 3_000, "Invalid arguments.");
+                        if (args[0] % 2 === 0 && args[1] % 2 === 0) {
+                            if (Config.sandbox) gameManager.room.settings.sandbox.do_not_change_arena_size = true;
+                            gameManager.updateBounds(args[0] * 30, args[1] * 30);
+                        } else {
+                            socket.talk("m", 3000, "Arena size must be even.");
+                        }
+                    }
+                }
             },
             {
                 command: "team",
                 arguments: [["team"]],
-                description: "Set the number of teams, from 0 (FFA) to 4 (4TDM)"
+                description: "Set the number of teams, from 0 (FFA) to 4 (4TDM)",
+                run: ({ socket, args }) => {
+                    if (!args[0]) return socket.talk("m", 3_000, "Invalid argument.");
+                    if (args[0] === "0") {
+                        Config.mode = "ffa";
+                        Config.teams = null;
+                        socket.rememberedTeam = undefined;
+                    } else {
+                        Config.mode = "tdm";
+                        Config.teams = args[0];
+                        socket.rememberedTeam = undefined;
+                    }
+                }
             },
             {
                 command: "spawnpoint",
                 arguments: ["clear", "set", ["x", "y"]],
-                description: "Set a location where all players spawn by default"
+                description: "Set a location where all players spawn by default",
+                run: ({ socket, args }) => {
+                    switch (args[0]) {
+                        case "set":
+                            global.spawnPoint = {
+                                x: socket.player.body.x,
+                                y: socket.player.body.y
+                            };
+                            socket.talk("m", 4_000, "Spawnpoint set.");
+                            break;
+                        case "clear":
+                            global.spawnPoint = undefined;
+                            socket.talk("m", 4_000, "Spawnpoint removed.");
+                            break;
+                        default:
+                            if (!args[1]) return socket.talk("m", 3_000, "Invalid arguments.");
+                            global.spawnPoint = {
+                                x: parseInt(args[0] * 30),
+                                y: parseInt(args[1] * 30)
+                            };
+                            socket.talk("m", 4_000, "Spawnpoint set.");
+                    }
+                }
             },
             {
                 command: "close",
                 description: "Close the arena",
-                permissionLevel: 7
+                permissionLevel: 7,
+                run: ({ socket, gameManager }) => {
+                    util.warn(`${socket.player.body.name === "" ? `An unnamed player (ip: ${socket.ip})` : socket.player.body.name} has closed the arena.`);
+                    gameManager.closeArena();
+                }
             },
             {
                 command: "discoverable",
                 arguments: ["true", "false"],
-                description: "Choose whether this server can be displayed in the Sandbox Nexus"
-            }
-        ],
-        run: ({ socket, args, gameManager, command }) => {
-            let sendAvailableArenaMessage = () => {
-                let lines = [
-                    "Help menu:",
-                    ...command.subcommands.map(subcommand => {
-                        let argumentsText = subcommand.arguments ? ` ${formatCommandArguments(subcommand.arguments)}` : "";
-                        return `- ${prefix} arena ${subcommand.command}${argumentsText} - ${subcommand.description}`;
-                    })
-                ];
-                socket.talk("Em", 10_000, JSON.stringify(lines));
-            };
-            if (!args[0]) sendAvailableArenaMessage(); else {
-                switch (args[0]) {
-                    case "size":
-                        if (args[1] === "dynamic") {
-                            if (!Config.sandbox) return socket.talk("m", 3_000, "This command is only available on sandbox.");
-                            gameManager.room.settings.sandbox.do_not_change_arena_size = false;
-                        } else {
-                            if (!args[1] || !args[2]) return socket.talk("m", 3_000, "Invalid arguments.");
-                            if (args[1] % 2 === 0 && args[2] % 2 === 0) {
-                                if (Config.sandbox) gameManager.room.settings.sandbox.do_not_change_arena_size = true;
-                                gameManager.updateBounds(args[1] * 30, args[2] * 30);
-                            } else {
-                                socket.talk("m", 3000, "Arena size must be even.");
-                            }
-                        }
-                        break;
-                    case "team":
-                        if (!args[1]) return socket.talk("m", 3_000, "Invalid argument.");
-                        if (args[1] === "0") {
-                            Config.mode = "ffa";
-                            Config.teams = null;
-                            socket.rememberedTeam = undefined;
-                        } else {
-                            Config.mode = "tdm";
-                            Config.teams = args[1];
-                            socket.rememberedTeam = undefined;
-                        }
-                        break;
-                    case "spawnpoint":
-                        switch (args[1]) {
-                            case "set":
-                                global.spawnPoint = {
-                                    x: socket.player.body.x,
-                                    y: socket.player.body.y
-                                };
-                                socket.talk("m", 4_000, "Spawnpoint set.");
-                                break;
-                            case "clear":
-                                global.spawnPoint = undefined;
-                                socket.talk("m", 4_000, "Spawnpoint removed.");
-                                break;
-                            default:
-                                if (!args[2]) return socket.talk("m", 3_000, "Invalid arguments.");
-                                global.spawnPoint = {
-                                    x: parseInt(args[1] * 30),
-                                    y: parseInt(args[2] * 30)
-                                };
-                                socket.talk("m", 4_000, "Spawnpoint set.");
-                        }
-                        break;
-                    case "discoverable": // WIP
-                        if (args[1] !== "true" && args[1] !== "false") return socket.talk("m", 3_000, "Invalid arguments.");
-                        socket.talk("This is WIP lol.");
-                        break;
-                    case "close":
-                        util.warn(`${socket.player.body.name === "" ? `An unnamed player (ip: ${socket.ip})` : socket.player.body.name} has closed the arena.`);
-                        gameManager.closeArena();
-                        break;
-                    default:
-                        socket.talk("m", 4_000, "Unknown subcommand.");
+                description: "Choose whether this server can be displayed in the Sandbox Nexus",
+                run: ({ socket, args }) => {
+                    if (args[0] !== "true" && args[0] !== "false") return socket.talk("m", 3_000, "Invalid arguments.");
+                    socket.talk("This is WIP lol.");
                 }
             }
+        ],
+        run: ({ socket, args, command }) => {
+            if (args[0]) {
+                socket.talk("m", 4_000, "Unknown subcommand.");
+                return;
+            }
+            sendHelp(socket, command.subcommands, `${prefix} arena`, 10_000);
         }
     },
     {
@@ -508,7 +508,7 @@ const commands = [
         command: ["developer", "dev", "d"],
         description: "Developer commands, go troll some players or just take a look for yourself.",
         permissionLevel: 7,
-        run: ({ socket, args, gameManager, message }) => {
+        run: ({ socket, args, message, gameManager }) => {
             let sendAvailableDevCommandsMessage = () => {
                 let lines = [
                     "Help menu:",
@@ -518,15 +518,15 @@ const commands = [
                 if (Config.enable_dev_eval) lines.push(`- ${prefix} developer eval <code> - Evaluate JavaScript on the server.`);
                 socket.talk("Em", 10_000, JSON.stringify(lines));
             };
-            let command = args[0];
-            if (command === "define" || command === "d") {
+            let name = args[0];
+            if (name === "define" || name === "d") {
                 if (!args[1]) {
                     socket.talk("m", 5_000, "No entity specified.");
                 } else {
                     socket.player.body.define({ RESET_UPGRADES: true, BATCH_UPGRADES: false });
                     socket.player.body.define(args[1]);
                 }
-            } else if (command === "reload" || command === "reloaddefs" || command === "redefs" || command === "r") {
+            } else if (name === "reload" || name === "reloaddefs" || name === "redefs" || name === "r") {
                 if (!global.reloadDefinitionsInfo) {
                     global.reloadDefinitionsInfo = {
                         lastReloadTime: 1
@@ -630,12 +630,12 @@ const commands = [
                     util.log("[INFO]: Successfully reloaded all definitions");
                     gameManager.gameHandler.run();
                 }, 1000);
-            } else if (command === "eval") {
+            } else if (name === "eval") {
                 if (!Config.enable_dev_eval) {
                     socket.talk("m", 5_000, "Developer eval is disabled.");
                     return;
                 }
-                let code = message.slice(message.indexOf(command) + command.length).trim();
+                let code = message.slice(message.indexOf(name) + name.length).trim();
                 if (!code) {
                     socket.talk("m", 5_000, "No code specified.");
                     return;
@@ -651,17 +651,32 @@ const commands = [
     }
 ];
 
+function resolveCommand(commandList, tokens) {
+    let command = commandList.find((c) => hasCommandName(c, tokens[0]));
+    if (!command) return null;
+    let permissionLevel = command.permissionLevel;
+    let depth = 1;
+    while (command.subcommands && tokens[depth] !== undefined) {
+        let subcommand = command.subcommands.find((c) => hasCommandName(c, tokens[depth]));
+        if (!subcommand) break;
+        command = subcommand;
+        permissionLevel = subcommand.permissionLevel ?? permissionLevel;
+        depth++;
+    }
+    return { command, permissionLevel, args: tokens.slice(depth) };
+}
+
 function runCommand(socket, message) {
     if (!socket?.player?.body) return;
-    let args = message.slice(prefix.length).trimStart().split(/\s+/);
-    let name = args.shift();
-    let command = commands.find((c) => c.command.includes(name));
-    if (!command) {
+    let tokens = message.slice(prefix.length).trimStart().split(/\s+/);
+    let name = tokens[0];
+    let resolved = resolveCommand(commands, tokens);
+    if (!resolved) {
         socket.talk("m", 5_000, "Unknown command.");
         return;
     }
-    let subcommand = command.subcommands?.find((c) => c.command === args[0]);
-    if (socket.status.permissionLevel < permissionLevelValue(subcommand?.permissionLevel ?? command.permissionLevel)) {
+    let { command, permissionLevel, args } = resolved;
+    if (socket.status.permissionLevel < permissionLevelValue(permissionLevel)) {
         socket.talk("m", 5_000, "You do not have access to this command.");
         return;
     }
