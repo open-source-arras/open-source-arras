@@ -126,7 +126,7 @@ const global = {
     KEY_AUTO_FIRE: "KeyE",
     KEY_AUTO_ALT: "KeyH",
     KEY_AUTO_SPIN: "KeyC",
-    KEY_SPIN_LOCK: "KeyG",
+    KEY_SPIN_LOCK: "KeyJ",
     KEY_OVERRIDE: "KeyR",
     KEY_REVERSE_TANK: "KeyN",
     KEY_ALT_CONTROLS: "KeyB",
@@ -135,6 +135,8 @@ const global = {
     KEY_LEVEL_UP: -1,
     KEY_PAUSE: "KeyP",
     KEY_SELF_DESTRUCT: "KeyO",
+    KEY_MAP_OVERVIEW: "KeyG",
+    KEY_HOLD_INPUT: "KeyH",
 
     KEY_UPGRADE_1: "Digit1",
     KEY_UPGRADE_2: "Digit2",

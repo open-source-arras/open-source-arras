@@ -84,7 +84,7 @@ class Canvas {
         window.addEventListener("keydown", (event) => {
             const el = global.ingameRebind;
             if (!el) {
-                if (global.gameStart && event.code === "KeyG" && !event.repeat && !global.showChat) {
+                if (global.gameStart && event.code === global.KEY_MAP_OVERVIEW && !event.repeat && !global.showChat) {
                     const target = event.target;
                     if (!target || !["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) && !target.isContentEditable)
                         global.showOverview = !global.showOverview;
