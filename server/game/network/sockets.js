@@ -1510,7 +1510,7 @@ class socketManager {
                 return [
                     player.body.skill.score,
                     Math.floor((util.time() - begin) / 1000),
-                    Config.respawn_delay + (Config.force_adblock_message ? 5 : 0),
+                    Config.force_adblock_message && Config.respawn_delay < 5 ? 5 : Config.respawn_delay,
                     player.body.killCount.solo,
                     player.body.killCount.assists,
                     player.body.killCount.bosses,
@@ -2013,7 +2013,7 @@ class socketManager {
                         let die = () => { // The only reason this exist is because of bacteria's abilities.
                             socket.status.deceased = true;
                             socket.status.isAFK = false;
-                            let delay = (Config.instant_respawn ? 0 : 3000) + (Config.respawn_delay + (Config.force_adblock_message ? 5 : 0)) * 1000;
+                            let delay = (Config.instant_respawn ? 0 : 3000) + (Config.force_adblock_message && Config.respawn_delay < 5 ? 5 : Config.respawn_delay) * 1000;
                             if (delay > 0) {
                                 socket.status.readyToSpawn = false;
                                 setTimeout(() => socket.status.readyToSpawn = true, delay);

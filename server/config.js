@@ -229,7 +229,7 @@ module.exports = {
     // Whether to send the popup message(s) that appear on spawn.
     spawn_message: true,
 
-    // Show the adblock message no matter what.
+    // Treat the socket as if an adblocker is enabled no matter what.
     force_adblock_message: false,
 
     // How long a chat message lasts in milliseconds.
