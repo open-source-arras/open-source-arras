@@ -4770,6 +4770,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 txt += " " + util.addArticle(util.getEntityImageFromMockup(e).name) + " and";
             }
             txt = txt.slice(0, -4);
+        } else if (global.finalSaveCode) {
+            txt += "📦 Your score has been saved";
         } else {
             txt += "⛈  Vanished into thin air";
         }
