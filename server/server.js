@@ -12,12 +12,6 @@ const { Worker } = require("worker_threads");
 
 const webOnly = process.argv.includes("--webserver");
 
-function controlBaseUrl() {
-    let url = new URL(process.env.CONTROL_URL || (Config.control || {}).url || "ws://127.0.0.1:4000/control");
-    url.protocol = url.protocol === "wss:" ? "https:" : "http:";
-    return url.origin;
-}
-
 // Increase the stack trace limit for better debugging
 Error.stackTraceLimit = Infinity;
 
@@ -38,7 +32,6 @@ if (require("./config.js").default_dev_token) process.env.DEVELOPER_AUTH_TOKEN ?
 
 // Load all necessary modules and files via the loader
 const GLOBAL = require("./loaders/loader.js");
-const controlBase = webOnly ? controlBaseUrl() : null;
 
 // Load definitions and tile definitions
 if (!webOnly) {
@@ -70,6 +63,38 @@ const publicRoot = path.join(__dirname, "../public/"),
         svg: "image/svg+xml"
     };
 
+function serveStatic(req, res, pathname) {
+    let clientHeaders = [
+        "/ext/custom-shape",
+        "/ext/editor"
+    ];
+    let selectedHeader = null;
+    for (let i = 0; i < clientHeaders.length; i++) {
+        if (clientHeaders[i] == req.url) {
+            selectedHeader = clientHeaders[i];
+        }
+    }
+    if (selectedHeader) {
+        let fileToGet = path.join(publicRoot, req.url);
+        if (!fs.existsSync(fileToGet) || !fs.lstatSync(fileToGet).isFile()) {
+            fileToGet = path.join(publicRoot, `${selectedHeader}/index.html`);
+        }
+        const extension = fileToGet.split(".").pop();
+        res.writeHead(200, { "Content-Type": mimeSet[extension] || "text/html" });
+        fs.createReadStream(fileToGet).pipe(res);
+        return;
+    }
+    let fileToGet = path.join(publicRoot, pathname);
+    let httpCode = 200;
+    if (!fileToGet.startsWith(publicRoot) || !fs.existsSync(fileToGet) || !fs.lstatSync(fileToGet).isFile()) {
+        httpCode = 404;
+        fileToGet = path.join(publicRoot, "index.html");
+    }
+    const extension = fileToGet.split(".").pop();
+    res.writeHead(httpCode, { "Content-Type": mimeSet[extension] || "text/html" });
+    fs.createReadStream(fileToGet).pipe(res);
+}
+
 let wsServer; // WebSocket server instance
 let server; // HTTP server instance
 global.controlHandle = null; // Embedded control server, if it booted
@@ -94,12 +119,11 @@ server = http.createServer((req, res) => {
     try {
         pathname = decodeURIComponent(pathname); 
     } catch { /* keep raw path */ }
+    if (webOnly) {
+        serveStatic(req, res, pathname);
+        return;
+    }
     let serversIP = [];
-    let clientHeaders = [
-        "/ext/custom-shape",
-        "/ext/editor"
-    ];
-    let selectedHeader = null;
 
     // Panel page needs the trailing slash or relative assets resolve wrong.
     if (pathname === "/ext/admin") {
@@ -148,16 +172,6 @@ server = http.createServer((req, res) => {
     // Dynamic data belongs to control. The all-in-one build delegates to the
     // embedded instance instead of duplicating these endpoints here.
     if (PUBLIC_PATHS.has(pathname)) {
-        if (webOnly) {
-            fetch(controlBase + req.url).then(async (response) => {
-                res.writeHead(response.status, { "Content-Type": response.headers.get("content-type") || "application/json" });
-                res.end(Buffer.from(await response.arrayBuffer()));
-            }, () => {
-                res.writeHead(502);
-                res.end("Bad Gateway");
-            });
-            return;
-        }
         if (!global.controlHandle) {
             res.writeHead(503);
             res.end("Control not ready");
@@ -167,11 +181,6 @@ server = http.createServer((req, res) => {
         return;
     }
 
-    for (let i = 0; i < clientHeaders.length; i++) {
-        if (clientHeaders[i] == req.url) {
-            selectedHeader = clientHeaders[i];
-        }
-    }
     // Handle specific API endpoints based on the request URL
     switch (pathname) {
         case "/portalPermission": {
@@ -193,36 +202,9 @@ server = http.createServer((req, res) => {
                 res.end("Denied.");
             }
         } break;
-        case selectedHeader: {
-            // For all other routes, serve static files from the public directory
-            let fileToGet = path.join(publicRoot, req.url);
-
-            // If the requested file doesn't exist or isn't a file, default to the INDEX_HTML file
-            if (!fs.existsSync(fileToGet) || !fs.lstatSync(fileToGet).isFile()) {
-                fileToGet = path.join(publicRoot, `${selectedHeader}/index.html`);
-            }
-
-            // Determine the file's MIME type based on its extension and serve the file stream
-            const extension = fileToGet.split(".").pop();
-            res.writeHead(200, { "Content-Type": mimeSet[extension] || "text/html" });
-            fs.createReadStream(fileToGet).pipe(res);
-        } break;
 
         default: {
-            // For all other routes, serve static files from the public directory
-            let fileToGet = path.join(publicRoot, pathname);
-            let httpCode = 200;
-
-            // If the requested file doesn't exist or isn't a file, default to the index file
-            if (!fileToGet.startsWith(publicRoot) || !fs.existsSync(fileToGet) || !fs.lstatSync(fileToGet).isFile()) {
-                httpCode = 404;
-                fileToGet = path.join(publicRoot, "index.html");
-            }
-
-            // Determine the file's MIME type based on its extension and serve the file stream
-            const extension = fileToGet.split(".").pop();
-            res.writeHead(httpCode, { "Content-Type": mimeSet[extension] || "text/html" });
-            fs.createReadStream(fileToGet).pipe(res);
+            serveStatic(req, res, pathname);
         } break;
     }
 });
