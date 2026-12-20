@@ -1559,11 +1559,17 @@ class socketManager {
         socket.status.readyToBroadcast = true;
     }
 
-    flatten(data) {
+    flatten(data, output = []) {
+        output.length = 0;
+        this.flattenInto(data, output);
+        return output;
+    }
+
+    flattenInto(data, output) {
         for (let k of ["x", "y", "vx", "vy", "size", "realSize", "facing", "vfacing"]) {
             if (typeof data[k] === "number") data[k] = Math.fround(data[k]);
         }
-        let output = [data.type]; // We will remove the first entry in the persepective method
+        output.push(data.type); // We will remove the first entry in the persepective method
         if (data.type & 0x01) {
             output.push(
                 /*  1 */ data.facing,
@@ -1634,9 +1640,7 @@ class socketManager {
         }
         // For each turret, add their own output
         output.push(data.turrets.length);
-        for (let i = 0; i < data.turrets.length; i++) output.push(...this.flatten(data.turrets[i]));
-        // Return it
-        return output;
+        for (let i = 0; i < data.turrets.length; i++) this.flattenInto(data.turrets[i], output);
     }
 
     // Builds the created/changed/removed sections of a UPLINK packet for a view.
@@ -2100,7 +2104,7 @@ class socketManager {
                         Math.abs(entity.y - camY) < fovDivY + 1.5 * entity.size
                     ) {
                         if (!Config.load_all_mockups && entity.index) mockupsToSend.add(entity.index);
-                        if (!entity.flattenedPhoto) entity.flattenedPhoto = this.flatten(entity.photo);
+                        if (!entity.flattenedPhoto) entity.flattenedPhoto = this.flatten(entity.photo, entity.flattenBuffer || (entity.flattenBuffer = []));
                         visible.push(this.perspective(entity, player, entity.flattenedPhoto));
                     }
                 }

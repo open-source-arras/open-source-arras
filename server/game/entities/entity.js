@@ -221,6 +221,7 @@ class Entity extends EventEmitter {
         // Define all primary stats
         let set = ensureIsClass(defs[0]);
         this.props.clear();
+        if (this.cameraInfo) this.cameraInfo.guns = null;
         this.store = {};
         for (let gun of this.guns.values()) gun.store = {};
         if (set.PARENT != null) {
@@ -787,10 +788,18 @@ class Entity extends EventEmitter {
     // Get bound data
         if (!this.turretsAndProps) this.turretsAndProps = [];
         const turretsAndProps = this.turretsAndProps;
-        turretsAndProps.length = 0;
-        for (const turret of this.turrets.values()) turretsAndProps.push(turret);
-        for (const prop of this.props.values()) turretsAndProps.push(prop);
-        turretsAndProps.sort((a, b) => a.bound.layer - b.bound.layer);
+        if (!this.cameraInfo) this.cameraInfo = { guns: null, turrets: null };
+        const cameraInfo = this.cameraInfo;
+        if (!cameraInfo.guns) {
+            turretsAndProps.length = 0;
+            for (const turret of this.turrets.values()) turretsAndProps.push(turret);
+            for (const prop of this.props.values()) turretsAndProps.push(prop);
+            turretsAndProps.sort((a, b) => a.bound.layer - b.bound.layer);
+            cameraInfo.guns = [];
+            for (const gun of this.guns.values()) cameraInfo.guns.push(gun.getPhotoInfo());
+            cameraInfo.turrets = [];
+            for (let i = 0; i < turretsAndProps.length; i++) cameraInfo.turrets.push(turretsAndProps[i].camera());
+        }
         
         // Calculate type value more efficiently
         const typeValue = (this.settings.drawHealth ? 0x02 : 0) + 
@@ -809,9 +818,6 @@ class Entity extends EventEmitter {
             if (this.skill.level < 56) score = 26263;
             if (this.skill.level > 56) score = score / 2;
         }
-        // Create camera info object
-        if (!this.cameraInfo) this.cameraInfo = { guns: [], turrets: [] };
-        const cameraInfo = this.cameraInfo;
         cameraInfo.type = typeValue;
         cameraInfo.invuln = this.invuln;
         cameraInfo.id = this.id;
@@ -837,10 +843,8 @@ class Entity extends EventEmitter {
         cameraInfo.drawFill = this.drawFill;
         cameraInfo.name = (this.nameColor || "#FFFFFF") + this.name;
         cameraInfo.score = this.settings.scoreLabel || score;
-        cameraInfo.guns.length = 0;
-        for (const gun of this.guns.values()) cameraInfo.guns.push(gun.getPhotoInfo());
-        cameraInfo.turrets.length = 0;
-        for (let i = 0; i < turretsAndProps.length; i++) cameraInfo.turrets.push(turretsAndProps[i].camera());
+        for (const gun of this.guns.values()) gun.getPhotoInfo();
+        for (let i = 0; i < turretsAndProps.length; i++) turretsAndProps[i].camera();
         
         // Process child camera connections if needed
         if (this.settings.connectChildrenOnCamera) {

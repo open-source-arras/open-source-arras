@@ -10,6 +10,7 @@ class Prop {
         // Bind prop
         this.bond = bond;
         this.bond.props.set(this.id, this);
+        if (this.bond.cameraInfo) this.bond.cameraInfo.guns = null;
         // Get my position.
         if (Array.isArray(position)) {
             position = {
@@ -75,11 +76,16 @@ class Prop {
                 newGuns.push(new Gun(this, set.GUNS[i]));
             }
             this.guns = newGuns;
+            if (this.cameraInfo) this.cameraInfo.guns = null;
         }
     }
     camera() {
-        if (!this.cameraInfo) this.cameraInfo = { guns: [] };
+        if (!this.cameraInfo) this.cameraInfo = { guns: null };
         const info = this.cameraInfo;
+        if (!info.guns) {
+            info.guns = [];
+            for (const gun of this.guns) info.guns.push(gun.getPhotoInfo());
+        }
         info.type = 0x01;
         info.id = this.id;
         info.index = this.index;
@@ -96,8 +102,7 @@ class Prop {
         info.strokeWidth = this.strokeWidth;
         info.borderless = this.borderless;
         info.drawFill = this.drawFill;
-        info.guns.length = 0;
-        for (const gun of this.guns) info.guns.push(gun.getPhotoInfo());
+        for (const gun of this.guns) gun.getPhotoInfo();
         info.turrets = this.turrets;
         return info;
     }

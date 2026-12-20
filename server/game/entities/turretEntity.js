@@ -83,6 +83,7 @@ class turretEntity extends EventEmitter {
             arc: position.ARC * Math.PI / 180, 
             layer: position.LAYER
         };
+        if (this.bond.cameraInfo) this.bond.cameraInfo.guns = null;
     }
     fixFacing() {
         this.facing = this.bond.facing + this.bound.angle;
@@ -228,6 +229,7 @@ class turretEntity extends EventEmitter {
             if (set.BODY.HETERO != null) this.heteroMultiplier = set.BODY.HETERO;
             this.refreshBodyAttributes();
         }
+        if (this.cameraInfo) this.cameraInfo.guns = null;
     };
     
     get size() {
@@ -279,8 +281,14 @@ class turretEntity extends EventEmitter {
     };
 
     camera() {
-        if (!this.cameraInfo) this.cameraInfo = { guns: [], turrets: [] };
+        if (!this.cameraInfo) this.cameraInfo = { guns: null, turrets: null };
         const info = this.cameraInfo;
+        if (!info.guns) {
+            info.guns = [];
+            for (const gun of this.guns.values()) info.guns.push(gun.getPhotoInfo());
+            info.turrets = [];
+            for (const turret of this.turrets.values()) info.turrets.push(turret.camera());
+        }
         info.type = 0x01;
         info.index = this.index;
         info.size = this.size;
@@ -293,10 +301,8 @@ class turretEntity extends EventEmitter {
         info.mirrorMasterAngle = this.settings.mirrorMasterAngle ?? false;
         info.layer = this.bound.layer;
         info.color = this.color.compiled;
-        info.guns.length = 0;
-        for (const gun of this.guns.values()) info.guns.push(gun.getPhotoInfo());
-        info.turrets.length = 0;
-        for (const turret of this.turrets.values()) info.turrets.push(turret.camera());
+        for (const gun of this.guns.values()) gun.getPhotoInfo();
+        for (const turret of this.turrets.values()) turret.camera();
         return info;
     };
 
