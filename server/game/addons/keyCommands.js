@@ -320,9 +320,9 @@ function init() {
                     killed++;
                 });
                 if (killed) {
-                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `You have killed ${killed} entit${killed === 1 ? "y" : "ies"}.`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Killed ${killed} entit${killed === 1 ? "y" : "ies"}!`);
                 } else {
-                    socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "You haven't killed any entity!");
+                    socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "No entity killed!");
                 }
             }
         },
