@@ -19,12 +19,12 @@ function saveScore(socket) {
     let body = socket && socket.player && socket.player.body;
     if (!body || body.isDead()) return;
 
-    socket.talk(PACKETS.MULTILINE_MESSAGE, 15_000, JSON.stringify([
+    socket.talk(PACKETS.SERVER_MESSAGE, 15_000, [
         "Announcement:",
         "- Save code expiry is changing!",
         "- Unregistered save codes now expire after 24 hours.",
         "- Register your codes immediately using the Discord bot to prevent expiry."
-    ]));
+    ].join("\n"));
 
     let game = global.gameManager;
     let modes = game.gamemode || [];

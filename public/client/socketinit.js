@@ -1167,9 +1167,6 @@ let incoming = async function(message, socket) {
         case PACKETS.SERVER_MESSAGE: { // server message
             global.createMessage(m[1], m[0]);
         } break;
-        case PACKETS.MULTILINE_MESSAGE: {
-            global.createMessage(m[1], m[0], true);
-        } break;
         case PACKETS.RESET_ENTITIES: {
             global.mockups = [];
             global.entities = [];

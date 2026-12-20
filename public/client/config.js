@@ -71,12 +71,14 @@ const config = {
 export { config }
 
 // globals.
-function createMessage(con, dur = 10_000, JSONMessage = false) {
-    if (JSONMessage) {
+function createMessage(con, dur = 10_000) {
+    let lines = ("" + con).split(/\r\n|\r|\n/);
+    if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+    if (lines.length > 1) {
         global.messages.push({
             text: "Nah that aint the text",
             faded: 0,
-            textJSON: JSON.parse(con).map(line => translateServerMessage(line)),
+            textJSON: lines.map(line => translateServerMessage(line)),
             time: Date.now(),
             duration: dur,
         });
@@ -106,5 +108,5 @@ global.tips = [
         "Want to connect with other members of the community? Join our public Discord server!"
     ]
 ];
-global.createMessage = (content, duration, JSONMessageMode) => createMessage(content, duration, JSONMessageMode);
+global.createMessage = (content, duration) => createMessage(content, duration);
 global.resetTarget = () => resetTarget();

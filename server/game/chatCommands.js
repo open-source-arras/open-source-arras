@@ -24,7 +24,7 @@ function sendHelp(socket, commandList, parent, duration) {
             return text;
         })
     ];
-    socket.talk(PACKETS.MULTILINE_MESSAGE, duration, JSON.stringify(lines));
+    socket.talk(PACKETS.SERVER_MESSAGE, duration, lines.join("\n"));
 }
 
 const commands = [
@@ -52,7 +52,7 @@ const commands = [
                     "Available leaderboards:",
                     ...leaderboards.map(lb => `- ${lb}`)
                 ];
-                socket.talk(PACKETS.MULTILINE_MESSAGE, 10_000, JSON.stringify(lines));
+                socket.talk(PACKETS.SERVER_MESSAGE, 10_000, lines.join("\n"));
             };
 
             const choice = args[0];
@@ -142,10 +142,12 @@ const commands = [
                 gameManager.socketManager.applyControlIdentityNow(socket, identity);
                 socket.key = linked.result.secret;
                 socket.talk(PACKETS.ACCOUNT_KEY, linked.result.secret);
-                socket.talk(PACKETS.MULTILINE_MESSAGE, 8_000, JSON.stringify([
-                    "Authentication successful.",
+                socket.talk(
+                    PACKETS.SERVER_MESSAGE,
+                    8_000,
+                    "Authentication successful.\n" +
                     "Warning: Do not install any userscript or paste anything into the browser console, as they can cause your account to be stolen."
-                ]));
+                );
             }).catch(() => {
                 socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Invalid token.");
             });
@@ -173,7 +175,7 @@ const commands = [
             ];
             let level = socket.status.permissionLevel || 0;
             if (level > 3) lines.push(`- Access Level: ${level}`);
-            socket.talk(PACKETS.MULTILINE_MESSAGE, 8_000, JSON.stringify(lines));
+            socket.talk(PACKETS.SERVER_MESSAGE, 8_000, lines.join("\n"));
         }
     },
     {
@@ -233,7 +235,7 @@ const commands = [
                 `The arena has been open for ${parts.join(" ")} and can remain open for at most PLACEHOLDER.`, // TODO: Add a maximum amount of time a server can be open for.
                 "Note that the arena may close sooner if it's inactive or if a minigame is won."
             ];
-            socket.talk(PACKETS.MULTILINE_MESSAGE, 15_000, JSON.stringify(lines));
+            socket.talk(PACKETS.SERVER_MESSAGE, 15_000, lines.join("\n"));
         }
     },
     {

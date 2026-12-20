@@ -223,7 +223,7 @@ function init() {
                     for (let line of lines.reverse()) {
                         socket.talk(PACKETS.SERVER_MESSAGE, 15_000, line);
                     }
-                } else socket.talk(PACKETS.MULTILINE_MESSAGE, 15_000, JSON.stringify(lines));
+                } else socket.talk(PACKETS.SERVER_MESSAGE, 15_000, lines.join("\n"));
             }
         },
         {
@@ -660,7 +660,7 @@ function init() {
                     for (let line of lines.reverse()) {
                         socket.talk(PACKETS.SERVER_MESSAGE, 15_000, line);
                     }
-                } else socket.talk(PACKETS.MULTILINE_MESSAGE, 15_000, JSON.stringify(lines));
+                } else socket.talk(PACKETS.SERVER_MESSAGE, 15_000, lines.join("\n"));
             }
         },
         {
@@ -768,7 +768,7 @@ function init() {
                     `Score: ${e.skill.score};`,
                     `Build: ${e.skill.raw.join("/")};`
                 ];
-                socket.talk(PACKETS.MULTILINE_MESSAGE, 20_000, JSON.stringify(message));
+                socket.talk(PACKETS.SERVER_MESSAGE, 20_000, message.join("\n"));
             }
         },
         {
@@ -823,7 +823,7 @@ function init() {
                     for (let line of lines.reverse()) {
                         socket.talk(PACKETS.SERVER_MESSAGE, 15_000, line);
                     }
-                } else socket.talk(PACKETS.MULTILINE_MESSAGE, 15_000, JSON.stringify(lines));
+                } else socket.talk(PACKETS.SERVER_MESSAGE, 15_000, lines.join("\n"));
             }
         },
         {

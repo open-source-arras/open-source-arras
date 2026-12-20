@@ -2577,13 +2577,6 @@ class socketManager {
         };
         socket.talk = (...message) => {
             if (socket.readyState === socket.OPEN) {
-                if (message[0] === PACKETS.SERVER_MESSAGE && typeof message[2] === "string") {
-                    let lines = message[2].split(/\r\n|\r|\n/);
-                    if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
-                    message = lines.length > 1
-                        ? [PACKETS.MULTILINE_MESSAGE, message[1], JSON.stringify(lines)]
-                        : [PACKETS.SERVER_MESSAGE, message[1], lines[0]];
-                }
                 for (let i = 0; i < message.length; i++) {
                     if (typeof message[i] === "string") {
                         const id = U_COLOR_ID.get(message[i]);

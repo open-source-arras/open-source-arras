@@ -1776,7 +1776,7 @@ function spectatorSelect(body, playersOnly, canSelectSelf) {
         `Score: ${closest.skill.score};`,
         `Build: ${closest.skill.raw.join("/")};`
     ];
-    body.socket.talk(PACKETS.MULTILINE_MESSAGE, 20_000, JSON.stringify(message));
+    body.socket.talk(PACKETS.SERVER_MESSAGE, 20_000, message.join("\n"));
     body.store.selectedEntity = closest;
 }
 Class.spectator = {

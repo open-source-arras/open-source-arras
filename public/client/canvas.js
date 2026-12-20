@@ -1224,7 +1224,7 @@ class Canvas {
                 "X / ■ = Override",
                 "Y / ▲ = Take Control",
             ];
-            global.createMessage(JSON.stringify(helpLines), 15_000, true);
+            global.createMessage(helpLines.join("\n"), 15_000);
         }
         let gamepadControls = {
             A: 0,
@@ -1258,7 +1258,7 @@ class Canvas {
                             "(DEBUG)",
                             `Array number: ${i}`,
                         ];
-                        global.createMessage(JSON.stringify(debugLine), 5_000, true);
+                        global.createMessage(debugLine.join("\n"), 5_000);
                     }
                 }*/
                 // Button presses
