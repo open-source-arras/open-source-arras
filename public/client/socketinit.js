@@ -1043,7 +1043,8 @@ let incoming = async function(message, socket) {
         case "W": {
             if (m[0]) {
                 global.message = "";
-                socket.talk("k", global.playerKey);
+                socket.talk("k", global.playerKey, global.travelToken || "");
+                global.travelToken = undefined;
                 // define a pinging function
                 socket.ping = (payload) => {
                     socket.talk("p", payload);
@@ -1057,8 +1058,7 @@ let incoming = async function(message, socket) {
 
             case "w": { // welcome to the game
                 if (m[0]) { // Ask to get the room data first
-                    socket.talk("s", "", 1, 0, global.travelToken ?? false, 0);
-                    global.travelToken = undefined;
+                    socket.talk("s", "", 1, 0, 0);
                 }
             }; break;
             case "key": { // keep the linked account secret for next login
@@ -1161,7 +1161,7 @@ let incoming = async function(message, socket) {
                     util.pullTotalPlayers();
                     global.gameUpdate = true;
                     // Now we can ask for spawn.
-                    socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp, false, 1 * config.game.incognitoMode);
+                    socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp, 1 * config.game.incognitoMode);
                 }
             } break;
         case "m": { // message

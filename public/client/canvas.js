@@ -175,7 +175,7 @@ class Canvas {
 
     respawn() {
         if (global.died && global.readyToRespawn && !global.cannotRespawn) {
-            this.socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp, false, 1 * config.game.incognitoMode);
+            this.socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp, 1 * config.game.incognitoMode);
             global.died = false;
             if (config.game.instantRespawn) {
                 global.cannotRespawn = false;

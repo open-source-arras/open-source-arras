@@ -179,33 +179,49 @@ class socketManager {
         fs.writeFileSync(PERMABAN_FILE, JSON.stringify(permBans, null, 2));
     }
 
-    // Ask control to resolve an unknown key. False when there is no link,
+    // Start the handshake control requests. False when there is no link,
     // caller falls back to level 0 right away.
-    resolveKeyWithControl(socket, key) {
+    beginHandshake(socket, key, travelToken) {
         let nodeClient = global.gameManager.nodeClient;
         if (!nodeClient || !nodeClient.connected) return false;
         socket.key = key;
-        socket.status.awaitingKey = true;
-        socket.status.keyQueue = [];
-        socket.status.keyTimer = setTimeout(() => this.applyControlIdentity(socket, null), 1000);
-        nodeClient.resolveKey(key).then(
-            (identity) => this.applyControlIdentity(socket, identity),
-            () => this.applyControlIdentity(socket, null)
-        );
+        socket.status.awaitingHandshake = true;
+        socket.status.handshakeQueue = [];
+        socket.status.handshakeTimer = setTimeout(() => this.finishHandshake(socket), 1000);
+        let requests = [this.resolveKeyWithControl(socket, key)];
+        if (travelToken) requests.push(this.redeemTravelWithControl(socket, travelToken));
+        let done = () => this.finishHandshake(socket);
+        Promise.all(requests).then(done, done);
         return true;
     }
 
-    // Apply a resolved identity, then replay what the socket sent while
-    // waiting so spawn order stays correct.
-    applyControlIdentity(socket, identity) {
-        if (!socket.status.awaitingKey) return;
+    // Resolve the identity key and apply it as soon as control answers.
+    resolveKeyWithControl(socket, key) {
+        return global.gameManager.nodeClient.resolveKey(key).then((identity) => {
+            if (!socket.status.awaitingHandshake) return;
+            this.applyControlIdentityNow(socket, identity);
+        });
+    }
+
+    // Redeem the travel token and apply it as soon as control answers.
+    redeemTravelWithControl(socket, token) {
+        return global.gameManager.nodeClient.redeemTravel(token).then((travel) => {
+            if (!socket.status.awaitingHandshake || !travel || !travel.ok) return;
+            socket.traveling = true;
+            socket.travelRecord = travel.record;
+        }, () => {});
+    }
+
+    // Mark the handshake verified once both requests settle, then replay what
+    // the socket sent while waiting so spawn order stays correct.
+    finishHandshake(socket) {
+        if (!socket.status.awaitingHandshake) return;
         if (this.clients.indexOf(socket) === -1) return;
-        clearTimeout(socket.status.keyTimer);
-        socket.status.awaitingKey = false;
-        this.applyControlIdentityNow(socket, identity);
+        clearTimeout(socket.status.handshakeTimer);
+        socket.status.awaitingHandshake = false;
         socket.status.verified = true;
-        let queue = socket.status.keyQueue || [];
-        socket.status.keyQueue = [];
+        let queue = socket.status.handshakeQueue || [];
+        socket.status.handshakeQueue = [];
         for (let raw of queue) this.incoming(raw, socket);
     }
 
@@ -348,15 +364,15 @@ class socketManager {
             socket.kick("Malformed packet.");
             return 1;
         }
-        // Hold non-key frames until control answers the key.
-        if (socket.status.awaitingKey && m[0] !== "k") {
-            socket.status.keyQueue.push(message);
-            if (socket.status.keyQueue.length > 50) socket.kick("Key flood.");
+        // Hold packets until control answers the handshake.
+        if (socket.status.awaitingHandshake && m[0] !== "k") {
+            socket.status.handshakeQueue.push(message);
+            if (socket.status.handshakeQueue.length > 50) socket.kick("Key flood.");
             return 1;
         }
         switch (m.shift()) {
             case "k": { // key verification
-                if (m.length > 1) {
+                if (m.length > 2) {
                     socket.kick("Ill-sized key request."); return 1; 
                 }
                 if (socket.status.verified) {
@@ -365,7 +381,8 @@ class socketManager {
                 socket.talk("w", true);
                 if (m.length >= 1) {
                     let key = m[0].toString().trim();
-                    if (this.resolveKeyWithControl(socket, key)) {
+                    let travelToken = typeof m[1] === "string" ? m[1] : "";
+                    if (this.beginHandshake(socket, key, travelToken)) {
                         // Waiting on control; rest happens on arrival.
                         return 1;
                     }
@@ -385,7 +402,6 @@ class socketManager {
                     socket.kick("Trying to spawn while already alive."); return 1; 
                 }
                 socket.status.spawning = true;
-                if (this.redeemTravelToken(m, socket, message)) return 1;
                 if (global.gameManager.private && !socket.permissions && !socket.traveling) {
                     return (
                         socket.talk("message", "This server seems to be private."),
@@ -427,7 +443,7 @@ class socketManager {
                 let name = m[0];
                 let needsRoom = m[1];
                 let autoLVLup = m[2];
-                let incognitoMode = m[4];
+                let incognitoMode = m[3];
                 if (incognitoMode) socket.status.incognito = true;
                 else socket.status.incognito = false;
                 if (global.gameManager.arenaClosed) {
@@ -1265,27 +1281,6 @@ class socketManager {
             publish: () => this.publish(gui)
         };
     };
-
-    // Redeem the travel token before spawning, then replay the packet.
-    redeemTravelToken(m, socket, message) {
-        let token = typeof m[3] === "string" ? m[3] : null;
-        if (!token || socket.travelAttempted) return false;
-        socket.travelAttempted = true;
-        let nodeClient = global.gameManager.nodeClient;
-        let redeem = nodeClient && nodeClient.connected
-            ? nodeClient.redeemTravel(token)
-            : Promise.resolve({ ok: false });
-        redeem.then((result) => {
-            if (socket.closed) return;
-            if (result.ok) {
-                socket.traveling = true;
-                socket.travelRecord = result.record;
-            }
-            socket.status.spawning = false;
-            this.incoming(message, socket);
-        });
-        return true;
-    }
 
     initalizePlayer(epackage, socket) {
         let name = epackage.name;
@@ -2566,7 +2561,6 @@ class socketManager {
         socket.spectateEntity = null;
         socket.id = crypto.randomUUID();
         socket.traveling = false;
-        socket.travelAttempted = false;
         socket.travelRecord = null;
         socket.binaryType = "arraybuffer";
         socket.onerror = () => {};
