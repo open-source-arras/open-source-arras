@@ -1,5 +1,6 @@
 import { util } from "./util.js";
 import { missingTextureSrc } from "./missingTexture.js";
+import { PACKETS } from "./protocol.js";
 
 const missingno = {
     index: -1,
@@ -320,18 +321,18 @@ handleOperatorKeyDown: function (key) {
     if (prefix) {
         const prefixCode = prefix === "attribute" ? "KEY_SPECIAL_ATTRIBUTE" : "KEY_SPECIAL_SKILL";
         const comboCode = key[prefix];
-        if (comboCode) global.canvas.socket.talk("#", prefixCode, comboCode);
+        if (comboCode) global.canvas.socket.talk(PACKETS.SPECIAL_KEY, prefixCode, comboCode);
         global.operatorKeyboard.prefix = null; // one shoting it is like tapping shift once
         return false;
     }
     if (key.code) {
-        global.canvas.socket.talk("#", key.code);
+        global.canvas.socket.talk(PACKETS.SPECIAL_KEY, key.code);
         return true;
     }
     return false;
     },
     handleOperatorKeyUp: function (key) {
-    if (key.code) global.canvas.socket.talk("#", "-" + key.code);
+    if (key.code) global.canvas.socket.talk(PACKETS.SPECIAL_KEY, "-" + key.code);
     },
     showTree: false,
     scrollX: 0,
@@ -596,7 +597,7 @@ handleOperatorKeyDown: function (key) {
             global.showTree = true;
             global.pullUpgradeMenu = true;
             global.pullSkillBar = true;
-            global.socket.talk("T");
+            global.socket.talk(PACKETS.TANK_TREE);
         } else if (type === "exit") {
             global.showTree = false;
             global.renderTankTree = false;

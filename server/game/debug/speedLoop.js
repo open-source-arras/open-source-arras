@@ -21,7 +21,7 @@ class speedcheckloop {
         global.fps = (1000 / sum).toFixed(2);
         for (let e of entities.values()) {
             if (e.isPlayer && e.socket) {
-                e.socket.talk("svInfo", global.gameManager.name, (sum).toFixed(1));
+                e.socket.talk(PACKETS.SERVER_INFO, global.gameManager.name, (sum).toFixed(1));
             }
         }
         if (sum > 1000 / global.gameManager.roomSpeed / 30) {

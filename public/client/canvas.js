@@ -2,6 +2,7 @@ import { global } from "./global.js";
 import { util } from "./util.js";
 import { config } from "./config.js";
 import * as socketStuff from "./socketinit.js";
+import { PACKETS } from "./protocol.js";
 import { AdvancedRecorder } from "./recorder.js";
 let { gui } = socketStuff;
 
@@ -36,7 +37,7 @@ class Canvas {
             global.showChat = false;
             setTimeout(() => { if (!this.chatBox.loadedProperly) this.chatBox.remove(), this.chatInput.remove(), this.chatBox = false; }, 50)
             if (!this[id].value) return;
-            if (event.code === "Enter") this.socket.talk("M", this[id].value);
+            if (event.code === "Enter") this.socket.talk(PACKETS.PLAYER_CHAT, this[id].value);
             this[id].value = ""; }
         this.cv = document.getElementById("gameCanvas");
         this.cvb = document.getElementById("gameCanvas-background");
@@ -175,7 +176,7 @@ class Canvas {
 
     respawn() {
         if (global.died && global.readyToRespawn && !global.cannotRespawn) {
-            this.socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp, 1 * config.game.incognitoMode);
+            this.socket.talk(PACKETS.SPAWN_REQUEST, global.playerName, 0, 1 * config.game.autoLevelUp, 1 * config.game.incognitoMode);
             global.died = false;
             if (config.game.instantRespawn) {
                 global.cannotRespawn = false;
@@ -220,7 +221,7 @@ class Canvas {
                     }
                 }
             }
-            this.socket.talk("#", ...global.specialKeysPressed);
+            this.socket.talk(PACKETS.SPECIAL_KEY, ...global.specialKeysPressed);
             return;
         }
 
@@ -333,10 +334,10 @@ class Canvas {
                 break;
 
             case global.KEY_LEVEL_UP:
-                this.socket.talk("L");
+                this.socket.talk(PACKETS.LEVEL_UP);
                 break;
             case global.KEY_ABILITY:
-                this.socket.talk("H");
+                this.socket.talk(PACKETS.ABILITY);
                 break;
             case global.KEY_SKILL_MAX:
                 global.statMaxing = true;
@@ -348,28 +349,28 @@ class Canvas {
                 global.skillLoadPressed = true;
                 break;
             case global.KEY_SELF_DESTRUCT:
-                this.socket.talk("1");
+                this.socket.talk(PACKETS.SELF_DESTRUCT);
                 break;
         }
         if (!event.repeat) {
             switch (event.code) {
                 case global.KEY_SPECIAL:
-                    this.socket.talk("#");
+                    this.socket.talk(PACKETS.SPECIAL_KEY);
                     global.specialPressed = true;
                     global.specialKeysPressed = [];
                     break;
                 case global.KEY_AUTO_SPIN:
                     global.autoSpin = !global.autoSpin;
-                    this.socket.talk("t", 0, true);
+                    this.socket.talk(PACKETS.TOGGLE, 0, true);
                     break;
                 case global.KEY_AUTO_FIRE:
-                    this.socket.talk("t", 1, true);
+                    this.socket.talk(PACKETS.TOGGLE, 1, true);
                     break;
                 case global.KEY_OVERRIDE:
-                    this.socket.talk("t", 2, true);
+                    this.socket.talk(PACKETS.TOGGLE, 2, true);
                     break;
                 case global.KEY_AUTO_ALT:
-                    this.socket.talk("t", 3, true);
+                    this.socket.talk(PACKETS.TOGGLE, 3, true);
                     break;
                 case global.KEY_SPIN_LOCK:
                     this.spinLock = !this.spinLock;
@@ -396,7 +397,7 @@ class Canvas {
                     this.screenshotPending = true;
                     break;
                 case global.KEY_PAUSE:
-                    this.socket.talk("G");
+                    this.socket.talk(PACKETS.SAVE_SCORE);
                     break;
                 case global.KEY_UPGRADE_CLASS:
                     global.upgradingClass = true;
@@ -427,7 +428,7 @@ class Canvas {
                             for (let i = 0; i < 10; i++) {
                                 const target = Math.min(saved[i], gui.skills[9 - i].softcap);
                                 if (target > gui.skills[9 - i].amount) {
-                                    this.socket.talk("x", i, target);
+                                    this.socket.talk(PACKETS.SKILL, i, target);
                                     applied = true;
                                 }
                             }
@@ -436,7 +437,7 @@ class Canvas {
                     }
                 }
             } else if (global.canSkill && skill >= 0 && !global.upgradingClass) {
-                this.socket.talk("x", skill, global.statMaxing ? 255 : -1); // TODO: Make the applied skill random if brain damage mode is activated
+                this.socket.talk(PACKETS.SKILL, skill, global.statMaxing ? 255 : -1); // TODO: Make the applied skill random if brain damage mode is activated
             }
             // todo: map below to require a KEY_UPGRADE_CLASS press
             const upgradeMap = {
@@ -453,7 +454,7 @@ class Canvas {
             }
             if (global.canUpgrade && !global.died && global.upgradingClass) {
                 const i = upgradeMap[event.code];
-                if (i !== undefined) this.socket.talk("U", i, parseInt(gui.upgrades[i][0]));
+                if (i !== undefined) this.socket.talk(PACKETS.UPGRADE, i, parseInt(gui.upgrades[i][0]));
             }
         }
     }
@@ -551,7 +552,7 @@ class Canvas {
                 arrayCopy[i] = `-${code}`;
             }
             else arrayCopy.push(`-${code}`);
-            this.socket.talk("#", ...arrayCopy);
+            this.socket.talk(PACKETS.SPECIAL_KEY, ...arrayCopy);
         }
     }
     mouseDown(mouse) {
@@ -617,7 +618,7 @@ class Canvas {
                     }
                 }
                 if (statIndex !== -1) {
-                    for (let i = 0; i < global.skillClickLevel; i++) this.socket.talk("x", statIndex, -1);
+                    for (let i = 0; i < global.skillClickLevel; i++) this.socket.talk(PACKETS.SKILL, statIndex, -1);
                 } else if (
                     !global.dailyTankAd.renderUI &&
                     global.clickables.optionsMenu.toggleBoxes.check(mpos) == -1 && 
@@ -789,13 +790,13 @@ class Canvas {
                 if (exitGame !== -1) {
                     if (global.disconnected || (global.died && !global.cannotRespawn)) global.exit();
                 } else 
-                if (upgradeIndex !== -1 && upgradeIndex < gui.upgrades.length && !global.dailyTankAd.renderUI && !global.died) this.socket.talk("U", upgradeIndex, parseInt(gui.upgrades[upgradeIndex][0]));
+                if (upgradeIndex !== -1 && upgradeIndex < gui.upgrades.length && !global.dailyTankAd.renderUI && !global.died) this.socket.talk(PACKETS.UPGRADE, upgradeIndex, parseInt(gui.upgrades[upgradeIndex][0]));
                 else if (dailyTankUpgrade == true && !global.dailyTankAd.renderUI && !global.died) {
-                    this.socket.talk("U", 0, -1);
+                    this.socket.talk(PACKETS.UPGRADE, 0, -1);
                 } else if (dailyTankAd == true) {
-                    this.socket.talk("DTA"); // Request to get an ad
+                    this.socket.talk(PACKETS.DAILY_TANK_AD); // Request to get an ad
                 } else if (dailyTankCloseAd == true && global.dailyTankAd.renderUI) {
-                    this.socket.talk("DTAD");
+                    this.socket.talk(PACKETS.DAILY_TANK_AD_DONE);
                 } else if (global.clickables.skipUpgrades.check(mpos) !== -1) {
                     global.clearUpgrades();
                 } else this.socket.cmd.set(primaryFire, false);
@@ -1030,29 +1031,29 @@ class Canvas {
                             }
                             break;
                         case 3:
-                            this.socket.talk("t", 1, true);
+                            this.socket.talk(PACKETS.TOGGLE, 1, true);
                             break;
                         case 4:
                             this.toggleReverse();
                             break;
                         case 5:
-                            this.socket.talk("1");
+                            this.socket.talk(PACKETS.SELF_DESTRUCT);
                             break;
                         case 6:
                             global.autoSpin = !global.autoSpin;
-                            this.socket.talk("t", 0, true);
+                            this.socket.talk(PACKETS.TOGGLE, 0, true);
                             break;
                         case 7:
-                            this.socket.talk("t", 2, true);
+                            this.socket.talk(PACKETS.TOGGLE, 2, true);
                             break;
                         case 8:
-                            this.socket.talk("L");
+                            this.socket.talk(PACKETS.LEVEL_UP);
                             break;
                         case 9:
-                            this.socket.talk("H");
+                            this.socket.talk(PACKETS.ABILITY);
                             break;
                         case 10:
-                            this.socket.talk("#", "KEY_SPECIAL_PRESET_2");
+                            this.socket.talk(PACKETS.SPECIAL_KEY, "KEY_SPECIAL_PRESET_2");
                             break;
                         case 11:
                             if (global.gameStart && !global.died && !global.disconnected) {
@@ -1071,13 +1072,13 @@ class Canvas {
                         if (global.disconnected) global.reconnect();
                     } else if (exitGame !== -1) {
                         if (global.disconnected || global.died) global.exit();
-                    } else if (statIndex !== -1) this.socket.talk("x", statIndex, -1);
+                    } else if (statIndex !== -1) this.socket.talk(PACKETS.SKILL, statIndex, -1);
                     else if (global.clickables.skipUpgrades.check(mpos) !== -1)
                         global.clearUpgrades();
                     else {
                         let upgradeIndex = global.clickables.upgrade.check(mpos);
                         if (upgradeIndex !== -1 && !global.died)
-                            this.socket.talk("U", upgradeIndex, parseInt(gui.upgrades[upgradeIndex][0]));
+                            this.socket.talk(PACKETS.UPGRADE, upgradeIndex, parseInt(gui.upgrades[upgradeIndex][0]));
                         else {
                             let onLeft = mpos.x < this.cv.width / 2;
                             if (this.movementTouch === null && onLeft) {
@@ -1287,20 +1288,20 @@ class Canvas {
                     gamepadControls.help = 0;
                 }
                 if (gamepadControls.A === 1) {
-                    this.socket.talk("t", 1, true);
+                    this.socket.talk(PACKETS.TOGGLE, 1, true);
                 }
             
                 if (gamepadControls.B === 1) {
                     global.autoSpin = !global.autoSpin;
-                    this.socket.talk("t", 0, true);
+                    this.socket.talk(PACKETS.TOGGLE, 0, true);
                 }
             
                 if (gamepadControls.X === 1) {
-                    this.socket.talk("t", 2, true);
+                    this.socket.talk(PACKETS.TOGGLE, 2, true);
                 }
             
                 if (gamepadControls.Y === 1) {
-                    this.socket.talk("H");
+                    this.socket.talk(PACKETS.ABILITY);
                 }
 
                 if (gamepadControls.help === 1) {
@@ -1309,7 +1310,7 @@ class Canvas {
                 // Shoot
                 if (this.gamepad.buttons[7].pressed) {
         if (global.died && global.readyToRespawn && !global.cannotRespawn) {
-                        this.socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp);
+                        this.socket.talk(PACKETS.SPAWN_REQUEST, global.playerName, 0, 1 * config.game.autoLevelUp);
                         global.died = false;
                     } else {
                         this.socket.cmd.set(4, true);

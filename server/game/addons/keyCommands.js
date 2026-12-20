@@ -114,7 +114,7 @@ function init() {
         if (!handle) return;
         body.store.wallSelector = handle;
         if (handle.target && handle.target.type !== "wall") {
-            socket.talk("m", 3_000, "Entity cannot be changed!");
+            socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Entity cannot be changed!");
             handle.close();
         }
     }
@@ -221,9 +221,9 @@ function init() {
                 ];
                 if (useOldMenu) {
                     for (let line of lines.reverse()) {
-                        socket.talk("m", 15_000, line);
+                        socket.talk(PACKETS.SERVER_MESSAGE, 15_000, line);
                     }
-                } else socket.talk("Em", 15_000, JSON.stringify(lines));
+                } else socket.talk(PACKETS.MULTILINE_MESSAGE, 15_000, JSON.stringify(lines));
             }
         },
         {
@@ -320,9 +320,9 @@ function init() {
                     killed++;
                 });
                 if (killed) {
-                    socket.talk("m", 5_000, `You have killed ${killed} entit${killed === 1 ? "y" : "ies"}.`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `You have killed ${killed} entit${killed === 1 ? "y" : "ies"}.`);
                 } else {
-                    socket.talk("m", 3_000, "You haven't killed any entity!");
+                    socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "You haven't killed any entity!");
                 }
             }
         },
@@ -372,7 +372,7 @@ function init() {
                         }
                     };
                     if (dragged.length === 0) {
-                        socket.talk("m", 4_000, "No entity picked up!");
+                        socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "No entity picked up!");
                         return;
                     }
                     let body = player.body;
@@ -438,7 +438,7 @@ function init() {
                     };
                     const gridCell = gameManager.room.wallGrid.getGrid(targetPos);
                     if (!gridCell) {
-                        return socket.talk("m", 3_000, "No valid grid.");
+                        return socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "No valid grid.");
                     }
                     pos = { x: gridCell.x, y: gridCell.y };
                     let checkWall = targetEntities(player, o => o.type === "wall");
@@ -468,7 +468,7 @@ function init() {
                     };
                     const gridCell = gameManager.room.wallGrid.getGrid(targetPos);
                     if (!gridCell) {
-                        return socket.talk("m", 3_000, "No valid grid.");
+                        return socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "No valid grid.");
                     }
                     const pos = { x: gridCell.x, y: gridCell.y };
                     const gridSize = gameManager.room.wallGrid.width / gameManager.room.wallGrid.xgrid / 2;
@@ -557,7 +557,7 @@ function init() {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 player.body.godmode = !player.body.godmode;
-                socket.talk("m", 4_000, `Invulnerability ${player.body.godmode ? "enabled" : "disabled"}.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 4_000, `Invulnerability ${player.body.godmode ? "enabled" : "disabled"}.`);
             }
         },
         {
@@ -604,7 +604,7 @@ function init() {
                         player.body.color.base = getTeamColor(TEAM_BLUE);
                     }
                 }
-                socket.talk("m", 5_000, `Changed to team ${changedTeamToEntity ? changedTeamToEntity.team : player.body.team}`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Changed to team ${changedTeamToEntity ? changedTeamToEntity.team : player.body.team}`);
             }
         },
         {
@@ -616,7 +616,7 @@ function init() {
                     o.team = player.body.team;
                     let color = getTeamColor(o.team);
                     o.color.base = color;
-                    socket.talk("m", 5_000, "Changed entity to team " + player.body.team);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Changed entity to team " + player.body.team);
                 });
             }
         },
@@ -633,11 +633,11 @@ function init() {
                     healed++;
                 });
                 if (healed) {
-                    socket.talk("m", 5_000, `Healed ${healed} entit${healed === 1 ? "y" : "ies"}!`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Healed ${healed} entit${healed === 1 ? "y" : "ies"}!`);
                 } else {
                     player.body.health.amount = player.body.health.max;
                     player.body.shield.amount = player.body.shield.max;
-                    socket.talk("m", 4_000, "You are now fully healed.");
+                    socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "You are now fully healed.");
                 }
             }
         },
@@ -658,9 +658,9 @@ function init() {
                 ];
                 if (useOldMenu) {
                     for (let line of lines.reverse()) {
-                        socket.talk("m", 15_000, line);
+                        socket.talk(PACKETS.SERVER_MESSAGE, 15_000, line);
                     }
-                } else socket.talk("Em", 15_000, JSON.stringify(lines));
+                } else socket.talk(PACKETS.MULTILINE_MESSAGE, 15_000, JSON.stringify(lines));
             }
         },
         {
@@ -768,7 +768,7 @@ function init() {
                     `Score: ${e.skill.score};`,
                     `Build: ${e.skill.raw.join("/")};`
                 ];
-                socket.talk("Em", 20_000, JSON.stringify(message));
+                socket.talk(PACKETS.MULTILINE_MESSAGE, 20_000, JSON.stringify(message));
             }
         },
         {
@@ -821,9 +821,9 @@ function init() {
                 ];
                 if (useOldMenu) {
                     for (let line of lines.reverse()) {
-                        socket.talk("m", 15_000, line);
+                        socket.talk(PACKETS.SERVER_MESSAGE, 15_000, line);
                     }
-                } else socket.talk("Em", 15_000, JSON.stringify(lines));
+                } else socket.talk(PACKETS.MULTILINE_MESSAGE, 15_000, JSON.stringify(lines));
             }
         },
         {
@@ -834,7 +834,7 @@ function init() {
             run: ({ socket }) => {
                 socket.status.seesAllTeams = !socket.status.seesAllTeams;
                 socket.status.needsNewBroadcast = true;
-                socket.talk("m", 5_000, `${socket.status.seesAllTeams ? "Enabled" : "Disabled"} Attribute: all team minimap.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${socket.status.seesAllTeams ? "Enabled" : "Disabled"} Attribute: all team minimap.`);
             }
         },
         {
@@ -844,7 +844,7 @@ function init() {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 player.body.allowedOnMinimap = !player.body.allowedOnMinimap;
-                socket.talk("m", 5_000, `${!player.body.allowedOnMinimap ? "Enabled" : "Disabled"} Attribute: hidden from minimap.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${!player.body.allowedOnMinimap ? "Enabled" : "Disabled"} Attribute: hidden from minimap.`);
             }
         },
         {
@@ -854,7 +854,7 @@ function init() {
             permissionLevel: 1,
             run: ({ player, socket }) => {
                 player.body.settings.leaderboardable = !player.body.settings.leaderboardable;
-                socket.talk("m", 5_000, `${player.body.settings.leaderboardable ? "Enabled" : "Disabled"} Attribute: shown on leaderboard.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${player.body.settings.leaderboardable ? "Enabled" : "Disabled"} Attribute: shown on leaderboard.`);
             }
         },
         {
@@ -864,7 +864,7 @@ function init() {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 player.body.settings.hasNoReloadDelay = !player.body.settings.hasNoReloadDelay;
-                socket.talk("m", 5_000, `${player.body.settings.hasNoReloadDelay ? "Enabled" : "Disabled"} Attribute: no reload cooldown.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${player.body.settings.hasNoReloadDelay ? "Enabled" : "Disabled"} Attribute: no reload cooldown.`);
             }
         },
         {
@@ -874,7 +874,7 @@ function init() {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 player.body.settings.hasNoRecoil = !player.body.settings.hasNoRecoil;
-                socket.talk("m", 5_000, `${player.body.settings.hasNoRecoil ? "Enabled" : "Disabled"} Attribute: no recoil.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${player.body.settings.hasNoRecoil ? "Enabled" : "Disabled"} Attribute: no recoil.`);
             }
         },
         {
@@ -884,7 +884,7 @@ function init() {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 player.body.settings.canGoOutsideRoom = !player.body.settings.canGoOutsideRoom;
-                socket.talk("m", 5_000, `${player.body.settings.canGoOutsideRoom ? "Enabled" : "Disabled"} Attribute: no arena boundary force.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${player.body.settings.canGoOutsideRoom ? "Enabled" : "Disabled"} Attribute: no arena boundary force.`);
             }
         },
         {
@@ -894,7 +894,7 @@ function init() {
             permissionLevel: 1,
             run: ({ socket }) => {
                 socket.player.body.ac = !socket.player.body.ac;
-                socket.talk("m", 5_000, `${socket.player.body.ac ? "Enabled" : "Disabled"} Attribute: pass through walls.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${socket.player.body.ac ? "Enabled" : "Disabled"} Attribute: pass through walls.`);
             }
         },
         {
@@ -904,7 +904,7 @@ function init() {
             permissionLevel: 1,
             run: ({ socket }) => {
                 socket.player.body.settings.acceptsScore = !socket.player.body.settings.acceptsScore;
-                socket.talk("m", 5_000, `Accepting score is now ${socket.player.body.settings.acceptsScore ? "enabled" : "disabled"}.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Accepting score is now ${socket.player.body.settings.acceptsScore ? "enabled" : "disabled"}.`);
             }
         },
         {
@@ -933,13 +933,13 @@ function init() {
                 let selected = selectPlayer(player);
                 if (selected && selected.socket) {
                     if (selected.socket.status.permissionLevel >= 5) {
-                        socket.talk("m", 5_000, "You cannot ban this player!");
+                        socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "You cannot ban this player!");
                         return;
                     }
                     let type = player.body.store.banCommandType ?? 0;
                     let name = selected.name ? selected.name.trim() : "unnamed";
                     let typeName = typeNames[type][1];
-                    socket.talk("m", 5_000, `${typeName.charAt(0).toUpperCase() + typeName.slice(1)} banned ${name}.`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${typeName.charAt(0).toUpperCase() + typeName.slice(1)} banned ${name}.`);
                     if (type === 1) {
                         selected.socket.ban("Banned by operator.");
                     } else {
@@ -948,7 +948,7 @@ function init() {
                 } else {
                     player.body.store.banCommandType = (player.body.store.banCommandType ?? -1) + 1;
                     if (player.body.store.banCommandType >= types) player.body.store.banCommandType = 0;
-                    socket.talk("m", 5_000, `Switched to ${typeNames[player.body.store.banCommandType][0]} bans.`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Switched to ${typeNames[player.body.store.banCommandType][0]} bans.`);
                 }
             }
         },
@@ -1012,7 +1012,7 @@ function init() {
                     let target = o.socket.status.permissionLevel;
                     if (target >= 3 || (role === 2 && target !== 0)) return player.body.sendMessage("You do not have sufficient permission to promote this player!");
                     setPermissionLevel(o.socket, target + 1);
-                    o.socket.talk("m", 8_000, "You have been promoted to " + permissionLevelNames[target + 1] + "!");
+                    o.socket.talk(PACKETS.SERVER_MESSAGE, 8_000, "You have been promoted to " + permissionLevelNames[target + 1] + "!");
                     player.body.sendMessage("Player promoted to " + permissionLevelNames[target + 1] + "!");
                 });
             }
@@ -1029,7 +1029,7 @@ function init() {
                     let target = o.socket.status.permissionLevel;
                     if (!target || (target > 3 && target >= role) || (role === 2 && target !== 1)) return player.body.sendMessage("You do not have sufficient permission to demote this player!");
                     setPermissionLevel(o.socket, target - 1);
-                    o.socket.talk("m", 8_000, "You have been demoted to " + permissionLevelNames[target - 1] + "!");
+                    o.socket.talk(PACKETS.SERVER_MESSAGE, 8_000, "You have been demoted to " + permissionLevelNames[target - 1] + "!");
                     player.body.sendMessage("Player demoted to " + permissionLevelNames[target - 1] + "!");
                 });
             }
@@ -1042,7 +1042,7 @@ function init() {
             run: ({ socket }) => {
                 if (!socket.status.givenOperatorTips) {
                     socket.status.givenOperatorTips = true;
-                    socket.talk("m", 10_000, `Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 10_000, `Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
                 }
             }
         }

@@ -168,15 +168,15 @@ class Editor {
                                 socket.status.selectedLeaderboard2 = socket.status.selectedLeaderboard;
                                 socket.status.selectedLeaderboard = "stop";
                                 socket.status.entitySent?.clear();
-                                socket.talk("RE");
+                                socket.talk(PACKETS.RESET_ENTITIES);
                                 if (Config.load_all_mockups) {
                                     for (let i = 0; i < mockupData.length; i++) {
-                                        socket.talk("M", mockupData[i].index, JSON.stringify(mockupData[i]));
+                                        socket.talk(PACKETS.MOCKUP, mockupData[i].index, JSON.stringify(mockupData[i]));
                                     } 
                                 }
                                 socket.status.selectedLeaderboard = socket.status.selectedLeaderboard2;
                                 delete socket.status.selectedLeaderboard2;
-                                socket.talk("CC");
+                                socket.talk(PACKETS.CLEAR_MOCKUP_CACHE);
                             });
                         } catch(e) {
                             console.error("Failed to update definitions:", e);

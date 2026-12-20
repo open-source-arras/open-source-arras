@@ -190,7 +190,7 @@ class Entity extends EventEmitter {
     become(player, dom = false) {
         this.addController(new ioTypes.listenToPlayer(this, { player, static: dom })); // Make it listen.
         this.sendMessage = (content, displayTime = Config.popup_message_duration) =>
-            player.socket.talk("m", displayTime, content); // make sure that it sends messages.
+            player.socket.talk(PACKETS.SERVER_MESSAGE, displayTime, content); // make sure that it sends messages.
         this.kick = (reason) => player.socket.kick(reason);
     }
 
@@ -570,7 +570,7 @@ class Entity extends EventEmitter {
                 }
                 info.forEach(info => {
                     if (info.applyOn.upgrade) {
-                        this.socket.talk("SH", JSON.stringify(info));
+                        this.socket.talk(PACKETS.SCREEN_SHAKE, JSON.stringify(info));
                     }
                 });
             });
@@ -991,7 +991,7 @@ class Entity extends EventEmitter {
         if (this.settings.shakeProperties) {
             this.settings.shakeProperties.forEach(info => {
                 if (info.applyOn.upgrade) {
-                    this.socket.talk("SH", JSON.stringify(info));
+                    this.socket.talk(PACKETS.SCREEN_SHAKE, JSON.stringify(info));
                 }
             }); 
         }

@@ -7,6 +7,7 @@ global.Config = require("../config.js");
 global.ran = require("../lib/random.js");
 global.util = require("../lib/util.js");
 global.protocol = require("../lib/fasttalk.js");
+global.PACKETS = global.protocol.PACKETS;
 global.mazeGenerator = require("../miscFiles/mazeGenerator.js");
 global.grid = new HashGrid(7);
 global.viewGrid = new HashGrid(10, false);

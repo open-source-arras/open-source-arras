@@ -61,7 +61,7 @@ Events.on("chatMessage", ({ message, socket, preventDefault, setMessage }) => {
     // Fortunately, this returns false if recent[id] is undefined.
     if (recent[id] >= ratelimit + (socket.status.permissionLevel ?? 0)) {
         preventDefault(); // Prevents the message from being sent.
-        socket.talk("m", Config.popup_message_duration, "Please slow down!");
+        socket.talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, "Please slow down!");
         return;
     }
 
@@ -84,6 +84,6 @@ Events.on("chatMessage", ({ message, socket, preventDefault, setMessage }) => {
     // If message above the character limit, lets stop that from getting through
     if (message.length > 56) {
         preventDefault();
-        socket.talk("m", Config.popup_message_duration, "Too long!");
+        socket.talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, "Too long!");
     }
 });

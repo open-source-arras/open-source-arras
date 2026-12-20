@@ -40,6 +40,59 @@ let c16 = new Uint8Array(u16.buffer);
  * When the data is being compressed, each element of the array is labeled to one of 12 types, which is the first 12 header codes in the table above. If more than 3 header codes of the same type is used, they are compressed into shorter blocks to indicate repeats.
  */
 
+// Packet opcodes; must match the client.
+const PACKETS = {
+    UPLINK: 0x00,
+    COMMAND: 0x01,
+    KEY_VERIFICATION: 0x02,
+    SPAWN_REQUEST: 0x03,
+    DOWNLINK: 0x04,
+    SPECIAL_KEY: 0x05,
+    TOGGLE: 0x06,
+    UPGRADE: 0x07,
+    SKILL: 0x08,
+    LEVEL_UP: 0x09,
+    SELF_DESTRUCT: 0x0a,
+    ABILITY: 0x0b,
+    PLAYER_CHAT: 0x0c,
+    NEW_BROADCAST_REQUEST: 0x0d,
+    SAVE_SCORE: 0x0e,
+    KEY_REQUEST: 0x0f,
+    WELCOME: 0x10,
+    ACCOUNT_KEY: 0x11,
+    ROOM_SETUP: 0x12,
+    ROOM_UPDATE: 0x13,
+    ROOM_TILE_UPDATE: 0x14,
+    SERVER_INFO: 0x15,
+    GLOBAL_SERVER_INFO: 0x16,
+    FORCE_CAMERA: 0x17,
+    SERVER_MESSAGE: 0x18,
+    MULTILINE_MESSAGE: 0x19,
+    STATUS_MESSAGE: 0x1a,
+    MOCKUP: 0x1b,
+    BROADCAST: 0x1c,
+    DEATH_INFO: 0x1d,
+    SYNC_WITH_TANK: 0x1e,
+    SCREEN_SHAKE: 0x1f,
+    RESET_ENTITIES: 0x20,
+    CLEAR_MOCKUP_CACHE: 0x21,
+    SERVER_TRAVEL: 0x22,
+    KICK: 0x23,
+    NAME_COLOR: 0x24,
+    OPERATOR_STATUS: 0x25,
+    RESET_MINIMAP: 0x26,
+    RESET_LEADERBOARD: 0x27,
+    SMOOTH_CAMERA_ENABLE: 0x28,
+    SMOOTH_CAMERA_DISABLE: 0x29,
+    ENTITY_CHAT: 0x2a,
+    CLOCK_SYNC: 0x2b,
+    PING: 0x2c,
+    TANK_TREE: 0x2d,
+    DAILY_TANK_AD: 0x2e,
+    DAILY_TANK_AD_DONE: 0x2f,
+    DAILY_TANK_AD_START: 0x30
+};
+
 let encode = message => {
     let headers = [];
     let headerCodes = [];
@@ -104,8 +157,8 @@ let encode = message => {
             let packetType = message[0];
             console.error(`Packet type: ${packetType}`);
             console.error(`Unencoded packet: \n${message.join(" ")}`);
-            if (packetType == "u") {
-                console.error("\nThis is an uplink (u) packet. Typically, the error comes from an invalid value in the socket's view data, meaning it's related to entities.");
+            if (packetType === PACKETS.UPLINK) {
+                console.error("\nThis is a UPLINK packet. Typically, the error comes from an invalid value in the socket's view data, meaning it's related to entities.");
                 console.error("For that, check socket.js flatten() for invalid values. These are because the corresponding values in entity.js Entity.prototype.camera() are also invalid.");
                 console.error("It's advised to count forwards or backwards from the easily discernable values of 65536 for health/shield fraction and #FFFFFF (or another color hexcode) for names.\n");
             }
@@ -360,3 +413,4 @@ let decode = packet => {
 
 exports.encode = encode;
 exports.decode = decode;
+exports.PACKETS = PACKETS;

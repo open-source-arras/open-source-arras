@@ -94,14 +94,14 @@ class socketManager {
 
     broadcast(message) {
         for (let i = 0; i < this.clients.length; i++) {
-            this.clients[i].talk("m", Config.popup_message_duration, message);
+            this.clients[i].talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, message);
         }
     };
     broadcastRoom() {
         let data = encodeRoom(global.gameManager.room.setup, false);
         for (let i = 0; i < this.clients.length; i++) {
             this.clients[i].talk(
-                "r",
+                PACKETS.ROOM_UPDATE,
                 global.gameManager.room.width,
                 global.gameManager.room.height,
                 data
@@ -111,7 +111,7 @@ class socketManager {
     broadcastRoomUpdate(gridX, gridY, color, image) {
         for (let i = 0; i < this.clients.length; i++) {
             this.clients[i].talk(
-                "ru",
+                PACKETS.ROOM_TILE_UPDATE,
                 gridX,
                 gridY,
                 color,
@@ -128,7 +128,7 @@ class socketManager {
         let s = this.clients.filter((c) => c.ip === socket.ip);
 
         for (let i = 0; i < s.length; i++) {
-            s[i].lastWords("K", message);
+            s[i].lastWords(PACKETS.KICK, message);
             if (s[i].player && s[i].player.body) {
                 s[i].player.body.kill();
                 s[i].player.body.destroy();
@@ -156,7 +156,7 @@ class socketManager {
 
         let s = this.clients.filter((c) => c.ip === socket.ip);
         for (let i = 0; i < s.length; i++) {
-            s[i].lastWords("K", message);
+            s[i].lastWords(PACKETS.KICK, message);
             if (s[i].player && s[i].player.body) {
                 s[i].player.body.kill();
                 s[i].player.body.destroy();
@@ -274,10 +274,10 @@ class socketManager {
                 }
             }
             if (view.socket.status.disablechat) {
-                view.socket.talk("CHAT_MESSAGE_ENTITY", JSON.stringify(array.map(o => {
+                view.socket.talk(PACKETS.ENTITY_CHAT, JSON.stringify(array.map(o => {
                     return {id: o.id, messages: []}; 
                 })));
-            } else view.socket.talk("CHAT_MESSAGE_ENTITY", JSON.stringify(array));
+            } else view.socket.talk(PACKETS.ENTITY_CHAT, JSON.stringify(array));
         }
     }
 
@@ -341,7 +341,7 @@ class socketManager {
                 setPermissionLevel(this.clients[0], 3);
             };
             this.clients[0].sandboxOwner = true;
-            this.clients[0].talk("m", 8_000, `You have inherited the sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
+            this.clients[0].talk(PACKETS.SERVER_MESSAGE, 8_000, `You have inherited the sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
         }
         if (!global.gameManager.parentPort) {
             for (let i = 0; i < global.servers.length; i++) {
@@ -365,20 +365,21 @@ class socketManager {
             return 1;
         }
         // Hold packets until control answers the handshake.
-        if (socket.status.awaitingHandshake && m[0] !== "k") {
+        if (socket.status.awaitingHandshake && m[0] !== PACKETS.KEY_VERIFICATION) {
             socket.status.handshakeQueue.push(message);
             if (socket.status.handshakeQueue.length > 50) socket.kick("Key flood.");
             return 1;
         }
-        switch (m.shift()) {
-            case "k": { // key verification
+        let packetType = m.shift();
+        switch (packetType) {
+            case PACKETS.KEY_VERIFICATION: { // key verification
                 if (m.length > 2) {
                     socket.kick("Ill-sized key request."); return 1; 
                 }
                 if (socket.status.verified) {
                     socket.kick("Duplicate player spawn attempt."); return 1; 
                 }
-                socket.talk("w", true);
+                socket.talk(PACKETS.WELCOME, true);
                 if (m.length >= 1) {
                     let key = m[0].toString().trim();
                     let travelToken = typeof m[1] === "string" ? m[1] : "";
@@ -397,20 +398,20 @@ class socketManager {
                     util.log("[INFO]: " + this.clients.length + " clients connected");
                 }
             } break;
-            case "s": { // spawn request
+            case PACKETS.SPAWN_REQUEST: { // spawn request
                 if (socket.status.spawning || !socket.status.deceased) {
                     socket.kick("Trying to spawn while already alive."); return 1; 
                 }
                 socket.status.spawning = true;
                 if (global.gameManager.private && !socket.permissions && !socket.traveling) {
                     return (
-                        socket.talk("message", "This server seems to be private."),
+                        socket.talk(PACKETS.STATUS_MESSAGE, "This server seems to be private."),
                         socket.kick("Tried to join private server without valid token.")
                     ); 
                 }
                 if (!global.gameManager.webProperties.maxPlayers < 1 && this.clients.length > global.gameManager.webProperties.maxPlayers) {
                     return (
-                        socket.talk("message", "This server is full, please rejoin later."),
+                        socket.talk(PACKETS.STATUS_MESSAGE, "This server is full, please rejoin later."),
                         socket.kick("Server full.")
                     ); 
                 }
@@ -448,9 +449,9 @@ class socketManager {
                 else socket.status.incognito = false;
                 if (global.gameManager.arenaClosed) {
                     if (needsRoom) {
-                        socket.talk("message", "Arena closed. Wait a minute or try another server.");
+                        socket.talk(PACKETS.STATUS_MESSAGE, "Arena closed. Wait a minute or try another server.");
                         socket.terminate("Bad spawn while arena closed.");
-                    } else socket.talk("m", 5_000, "Arena Closed.");
+                    } else socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Arena Closed.");
                     return;
                 };
                 // Verify it
@@ -479,7 +480,7 @@ class socketManager {
                     if (Config.hidden) return socket.close(); // If the server is hidden then just kick the client.
                     this.newPlayer(socket);
                     socket.talk(
-                        "R",
+                        PACKETS.ROOM_SETUP,
                         global.gameManager.room.width,
                         global.gameManager.room.height,
                         encodeRoom(global.gameManager.room.setup, true),
@@ -511,7 +512,7 @@ class socketManager {
                     }
                 }, 20);
             } break;
-            case "S": { // clock syncing
+            case PACKETS.CLOCK_SYNC: { // clock syncing
                 if (m.length !== 1) {
                     socket.kick("Ill-sized sync packet."); return 1; 
                 }
@@ -522,9 +523,9 @@ class socketManager {
                     socket.kick("Weird sync packet."); return 1; 
                 }
                 // Bounce it back
-                socket.talk("S", synctick, util.time());
+                socket.talk(PACKETS.CLOCK_SYNC, synctick, util.time());
             } break;
-            case "p": { // ping
+            case PACKETS.PING: { // ping
                 if (m.length !== 1) {
                     socket.kick("Ill-sized ping."); return 1; 
                 }
@@ -535,10 +536,10 @@ class socketManager {
                     socket.kick("Weird ping."); return 1; 
                 }
                 // Pong
-                socket.talk("p", ping.toFixed(1)); // Just pong it right back
+                socket.talk(PACKETS.PING, ping.toFixed(1)); // Just pong it right back
                 socket.status.lastHeartbeat = util.time();
             } break;
-            case "d": {
+            case PACKETS.DOWNLINK: {
                 // downlink
                 if (m.length !== 1) {
                     socket.kick("Ill-sized downlink.");
@@ -556,7 +557,7 @@ class socketManager {
                 socket.camera.ping = util.time() - time;
                 socket.camera.lastDowndate = util.time();
             } break;
-            case "C": {
+            case PACKETS.COMMAND: {
                 // command packet
                 if (m.length !== 4) {
                     socket.kick("Ill-sized command packet.");
@@ -612,7 +613,7 @@ class socketManager {
                     }
                 }
             } break;
-            case "#": {
+            case PACKETS.SPECIAL_KEY: {
                 // AFK players cannot use operator actions
                 if (!Config.afk_key_commands && socket.status.isAFK && player.body != null) {
                     player.body.sendMessage("Exit AFK mode before using operator actions.");
@@ -624,7 +625,7 @@ class socketManager {
                     console.error(e);
                 }
             } break;
-            case "t": {
+            case PACKETS.TOGGLE: {
                 // player toggle
                 if (m.length !== 2) {
                     socket.kick("Ill-sized toggle.");
@@ -660,7 +661,7 @@ class socketManager {
                     if (sendMessage) player.body.sendMessage(given.charAt(0).toUpperCase() + given.slice(1) + (player.command[given] ? " enabled." : " disabled."));
                 }
             } break;
-            case "U": {
+            case PACKETS.UPGRADE: {
                 // upgrade request
                 if (m.length !== 2) {
                     socket.kick("Ill-sized upgrade request.");
@@ -686,7 +687,7 @@ class socketManager {
                     player.body.upgrade(upgrade, branchId); // Ask to upgrade
                 }
             } break;
-            case "x": {
+            case PACKETS.SKILL: {
                 // ["x", slot, value]: -1 spends a point, 255 maxes, n sets the stat.
                 if (m.length !== 2) {
                     socket.kick("Ill-sized skill request.");
@@ -719,7 +720,7 @@ class socketManager {
                     } while (limit-- && skill.amount(stat) < target && skill.points);
                 }
             } break;
-            case "L": {
+            case PACKETS.LEVEL_UP: {
                 // level up cheat
                 if (m.length !== 0) {
                     socket.kick("Ill-sized level-up request.");
@@ -733,7 +734,7 @@ class socketManager {
                     player.body.refreshBodyAttributes();
                 }
             } break;
-            case "1": {
+            case PACKETS.SELF_DESTRUCT: {
                 //suicide squad
                 if (player.body != null && !player.body.underControl && player.body.invuln) {
                     for (const instance of entities.values()) {
@@ -746,7 +747,7 @@ class socketManager {
                     if (Config.tag) Config.tag_data.removeFromTeam(-player.body.team);
                 }
             } break;
-            case "H": {
+            case PACKETS.ABILITY: {
                 if (player.body == null) return 1;
                 let ent = [];
                 let body = player.body;
@@ -853,7 +854,7 @@ class socketManager {
                     player.body.sendMessage("There are no special tanks in this mode that you can control.");
                 }*/
             } break;
-            case "M": {
+            case PACKETS.PLAYER_CHAT: {
                 if (player.body == null) return 1;
                 let abort, message = m[0], original = m[0];
     
@@ -892,7 +893,7 @@ class socketManager {
                 // do one tick of the chat loop so they don't need to wait 100ms to receive it.
                 this.chatLoop();
             } break;
-            case "T": {
+            case PACKETS.TANK_TREE: {
                 // Send the class tree mockups
                 if (player.body && socket.status.lastTank != player.body.index) {
                     socket.status.lastTank = player.body.index;
@@ -911,14 +912,14 @@ class socketManager {
                         this.sendMockupUpgrades(ind, socket);
                     }
                 }
-                socket.talk("T");
+                socket.talk(PACKETS.TANK_TREE);
             } break;
-            case "DTA": {
+            case PACKETS.DAILY_TANK_AD: {
                 if (!Config.daily_tank) return socket.kick("Bad daily tank ad request");
                 if (player.body && player.body.skill.level >= Config.tier_multiplier * Config.daily_tank.tier && Config.daily_tank.ads && !socket.status.daily_tank_watched_ad) {
                     let chosenAd = ran.choose(Config.daily_tank.ads);
                     let isImage = chosenAd.file.endsWith(".png") || chosenAd.file.endsWith(".jpg") || chosenAd.file.endsWith(".jpeg");
-                    socket.talk("DTA", JSON.stringify({src: chosenAd.file, normalAdSize: chosenAd.use_regular_ad_size ?? true, waitTime: isImage ? chosenAd.image_wait_time : "isVideo"}));
+                    socket.talk(PACKETS.DAILY_TANK_AD, JSON.stringify({src: chosenAd.file, normalAdSize: chosenAd.use_regular_ad_size ?? true, waitTime: isImage ? chosenAd.image_wait_time : "isVideo"}));
                     if (isImage) {
                         setTimeout(() => {
                             setTimeout(() => {
@@ -928,31 +929,31 @@ class socketManager {
                     }
                 }
             } break;
-            case "DTAD": {
+            case PACKETS.DAILY_TANK_AD_DONE: {
                 if (!Config.daily_tank) return socket.kick("Bad daily tank ad request");
                 if (socket.status.daily_tank_watched_ad_client) {
                     socket.status.daily_tank_watched_ad = true;
-                    socket.talk("DTAD");
+                    socket.talk(PACKETS.DAILY_TANK_AD_DONE);
                 }
             } break;
-            case "DTAST": {
+            case PACKETS.DAILY_TANK_AD_START: {
                 if (!Config.daily_tank) return socket.kick("Bad daily tank ad request");
                 let time = String(m[0]).split(".")[0];
-                socket.talk("DTAST");
+                socket.talk(PACKETS.DAILY_TANK_AD_START);
                 setTimeout(() => {
                     setTimeout(() => {
                         socket.status.daily_tank_watched_ad_client = true;
                     }, `${time}000`);
                 }, socket.camera.ping);
             }
-            case "NWB": {
+            case PACKETS.NEW_BROADCAST_REQUEST: {
                 socket.status.forceNewBroadcast = true;
             } break;
-            case "G": {
+            case PACKETS.SAVE_SCORE: {
                 saveScore(socket);
             } break;
             default: {
-                console.log("Unknown packet type: " + packetType);
+                socket.kick("Unknown packet type: " + packetType);
             } break;
         }
     };
@@ -1298,9 +1299,9 @@ class socketManager {
                     setPermissionLevel(socket, 3);
                 };
                 socket.sandboxOwner = true;
-                socket.talk("m", 8_000, `You have created a new sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 8_000, `You have created a new sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
             } else {
-                socket.talk("m", 8_000, "You have joined a sandbox.");
+                socket.talk(PACKETS.SERVER_MESSAGE, 8_000, "You have joined a sandbox.");
             }
         }
         // Define the player.
@@ -1345,7 +1346,7 @@ class socketManager {
                     socket.player.body.refreshBodyAttributes();
                 }
             } else {
-                socket.talk("m", 5_000, "You have auto-level up disabled. Enable auto-level up in the options menu to get level 45.");
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "You have auto-level up disabled. Enable auto-level up in the options menu to get level 45.");
             }
         }
         // Log it 
@@ -1414,7 +1415,7 @@ class socketManager {
             body.incognito = socket.status.incognito ?? false;
             if (socket.permissions && socket.permissions.nameColor) {
                 body.nameColor = socket.permissions.nameColor;
-                socket.talk("z", body.nameColor);
+                socket.talk(PACKETS.NAME_COLOR, body.nameColor);
             }
             body.become(player);
             socket.spectateEntity = null; // Don't break the camera.
@@ -1427,7 +1428,7 @@ class socketManager {
         body.socket = socket;
         body.hasOperator = socket.status.hasOperator;
         // socket talk thing lets client know to show the mobile sandbox cmd board
-        socket.talk("Op", body.hasOperator);
+        socket.talk(PACKETS.OPERATOR_STATUS, body.hasOperator);
         socket.status.daily_tank_watched_ad = false;
         socket.status.daily_tank_watched_ad_client = false;
         // Decide how to color and team the body
@@ -1538,22 +1539,22 @@ class socketManager {
                 body.sendMessage("You have spawned! Welcome to the game.");
                 body.sendMessage("You will be invulnerable until you move or shoot.");
             }
-            if (Config.dev_build) socket.talk("m", 30_000, "This server is running a development build of Open Source Arras. Please report any bugs you encounter!");
+            if (Config.dev_build) socket.talk(PACKETS.SERVER_MESSAGE, 30_000, "This server is running a development build of Open Source Arras. Please report any bugs you encounter!");
         }
         if (Config.force_adblock_message) {
             const adblockMsg = "You're using an ad blocker. Please consider disabling it to support the game!";
-            socket.talk("m", 30_000, adblockMsg);
+            socket.talk(PACKETS.SERVER_MESSAGE, 30_000, adblockMsg);
             const timeout = setInterval(() => {
                 if (socket.status.deceased) {
                     clearInterval(timeout);
                     return;
                 }
-                socket.talk("m", 30_000, adblockMsg);
+                socket.talk(PACKETS.SERVER_MESSAGE, 30_000, adblockMsg);
             }, 300_000);
         }
 
         // Move the client camera
-        socket.talk("c", socket.camera.x, socket.camera.y, socket.camera.fov);
+        socket.talk(PACKETS.FORCE_CAMERA, socket.camera.x, socket.camera.y, socket.camera.fov);
         // Mark it so the server gives broadcast.
         socket.status.readyToBroadcast = true;
     }
@@ -1638,7 +1639,7 @@ class socketManager {
         return output;
     }
 
-    // Builds the created/changed/removed sections of a "u" packet for a view.
+    // Builds the created/changed/removed sections of a UPLINK packet for a view.
     // `sent` holds the last flattened record sent for each entity id.
     buildEntityDelta(msg, visible, sent) {
         let created = this.dCreated || (this.dCreated = []);
@@ -1924,7 +1925,7 @@ class socketManager {
                 mockup = this.generateMockup(index);
             }
             // Send the mockup to the client.
-            socket.talk("M", index, encodeMockup(mockup));
+            socket.talk(PACKETS.MOCKUP, index, encodeMockup(mockup));
             // Also push it to the socket's status so we know it.
             socket.status.mockupData.receivedMockups.push(mockup);
             // Push the index so the function doesnt run a thousens of times.
@@ -2018,7 +2019,7 @@ class socketManager {
                             // Leave the clan party if clan wars is active
                             if (Config.clan_wars) Config.clan_wars_ft.remove(player.body);
                             // Let the client know it died
-                            socket.talk("F", ...player.records());
+                            socket.talk(PACKETS.DEATH_INFO, ...player.records());
                             socket.status.saveCode = null;
                             purge(); // Call the function so it can remove the body.
                             // Start the timeout
@@ -2117,7 +2118,7 @@ class socketManager {
                 }
                 if (updateCam) {
                     socket.talk(
-                        "u",
+                        PACKETS.UPLINK,
                         true,
                         camera.x,
                         camera.y
@@ -2127,7 +2128,7 @@ class socketManager {
                     player.gui.update();
                     msg.length = 0;
                     msg.push(
-                        "u",
+                        PACKETS.UPLINK,
                         lastCycle,
                         camera.x,
                         camera.y,
@@ -2480,10 +2481,10 @@ class socketManager {
                 }
 
                 if (socket.status.needsNewBroadcast) {
-                    socket.talk("RM");
-                    socket.talk("RL");
+                    socket.talk(PACKETS.RESET_MINIMAP);
+                    socket.talk(PACKETS.RESET_LEADERBOARD);
                     socket.talk(
-                        "b",
+                        PACKETS.BROADCAST,
                         ...minimapUpdate.reset,
                         ...(team ? team.reset : [0, 0]),
                         ...(socket.anon ? [0, 0] : leaderboardUpdate.reset)
@@ -2491,15 +2492,15 @@ class socketManager {
                     socket.status.needsNewBroadcast = false;
                 } else {
                     socket.talk(
-                        "b",
+                        PACKETS.BROADCAST,
                         ...minimapUpdate.update,
                         ...(team ? team.update : [0, 0]),
                         ...(socket.anon ? [0, 0] : leaderboardUpdate.update)
                     );
                 }
                 if (socket.status.forceNewBroadcast) {
-                    socket.talk("RM");
-                    socket.talk("RL");
+                    socket.talk(PACKETS.RESET_MINIMAP);
+                    socket.talk(PACKETS.RESET_LEADERBOARD);
                     socket.status.needsNewBroadcast = true;
                 }
             }
@@ -2531,7 +2532,7 @@ class socketManager {
         socket.status.transferred = true;
         let nodeClient = global.gameManager.nodeClient;
         if (!nodeClient || !nodeClient.connected) {
-            socket.talk("m", 5_000, "Unable to arrange server travel right now.");
+            socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Unable to arrange server travel right now.");
             return;
         }
         let record = {
@@ -2547,10 +2548,10 @@ class socketManager {
         // Control keeps the record, the client only gets the token.
         nodeClient.createTravel(destNodeId, record).then((result) => {
             if (result.ok) {
-                socket.talk("t", server.replace("http://", "").replace("https://", ""), result.token);
+                socket.talk(PACKETS.SERVER_TRAVEL, server.replace("http://", "").replace("https://", ""), result.token);
                 return;
             }
-            socket.talk("m", 5_000, "Unable to arrange server travel right now.");
+            socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Unable to arrange server travel right now.");
         });
     };
 
@@ -2570,18 +2571,18 @@ class socketManager {
             util.warn(reason + " Kicking.");
             if (message) {
                 util.log(message);
-                socket.talk("K", message);
+                socket.talk(PACKETS.KICK, message);
             }
             socket.close();
         };
         socket.talk = (...message) => {
             if (socket.readyState === socket.OPEN) {
-                if (message[0] === "m" && typeof message[2] === "string") {
+                if (message[0] === PACKETS.SERVER_MESSAGE && typeof message[2] === "string") {
                     let lines = message[2].split(/\r\n|\r|\n/);
                     if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
                     message = lines.length > 1
-                        ? ["Em", message[1], JSON.stringify(lines)]
-                        : ["m", message[1], lines[0]];
+                        ? [PACKETS.MULTILINE_MESSAGE, message[1], JSON.stringify(lines)]
+                        : [PACKETS.SERVER_MESSAGE, message[1], lines[0]];
                 }
                 for (let i = 0; i < message.length; i++) {
                     if (typeof message[i] === "string") {
@@ -2592,7 +2593,7 @@ class socketManager {
                 socket.send(protocol.encode(message), { binary: true });
             }
         };
-        // Same as talk(), but takes an array. Only used for "u" packets.
+        // Same as talk(), but takes an array. Only used for UPLINK packets.
         socket.talkArr = (message) => {
             if (socket.readyState === socket.OPEN) {
                 for (let i = 0; i < message.length; i++) {
@@ -2739,7 +2740,7 @@ class socketManager {
 
         if (Config.load_all_mockups) {
             for (let i = 0; i < mockupData.length; i++) {
-                socket.talk("M", mockupData[i].index, encodeMockup(mockupData[i]));
+                socket.talk(PACKETS.MOCKUP, mockupData[i].index, encodeMockup(mockupData[i]));
             }
         }
 
@@ -2752,7 +2753,7 @@ class socketManager {
         }
 
         // Let the client know that we are connected.
-        socket.talk("W", true);
+        socket.talk(PACKETS.KEY_REQUEST, true);
     };
 
     disconnect(socket) {

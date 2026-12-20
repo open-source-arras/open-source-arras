@@ -19,7 +19,7 @@ function saveScore(socket) {
     let body = socket && socket.player && socket.player.body;
     if (!body || body.isDead()) return;
 
-    socket.talk("Em", 15_000, JSON.stringify([
+    socket.talk(PACKETS.MULTILINE_MESSAGE, 15_000, JSON.stringify([
         "Announcement:",
         "- Save code expiry is changing!",
         "- Unregistered save codes now expire after 24 hours.",
@@ -29,31 +29,31 @@ function saveScore(socket) {
     let game = global.gameManager;
     let modes = game.gamemode || [];
     if (Config.sandbox || Config.growth || Config.arms_race || modes.length === 0 || !modes.every((mode) => NORMAL_MODES.has(mode))) {
-        socket.talk("m", 5_000, "You cannot save your score in this mode.");
+        socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "You cannot save your score in this mode.");
         return;
     }
 
     let score = Math.floor(body.skill.score);
     if (!Number.isFinite(score) || score < MIN_SCORE) {
-        socket.talk("m", 8_000, "Your score is not high enough to be saved. The minimum requirement to save your score in this mode is 750k.");
+        socket.talk(PACKETS.SERVER_MESSAGE, 8_000, "Your score is not high enough to be saved. The minimum requirement to save your score in this mode is 750k.");
         return;
     }
 
     if (body.savedScore != null && Config.save_score_restore_min > 0 && score - body.savedScore < Config.save_score_restore_min) {
-        socket.talk("m", 8_000, `You must earn at least ${Config.save_score_restore_min / 1000}k score after restoring before you can pause your score.`);
+        socket.talk(PACKETS.SERVER_MESSAGE, 8_000, `You must earn at least ${Config.save_score_restore_min / 1000}k score after restoring before you can pause your score.`);
         return;
     }
 
     let idleFor = Date.now() - Math.max(body.lastMovementTime || 0, body.lastFiredTime || 0);
     if (idleFor < Config.save_score_delay) {
-        socket.talk("m", 8_000, `You must stay still for another ${formatRemaining(Config.save_score_delay - idleFor)} to pause your score.`);
+        socket.talk(PACKETS.SERVER_MESSAGE, 8_000, `You must stay still for another ${formatRemaining(Config.save_score_delay - idleFor)} to pause your score.`);
         return;
     }
 
     if (socket.status.savingScore) return;
     let node = game.nodeClient;
     if (!node || !node.connected) {
-        socket.talk("m", 5_000, "Score saving is unavailable right now.");
+        socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Score saving is unavailable right now.");
         return;
     }
 
@@ -68,18 +68,18 @@ function saveScore(socket) {
     }).then((result) => {
         if (!result || !result.ok || !result.code) {
             socket.status.savingScore = false;
-            socket.talk("m", 5_000, "Score saving is unavailable right now.");
+            socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Score saving is unavailable right now.");
             return;
         }
         if (socket.player && socket.player.body !== body) return;
         if (body.isDead()) return;
         socket.status.saveCode = result.code;
-        socket.talk("m", 8_000, "You have self destructed.");
+        socket.talk(PACKETS.SERVER_MESSAGE, 8_000, "You have self destructed.");
         body.dontSendDeathMessage = true;
         body.kill();
     }, () => {
         socket.status.savingScore = false;
-        socket.talk("m", 5_000, "Score saving is unavailable right now.");
+        socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Score saving is unavailable right now.");
     });
 }
 

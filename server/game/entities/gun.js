@@ -424,7 +424,7 @@ class Gun extends EventEmitter {
         if (this.body.master.settings.shakeProperties && this.master.socket) {
             this.body.master.settings.shakeProperties.forEach(info => {
                 if (info.applyOn.shoot) {
-                    this.master.socket.talk("SH", JSON.stringify(info));
+                    this.master.socket.talk(PACKETS.SCREEN_SHAKE, JSON.stringify(info));
                 }
             }); 
         }
