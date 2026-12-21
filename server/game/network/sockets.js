@@ -2104,7 +2104,10 @@ class socketManager {
                         Math.abs(entity.y - camY) < fovDivY + 1.5 * entity.size
                     ) {
                         if (!Config.load_all_mockups && entity.index) mockupsToSend.add(entity.index);
-                        if (!entity.flattenedPhoto) entity.flattenedPhoto = this.flatten(entity.photo, entity.flattenBuffer || (entity.flattenBuffer = []));
+                        if (!entity.flattenedPhoto || entity.photo.guns === null) {
+                            if (entity.photo.guns === null) entity.camera();
+                            entity.flattenedPhoto = this.flatten(entity.photo, entity.flattenBuffer || (entity.flattenBuffer = []));
+                        }
                         visible.push(this.perspective(entity, player, entity.flattenedPhoto));
                     }
                 }
