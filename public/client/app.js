@@ -4987,11 +4987,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         if (global.canvas.videoRecorder?.state === "recording") {
             ctx[2].save();
             ctx[2].globalAlpha = 1;
-            ctx[2].fillStyle = "#484848";
+            ctx[2].fillStyle = color.black;
             ctx[2].beginPath();
             ctx[2].arc(global.screenWidth - 33.5, 33.5, 8, 0, Math.PI * 2);
             ctx[2].fill();
-            ctx[2].fillStyle = "#e03e41";
+            ctx[2].fillStyle = color.red;
             ctx[2].beginPath();
             ctx[2].arc(global.screenWidth - 33.5, 33.5, 6, 0, Math.PI * 2);
             ctx[2].fill();
