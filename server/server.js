@@ -6,7 +6,6 @@ const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 const http = require("http");
-const { PUBLIC_PATHS } = require("../control/index.js");
 
 const { Worker } = require("worker_threads");
 
@@ -97,7 +96,6 @@ function serveStatic(req, res, pathname) {
 
 let wsServer; // WebSocket server instance
 let server; // HTTP server instance
-global.controlHandle = null; // Embedded control server, if it booted
 
 // Attempt to create a WebSocket server instance using the 'ws' package
 try {
@@ -125,37 +123,6 @@ server = http.createServer((req, res) => {
     }
     let serversIP = [];
 
-    // Panel page needs the trailing slash or relative assets resolve wrong.
-    if (pathname === "/ext/admin") {
-        res.writeHead(302, { Location: "/ext/admin/" });
-        res.end();
-        return;
-    }
-
-    // The permission panel UI belongs to control, not the public site.
-    if (pathname.startsWith("/ext/admin/")) {
-        let panelRoot = path.join(__dirname, "../control/panel");
-        let fileToGet = path.join(panelRoot, pathname.slice("/ext/admin/".length));
-        if (!fileToGet.startsWith(panelRoot + path.sep) || !fs.existsSync(fileToGet) || !fs.lstatSync(fileToGet).isFile()) {
-            fileToGet = path.join(panelRoot, "index.html");
-        }
-        const extension = fileToGet.split(".").pop();
-        res.writeHead(200, { "Content-Type": mimeSet[extension] || "text/html" });
-        fs.createReadStream(fileToGet).pipe(res);
-        return;
-    }
-
-    // Permission panel api, loopback only (enforced per request).
-    if (pathname.startsWith("/panel/")) {
-        if (!global.controlHandle) {
-            res.writeHead(503);
-            res.end("Control not ready");
-            return;
-        }
-        global.controlHandle.panelHandler(req, res);
-        return;
-    }
-
     // Set CORS headers if enabled in the configuration or allow only the children servers.
     for (let server of global.servers) {
         if (server.ip !== Config.host && server.ip) {
@@ -167,18 +134,6 @@ server = http.createServer((req, res) => {
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
         res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-    }
-
-    // Dynamic data belongs to control. The all-in-one build delegates to the
-    // embedded instance instead of duplicating these endpoints here.
-    if (PUBLIC_PATHS.has(pathname)) {
-        if (!global.controlHandle) {
-            res.writeHead(503);
-            res.end("Control not ready");
-            return;
-        }
-        global.controlHandle.publicHandler(req, res);
-        return;
     }
 
     // Handle specific API endpoints based on the request URL
@@ -293,7 +248,7 @@ server.listen(webPort, () => {
         console.warn("The built-in webserver is intended for development and split-setup testing only. For production, serve the static files with nginx or a similar reverse proxy and forward the dynamic routes to control.");
         return;
     }
-    startEmbeddedControl();
+    startControlServer();
     Config.servers.forEach(server => {
         // Load all of the servers.
         loadGameServer(
@@ -313,27 +268,25 @@ server.listen(webPort, () => {
 // The web-only role has nothing else keeping it alive, so it stays referenced.
 if (!webOnly) server.unref();
 
-// Boot control in this process. Shares the web server: /control upgrades
-// go to the hub, /panel/* and /ext/admin serve the permission panel.
-async function startEmbeddedControl() {
+// Run the standalone control server alongside the game/web server.
+async function startControlServer() {
     try {
         process.env.CONTROL_DEV_BUILD ??= Config.dev_build ? "1" : "0";
-        process.env.CONTROL_ALLOW_ACAO ??= Config.allow_ACAO ? "1" : "0";
         let { startControl, resolveKeysFromEnv, resolvePanelKey } = require("../control/index.js");
-        global.controlHandle = await startControl({
-            server,
-            panel: false,
+        let control = await startControl({
+            port: Number(process.env.CONTROL_PORT || 4000),
+            bind: process.env.CONTROL_BIND || "127.0.0.1",
+            panelPort: Number(process.env.CONTROL_PANEL_PORT || 4001),
             dataDir: process.env.CONTROL_DATA_DIR || path.join(__dirname, "../control/data"),
             keys: resolveKeysFromEnv(),
             panelKey: resolvePanelKey()
         });
         if (Config.startup_logs) {
             let panel = resolvePanelKey() ? ", key gate on" : ", open";
-            console.log(`Control ready on this port. Panel: http://127.0.0.1:${webPort}/ext/admin/ (loopback${panel})`);
+            console.log(`Control ready on ${control.url}. Panel: ${control.panelUrl}/ (loopback${panel})`);
             console.log("Mint an $auth code from the panel (Code button), then type $auth CODE in game. Discord bot is optional.");
         }
     } catch(err) {
-        global.controlHandle = null;
         console.warn("Control failed to start, continuing without it: " + (err && err.message));
     }
 }
@@ -344,7 +297,6 @@ server.on("upgrade", (req, socket, head) => {
         socket.destroy();
         return;
     }
-    if ((req.url || "").split("?")[0] === "/control") return; // Hub handles this path
     wsServer.handleUpgrade(req, socket, head, (ws) => {
         if (global.launchedOnMainServer) {
             for (let i = 0; i < global.servers.length; i++) {
