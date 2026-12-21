@@ -4984,6 +4984,19 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         if (global.showTree) {
             drawUpgradeTree(spacing, alcoveSize);
         }
+        if (global.canvas.videoRecorder?.state === "recording") {
+            ctx[2].save();
+            ctx[2].globalAlpha = 1;
+            ctx[2].fillStyle = "#484848";
+            ctx[2].beginPath();
+            ctx[2].arc(global.screenWidth - 33.5, 33.5, 8, 0, Math.PI * 2);
+            ctx[2].fill();
+            ctx[2].fillStyle = "#e03e41";
+            ctx[2].beginPath();
+            ctx[2].arc(global.screenWidth - 33.5, 33.5, 6, 0, Math.PI * 2);
+            ctx[2].fill();
+            ctx[2].restore();
+        }
         if (shake) ctx[2].translate(-shake.dx, -shake.dy);
         global.metrics.lastrender = getNow();
     }
