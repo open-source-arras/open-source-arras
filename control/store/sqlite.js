@@ -1,13 +1,13 @@
-// SQLite driver over better-sqlite3, synchronous.
+// SQLite driver over node:sqlite, synchronous.
 let { SCHEMA } = require("./schema.js");
 
 function openSqlite(filename) {
-    let Database = require("better-sqlite3");
-    let db = new Database(filename || ":memory:");
+    let { DatabaseSync } = require("node:sqlite");
+    let db = new DatabaseSync(filename || ":memory:");
     // Standalone and embedded can share one file: wait on locks instead
     // of throwing busy on the first contention.
-    db.pragma("busy_timeout = 5000");
-    db.pragma("journal_mode = WAL");
+    db.exec("PRAGMA busy_timeout = 5000");
+    db.exec("PRAGMA journal_mode = WAL");
     db.exec(SCHEMA);
 
     return {

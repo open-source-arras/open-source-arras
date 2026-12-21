@@ -12,7 +12,6 @@
     "sync-control": "node tools/sync-control.js"
   },
   "dependencies": {
-    "better-sqlite3": "^13.0.3",
     "ws": "latest"
   },
   "engines": {
@@ -27,7 +26,6 @@
     "sharp": "latest"
   },
   "allowScripts": {
-    "better-sqlite3@13.0.3": true,
     "globals": "^17.12.0",
     "sharp": "^0.35.5"
   }
