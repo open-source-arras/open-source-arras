@@ -241,9 +241,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         try {
             fetch(controlUrl("/version")).then(json => json.json()).then(ve => {
                 global.version = ve.ver;
-                let keyValue = localStorage.getItem("playerKeyInputValue");
                 (async function() {
-                    let A_response = await fetch(controlUrl(`/api/getAddonAuthors?token=${keyValue}`));
+                    let A_response = await fetch(controlUrl("/api/getAddonAuthors"));
                     let A_data = await A_response.json().catch(() => false);
                     if (A_data && Array.isArray(A_data)) initalizeAddonAuthors(A_data);
                 })();

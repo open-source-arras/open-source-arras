@@ -25,7 +25,7 @@ const PUBLIC_PATHS = new Set([
     "/api/getAddonAuthors"
 ]);
 
-function createPublicHandler(registry, auth) {
+function createPublicHandler(registry) {
     let version = require("./package.json").version + (process.env.CONTROL_DEV_BUILD === "1" ? "-dev" : "");
 
     function json(res, body) {
@@ -67,18 +67,7 @@ function createPublicHandler(registry, auth) {
                 res.end("true");
                 return true;
             case "/api/getAddonAuthors": {
-                let token = new URL(url, "http://localhost").searchParams.get("token") || "";
-                auth.resolveSecret(token).then((identity) => {
-                    if (!identity || !identity.allowEditor) {
-                        res.writeHead(403);
-                        res.end("Forbidden");
-                        return;
-                    }
-                    json(res, dataFile("addons.json"));
-                }, () => {
-                    res.writeHead(500);
-                    res.end("Error");
-                });
+                json(res, dataFile("addons.json"));
                 return true;
             }
         }
@@ -172,7 +161,7 @@ async function startControl(options = {}) {
     let auth = createAuth(store, pepper, { now, codeTtlMs: options.codeTtlMs, perms });
     let saves = createSaves(store, { now, codeTtlMs: options.saveCodeTtlMs });
     let travel = createTravel({ now, travelTtlMs: options.travelTtlMs });
-    let publicHandler = createPublicHandler(registry, auth);
+    let publicHandler = createPublicHandler(registry);
 
     let hub = null;
     let bus = createCommandBus({
