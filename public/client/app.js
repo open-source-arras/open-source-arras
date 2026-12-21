@@ -2701,6 +2701,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 ctx[1].lineWidth = 1;
                 ctx[1].beginPath();
                 ctx[1].arc(x, y, ratio * instSize, 0, Math.PI * 2);
+                ctx[1].moveTo(x, y);
+                ctx[1].lineTo(x + Math.cos(rot) * ratio * instSize, y + Math.sin(rot) * ratio * instSize);
                 ctx[1].stroke();
                 ctx[1].restore();
             }
