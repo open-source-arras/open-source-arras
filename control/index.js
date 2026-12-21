@@ -44,7 +44,7 @@ function createPublicHandler(registry, auth) {
     return (req, res) => {
         let url = req.url || "";
         if (req.method !== "GET") return false;
-        if (process.env.CONTROL_ALLOW_ACAO === "1") {
+        if (process.env.CONTROL_ALLOW_ACAO !== "0") {
             res.setHeader("Access-Control-Allow-Origin", "*");
             res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
             res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");

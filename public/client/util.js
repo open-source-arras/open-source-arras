@@ -1,5 +1,5 @@
 import { global } from "./global.js";
-import { config } from "./config.js";
+import { config, controlUrl } from "./config.js";
 import { censorText } from "./dmca.js";
 
 const util = (function() {
@@ -25,7 +25,7 @@ const util = (function() {
             });
         },
         pullTotalPlayers: () => {
-            const url = `${location.protocol}//${location.host}/getTotalPlayers`;
+            const url = controlUrl("/getTotalPlayers");
             fetch(url).then(response => response.json()).then(json => {
                 global.serverStats.players = json;
             }).catch(error => {

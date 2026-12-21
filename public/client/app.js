@@ -1,6 +1,6 @@
 import { util } from "./util.js";
 import { global } from "./global.js";
-import { config } from "./config.js";
+import { config, controlUrl } from "./config.js";
 import { Canvas } from "./canvas.js";
 import colors from "./color.json" with { type: "json" };
 import { gameDraw } from "./gameDraw.js";
@@ -107,7 +107,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         // Set up the socket
         global.loadServerSelector(false, "Loading..."); // The code is at ./serverSelectorHandler.js
 
-        fetch("/getServers.json").then(response => response.json()).then(json => {
+        fetch(controlUrl("/getServers.json")).then(response => response.json()).then(json => {
             if (localStorage.getItem("optShowLocalhostChecked") === "true") json.unshift({
                 id: json.some(server => server.id === "x") ? "localhost" : "x",
                 ip: "localhost:5000",
@@ -239,11 +239,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
         // Addon info handler
         try {
-            fetch("/version").then(json => json.json()).then(ve => {
+            fetch(controlUrl("/version")).then(json => json.json()).then(ve => {
                 global.version = ve.ver;
                 let keyValue = localStorage.getItem("playerKeyInputValue");
                 (async function() {
-                    let A_response = await fetch(`/api/getAddonAuthors?token=${keyValue}`);
+                    let A_response = await fetch(controlUrl(`/api/getAddonAuthors?token=${keyValue}`));
                     let A_data = await A_response.json().catch(() => false);
                     if (A_data && Array.isArray(A_data)) initalizeAddonAuthors(A_data);
                 })();

@@ -1,9 +1,9 @@
-import { config } from "./config.js";
+import { config, controlUrl } from "./config.js";
 
 let keywords = [];
 const cache = new Map();
 
-fetch("/getSkins.json", { cache: "no-store" })
+fetch(controlUrl("/getSkins.json"), { cache: "no-store" })
     .then((response) => response.json())
     .then((names) => keywords = names.map((name) => [name, name.toLowerCase()]))
     .catch(() => {});

@@ -1,6 +1,9 @@
 import { global } from "./global.js";
 import { translateServerMessage } from "./keybinds.js";
+
+const controlHost = location.hostname === "localhost" ? "127.0.0.1" : location.hostname;
 const config = {
+    controlUrl: `${location.protocol}//${controlHost}:4000`,
     graphical: {
         borderChunk: 6,
         barChunk: 5,
@@ -68,7 +71,10 @@ const config = {
         displayOverview: false,
     }
 };
-export { config }
+function controlUrl(path) {
+    return config.controlUrl + path;
+}
+export { config, controlUrl }
 
 // globals.
 function createMessage(con, dur = 10_000) {
