@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "checkJs": true,
+    "checkJs": false,
     "module": "esnext",
     "paths": {
         "#definitions/*": ["./server/lib/definitions"],

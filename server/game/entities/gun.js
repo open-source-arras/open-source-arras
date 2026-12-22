@@ -8,6 +8,7 @@ import { flattenDefinition, getDistance, time } from "../../lib/util.js";
 import { gauss } from "../../lib/random.js";
 import { BulletEntity } from "./bulletEntity.js";
 import { gameManager } from "../../game.js";
+import { PACKETS } from "../../lib/fasttalk.js";
 
 export class Gun extends EventEmitter {
     constructor(body, info) {
