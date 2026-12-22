@@ -60,7 +60,7 @@
                 <entry id="30">Limit to 30 FPS</entry>
                 <entry id="20">Limit to 20 FPS</entry>
             </dropdown>
-            <dropdown id="renderer" desc="Select which canvas rendering driver to use.&#10;May affect the frame rate." default="auto">
+            <dropdown id="renderer" desc="[WIP] Select which canvas rendering driver to use.&#10;May affect the frame rate." default="auto">
                 <entry id="2d-high">High (Canvas 2D)</entry>
                 <entry id="gl-low">Low (WebGL)</entry>
                 <entry id="gl-high">High (WebGL + MSAA)</entry>
@@ -247,13 +247,13 @@
     </tab>
     <tab name="Secrets" hidden="true" resetable="true">
         <section name="Beta Options">
-            <option id="player_list" desc="Display a list of players you have recently interacted with.">Player Menu</option>
-            <option id="anonymous_mode" desc="Prevent other players from seeing which account you logged in as.&#10;Note: This option is enabled by default to protect the privacy of users without access to the secret options menu." default="true">Anonymous Mode</option>
+            <option id="player_list" desc="[WIP] Display a list of players you have recently interacted with." placeholder="true">Player Menu</option>
+            <option id="anonymous_mode" desc="[WIP] Prevent other players from seeing which account you logged in as.&#10;Note: This option is enabled by default to protect the privacy of users without access to the secret options menu." default="true" placeholder="true">Anonymous Mode</option>
             <option id="stealth_mode" desc="Hide you on minimaps. This requires your score to be at least 750k.&#10;Note: This experimental option takes effect between 11/22 and 11/29 UTC.">Stealth Mode</option>
             <option id="spytab_mode" desc="Note: This experimental option takes effect between 11/27 and 12/2 UTC.">Spytab Mode</option>
-            <option id="changelog_menu" desc="Enable the experimental changelog menu.">Changelog Menu</option>
+            <option id="changelog_menu" desc="[WIP] Enable the experimental changelog menu." placeholder="true">Changelog Menu</option>
             <option id="rules_menu" desc="Enable the experimental rules menu.">Rules Menu</option>
-            <option id="hold_input" desc="Add the ability to toggle input holding, where you'll continue moving in the direction you were last moving in, when you press H.">Hold Input</option>
+            <option id="hold_input" desc="[WIP] Add the ability to toggle input holding, where you'll continue moving in the direction you were last moving in, when you press H." placeholder="true">Hold Input</option>
             <option id="map_overview" desc="Add the ability to display the map overview when you press G.">Map Overview</option>
         </section>
         <section name="Secret Options">
@@ -271,8 +271,8 @@
             <option id="debug_hitboxes" desc="Show hitboxes.">Debug Hitboxes</option>
             <option id="health_percentages" desc="Show the health percentages on health bars.">Health Percentages</option>
             <option id="keyboard_display" desc="Display movement and mouse control inputs beside the minimap.">Keyboard Display</option>
-            <option id="direct_network" desc="Connect to game servers directly.&#10;Note: This option may cause connections to fail depending on server firewall settings.">Direct Network</option>
-            <option id="movement_timeout" desc="Stop moving when you're lagging instead of continuing to move in the same direction.">Movement Timeout</option>
+            <option id="direct_network" desc="[WIP] Connect to game servers directly.&#10;Note: This option may cause connections to fail depending on server firewall settings." placeholder="true">Direct Network</option>
+            <option id="movement_timeout" desc="[WIP] Stop moving when you're lagging instead of continuing to move in the same direction." placeholder="true">Movement Timeout</option>
             <option id="show_background_image" desc="Display the configured custom background image.&#10;Note: The site hosting the image must allow cross-origin embedding, such as Discord or Imgur.">Background Image</option>
             <option id="recording_parameters" desc="Use the configured custom video recording parameters.">Recording Parameters</option>
         </section>
@@ -289,10 +289,10 @@
             <textinput id="recording_parameter_list">Recording Parameter List</textinput>
         </section>
         <section name="Legacy Options">
-            <option id="3d_mode" desc="Make arras.io 3D.&#10;May lower the frame rate.">3D Mode</option>
+            <option id="3d_mode" desc="[WIP] Make arras.io 3D.&#10;May lower the frame rate.">3D Mode</option>
             <option id="legacy_themes" desc="Display legacy themes in the options menu.">Legacy Themes</option>
             <option id="uncapped_framerate" desc="Attempt to render as many frames as possible, regardless of your monitor FPS.&#10;Note that this option is unlikely to actually improve game performance, and may cause crashes or significant lag on weaker devices.">Uncapped Frame Rate</option>
-            <option id="legacy_unscaled_spawn_panel" desc="Scale the original spawn panel to look the same regardless of display size.">Unscaled Old Spawn Panel</option>
+            <option id="legacy_unscaled_spawn_panel" desc="[WIP] Scale the original spawn panel to look the same regardless of display size." placeholder="true">Unscaled Old Spawn Panel</option>
         </section>
     </tab>
 </menu>
