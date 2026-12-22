@@ -3,11 +3,12 @@
 // Addons that are dependant on other addons should be named something like
 // "[PARENT ADDON NAME]-[EXTENSION NAME].js", to make sure that it would run after that addon ran.
 
-import { base } from "../../constants.js";
-import { makeMenu } from "../../facilitators.js";
-
 // This addon is enabled by default.
 // You can disable any addon by not making them end with ".js"
+
+import { warn } from "#utils";
+import { base } from "../../constants.js";
+import { makeMenu } from "../../facilitators.js";
 
 export default function entityAddonInit({ definitionMap, Config }) {
     let MAX_CHILDREN = 0;
@@ -29,6 +30,11 @@ export default function entityAddonInit({ definitionMap, Config }) {
             }
             alreadySeen.add(definitionKey);
 
+            if (!definition) {
+                warn(`[ExampleAddon] Missing definition: ${definitionKey}`);
+                continue;
+            }
+
             if (definition.MAX_CHILDREN) {
                 MAX_CHILDREN += definition.MAX_CHILDREN;
             }
@@ -49,7 +55,10 @@ export default function entityAddonInit({ definitionMap, Config }) {
         }
     }
 
-    // This adds the tank to the definitions and to the addons menu
+    if (limit === 0) {
+        warn("[ExampleAddon] Tree is more than 1000 upgrades deep, may wanna check that out.");
+    }
+
     const abomination = {
         PARENT: "genericTank",
         LABEL: "The Abomination",
