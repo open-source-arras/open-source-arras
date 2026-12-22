@@ -54,7 +54,7 @@ global.loadServerSelector = (serverData, text) => {
     servers = serverData || [];
     let restoreFilters = initializeFilter();
     if (!servers.length) {
-        if (text) loadEmptyServerSelector(text)
+        loadEmptyServerSelector(text || "")
         return;
     }
     document.getElementById("startButton").disabled = false;
