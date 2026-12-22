@@ -488,7 +488,7 @@ export const aeronautMissile = {
     GUNS: rocketeerMissile.GUNS,
     TURRETS: [
         {
-            TYPE: "aeronautMissileTurret",
+            TYPE: "spinmissile",
             POSITION: {
                 SIZE: 20
             }

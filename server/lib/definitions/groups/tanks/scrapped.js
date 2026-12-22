@@ -1,4 +1,4 @@
-import { combineStats, makeAuto, makeSnake, weaponArray, weaponMirror } from "../../facilitators.js";
+import { combineStats, makeAuto, makeSnake, makeTurret, weaponArray, weaponMirror } from "../../facilitators.js";
 import { base, dfltskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as tanks from "../tanks/main.js";
@@ -274,6 +274,7 @@ export const undertow = {
         })
     ]
 };
+export const undertowTurret = makeTurret(undertow, { canRepel: true, limitFov: true, extraStats: [] });
 export const volute = {
     PARENT: "genericTank",
     LABEL: "Volute",

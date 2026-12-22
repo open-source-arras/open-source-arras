@@ -1,4 +1,4 @@
-import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, makeRadialAuto, makeWhirlwind, weaponArray, weaponMirror } from "../../facilitators.js";
+import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, makeRadialAuto, makeTurret, makeWhirlwind, weaponArray, weaponMirror } from "../../facilitators.js";
 import { base, smshskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
@@ -36,6 +36,7 @@ export const desmos = {
     ],
     UPGRADES_TIER_2: ["helix"]
 };
+export const desmosTurret = makeTurret(desmos, { canRepel: true, limitFov: true, extraStats: [] });
 
 // Tier 2 (Level 30)
 export const repeater = {

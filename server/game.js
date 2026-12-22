@@ -130,9 +130,6 @@ export class GameServer {
         this.parentPort = parentPort;
         this.standalone = Boolean(options.standalone);
         this.startedAt = Date.now();
-        this.definitionsCombiner = new DefinitionCombiner({
-            groups: join(fileURLToPath(import.meta.url), "../lib/definitions/groups")
-        });
         if (!Number.isInteger(this.port)) {
             throw Error(`One of your servers (#${this.webProperties.id} at ${this.host}) does not have a valid port set!`);
         };
@@ -158,6 +155,9 @@ export class GameServer {
         this.editor = new Editor(this);
         this.gameHandler = new GameHandler(this);
         this.gameSpeedCheckHandler = new Speedcheckloop(this);
+        this.definitionsCombiner = new DefinitionCombiner({
+            groups: join(fileURLToPath(import.meta.url), "../lib/definitions/groups")
+        });
         initKeyCommands(); // TODO: Add config for disabling this
 
         // Modify the console log with an instance index on it.

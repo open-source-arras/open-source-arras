@@ -1368,6 +1368,7 @@ export function makeRadialAuto(type, options = {}) {
     - rotation: rotation speed of the final tank
     - danger: danger value of the final tank
     - body: body stats of the final tank
+    - referenceKey: REFERENCE_KEY
     */
 
     const count = options.count ?? 3;
@@ -1406,6 +1407,10 @@ export function makeRadialAuto(type, options = {}) {
             }, count)
         }
     };
+
+    if (options.referenceKey) {
+        definitions.output.REFERENCE_KEY = options.referenceKey;
+    }
 
     if (!isTurret) {
         type = dereference(type);
@@ -1542,6 +1547,7 @@ export function makeTurret(type, options = {}) {
     - color: turret color
     - fov: turret FOV
     - independent: turret independence
+    - referenceKey: REFERENCE_KEY
     */
 
     type = dereference(type);
@@ -1579,7 +1585,7 @@ export function makeTurret(type, options = {}) {
         gun.PROPERTIES.SHOOT_SETTINGS = combineStats([gun.PROPERTIES.SHOOT_SETTINGS, ...extraStats]);
     }
 
-    return {
+    const output = {
         PARENT: "genericTank",
         LABEL: options.label ?? "",
         SHAPE: options.shape ?? 0,
@@ -1592,6 +1598,12 @@ export function makeTurret(type, options = {}) {
         FACING_TYPE: options.facingType ?? null,
         TURRETS: type.TURRETS
     };
+
+    if (options.referenceKey) {
+        output.REFERENCE_KEY = options.referenceKey;
+    }
+
+    return output;
 }
 
 // Polygon Modifiers
