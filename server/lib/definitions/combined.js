@@ -145,11 +145,12 @@ export class DefinitionCombiner {
             if (Config.verbose_logs && logs) {
                 console.log(`Loading ${overrideLoadTextLog ? overrideLoadTextLog : "group addon"}: ${filename}`);
             }
-            import(filepath).then((result) => {
-                if ("function" === typeof result) {
-                    result({ definitionMap, Config, Events });
-                }
-            });
+
+            const entityAddonInit = await import(filepath);
+            if ("function" === typeof entityAddonInit) {
+                entityAddonInit({ definitionMap, Config, Events });
+            }
+
             loadedAddons.push(filename.slice(0, -3));
         }
     }

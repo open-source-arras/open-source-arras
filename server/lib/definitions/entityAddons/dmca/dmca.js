@@ -1,5 +1,4 @@
 import { warn } from "#utils";
-import { definitionMap } from "../../../../loaders/global.js";
 
 const dmca_censor_name = [
     "annihilator",
@@ -49,14 +48,7 @@ const dmca_censor_name = [
     "twin",
     "undercoverCop"
 ];
-for (const type of dmca_censor_name) {
-    const definition = definitionMap.get(type);
-    if (definition) {
-        definition.DMCA_CENSOR_NAME = true;
-    } else {
-        warn(`couldnt dmca censor name for: ${type}`);
-    }
-};
+
 const dmca_censor_design = [
     "annihilator",
     "auto3",
@@ -103,11 +95,23 @@ const dmca_censor_design = [
     "undercoverCop",
     "underseer"
 ];
-for (const type of dmca_censor_design) {
-    const definition = definitionMap.get(type);
-    if (definition) {
-        definition.DMCA_CENSOR_DESIGN = true;
-    } else {
-        warn(`couldnt dmca censor design for: ${type}`);
-    }
-};
+
+export default function entityAddonInit({ definitionMap }) {
+    for (const type of dmca_censor_name) {
+        const definition = definitionMap.get(type);
+        if (definition) {
+            definition.DMCA_CENSOR_NAME = true;
+        } else {
+            warn(`couldnt dmca censor name for: ${type}`);
+        }
+    };
+
+    for (const type of dmca_censor_design) {
+        const definition = definitionMap.get(type);
+        if (definition) {
+            definition.DMCA_CENSOR_DESIGN = true;
+        } else {
+            warn(`couldnt dmca censor design for: ${type}`);
+        }
+    };
+}
