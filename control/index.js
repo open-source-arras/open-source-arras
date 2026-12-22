@@ -2,7 +2,7 @@
 import { randomBytes } from "crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { createServer } from "http";
-import { dirname, join } from "path";
+import { join } from "path";
 import { openStore } from "./store/index.js";
 import { migrateStore } from "./store/schema.js";
 import { createBans } from "./bans.js";
@@ -37,7 +37,7 @@ function createPublicHandler(registry, auth) {
 
     function dataFile(name) {
         try {
-            return JSON.parse(readFileSync(join(dirname(), name), "utf8"));
+            return JSON.parse(readFileSync(join(fileURLToPath(import.meta.url), name), "utf8"));
         } catch {
             return [];
         }
@@ -230,7 +230,7 @@ export async function startControl(options = {}) {
     // tunnel. Embedded setups serve the panel from the game webserver
     // instead, where panel.js enforces loopback per request.
     const panelPort = options.panelPort ?? 4001;
-    const staticDir = options.staticDir || join(dirname(), "panel");
+    const staticDir = options.staticDir || join(fileURLToPath(import.meta.url), "panel");
     const panel = createPanel({ registry, perms, auth, hub, staticDir, panelKey: options.panelKey || null });
     let panelServer = null;
     let panelAddress = null;

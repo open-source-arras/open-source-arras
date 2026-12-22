@@ -1,11 +1,11 @@
 // npm run control: load control/.env, then boot the hub on its own port
 // plus the loopback panel.
 import { readFileSync } from "fs";
-import { join, dirname } from "path";
+import { join } from "path";
 
 import dotenv from "./lib/dotenv.js";
 try {
-    const parsed = dotenv(readFileSync(join(dirname(), ".env")).toString());
+    const parsed = dotenv(readFileSync(join(fileURLToPath(import.meta.url), ".env")).toString());
     for (const key in parsed) {
         if (process.env[key] === undefined) {
             process.env[key] = parsed[key];
@@ -37,13 +37,13 @@ async function main() {
         port: Number(argValue("--port") || process.env.CONTROL_PORT || 4000),
         bind: argValue("--bind") || process.env.CONTROL_BIND || "127.0.0.1",
         panelPort: Number(argValue("--panel-port") || process.env.CONTROL_PANEL_PORT || 4001),
-        dataDir: argValue("--data") || process.env.CONTROL_DATA_DIR || join(dirname(), "data"),
+        dataDir: argValue("--data") || process.env.CONTROL_DATA_DIR || join(fileURLToPath(import.meta.url), "data"),
         pepper: process.env.CONTROL_PEPPER || null,
         panelKey: resolvePanelKey(),
         keys
     });
     console.log(`Control server listening on ${control.bind}:${control.port}${control.devKeys ? " (generated dev keys, loopback only)" : ""}`);
-    console.log(`Control log at ${join(argValue("--data") || process.env.CONTROL_DATA_DIR || join(dirname(), "data"), "control.log")}`);
+    console.log(`Control log at ${join(argValue("--data") || process.env.CONTROL_DATA_DIR || join(fileURLToPath(import.meta.url), "data"), "control.log")}`);
     console.log(`Permission panel on ${control.panelUrl} (loopback only, reach it over ssh -L on split setups)`);
     for (const signal of ["SIGINT", "SIGTERM"]) {
         process.on(signal, async () => {

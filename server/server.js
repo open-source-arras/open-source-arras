@@ -6,7 +6,7 @@ import { DefinitionCombiner } from "./lib/definitions/combined.js";
 log("Starting up...");
 log("Importing modules...\n");
 
-import { dirname, join, sep } from "path";
+import { join, sep } from "path";
 import { existsSync, lstatSync, createReadStream, readFileSync } from "fs";
 import { createServer } from "http";
 
@@ -111,7 +111,7 @@ const server = createServer(async (req, res) => {
 
     // The permission panel UI belongs to control, not the public site.
     if (pathname.startsWith("/ext/admin/")) {
-        const panelRoot = join(dirname(), "../control/panel");
+        const panelRoot = join(fileURLToPath(import.meta.url), "../control/panel");
         let fileToGet = join(panelRoot, pathname.slice("/ext/admin/".length));
         if (!fileToGet.startsWith(panelRoot + sep) || !existsSync(fileToGet) || !lstatSync(fileToGet).isFile()) {
             fileToGet = join(panelRoot, "index.html");
@@ -346,7 +346,7 @@ async function startEmbeddedControl() {
         controlHandle = await startControl({
             server,
             panel: false,
-            dataDir: process.env.CONTROL_DATA_DIR || join(dirname(), "../control/data"),
+            dataDir: process.env.CONTROL_DATA_DIR || join(fileURLToPath(import.meta.url), "../control/data"),
             keys: resolveKeysFromEnv(),
             panelKey: resolvePanelKey()
         });

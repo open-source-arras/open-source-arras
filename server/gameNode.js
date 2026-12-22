@@ -1,9 +1,9 @@
-import { dirname, join } from "path";
+import { join } from "path";
 import { readFileSync } from "fs";
 
 import dotenv from "./lib/dotenv.js";
 try {
-    const environment = dotenv(readFileSync(join(dirname(), "./.env")).toString());
+    const environment = dotenv(readFileSync(join(fileURLToPath(import.meta.url), "./.env")).toString());
     for (const key in environment) {
         if (process.env[key] === undefined) {
             process.env[key] = environment[key];
@@ -16,6 +16,7 @@ try {
 import GLOBAL from "./loaders/loader.js";
 import { GameServer } from "./game.js";
 import { Config } from "./loaders/global.js";
+import { fileURLToPath } from "url";
 
 const index = process.argv.indexOf("--server");
 const id = index === -1 ? null : process.argv[index + 1];

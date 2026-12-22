@@ -5,7 +5,7 @@ import { workerData } from "worker_threads";
 
 import http from "http";
 import { WebSocketServer } from "ws";
-import { dirname, join } from "path";
+import { join } from "path";
 
 import { SocketManager } from "./game/network/sockets.js";
 import { Editor } from "./game/network/editor.js";
@@ -21,6 +21,7 @@ import { NodeClient } from "./game/nodeClient.js";
 import { GamemodeManager } from "./game/gamemodes/manager.js";
 import { ServerTravelHandler } from "./game/addons/serverTravel.js";
 import { initKeyCommands } from "./game/addons/keyCommands.js";
+import { fileURLToPath } from "url";
 
 // Gamemode names
 const getName = (name, data) => {
@@ -130,8 +131,7 @@ export class GameServer {
         this.standalone = Boolean(options.standalone);
         this.startedAt = Date.now();
         this.definitionsCombiner = new DefinitionCombiner({
-            groups: join(dirname(), "../lib/definitions/groups"),
-            addonsFolder: join(dirname(), "../lib/definitions/entityAddons")
+            groups: join(fileURLToPath(import.meta.url), "../lib/definitions/groups"),
         });
         if (!Number.isInteger(this.port)) {
             throw Error(`One of your servers (#${this.webProperties.id} at ${this.host}) does not have a valid port set!`);
@@ -492,43 +492,6 @@ export class GameServer {
                 id: x * this.room.xgrid + y
             };
         };
-    }
-    // Define room properties
-    setRoomProperties() {
-        Object.defineProperties(this.room, {
-            tileWidth: {
-                get: () => Config.map_tile_width, set: (v) => {
-                    Config.map_tile_width = v;
-                }
-            },
-            tileHeight: {
-                get: () => Config.map_tile_height, set: (v) => {
-                    Config.map_tile_height = v;
-                }
-            },
-            width: {
-                get: () => this.room.xgrid * Config.map_tile_width, set: (v) => {
-                    Config.map_tile_width = v / this.room.xgrid;
-                }
-            },
-            height: {
-                get: () => this.room.ygrid * Config.map_tile_height, set: (v) => {
-                    Config.map_tile_height = v / this.room.ygrid;
-                }
-            }
-        });
-        Object.defineProperties(this.room.center, {
-            x: {
-                get: () => this.room.xgrid * Config.map_tile_width / 2 - this.room.width / 2, set: (v) => {
-                    Config.map_tile_width = v * 2 / this.room.xgrid - this.room.width / 2;
-                }
-            },
-            y: {
-                get: () => this.room.ygrid * Config.map_tile_height / 2 - this.room.height / 2, set: (v) => {
-                    Config.map_tile_height = v * 2 / this.room.ygrid - this.room.height / 2;
-                }
-            }
-        });
     }
     // Set up the room
     async setRoom() {

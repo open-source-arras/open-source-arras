@@ -2,7 +2,7 @@
 // lives here. Only the two secrets come from bot/.env, they fail fast when
 // missing instead of throwing a stack.
 import { readFileSync } from "fs";
-import { dirname, join } from "path";
+import { join } from "path";
 
 const defaults = {
     // Default `npm start` runs embedded control on the game port, so the
@@ -31,7 +31,7 @@ const defaults = {
 // set CONTROL_BOT_KEY here to the real key instead.
 function devBotKey() {
     try {
-        const saved = JSON.parse(readFileSync(join(dirname(), "../control/data/dev-keys.json"), "utf8"));
+        const saved = JSON.parse(readFileSync(join(fileURLToPath(import.meta.url), "../control/data/dev-keys.json"), "utf8"));
         return (saved.bot || "").trim();
     } catch {
         return "";
