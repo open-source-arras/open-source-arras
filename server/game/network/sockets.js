@@ -1325,8 +1325,14 @@ export class SocketManager {
                     return;
                 }
                 // Verify the request
-                if (typeof upgrade != "number" || !isFinite(upgrade) || upgrade < 0 || upgrade >= player.body.upgrades.length || typeof branchId != "number" || !isFinite(branchId) || branchId < 0) {
+                if (!Number.isInteger(upgrade) || upgrade < 0 || !Number.isInteger(branchId) || branchId < 0) {
                     socket.kick("Bad upgrade request.");
+                    return;
+                }
+                if (upgrade >= player.body.upgrades.length) {
+                    return;
+                }
+                if (branchId >= player.body.defs.length) {
                     return;
                 }
                 // Upgrade it

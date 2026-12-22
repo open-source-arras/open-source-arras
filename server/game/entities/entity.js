@@ -1261,7 +1261,7 @@ export class Entity extends EventEmitter {
                 }
             }
         } else {
-            for (let i = 0; i < branchId; i++) {
+            for (let i = 0; i < branchId && i < this.skippedUpgrades.length; i++) {
                 number += this.skippedUpgrades[i] ?? 0;
             };
             if (number < this.upgrades.length && this.skill.level >= this.upgrades[number].level) {
