@@ -1433,7 +1433,7 @@ export function makeRadialAuto(type, options = {}) {
             PROPS: type.PROPS
         };
 
-        for (const gun of options.turret) {
+        for (const gun of definitions.autoGun.GUNS) {
             if (!gun.PROPERTIES || !gun.PROPERTIES.SHOOT_SETTINGS) {
                 continue;
             }

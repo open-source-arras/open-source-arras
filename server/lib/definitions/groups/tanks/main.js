@@ -321,6 +321,7 @@ doubleTwin.UPGRADES_TIER_3 = ["tripleTwin", "hewnDouble", "autoDouble", "bentDou
 export const gunner = {
     PARENT: "genericTank",
     LABEL: "Gunner",
+    REFERENCE_KEY: "gunner",
     DANGER: 6,
     GUNS: weaponMirror([
         {

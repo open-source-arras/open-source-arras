@@ -3629,7 +3629,7 @@ export const doubleFlankGunner = {
                 }
             }
         ], 2),
-        ...tanks.doubleGunner.GUNS
+        ...doubleGunner.GUNS
     ]
 };
 export const doubleSpreadshot = makeFlank({
@@ -4047,7 +4047,7 @@ export const hastener = {
     SHAPE: 5,
     SIZE: 11.5,
     STAT_NAMES: statnames.drone,
-    BODY: tanks.pentaseer.BODY,
+    BODY: pentaseer.BODY,
     GUNS: weaponMirror([
         {
             POSITION: {
@@ -4931,7 +4931,7 @@ export const sailor = {
     DANGER: 8,
     FACING_TYPE: "locksFacing",
     STAT_NAMES: statnames.swarm,
-    BODY: tanks.mosey.BODY,
+    BODY: mosey.BODY,
     GUNS: weaponMirror([
         {
             POSITION: {
@@ -5303,7 +5303,7 @@ export const tricker = {
         }
     ]
 };
-export const tripleAutoDirectordrive = makeAuto(tanks.directordrive, "Triple Auto-Directordrive", makeAutoPresets.driveTriple);
+export const tripleAutoDirectordrive = makeAuto(directordrive, "Triple Auto-Directordrive", makeAutoPresets.driveTriple);
 export const tripleAutoDouble = makeAuto(tanks.doubleTwin, "Triple Auto-Double", makeAutoPresets.triple);
 export const tripleFlankTwin = makeFlank({
     PARENT: "genericTank",
@@ -5653,7 +5653,7 @@ export const warkwawawark = {
                 }
             }
         ]),
-        ...tanks.warkwark.GUNS
+        ...warkwark.GUNS
     ]
 };
 export const whirlwind_AR = /*makeAuto(*/{
@@ -6673,7 +6673,7 @@ export const flakturme = {
     SHAPE: 6,
     BODY: tanks.underseer.BODY,
     GUNS: [
-        ...tanks.prodigy.GUNS,
+        ...prodigy.GUNS,
         ...weaponArray({
             POSITION: {
                 LENGTH: 9,
@@ -6898,7 +6898,7 @@ tanks.commander.UPGRADES_TIER_4 = ["autoCommander"];
 tanks.cruiser.UPGRADES_TIER_4 = ["superintendent"];
 tanks.cyclone.UPGRADES_TIER_4 = ["tornado_AR", "dustStorm", "autoCyclone", "tempest_AR", "gale", "whirlwind_AR", "trove"];
 tanks.deadeye.UPGRADES_TIER_4 = [];
-tanks.deathStar.UPGRADES_TIER_4 = ["demise", "designer", "orbitalStrike", "autoDeathStar", "unity", "ruination", "tornado_AR", "sequence"];
+retrograde.deathStar.UPGRADES_TIER_4 = ["demise", "designer", "orbitalStrike", "autoDeathStar", "unity", "ruination", "tornado_AR", "sequence"];
 tanks.destroyer.UPGRADES_TIER_4 = [/*"harrier", "toppler"*/];
 tanks.director.UPGRADES_TIER_4 = ["coordinator"];
 tanks.doubleTwin.UPGRADES_TIER_4 = ["doubleDual", "doubleMusket", "overdoubleTwin"];
@@ -6917,7 +6917,7 @@ tanks.hexaTank.UPGRADES_TIER_4 = ["tripleFlankTwin", "canvasser"];
 tanks.hexaTrapper.UPGRADES_TIER_4 = ["megaHexaTrapper", "tripleHexaTrapper", "hexaMachine", "octoTrapper", "designer", "cozen", "refuge", "coop", "hexaMech", "hexaTrapGuard", "oasis"];
 tanks.hunter.UPGRADES_TIER_4 = [/*"butcher", "reverberator"*/];
 tanks.infestor.UPGRADES_TIER_4 = ["autoInfestor"];
-tanks.integrator.UPGRADES_TIER_4 = ["overangle", "assimilator", "integratordrive", "consolidator", "pug", "hightailer", "autoIntegrator", "skater", "conformer", "underminer"];
+integrator.UPGRADES_TIER_4 = ["overangle", "assimilator", "integratordrive", "consolidator", "pug", "hightailer", "autoIntegrator", "skater", "conformer", "underminer"];
 tanks.launcher.UPGRADES_TIER_4 = [/*"seriemas", "supplant", "pumper"*/];
 tanks.machineGun.UPGRADES_TIER_4 = ["gadgetGun"];
 tanks.maleficitor.UPGRADES_TIER_4 = ["autoMaleficitor"];
@@ -6935,7 +6935,7 @@ tanks.overlord.UPGRADES_TIER_4 = ["autoOverlord"];
 tanks.overseer.UPGRADES_TIER_4 = ["inspector"];
 tanks.overtrapper.UPGRADES_TIER_4 = ["battletrapper", "captrapper", "foretrapper"];
 tanks.pounder.UPGRADES_TIER_4 = ["bruiser"];
-tanks.prodigy.UPGRADES_TIER_4 = ["wizard", "enigma", "virtuoso", "brainiac", "polymath", "einstein", "maestro", "oasis", "scholar", "exemplar", "maven", "flakturme"];
+prodigy.UPGRADES_TIER_4 = ["wizard", "enigma", "virtuoso", "brainiac", "polymath", "einstein", "maestro", "oasis", "scholar", "exemplar", "maven", "flakturme"];
 tanks.revolver.UPGRADES_TIER_4 = [];
 tanks.rifle.UPGRADES_TIER_4 = ["ransacker"/*, "thunderclap"*/];
 tanks.single.UPGRADES_TIER_4 = ["duo", "sharpshooter", "gadgetGun", "ternion", "coordinator", "bruiser", "tricker", "mono", "avian", "custodian", "assistant", "autoSingle"];
