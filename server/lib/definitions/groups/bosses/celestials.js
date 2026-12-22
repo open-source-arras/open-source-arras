@@ -2,6 +2,8 @@ import { combineStats, LayeredBoss, setTurretProjectileRecoil } from "../../faci
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
+import * as tanks from "../../groups/tanks/main.js";
+import * as turrets from "../../groups/turrets.js";
 
 export const celestial = {
     PARENT: "miniboss",
@@ -79,7 +81,7 @@ zaphkielBuilder.addLayer({
 zaphkielBuilder.addLayer({
     turret: {
         POSITION: [10, 7.5, 0, null, 160, 0],
-        TYPE: [setTurretProjectileRecoil("skimmerTurret", 0.65), { COLOR: "grey", INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.65 } }]
+        TYPE: [setTurretProjectileRecoil(tanks.skimmerTurret, 0.65), { COLOR: "grey", INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.65 } }]
     }
 }, true, 6);
 export const { output: zaphkiel, zaphkielLayer1, zaphkielLayer2 } = zaphkielBuilder.finish();
@@ -99,7 +101,7 @@ nyxBuilder.addLayer({
 nyxBuilder.addLayer({
     turret: {
         POSITION: [10, 7.5, 0, null, 160, 0],
-        TYPE: [setTurretProjectileRecoil("rocketeerTurret", 0.5), { INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.5 } }]
+        TYPE: [setTurretProjectileRecoil(turrets.rocketeerTurret, 0.5), { INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.5 } }]
     }
 }, true, 6);
 export const { output: nyx, nyxLayer1, nyxLayer2 } = nyxBuilder.finish();
@@ -537,7 +539,7 @@ juliusBuilder.addLayer({
 juliusBuilder.addLayer({
     turret: {
         POSITION: [10.5, 8, 0, null, 160, 0],
-        TYPE: [setTurretProjectileRecoil("launcherTurret", 0.82), { GUN_STAT_SCALE: { health: 1.3, damage: 1.3, maxSpeed: 0.82 } }]
+        TYPE: [setTurretProjectileRecoil(tanks.launcherTurret, 0.82), { GUN_STAT_SCALE: { health: 1.3, damage: 1.3, maxSpeed: 0.82 } }]
     }
 }, true, 6);
 export const { output: julius, juliusLayer1, juliusLayer2 } = juliusBuilder.finish();

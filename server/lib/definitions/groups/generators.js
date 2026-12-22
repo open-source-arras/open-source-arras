@@ -270,16 +270,19 @@ function findProperties(definition, returnTo, ...properties) {
     if (!properties.length) {
         properties = ["SHAPE", "LABEL", "COLOR", "SIZE", "VALUE"];
     }
-    properties.forEach((k) => {
-        if (k in definition) {
+
+    for (const k of properties) {
+        if ("object" === typeof definition && k in definition) {
             returnTo[k] = definition[k];
-        } else if ("PARENT" in definition) {
-            findProperties(definition.PARENT, returnTo, k);
+            // TODO: find a solution for this
+            // } else if ("PARENT" in definition) {
+            //     findProperties(definition.PARENT, returnTo, k);
         } else {
             returnTo[k] = generics.genericTank[k];
         }
-    });
+    }
 };
+
 function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, variesInSize = true, spawnOffset = 0.75) {
     const found = { entity: {}, displayEntity: {} };
     if (!displayEntity) {
@@ -354,8 +357,8 @@ function generatorMatrix(matrix/*, previous, next*/) {
         for (let x = 0; x < width; x++) {
             const topY = (y + height - 1) % height;
             const bottomY = (y + height + 1) % height;
-            const leftX = (x + width - 1) % width.length;
-            const rightX = (x + width + 1) % width.length;
+            const leftX = (x + width - 1) % width;
+            const rightX = (x + width + 1) % width;
 
             const center = matrix[y][x].definition;
             const top = matrix[topY][x].key;

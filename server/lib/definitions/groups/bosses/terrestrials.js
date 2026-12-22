@@ -2,6 +2,7 @@ import { combineStats, LayeredBoss, makeMenu, setTurretProjectileRecoil } from "
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
+import * as tanks from "../../groups/tanks/main.js";
 
 export const terrestrial = {
     PARENT: "miniboss",
@@ -89,7 +90,7 @@ ezekielBuilder.addLayer({
 ezekielBuilder.addLayer({
     turret: {
         POSITION: [10, 7.5, 0, null, 160, 0],
-        TYPE: [setTurretProjectileRecoil("skimmerTurret", 0.5), { COLOR: "grey", INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.5 } }]
+        TYPE: [setTurretProjectileRecoil(tanks.skimmerTurret, 0.5), { COLOR: "grey", INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.5 } }]
     }
 }, true, 6.5);
 export const { output: ezekiel, ezekielLayer1, ezekielLayer2 } = ezekielBuilder.finish();
@@ -111,7 +112,7 @@ erisBuilder.addLayer({
 erisBuilder.addLayer({
     turret: {
         POSITION: [10, 8.5, 0, null, 160, 0],
-        TYPE: [setTurretProjectileRecoil("rocketeerTurret", 0.43), { INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.43 } }]
+        TYPE: [setTurretProjectileRecoil(tanks.rocketeerTurret, 0.43), { INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.43 } }]
     }
 }, true, 6.5);
 export const { output: eris, erisLayer1, erisLayer2 } = erisBuilder.finish();

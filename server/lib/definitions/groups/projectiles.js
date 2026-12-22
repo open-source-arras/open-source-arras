@@ -6,7 +6,6 @@ import { Entity } from "../../../game/entities/entity.js";
 import { clamp } from "../../util.js";
 import { entities } from "../../../loaders/global.js";
 import * as generics from "../groups/generics.js";
-import * as tanks from "../groups/tanks/main.js";
 
 // Bullets
 export const casing = {
@@ -824,7 +823,7 @@ export const satellite_old = {
 export const squareSatellite = { PARENT: "satellite", SHAPE: 4 };
 
 // Traps
-export const autoTrap = makeAuto(tanks.trap, "Auto-Trap", { type: "droneAutoTurret" }); //sorta counts
+export const autoTrap = makeAuto(generics.trap, "Auto-Trap", { type: "droneAutoTurret" }); //sorta counts
 export const satelliteTrap = {
     PARENT: "trap",
     ANGLE: 60,

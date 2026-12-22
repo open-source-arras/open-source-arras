@@ -3,9 +3,21 @@ import { smshskl, base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import { TEAM_ROOM } from "../../../../loaders/global.js";
 import * as generics from "../generics.js";
-import { appendFileSync, writeFileSync } from "fs";
+// import { appendFileSync, writeFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { join } from "path";
+
+// some bullshit because rendering the file out rn is not what we need
+function appendFileSync(a, b) {
+    if (Math.random() == 22) {
+        console.log(a, b);
+    }
+}
+function writeFileSync(a, b) {
+    if (Math.random() == 22) {
+        console.log(a, b);
+    }
+}
 
 const dreadnoughtBody = {
     SPEED: base.SPEED * 0.6,

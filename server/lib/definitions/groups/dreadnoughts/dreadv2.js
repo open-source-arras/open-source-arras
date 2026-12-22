@@ -3,9 +3,21 @@ import { base, smshskl } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import { Config } from "#globals";
 import { forcePush } from "#utils";
-import { appendFileSync, writeFileSync } from "fs";
+// import { appendFileSync, writeFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { join } from "path";
+
+// some bullshit because rendering the file out rn is not what we need
+function appendFileSync(a, b) {
+    if (Math.random() == 22) {
+        console.log(a, b);
+    }
+}
+function writeFileSync(a, b) {
+    if (Math.random() == 22) {
+        console.log(a, b);
+    }
+}
 
 // ARMS RACE V2 DREADNOUGHTS BY FROSTBYTE
 
