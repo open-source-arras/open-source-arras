@@ -8,7 +8,6 @@ import WebSocket from "ws";
 import { Config } from "../loaders/global.js";
 import packageJson from "../../package.json" with { type: "json" };
 import { join } from "path";
-import { fileURLToPath } from "url";
 
 const KEY_TIMEOUT_MS = 4000;
 const HEARTBEAT_MS = 5000;
@@ -17,7 +16,7 @@ function devKeysFile() {
     if (process.env.CONTROL_DATA_DIR) {
         return join(process.env.CONTROL_DATA_DIR, "dev-keys.json");
     }
-    return join(fileURLToPath(import.meta.url), "../../control/data/dev-keys.json");
+    return join(import.meta.dirname, "../../control/data/dev-keys.json");
 }
 
 function backoff(attempt) {

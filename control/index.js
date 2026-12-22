@@ -11,7 +11,6 @@ import { createAuth } from "./auth.js";
 import { createCommandBus } from "./commands.js";
 import { createHub, WS_PATH } from "./hub.js";
 import { createPanel } from "./panel.js";
-import { fileURLToPath } from "url";
 import { snapshotToList, totalPlayers } from "./serverList.js";
 import { createSaves } from "./saves.js";
 import { createTravel } from "./travel.js";
@@ -37,7 +36,7 @@ function createPublicHandler(registry) {
 
     function dataFile(name) {
         try {
-            return JSON.parse(readFileSync(join(fileURLToPath(import.meta.url), name), "utf8"));
+            return JSON.parse(readFileSync(join(import.meta.dirname, name), "utf8"));
         } catch {
             return [];
         }
@@ -158,7 +157,7 @@ export function resolveKeysFromEnv(env = process.env) {
 export async function startControl(options = {}) {
     const port = options.port ?? 4000;
     const bind = options.bind || "127.0.0.1";
-    const dataDir = options.dataDir || join(fileURLToPath(import.meta.url), "data");
+    const dataDir = options.dataDir || join(import.meta.dirname, "data");
     mkdirSync(dataDir, { recursive: true });
 
     const { keys, devKeys } = loadKeys(dataDir, options.keys);
@@ -219,7 +218,7 @@ export async function startControl(options = {}) {
     // tunnel. Embedded setups serve the panel from the game webserver
     // instead, where panel.js enforces loopback per request.
     const panelPort = options.panelPort ?? 4001;
-    const staticDir = options.staticDir || join(fileURLToPath(import.meta.url), "panel");
+    const staticDir = options.staticDir || join(import.meta.dirname, "panel");
     const panel = createPanel({ registry, perms, auth, hub, staticDir, panelKey: options.panelKey || null });
     let panelServer = null;
     let panelAddress = null;

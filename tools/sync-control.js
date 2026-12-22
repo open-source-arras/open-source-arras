@@ -1,8 +1,7 @@
 import { readdirSync, writeFileSync, readFileSync } from "fs";
 import { join } from "path";
-import { fileURLToPath } from "url";
 
-const root = join(fileURLToPath(import.meta.url), "..");
+const root = join(import.meta.dirname, "..");
 
 const skins = readdirSync(join(root, "public/img/skins"))
     .filter((file) => file.endsWith(".png"))

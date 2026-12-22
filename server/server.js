@@ -18,7 +18,7 @@ const webOnly = process.argv.includes("--webserver");
 Error.stackTraceLimit = Infinity;
 
 // Optional .env. Missing file is fine, defaults and generated keys cover it.
-const currentDirName = fileURLToPath(import.meta.url);
+const currentDirName = import.meta.dirname;
 try {
     const envContent = readFileSync(join(currentDirName, "./.env")).toString();
     const environment = dotenv(envContent);
@@ -40,13 +40,12 @@ if (Config.default_dev_token) {
 import { loadRooms, creationDate, creationTime } from "./loaders/loader.js";
 import { GameServer } from "./game.js";
 import { WebSocketServer } from "ws";
-import { fileURLToPath } from "url";
 
 // Load definitions and tile definitions
 if (!webOnly) {
     new DefinitionCombiner({
-        groups: join(currentDirName, "../lib/definitions/groups"),
-        addonsFolder: join(currentDirName, "../lib/definitions/entityAddons")
+        groups: join(currentDirName, "./lib/definitions/groups"),
+        addonsFolder: join(currentDirName, "./lib/definitions/entityAddons")
     }).loadDefinitions();
     loadRooms(true);
 
@@ -282,7 +281,7 @@ async function startControlServer() {
             port: Number(process.env.CONTROL_PORT || 4000),
             bind: process.env.CONTROL_BIND || "127.0.0.1",
             panelPort: Number(process.env.CONTROL_PANEL_PORT || 4001),
-            dataDir: process.env.CONTROL_DATA_DIR || join(fileURLToPath(import.meta.url), "../../control/data"),
+            dataDir: process.env.CONTROL_DATA_DIR || join(import.meta.dirname, "../../control/data"),
             keys: resolveKeysFromEnv(),
             panelKey: resolvePanelKey()
         });

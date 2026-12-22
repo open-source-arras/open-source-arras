@@ -4,7 +4,6 @@ import * as g from "../../gunvals.js";
 import { TEAM_ROOM } from "../../../../loaders/global.js";
 import * as generics from "../generics.js";
 // import { appendFileSync, writeFileSync } from "fs";
-import { fileURLToPath } from "url";
 import { join } from "path";
 
 // some bullshit because rendering the file out rn is not what we need
@@ -765,7 +764,7 @@ function mergeDreads(dread1, dread2, sourceDread, tier) {
     };
 
     appendFileSync(
-        join(fileURLToPath(import.meta.url), "../renderedV1.js"),
+        join(import.meta.dirname, "../renderedV1.js"),
         `export const ${definitionName} = ${JSON.stringify(definition, undefined, 4)};\nforcePush(${sourceDread.REFERENCE_KEY}, "UPGRADES_TIER_${[undefined, tier1, tier2][tier]}", "${definitionName}");\n`
     );
 
@@ -780,7 +779,7 @@ function mergeDreads(dread1, dread2, sourceDread, tier) {
     }
 }
 
-writeFileSync(join(fileURLToPath(import.meta.url), "../renderedV1.js"), "");
+writeFileSync(join(import.meta.dirname, "../renderedV1.js"), "");
 for (const branch1 of [sword_dreadsV1, pacifier_dreadsV1, invader_dreadsV1, centaur_dreadsV1]) {
     for (const branch2 of [sword_dreadsV1, pacifier_dreadsV1, invader_dreadsV1, centaur_dreadsV1, medicare_dreadsV1, automation_dreadsV1, juggernaut_dreadsV1]) {
         mergeDreads(branch1, branch2, branch1, 1);

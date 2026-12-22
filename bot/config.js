@@ -28,7 +28,7 @@ const defaults = {
 // set CONTROL_BOT_KEY here to the real key instead.
 function devBotKey() {
     try {
-        const saved = JSON.parse(readFileSync(join(fileURLToPath(import.meta.url), "../control/data/dev-keys.json"), "utf8"));
+        const saved = JSON.parse(readFileSync(join(import.meta.dirname, "../control/data/dev-keys.json"), "utf8"));
         return (saved.bot || "").trim();
     } catch {
         return "";

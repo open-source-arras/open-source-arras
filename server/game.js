@@ -21,7 +21,6 @@ import { NodeClient } from "./game/nodeClient.js";
 import { GamemodeManager } from "./game/gamemodes/manager.js";
 import { ServerTravelHandler } from "./game/addons/serverTravel.js";
 import { initKeyCommands } from "./game/addons/keyCommands.js";
-import { fileURLToPath } from "url";
 
 // Gamemode names
 const getName = (name, data) => {
@@ -156,7 +155,7 @@ export class GameServer {
         this.gameHandler = new GameHandler(this);
         this.gameSpeedCheckHandler = new Speedcheckloop(this);
         this.definitionsCombiner = new DefinitionCombiner({
-            groups: join(fileURLToPath(import.meta.url), "../lib/definitions/groups")
+            groups: join(import.meta.dirname, "../lib/definitions/groups")
         });
         initKeyCommands(); // TODO: Add config for disabling this
 

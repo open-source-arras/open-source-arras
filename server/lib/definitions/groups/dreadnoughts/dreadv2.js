@@ -4,7 +4,6 @@ import * as g from "../../gunvals.js";
 import { Config } from "#globals";
 import { forcePush } from "#utils";
 // import { appendFileSync, writeFileSync } from "fs";
-import { fileURLToPath } from "url";
 import { join } from "path";
 
 // some bullshit because rendering the file out rn is not what we need
@@ -3284,7 +3283,7 @@ function mergeHexnoughtWeaponV2(weapon1, weapon2) {
     }
 
     // Smash it together
-    appendFileSync(join(fileURLToPath(import.meta.url), "../renderedV2.js"), `export const ${className} = ${JSON.stringify({ PARENT, LABEL, GUNS, TURRETS, BODY: bodyStatFactors }, undefined, 4)};\n`);
+    appendFileSync(join(import.meta.dirname, "../renderedV2.js"), `export const ${className} = ${JSON.stringify({ PARENT, LABEL, GUNS, TURRETS, BODY: bodyStatFactors }, undefined, 4)};\n`);
     return className;
 }
 function makeHexnoughtBodyV2(body) {
@@ -3354,7 +3353,7 @@ function makeHexnoughtBodyV2(body) {
     }
 
     // Smash it together
-    appendFileSync(join(fileURLToPath(import.meta.url), "../renderedV2.js"), `export const ${className} = ${JSON.stringify({ PARENT, BODY, LABEL, TURRETS, PROPS }, undefined, 4)};\n`);
+    appendFileSync(join(import.meta.dirname, "../renderedV2.js"), `export const ${className} = ${JSON.stringify({ PARENT, BODY, LABEL, TURRETS, PROPS }, undefined, 4)};\n`);
     return className;
 }
 
@@ -3375,11 +3374,11 @@ if (Config.arms_race) {
     pentanoughtWeapons.splice(2, 0, woomera_dreadsV2);
 }
 if (buildHexnoughts) {
-    writeFileSync(join(fileURLToPath(import.meta.url), "../renderedV2.js"), "");
+    writeFileSync(join(import.meta.dirname, "../renderedV2.js"), "");
     for (const i of pentanoughtWeapons) {
         for (const j of pentanoughtWeapons) {
             const upgradeKey = mergeHexnoughtWeaponV2(i, j);
-            appendFileSync(join(fileURLToPath(import.meta.url), "../renderedV2.js"), `${i.REFERENCE_KEY}.UPGRADES_TIER_${tier5}.push("${upgradeKey}");\n`);
+            appendFileSync(join(import.meta.dirname, "../renderedV2.js"), `${i.REFERENCE_KEY}.UPGRADES_TIER_${tier5}.push("${upgradeKey}");\n`);
         }
     }
 }

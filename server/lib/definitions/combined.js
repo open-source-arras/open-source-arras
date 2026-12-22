@@ -2,7 +2,6 @@ import { readdirSync, statSync } from "fs";
 import { join } from "path";
 import { addonAuthorInfos, definitionIndexMap, Config, definitionMap, Events, loadedAddons, ensureIsClass } from "#globals";
 import { rounder, warn } from "../util.js";
-import { fileURLToPath } from "url";
 
 export class DefinitionCombiner {
     constructor(data) {
@@ -38,7 +37,7 @@ export class DefinitionCombiner {
             console.log("Loading game addons...");
         }
         if (includeGameAddons) {
-            await this.loadAddons(join(fileURLToPath(import.meta.url), "../../../game/addons"), log, "game addon");
+            await this.loadAddons(join(import.meta.dirname, "../../game/addons"), log, "game addon");
         }
 
         const gameaddonsLoadEnd = performance.now();
@@ -98,7 +97,10 @@ export class DefinitionCombiner {
                 console.log(`Loading group: ${filename}`);
             }
 
-            const exports = await import(filepath);
+            // TODO: this is required or else some imports
+            // (specifically shinySentryTrap) have no value??????
+            // ok listen i am not happy about this either -tau
+            const exports = JSON.parse(JSON.stringify(await import(filepath)));
             for (const definitionKey in exports) {
                 const definition = exports[definitionKey];
 

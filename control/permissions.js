@@ -2,10 +2,9 @@
 // in-game power only. Flags are Discord bot power only.
 import { readFileSync } from "fs";
 import { join } from "path";
-import { fileURLToPath } from "url";
 export const BOT_ACTIONS = ["reset", "kill", "broadcast", "kick", "ban", "unban", "restart", "restore-ban"];
 export const DEFAULT_TYPE = "player";
-const TYPES_FILE = join(fileURLToPath(import.meta.url), "../types.json");
+const TYPES_FILE = join(import.meta.dirname, "../types.json");
 
 // Static list, loaded once. Tests can pass options.types instead of a file.
 function loadTypes(options = {}) {

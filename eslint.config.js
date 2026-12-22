@@ -10,7 +10,7 @@ const BANNED_IDENTIFIERS = [
     ["global", "Do not use the global object, use ES6 imports and exports instead."],
     ["require", "Do not use CommonJS imports, use ES6 imports instead."],
     ["module", "Do not use CommonJS exports, use ES6 exports instead."],
-    ["__dirname", "Do not use '__dirname', use 'fileURLToPath(import.meta.url)' instead."]
+    ["__dirname", "Do not use '__dirname', use 'import.meta.dirname' instead."]
 ];
 
 export default defineConfig([{
