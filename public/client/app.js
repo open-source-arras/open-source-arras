@@ -5200,7 +5200,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         titleGap: 15,
         rowPitch: 40,
         rowHeight: 28,
-        sectionGap: 40,
         bottomPadding: 20,
         checkbox: 25,
         swatch: 28,
@@ -5690,7 +5689,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 const rows = row + (col > 0 ? 1 : 0);
                 const bottom = controlsTop + (rows - 1) * MENU_LAYOUT.rowPitch + MENU_LAYOUT.rowHeight;
                 sections.push({ section, titleY, controlsTop, items: placed, bottom });
-                cursor = bottom + MENU_LAYOUT.sectionGap;
+                cursor = titleY + (rows + 1) * MENU_LAYOUT.rowPitch;
             }
             const height = sections.length ? sections[sections.length - 1].bottom + MENU_LAYOUT.bottomPadding : 70;
             tab.layout = { sections, widgets, height };
