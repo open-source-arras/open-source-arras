@@ -250,7 +250,6 @@
             <option id="player_list" desc="[WIP] Display a list of players you have recently interacted with." placeholder="true">Player Menu</option>
             <option id="anonymous_mode" desc="[WIP] Prevent other players from seeing which account you logged in as.&#10;Note: This option is enabled by default to protect the privacy of users without access to the secret options menu." default="true" placeholder="true">Anonymous Mode</option>
             <option id="stealth_mode" desc="[WIP] Hide you on minimaps. This requires your score to be at least 750k.&#10;Note: This experimental option takes effect between 11/22 and 11/29 UTC." placeholder="true">Stealth Mode</option>
-            <option id="spytab_mode" desc="[WIP] Note: This experimental option takes effect between 11/27 and 12/2 UTC." placeholder="true">Spytab Mode</option>
             <option id="changelog_menu" desc="[WIP] Enable the experimental changelog menu." placeholder="true">Changelog Menu</option>
             <option id="hold_input" desc="[WIP] Add the ability to toggle input holding, where you'll continue moving in the direction you were last moving in, when you press H." placeholder="true">Hold Input</option>
             <option id="map_overview" desc="Add the ability to display the map overview when you press G.">Map Overview</option>
