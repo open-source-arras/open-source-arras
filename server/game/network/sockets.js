@@ -1614,7 +1614,6 @@ export class SocketManager {
                         socket.status.daily_tank_watched_ad_client = true;
                     }, `${time}000`);
                 }, socket.camera.ping);
-                socket.status.forceNewBroadcast = true;
             } break;
             case PACKETS.NEW_BROADCAST_REQUEST: {
                 socket.status.forceNewBroadcast = true;
