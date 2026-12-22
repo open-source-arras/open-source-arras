@@ -5167,21 +5167,39 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             throw new Error("Unable to parse menu XML");
         }
         return {
-            tabs: Array.from(root.children).filter((child) => child.tagName === "tab").map((tab) => ({
-                name: tab.getAttribute("name") || "",
-                hidden: readMenuFlag(tab, "hidden"),
-                sections: Array.from(tab.children).filter((child) => child.tagName === "section").map((section) => {
-                    const width = section.getAttribute("width");
-                    return {
-                        name: section.getAttribute("name") || "",
-                        hidden: readMenuFlag(section, "hidden"),
-                        width: width === null ? null : Number(width),
-                        items: Array.from(section.children)
-                            .filter((child) => ["option", "slider", "dropdown", "textinput", "color", "keybindGroup", "keybind"].includes(child.tagName))
-                            .map(parseMenuControl)
-                    };
-                })
-            }))
+            tabs: Array.from(root.children).filter((child) => child.tagName === "tab").map((tab) => {
+                const menuTab = {
+                    name: tab.getAttribute("name") || "",
+                    hidden: readMenuFlag(tab, "hidden"),
+                    resetable: readMenuFlag(tab, "resetable"),
+                    sections: Array.from(tab.children).filter((child) => child.tagName === "section").map((section) => {
+                        const width = section.getAttribute("width");
+                        return {
+                            name: section.getAttribute("name") || "",
+                            hidden: readMenuFlag(section, "hidden"),
+                            width: width === null ? null : Number(width),
+                            items: Array.from(section.children)
+                                .filter((child) => ["option", "slider", "dropdown", "textinput", "color", "keybindGroup", "keybind"].includes(child.tagName))
+                                .map(parseMenuControl)
+                        };
+                    })
+                };
+                if (menuTab.resetable) {
+                    menuTab.sections.push({
+                        name: "Reset",
+                        hidden: false,
+                        width: 1,
+                        items: [{
+                            type: "reset",
+                            label: "Reset Tab to Default",
+                            desc: menuTab.name === "Secrets"
+                                ? "Reset all options on this tab to their defaults except Anonymous Mode."
+                                : "Reset all options on this tab to their defaults."
+                        }]
+                    });
+                }
+                return menuTab;
+            })
         };
     }
 
@@ -5436,6 +5454,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             tab.index = tabIndex;
             for (const section of tab.sections) {
                 for (const item of section.items) {
+                    item.tab = tab;
                     optionsMenuItems.push(item);
                     if (item.type === "option") {
                         item.key = OPTION_KEYS[item.id] || item.id;
@@ -5514,6 +5533,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 };
             } else if (item.type === "slider" && item.id !== "blend") {
                 item.canvasBox = { type: "slidingBar", trigger: () => sliderChanged(item) };
+            } else if (item.type === "reset") {
+                item.canvasBox = { type: "reset", trigger: () => resetTab(item.tab) };
             } else {
                 item.canvasBox = null;
             }
@@ -5535,9 +5556,10 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             storedBinds = {};
         }
         for (const target of keybindTargets) {
-            let code = target.item.default === undefined ? global[target.keyId] : target.item.default;
+            let defaultCode = target.item.default === undefined ? global[target.keyId] : target.item.default;
+            if (defaultCode === undefined) defaultCode = -1;
+            let code = defaultCode;
             if (storedBinds[target.keyId]) code = storedBinds[target.keyId][1];
-            if (code === undefined) code = -1;
             global[target.keyId] = code;
             const element = document.createElement("b");
             element.dataset.key = target.keyId;
@@ -5545,7 +5567,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             const entry = {
                 keyId: target.keyId,
                 label: target.group ? target.group.label : target.item.label,
-                element
+                element,
+                defaultCode
             };
             target.item.keybindEntry = entry;
             if (target.group) target.group.keybindEntries.push(entry);
@@ -5618,6 +5641,40 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         if (item.id === "all_servers" && global.loadServerSelector) global.loadServerSelector(global.servers);
     }
 
+    function resetTab(tab) {
+        if (!tab || !tab.resetable) return;
+        const keybindsTab = tab.name === "Keybinds";
+        for (const item of optionsMenuItems) {
+            if (item.tab !== tab) continue;
+            if (item.type === "keybindGroup" || item.type === "keybind") {
+                for (const entry of item.keybindEntries || []) {
+                    global[entry.keyId] = entry.defaultCode;
+                    entry.element.textContent = "";
+                }
+                continue;
+            }
+            if (keybindsTab || item.id === "anonymous_mode") continue;
+            if (item.type === "option") setValue(item, item.default === "true");
+            else if (item.type === "slider") setValue(item, item.defaultValue);
+            else if (item.type === "dropdown") setValue(item, item.defaultValue);
+            else if (item.type === "textinput") setValue(item, item.default || "");
+        }
+        if (keybindsTab) {
+            localStorage.removeItem("keybinds");
+            global.ingameRebind = null;
+            document.querySelectorAll("#controlSettings td.editing").forEach((td) => td.classList.remove("editing"));
+            return;
+        }
+        sanitizeOptionSelections();
+        if (global.themeOverlay) rebuildThemeSelect();
+        loadSettings();
+        global.applyCrosshairCursor();
+        config.game.rainbowTeamColors = checked("rainbow_player_teams");
+        if (global.loadServerSelector) global.loadServerSelector(global.servers);
+        resizeEvent();
+        rebuildOptionsMenuLayout();
+    }
+
     function sliderChanged(item) {
         const bounds = item._sliderBounds;
         if (!bounds) return;
@@ -5632,6 +5689,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         if (item.type === "slider") return MENU_LAYOUT.sliderWidth + 8 + measureText(item.label, 13.5);
         if (item.type === "dropdown") return MENU_LAYOUT.dropdownWidth;
         if (item.type === "textinput") return item.id === "themeCode" ? MENU_LAYOUT.width : MENU_LAYOUT.dropdownWidth;
+        if (item.type === "reset") return colWidth;
         if (item.type === "color") return MENU_LAYOUT.swatch + 9 + measureText(item.label, 13.5);
         if (item.type === "keybind") return MENU_LAYOUT.badge + 13 + measureText(item.label, 13.5);
         if (item.type === "keybindGroup") {
@@ -6250,6 +6308,27 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].lineWidth = 3;
             drawGuiRect(x, y, MENU_LAYOUT.swatch, MENU_LAYOUT.swatch, true);
             drawText(item.label, x + MENU_LAYOUT.swatch + 9, y + MENU_LAYOUT.swatch / 2 + 1, 13.5, color.guiwhite, "left", true);
+        } else if (item.type === "reset") {
+            const height = 25;
+            if (interactive) global.clickables.optionsMenu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, height * clickableRatio);
+            const hovered = interactive && global.clickables.optionsMenu.toggleBoxes.check(mpos) === index;
+            const alpha = ctx[2].globalAlpha;
+            ctx[2].fillStyle = color.grey;
+            drawGuiRect(x, y, width, height);
+            if (hovered) {
+                ctx[2].fillStyle = global.clickables.clicked ? color.black : color.guiwhite;
+                ctx[2].globalAlpha = alpha * (global.clickables.clicked ? 0.2 : 0.15);
+                drawGuiRect(x, y, width, height);
+                ctx[2].globalAlpha = alpha;
+            }
+            ctx[2].globalAlpha = alpha * 0.2;
+            ctx[2].fillStyle = color.black;
+            drawGuiRect(x, y + height * 0.6, width, height * 0.4);
+            ctx[2].globalAlpha = alpha;
+            drawText(item.label, x + width / 2, y + height / 2, 13 - config.graphical.fontSizeBoost, color.guiwhite, "center", true);
+            ctx[2].strokeStyle = color.black;
+            ctx[2].lineWidth = 3;
+            drawGuiRect(x, y, width, height, true);
         } else if (item.type === "keybindGroup") {
             const list = item.keybindEntries || [];
             let badgeX = x;
