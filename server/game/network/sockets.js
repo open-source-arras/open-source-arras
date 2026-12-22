@@ -1607,13 +1607,10 @@ export class SocketManager {
                     socket.kick("Bad daily tank ad request");
                     return;
                 }
-                const time = String(m[0]).split(".")[0];
                 socket.talk(PACKETS.DAILY_TANK_AD_START);
                 setTimeout(() => {
-                    setTimeout(() => {
-                        socket.status.daily_tank_watched_ad_client = true;
-                    }, `${time}000`);
-                }, socket.camera.ping);
+                    socket.status.daily_tank_watched_ad_client = true;
+                }, socket.camera.ping + m[0]);
             } break;
             case PACKETS.NEW_BROADCAST_REQUEST: {
                 socket.status.forceNewBroadcast = true;
