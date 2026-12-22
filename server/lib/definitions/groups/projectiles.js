@@ -634,6 +634,7 @@ export const healerSanctuaryBullet = {
 export const bigBall = { PARENT: "drone", SHAPE: 8 };
 export const sunchip = {
     PARENT: "drone",
+    REFERENCE_KEY: "sunchip",
     SHAPE: 4,
     NECRO: [4],
     HITS_OWN_TYPE: "hardWithBuffer",

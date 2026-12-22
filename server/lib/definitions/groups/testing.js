@@ -5,7 +5,7 @@ import { IO, ioTypes } from "../../../miscFiles/controllers.js";
 import { Entity } from "../../../game/entities/entity.js";
 import * as tanks from "../groups/tanks/main.js";
 import * as food from "../groups/food.js";
-import * as generics from "../groups/generics.jsjs";
+import * as generics from "../groups/generics.js";
 
 export const menu_testing = makeMenu("Testing", {
     upgrades: [

@@ -1,4 +1,5 @@
 import { Config } from "../../loaders/global.js";
+import * as turrets from "./groups/turrets.js";
 
 export const placeholder = {
     UPGRADE_COLOR: "black",
@@ -81,52 +82,52 @@ export const hybrid = {
 };
 export const makeAuto = {
     mega: {
-        type: "megaAutoTurret", size: 12
+        type: turrets.megaAutoTurret, size: 12
     },
     ultra: {
-        type: "ultraAutoTurret", size: 14
+        type: turrets.ultraAutoTurret, size: 14
     },
     triple: {
         size: 6.5, x: 5.2, angle: 0, total: 3
     },
     tripleMega: {
-        type: "megaAutoTurret", size: 7.5, x: 5.5, angle: 0, total: 3
+        type: turrets.megaAutoTurret, size: 7.5, x: 5.5, angle: 0, total: 3
     },
     tripleUltra: {
-        type: "ultraAutoTurret", size: 8.5, x: 5.8, angle: 0, total: 3
+        type: turrets.ultraAutoTurret, size: 8.5, x: 5.8, angle: 0, total: 3
     },
     penta: {
         size: 5.2, x: 6.5, angle: 0, total: 5
     },
     pentaMega: {
-        type: "megaAutoTurret", size: 5.7, x: 6.9, angle: 0, total: 5
+        type: turrets.megaAutoTurret, size: 5.7, x: 6.9, angle: 0, total: 5
     },
     pentaUltra: {
-        type: "ultraAutoTurret", size: 6.2, x: 7.3, angle: 0, total: 5
+        type: turrets.ultraAutoTurret, size: 6.2, x: 7.3, angle: 0, total: 5
     },
     hepta: {
         size: 4, x: 6.5, angle: 0, total: 7
     },
     heptaMega: {
-        type: "megaAutoTurret", size: 4.25, x: 7, angle: 0, total: 7
+        type: turrets.megaAutoTurret, size: 4.25, x: 7, angle: 0, total: 7
     },
     heptaUltra: {
-        type: "ultraAutoTurret", size: 4.5, x: 7.5, angle: 0, total: 7
+        type: turrets.ultraAutoTurret, size: 4.5, x: 7.5, angle: 0, total: 7
     },
     drive: {
-        type: "driveAutoTurret", clearTurrets: true, size: 9
+        type: turrets.driveAutoTurret, clearTurrets: true, size: 9
     },
     driveMega: {
-        type: "driveMegaAutoTurret", clearTurrets: true, size: 11
+        type: turrets.driveMegaAutoTurret, clearTurrets: true, size: 11
     },
     driveTriple: {
-        type: "driveAutoTurret", clearTurrets: true, size: 6.5, x: 5.2, angle: 0, total: 3
+        type: turrets.driveAutoTurret, clearTurrets: true, size: 6.5, x: 5.2, angle: 0, total: 3
     },
     storm: {
-        type: "stormAutoTurret", clearTurrets: true, size: 9
+        type: turrets.stormAutoTurret, clearTurrets: true, size: 9
     },
     swarmdrive: {
-        type: "swarmdriveAutoTurret", clearTurrets: true, size: 8
+        type: turrets.swarmdriveAutoTurret, clearTurrets: true, size: 8
     }
 };
 export const makeFore = {
@@ -137,55 +138,55 @@ export const makeFore = {
 export const makeHat = {
     makeAuto: {
         hybrid: {
-            type: "droneHybridTurret", size: 14
+            type: turrets.droneHybridTurret, size: 14
         },
         mega: {
-            type: "megaAutoTurret", size: 12
+            type: turrets.megaAutoTurret, size: 12
         },
         ultra: {
-            type: "ultraAutoTurret", size: 14
+            type: turrets.ultraAutoTurret, size: 14
         },
         triple: {
             size: 6.5, x: 5.2, angle: 0, total: 3
         },
         tripleMega: {
-            type: "megaAutoTurret", size: 7.5, x: 5.5, angle: 0, total: 3
+            type: turrets.megaAutoTurret, size: 7.5, x: 5.5, angle: 0, total: 3
         },
         tripleUltra: {
-            type: "ultraAutoTurret", size: 8.5, x: 5.8, angle: 0, total: 3
+            type: turrets.ultraAutoTurret, size: 8.5, x: 5.8, angle: 0, total: 3
         },
         penta: {
             size: 5.2, x: 6.5, angle: 0, total: 5
         },
         pentaMega: {
-            type: "megaAutoTurret", size: 5.7, x: 6.9, angle: 0, total: 5
+            type: turrets.megaAutoTurret, size: 5.7, x: 6.9, angle: 0, total: 5
         },
         pentaUltra: {
-            type: "ultraAutoTurret", size: 6.2, x: 7.3, angle: 0, total: 5
+            type: turrets.ultraAutoTurret, size: 6.2, x: 7.3, angle: 0, total: 5
         },
         hepta: {
             size: 4, x: 6.5, angle: 0, total: 7
         },
         heptaMega: {
-            type: "megaAutoTurret", size: 4.25, x: 7, angle: 0, total: 7
+            type: turrets.megaAutoTurret, size: 4.25, x: 7, angle: 0, total: 7
         },
         heptaUltra: {
-            type: "ultraAutoTurret", size: 4.5, x: 7.5, angle: 0, total: 7
+            type: turrets.ultraAutoTurret, size: 4.5, x: 7.5, angle: 0, total: 7
         },
         drive: {
-            type: "driveAutoTurret", clearTurrets: true, size: 9
+            type: turrets.driveAutoTurret, clearTurrets: true, size: 9
         },
         driveMega: {
-            type: "driveMegaAutoTurret", clearTurrets: true, size: 11
+            type: turrets.driveMegaAutoTurret, clearTurrets: true, size: 11
         },
         driveTriple: {
-            type: "driveAutoTurret", clearTurrets: true, size: 6.5, x: 5.2, angle: 0, total: 3
+            type: turrets.driveAutoTurret, clearTurrets: true, size: 6.5, x: 5.2, angle: 0, total: 3
         },
         storm: {
-            type: "stormAutoTurret", clearTurrets: true, size: 9
+            type: turrets.stormAutoTurret, clearTurrets: true, size: 9
         },
         swarmdrive: {
-            type: "swarmdriveAutoTurret", clearTurrets: true, size: 8
+            type: turrets.swarmdriveAutoTurret, clearTurrets: true, size: 8
         }
     },
     spinSlow: {
