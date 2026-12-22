@@ -2259,66 +2259,66 @@ export const autoAtomizer = makeAuto(tanks.atomizer);
 export const autoAuto4 = makeAuto(tanks.auto4);
 export const autoAuto5 = makeAuto(tanks.auto5);
 export const autoBanshee = makeAuto(tanks.banshee);
-export const autoBaltimore = makeAuto(tanks.baltimore);
+export const autoBaltimore = makeAuto(baltimore);
 export const autoBattleship = makeAuto(tanks.battleship);
 export const autoBentDouble = makeAuto(tanks.bentDouble);
 export const autoBentHybrid = makeAuto(tanks.bentHybrid);
 export const autoBigCheese = makeAuto(tanks.bigCheese);
-export const autoBrisker = makeAuto(tanks.brisker);
+export const autoBrisker = makeAuto(brisker);
 export const autoBulwark = makeAuto(tanks.bulwark);
 export const autoBushwhacker = makeAuto(tanks.bushwhacker);
 export const autoButtbuttin = makeAuto(retrograde.buttbuttin);
-export const autoCaptain = makeAuto(tanks.captain);
+export const autoCaptain = makeAuto(captain);
 export const autoCarrier = makeAuto(tanks.carrier);
-export const autoCombo = makeAuto(tanks.combo);
+export const autoCombo = makeAuto(combo);
 export const autoCommander = makeAuto(tanks.commander);
-export const autoCorvette = makeAuto(tanks.corvette);
-export const autoCrowbar = makeAuto(tanks.crowbar);
+export const autoCorvette = makeAuto(corvette);
+export const autoCrowbar = makeAuto(crowbar);
 export const autoCyclone = makeAuto(tanks.cyclone);
-export const autoDeathStar = makeAuto(tanks.deathStar);
-export const autoDeviation = makeAuto(tanks.deviation);
-export const autoDoubleGunner = makeAuto(tanks.doubleGunner);
-export const autoDopeseer = makeAuto(tanks.dopeseer);
+export const autoDeathStar = makeAuto(retrograde.deathStar);
+export const autoDeviation = makeAuto(deviation);
+export const autoDoubleGunner = makeAuto(doubleGunner);
+export const autoDopeseer = makeAuto(dopeseer);
 export const autoDual = makeAuto(tanks.dual);
 export const autoFactory = makeAuto(tanks.factory);
 export const autoFalcon = makeAuto(tanks.falcon);
 export const autoFocal = makeAuto(tanks.focal);
-export const autoForeman = makeAuto(tanks.foreman);
+export const autoForeman = makeAuto(foreman);
 export const autoFortress = makeAuto(tanks.fortress);
-export const autoFoundry = makeAuto(tanks.foundry);
+export const autoFoundry = makeAuto(foundry);
 export const autoFighter = makeAuto(tanks.fighter);
-export const autoHangar = makeAuto(tanks.hangar);
+export const autoHangar = makeAuto(hangar);
 export const autoHewnDouble = makeAuto(tanks.hewnDouble);
 export const autoInfestor = makeAuto(tanks.infestor);
-export const autoIntegrator = makeAuto(tanks.integrator);
-export const autoIssuer = makeAuto(tanks.issuer);
-export const autoLaborer = makeAuto(tanks.laborer);
+export const autoIntegrator = makeAuto(integrator);
+export const autoIssuer = makeAuto(issuer);
+export const autoLaborer = makeAuto(laborer);
 export const autoMaleficitor = makeAuto(tanks.maleficitor);
 export const autoManager = makeAuto(tanks.manager);
 export const autoMega3 = makeAuto(tanks.mega3);
-export const autoMegaSpawner = makeAuto(tanks.megaSpawner);
-export const autoMingler = makeAuto(tanks.mingler);
-export const autoMosey = makeAuto(tanks.mosey);
+export const autoMegaSpawner = makeAuto(megaSpawner);
+export const autoMingler = makeAuto(mingler);
+export const autoMosey = makeAuto(mosey);
 export const autoMusket = makeAuto(tanks.musket);
 export const autoNailgun = makeAuto(tanks.nailgun);
 export const autoNecromancer = makeAuto(tanks.necromancer);
 export const autoOctoTank = makeAuto(tanks.octoTank);
-export const autoOverdose = makeAuto(tanks.overdose);
+export const autoOverdose = makeAuto(overdose);
 export const autoOvergunner = makeAuto(tanks.overgunner);
 export const autoOverlord = makeAuto(tanks.overlord);
 export const autoOvertrapper = makeAuto(tanks.overtrapper);
-export const autoPentaseer = makeAuto(tanks.pentaseer);
+export const autoPentaseer = makeAuto(pentaseer);
 export const autoPhoenix = makeAuto(tanks.phoenix);
-export const autoProductionist = makeAuto(tanks.productionist);
-export const autoQuadAngle = makeAuto(tanks.quadAngle);
+export const autoProductionist = makeAuto(productionist);
+export const autoQuadAngle = makeAuto(quadAngle);
 export const autoRedistributor = makeAuto(tanks.redistributor);
-export const autoShower = makeAuto(tanks.shower);
+export const autoShower = makeAuto(shower);
 export const autoSingle = makeAuto(tanks.single);
-export const autoSniper3 = makeAuto(tanks.sniper3);
+export const autoSniper3 = makeAuto(sniper3);
 export const autoStalker = makeAuto(tanks.stalker);
 export const autoStreamliner = makeAuto(tanks.streamliner);
-export const autoWarkwark = makeAuto(tanks.warkwark);
-export const autoZipper = makeAuto(tanks.zipper);
+export const autoWarkwark = makeAuto(warkwark);
+export const autoZipper = makeAuto(zipper);
 
 export const doubleBattery = makeFlank(retrograde.battery, 2, "Double Battery", { extraStats: [g.doubleTwin] });
 export const doubleDual = makeFlank(tanks.dual, 2, "Double Dual", { extraStats: [g.doubleTwin] });
@@ -2409,7 +2409,7 @@ export const adderall = {
     LABEL: "Adderall",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: tanks.brisker.BODY,
+    BODY: brisker.BODY,
     GUNS: [
         {
             POSITION: {
@@ -2443,7 +2443,7 @@ export const addict = {
     LABEL: "Addict",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: tanks.junkie.BODY,
+    BODY: junkie.BODY,
     GUNS: [
         {
             POSITION: {
@@ -2481,7 +2481,7 @@ export const adrenaline = {
     STAT_NAMES: statnames.drone,
     SHAPE: 4,
     MAX_CHILDREN: 15,
-    BODY: tanks.overdose.BODY,
+    BODY: overdose.BODY,
     GUNS: weaponArray([
         {
             POSITION: {
@@ -2729,7 +2729,7 @@ export const briskseer = {
     LABEL: "Briskseer",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: tanks.dopeseer.BODY,
+    BODY: dopeseer.BODY,
     GUNS: weaponMirror([
         {
             POSITION: {
@@ -2860,7 +2860,7 @@ export const circulator = {
     LABEL: "Circulator",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: tanks.issuer.BODY,
+    BODY: issuer.BODY,
     GUNS: [
         {
             POSITION: {
@@ -3352,7 +3352,7 @@ export const cozen = makeAuto(makeFlank({
     ]
 }, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Cozen");
 export const custodian = makeGuard(tanks.single, "Custodian");
-export const cyclic = makeAuto("cyclone", "Cyclic", makeAutoPresets.hybrid);
+export const cyclic = makeAuto(tanks.cyclone, "Cyclic", makeAutoPresets.hybrid);
 export const dam = {
     PARENT: "genericTank",
     LABEL: "Dam",

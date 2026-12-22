@@ -117,7 +117,7 @@ export const sniper3gun = makeTurret({
             POSITION: [5, 9, -1.5, 8, 0, 0, 0]
         }
     ]
-}, { canRepel: true, limitFov: true, fov: 5 });
+}, { canRepel: true, limitFov: true, fov: 5, referenceKey: "sniper3gun" });
 export const architectGun = makeTurret({
     GUNS: [
         {
