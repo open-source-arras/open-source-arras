@@ -765,27 +765,28 @@ class socketManager {
                     body.giveUp(player, body.isDominator ? "" : undefined);
                     return 1;
                 }
-                if (Config.mothership) {
-                    let motherships = ent.map((entry) => {
-                        if (entry.isMothership && entry.team === player.body.team && !entry.underControl)return entry;
-                    }).filter((instance) => instance);
-                    if (!motherships.length) {
-                        player.body.sendMessage("There are no motherships available that are on your team or not already controlled by a player.");
-                        return 1;
-                    };
-                    let mothership = motherships.shift();
-                    mothership.controllers = [];
-                    mothership.underControl = true;
-                    player.body = mothership;
-                    player.body.become(player);
+                let takeControl = (target, label, dominated = false) => {
+                    target.controllers = [];
+                    target.underControl = true;
+                    player.body = target;
+                    target.become(player, dominated);
+                    if (dominated) body.dontSendDeathMessage = true;
                     body.kill();
-                    if (!player.body.dontIncreaseFov) player.body.FOV += 0.5;
-                    player.body.dontIncreaseFov = true;
-                    player.body.skill.points = 0;
-                    player.body.refreshBodyAttributes();
-                    player.body.name = body.name;
-                    player.body.sendMessage("You are now controlling the mothership.");
-                    player.body.sendMessage(`Press ${key("ability")} to relinquish control of the mothership.`);
+                    if (!target.dontIncreaseFov) target.FOV += 0.5;
+                    target.dontIncreaseFov = true;
+                    target.skill.points = 0;
+                    target.refreshBodyAttributes();
+                    target.name = body.name;
+                    target.sendMessage(`You are now controlling the ${label}.`);
+                    target.sendMessage(`Press ${key("ability")} to relinquish control of the ${label}.`);
+                };
+                if (Config.mothership) {
+                    let mothership = ent.find((entry) => entry.isMothership && entry.team === body.team && !entry.underControl);
+                    if (!mothership) {
+                        body.sendMessage("There are no motherships available that are on your team or not already controlled by a player.");
+                        return 1;
+                    }
+                    takeControl(mothership, "mothership");
                     if (Config.mothership_time_limit != 0) {
                         if (Config.mothership_time_limit <= 10_000) {
                             if (player.body == null) return;
@@ -808,48 +809,19 @@ class socketManager {
                         }
                     }
                 } else if (Config.domination) {
-                    let dominators = ent.map((entry) => {
-                        if (entry.isDominator && entry.team === player.body.team && !entry.underControl) return entry;
-                    }).filter(x => x);
-                    if (!dominators.length) {
-                        player.body.sendMessage("There are no dominators available that are on your team or not already controlled by a player.");
+                    let dominator = ent.find((entry) => entry.isDominator && entry.team === body.team && !entry.underControl);
+                    if (!dominator) {
+                        body.sendMessage("There are no dominators available that are on your team or not already controlled by a player.");
                         return 1;
-                    };
-                    let dominator = dominators.shift();
-                    dominator.controllers = [];
-                    dominator.underControl = true;
-                    player.body = dominator;
-                    player.body.become(player, true);
-                    body.dontSendDeathMessage = true;
-                    body.kill();
-                    if (!player.body.dontIncreaseFov) player.body.FOV += 0.5;
-                    player.body.dontIncreaseFov = true;
-                    player.body.skill.points = 0;
-                    player.body.refreshBodyAttributes();
-                    player.body.name = body.name;
-                    player.body.sendMessage("You are now controlling the dominator.");
-                    player.body.sendMessage(`Press ${key("ability")} to relinquish control of the dominator.`);
+                    }
+                    takeControl(dominator, "dominator", true);
                 } else if (Config.boss_control) {
-                    let bosses = ent.map((entry) => {
-                        if (entry.isBoss && !entry.underControl) return entry;
-                    }).filter((instance) => instance);
-                    if (!bosses.length) {
-                        player.body.sendMessage("There are no visitors available that are not already controlled by a player.");
+                    let boss = ent.find((entry) => entry.isBoss && !entry.underControl);
+                    if (!boss) {
+                        body.sendMessage("There are no visitors available that are not already controlled by a player.");
                         return 1;
-                    };
-                    let boss = bosses.shift();
-                    boss.controllers = [];
-                    boss.underControl = true;
-                    player.body = boss;
-                    player.body.become(player);
-                    body.kill();
-                    if (!player.body.dontIncreaseFov) player.body.FOV += 0.5;
-                    player.body.dontIncreaseFov = true;
-                    player.body.skill.points = 0;
-                    player.body.refreshBodyAttributes();
-                    player.body.name = body.name;
-                    player.body.sendMessage("You are now controlling the visitor.");
-                    player.body.sendMessage(`Press ${key("ability")} to relinquish control of the visitor.`);
+                    }
+                    takeControl(boss, "visitor");
                 }/* else {
                     player.body.sendMessage("There are no special tanks in this mode that you can control.");
                 }*/
