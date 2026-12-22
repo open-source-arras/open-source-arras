@@ -12,6 +12,7 @@
             <option id="quadratic_stars" desc="Add curvature to the sides of traps.&#10;May slightly lower the frame rate.">Curvy Traps</option>
             <option id="miter" desc="Sharpen the corners of all polygons.&#10;May slightly lower the frame rate.">Sharp Polygons</option>
             <option id="render_skins" desc="Show tank skins.&#10;Note: Skins will be in grayscale if the low WebGL driver is selected.">Tank Skins</option>
+            <option id="secret_options" desc="Unlock the secret options tab.&#10;Note: Some of these options are hidden for a reason. They can cause glitches, and may get removed at any time.">Secret Options</option>
             <slider id="border_thickness" desc="Choose the thickness of the borders of entities." default="1">Border Thickness</slider>
         </section>
         <section name="UI Elements">
