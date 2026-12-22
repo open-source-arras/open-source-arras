@@ -1,5 +1,4 @@
 import {
-    definitionIndexMap,
     setPermissionLevel,
     mockupData,
     getTeamColor,
@@ -8,7 +7,7 @@ import {
     loadAllMockups,
     mockupMap,
     Config,
-    definitionMap
+    clearDefinitions
 } from "#globals";
 import { gameManager } from "../game.js";
 import { PACKETS } from "../lib/fasttalk.js";
@@ -591,8 +590,7 @@ const commands = [
                     lastDefinitionsReloadTime = time;
 
                     gameManager.gameHandler.stop();
-                    definitionMap.clear();
-                    definitionIndexMap.clear();
+                    clearDefinitions();
 
                     warn("Reloading all definitions");
                     gameManager.reloadDefinitions();

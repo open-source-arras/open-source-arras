@@ -1,6 +1,6 @@
 import { combineStats, weaponArray, weaponMirror } from "../facilitators.js";
 import { base } from "../constants.js";
-import { Config, ensureIsClass } from "../../../loaders/global.js";
+import { Config } from "#globals";
 import * as food from "./food.js";
 import * as generics from "./generics.js";
 import * as obstacles from "./obstacles.js";
@@ -266,8 +266,7 @@ export const nullGenerator = {
     LABEL: "Null Generator"
 };
 
-function findProperties(type, returnTo, ...properties) {
-    const definition = ensureIsClass(type);
+function findProperties(definition, returnTo, ...properties) {
     if (!properties.length) {
         properties = ["SHAPE", "LABEL", "COLOR", "SIZE", "VALUE"];
     }

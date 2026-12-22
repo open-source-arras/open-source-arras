@@ -93,7 +93,7 @@ export const megaAutoTankGun = makeTurret({
             }
         }
     ]
-}, { canRepel: true, limitFov: true });
+}, { canRepel: true, limitFov: true, referenceKey: "megaAutoTankGun" });
 export const ultraAutoTankGun = makeTurret({
     GUNS: [
         {

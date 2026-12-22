@@ -18,7 +18,6 @@ import {
     teamNames,
     chats,
     Events,
-    key,
     setPermissionLevel,
     getSpawnableArea,
     getWeakestTeam,
@@ -39,6 +38,7 @@ import { saveScore } from "../saveScore.js";
 import {
     clamp,
     error,
+    key,
     log,
     remove,
     serverStartTime,

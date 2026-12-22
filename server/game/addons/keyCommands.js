@@ -1,7 +1,7 @@
 import { gameManager } from "../../game.js";
 import { PACKETS } from "../../lib/fasttalk.js";
-import { getDistance } from "../../lib/util.js";
-import { definitionIndexMap, Config, definitionMap, entities, getTeamColor, key, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "../../loaders/global.js";
+import { getDistance, key } from "#utils";
+import { definitionIndexMap, Config, definitionMap, entities, getTeamColor, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "../../loaders/global.js";
 import { Entity } from "../entities/entity.js";
 import { createRadialSelector, getRealSizeLazy } from "../entities/subFunctions.js";
 

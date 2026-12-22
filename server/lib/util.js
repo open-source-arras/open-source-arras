@@ -1,5 +1,3 @@
-import { ensureIsClass } from "../loaders/global.js";
-
 const addArticle = (string) => {
     const article = /^[aeiou]/i.test(string) ? "an" : "a";
     return `${article} ${string}`;
@@ -69,6 +67,8 @@ const rounder = (val, precision = 6) => {
     }
     return parseFloat(val.toPrecision(precision));
 };
+
+export const key = (name) => `\x01${name}\x01`;
 
 /*let angleDifference = function(a1, a2) {
     let diff1 = a2 - a1;
@@ -193,43 +193,6 @@ const forcePush = (object, property, ...items) => {
     }
 };
 
-// Performance savings for define()
-const flattenDefinition = (output, definition) => {
-    definition = ensureIsClass(definition);
-
-    if (definition.PARENT) {
-        if (!Array.isArray(definition.PARENT)) {
-            flattenDefinition(output, definition.PARENT);
-        } else {
-            for (const parent of definition.PARENT) {
-                flattenDefinition(output, parent);
-            }
-        }
-    }
-
-    for (const key in definition) {
-        // Skip parents
-        if (key === "PARENT") {
-            continue;
-        }
-        // Handle body stats (prevent overwriting of undefined stats)
-        if (key === "BODY") {
-            const body = definition.BODY;
-            if (!output.BODY) {
-                output.BODY = {};
-            }
-            for (const stat in body) {
-                output.BODY[stat] = body[stat];
-            }
-            continue;
-        }
-        // Handle other properties
-        output[key] = definition[key];
-    }
-
-    return output;
-};
-
 const isStringified = (str) => {
     try {
         return JSON.parse(str);
@@ -266,6 +229,5 @@ export {
     error,
     remove,
     forcePush,
-    flattenDefinition,
     isStringified
 };

@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from "fs";
 import { join } from "path";
-import { addonAuthorInfos, definitionIndexMap, Config, definitionMap, Events, loadedAddons } from "../../loaders/global.js";
+import { addonAuthorInfos, definitionIndexMap, Config, definitionMap, Events, loadedAddons, ensureIsClass } from "#globals";
 import { rounder, warn } from "../util.js";
 import { fileURLToPath } from "url";
 
@@ -151,4 +151,42 @@ export class DefinitionCombiner {
             loadedAddons.push(filename.slice(0, -3));
         }
     }
+
+    // Performance savings for define()
+    static flattenDefinition = (output, definition) => {
+        definition = ensureIsClass(definition);
+
+        if (definition.PARENT) {
+            if (!Array.isArray(definition.PARENT)) {
+                DefinitionCombiner.flattenDefinition(output, definition.PARENT);
+            } else {
+                for (const parent of definition.PARENT) {
+                    DefinitionCombiner.flattenDefinition(output, parent);
+                }
+            }
+        }
+
+        for (const key in definition) {
+            // Skip parents
+            if (key === "PARENT") {
+                continue;
+            }
+            // Handle body stats (prevent overwriting of undefined stats)
+            if (key === "BODY") {
+                const body = definition.BODY;
+                if (!output.BODY) {
+                    output.BODY = {};
+                }
+                for (const stat in body) {
+                    output.BODY[stat] = body[stat];
+                }
+                continue;
+            }
+            // Handle other properties
+            output[key] = definition[key];
+        }
+
+        return output;
+    };
+
 };

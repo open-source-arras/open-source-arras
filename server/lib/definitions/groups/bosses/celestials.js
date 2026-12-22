@@ -47,7 +47,7 @@ paladinBuilder.addLayer({
         TYPE: ["swarmerTurret", { GUN_STAT_SCALE: { speed: 1.45, maxSpeed: 0.5, health: 1.3, range: 1.3 } }]
     }
 }, true, 6);
-export const { output: paladin, paladinLayer1, paladinLayer2 } = paladin.finish();
+export const { output: paladin, paladinLayer1, paladinLayer2 } = paladinBuilder.finish();
 
 const freyjaBuilder = new LayeredBoss("Freyja", "celestial", 9, "aqua", "baseTrapTurret", 6.5, 5.5);
 freyjaBuilder.addLayer({
@@ -62,7 +62,7 @@ freyjaBuilder.addLayer({
         TYPE: ["auto4gun", { GUN_STAT_SCALE: { health: 1.2, damage: 1.2, speed: 1.15, maxSpeed: 0.9, resist: 1.2 } }]
     }
 }, true, 6);
-export const { output: freyja, freyjaLayer1, freyjaLayer2 } = freyja.finish();
+export const { output: freyja, freyjaLayer1, freyjaLayer2 } = freyjaBuilder.finish();
 
 const zaphkielBuilder = new LayeredBoss("Zaphkiel", "celestial", 9, "orange", "baseTrapTurret", 6.5, 5.5);
 zaphkielBuilder.addLayer({
@@ -82,7 +82,7 @@ zaphkielBuilder.addLayer({
         TYPE: [setTurretProjectileRecoil("skimmerTurret", 0.65), { COLOR: "grey", INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.65 } }]
     }
 }, true, 6);
-export const { output: zaphkiel, zaphkielLayer1, zaphkielLayer2 } = zaphkiel.finish();
+export const { output: zaphkiel, zaphkielLayer1, zaphkielLayer2 } = zaphkielBuilder.finish();
 
 const nyxBuilder = new LayeredBoss("Nyx", "celestial", 9, "pink", "baseTrapTurret", 6.5, 5.5);
 nyxBuilder.addLayer({
@@ -102,7 +102,7 @@ nyxBuilder.addLayer({
         TYPE: [setTurretProjectileRecoil("rocketeerTurret", 0.5), { INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.5 } }]
     }
 }, true, 6);
-export const { output: nyx, nyxLayer1, nyxLayer2 } = nyx.finish();
+export const { output: nyx, nyxLayer1, nyxLayer2 } = nyxBuilder.finish();
 
 const theiaBuilder = new LayeredBoss("Theia", "celestial", 9, "gold", "baseTrapTurret", 6.5, 5.5);
 theiaBuilder.addLayer({
@@ -123,7 +123,7 @@ theiaBuilder.addLayer({
         TYPE: ["hyperTwisterTurret", { INDEPENDENT: true, COLOR: "grey", GUN_STAT_SCALE: { health: 1.3, damage: 1.1, resist: 1.2, speed: 1.1, maxSpeed: 0.8 } }]
     }
 }, true, 6);
-export const { output: theia, theiaLayer1, theiaLayer2 } = theia.finish();
+export const { output: theia, theiaLayer1, theiaLayer2 } = theiaBuilder.finish();
 
 const atlasBuilder = new LayeredBoss("Atlas", "celestial", 9, "#EDB854", "baseTrapTurret", 6.5, 5.5);
 atlasBuilder.addLayer({
@@ -138,7 +138,7 @@ atlasBuilder.addLayer({
         TYPE: ["nailgunTurret", { GUN_STAT_SCALE: { speed: 1.1, maxSpeed: 1.1, resist: 1.3 } }]
     }
 }, true, 6);
-export const { output: atlas, atlasLayer1, atlasLayer2 } = atlas.finish();
+export const { output: atlas, atlasLayer1, atlasLayer2 } = atlasBuilder.finish();
 
 const rheaBuilder = new LayeredBoss("Rhea", "celestial", 9, "#D7B070", "baseTrapTurret", 6.5, 5.5);
 rheaBuilder.addLayer({
@@ -153,7 +153,7 @@ rheaBuilder.addLayer({
         TYPE: "crowbarTurret"
     }
 }, true, 6);
-export const { output: rhea, rheaLayer1, rheaLayer2 } = rhea.finish();
+export const { output: rhea, rheaLayer1, rheaLayer2 } = rheaBuilder.finish();
 
 const hyperionBuilder = new LayeredBoss("Hyperion", "celestial", 9, "#aec996", "baseTrapTurret", 6.5, 5.5);
 hyperionBuilder.addLayer({
@@ -168,7 +168,7 @@ hyperionBuilder.addLayer({
         TYPE: "skimmerTurret" // should be old sidewinder
     }
 }, true, 6);
-export const { output: hyperion, hyperionLayer1, hyperionLayer2 } = hyperion.finish();
+export const { output: hyperion, hyperionLayer1, hyperionLayer2 } = hyperionBuilder.finish();
 // color: light - #aec996, dark - #36A5B3, natural - #a0b36e, solarized dark - #399c9e, lyric - #8c3131
 
 const aetherBuilder = new LayeredBoss("Aether", "celestial", 9, "#dca171", "baseTrapTurret", 6.5, 5.5);
@@ -184,7 +184,7 @@ aetherBuilder.addLayer({
         TYPE: "streamlinerTurret"
     }
 }, true, 6);
-export const { output: aether, aetherLayer1, aetherLayer2 } = aether.finish();
+export const { output: aether, aetherLayer1, aetherLayer2 } = aetherBuilder.finish();
 
 const styxBuilder = new LayeredBoss("Styx", "celestial", 9, "#EFA5A5", "baseTrapTurret", 6.5, 5.5);
 styxBuilder.addLayer({
@@ -199,7 +199,7 @@ styxBuilder.addLayer({
         TYPE: "hunterTurret"
     }
 }, true, 6);
-export const { output: styx, styxLayer1, styxLayer2 } = styx.finish();
+export const { output: styx, styxLayer1, styxLayer2 } = styxBuilder.finish();
 
 const erosBuilder = new LayeredBoss("Eros", "celestial", 9, "#D1818A", "baseTrapTurret", 6.5, 5.5);
 erosBuilder.addLayer({
@@ -214,7 +214,7 @@ erosBuilder.addLayer({
         TYPE: "singleTurret"
     }
 }, true, 6);
-export const { output: eros, erosLayer1, erosLayer2 } = eros.finish();
+export const { output: eros, erosLayer1, erosLayer2 } = erosBuilder.finish();
 
 const tethysBuilder = new LayeredBoss("Tethys", "celestial", 9, "#E2CF58", "baseTrapTurret", 6.5, 5.5);
 tethysBuilder.addLayer({
@@ -229,7 +229,7 @@ tethysBuilder.addLayer({
         TYPE: ["boomerTurret", { COLOR: "grey" }]
     }
 }, true, 6);
-export const { output: tethys, tethysLayer1, tethysLayer2 } = tethys.finish();
+export const { output: tethys, tethysLayer1, tethysLayer2 } = tethysBuilder.finish();
 
 const iapetusBuilder = new LayeredBoss("Iapetus", "celestial", 9, "#ED95AE", "baseTrapTurret", 6.5, 5.5);
 iapetusBuilder.addLayer({
@@ -244,7 +244,7 @@ iapetusBuilder.addLayer({
         TYPE: "rimflakTurret"
     }
 }, true, 6);
-export const { output: iapetus, iapetusLayer1, iapetusLayer2 } = iapetus.finish();
+export const { output: iapetus, iapetusLayer1, iapetusLayer2 } = iapetusBuilder.finish();
 
 const apolloBuilder = new LayeredBoss("Apollo", "celestial", 9, "#D4C1A1", "baseTrapTurret", 6.5, 5.5);
 apolloBuilder.addLayer({
@@ -259,7 +259,7 @@ apolloBuilder.addLayer({
         TYPE: "heavyTurret" // https://discord.com/channels/1004907608018264094/1051533268861857863/1445496968406368266
     }
 });
-export const { output: apollo, apolloLayer1, apolloLayer2 } = apollo.finish();
+export const { output: apollo, apolloLayer1, apolloLayer2 } = apolloBuilder.finish();
 
 const heraBuilder = new LayeredBoss("Hera", "celestial", 9, "#A472C3", "baseTrapTurret", 6.5, 5.5);
 heraBuilder.addLayer({
@@ -274,7 +274,7 @@ heraBuilder.addLayer({
         TYPE: "engineerTurret"
     }
 });
-export const { output: hera, heraLayer1, heraLayer2 } = hera.finish();
+export const { output: hera, heraLayer1, heraLayer2 } = heraBuilder.finish();
 
 const sifBuilder = new LayeredBoss("Sif", "celestial", 9, "#C7E071", "baseTrapTurret", 6.5, 5.5);
 sifBuilder.addLayer({
@@ -289,7 +289,7 @@ sifBuilder.addLayer({
         TYPE: "crossbowTurret"
     }
 });
-export const { output: sif, sifLayer1, sifLayer2 } = sif.finish();
+export const { output: sif, sifLayer1, sifLayer2 } = sifBuilder.finish();
 
 const freyrBuilder = new LayeredBoss("Freyr", "celestial", 9, "#E98D83", "baseTrapTurret", 6.5, 5.5);
 freyrBuilder.addLayer({
@@ -309,7 +309,7 @@ freyrBuilder.addLayer({
         TYPE: "carrierTurret"
     }
 });
-export const { output: freyr, freyrLayer1, freyrLayer2 } = freyr.finish();
+export const { output: freyr, freyrLayer1, freyrLayer2 } = freyrBuilder.finish();
 
 const tyrBuilder = new LayeredBoss("Tyr", "celestial", 9, "#D78DCA", "baseTrapTurret", 6.5, 5.5);
 tyrBuilder.addLayer({
@@ -324,7 +324,7 @@ tyrBuilder.addLayer({
         TYPE: "musketTurret"
     }
 });
-export const { output: tyr, tyrLayer1, tyrLayer2 } = tyr.finish();
+export const { output: tyr, tyrLayer1, tyrLayer2 } = tyrBuilder.finish();
 
 const hjordisBuilder = new LayeredBoss("Hjordis", "celestial", 9, "#988AC7", "baseTrapTurret", 6.5, 5.5); // renamed from "Gersemi"
 hjordisBuilder.addLayer({
@@ -339,7 +339,7 @@ hjordisBuilder.addLayer({
         TYPE: "constructorTurret"
     }
 });
-export const { output: hjordis, hjordisLayer1, hjordisLayer2 } = hjordis.finish();
+export const { output: hjordis, hjordisLayer1, hjordisLayer2 } = hjordisBuilder.finish();
 
 const vorBuilder = new LayeredBoss("Vor", "celestial", 9, "#C5D07A", "baseTrapTurret", 6.5, 5.5);
 vorBuilder.addLayer({
@@ -354,7 +354,7 @@ vorBuilder.addLayer({
         TYPE: "builderTurret"
     }
 });
-export const { output: vor, vorLayer1, vorLayer2 } = vor.finish();
+export const { output: vor, vorLayer1, vorLayer2 } = vorBuilder.finish();
 
 const alcisBuilder = new LayeredBoss("Alcis", "celestial", 9, "#E99965", "baseTrapTurret", 6.5, 5.5);
 alcisBuilder.addLayer({
@@ -369,7 +369,7 @@ alcisBuilder.addLayer({
         TYPE: "spreadshotTurret"
     }
 });
-export const { output: alcis, alcisLayer1, alcisLayer2 } = alcis.finish();
+export const { output: alcis, alcisLayer1, alcisLayer2 } = alcisBuilder.finish();
 
 const baldrBuilder = new LayeredBoss("Baldr", "celestial", 9, "#EFBC69", "baseTrapTurret", 6.5, 5.5);
 baldrBuilder.addLayer({
@@ -384,7 +384,7 @@ baldrBuilder.addLayer({
         TYPE: "rangerTurret"
     }
 });
-export const { output: baldr, baldrLayer1, baldrLayer2 } = baldr.finish();
+export const { output: baldr, baldrLayer1, baldrLayer2 } = baldrBuilder.finish();
 
 const dellingrBuilder = new LayeredBoss("Dellingr", "celestial", 9, "#BE82D1", "baseTrapTurret", 6.5, 5.5);
 dellingrBuilder.addLayer({
@@ -399,7 +399,7 @@ dellingrBuilder.addLayer({
         TYPE: "pentaShotTurret"
     }
 });
-export const { output: dellingr, dellingrLayer1, dellingrLayer2 } = dellingr.finish();
+export const { output: dellingr, dellingrLayer1, dellingrLayer2 } = dellingrBuilder.finish();
 
 const ullrBuilder = new LayeredBoss("Ullr", "celestial", 9, "#CB4969", "baseTrapTurret", 6.5, 5.5);
 ullrBuilder.addLayer({
@@ -414,7 +414,7 @@ ullrBuilder.addLayer({
         TYPE: "dualTurret"
     }
 });
-export const { output: ullr, ullrLayer1, ullrLayer2 } = ullr.finish();
+export const { output: ullr, ullrLayer1, ullrLayer2 } = ullrBuilder.finish();
 
 const isisBuilder = new LayeredBoss("Isis", "celestial", 9, "#C78795", "baseTrapTurret", 6.5, 5.5);
 isisBuilder.addLayer({
@@ -429,7 +429,7 @@ isisBuilder.addLayer({
         TYPE: "predatorTurret"
     }
 });
-export const { output: isis, isisLayer1, isisLayer2 } = isis.finish();
+export const { output: isis, isisLayer1, isisLayer2 } = isisBuilder.finish();
 
 const nephthysBuilder = new LayeredBoss("Nephthys", "celestial", 9, "#679DB4", "baseTrapTurret", 6.5, 5.5);
 nephthysBuilder.addLayer({
@@ -449,7 +449,7 @@ nephthysBuilder.addLayer({
         TYPE: "rangerTurret"
     }
 });
-export const { output: nephthys, nephthysLayer1, nephthysLayer2 } = nephthys.finish();
+export const { output: nephthys, nephthysLayer1, nephthysLayer2 } = nephthysBuilder.finish();
 
 const osirisBuilder = new LayeredBoss("Osiris", "celestial", 9, "#A3BF42", "baseTrapTurret", 6.5, 5.5);
 osirisBuilder.addLayer({
@@ -464,7 +464,7 @@ osirisBuilder.addLayer({
         TYPE: "beekeeperTurret"
     }
 });
-export const { output: osiris, osirisLayer1, osirisLayer2 } = osiris.finish();
+export const { output: osiris, osirisLayer1, osirisLayer2 } = osirisBuilder.finish();
 
 const horusBuilder = new LayeredBoss("Horus", "celestial", 9, "#8BA867", "baseTrapTurret", 6.5, 5.5);
 horusBuilder.addLayer({
@@ -479,7 +479,7 @@ horusBuilder.addLayer({
         TYPE: ["basicTurret", { INDEPENDENT: true, GUN_STAT_SCALE: { health: 1.8, damage: 1.3 } }]
     }
 });
-export const { output: horus, horusLayer1, horusLayer2 } = horus.finish();
+export const { output: horus, horusLayer1, horusLayer2 } = horusBuilder.finish();
 
 const anubisBuilder = new LayeredBoss("Anubis", "celestial", 9, "#D66950", "baseTrapTurret", 6.5, 5.5);
 anubisBuilder.addLayer({
@@ -494,7 +494,7 @@ anubisBuilder.addLayer({
         TYPE: "annihilatorTurret"
     }
 });
-export const { output: anubis, anubisLayer1, anubisLayer2 } = anubis.finish();
+export const { output: anubis, anubisLayer1, anubisLayer2 } = anubisBuilder.finish();
 
 const khonsuBuilder = new LayeredBoss("Khonsu", "celestial", 9, "#D36F90", "baseTrapTurret", 6.5, 5.5);
 khonsuBuilder.addLayer({
@@ -509,7 +509,7 @@ khonsuBuilder.addLayer({
         TYPE: "mortarTurret"
     }
 });
-export const { output: khonsu, khonsuLayer1, khonsuLayer2 } = khonsu.finish();
+export const { output: khonsu, khonsuLayer1, khonsuLayer2 } = khonsuBuilder.finish();
 
 const ptahBuilder = new LayeredBoss("Ptah", "celestial", 9, "#69A1C9", "baseTrapTurret", 6.5, 5.5);
 ptahBuilder.addLayer({
@@ -524,7 +524,7 @@ ptahBuilder.addLayer({
         TYPE: "focalTurret"
     }
 });
-export const { output: ptah, ptahLayer1, ptahLayer2 } = ptah.finish();
+export const { output: ptah, ptahLayer1, ptahLayer2 } = ptahBuilder.finish();
 
 // Rogue Celestials
 const juliusBuilder = new LayeredBoss("Julius", "rogueCelestial", 9, "darkGrey", "baseTrapTurret", 6.5, 5.5); // ??? / Charon
@@ -540,7 +540,7 @@ juliusBuilder.addLayer({
         TYPE: [setTurretProjectileRecoil("launcherTurret", 0.82), { GUN_STAT_SCALE: { health: 1.3, damage: 1.3, maxSpeed: 0.82 } }]
     }
 }, true, 6);
-export const { output: julius, juliusLayer1, juliusLayer2 } = julius.finish();
+export const { output: julius, juliusLayer1, juliusLayer2 } = juliusBuilder.finish();
 
 const genghisBuilder = new LayeredBoss("Genghis", "rogueCelestial", 9, "darkGrey", "baseTrapTurret", 6.5, 5.5); // Tyr
 genghisBuilder.addLayer({
@@ -555,7 +555,7 @@ genghisBuilder.addLayer({
         TYPE: ["auto4gun", { GUN_STAT_SCALE: { speed: 1.2, maxSpeed: 0.85, health: 1.15, damage: 1.2, resist: 1.2 } }]
     }
 }, true, 6);
-export const { output: genghis, genghisLayer1, genghisLayer2 } = genghis.finish();
+export const { output: genghis, genghisLayer1, genghisLayer2 } = genghisBuilder.finish();
 
 const napoleonBuilder = new LayeredBoss("Napoleon", "rogueCelestial", 9, "darkGrey", "baseTrapTurret", 6.5, 5.5); // Fiolnir
 napoleonBuilder.addLayer({
@@ -570,4 +570,4 @@ napoleonBuilder.addLayer({
         TYPE: "napoleonUpperTurret"
     }
 }, true, 6);
-export const { output: napoleon, napoleonLayer1, napoleonLayer2 } = napoleon.finish();
+export const { output: napoleon, napoleonLayer1, napoleonLayer2 } = napoleonBuilder.finish();

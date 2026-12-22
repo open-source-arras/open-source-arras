@@ -1,8 +1,8 @@
 import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "../facilitators.js";
 import { base, dfltskl, smshskl, statnames } from "../constants.js";
 import * as g from "../gunvals.js";
-import { clamp } from "../../util.js";
-import { Config, entities } from "../../../loaders/global.js";
+import { clamp } from "#utils";
+import { Config, entities } from "#globals";
 
 // Set the below variable to true to enable the flat ball from arras.io.
 const classic_ball = false;
@@ -813,4 +813,39 @@ export const selectionOrb = {
 export const tagMode = {
     SHAPE: "",
     LABEL: "Players"
+};
+
+// here to prevent circular dependencies
+export const tinyMinion = {
+    PARENT: "minion",
+    LABEL: "Swarm Minion",
+    REFERENCE_KEY: "tinyMinion",
+    ACCEPTS_SCORE: false,
+    SHAPE: 0,
+    MOTION_TYPE: "swarm",
+    CRAVES_ATTENTION: true,
+    BODY: {
+        ACCELERATION: 3,
+        PENETRATION: 1.5,
+        HEALTH: 0.35 * 0.5,
+        DAMAGE: 2.25,
+        RESIST: 1.6,
+        RANGE: 300,
+        DENSITY: 12,
+        PUSHABILITY: 0.5,
+        FOV: 1.5
+    },
+    AI: { BLIND: true },
+    GUNS: [
+        {
+            POSITION: [17, 9, 1, 0, 0, 0, 0],
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.lowPower]),
+                WAIT_TO_CYCLE: true,
+                TYPE: "bullet"
+            }
+        }
+    ],
+    DIE_AT_RANGE: true,
+    BUFF_VS_FOOD: true
 };

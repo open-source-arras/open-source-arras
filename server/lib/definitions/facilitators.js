@@ -4,7 +4,6 @@ import { Config } from "../../loaders/global.js";
 import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./constants.js";
 import * as g from "./gunvals.js";
 import * as generics from "./groups/generics.js";
-import * as projectiles from "./groups/projectiles.js";
 
 /** structuredClone wrapper that removes upgrade tiers and fixes some references to other types */
 export function dereference(type) {
@@ -734,7 +733,7 @@ export function makeDrive(type, name = -1, projectile = generics.drone, options 
 
     const output = dereference(type);
 
-    const hat = projectile === generics.swarm || projectile === projectiles.tinyMinion || options.forceTriangleHat ? {
+    const hat = projectile === generics.swarm || projectile === generics.tinyMinion || options.forceTriangleHat ? {
         TYPE: ["triangleHat", { COLOR: "grey" }],
         POSITION: {
             SIZE: 8,
@@ -1127,7 +1126,7 @@ export function makeStorm(type, name = -1, projectile = generics.drone) {
 
     const output = dereference(type);
 
-    const hat = projectile === projectiles.swarm || projectile === projectiles.tinyMinion ? {
+    const hat = projectile === generics.swarm || projectile === generics.tinyMinion ? {
         TYPE: ["triangleHat", { COLOR: "grey" }], // use base triangleHat as placeholder for now
         POSITION: {
             SIZE: 8,
@@ -2047,7 +2046,7 @@ export function makePolychoron(info) {
 // Boss Generators
 export class LayeredBoss {
     constructor(NAME, PARENT = "celestial", SHAPE = 9, COLOR = "teal", trapTurretType = "baseTrapTurret", trapTurretSize = 6.5, layerScale = 5, noSizeAn = false, BODY, SIZE, VALUE) {
-        const PascalCase = NAME.replaceAll(/[- ]/, "");
+        const PascalCase = NAME.replaceAll(/[- ]/g, "");
         this.identifier = PascalCase.charAt(0).toLowerCase() + PascalCase.slice(1);
         this.layerID = 0;
         this.definitions = {

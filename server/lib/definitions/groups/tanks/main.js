@@ -3,7 +3,8 @@ import { base, smshskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 import * as turrets from "../turrets.js";
-import { Config, key } from "../../../../loaders/global.js";
+import { Config } from "../../../../loaders/global.js";
+import { key } from "#utils";
 
 // Basic Tank
 export const basic = {

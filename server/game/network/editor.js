@@ -1,6 +1,6 @@
 import { inspect } from "util";
 import { runInNewContext } from "vm";
-import { entities, Config, definitionIndexMap, mockupData, mockupMap, loadAllMockups, definitionMap } from "../../loaders/global.js";
+import { entities, Config, definitionIndexMap, mockupData, mockupMap, loadAllMockups, definitionMap, clearDefinitions } from "#globals";
 import { gameManager } from "../../game.js";
 
 function isLegalName(str) {
@@ -138,8 +138,7 @@ export class Editor {
                     const definitions = runInNewContext(code, context);
 
                     gameManager.gameHandler.stop();
-                    definitionIndexMap.clear();
-                    definitionMap.clear();
+                    clearDefinitions();
 
                     for (const [key, value] of Object.entries(definitions)) {
                         definitionMap.set(key, value);

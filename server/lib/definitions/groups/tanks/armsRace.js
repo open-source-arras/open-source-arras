@@ -1,6 +1,6 @@
 import { combineStats, removeUpgrades, makeAuto, makeBattle, makeBird, makeCap, makeDrive, makeFlank, makeFore, makeGuard, makeGunner, makeOver, makeRadialAuto, makeStorm, makeVortex, weaponArray, weaponMirror, weaponStack } from "../../facilitators.js";
 import { base, statnames } from "../../constants.js";
-import { Config, key } from "../../../../loaders/global.js";
+import { Config } from "#globals";
 import { makeBomber, makeDope } from "../../facilitators.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
@@ -9,6 +9,7 @@ import * as retrograde from "../../groups/tanks/retrograde.js";
 import * as generics from "../../groups/generics.js";
 import * as projectiles from "../../groups/projectiles.js";
 import * as turrets from "../../groups/turrets.js";
+import { key } from "#utils";
 
 // Set the below variable to true to enable tanks that would otherwise be inaccessible in Arms Race.
 // This will also enable the Better Arms Race addon if it is present.

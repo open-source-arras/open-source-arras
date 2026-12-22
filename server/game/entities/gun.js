@@ -4,11 +4,12 @@ import { Color } from "../../miscFiles/color.js";
 import { Skill } from "./skills.js";
 import { Entity } from "./entity.js";
 import { Config, definitionMap, ensureIsClass } from "../../loaders/global.js";
-import { flattenDefinition, getDistance, time } from "../../lib/util.js";
+import { getDistance, time } from "../../lib/util.js";
 import { gauss } from "../../lib/random.js";
 import { BulletEntity } from "./bulletEntity.js";
 import { gameManager } from "../../game.js";
 import { PACKETS } from "../../lib/fasttalk.js";
+import { DefinitionCombiner } from "../../lib/definitions/combined.js";
 
 export class Gun extends EventEmitter {
     constructor(body, info) {
@@ -167,7 +168,7 @@ export class Gun extends EventEmitter {
         const flattenedType = { BODY: {} };
         for (let type of this.bulletType) {
             type = ensureIsClass(type);
-            flattenDefinition(flattenedType, type);
+            DefinitionCombiner.flattenDefinition(flattenedType, type);
         }
         for (const e of this.bulletType) {
             const Tonk = ensureIsClass(e);

@@ -716,39 +716,6 @@ export const minion = {
         }
     ]
 };
-export const tinyMinion = {
-    PARENT: "minion",
-    LABEL: "Swarm Minion",
-    REFERENCE_KEY: "tinyMinion",
-    ACCEPTS_SCORE: false,
-    SHAPE: 0,
-    MOTION_TYPE: "swarm",
-    CRAVES_ATTENTION: true,
-    BODY: {
-        ACCELERATION: 3,
-        PENETRATION: 1.5,
-        HEALTH: 0.35 * 0.5,
-        DAMAGE: 2.25,
-        RESIST: 1.6,
-        RANGE: 300,
-        DENSITY: 12,
-        PUSHABILITY: 0.5,
-        FOV: 1.5
-    },
-    AI: { BLIND: true },
-    GUNS: [
-        {
-            POSITION: [17, 9, 1, 0, 0, 0, 0],
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minionGun, g.lowPower]),
-                WAIT_TO_CYCLE: true,
-                TYPE: "bullet"
-            }
-        }
-    ],
-    DIE_AT_RANGE: true,
-    BUFF_VS_FOOD: true
-};
 export const megaMinion = {
     PARENT: "minion",
     LABEL: "Mega Minion",
