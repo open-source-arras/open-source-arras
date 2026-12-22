@@ -721,6 +721,10 @@ class Canvas {
                 if (optionsMenu_toggleBox !== -1) {
                     let box = global[global.optionsMenu_Anim.storageName[global.optionsMenu_Anim.activeTab]][optionsMenu_toggleBox];
                     if (box.placeholder) break;
+                    if (box.type === "reset") {
+                        box.trigger();
+                        break;
+                    }
                     if (box.type === "checkbox") {
                         let doc = document.getElementById(box.id);
                         box.value = !box.value;
