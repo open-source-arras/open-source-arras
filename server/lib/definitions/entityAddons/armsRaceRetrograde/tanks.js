@@ -1,7 +1,6 @@
 import { combineStats, weaponMirror, attachTank, makeAuto, makeRadialAuto, makeBattle, makeCap, makeDrive, makeFlank, makeFore, makeGunner, makeOver } from "../../facilitators.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
-import { label_correction } from "../../groups/tanks/retrograde.js";
 import * as turretsARRG from "./turrets.js";
 import { Config } from "../../../../loaders/global.js";
 import * as tanks from "../../groups/tanks/main.js";
@@ -270,8 +269,9 @@ export const winder = {
 };
 export const coaxialGun = makeGunner(chainGun, "Coaxial Gun");
 
-// Existing Upgrade Management
-if (label_correction) {
+// detecting if label_correction in retrograde.js
+// TODO: use a convar instead
+if (retrograde.triBlaster.LABEL === "Bent Blaster") {
     machineQuadruple.LABEL = "Quad Machine";
     overmachineFlank.LABEL = "Overdouble Machine";
 };

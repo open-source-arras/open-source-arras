@@ -7,6 +7,7 @@ import { ensureIsClass } from "#globals";
 import { base } from "../../constants.js";
 import { makeMenu } from "../../facilitators.js";
 import { menu_addons } from "../../groups/tanks/menus.js";
+import { basic } from "../../groups/tanks/main.js";
 
 // This addon is enabled by default.
 // You can disable any addon by not making them end with ".js"
@@ -16,17 +17,19 @@ const GUNS = [];
 const TURRETS = [];
 
 const alreadySeen = [];
-let next = ["basic"];
+let next = [basic];
 
 // We don't loop infinitely, because that's a bad idea if someone makes a circular upgrade path.
 // Also, RECURSION BAD. RECURSION BAD. RECURSION BAD. RECURSION BAD. RECURSION BAD. RECURSION BAD.
-let limit = 1000;
+let limit = 1; //1000;
 while (next.length && limit--) {
     const current = next;
     next = [];
     for (let i = 0; i < current.length; i++) {
 
         // Handle string definition references
+        // TODO: figure out how to do something different here
+        // since the tanks dont exist yet
         const now = ensureIsClass(current[i]);
 
         // Handles tanks with multiple ways to upgrade to them, like Overgunner.

@@ -3,6 +3,7 @@ import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 import * as tanks from "../../groups/tanks/main.js";
+import * as turrets from "../../groups/turrets.js";
 
 export const terrestrial = {
     PARENT: "miniboss",
@@ -112,7 +113,7 @@ erisBuilder.addLayer({
 erisBuilder.addLayer({
     turret: {
         POSITION: [10, 8.5, 0, null, 160, 0],
-        TYPE: [setTurretProjectileRecoil(tanks.rocketeerTurret, 0.43), { INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.43 } }]
+        TYPE: [setTurretProjectileRecoil(turrets.rocketeerTurret, 0.43), { INDEPENDENT: true, GUN_STAT_SCALE: { maxSpeed: 0.43 } }]
     }
 }, true, 6.5);
 export const { output: eris, erisLayer1, erisLayer2 } = erisBuilder.finish();
