@@ -2,7 +2,6 @@ import { combineStats, makeAuto, makeTurret, weaponArray, weaponMirror, skillSet
 import { base } from "../constants.js";
 import * as g from "../gunvals.js";
 import * as preset from "../presets.js";
-import * as hats from "./hats.js";
 import * as food from "./food.js";
 import * as generics from "./generics.js";
 
@@ -794,7 +793,16 @@ export const stormAutoTurret = {
     SHAPE: 4,
     GUNS: [
         ...autoTurret.GUNS,
-        ...hats.stormHat.GUNS
+        //...stormHat.GUNS
+        ...weaponMirror({
+            POSITION: {
+                LENGTH: 9,
+                WIDTH: 8.2,
+                ASPECT: 0.6,
+                X: 5,
+                ANGLE: 90
+            }
+        })
     ]
 };
 export const droneAutoTurret = makeTurret({

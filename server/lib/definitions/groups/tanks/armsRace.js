@@ -11,6 +11,58 @@ import * as projectiles from "../../groups/projectiles.js";
 import * as turrets from "../../groups/turrets.js";
 import { key } from "#utils";
 
+
+export const makeAutoPresets = {
+    mega: {
+        type: turrets.megaAutoTurret, size: 12
+    },
+    ultra: {
+        type: turrets.ultraAutoTurret, size: 14
+    },
+    triple: {
+        size: 6.5, x: 5.2, angle: 0, total: 3
+    },
+    tripleMega: {
+        type: turrets.megaAutoTurret, size: 7.5, x: 5.5, angle: 0, total: 3
+    },
+    tripleUltra: {
+        type: turrets.ultraAutoTurret, size: 8.5, x: 5.8, angle: 0, total: 3
+    },
+    penta: {
+        size: 5.2, x: 6.5, angle: 0, total: 5
+    },
+    pentaMega: {
+        type: turrets.megaAutoTurret, size: 5.7, x: 6.9, angle: 0, total: 5
+    },
+    pentaUltra: {
+        type: turrets.ultraAutoTurret, size: 6.2, x: 7.3, angle: 0, total: 5
+    },
+    hepta: {
+        size: 4, x: 6.5, angle: 0, total: 7
+    },
+    heptaMega: {
+        type: turrets.megaAutoTurret, size: 4.25, x: 7, angle: 0, total: 7
+    },
+    heptaUltra: {
+        type: turrets.ultraAutoTurret, size: 4.5, x: 7.5, angle: 0, total: 7
+    },
+    drive: {
+        type: turrets.driveAutoTurret, clearTurrets: true, size: 9
+    },
+    driveMega: {
+        type: turrets.driveMegaAutoTurret, clearTurrets: true, size: 11
+    },
+    driveTriple: {
+        type: turrets.driveAutoTurret, clearTurrets: true, size: 6.5, x: 5.2, angle: 0, total: 3
+    },
+    storm: {
+        type: turrets.stormAutoTurret, clearTurrets: true, size: 9
+    },
+    swarmdrive: {
+        type: turrets.swarmdriveAutoTurret, clearTurrets: true, size: 8
+    }
+};
+
 // Set the below variable to true to enable tanks that would otherwise be inaccessible in Arms Race.
 // This will also enable the Better Arms Race addon if it is present.
 const enable_missing_tanks = true;
@@ -288,108 +340,108 @@ export const minigunAspected = {
 
 // Tier 3 (Level 45)
 export const autoArtillery = makeAuto(tanks.artillery);
-export const megaAutoArtillery = makeAuto(tanks.artillery, "Mega Auto-Artillery", preset.makeAuto.mega);
-export const tripleAutoArtillery = makeAuto(tanks.artillery, "Triple Auto-Artillery", preset.makeAuto.triple);
+export const megaAutoArtillery = makeAuto(tanks.artillery, "Mega Auto-Artillery", makeAutoPresets.mega);
+export const tripleAutoArtillery = makeAuto(tanks.artillery, "Triple Auto-Artillery", makeAutoPresets.triple);
 autoArtillery.UPGRADES_TIER_4 = ["megaAutoArtillery", "tripleAutoArtillery"];
 export const autoAssassin = makeAuto(tanks.assassin);
-export const megaAutoAssassin = makeAuto(tanks.assassin, "Mega Auto-Assassin", preset.makeAuto.mega);
-export const tripleAutoAssassin = makeAuto(tanks.assassin, "Triple Auto-Assassin", preset.makeAuto.triple);
+export const megaAutoAssassin = makeAuto(tanks.assassin, "Mega Auto-Assassin", makeAutoPresets.mega);
+export const tripleAutoAssassin = makeAuto(tanks.assassin, "Triple Auto-Assassin", makeAutoPresets.triple);
 autoAssassin.UPGRADES_TIER_4 = ["megaAutoAssassin", "tripleAutoAssassin"];
 export const autoAuto3 = makeAuto(tanks.auto3);
-export const megaAutoAuto3 = makeAuto(tanks.auto3, "Mega Auto-Auto3", preset.makeAuto.mega);
-export const tripleAutoAuto3 = makeAuto(tanks.auto3, "Triple Auto-Auto3", preset.makeAuto.triple);
+export const megaAutoAuto3 = makeAuto(tanks.auto3, "Mega Auto-Auto3", makeAutoPresets.mega);
+export const tripleAutoAuto3 = makeAuto(tanks.auto3, "Triple Auto-Auto3", makeAutoPresets.triple);
 autoAuto3.UPGRADES_TIER_4 = ["megaAutoAuto3", "tripleAutoAuto3"];
 export const autoBuilder = makeAuto(tanks.builder);
-export const megaAutoBuilder = makeAuto(tanks.builder, "Mega Auto-Builder", preset.makeAuto.mega);
-export const tripleAutoBuilder = makeAuto(tanks.builder, "Triple Auto-Builder", preset.makeAuto.triple);
+export const megaAutoBuilder = makeAuto(tanks.builder, "Mega Auto-Builder", makeAutoPresets.mega);
+export const tripleAutoBuilder = makeAuto(tanks.builder, "Triple Auto-Builder", makeAutoPresets.triple);
 autoBuilder.UPGRADES_TIER_4 = ["megaAutoBuilder", "tripleAutoBuilder"];
 export const autoCruiser = makeAuto(tanks.cruiser);
-export const megaAutoCruiser = makeAuto(tanks.cruiser, "Mega Auto-Cruiser", preset.makeAuto.mega);
-export const tripleAutoCruiser = makeAuto(tanks.cruiser, "Triple Auto-Cruiser", preset.makeAuto.triple);
+export const megaAutoCruiser = makeAuto(tanks.cruiser, "Mega Auto-Cruiser", makeAutoPresets.mega);
+export const tripleAutoCruiser = makeAuto(tanks.cruiser, "Triple Auto-Cruiser", makeAutoPresets.triple);
 autoCruiser.UPGRADES_TIER_4 = ["megaAutoCruiser", "tripleAutoCruiser"];
 export const autoDestroyer = makeAuto(tanks.destroyer);
-export const megaAutoDestroyer = makeAuto(tanks.destroyer, "Mega Auto-Destroyer", preset.makeAuto.mega);
-export const tripleAutoDestroyer = makeAuto(tanks.destroyer, "Triple Auto-Destroyer", preset.makeAuto.triple);
+export const megaAutoDestroyer = makeAuto(tanks.destroyer, "Mega Auto-Destroyer", makeAutoPresets.mega);
+export const tripleAutoDestroyer = makeAuto(tanks.destroyer, "Triple Auto-Destroyer", makeAutoPresets.triple);
 autoDestroyer.UPGRADES_TIER_4 = ["megaAutoDestroyer", "tripleAutoDestroyer"];
 export const autoDiesel = makeAuto(diesel);
-export const megaAutoDiesel = makeAuto(diesel, "Mega Auto-Diesel", preset.makeAuto.mega);
-export const tripleAutoDiesel = makeAuto(diesel, "Triple Auto-Diesel", preset.makeAuto.triple);
+export const megaAutoDiesel = makeAuto(diesel, "Mega Auto-Diesel", makeAutoPresets.mega);
+export const tripleAutoDiesel = makeAuto(diesel, "Triple Auto-Diesel", makeAutoPresets.triple);
 autoDiesel.UPGRADES_TIER_4 = ["megaAutoDiesel", "tripleAutoDiesel"];
 export const autoDoper = makeAuto(doper);
-export const megaAutoDoper = makeAuto(doper, "Mega Auto-Doper", preset.makeAuto.mega);
-export const tripleAutoDoper = makeAuto(doper, "Triple Auto-Doper", preset.makeAuto.triple);
+export const megaAutoDoper = makeAuto(doper, "Mega Auto-Doper", makeAutoPresets.mega);
+export const tripleAutoDoper = makeAuto(doper, "Triple Auto-Doper", makeAutoPresets.triple);
 autoDoper.UPGRADES_TIER_4 = ["megaAutoDoper", "tripleAutoDoper"];
 export const autoGunner = makeAuto(tanks.gunner);
-export const megaAutoGunner = makeAuto(tanks.gunner, "Mega Auto-Gunner", preset.makeAuto.mega);
-export const tripleAutoGunner = makeAuto(tanks.gunner, "Triple Auto-Gunner", preset.makeAuto.triple);
+export const megaAutoGunner = makeAuto(tanks.gunner, "Mega Auto-Gunner", makeAutoPresets.mega);
+export const tripleAutoGunner = makeAuto(tanks.gunner, "Triple Auto-Gunner", makeAutoPresets.triple);
 autoGunner.UPGRADES_TIER_4 = ["megaAutoGunner", "tripleAutoGunner"];
 export const autoHexaTank = makeAuto(tanks.hexaTank);
-export const megaAutoHexaTank = makeAuto(tanks.hexaTank, "Mega Auto-Hexa Tank", preset.makeAuto.mega);
-export const tripleAutoHexaTank = makeAuto(tanks.hexaTank, "Triple Auto-Hexa Tank", preset.makeAuto.triple);
+export const megaAutoHexaTank = makeAuto(tanks.hexaTank, "Mega Auto-Hexa Tank", makeAutoPresets.mega);
+export const tripleAutoHexaTank = makeAuto(tanks.hexaTank, "Triple Auto-Hexa Tank", makeAutoPresets.triple);
 autoHexaTank.UPGRADES_TIER_4 = ["megaAutoHexaTank", "tripleAutoHexaTank"];
 export const autoHoncho = makeAuto(honcho);
-export const megaAutoHoncho = makeAuto(honcho, "Mega Auto-Honcho", preset.makeAuto.mega);
-export const tripleAutoHoncho = makeAuto(honcho, "Triple Auto-Honcho", preset.makeAuto.triple);
+export const megaAutoHoncho = makeAuto(honcho, "Mega Auto-Honcho", makeAutoPresets.mega);
+export const tripleAutoHoncho = makeAuto(honcho, "Triple Auto-Honcho", makeAutoPresets.triple);
 autoHoncho.UPGRADES_TIER_4 = ["megaAutoHoncho", "tripleAutoHoncho"];
 export const autoHunter = makeAuto(tanks.hunter);
-export const megaAutoHunter = makeAuto(tanks.hunter, "Mega Auto-Hunter", preset.makeAuto.mega);
-export const tripleAutoHunter = makeAuto(tanks.hunter, "Triple Auto-Hunter", preset.makeAuto.triple);
+export const megaAutoHunter = makeAuto(tanks.hunter, "Mega Auto-Hunter", makeAutoPresets.mega);
+export const tripleAutoHunter = makeAuto(tanks.hunter, "Triple Auto-Hunter", makeAutoPresets.triple);
 autoHunter.UPGRADES_TIER_4 = ["megaAutoHunter", "tripleAutoHunter"];
 export const autoLauncher = makeAuto(tanks.launcher);
-export const megaAutoLauncher = makeAuto(tanks.launcher, "Mega Auto-Launcher", preset.makeAuto.mega);
-export const tripleAutoLauncher = makeAuto(tanks.launcher, "Triple Auto-Launcher", preset.makeAuto.triple);
+export const megaAutoLauncher = makeAuto(tanks.launcher, "Mega Auto-Launcher", makeAutoPresets.mega);
+export const tripleAutoLauncher = makeAuto(tanks.launcher, "Triple Auto-Launcher", makeAutoPresets.triple);
 autoLauncher.UPGRADES_TIER_4 = ["megaAutoLauncher", "tripleAutoLauncher"];
 export const autoMachineTrapper = makeAuto(machineTrapper);
-export const megaAutoMachineTrapper = makeAuto(machineTrapper, "Mega Auto-Machine Trapper", preset.makeAuto.mega);
-export const tripleAutoMachineTrapper = makeAuto(machineTrapper, "Triple Auto-Machine Trapper", preset.makeAuto.triple);
+export const megaAutoMachineTrapper = makeAuto(machineTrapper, "Mega Auto-Machine Trapper", makeAutoPresets.mega);
+export const tripleAutoMachineTrapper = makeAuto(machineTrapper, "Triple Auto-Machine Trapper", makeAutoPresets.triple);
 autoMachineTrapper.UPGRADES_TIER_4 = ["megaAutoMachineTrapper", "tripleAutoMachineTrapper"];
 export const autoMech = makeAuto(mech);
-export const megaAutoMech = makeAuto(mech, "Mega Auto-Mech", preset.makeAuto.mega);
-export const tripleAutoMech = makeAuto(mech, "Triple Auto-Mech", preset.makeAuto.triple);
+export const megaAutoMech = makeAuto(mech, "Mega Auto-Mech", makeAutoPresets.mega);
+export const tripleAutoMech = makeAuto(mech, "Triple Auto-Mech", makeAutoPresets.triple);
 autoMech.UPGRADES_TIER_4 = ["megaAutoMech", "tripleAutoMech"];
 export const autoMinigun = makeAuto(tanks.minigun);
-export const megaAutoMinigun = makeAuto(tanks.minigun, "Mega Auto-Minigun", preset.makeAuto.mega);
-export const tripleAutoMinigun = makeAuto(tanks.minigun, "Triple Auto-Minigun", preset.makeAuto.triple);
+export const megaAutoMinigun = makeAuto(tanks.minigun, "Mega Auto-Minigun", makeAutoPresets.mega);
+export const tripleAutoMinigun = makeAuto(tanks.minigun, "Triple Auto-Minigun", makeAutoPresets.triple);
 autoMinigun.UPGRADES_TIER_4 = ["megaAutoMinigun", "tripleAutoMinigun"];
 export const autoOverseer = makeAuto(tanks.overseer);
-export const megaAutoOverseer = makeAuto(tanks.overseer, "Mega Auto-Overseer", preset.makeAuto.mega);
-export const tripleAutoOverseer = makeAuto(tanks.overseer, "Triple Auto-Overseer", preset.makeAuto.triple);
+export const megaAutoOverseer = makeAuto(tanks.overseer, "Mega Auto-Overseer", makeAutoPresets.mega);
+export const tripleAutoOverseer = makeAuto(tanks.overseer, "Triple Auto-Overseer", makeAutoPresets.triple);
 autoOverseer.UPGRADES_TIER_4 = ["megaAutoOverseer", "tripleAutoOverseer"];
 export const autoPen = makeAuto(pen);
-export const megaAutoPen = makeAuto(pen, "Mega Auto-Pen", preset.makeAuto.mega);
-export const tripleAutoPen = makeAuto(pen, "Triple Auto-Pen", preset.makeAuto.triple);
+export const megaAutoPen = makeAuto(pen, "Mega Auto-Pen", makeAutoPresets.mega);
+export const tripleAutoPen = makeAuto(pen, "Triple Auto-Pen", makeAutoPresets.triple);
 autoPen.UPGRADES_TIER_4 = ["megaAutoPen", "tripleAutoPen"];
 export const autoRifle = makeAuto(tanks.rifle);
-export const megaAutoRifle = makeAuto(tanks.rifle, "Mega Auto-Rifle", preset.makeAuto.mega);
-export const tripleAutoRifle = makeAuto(tanks.rifle, "Triple Auto-Rifle", preset.makeAuto.triple);
+export const megaAutoRifle = makeAuto(tanks.rifle, "Mega Auto-Rifle", makeAutoPresets.mega);
+export const tripleAutoRifle = makeAuto(tanks.rifle, "Triple Auto-Rifle", makeAutoPresets.triple);
 autoRifle.UPGRADES_TIER_4 = ["megaAutoRifle", "tripleAutoRifle"];
 export const autoSpawner = makeAuto(tanks.spawner);
-export const megaAutoSpawner = makeAuto(tanks.spawner, "Mega Auto-Spawner", preset.makeAuto.mega);
-export const tripleAutoSpawner = makeAuto(tanks.spawner, "Triple Auto-Spawner", preset.makeAuto.triple);
+export const megaAutoSpawner = makeAuto(tanks.spawner, "Mega Auto-Spawner", makeAutoPresets.mega);
+export const tripleAutoSpawner = makeAuto(tanks.spawner, "Triple Auto-Spawner", makeAutoPresets.triple);
 autoSpawner.UPGRADES_TIER_4 = ["megaAutoSpawner", "tripleAutoSpawner"];
 export const autoSprayer = makeAuto(tanks.sprayer);
-export const megaAutoSprayer = makeAuto(tanks.sprayer, "Mega Auto-Sprayer", preset.makeAuto.mega);
-export const tripleAutoSprayer = makeAuto(tanks.sprayer, "Triple Auto-Sprayer", preset.makeAuto.triple);
+export const megaAutoSprayer = makeAuto(tanks.sprayer, "Mega Auto-Sprayer", makeAutoPresets.mega);
+export const tripleAutoSprayer = makeAuto(tanks.sprayer, "Triple Auto-Sprayer", makeAutoPresets.triple);
 autoSprayer.UPGRADES_TIER_4 = ["megaAutoSprayer", "tripleAutoSprayer"];
 export const autoTrapGuard = makeAuto(tanks.trapGuard);
-export const megaAutoTrapGuard = makeAuto(tanks.trapGuard, "Mega Auto-Trap Guard", preset.makeAuto.mega);
-export const tripleAutoTrapGuard = makeAuto(tanks.trapGuard, "Triple Auto-Trap Guard", preset.makeAuto.triple);
+export const megaAutoTrapGuard = makeAuto(tanks.trapGuard, "Mega Auto-Trap Guard", makeAutoPresets.mega);
+export const tripleAutoTrapGuard = makeAuto(tanks.trapGuard, "Triple Auto-Trap Guard", makeAutoPresets.triple);
 autoTrapGuard.UPGRADES_TIER_4 = ["megaAutoTrapGuard", "tripleAutoTrapGuard"];
 export const autoTriAngle = makeAuto(tanks.triAngle);
-export const megaAutoTriAngle = makeAuto(tanks.triAngle, "Mega Auto-Tri Angle", preset.makeAuto.mega);
-export const tripleAutoTriAngle = makeAuto(tanks.triAngle, "Triple Auto-Tri Angle", preset.makeAuto.triple);
+export const megaAutoTriAngle = makeAuto(tanks.triAngle, "Mega Auto-Tri Angle", makeAutoPresets.mega);
+export const tripleAutoTriAngle = makeAuto(tanks.triAngle, "Triple Auto-Tri Angle", makeAutoPresets.triple);
 autoTriAngle.UPGRADES_TIER_4 = ["megaAutoTriAngle", "tripleAutoTriAngle"];
 export const autoTripleShot = makeAuto(tanks.tripleShot);
-export const megaAutoTripleShot = makeAuto(tanks.tripleShot, "Mega Auto-Triple Shot", preset.makeAuto.mega);
-export const tripleAutoTripleShot = makeAuto(tanks.tripleShot, "Triple Auto-Triple Shot", preset.makeAuto.triple);
+export const megaAutoTripleShot = makeAuto(tanks.tripleShot, "Mega Auto-Triple Shot", makeAutoPresets.mega);
+export const tripleAutoTripleShot = makeAuto(tanks.tripleShot, "Triple Auto-Triple Shot", makeAutoPresets.triple);
 autoTripleShot.UPGRADES_TIER_4 = ["megaAutoTripleShot", "tripleAutoTripleShot"];
 export const autoUnderseer = makeAuto(tanks.underseer);
-export const megaAutoUnderseer = makeAuto(tanks.underseer, "Mega Auto-Underseer", preset.makeAuto.mega);
-export const tripleAutoUnderseer = makeAuto(tanks.underseer, "Triple Auto-Underseer", preset.makeAuto.triple);
+export const megaAutoUnderseer = makeAuto(tanks.underseer, "Mega Auto-Underseer", makeAutoPresets.mega);
+export const tripleAutoUnderseer = makeAuto(tanks.underseer, "Triple Auto-Underseer", makeAutoPresets.triple);
 autoUnderseer.UPGRADES_TIER_4 = ["megaAutoUnderseer", "tripleAutoUnderseer"];
 export const autoWark = makeAuto(wark);
-export const megaAutoWark = makeAuto(wark, "Mega Auto-Wark", preset.makeAuto.mega);
-export const tripleAutoWark = makeAuto(wark, "Triple Auto-Wark", preset.makeAuto.triple);
+export const megaAutoWark = makeAuto(wark, "Mega Auto-Wark", makeAutoPresets.mega);
+export const tripleAutoWark = makeAuto(wark, "Triple Auto-Wark", makeAutoPresets.triple);
 autoWark.UPGRADES_TIER_4 = ["megaAutoWark", "tripleAutoWark"];
 
 export const { output: cruiserdrive, makeDriveProjectile: autoSwarm } = makeDrive(tanks.cruiser, "Cruiserdrive", generics.swarm);
@@ -535,7 +587,7 @@ export const ruppel = makeBird(minigunAspected, "Ruppel", { super: true });
 export const marabou = makeBird(minigunAspected, "Marabou", { bomber: true });
 export const shikra = makeBird(minigunAspected, "Shikra", { surfer: true });
 autoAuto3.UPGRADES_TIER_4.push(...["Auto5", "Mega3", "Auto4", "Banshee", "Sniper3", "Crowbar", "Combo"].map((x) => `auto${x}`));
-export const autoDirectordrive = makeAuto(directordrive, "Auto-Directordrive", preset.makeAuto.drive);
+export const autoDirectordrive = makeAuto(directordrive, "Auto-Directordrive", makeAutoPresets.drive);
 autoDirectordrive.UPGRADES_TIER_4 = [...["mega", "triple"].map((x) => `${x}AutoDirectordrive`), ...["Directorstorm", "Overdrive", "Cruiserdrive", "Underdrive", "Spawnerdrive", "Honchodrive", "Doperdrive"].map((x) => `auto${x}`)];
 autoDoper.UPGRADES_TIER_4.push(...["Brisker", "Dopeseer", "Mosey", "Overdose", "Issuer", "Junkie", "Doperdrive"].map((x) => `auto${x}`));
 autoHexaTank.UPGRADES_TIER_4.push(...["OctoTank", "Cyclone", "DeathStar", "Mingler", "Combo"].map((x) => `auto${x}`));
@@ -644,7 +696,7 @@ export const brisker = {
     LABEL: "Brisker",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: tanks.doper.BODY,
+    BODY: doper.BODY,
     GUNS: [
         {
             POSITION: {
@@ -1414,7 +1466,7 @@ export const junkie = {
     LABEL: "Junkie",
     DANGER: 7,
     STAT_NAMES: statnames.drone,
-    BODY: tanks.honcho.BODY,
+    BODY: honcho.BODY,
     GUNS: [
         {
             POSITION: {
@@ -2512,15 +2564,15 @@ export const alloy = {
         }
     }, 3)
 };
-export const autoCruiserdrive = makeAuto(tanks.cruiserdrive, "Auto-Cruiserdrive", preset.makeAuto.swarmdrive);
-export const autoDirectorstorm = makeAuto(tanks.directorstorm, "Auto-Directorstorm", preset.makeAuto.storm);
-export const autoDoperdrive = makeAuto(tanks.doperdrive, "Auto-Doperdrive", preset.makeAuto.drive);
-export const autoDoubleFlank = makeAuto(tanks.doubleFlankTwin, "Auto-Double Flank");
-export const autoHonchodrive = makeAuto(tanks.honchodrive, "Auto-Honchodrive", preset.makeAuto.drive);
-export const autoOverdrive = makeAuto(tanks.overdrive, "Auto-Overdrive", preset.makeAuto.drive);
-export const autoSpawnerdrive = makeAuto(tanks.spawnerdrive, "Auto-Spawnerdrive", preset.makeAuto.drive);
+export const autoCruiserdrive = makeAuto(cruiserdrive, "Auto-Cruiserdrive", makeAutoPresets.swarmdrive);
+export const autoDirectorstorm = makeAuto(directorstorm, "Auto-Directorstorm", makeAutoPresets.storm);
+export const autoDoperdrive = makeAuto(doperdrive, "Auto-Doperdrive", makeAutoPresets.drive);
+export const autoDoubleFlank = makeAuto(doubleFlankTwin, "Auto-Double Flank");
+export const autoHonchodrive = makeAuto(honchodrive, "Auto-Honchodrive", makeAutoPresets.drive);
+export const autoOverdrive = makeAuto(tanks.overdrive, "Auto-Overdrive", makeAutoPresets.drive);
+export const autoSpawnerdrive = makeAuto(spawnerdrive, "Auto-Spawnerdrive", makeAutoPresets.drive);
 export const autoTriple = makeAuto(tanks.tripleTwin, "Auto-Triple");
-export const autoUnderdrive = makeAuto(tanks.underdrive, "Auto-Underdrive", preset.makeAuto.drive);
+export const autoUnderdrive = makeAuto(underdrive, "Auto-Underdrive", makeAutoPresets.drive);
 export const avian = makeBird(tanks.single, "Avian");
 export const battletrapper = makeBattle({
     PARENT: "genericTank",
@@ -3300,7 +3352,7 @@ export const cozen = makeAuto(makeFlank({
     ]
 }, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Cozen");
 export const custodian = makeGuard(tanks.single, "Custodian");
-export const cyclic = makeAuto("cyclone", "Cyclic", preset.makeAuto.hybrid);
+export const cyclic = makeAuto("cyclone", "Cyclic", makeAutoPresets.hybrid);
 export const dam = {
     PARENT: "genericTank",
     LABEL: "Dam",
@@ -4506,15 +4558,15 @@ export const leader = {
     ]
 };
 export const marine = makeGunner(tanks.ranger, "Marine");
-export const megaAutoDirectordrive = makeAuto(tanks.directordrive, "Mega Auto-Directordrive", preset.makeAuto.driveMega);
-export const megaAutoDouble = makeAuto(tanks.doubleTwin, "Mega Auto-Double", preset.makeAuto.mega);
-export const megaHexaTrapper = makeAuto(makeFlank(tanks.trapper, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Mega Auto-Hexa-Trapper", preset.makeAuto.mega);
+export const megaAutoDirectordrive = makeAuto(directordrive, "Mega Auto-Directordrive", makeAutoPresets.driveMega);
+export const megaAutoDouble = makeAuto(tanks.doubleTwin, "Mega Auto-Double", makeAutoPresets.mega);
+export const megaHexaTrapper = makeAuto(makeFlank(tanks.trapper, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Mega Auto-Hexa-Trapper", makeAutoPresets.mega);
 export const minister = {
     PARENT: "genericTank",
     LABEL: "Minister",
     DANGER: 8,
     STAT_NAMES: statnames.drone,
-    BODY: tanks.honcho.BODY,
+    BODY: honcho.BODY,
     INVISIBLE: tanks.manager.INVISIBLE,
     GUNS: [
         {
@@ -5251,8 +5303,8 @@ export const tricker = {
         }
     ]
 };
-export const tripleAutoDirectordrive = makeAuto(tanks.directordrive, "Triple Auto-Directordrive", preset.makeAuto.driveTriple);
-export const tripleAutoDouble = makeAuto(tanks.doubleTwin, "Triple Auto-Double", preset.makeAuto.triple);
+export const tripleAutoDirectordrive = makeAuto(tanks.directordrive, "Triple Auto-Directordrive", makeAutoPresets.driveTriple);
+export const tripleAutoDouble = makeAuto(tanks.doubleTwin, "Triple Auto-Double", makeAutoPresets.triple);
 export const tripleFlankTwin = makeFlank({
     PARENT: "genericTank",
     DANGER: 7,
@@ -5283,7 +5335,7 @@ export const tripleFlankTwin = makeFlank({
     ]
 }, 3, "Triple Flank Twin", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin] });
 export const tripleGunner = makeFlank(tanks.gunner, 3, "Triple Gunner", { extraStats: [g.spam, g.doubleTwin, g.tripleTwin], danger: 8 });
-export const tripleHexaTrapper = makeAuto(makeFlank(tanks.trapper, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Triple Auto-Hexa-Trapper", preset.makeAuto.triple);
+export const tripleHexaTrapper = makeAuto(makeFlank(tanks.trapper, 6, "", { extraStats: [g.hexaTrapper], delayIncrement: 0.5, danger: 7 }), "Triple Auto-Hexa-Trapper", makeAutoPresets.triple);
 export const trove = {
     PARENT: "genericTank",
     LABEL: "Trove",
