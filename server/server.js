@@ -6,20 +6,13 @@ import { DefinitionCombiner } from "./lib/definitions/combined.js";
 log("Starting up...");
 log("Importing modules...\n");
 
-import { join, sep } from "path";
-import { existsSync, lstatSync, createReadStream, readFileSync } from "fs";
+import { join } from "path";
+import { createReadStream, existsSync, lstatSync, readFileSync } from "fs";
 import { createServer } from "http";
-
 import { Worker } from "worker_threads";
 import dotenv from "./lib/dotenv.js";
 
 const webOnly = process.argv.includes("--webserver");
-
-function controlBaseUrl() {
-    const url = new URL(process.env.CONTROL_URL || (Config.control || {}).url || "ws://127.0.0.1:4000/control");
-    url.protocol = url.protocol === "wss:" ? "https:" : "http:";
-    return url.origin;
-}
 
 // Increase the stack trace limit for better debugging
 Error.stackTraceLimit = Infinity;
@@ -79,7 +72,37 @@ const mimeSet = {
 };
 
 const wsServer = WebSocketServer;
-let controlHandle = null; // Embedded control server, if it booted
+function serveStatic(req, res, pathname) {
+    const clientHeaders = [
+        "/ext/custom-shape",
+        "/ext/editor"
+    ];
+    let selectedHeader = null;
+    for (let i = 0; i < clientHeaders.length; i++) {
+        if (clientHeaders[i] == req.url) {
+            selectedHeader = clientHeaders[i];
+        }
+    }
+    if (selectedHeader) {
+        let fileToGet = join(publicRoot, req.url);
+        if (!existsSync(fileToGet) || !lstatSync(fileToGet).isFile()) {
+            fileToGet = join(publicRoot, `${selectedHeader}/index.html`);
+        }
+        const extension = fileToGet.split(".").pop();
+        res.writeHead(200, { "Content-Type": mimeSet[extension] || "text/html" });
+        createReadStream(fileToGet).pipe(res);
+        return;
+    }
+    let fileToGet = join(publicRoot, pathname);
+    let httpCode = 200;
+    if (!fileToGet.startsWith(publicRoot) || !existsSync(fileToGet) || !lstatSync(fileToGet).isFile()) {
+        httpCode = 404;
+        fileToGet = join(publicRoot, "index.html");
+    }
+    const extension = fileToGet.split(".").pop();
+    res.writeHead(httpCode, { "Content-Type": mimeSet[extension] || "text/html" });
+    createReadStream(fileToGet).pipe(res);
+}
 
 // Log a warning if Access-Control-Allow-Origin is enabled
 if (Config.allow_ACAO) {
@@ -95,43 +118,12 @@ const server = createServer(async (req, res) => {
     try {
         pathname = decodeURIComponent(pathname);
     } catch { /* keep raw path */ }
+
+    if (webOnly) {
+        serveStatic(req, res, pathname);
+        return;
+    }
     const serversIP = [];
-    const clientHeaders = [
-        "/ext/custom-shape",
-        "/ext/editor"
-    ];
-    let selectedHeader = null;
-
-    // Panel page needs the trailing slash or relative assets resolve wrong.
-    if (pathname === "/ext/admin") {
-        res.writeHead(302, { Location: "/ext/admin/" });
-        res.end();
-        return;
-    }
-
-    // The permission panel UI belongs to control, not the public site.
-    if (pathname.startsWith("/ext/admin/")) {
-        const panelRoot = join(fileURLToPath(import.meta.url), "../control/panel");
-        let fileToGet = join(panelRoot, pathname.slice("/ext/admin/".length));
-        if (!fileToGet.startsWith(panelRoot + sep) || !existsSync(fileToGet) || !lstatSync(fileToGet).isFile()) {
-            fileToGet = join(panelRoot, "index.html");
-        }
-        const extension = fileToGet.split(".").pop();
-        res.writeHead(200, { "Content-Type": mimeSet[extension] || "text/html" });
-        createReadStream(fileToGet).pipe(res);
-        return;
-    }
-
-    // Permission panel api, loopback only (enforced per request).
-    if (pathname.startsWith("/panel/")) {
-        if (!controlHandle) {
-            res.writeHead(503);
-            res.end("Control not ready");
-            return;
-        }
-        controlHandle.panelHandler(req, res);
-        return;
-    }
 
     // Set CORS headers if enabled in the configuration or allow only the children servers.
     for (const server of servers) {
@@ -146,33 +138,6 @@ const server = createServer(async (req, res) => {
         res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
     }
 
-    // Dynamic data belongs to control. The all-in-one build delegates to the
-    // embedded instance instead of duplicating these endpoints here.
-    if (PUBLIC_PATHS.has(pathname)) {
-        if (webOnly) {
-            fetch(controlBaseUrl() + req.url).then(async (response) => {
-                res.writeHead(response.status, { "Content-Type": response.headers.get("content-type") || "application/json" });
-                res.end(Buffer.from(await response.arrayBuffer()));
-            }, () => {
-                res.writeHead(502);
-                res.end("Bad Gateway");
-            });
-            return;
-        }
-        if (!controlHandle) {
-            res.writeHead(503);
-            res.end("Control not ready");
-            return;
-        }
-        controlHandle.publicHandler(req, res);
-        return;
-    }
-
-    for (let i = 0; i < clientHeaders.length; i++) {
-        if (clientHeaders[i] == req.url) {
-            selectedHeader = clientHeaders[i];
-        }
-    }
     // Handle specific API endpoints based on the request URL
     switch (pathname) {
         case "/portalPermission": {
@@ -196,36 +161,9 @@ const server = createServer(async (req, res) => {
                 res.end("Denied.");
             }
         } break;
-        case selectedHeader: {
-            // For all other routes, serve static files from the public directory
-            let fileToGet = join(publicRoot, req.url);
-
-            // If the requested file doesn't exist or isn't a file, default to the INDEX_HTML file
-            if (!existsSync(fileToGet) || !lstatSync(fileToGet).isFile()) {
-                fileToGet = join(publicRoot, `${selectedHeader}/index.html`);
-            }
-
-            // Determine the file's MIME type based on its extension and serve the file stream
-            const extension = fileToGet.split(".").pop();
-            res.writeHead(200, { "Content-Type": mimeSet[extension] || "text/html" });
-            createReadStream(fileToGet).pipe(res);
-        } break;
 
         default: {
-            // For all other routes, serve static files from the public directory
-            let fileToGet = join(publicRoot, pathname);
-            let httpCode = 200;
-
-            // If the requested file doesn't exist or isn't a file, default to the index file
-            if (!fileToGet.startsWith(publicRoot) || !existsSync(fileToGet) || !lstatSync(fileToGet).isFile()) {
-                httpCode = 404;
-                fileToGet = join(publicRoot, "index.html");
-            }
-
-            // Determine the file's MIME type based on its extension and serve the file stream
-            const extension = fileToGet.split(".").pop();
-            res.writeHead(httpCode, { "Content-Type": mimeSet[extension] || "text/html" });
-            createReadStream(fileToGet).pipe(res);
+            serveStatic(req, res, pathname);
         } break;
     }
 });
@@ -314,7 +252,7 @@ server.listen(webPort, () => {
         console.warn("The built-in webserver is intended for development and split-setup testing only. For production, serve the static files with nginx or a similar reverse proxy and forward the dynamic routes to control.");
         return;
     }
-    startEmbeddedControl();
+    startControlServer();
     Config.servers.forEach((server) => {
         // Load all of the servers.
         loadGameServer(
@@ -336,28 +274,25 @@ if (!webOnly) {
     server.unref();
 }
 
-// Boot control in this process. Shares the web server: /control upgrades
-// go to the hub, /panel/* and /ext/admin serve the permission panel.
-import { startControl, resolveKeysFromEnv, resolvePanelKey, PUBLIC_PATHS } from "../control/index.js";
-async function startEmbeddedControl() {
+import { startControl, resolveKeysFromEnv, resolvePanelKey } from "../control/index.js";
+async function startControlServer() {
     try {
         process.env.CONTROL_DEV_BUILD ??= Config.dev_build ? "1" : "0";
-        process.env.CONTROL_ALLOW_ACAO ??= Config.allow_ACAO ? "1" : "0";
-        controlHandle = await startControl({
-            server,
-            panel: false,
+        const control = await startControl({
+            port: Number(process.env.CONTROL_PORT || 4000),
+            bind: process.env.CONTROL_BIND || "127.0.0.1",
+            panelPort: Number(process.env.CONTROL_PANEL_PORT || 4001),
             dataDir: process.env.CONTROL_DATA_DIR || join(fileURLToPath(import.meta.url), "../control/data"),
             keys: resolveKeysFromEnv(),
             panelKey: resolvePanelKey()
         });
         if (Config.startup_logs) {
             const panel = resolvePanelKey() ? ", key gate on" : ", open";
-            console.log(`Control ready on this port. Panel: http://127.0.0.1:${webPort}/ext/admin/ (loopback${panel})`);
-            console.log("Mint an $auth code from the panel (Code button), then type $auth CODE in game. Discord bot is optional.");
+            log(`Control ready on ${control.url}. Panel: ${control.panelUrl}/ (loopback${panel})`);
+            log("Mint an $auth code from the panel (Code button), then type $auth CODE in game. Discord bot is optional.");
         }
     } catch (err) {
-        controlHandle = null;
-        console.warn("Control failed to start, continuing without it", { cause: err });
+        warn(`Control failed to start, continuing without it: ${err && err.message}`);
     }
 }
 
@@ -367,9 +302,6 @@ server.on("upgrade", (req, socket, head) => {
         socket.destroy();
         return;
     }
-    if ((req.url || "").split("?")[0] === "/control") {
-        return;
-    } // Hub handles this path
     wsServer.handleUpgrade(req, socket, head, (ws) => {
         if (launchedOnMainServer) {
             for (let i = 0; i < servers.length; i++) {

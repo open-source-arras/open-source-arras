@@ -1,4 +1,3 @@
-/*global DataTable*/
 // Permission panel client. Same origin as the panel api, loopback only,
 // plus the panel key from .env, kept for the tab lifetime.
 const errorBox = document.getElementById("error");
@@ -137,78 +136,55 @@ function fillFlags(flags) {
     renderExtraFlags();
 }
 
-function esc(text) {
-    return text.toString().replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        "\"": "&quot;",
-        "'": "&#39;"
-    }[char]));
-}
-
-let usersTable = null;
 let lastUsers = [];
 
 async function loadUsers() {
     const { users } = await api("GET", "/panel/users");
     lastUsers = users;
-    const rows = users.map((user) => {
+    const body = document.querySelector("#users tbody");
+    body.innerHTML = "";
+    for (const user of users) {
+        const row = document.createElement("tr");
+        if (user.revoked) {
+            row.className = "revoked";
+        }
+        const cells = [user.discordId, user.type];
+        for (const text of cells) {
+            const cell = document.createElement("td");
+            cell.textContent = text;
+            row.appendChild(cell);
+        }
+        const flagsCell = document.createElement("td");
         const flags = user.flags || [];
-        return {
-            discordId: user.discordId,
-            type: user.type,
-            flags,
-            flagsText: [...flags, ...flags.map(flagLabel)].join(" "),
-            state: user.revoked ? "revoked" : "active"
-        };
-    });
-    if (!usersTable) {
-        usersTable = new DataTable("#users", {
-            data: rows,
-            pageLength: 15,
-            createdRow(row, data) {
-                if (data.state === "revoked") {
-                    row.classList.add("revoked");
-                }
-            },
-            columns: [
-                { data: "discordId", title: "Discord id" },
-                { data: "type", title: "Type" },
-                {
-                    data: "flagsText",
-                    title: "Flags",
-                    render(data, type, row) {
-                        if (type !== "display") {
-                            return data;
-                        }
-                        if (row.flags.length === 0) {
-                            return "-";
-                        }
-                        return row.flags.map((flag) => `<span class="pill">${esc(flagLabel(flag))}</span>`).join("");
-                    }
-                },
-                { data: "state", title: "State" },
-                {
-                    data: "discordId",
-                    title: "Actions",
-                    orderable: false,
-                    searchable: false,
-                    render(data, type) {
-                        if (type !== "display") {
-                            return "";
-                        }
-                        return `<button data-command="edit" data-id="${esc(data)}">Edit</button>` +
-                            `<button data-command="code" data-id="${esc(data)}" title="Mint a 3 minute $auth code">Code</button>`;
-                    }
-                }
-            ]
-        });
-        return;
+        if (flags.length === 0) {
+            flagsCell.textContent = "-";
+        } else {
+            for (const flag of flags) {
+                const pill = document.createElement("span");
+                pill.className = "pill";
+                pill.textContent = flagLabel(flag);
+                flagsCell.appendChild(pill);
+            }
+        }
+        row.appendChild(flagsCell);
+        const stateCell = document.createElement("td");
+        stateCell.textContent = user.revoked ? "revoked" : "active";
+        row.appendChild(stateCell);
+        const actions = document.createElement("td");
+        const edit = document.createElement("button");
+        edit.dataset.command = "edit";
+        edit.dataset.id = user.discordId;
+        edit.textContent = "Edit";
+        const code = document.createElement("button");
+        code.dataset.command = "code";
+        code.dataset.id = user.discordId;
+        code.title = "Mint a 3 minute $auth code";
+        code.textContent = "Code";
+        actions.appendChild(edit);
+        actions.appendChild(code);
+        row.appendChild(actions);
+        body.appendChild(row);
     }
-    usersTable.clear();
-    usersTable.rows.add(rows);
-    usersTable.draw();
 }
 
 document.querySelector("#users tbody").addEventListener("click", async (event) => {

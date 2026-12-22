@@ -63,8 +63,7 @@ export class NodeClient {
     }
     controlUrl() {
         // Exported env wins, then server/config.js, then loopback default.
-        const port = this.gameManager.standalone ? 4000 : (Config.host || "").split(":")[1];
-        const url = process.env.CONTROL_URL || (Config.control || {}).url || `ws://127.0.0.1:${port}/control`;
+        const url = process.env.CONTROL_URL || (Config.control || {}).url || "ws://127.0.0.1:4000/control";
         try {
             const parsed = new URL(url);
             const host = parsed.hostname.toLowerCase();

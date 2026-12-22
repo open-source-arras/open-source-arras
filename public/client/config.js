@@ -1,6 +1,9 @@
 import { global } from "./global.js";
 import { translateServerMessage } from "./keybinds.js";
+
+const controlHost = location.hostname === "localhost" ? "127.0.0.1" : location.hostname;
 const config = {
+    controlUrl: `${location.protocol}//${controlHost}:4000`,
     graphical: {
         borderChunk: 6,
         barChunk: 5,
@@ -65,17 +68,23 @@ const config = {
         dmcaMode: false,
         keyboardDisplay: false,
         healthPercentages: false,
+        displayOverview: false,
     }
 };
-export { config }
+function controlUrl(path) {
+    return config.controlUrl + path;
+}
+export { config, controlUrl }
 
 // globals.
-function createMessage(con, dur = 10_000, JSONMessage = false) {
-    if (JSONMessage) {
+function createMessage(con, dur = 10_000) {
+    let lines = ("" + con).split(/\r\n|\r|\n/);
+    if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+    if (lines.length > 1) {
         global.messages.push({
             text: "Nah that aint the text",
             faded: 0,
-            textJSON: JSON.parse(con).map(line => translateServerMessage(line)),
+            textJSON: lines.map(line => translateServerMessage(line)),
             time: Date.now(),
             duration: dur,
         });
@@ -105,5 +114,5 @@ global.tips = [
         "Want to connect with other members of the community? Join our public Discord server!"
     ]
 ];
-global.createMessage = (content, duration, JSONMessageMode) => createMessage(content, duration, JSONMessageMode);
+global.createMessage = (content, duration) => createMessage(content, duration);
 global.resetTarget = () => resetTarget();

@@ -1,4 +1,5 @@
 import { gameManager } from "../../game.js";
+import { PACKETS } from "../../lib/fasttalk.js";
 import { getDistance } from "../../lib/util.js";
 import { definitionIndexMap, Config, definitionMap, entities, getTeamColor, key, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "../../loaders/global.js";
 import { Entity } from "../entities/entity.js";
@@ -143,7 +144,7 @@ export function initKeyCommands() {
         }
         body.store.wallSelector = handle;
         if (handle.target && handle.target.type !== "wall") {
-            socket.talk("m", 3_000, "Entity cannot be changed!");
+            socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Entity cannot be changed!");
             handle.close();
         }
     }
@@ -272,10 +273,10 @@ export function initKeyCommands() {
                 ];
                 if (useOldMenu) {
                     for (const line of lines.reverse()) {
-                        socket.talk("m", 15_000, line);
+                        socket.talk(PACKETS.SERVER_MESSAGE, 15_000, line);
                     }
                 } else {
-                    socket.talk("Em", 15_000, JSON.stringify(lines));
+                    socket.talk(PACKETS.SERVER_MESSAGE, 15_000, lines.join("\n"));
                 }
             }
         },
@@ -375,9 +376,9 @@ export function initKeyCommands() {
                     killed++;
                 });
                 if (killed) {
-                    socket.talk("m", 5_000, `You have killed ${killed} entit${killed === 1 ? "y" : "ies"}.`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Killed ${killed} entit${killed === 1 ? "y" : "ies"}!`);
                 } else {
-                    socket.talk("m", 3_000, "You haven't killed any entity!");
+                    socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "No entity killed!");
                 }
             }
         },
@@ -433,7 +434,7 @@ export function initKeyCommands() {
                         }
                     };
                     if (dragged.length === 0) {
-                        socket.talk("m", 4_000, "No entity picked up!");
+                        socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "No entity picked up!");
                         return;
                     }
                     const body = player.body;
@@ -498,7 +499,7 @@ export function initKeyCommands() {
                     };
                     const gridCell = gameManager.room.wallGrid.getGrid(targetPos);
                     if (!gridCell) {
-                        socket.talk("m", 3_000, "No valid grid.");
+                        socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "No valid grid.");
                         return;
                     }
                     const pos = { x: gridCell.x, y: gridCell.y };
@@ -529,7 +530,7 @@ export function initKeyCommands() {
                     };
                     const gridCell = gameManager.room.wallGrid.getGrid(targetPos);
                     if (!gridCell) {
-                        socket.talk("m", 3_000, "No valid grid.");
+                        socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "No valid grid.");
                         return;
                     }
                     const pos = { x: gridCell.x, y: gridCell.y };
@@ -619,7 +620,7 @@ export function initKeyCommands() {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 player.body.godmode = !player.body.godmode;
-                socket.talk("m", 4_000, `Invulnerability ${player.body.godmode ? "enabled" : "disabled"}.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 4_000, `Invulnerability ${player.body.godmode ? "enabled" : "disabled"}.`);
             }
         },
         {
@@ -670,7 +671,7 @@ export function initKeyCommands() {
                         player.body.color.base = getTeamColor(TEAM_BLUE);
                     }
                 }
-                socket.talk("m", 5_000, `Changed to team ${changedTeamToEntity ? changedTeamToEntity.team : player.body.team}`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Changed to team ${changedTeamToEntity ? changedTeamToEntity.team : player.body.team}`);
             }
         },
         {
@@ -682,7 +683,7 @@ export function initKeyCommands() {
                     o.team = player.body.team;
                     const color = getTeamColor(o.team);
                     o.color.base = color;
-                    socket.talk("m", 5_000, `Changed entity to team ${player.body.team}`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Changed entity to team ${player.body.team}`);
                 });
             }
         },
@@ -701,11 +702,11 @@ export function initKeyCommands() {
                     healed++;
                 });
                 if (healed) {
-                    socket.talk("m", 5_000, `Healed ${healed} entit${healed === 1 ? "y" : "ies"}!`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Healed ${healed} entit${healed === 1 ? "y" : "ies"}!`);
                 } else {
                     player.body.health.amount = player.body.health.max;
                     player.body.shield.amount = player.body.shield.max;
-                    socket.talk("m", 4_000, "You are now fully healed.");
+                    socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "You are now fully healed.");
                 }
             }
         },
@@ -726,10 +727,10 @@ export function initKeyCommands() {
                 ];
                 if (useOldMenu) {
                     for (const line of lines.reverse()) {
-                        socket.talk("m", 15_000, line);
+                        socket.talk(PACKETS.SERVER_MESSAGE, 15_000, line);
                     }
                 } else {
-                    socket.talk("Em", 15_000, JSON.stringify(lines));
+                    socket.talk(PACKETS.SERVER_MESSAGE, 15_000, lines.join("\n"));
                 }
             }
         },
@@ -843,7 +844,7 @@ export function initKeyCommands() {
                     `Score: ${e.skill.score};`,
                     `Build: ${e.skill.raw.join("/")};`
                 ];
-                socket.talk("Em", 20_000, JSON.stringify(message));
+                socket.talk(PACKETS.SERVER_MESSAGE, 20_000, message.join("\n"));
             }
         },
         {
@@ -898,10 +899,10 @@ export function initKeyCommands() {
                 ];
                 if (useOldMenu) {
                     for (const line of lines.reverse()) {
-                        socket.talk("m", 15_000, line);
+                        socket.talk(PACKETS.SERVER_MESSAGE, 15_000, line);
                     }
                 } else {
-                    socket.talk("Em", 15_000, JSON.stringify(lines));
+                    socket.talk(PACKETS.SERVER_MESSAGE, 15_000, lines.join("\n"));
                 }
             }
         },
@@ -913,7 +914,7 @@ export function initKeyCommands() {
             run: ({ socket }) => {
                 socket.status.seesAllTeams = !socket.status.seesAllTeams;
                 socket.status.needsNewBroadcast = true;
-                socket.talk("m", 5_000, `${socket.status.seesAllTeams ? "Enabled" : "Disabled"} Attribute: all team minimap.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${socket.status.seesAllTeams ? "Enabled" : "Disabled"} Attribute: all team minimap.`);
             }
         },
         {
@@ -923,7 +924,7 @@ export function initKeyCommands() {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 player.body.allowedOnMinimap = !player.body.allowedOnMinimap;
-                socket.talk("m", 5_000, `${!player.body.allowedOnMinimap ? "Enabled" : "Disabled"} Attribute: hidden from minimap.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${!player.body.allowedOnMinimap ? "Enabled" : "Disabled"} Attribute: hidden from minimap.`);
             }
         },
         {
@@ -933,7 +934,7 @@ export function initKeyCommands() {
             permissionLevel: 1,
             run: ({ player, socket }) => {
                 player.body.settings.leaderboardable = !player.body.settings.leaderboardable;
-                socket.talk("m", 5_000, `${player.body.settings.leaderboardable ? "Enabled" : "Disabled"} Attribute: shown on leaderboard.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${player.body.settings.leaderboardable ? "Enabled" : "Disabled"} Attribute: shown on leaderboard.`);
             }
         },
         {
@@ -943,7 +944,7 @@ export function initKeyCommands() {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 player.body.settings.hasNoReloadDelay = !player.body.settings.hasNoReloadDelay;
-                socket.talk("m", 5_000, `${player.body.settings.hasNoReloadDelay ? "Enabled" : "Disabled"} Attribute: no reload cooldown.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${player.body.settings.hasNoReloadDelay ? "Enabled" : "Disabled"} Attribute: no reload cooldown.`);
             }
         },
         {
@@ -953,7 +954,7 @@ export function initKeyCommands() {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 player.body.settings.hasNoRecoil = !player.body.settings.hasNoRecoil;
-                socket.talk("m", 5_000, `${player.body.settings.hasNoRecoil ? "Enabled" : "Disabled"} Attribute: no recoil.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${player.body.settings.hasNoRecoil ? "Enabled" : "Disabled"} Attribute: no recoil.`);
             }
         },
         {
@@ -963,7 +964,7 @@ export function initKeyCommands() {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 player.body.settings.canGoOutsideRoom = !player.body.settings.canGoOutsideRoom;
-                socket.talk("m", 5_000, `${player.body.settings.canGoOutsideRoom ? "Enabled" : "Disabled"} Attribute: no arena boundary force.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${player.body.settings.canGoOutsideRoom ? "Enabled" : "Disabled"} Attribute: no arena boundary force.`);
             }
         },
         {
@@ -973,7 +974,7 @@ export function initKeyCommands() {
             permissionLevel: 1,
             run: ({ socket }) => {
                 socket.player.body.ac = !socket.player.body.ac;
-                socket.talk("m", 5_000, `${socket.player.body.ac ? "Enabled" : "Disabled"} Attribute: pass through walls.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${socket.player.body.ac ? "Enabled" : "Disabled"} Attribute: pass through walls.`);
             }
         },
         {
@@ -983,7 +984,7 @@ export function initKeyCommands() {
             permissionLevel: 1,
             run: ({ socket }) => {
                 socket.player.body.settings.acceptsScore = !socket.player.body.settings.acceptsScore;
-                socket.talk("m", 5_000, `Accepting score is now ${socket.player.body.settings.acceptsScore ? "enabled" : "disabled"}.`);
+                socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Accepting score is now ${socket.player.body.settings.acceptsScore ? "enabled" : "disabled"}.`);
             }
         },
         {
@@ -1012,13 +1013,13 @@ export function initKeyCommands() {
                 const selected = selectPlayer(player);
                 if (selected && selected.socket) {
                     if (selected.socket.status.permissionLevel >= 5) {
-                        socket.talk("m", 5_000, "You cannot ban this player!");
+                        socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "You cannot ban this player!");
                         return;
                     }
                     const type = player.body.store.banCommandType ?? 0;
                     const name = selected.name ? selected.name.trim() : "unnamed";
                     const typeName = typeNames[type][1];
-                    socket.talk("m", 5_000, `${typeName.charAt(0).toUpperCase() + typeName.slice(1)} banned ${name}.`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `${typeName.charAt(0).toUpperCase() + typeName.slice(1)} banned ${name}.`);
                     if (type === 1) {
                         selected.socket.ban("Banned by operator.");
                     } else {
@@ -1029,7 +1030,7 @@ export function initKeyCommands() {
                     if (player.body.store.banCommandType >= types) {
                         player.body.store.banCommandType = 0;
                     }
-                    socket.talk("m", 5_000, `Switched to ${typeNames[player.body.store.banCommandType][0]} bans.`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `Switched to ${typeNames[player.body.store.banCommandType][0]} bans.`);
                 }
             }
         },
@@ -1101,7 +1102,7 @@ export function initKeyCommands() {
                         return;
                     }
                     setPermissionLevel(o.socket, target + 1);
-                    o.socket.talk("m", 8_000, `You have been promoted to ${permissionLevelNames[target + 1]}!`);
+                    o.socket.talk(PACKETS.SERVER_MESSAGE, 8_000, `You have been promoted to ${permissionLevelNames[target + 1]}!`);
                     player.body.sendMessage(`Player promoted to ${permissionLevelNames[target + 1]}!`);
                 });
             }
@@ -1126,7 +1127,7 @@ export function initKeyCommands() {
                         return;
                     }
                     setPermissionLevel(o.socket, target - 1);
-                    o.socket.talk("m", 8_000, `You have been demoted to ${permissionLevelNames[target - 1]}!`);
+                    o.socket.talk(PACKETS.SERVER_MESSAGE, 8_000, `You have been demoted to ${permissionLevelNames[target - 1]}!`);
                     player.body.sendMessage(`Player demoted to ${permissionLevelNames[target - 1]}!`);
                 });
             }
@@ -1139,7 +1140,7 @@ export function initKeyCommands() {
             run: ({ socket }) => {
                 if (!socket.status.givenOperatorTips) {
                     socket.status.givenOperatorTips = true;
-                    socket.talk("m", 10_000, `Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
+                    socket.talk(PACKETS.SERVER_MESSAGE, 10_000, `Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
                 }
             }
         }

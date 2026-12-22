@@ -1,4 +1,5 @@
-export const host = "localhost:3000";
+export const host = "localhost:8080";
+export const allow_ACAO = false;
 export const default_dev_token = false;
 export const enable_dev_eval = false;
 export const broadcast_divisor = 1;
@@ -6,7 +7,6 @@ export const entity_sleep = true;
 export const load_all_mockups = false;
 export const verbose_logs = false;
 export const visible_list_interval = 250;
-export const delta_entities = true;
 export const per_message_deflate = {
     threshold: 1024, // Don't bother compressing messages smaller than this.
     concurrencyLimit: 10, // How many messages can be compressed at once.
@@ -24,12 +24,12 @@ export const control = {
 };
 export const servers = [
     {
-        share_client_server: false,
-        host: "localhost:3001",
-        id: "la",
+        host: "localhost:8080",
 
+        id: "la",
         region: "Local",
         location: "Localhost",
+
         gamemode: ["ffa"],
         player_cap: 80,
 
@@ -43,8 +43,7 @@ export const servers = [
             daily_tank: {
                 tank: "desmos",
                 tier: 3,
-                ads: true,
-                ad_sources: [
+                ads: [
                     {
                         file: "example_video_ad.mp4",
                         use_regular_ad_size: true
@@ -58,31 +57,12 @@ export const servers = [
         }
     },
     {
-        share_client_server: false,
-        host: "localhost:3002",
+        host: "localhost:3001",
+
         id: "lb",
-
         region: "Local",
         location: "Localhost",
-        gamemode: ["space", "open_tdm"],
-        player_cap: 80,
 
-        featured: false,
-        hidden: false,
-        private: false,
-
-        properties: {
-            round_arena: true,
-            teams: 3
-        }
-    },
-    {
-        share_client_server: false,
-        host: "localhost:3003",
-        id: "lc",
-
-        region: "Local",
-        location: "Localhost",
         gamemode: ["tdm"],
         player_cap: 80,
 
@@ -92,29 +72,67 @@ export const servers = [
 
         properties: {
             teams: 2,
-            bot_cap: 20,
+            bot_cap: 20
+        }
+    },
+    {
+        host: "localhost:3002",
+
+        id: "lc",
+        region: "Local",
+        location: "Localhost",
+
+        gamemode: ["space", "open_tdm"],
+        player_cap: 80,
+
+        featured: false,
+        hidden: false,
+        private: false,
+
+        properties: {
+            round_arena: true,
+            teams: 3,
             server_travel_properties: {
-                loop_interval: 10000, // how often the portal loop executes in seconds
+                loop_interval: 10000, // how often the portal loop executes in milliseconds
                 portals: 1 // amount of portals to spawn
             },
             server_travel: [
                 {
-                    ip: "localhost:3001", // destination server host, don't add "https://" or any slashes to it
+                    ip: "localhost:3000", // destination server host
                     portal_properties: {
                         spawn_chance: 3, // chance for a portal to spawn somewhere in the map each loop iteration (higher = lower chances, lower = higher chance)
-                        color: "blue" // portal color
+                        color: "blue"
                     }
                 }
             ]
         }
     },
     {
-        share_client_server: false,
-        host: "localhost:3004",
-        id: "ld",
+        host: "localhost:3003",
 
+        id: "ld",
         region: "Local",
         location: "Localhost",
+
+        gamemode: ["domination"],
+        player_cap: 80,
+
+        featured: false,
+        hidden: false,
+        private: false,
+
+        properties: {
+            teams: 4,
+            bot_cap: 20
+        }
+    },
+    {
+        host: "localhost:3004",
+
+        id: "le",
+        region: "Local",
+        location: "Localhost",
+
         gamemode: ["mothership"],
         player_cap: 80,
 
@@ -129,12 +147,12 @@ export const servers = [
         }
     },
     {
-        share_client_server: false,
         host: "localhost:3101",
-        id: "lpa",
 
+        id: "lpa",
         region: "Local",
         location: "Localhost",
+
         gamemode: ["sandbox"],
         player_cap: 80,
 
@@ -147,10 +165,10 @@ export const servers = [
         }
     }
 ];
-export const allow_ACAO = false;
 export const map_tile_width = 420;
 export const map_tile_height = 420;
 export const spawn_message = true;
+export const force_adblock_message = false;
 export const chat_message_duration = 15000;
 export const popup_message_duration = 10000;
 export const sanitize_chat_input = true;
@@ -162,9 +180,12 @@ export const force_thanksgiving = false;
 export const game_speed = 1;
 export const run_speed = 1.5;
 export const max_heartbeat_interval = 300000;
+export const death_screen_timeout = 300000;
 export const respawn_delay = 0;
 export const instant_respawn = false;
 export const afk_key_commands = false;
+export const save_score_delay = 300000;
+export const save_score_restore_min = 500000;
 export const upgrade_delay = 3000;
 export const upgrade_delay_reminder = 20000;
 export const reverse_tank_cooldown = true;
@@ -250,18 +271,18 @@ export const food_types_nest = Array(2).fill().map((_, i, a) => [
 export const classic_food = false;
 export const classic_food_types = [
     [1, [
-        [65, "egg"], [64, "triangle"], [45, "square"], [7, "pentagon"] //, [1, "hexagon"]
+        [65, "egg"], [64, "square"], [45, "triangle"], [7, "pentagon"]
     ]],
     [1 / 50000, [
-        [625, "gem"], [125, "shinyTriangle"], [25, "shinySquare"], [5, "shinyPentagon"] //, [1, "shinyHexagon"]
+        [625, "gem"], [125, "shinySquare"], [25, "shinyTriangle"], [5, "shinyPentagon"]
     ]],
     [1 / 1000000, [
-        [1296, "jewel"], [216, "legendaryTriangle"], [36, "legendarySquare"], [6, "legendaryPentagon"] //, [1, "legendaryHexagon"]
+        [1296, "jewel"], [216, "legendarySquare"], [36, "legendaryTriangle"], [6, "legendaryPentagon"]
     ]]
 ];
 export const classic_food_types_nest = [
     [1, [
-        [16, "pentagon"], [4, "betaPentagon"], [1, "alphaPentagon"] /*, [16, "presentRY"], [16, "presentRP"], [16, "presentRW"], [16, "presentGY"], [16, "presentGP"], [16, "presentGW"], [16, "presentBY"], [16, "presentBP"], [16, "presentBW"],*/
+        [16, "pentagon"], [4, "betaPentagon"], [1, "alphaPentagon"]
     ]]
 ];
 export const classic_enemy_types_nest = [
@@ -282,30 +303,19 @@ export const boss_types = [
         amount: [5, 5, 4, 2, 1], chance: 2, nameType: "a"
     },
     {
-        bosses: ["roguePalisade"],
-        amount: [4, 1], chance: 1, nameType: "castle",
-        message: "A strange trembling..."
-    },
-    {
         bosses: ["summoner", "eliteSkimmer", "nestKeeper"],
         amount: [2, 2, 1], chance: 1, nameType: "a",
         message: "A strange trembling..."
-    }
-    /*{
-        bosses: ["paladin", "freyja", "zaphkiel", "nyx", "theia"],
-        amount: [1], chance: 0.01,
-        message: "The world tremors as the celestials are reborn anew!",
     },
     {
-        bosses: ["julius", "genghis", "napoleon"],
-        amount: [1], chance: 0.1,
-        message: "The darkness arrives as the realms are torn apart!",
-    }*/
+        bosses: ["sorcerer", "summoner", "enchantress", "exorcistor"],
+        amount: [2, 2, 1], chance: 1, nameType: "a",
+        message: "A strange trembling..."
+    }
 ];
 export const team_weights = {};
 export const brain_damage = false;
 export const random_body_colors = false;
-export const room_setup = ["room_default"];
-export const round_arena = false;
+export const room_setup = ["default"];
 export const mode = "ffa";
-export const dev_build = false; // Whether this version is unstable and should be clearly marked as such.
+export const dev_build = true;

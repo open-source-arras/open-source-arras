@@ -139,6 +139,7 @@ export class Editor {
 
                     gameManager.gameHandler.stop();
                     definitionIndexMap.clear();
+                    definitionMap.clear();
 
                     for (const [key, value] of Object.entries(definitions)) {
                         definitionMap.set(key, value);
@@ -159,7 +160,7 @@ export class Editor {
                                 continue;
                             }
 
-                            const entityDefs = structuredClone(entity.defs);
+                            const entityDefs = JSON.parse(JSON.stringify(entity.defs));
                             const entityColor = entity.color.compiled;
 
                             entity.upgrades = [];
@@ -181,6 +182,7 @@ export class Editor {
                         console.error("Failed to update definitions:", e);
                         response.ok = false;
                     }
+
 
                     mockupData.clear();
                     mockupMap.clear();

@@ -27,7 +27,7 @@ export const PUBLIC_PATHS = new Set([
     "/api/getAddonAuthors"
 ]);
 
-function createPublicHandler(registry, auth) {
+function createPublicHandler(registry) {
     const version = pkg.version + (process.env.CONTROL_DEV_BUILD === "1" ? "-dev" : "");
 
     function json(res, body) {
@@ -48,7 +48,7 @@ function createPublicHandler(registry, auth) {
         if (req.method !== "GET") {
             return false;
         }
-        if (process.env.CONTROL_ALLOW_ACAO === "1") {
+        if (process.env.CONTROL_ALLOW_ACAO !== "0") {
             res.setHeader("Access-Control-Allow-Origin", "*");
             res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
             res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
@@ -71,18 +71,7 @@ function createPublicHandler(registry, auth) {
                 res.end("true");
                 return true;
             case "/api/getAddonAuthors": {
-                const token = new URL(url, "http://localhost").searchParams.get("token") || "";
-                auth.resolveSecret(token).then((identity) => {
-                    if (!identity || !identity.allowEditor) {
-                        res.writeHead(403);
-                        res.end("Forbidden");
-                        return;
-                    }
-                    json(res, dataFile("addons.json"));
-                }, () => {
-                    res.writeHead(500);
-                    res.end("Error");
-                });
+                json(res, dataFile("addons.json"));
                 return true;
             }
         }
@@ -190,7 +179,7 @@ export async function startControl(options = {}) {
     const auth = createAuth(store, pepper, { now, codeTtlMs: options.codeTtlMs, perms });
     const saves = createSaves(store, { now, codeTtlMs: options.saveCodeTtlMs });
     const travel = createTravel({ now, travelTtlMs: options.travelTtlMs });
-    const publicHandler = createPublicHandler(registry, auth);
+    const publicHandler = createPublicHandler(registry);
 
     let hub = null;
     const bus = createCommandBus({

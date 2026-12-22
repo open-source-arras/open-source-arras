@@ -10,6 +10,24 @@ tbody,
 serversDocs;
 
 let availableServers = [];
+const serverFetchedAt = new WeakMap();
+const formatUptime = (ms) => {
+    let seconds = Math.max(0, Math.floor(ms / 1000));
+    let d = Math.floor(seconds / 86400),
+    h = Math.floor((seconds % 86400) / 3600),
+    m = Math.floor((seconds % 3600) / 60),
+    s = seconds % 60;
+    return [d > 0 && `${d}d`, (h > 0 || d > 0) && `${h}h`, (m > 0 || h > 0 || d > 0) && `${m}m`, `${s}s`].filter(Boolean).join(" ");
+};
+const liveUptime = (server) => {
+    if (typeof server.uptimeMs !== "number") return server.uptime;
+    let fetchedAt = serverFetchedAt.get(server);
+    if (fetchedAt === undefined) {
+        fetchedAt = Date.now();
+        serverFetchedAt.set(server, fetchedAt);
+    }
+    return formatUptime(server.uptimeMs + Date.now() - fetchedAt);
+};
 
 const serverTooltip = document.createElement("canvas");
 serverTooltip.className = "serverTooltip";
@@ -33,12 +51,13 @@ requestAnimationFrame(drawTooltips);
 
 global.loadServerSelector = (serverData, text) => {
     tooltips.length = 0;
-    if (!serverData.length) {
-        if (text) loadEmptyServerSelector(text)
+    servers = serverData || [];
+    let restoreFilters = initializeFilter();
+    if (!servers.length) {
+        loadEmptyServerSelector(text || "")
         return;
     }
     document.getElementById("startButton").disabled = false;
-    servers = serverData;
     serverMap = {};
     availableServers = [];
     let id = location.hash.slice(1);
@@ -57,11 +76,11 @@ global.loadServerSelector = (serverData, text) => {
       },
     };
 
-    // If you dont want have a server filter, just dont run this function.
-    let restoreFilters = initializeFilter();
-
     // Initial server load
     servers.forEach(async (server) => {
+        if (typeof server.uptimeMs === "number" && !serverFetchedAt.has(server)) {
+            serverFetchedAt.set(server, Date.now());
+        }
         try {
             const tr = document.createElement("tr");
             const td1 = document.createElement("td");
@@ -74,11 +93,14 @@ global.loadServerSelector = (serverData, text) => {
             tr.appendChild(td1);
             tr.appendChild(td2);
             tr.appendChild(td3);
-            const tooltipText = `${server.location} - #${server.id}`
-                + (server.uptime && localStorage.getItem("optServerUptimeChecked") === "true" ? ` - up ${server.uptime}` : "");
             const tooltip = {
                 tooltipService: {
-                    text: tooltipText, x: 0, y: 0, targetAlpha: 0,
+                    get text() {
+                        let uptime = liveUptime(server);
+                        return `${server.location} - #${server.id}`
+                            + (uptime ? ` - open for ${uptime}` : "");
+                    },
+                    x: 0, y: 0, targetAlpha: 0,
                     alpha: global.Smoothbar(0, 2, 3, 0.06, 0.025, true),
                 },
             };
@@ -143,6 +165,8 @@ let loadEmptyServerSelector = (text) => {
 }
 
 let initializeFilter = () => {
+    svFilterRegionDoc.innerHTML = "";
+    svFilterModeDoc.innerHTML = "";
     global.filters = {
         regions: {
             all: [],

@@ -2,8 +2,8 @@ import { global } from "./global.js";
 import { util } from "./util.js";
 import { config } from "./config.js";
 import { censorText } from "./dmca.js";
-import { protocol } from "./protocol.js";
-// Common "u" colors sent as palette ids instead of full strings. Must match the server table.
+import { protocol, PACKETS } from "./protocol.js";
+// Common UPLINK colors sent as palette ids instead of full strings. Must match the server table.
 const U_COLOR_TABLE = [
     "grey 0 1 0 false", "16 0 1 0 false", "black 0 1 0 false", "blue 0 1 0 false",
     "red 0 1 0 false", "green 0 1 0 false", "gold 0 1 0 false", "orange 0 1 0 false",
@@ -1040,13 +1040,14 @@ let incoming = async function(message, socket) {
     }
     // Decide how to interpret it
     switch (m.shift()) {
-        case "W": {
+        case PACKETS.KEY_REQUEST: {
             if (m[0]) {
                 global.message = "";
-                socket.talk("k", global.playerKey);
+                socket.talk(PACKETS.KEY_VERIFICATION, global.playerKey, global.travelToken || "");
+                global.travelToken = undefined;
                 // define a pinging function
                 socket.ping = (payload) => {
-                    socket.talk("p", payload);
+                    socket.talk(PACKETS.PING, payload);
                 };
                 socket.commandCycle = setInterval(() => {
                     if (socket.cmd.check()) socket.cmd.talk();
@@ -1055,19 +1056,18 @@ let incoming = async function(message, socket) {
         }; break;
 
 
-            case "w": { // welcome to the game
+            case PACKETS.WELCOME: { // welcome to the game
                 if (m[0]) { // Ask to get the room data first
-                    socket.talk("s", "", 1, 0, global.travelToken ?? false, 0);
-                    global.travelToken = undefined;
+                    socket.talk(PACKETS.SPAWN_REQUEST, "", 1, 0, 0);
                 }
             }; break;
-            case "key": { // keep the linked account secret for next login
+            case PACKETS.ACCOUNT_KEY: { // keep the linked account secret for next login
                 let secret = (m[0] || "").toString().substring(0, 64);
                 localStorage.setItem("playerKeyInputValue", secret);
                 let input = document.getElementById("playerKeyInput");
                 if (input) input.value = secret;
             }; break;
-            case "R": { // room setup
+            case PACKETS.ROOM_SETUP: { // room setup
                 global.gameWidth = m[0];
                 global.gameHeight = m[1];
                 global.player.roomAnim.x.add(m[0]);
@@ -1082,32 +1082,32 @@ let incoming = async function(message, socket) {
                 global.advanced.roundArena = m[6];
                 config.game.instantRespawn = m[7];
                 // Start syncing
-                socket.talk("S", getNow());
+                socket.talk(PACKETS.CLOCK_SYNC, getNow());
             } break;
-            case "r": {
+            case PACKETS.ROOM_UPDATE: {
                 global.gameWidth = m[0];
                 global.gameHeight = m[1];
                 global.player.roomAnim.x.add(m[0]);
                 global.player.roomAnim.y.add(m[1]);
                 global.roomSetup = expandRoom(JSON.parse(m[2]), false);
             } break;
-            case "ru": {
+            case PACKETS.ROOM_TILE_UPDATE: {
                 let x = m[0], y = m[1];
                 if (global.roomSetup[y] && global.roomSetup[y][x]) {
                     global.roomSetup[y][x].color = m[2];
                     global.roomSetup[y][x].image = m[3];
                 }
             } break;
-            case "svInfo": {
+            case PACKETS.SERVER_INFO: {
                 // For debugging.
                 global.serverStats.serverGamemodeName = m[0];
                 global.serverStats.mspt = m[1];
                 if (global.showDebug) console.log(`mspt: ${global.serverStats.mspt} total entities on screen: ${global.entities.length} Player X: ${(global.player.renderx).toFixed(1)} Player Y: ${(global.player.rendery).toFixed(1)}`);
             } break;
-            case "gSvInfo": {
+            case PACKETS.GLOBAL_SERVER_INFO: {
                 global.serverStats.players = m[1];
             } break;
-            case "c": { // force camera move
+            case PACKETS.FORCE_CAMERA: { // force camera move
                 global.player.renderx = global.player.cx.x = m[0];
                 global.player.rendery = global.player.cy.y = m[1];
                 global.player.renderv = global.player.view = m[2];
@@ -1116,7 +1116,7 @@ let incoming = async function(message, socket) {
                 global.player.animX.add(m[0]);
                 global.player.animY.add(m[1]);
             } break;
-            case "S": { // clock syncing
+            case PACKETS.CLOCK_SYNC: { // clock syncing
                 let clientTime = m[0],
                     serverTime = m[1],
                     laten = (getNow() - clientTime) / 2,
@@ -1131,7 +1131,7 @@ let incoming = async function(message, socket) {
                     // Erase entities if resync is needed.
                     if (startSettings.neededtoresync) global.entities = [];
                     // Wait a bit just to space things out
-                    setTimeout(() => socket.talk("S", getNow()), 10);
+                    setTimeout(() => socket.talk(PACKETS.CLOCK_SYNC, getNow()), 10);
                 } else {
                     // Calculate the clock error
                     sync.sort((e, f) => e.latency - f.latency);
@@ -1155,34 +1155,31 @@ let incoming = async function(message, socket) {
                         startSettings.allowtostartgame = true;
                         global.pullSkillBar = false;
                         global.pullUpgradeMenu = false;
-                        socket.talk("NWB"); // Ask for new broadcast.
+                        socket.talk(PACKETS.NEW_BROADCAST_REQUEST); // Ask for new broadcast.
                     }
                     global.metrics.rendertimes = 1;
                     util.pullTotalPlayers();
                     global.gameUpdate = true;
                     // Now we can ask for spawn.
-                    socket.talk("s", global.playerName, 0, 1 * config.game.autoLevelUp, false, 1 * config.game.incognitoMode);
+                    socket.talk(PACKETS.SPAWN_REQUEST, global.playerName, 0, 1 * config.game.autoLevelUp, 1 * config.game.incognitoMode);
                 }
             } break;
-        case "m": { // message
+        case PACKETS.SERVER_MESSAGE: { // server message
             global.createMessage(m[1], m[0]);
         } break;
-        case "Em": {
-            global.createMessage(m[1], m[0], true);
-        } break;
-        case "RE": {
+        case PACKETS.RESET_ENTITIES: {
             global.mockups = [];
             global.entities = [];
         } break;
-        case "CC": {
+        case PACKETS.CLEAR_MOCKUP_CACHE: {
             global.cached = {};
         } break;
-        case "M": {
+        case PACKETS.MOCKUP: {
             if (!m[1]) return;
             const raw = JSON.parse(m[1]);
             global.mockups[m[0]] = Array.isArray(raw) ? decodeMockupVal(raw) : raw;
         } break;
-        case "u": { // uplink
+        case PACKETS.UPLINK: { // uplink
             // Pull the camera info
             if (m[0] == true) { // Update camera only if we want to.
                 let camx = m[1],
@@ -1254,16 +1251,16 @@ let incoming = async function(message, socket) {
                 console.log("Old data! Last given time: " + global.player.time + "; offered packet timestamp: " + camtime + ".");
             }
             // Send the downlink and the target
-            socket.talk("d", Math.max(global.player.lastUpdate, camtime));
+            socket.talk(PACKETS.DOWNLINK, Math.max(global.player.lastUpdate, camtime));
             socket.cmd.talk();
             global.updateTimes++; // metrics
         } break;
-        case "b": {
+        case PACKETS.BROADCAST: {
             if (startSettings.neededtoresync) return;
             convert.begin(m);
             convert.broadcast();
         } break;
-        case "p": { // ping
+        case PACKETS.PING: { // ping
             setTimeout(() => {
                 try {
                     global.socket.ping(Date.now() - clockDiff - serverStart);
@@ -1273,7 +1270,7 @@ let incoming = async function(message, socket) {
             let c = Date.now() - clockDiff - serverStart - m[0];
             0 < c && global.metrics.latency.push(c);
         } break;
-        case "F": { // to pay respects
+        case PACKETS.DEATH_INFO: { // to pay respects
             global.deathTimestamp = Date.now();
             global.deathAnimation = util.AdvancedSmoothBar(0, 4, 1);
             global.deathAnimation.set(4);
@@ -1323,14 +1320,14 @@ let incoming = async function(message, socket) {
             global.syncingWithTank = false;
             global.clickables.mobileButtons.active = false;
         } break;
-        case "I": { // sync with the tank
+        case PACKETS.SYNC_WITH_TANK: { // sync with the tank
             if (m[0]) {
                 global.syncingWithTank = true;
             } else {
                 global.syncingWithTank = false;
             }
         } break;
-        case "DTA": {
+        case PACKETS.DAILY_TANK_AD: {
             let data = JSON.parse(m[0]);
             if (data.waitTime == "isVideo") {
                 let renderDoc = document.createElement("video");
@@ -1345,7 +1342,7 @@ let incoming = async function(message, socket) {
                         global.dailyTankAd.width = this.videoWidth;
                         global.dailyTankAd.height = this.videoHeight;
                     }
-                    socket.talk("DTAST", renderDoc.duration);
+                    socket.talk(PACKETS.DAILY_TANK_AD_START, renderDoc.duration);
                 };
                 renderDoc.onerror = () => {
                     global.dailyTankAd.renderUI = false;
@@ -1375,21 +1372,21 @@ let incoming = async function(message, socket) {
             }
             global.dailyTankAd.renderUI = true;
         } break;
-        case "DTAD": {
+        case PACKETS.DAILY_TANK_AD_DONE: {
             if (global.dailyTankAd.requestInterval) clearInterval(global.dailyTankAd.requestInterval)
             global.dailyTankAd.exit();
         } break;
-        case "DTAST": {
+        case PACKETS.DAILY_TANK_AD_START: {
             global.dailyTankAd.render.onended = () => {
                 global.dailyTankAd.requestInterval = setInterval(() => {
-                    socket.talk("DTAD");
+                    socket.talk(PACKETS.DAILY_TANK_AD_DONE);
                 }, 2000)
-                socket.talk("DTAD");
+                socket.talk(PACKETS.DAILY_TANK_AD_DONE);
             }
             global.dailyTankAd.render.play();
             global.dailyTankAd.readyToRender = true;
         } break;
-        case "SH": {
+        case PACKETS.SCREEN_SHAKE: {
             let data = JSON.parse(m[0]);
             if (data.type == "camera") { // If the server wants to shake our camera...
                 let set = config.graphical.shakeProperties.CameraShake; // Quick define
@@ -1426,7 +1423,7 @@ let incoming = async function(message, socket) {
                 set.shakeStartTime = Date.now();
             }
         } break;
-        case "t": {
+        case PACKETS.SERVER_TRAVEL: {
             // Close the socket
             socket.onclose = () => { };
             socket.close();
@@ -1452,19 +1449,19 @@ let incoming = async function(message, socket) {
             // Reconnect server
             global.reconnect();
         } break;
-        case "T": {
+        case PACKETS.TANK_TREE: {
             global.generateTankTree = true;
             global.renderTankTree = true;
         } break;
 
-        case "K": { // kicked
+        case PACKETS.KICK: { // kicked
             socket.kicked = true;
             if (m[0]) global.message = m[0];
         } break;
-        case "z": { // name color
+        case PACKETS.NAME_COLOR: { // name color
             global.nameColor = decodeColor(m[0]);
         } break;
-        case "Op": { // operator status change telling
+        case PACKETS.OPERATOR_STATUS: { // operator status change telling
             global.hasOperator = m[0];
             // If lost op remove the key buttons
             if (!global.hasOperator) {
@@ -1472,25 +1469,25 @@ let incoming = async function(message, socket) {
                 global.operatorKeyboard.prefix = null;
             }
         } break;
-        case "RM": { // Reset minimap teams if needed
+        case PACKETS.RESET_MINIMAP: { // Reset minimap teams if needed
             minimapTeamInt.reset();
             minimapAllInt.elements = {};
         } break;
-        case "RL": { // Reset leaderboard if needed
+        case PACKETS.RESET_LEADERBOARD: { // Reset leaderboard if needed
             leaderboardInt.reset();
         } break;
-        case "message": {
+        case PACKETS.STATUS_MESSAGE: {
             global.message = m[0];
         } break;
-        case "AS": { // Activating smooth camera if needed.
+        case PACKETS.SMOOTH_CAMERA_ENABLE: { // Activating smooth camera if needed.
             config.graphical.smoothcamera2 = config.graphical.smoothcamera;
             config.graphical.smoothcamera = true;
         } break;
-        case "DS": { // Deactivate smooth camera if needed.
+        case PACKETS.SMOOTH_CAMERA_DISABLE: { // Deactivate smooth camera if needed.
             if (!config.graphical.smoothcamera2) config.graphical.smoothcamera = false;
             delete config.graphical.smoothcamera2;
         } break;
-        case "CHAT_MESSAGE_ENTITY": {
+        case PACKETS.ENTITY_CHAT: {
             if (!global.chats) global.chats = {};
             for (let data of JSON.parse(m[0])) {
                 if (!global.chats[data.id]) global.chats[data.id] = [];
@@ -1550,7 +1547,7 @@ const socketInit = () => {
                 if (commands[i]) o += Math.pow(2, i);
             }
             let ratio = util.getRatio();
-            socket.talk("C", Math.round(global.target.x / ratio), Math.round(global.target.y / ratio), global.reverseTank, o);
+            socket.talk(PACKETS.COMMAND, Math.round(global.target.x / ratio), Math.round(global.target.y / ratio), global.reverseTank, o);
         },
         check: () => flag,
         getMotion: () => ({
@@ -1585,7 +1582,7 @@ const socketInit = () => {
     socket.onopen = function socketOpen() {
         socket.open = true;
         // define a pinging function
-        socket.ping = payload => socket.talk("p", payload);
+        socket.ping = payload => socket.talk(PACKETS.PING, payload);
     };
 
     socket.onmessage = (msg) => incoming(msg, socket);
@@ -1626,7 +1623,7 @@ const resync = () => {
     leaderboardInt.elements = {};
     leaderboard.entries = {};
     minimap.map = {};
-    socket.talk("S", Date.now() - clockDiff - serverStart);
+    socket.talk(PACKETS.CLOCK_SYNC, Date.now() - clockDiff - serverStart);
 };
 
 global.resetSocket = () => {

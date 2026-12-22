@@ -1,4 +1,5 @@
 import { gameManager } from "../../game.js";
+import { PACKETS } from "../../lib/fasttalk.js";
 import { warn, error } from "../../lib/util.js";
 import { entities, Config } from "../../loaders/global.js";
 import { loops, activation, collide, minimap, physics, life, though, selfie, network, master } from "./logs.js";
@@ -27,7 +28,7 @@ export class Speedcheckloop {
         Speedcheckloop.fps = (1000 / sum).toFixed(2);
         for (const e of entities.values()) {
             if (e.isPlayer && e.socket) {
-                e.socket.talk("svInfo", gameManager.name, (sum).toFixed(1));
+                e.socket.talk(PACKETS.SERVER_INFO, gameManager.name, (sum).toFixed(1));
             }
         }
         if (sum > 1000 / gameManager.roomSpeed / 30) {

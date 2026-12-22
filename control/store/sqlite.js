@@ -1,12 +1,12 @@
 // SQLite driver over better-sqlite3, synchronous.
 import { SCHEMA } from "./schema.js";
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 
 export class SqliteStore {
     constructor(filename) {
-        this.db = new Database(filename || ":memory:");
-        this.db.pragma("busy_timeout = 5000");
-        this.db.pragma("journal_mode = WAL");
+        this.db = new DatabaseSync(filename || ":memory:");
+        this.db.exec("PRAGMA busy_timeout = 5000");
+        this.db.exec("PRAGMA journal_mode = WAL");
         this.db.exec(SCHEMA);
         this.kind = "sqlite";
     }

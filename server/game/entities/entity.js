@@ -15,6 +15,7 @@ import { ioTypes } from "../../miscFiles/controllers.js";
 import { TurretEntity } from "./turretEntity.js";
 import { gameManager } from "../../game.js";
 import { addArticle, clamp, error, getDistance, getJackpot, lerp, remove } from "../../lib/util.js";
+import { PACKETS } from "../../lib/fasttalk.js";
 
 const forceTwiggle = ["autospin", "turnWithSpeed", "spin", "fastspin", "veryfastspin", "withMotion", "smoothWithMotion", "looseWithMotion"];
 const shapeMockups = new Map();
@@ -231,7 +232,7 @@ export class Entity extends EventEmitter {
     become(player, dom = false) {
         this.addController(new ioTypes.listenToPlayer(this, { player, static: dom })); // Make it listen.
         this.sendMessage = (content, displayTime = Config.popup_message_duration) =>
-            player.socket.talk("m", displayTime, content); // make sure that it sends messages.
+            player.socket.talk(PACKETS.SERVER_MESSAGE, displayTime, content); // make sure that it sends messages.
         this.kick = (reason) => player.socket.kick(reason);
     }
     giveUp(player) {
@@ -262,6 +263,9 @@ export class Entity extends EventEmitter {
         // Define all primary stats
         const set = ensureIsClass(defs[0]);
         this.props.clear();
+        if (this.cameraInfo) {
+            this.cameraInfo.guns = null;
+        }
         this.store = {};
         for (const gun of this.guns.values()) {
             gun.store = {};
@@ -808,7 +812,7 @@ export class Entity extends EventEmitter {
                 }
                 info.forEach((info) => {
                     if (info.applyOn.upgrade) {
-                        this.socket.talk("SH", JSON.stringify(info));
+                        this.socket.talk(PACKETS.SCREEN_SHAKE, JSON.stringify(info));
                     }
                 });
             });
@@ -1049,14 +1053,28 @@ export class Entity extends EventEmitter {
             this.turretsAndProps = [];
         }
         const turretsAndProps = this.turretsAndProps;
-        turretsAndProps.length = 0;
-        for (const turret of this.turrets.values()) {
-            turretsAndProps.push(turret);
+        if (!this.cameraInfo) {
+            this.cameraInfo = { guns: null, turrets: null };
         }
-        for (const prop of this.props.values()) {
-            turretsAndProps.push(prop);
+        const cameraInfo = this.cameraInfo;
+        if (!cameraInfo.guns) {
+            turretsAndProps.length = 0;
+            for (const turret of this.turrets.values()) {
+                turretsAndProps.push(turret);
+            }
+            for (const prop of this.props.values()) {
+                turretsAndProps.push(prop);
+            }
+            turretsAndProps.sort((a, b) => a.bound.layer - b.bound.layer);
+            cameraInfo.guns = [];
+            for (const gun of this.guns.values()) {
+                cameraInfo.guns.push(gun.getPhotoInfo());
+            }
+            cameraInfo.turrets = [];
+            for (let i = 0; i < turretsAndProps.length; i++) {
+                cameraInfo.turrets.push(turretsAndProps[i].camera());
+            }
         }
-        turretsAndProps.sort((a, b) => a.bound.layer - b.bound.layer);
 
         // Calculate type value more efficiently
         const typeValue = (this.settings.drawHealth ? 0x02 : 0) +
@@ -1079,11 +1097,6 @@ export class Entity extends EventEmitter {
                 score = score / 2;
             }
         }
-        // Create camera info object
-        if (!this.cameraInfo) {
-            this.cameraInfo = { guns: [], turrets: [] };
-        }
-        const cameraInfo = this.cameraInfo;
         cameraInfo.type = typeValue;
         cameraInfo.invuln = this.invuln;
         cameraInfo.id = this.id;
@@ -1109,13 +1122,11 @@ export class Entity extends EventEmitter {
         cameraInfo.drawFill = this.drawFill;
         cameraInfo.name = (this.nameColor || "#FFFFFF") + this.name;
         cameraInfo.score = this.settings.scoreLabel || score;
-        cameraInfo.guns.length = 0;
         for (const gun of this.guns.values()) {
-            cameraInfo.guns.push(gun.getPhotoInfo());
+            gun.getPhotoInfo();
         }
-        cameraInfo.turrets.length = 0;
         for (let i = 0; i < turretsAndProps.length; i++) {
-            cameraInfo.turrets.push(turretsAndProps[i].camera());
+            turretsAndProps[i].camera();
         }
 
         // Process child camera connections if needed
@@ -1286,7 +1297,7 @@ export class Entity extends EventEmitter {
         if (this.settings.shakeProperties) {
             this.settings.shakeProperties.forEach((info) => {
                 if (info.applyOn.upgrade) {
-                    this.socket.talk("SH", JSON.stringify(info));
+                    this.socket.talk(PACKETS.SCREEN_SHAKE, JSON.stringify(info));
                 }
             });
         }

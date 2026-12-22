@@ -19,36 +19,6 @@ header button {
     max-width: 420px;
 }
 
-.dataTables_wrapper {
-    color: #e8e8e8;
-}
-
-table.dataTable thead th {
-    background: #2a2a2a;
-    color: #e8e8e8;
-    border-color: #444;
-}
-
-table.dataTable tbody td {
-    border-color: #333;
-}
-
-.dataTables_wrapper .dataTables_filter input,
-.dataTables_wrapper .dataTables_length select {
-    background: #2a2a2a;
-    color: #e8e8e8;
-    border: 1px solid #444;
-}
-
-.dataTables_wrapper .dataTables_paginate .paginate_button {
-    color: #e8e8e8 !important;
-}
-
-.dataTables_wrapper .dataTables_paginate .paginate_button.current {
-    background: #2a4a2a !important;
-    border-color: #444 !important;
-}
-
 section {
     margin-bottom: 32px;
 }

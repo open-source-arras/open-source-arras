@@ -5,11 +5,8 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 const defaults = {
-    // Default `npm start` runs embedded control on the game port, so the
-    // bot points there. Only use the standalone port (:4000) when the game
-    // nodes report there too. Bot and nodes must share one control, or
-    // every server reads offline.
-    controlUrl: "ws://127.0.0.1:8080/control",
+    // Default `npm start` runs control on the standalone port (:4000).
+    controlUrl: "ws://127.0.0.1:4000/control",
     prefix: "$",
     loginHost: "localhost:8080",
     // Blank means follow loginHost, so $p links open your own menu with

@@ -1,5 +1,6 @@
 import { util } from "./util.js";
 import { missingTextureSrc } from "./missingTexture.js";
+import { PACKETS } from "./protocol.js";
 
 const missingno = {
     index: -1,
@@ -126,7 +127,7 @@ const global = {
     KEY_AUTO_FIRE: "KeyE",
     KEY_AUTO_ALT: "KeyH",
     KEY_AUTO_SPIN: "KeyC",
-    KEY_SPIN_LOCK: "KeyG",
+    KEY_SPIN_LOCK: "KeyJ",
     KEY_OVERRIDE: "KeyR",
     KEY_REVERSE_TANK: "KeyN",
     KEY_ALT_CONTROLS: "KeyB",
@@ -135,6 +136,8 @@ const global = {
     KEY_LEVEL_UP: -1,
     KEY_PAUSE: "KeyP",
     KEY_SELF_DESTRUCT: "KeyO",
+    KEY_MAP_OVERVIEW: "KeyG",
+    KEY_HOLD_INPUT: "KeyH",
 
     KEY_UPGRADE_1: "Digit1",
     KEY_UPGRADE_2: "Digit2",
@@ -318,18 +321,18 @@ handleOperatorKeyDown: function (key) {
     if (prefix) {
         const prefixCode = prefix === "attribute" ? "KEY_SPECIAL_ATTRIBUTE" : "KEY_SPECIAL_SKILL";
         const comboCode = key[prefix];
-        if (comboCode) global.canvas.socket.talk("#", prefixCode, comboCode);
+        if (comboCode) global.canvas.socket.talk(PACKETS.SPECIAL_KEY, prefixCode, comboCode);
         global.operatorKeyboard.prefix = null; // one shoting it is like tapping shift once
         return false;
     }
     if (key.code) {
-        global.canvas.socket.talk("#", key.code);
+        global.canvas.socket.talk(PACKETS.SPECIAL_KEY, key.code);
         return true;
     }
     return false;
     },
     handleOperatorKeyUp: function (key) {
-    if (key.code) global.canvas.socket.talk("#", "-" + key.code);
+    if (key.code) global.canvas.socket.talk(PACKETS.SPECIAL_KEY, "-" + key.code);
     },
     showTree: false,
     scrollX: 0,
@@ -355,6 +358,7 @@ handleOperatorKeyDown: function (key) {
     readyToRespawn: false,
     showDebug: false,
     showLagGraph: true,
+    showOverview: false,
     died: false,
     kicked: false,
     continuity: false,
@@ -534,7 +538,7 @@ handleOperatorKeyDown: function (key) {
             themeClickables: Region(100),
             activeTab: 0, // 0=Options, 1=Theme, 2=Keybinds, 3=Secret
             storageName: ["optionsCheckboxes", "?", "?", "optionsSecretCheckboxes"],
-            tabs: [["Options", 770], ["Theme", 608], ["Keybinds", 838], ["Secrets", 690]],
+            tabs: [["Options", 770], ["Theme", 608], ["Keybinds", 838], ["Secrets", 730]],
             tabSlideAnim: util.Smoothbar(0, 0.3, 1.5, 0.03, 0.025, true),
             sliderMoving: false,
             currentOptionMenu: false
@@ -593,20 +597,18 @@ handleOperatorKeyDown: function (key) {
             global.showTree = true;
             global.pullUpgradeMenu = true;
             global.pullSkillBar = true;
-            global.socket.talk("T");
+            global.socket.talk(PACKETS.TANK_TREE);
         } else if (type === "exit") {
             global.showTree = false;
             global.renderTankTree = false;
             global.pullUpgradeMenu = false;
             global.pullSkillBar = false;
             global.targetTreeScale = global.treeScale = 1;
-            global.scrollX = global.scrollY = global.fixedScrollX = global.fixedScrollY = -1;
             global.scrollVelocityY = global.scrollVelocityX = 0;
             global.classTreeDrag.isDragging = false;
             global.classTreeDrag.momentum = { x: 0, y: 0 };
             global.searchQuery = "";
             global.searchBarActive = false;
-            global.canvas.tankTreeProps.enabled = false;
         }
     },
     exit: () => { // When exiting and going back to the menu, reset things.
@@ -636,6 +638,7 @@ handleOperatorKeyDown: function (key) {
         global.secondaryLoop = false;
         global.gameWidth = 0;
         global.gameHeight = 0;
+        global.showOverview = false;
         global.canvas.mouseMoved = false;
         global.mockups = [];
         global.mobile && document.exitFullscreen();
@@ -658,6 +661,7 @@ handleOperatorKeyDown: function (key) {
         if (global.respawnReadyTimeout) clearTimeout(global.respawnReadyTimeout);
         global.gameConnecting = true;
         global.message = "";
+        global.showOverview = false;
         global.entities = [];
         global.roomSetup = [];
         global.messages = [];
