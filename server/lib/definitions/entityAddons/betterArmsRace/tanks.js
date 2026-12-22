@@ -1,8 +1,8 @@
-import { Config } from "../../../../loaders/global.js";
+import { Config } from "#globals";
 import { combineStats, weaponMirror, makeBird } from "../../facilitators.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
-import * as tanks from "../tanks/main.js";
+import * as tanks from "../../groups/tanks/main.js";
 
 // Tier 2 (Level 30)
 export const crossfire = {

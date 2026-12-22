@@ -3,7 +3,7 @@
 // Addons that are dependant on other addons should be named something like
 // "[PARENT ADDON NAME]-[EXTENSION NAME].js", to make sure that it would run after that addon ran.
 
-import { ensureIsClass } from "../../../../loaders/global.js";
+import { ensureIsClass } from "#globals";
 import { base } from "../../constants.js";
 import { makeMenu } from "../../facilitators.js";
 import { menu_addons } from "../../groups/tanks/menus.js";
