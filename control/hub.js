@@ -606,8 +606,15 @@ export function createHub(deps) {
         if (row.discord_id !== target) {
             return { ok: false, error: "forbidden" };
         }
-        if (saves.isRestoreBanned(target)) {
-            return { ok: false, error: "restore_banned" };
+        const ban = saves.getRestoreBan(target);
+        if (ban) {
+            return {
+                ok: false,
+                error: "restore_banned",
+                reason: ban.reason,
+                expiresAt: ban.expires_at,
+                remainingMs: Math.max(0, ban.expires_at - now())
+            };
         }
         if (!data.nodeId || data.playerId === undefined) {
             return { ok: false, error: "bad_args" };

@@ -305,6 +305,9 @@ async function handleCommand(input) {
             if (result.error === "forbidden") {
                 return single(embeds.errorEmbed(authorName, `Code is not claimed by <@${targetId}>`, "restore"));
             }
+            if (result.error === "restore_banned") {
+                return single(embeds.errorEmbed(authorName, `<@${targetId}> is restore-banned for ${text.fmtDurationDays(result.remainingMs)} with the following reason: ${result.reason}`, "restore"));
+            }
             return saveFailed(authorName, "restore", result);
         }
         const embed = embeds.base(authorName)
