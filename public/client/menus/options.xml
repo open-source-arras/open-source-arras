@@ -12,6 +12,7 @@
             <option id="quadratic_stars" desc="Add curvature to the sides of traps.&#10;May slightly lower the frame rate.">Curvy Traps</option>
             <option id="miter" desc="Sharpen the corners of all polygons.&#10;May slightly lower the frame rate.">Sharp Polygons</option>
             <option id="render_skins" desc="Show tank skins.&#10;Note: Skins will be in grayscale if the low WebGL driver is selected.">Tank Skins</option>
+            <option id="secret_options" desc="Unlock the secret options tab.&#10;Note: Some of these options are hidden for a reason. They can cause glitches, and may get removed at any time.">Secret Options</option>
             <slider id="border_thickness" desc="Choose the thickness of the borders of entities." default="1">Border Thickness</slider>
         </section>
         <section name="UI Elements">
@@ -44,14 +45,14 @@
             <option id="auto_reconnect" desc="Automatically reconnect after a disconnection." default="true">Auto-Reconnect</option>
         </section>
         <section name="Performance">
-            <dropdown id="resolution" desc="Select the game's resolution.&#10;May affect the frame rate." default="normal">
+            <dropdown id="resolution" desc="[WIP] Select the game's resolution.&#10;May affect the frame rate." default="normal" placeholder="true">
                 <entry id="normal">Normal Resolution</entry>
                 <entry id="3/4">3/4 Resolution</entry>
                 <entry id="2/3">2/3 Resolution</entry>
                 <entry id="1/2">1/2 Resolution</entry>
                 <entry id="1/3">1/3 Resolution</entry>
             </dropdown>
-            <dropdown id="frame_rate" desc="Limit rendering to the selected frame rate." default="normal">
+            <dropdown id="frame_rate" desc="[WIP] Limit rendering to the selected frame rate." default="normal" placeholder="true">
                 <entry id="normal">Normal FPS</entry>
                 <entry id="80">Limit to 80 FPS</entry>
                 <entry id="60">Limit to 60 FPS</entry>
@@ -59,7 +60,7 @@
                 <entry id="30">Limit to 30 FPS</entry>
                 <entry id="20">Limit to 20 FPS</entry>
             </dropdown>
-            <dropdown id="renderer" desc="Select which canvas rendering driver to use.&#10;May affect the frame rate." default="auto">
+            <dropdown id="renderer" desc="[WIP] Select which canvas rendering driver to use.&#10;May affect the frame rate." default="auto">
                 <entry id="2d-high">High (Canvas 2D)</entry>
                 <entry id="gl-low">Low (WebGL)</entry>
                 <entry id="gl-high">High (WebGL + MSAA)</entry>
@@ -246,13 +247,13 @@
     </tab>
     <tab name="Secrets" hidden="true" resetable="true">
         <section name="Beta Options">
-            <option id="player_list" desc="Display a list of players you have recently interacted with.">Player Menu</option>
-            <option id="anonymous_mode" desc="Prevent other players from seeing which account you logged in as.&#10;Note: This option is enabled by default to protect the privacy of users without access to the secret options menu." default="true">Anonymous Mode</option>
-            <option id="stealth_mode" desc="Hide you on minimaps. This requires your score to be at least 750k.&#10;Note: This experimental option takes effect between 11/22 and 11/29 UTC.">Stealth Mode</option>
-            <option id="spytab_mode" desc="Note: This experimental option takes effect between 11/27 and 12/2 UTC.">Spytab Mode</option>
-            <option id="changelog_menu" desc="Enable the experimental changelog menu.">Changelog Menu</option>
-            <option id="rules_menu" desc="Enable the experimental rules menu.">Rules Menu</option>
-            <option id="hold_input" desc="Add the ability to toggle input holding, where you'll continue moving in the direction you were last moving in, when you press H.">Hold Input</option>
+            <option id="player_list" desc="[WIP] Display a list of players you have recently interacted with." placeholder="true">Player Menu</option>
+            <option id="anonymous_mode" desc="[WIP] Prevent other players from seeing which account you logged in as.&#10;Note: This option is enabled by default to protect the privacy of users without access to the secret options menu." default="true" placeholder="true">Anonymous Mode</option>
+            <option id="stealth_mode" desc="[WIP] Hide you on minimaps. This requires your score to be at least 750k.&#10;Note: This experimental option takes effect between 11/22 and 11/29 UTC." placeholder="true">Stealth Mode</option>
+            <option id="spytab_mode" desc="[WIP] Note: This experimental option takes effect between 11/27 and 12/2 UTC." placeholder="true">Spytab Mode</option>
+            <option id="changelog_menu" desc="[WIP] Enable the experimental changelog menu." placeholder="true">Changelog Menu</option>
+            <option id="rules_menu" desc="[WIP] Enable the experimental rules menu." placeholder="true">Rules Menu</option>
+            <option id="hold_input" desc="[WIP] Add the ability to toggle input holding, where you'll continue moving in the direction you were last moving in, when you press H." placeholder="true">Hold Input</option>
             <option id="map_overview" desc="Add the ability to display the map overview when you press G.">Map Overview</option>
         </section>
         <section name="Secret Options">
@@ -261,7 +262,7 @@
             <option id="copy_captures" desc="Copy screenshots instead of downloading them.">Copy Screenshots</option>
             <option id="force_aspect_ratio" desc="Always use a 16:9 aspect ratio to render the game.">Force 16:9 Aspect Ratio</option>
             <option id="self_centered_minimap" desc="Make yourself always centered on the minimap.">Self-Centered Minimap</option>
-            <option id="self_centered_tree" desc="Start the class tree from your current class.">Self-Centered Tree</option>
+            <option id="self_centered_tree" desc="[WIP] Start the class tree from your current class." placeholder="true">Self-Centered Tree</option>
             <option id="brainrot_filter" desc="Add the option to filter &quot;Brainrot&quot; words.">"Brainrot" Filter</option>
             <option id="render_old_nest" desc="Color the middle third of the arena purple.&#10;Note: This does not accurately show where the nest is.">Render Old Nest</option>
             <option id="wireframes" desc="Skip entity fills, leaving only their borders.">Wireframes</option>
@@ -270,28 +271,28 @@
             <option id="debug_hitboxes" desc="Show hitboxes.">Debug Hitboxes</option>
             <option id="health_percentages" desc="Show the health percentages on health bars.">Health Percentages</option>
             <option id="keyboard_display" desc="Display movement and mouse control inputs beside the minimap.">Keyboard Display</option>
-            <option id="direct_network" desc="Connect to game servers directly.&#10;Note: This option may cause connections to fail depending on server firewall settings.">Direct Network</option>
-            <option id="movement_timeout" desc="Stop moving when you're lagging instead of continuing to move in the same direction.">Movement Timeout</option>
+            <option id="direct_network" desc="[WIP] Connect to game servers directly.&#10;Note: This option may cause connections to fail depending on server firewall settings." placeholder="true">Direct Network</option>
+            <option id="movement_timeout" desc="[WIP] Stop moving when you're lagging instead of continuing to move in the same direction." placeholder="true">Movement Timeout</option>
             <option id="show_background_image" desc="Display the configured custom background image.&#10;Note: The site hosting the image must allow cross-origin embedding, such as Discord or Imgur.">Background Image</option>
-            <option id="recording_parameters" desc="Use the configured custom video recording parameters.">Recording Parameters</option>
+            <option id="recording_parameters" desc="[WIP] Use the configured custom video recording parameters." placeholder="true">Recording Parameters</option>
         </section>
         <section name="Background Image" width="1" hidden="true">
             <textinput id="background_image">Image URL (site must allow cross-origin embedding)</textinput>
         </section>
         <section name="Recording Parameters" hidden="true">
-            <dropdown id="recording_preset" desc="Select a recording preset or edit the parameters to use custom settings." default="medium">
+            <dropdown id="recording_preset" desc="[WIP] Select a recording preset or edit the parameters to use custom settings." default="medium" placeholder="true">
                 <entry id="low">Low Quality</entry>
                 <entry id="medium">Medium Quality</entry>
                 <entry id="max">Max Quality</entry>
                 <entry id="custom">Custom</entry>
             </dropdown>
-            <textinput id="recording_parameter_list">Recording Parameter List</textinput>
+            <textinput id="recording_parameter_list" placeholder="true">Recording Parameter List</textinput>
         </section>
         <section name="Legacy Options">
-            <option id="3d_mode" desc="Make arras.io 3D.&#10;May lower the frame rate.">3D Mode</option>
+            <option id="3d_mode" desc="[WIP] Make arras.io 3D.&#10;May lower the frame rate.">3D Mode</option>
             <option id="legacy_themes" desc="Display legacy themes in the options menu.">Legacy Themes</option>
             <option id="uncapped_framerate" desc="Attempt to render as many frames as possible, regardless of your monitor FPS.&#10;Note that this option is unlikely to actually improve game performance, and may cause crashes or significant lag on weaker devices.">Uncapped Frame Rate</option>
-            <option id="legacy_unscaled_spawn_panel" desc="Scale the original spawn panel to look the same regardless of display size.">Unscaled Old Spawn Panel</option>
+            <option id="legacy_unscaled_spawn_panel" desc="[WIP] Scale the original spawn panel to look the same regardless of display size." placeholder="true">Unscaled Old Spawn Panel</option>
         </section>
     </tab>
 </menu>

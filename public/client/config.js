@@ -1,9 +1,8 @@
 import { global } from "./global.js";
 import { translateServerMessage } from "./keybinds.js";
 
-const controlHost = location.hostname === "localhost" ? "127.0.0.1" : location.hostname;
 const config = {
-    controlUrl: `${location.protocol}//${controlHost}:4000`,
+    controlUrl: `${location.protocol}//${location.hostname}:4000`,
     graphical: {
         borderChunk: 6,
         barChunk: 5,
