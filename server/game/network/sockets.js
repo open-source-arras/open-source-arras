@@ -27,9 +27,10 @@ import {
     definitionIndexMap,
     mockupMap,
     becomeBulletChildren,
-    mockupData, viewGrid,
+    mockupData,
+    viewGrid,
     definitionMap
-} from "../../loaders/js";
+} from "#globals";
 import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
 import { gameManager } from "../../game.js";
 import { encode, decode, PACKETS } from "../../lib/fasttalk.js";
@@ -773,7 +774,7 @@ export class SocketManager {
             }
             socket.traveling = true;
             socket.travelRecord = travel.record;
-        }, () => {});
+        }, () => { });
     }
     // Mark the handshake verified once both requests settle, then replay what
     // the socket sent while waiting so spawn order stays correct.
@@ -863,7 +864,7 @@ export class SocketManager {
             }
             if (view.socket.status.disablechat) {
                 view.socket.talk(PACKETS.ENTITY_CHAT, JSON.stringify(array.map((o) => {
-                    return {id: o.id, messages: []};
+                    return { id: o.id, messages: [] };
                 })));
             } else {
                 view.socket.talk(PACKETS.ENTITY_CHAT, JSON.stringify(array));
@@ -1620,7 +1621,7 @@ export class SocketManager {
                 if (player.body && player.body.skill.level >= Config.tier_multiplier * Config.daily_tank.tier && Config.daily_tank.ads && !socket.status.daily_tank_watched_ad) {
                     const chosenAd = choose(Config.daily_tank.ads);
                     const isImage = chosenAd.file.endsWith(".png") || chosenAd.file.endsWith(".jpg") || chosenAd.file.endsWith(".jpeg");
-                    socket.talk(PACKETS.DAILY_TANK_AD, JSON.stringify({src: chosenAd.file, normalAdSize: chosenAd.use_regular_ad_size ?? true, waitTime: isImage ? chosenAd.image_wait_time : "isVideo"}));
+                    socket.talk(PACKETS.DAILY_TANK_AD, JSON.stringify({ src: chosenAd.file, normalAdSize: chosenAd.use_regular_ad_size ?? true, waitTime: isImage ? chosenAd.image_wait_time : "isVideo" }));
                     if (isImage) {
                         setTimeout(() => {
                             setTimeout(() => {
