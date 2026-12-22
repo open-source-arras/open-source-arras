@@ -51,12 +51,13 @@ requestAnimationFrame(drawTooltips);
 
 global.loadServerSelector = (serverData, text) => {
     tooltips.length = 0;
-    if (!serverData.length) {
+    servers = serverData || [];
+    let restoreFilters = initializeFilter();
+    if (!servers.length) {
         if (text) loadEmptyServerSelector(text)
         return;
     }
     document.getElementById("startButton").disabled = false;
-    servers = serverData;
     serverMap = {};
     availableServers = [];
     let id = location.hash.slice(1);
@@ -74,9 +75,6 @@ global.loadServerSelector = (serverData, text) => {
         contains: () => true,
       },
     };
-
-    // If you dont want have a server filter, just dont run this function.
-    let restoreFilters = initializeFilter();
 
     // Initial server load
     servers.forEach(async (server) => {
@@ -167,6 +165,8 @@ let loadEmptyServerSelector = (text) => {
 }
 
 let initializeFilter = () => {
+    svFilterRegionDoc.innerHTML = "";
+    svFilterModeDoc.innerHTML = "";
     global.filters = {
         regions: {
             all: [],
