@@ -4042,6 +4042,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             drawGuiCircle(config.game.centeredMinimap ? centerX : x + (global.player.camX / global.gameWidth + 0.5) * len, config.game.centeredMinimap ? centerY : y + (global.player.camY / global.gameHeight + 0.5) * height, dotSize, false);
             ctx[2].restore();
             ctx[2].globalAlpha = 1;
+            ctx[2].strokeStyle = color.guiblack;
             ctx[2].fillStyle = color.black;
             // Draw border of the minimap
             ctx[2].lineWidth = overview ? 6 : 3;
