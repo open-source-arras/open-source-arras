@@ -230,6 +230,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         if (!document.getElementById("optNames").value) document.getElementById("optNames").value = "inappropriate";
         if (!document.getElementById("optCanvas").value) document.getElementById("optCanvas").value = "auto";
+        try {
+            setupOptionsMenu(await loadMenuXml(new URL("./menus/options.xml", import.meta.url)));
+        } catch (error) {
+            console.error(error);
+        }
         loadSettings();
         // Keybinds stuff
         keybinderHandler.initalize("controlSettings", "resetControls", "keybinds"); // Gameplay keys
@@ -268,8 +273,10 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     // Tab options
     function initalizeAddonAuthors(data) {
         let mainDoc = document.getElementById("tabAddons");
+        if (!mainDoc) return;
         mainDoc.innerHTML = "";
-        for (let doc of document.getElementById("optionMenuTabs").children) {
+        let menuTabs = document.getElementById("optionMenuTabs");
+        if (menuTabs) for (let doc of menuTabs.children) {
             if (doc.textContent.toLowerCase() === "addons") doc.style.display = "";
         }
 
@@ -452,8 +459,10 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         // Custom theme handler
         util.retrieveFromLocalStorage("optCustom");
         let themeValue = document.getElementById("optCustom");
+        let optColors = document.getElementById("optColors");
+        if (!themeValue || !optColors) return;
         let customPlate;
-        for (let e of document.getElementById("optColors").children) {
+        for (let e of optColors.children) {
             if (e.value === "custom") customPlate = e;
         }
         let {name, author} = getThemeDisplayName(themeValue);
@@ -623,7 +632,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     // Prepare canvas
     function resizeEvent() {
         let scale = window.devicePixelRatio;
-        if (config.graphical.lowResolution) {
+        const resolution = localStorage.getItem("resolutionValue");
+        if (resolution && resolution !== "normal") {
+            const [width, height] = resolution.split("/").map(Number);
+            scale *= width / height;
+        } else if (config.graphical.lowResolution) {
             scale *= 0.5;
         }
         global.screenWidth = global.vscreenSize = window.innerWidth * scale;
@@ -924,8 +937,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
     function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
         let triggerChangelog = ( () => {
-            let a = document.getElementById("changelogTabs")
-            , b = a.firstElementChild
+            let a = document.getElementById("changelogTabs");
+            if (!a) return {};
+            let b = a.firstElementChild
             , d = document.getElementById("patchNotes")
             , e = {};
             for (let g = 0; g < a.children.length; g++) {
@@ -1104,7 +1118,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 global.UIscale = 1280;
                 break;
         }
-        global.refreshSecretThemes();
         util.submitToLocalStorage("optColors");
         let a = document.getElementById("optColors").value;
         color = colors[a === "" ? "normal" : a];
@@ -1118,7 +1131,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         global.refreshMonitorColoring(gameDraw);
         if (global.themeOverlay) {
             if (a === "custom") global.themeOverlay._ov.colorsSel.value = "custom";
-            else selectTheme(document.getElementById("optColors").selectedOptions[0]?.textContent.replace(/ \(by .*\)$/, ""));
+            else selectTheme(a);
             syncThemeOverlay();
         }
     }
@@ -1368,6 +1381,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             Slash: "/",
             Space: "␣",
             Tab: "↹",
+            LMB: "LMB",
+            RMB: "RMB",
+            MMB: "MMB",
+            BMB: "BMB",
+            FMB: "FMB",
         };
         return map[key];
     };
@@ -5103,59 +5121,596 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }))
     }
 
-    const THEME_SWATCHES = [
-        ["blue", "Blue", "Blue team (ID 10)"],
-        ["vlgrey", "Eggs", "Eggs (ID 6)"],
-        ["lgrey", "Walls", "Maze walls, as well as rocks (ID 7)"],
-        ["green", "Green", "Green team (ID 11)"],
-        ["gold", "Squares", "Squares (ID 13)"],
-        ["lgreen", "Health Bars", "Health bars, as well as shiny polygons (ID 1)"],
-        ["red", "Red", "Red team (ID 12)"],
-        ["orange", "Triangles", "Triangles (ID 2)"],
-        ["teal", "Shield Bars", "Shield bars, as well as legendary polygons (ID 0)"],
-        ["magenta", "Purple", "Purple team (ID 15)"],
-        ["purple", "Pentagons", "Pentagons (ID 14)"],
-        ["grey", "Barrels", "Barrels, as well as bar backgrounds (ID 16)"],
-        ["yellow", "Neutral", "Neutral team (ID 3)"],
-        ["aqua", "Hexagons", "Hexagons (ID 4)"],
-        ["white", "Background", "Arena background (ID 18)"],
-        ["dgrey", "Rogues", "Rogue team (ID 17)"],
-        ["pink", "Crashers", "Crashers (ID 5)"],
-        ["guiblack", "Grid", "The map's grid and edges, as well as the color of your minimap dot (ID 19)\nNote: It's highly recommended for this color to contrast the background color.\nTip: If you want to remove the background grid, you can do that in the options tab."],
-        ["guiwhite", "Text", "Text color, as well as the flash blend color (ID 8)\nNote: It's highly recommended for this color to be a light color and contrast the border color."],
-        ["black", "Borders", "The borders of all text, bars, and other UI elements, as well as the color of shells (ID 9)\nNote: It's highly recommended for this color to be a dark color and contrast the text color."],
-    ];
+    function readMenuFlag(element, name) {
+        return element.getAttribute(name) === "true";
+    }
 
-    const OV_ROW1 = 41, OV_ROW2 = 81, OV_ROW3 = 121;
-    const OV_COLORS_HEAD = 183, OV_GRID_TOP = 201, OV_GRID_PITCH = 40;
-    const OV_BORDERS_HEAD = 503, OV_SLIDER_TOP = 524, OV_NEON_TOP = 561;
-    const OV_CTRL_H = 28, OV_SWATCH = 28, OV_GAP = 13, OV_COL_PITCH = 145, OV_BADGE = 26;
-    const OV_INSET_L = 24, OV_INSET_R = 18, OV_CODE_GAP = 11, OV_REMOVE_W = 98;
-    const OV_SLIDER_W = 152, OV_TITLE_TOP = 30;
-    const THEME_PANEL_H = 608;
-    const KB_ROW_TOP = 47, KB_ROW_PITCH = 39;
-    const SECRET_PANEL_H = global.optionsMenu_Anim.tabs[3][1];
-    const BG_IMAGE_SECTION_H = 2 * 40;
-    const secretPanelHeight = () => SECRET_PANEL_H + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
-    global.secretPanelHeight = secretPanelHeight;
-    const SECRET_SECTION_LAYOUT = {
-        beta:   { title: "Beta Options",         titleY: 30  },
-        secret: { title: "Secret Options",       titleY: 190 },
-        legacy: { title: "Legacy Options",       titleY: 550 },
+    function parseMenuControl(element) {
+        const type = element.tagName;
+        const item = {
+            type,
+            id: element.getAttribute("id"),
+            label: (element.textContent || "").trim(),
+            desc: element.getAttribute("desc") || "",
+            hidden: readMenuFlag(element, "hidden"),
+            placeholder: readMenuFlag(element, "placeholder")
+        };
+        const def = element.getAttribute("default");
+        if (def !== null) item.default = def;
+        if (type === "keybindGroup") {
+            item.label = element.getAttribute("name") || "";
+            item.keybinds = Array.from(element.children).filter((child) => child.tagName === "keybind").map((child) => {
+                const key = {
+                    type: "keybind",
+                    id: child.getAttribute("id"),
+                    desc: child.getAttribute("desc") || "",
+                    hidden: readMenuFlag(child, "hidden")
+                };
+                const value = child.getAttribute("default");
+                if (value !== null) key.default = value;
+                return key;
+            });
+        } else if (type === "dropdown") {
+            item.entries = Array.from(element.children).filter((child) => child.tagName === "entry").map((child) => ({
+                id: child.getAttribute("id"),
+                label: (child.textContent || "").trim(),
+                hidden: readMenuFlag(child, "hidden")
+            }));
+        }
+        return item;
+    }
+
+    function parseMenuXml(text) {
+        const document = new DOMParser().parseFromString(text, "application/xml");
+        const root = document.documentElement;
+        if (document.querySelector("parsererror") || !root || root.tagName !== "menu") {
+            throw new Error("Unable to parse menu XML");
+        }
+        return {
+            tabs: Array.from(root.children).filter((child) => child.tagName === "tab").map((tab) => ({
+                name: tab.getAttribute("name") || "",
+                hidden: readMenuFlag(tab, "hidden"),
+                sections: Array.from(tab.children).filter((child) => child.tagName === "section").map((section) => {
+                    const width = section.getAttribute("width");
+                    return {
+                        name: section.getAttribute("name") || "",
+                        hidden: readMenuFlag(section, "hidden"),
+                        width: width === null ? null : Number(width),
+                        items: Array.from(section.children)
+                            .filter((child) => ["option", "slider", "dropdown", "textinput", "color", "keybindGroup", "keybind"].includes(child.tagName))
+                            .map(parseMenuControl)
+                    };
+                })
+            }))
+        };
+    }
+
+    function loadMenuXml(url) {
+        return fetch(url).then((response) => {
+            if (!response.ok) throw new Error(`Unable to load menu XML: ${response.status}`);
+            return response.text();
+        }).then(parseMenuXml);
+    }
+
+    const MENU_LAYOUT = {
+        width: 460,
+        padding: 20,
+        columnGap: 15,
+        titleTop: 30,
+        titleGap: 15,
+        rowPitch: 40,
+        rowHeight: 28,
+        sectionGap: 40,
+        bottomPadding: 20,
+        checkbox: 25,
+        swatch: 28,
+        badge: 28,
+        controlHeight: 28,
+        sliderWidth: 150,
+        dropdownWidth: 202.5,
+        removeWidth: 98,
+        codeGap: 11
     };
-    const isSecretSection = (section) => section === "secret" || section === "beta" || section === "legacy";
+    const OPTION_KEYS = {
+        render_names: "optRenderNames",
+        render_chat: "optChatMessages",
+        render_scores: "optRenderScores",
+        render_health: "optRenderHealth",
+        render_grid: "optBackgroundGrid",
+        shieldbars: "separatedHealthbars",
+        miter_stars: "optPointy",
+        quadratic_stars: "optCurvyTraps",
+        miter: "optSharpEdges",
+        render_skins: "optTankSkins",
+        secret_options: "optSecretOptions",
+        upgrades: "optRenderUpgrades",
+        leaderboard: "optRenderLeaderboard",
+        player_bars: "optRenderPlayerBars",
+        minimap: "optRenderMinimap",
+        kill_bar: "optRenderKillbar",
+        extra_info: "optExtraInfo",
+        smooth_camera: "smoothCamera",
+        alpha_animations: "optFancy",
+        auto_max: "autoLevelUp",
+        incognito: "optIncognitoMode",
+        auto_reconnect: "optAutoReconnect",
+        player_list: "optPlayerList",
+        anonymous_mode: "optAnonymousMode",
+        stealth_mode: "optStealthMode",
+        spytab_mode: "optSpyTabMode",
+        changelog_menu: "optChangelogMenu",
+        rules_menu: "optRulesMenu",
+        hold_input: "optHoldInput",
+        map_overview: "optMapOverview",
+        crosshair: "optCrosshairCursor",
+        rainbow_player_teams: "optRainbowTeamColors",
+        copy_captures: "optCopyScreenshots",
+        force_aspect_ratio: "optForce169AspectRatio",
+        self_centered_minimap: "optSelfCenteredMinimap",
+        self_centered_tree: "optSelfCenteredTree",
+        brainrot_filter: "optBrainrotFilter",
+        render_old_nest: "optRenderOldNest",
+        wireframes: "optWireframes",
+        alpha_large: "optFadeLargeEntities",
+        all_servers: "optListAllServers",
+        debug_hitboxes: "optDebugHitboxes",
+        health_percentages: "optHealthPercent",
+        keyboard_display: "optKeyboardDisplay",
+        direct_network: "optDirectNetwork",
+        movement_timeout: "optMovementTimeout",
+        show_background_image: "optBackgroundImage",
+        recording_parameters: "optRecordingParameters",
+        "3d_mode": "opt3DMode",
+        legacy_themes: "optLegacyThemes",
+        uncapped_framerate: "optUncappedFrameRate",
+        legacy_unscaled_spawn_panel: "optUnscaledOldSpawnPanel"
+    };
+    const DROPDOWN_KEYS = {
+        size: ["optUiScale", { regular: "normal" }],
+        censor_chat: ["optNames", { profane: "swear" }],
+        resolution: ["resolution"],
+        frame_rate: ["frame_rate"],
+        renderer: ["renderer"],
+        theme: ["optColors", { light: "normal" }],
+        themeBorder: ["optBorders", { light: "normal", dark: "neon", classicLight: "normal", classicDark: "dark", glass: "glass", custom: "normal" }],
+        recording_preset: ["recording_preset"]
+    };
+    const KEYBIND_KEYS = {
+        control_0: "KEY_PRIMARY", control_0_other: "KEY_PRIMARY_MOUSE", control_2: "KEY_SECONDARY", control_2_other: "KEY_SECONDARY_MOUSE",
+        control_1: "KEY_TERTIARY", control_1_other: "KEY_TERTIARY_MOUSE", scope: "KEY_SCOPE", scope_other: "KEY_SCOPE_MOUSE",
+        movement_up: "KEY_UP", movement_up_other: "KEY_UP_ARROW", movement_left: "KEY_LEFT", movement_left_other: "KEY_LEFT_ARROW",
+        movement_down: "KEY_DOWN", movement_down_other: "KEY_DOWN_ARROW", movement_right: "KEY_RIGHT", movement_right_other: "KEY_RIGHT_ARROW",
+        toggle_autofire: "KEY_AUTO_FIRE", toggle_autospin: "KEY_AUTO_SPIN", toggle_override: "KEY_OVERRIDE", toggle_alternate_controls: "KEY_ALT_CONTROLS", toggle_reverse_aim: "KEY_REVERSE_TANK",
+        display_class_tree: "KEY_CLASS_TREE", event_ability: "KEY_ABILITY", event_sandbox: "KEY_SPECIAL", event_pause: "KEY_PAUSE", event_self_destruct: "KEY_SELF_DESTRUCT",
+        upgrade_0: "KEY_UPGRADE_1", upgrade_1: "KEY_UPGRADE_2", upgrade_2: "KEY_UPGRADE_3", upgrade_3: "KEY_UPGRADE_4", upgrade_4: "KEY_UPGRADE_5",
+        upgrade_5: "KEY_UPGRADE_6", upgrade_6: "KEY_UPGRADE_7", upgrade_7: "KEY_UPGRADE_8", upgrade_8: "KEY_UPGRADE_9", upgrade_9: "KEY_UPGRADE_10",
+        upgrade_class: "KEY_UPGRADE_CLASS", upgrade_max: "KEY_SKILL_MAX", upgrade_quick: "KEY_SKILL_LOAD", upgrade_save: "KEY_SKILL_SAVE",
+        display_debug_info: "KEY_PING", event_level_up: "KEY_LEVEL_UP", capture_image: "KEY_SCREENSHOT", capture_video: "KEY_RECORD",
+        control_0_alt: "KEY_PRIMARY_ALT", control_0_other_alt: "KEY_PRIMARY_MOUSE_ALT", control_2_alt: "KEY_SECONDARY_ALT", control_2_other_alt: "KEY_SECONDARY_MOUSE_ALT",
+        control_1_alt: "KEY_TERTIARY_ALT", control_1_other_alt: "KEY_TERTIARY_MOUSE_ALT", scope_alt: "KEY_SCOPE_ALT", scope_other_alt: "KEY_SCOPE_MOUSE_ALT",
+        movement_up_alt: "KEY_UP_ALT", movement_up_other_alt: "KEY_UP_ARROW_ALT", movement_left_alt: "KEY_LEFT_ALT", movement_left_other_alt: "KEY_LEFT_ARROW_ALT",
+        movement_down_alt: "KEY_DOWN_ALT", movement_down_other_alt: "KEY_DOWN_ARROW_ALT", movement_right_alt: "KEY_RIGHT_ALT", movement_right_other_alt: "KEY_RIGHT_ARROW_ALT"
+    };
+    let optionsMenu = null;
+    let optionsMenuItems = [];
+    let optionsMenuTabHeights = [];
+    const optionsMenuWidgets = new Map();
+    const optionsMenuInputs = [];
+
+    function normalizeThemeValue(value) {
+        if (value === "light") return "normal";
+        return value === "custom" || colors[value] ? value : "normal";
+    }
+
+    function normalizeBorderValue(value) {
+        return ["normal", "dark", "neon", "glass"].includes(value) ? value : "normal";
+    }
+
+    function applyBorderSelection(value) {
+        value = normalizeBorderValue(value);
+        config.graphical.darkBorders = value === "dark" || value === "neon";
+        config.graphical.neon = value === "neon" || value === "glass";
+        if (gameDraw.color) {
+            gameDraw.color.neon = config.graphical.neon;
+            gameDraw.colorCache = {};
+        }
+        return value;
+    }
+
+    function optChecked(name, fallback = false) {
+        const doc = document.getElementById(name);
+        if (doc && typeof doc.checked === "boolean") return doc.checked;
+        const value = localStorage.getItem(name + "Checked");
+        return value === null ? fallback : value === "true";
+    }
+
+    function setOptChecked(name, value) {
+        const doc = document.getElementById(name);
+        if (doc && typeof doc.checked === "boolean") {
+            doc.checked = !!value;
+            util.submitToLocalStorage(name);
+        } else localStorage.setItem(name + "Checked", value ? "true" : "false");
+    }
+
+    function optValue(name, fallback = "") {
+        const doc = document.getElementById(name);
+        if (doc && typeof doc.value === "string") return doc.value || fallback;
+        const value = localStorage.getItem(name + "Value");
+        return value === null || value === "" ? fallback : value;
+    }
+
+    function setOptValue(name, value) {
+        const doc = document.getElementById(name);
+        if (doc && typeof doc.value === "string") {
+            doc.value = value;
+            util.submitToLocalStorage(name);
+        } else localStorage.setItem(name + "Value", value);
+    }
+
+    function menuWidget(id) {
+        return optionsMenuWidgets.get(id) || null;
+    }
+
+    function checked(id) {
+        const item = menuWidget(id);
+        return !!(item && item.type === "option" && getValue(item));
+    }
+
+    function entryValue(item, entry) {
+        return item.map && item.map[entry.id] !== undefined ? item.map[entry.id] : entry.id;
+    }
+
+    function entries(item) {
+        return (item.entries || []).filter((entry) => !entry.hidden
+            || (entry.id === "brainrot" && checked("brainrot_filter"))
+            || (item.id === "theme" && checked("legacy_themes")));
+    }
+
+    function getValue(item) {
+        if (item.type === "option") {
+            if (item.id === "neon") return !!config.graphical.neon;
+            return optChecked(item.key, item.default === "true");
+        }
+        if (item.type === "slider") {
+            if (item.id === "blend") return themeBlend();
+            const value = parseFloat(optValue("strokeThickness", item.defaultValue));
+            return Math.max(item.min, Math.min(item.max, isNaN(value) ? item.defaultValue : value));
+        }
+        if (item.type === "dropdown") return optValue(item.key, item.defaultValue);
+        if (item.type === "textinput") {
+            if (item.key === "backgroundImageUrl") return localStorage.getItem("backgroundImageUrl") || "";
+            return optValue(item.key, "");
+        }
+        if (item.type === "color") {
+            if (item.id === "blendColor") return gameDraw.color ? gameDraw.color.borderColor || gameDraw.color.black : colors.normal.black;
+            return gameDraw.color && gameDraw.color[item.id] !== undefined ? gameDraw.color[item.id] : colors.normal[item.id];
+        }
+    }
+
+    function setValue(item, value) {
+        if (item.type === "option") {
+            if (item.id === "neon") {
+                config.graphical.neon = !!value;
+                if (gameDraw.color) {
+                    gameDraw.color.neon = config.graphical.neon;
+                    gameDraw.colorCache = {};
+                }
+                const border = config.graphical.neon ? (config.graphical.darkBorders ? "neon" : "glass") : (config.graphical.darkBorders ? "dark" : "normal");
+                setOptValue("optBorders", border);
+                if (global.themeOverlay) {
+                    const select = global.themeOverlay._ov.bordersSel;
+                    if (select.querySelector(`option[value="${border}"]`)) select.value = border;
+                }
+                refreshThemeCode();
+                return;
+            }
+            setOptChecked(item.key, !!value);
+        } else if (item.type === "slider") {
+            if (item.id === "blend") return global.ingameThemeSetBlend(value);
+            value = Math.max(item.min, Math.min(item.max, Number(value) || 0));
+            setOptValue("strokeThickness", value);
+            config.graphical.borderChunk = value;
+        } else if (item.type === "dropdown") {
+            setOptValue(item.key, value);
+        } else if (item.type === "textinput") {
+            if (item.key === "backgroundImageUrl") {
+                localStorage.setItem("backgroundImageUrl", value);
+                config.graphical.backgroundImageUrl = value;
+            } else setOptValue(item.key, value);
+        } else if (item.type === "color") {
+            if (!gameDraw.color) return;
+            if (item.id === "blendColor") gameDraw.color.borderColor = value;
+            else gameDraw.color[item.id] = value;
+            gameDraw.colorCache = {};
+            markThemeCustom();
+            refreshThemeCode();
+        }
+    }
+
+    function setupOptionsMenu(menu) {
+        optionsMenu = menu;
+        optionsMenuItems = [];
+        optionsMenuWidgets.clear();
+        const keybindTargets = [];
+        for (let tabIndex = 0; tabIndex < menu.tabs.length; tabIndex++) {
+            const tab = menu.tabs[tabIndex];
+            tab.index = tabIndex;
+            for (const section of tab.sections) {
+                for (const item of section.items) {
+                    optionsMenuItems.push(item);
+                    if (item.type === "option") {
+                        item.key = OPTION_KEYS[item.id] || item.id;
+                    } else if (item.type === "dropdown") {
+                        const configEntry = DROPDOWN_KEYS[item.id];
+                        item.key = configEntry ? configEntry[0] : item.id;
+                        item.map = configEntry && configEntry[1] ? configEntry[1] : {};
+                        const fallback = item.entries.find((entry) => entry.id === item.default) || item.entries.find((entry) => !entry.hidden) || item.entries[0];
+                        item.defaultValue = fallback ? entryValue(item, fallback) : "";
+                    } else if (item.type === "slider") {
+                        item.min = item.id === "blend" ? 0 : 0.7;
+                        item.max = item.id === "blend" ? 1 : 6;
+                        item.defaultValue = parseFloat(item.default) || (item.id === "blend" ? 0.6 : 1);
+                    } else if (item.type === "textinput") {
+                        item.key = item.id === "background_image" ? "backgroundImageUrl" : item.id;
+                    }
+                    if (item.id) optionsMenuWidgets.set(item.id, item);
+                    if (item.type === "keybindGroup") {
+                        for (const child of item.keybinds) {
+                            const keyId = KEYBIND_KEYS[child.id];
+                            if (keyId) keybindTargets.push({ item: child, group: item, keyId });
+                        }
+                    } else if (item.type === "keybind") {
+                        const keyId = KEYBIND_KEYS[item.id];
+                        if (keyId) keybindTargets.push({ item, keyId });
+                    }
+                }
+            }
+        }
+        migrateOptionValues();
+        for (const item of optionsMenuItems) {
+            if (item.type === "option" && item.id !== "neon") {
+                if (localStorage.getItem(item.key + "Checked") === null) setOptChecked(item.key, item.default === "true");
+            } else if (item.type === "slider" && item.id !== "blend") {
+                if (localStorage.getItem("strokeThicknessValue") === null) setOptValue("strokeThickness", item.defaultValue);
+            } else if (item.type === "dropdown") {
+                if (localStorage.getItem(item.key + "Value") === null) setOptValue(item.key, item.defaultValue);
+            }
+        }
+        for (const item of optionsMenuItems) {
+            if (item.type === "dropdown") {
+                item.optionService = {
+                    opened: false,
+                    selected: "",
+                    visible: false,
+                    canClick: false,
+                    canClickSwitch: false,
+                    smoothbar: Smoothbar(0, 2, 3, 0.07, 0.025, true),
+                    x: 0,
+                    y: 0
+                };
+                item.canvasBox = {
+                    type: "option",
+                    optionService: item.optionService,
+                    optionData: [],
+                    placeholder: item.placeholder,
+                    trigger: (box, chosen) => {
+                        if (!chosen || item.placeholder) return;
+                        setValue(item, chosen.value);
+                        item.optionService.selected = chosen.label;
+                        item.optionService.opened = false;
+                        if (global.optionsMenu_Anim.currentOptionMenu === box) global.optionsMenu_Anim.currentOptionMenu = false;
+                        optionChanged(item);
+                    }
+                };
+            } else if (item.type === "option") {
+                item.canvasBox = {
+                    type: "checkbox",
+                    id: item.key || item.id,
+                    value: getValue(item),
+                    placeholder: item.placeholder,
+                    trigger: (box) => {
+                        if (item.id === "neon") setValue(item, box.value);
+                        optionChanged(item);
+                    }
+                };
+            } else if (item.type === "slider" && item.id !== "blend") {
+                item.canvasBox = { type: "slidingBar", trigger: () => sliderChanged(item) };
+            } else {
+                item.canvasBox = null;
+            }
+            if (item.type === "keybindGroup" || item.type === "keybind") item.keybindEntries = [];
+            if (item.desc && item.type !== "keybind" && item.type !== "keybindGroup") {
+                item.tooltipService = {
+                    text: item.desc,
+                    targetAlpha: 0,
+                    alpha: Smoothbar(0, 2, 3, 0.06, 0.025, true),
+                    x: 0,
+                    y: 0
+                };
+            }
+        }
+        let storedBinds = {};
+        try {
+            storedBinds = JSON.parse(localStorage.getItem("keybinds") || "{}");
+        } catch {
+            storedBinds = {};
+        }
+        for (const target of keybindTargets) {
+            let code = target.item.default === undefined ? global[target.keyId] : target.item.default;
+            if (storedBinds[target.keyId]) code = storedBinds[target.keyId][1];
+            if (code === undefined) code = -1;
+            global[target.keyId] = code;
+            const element = document.createElement("b");
+            element.dataset.key = target.keyId;
+            element.textContent = storedBinds[target.keyId] ? storedBinds[target.keyId][0] : "";
+            const entry = {
+                keyId: target.keyId,
+                label: target.group ? target.group.label : target.item.label,
+                element
+            };
+            target.item.keybindEntry = entry;
+            if (target.group) target.group.keybindEntries.push(entry);
+            else target.item.keybindEntries = [entry];
+        }
+        const thickness = menuWidget("border_thickness");
+        if (thickness) config.graphical.borderChunk = getValue(thickness);
+        sanitizeOptionSelections();
+        global.optionsMenu_Anim.storageName = menu.tabs.map((tab, index) => "optionsMenuTab" + index);
+        global.secretPanelHeight = () => optionsMenuTabHeights[3] || 0;
+        global.keybindsPanelHeight = () => optionsMenuTabHeights[2] || 0;
+        global.applyCrosshairCursor();
+        rebuildOptionsMenuLayout();
+    }
+
+    function migrateOptionValues() {
+        if (localStorage.getItem("resolutionValue") === null && localStorage.getItem("optLowResolutionChecked") === "true") {
+            setOptValue("resolution", "1/2");
+        }
+        if (localStorage.getItem("rendererValue") === null && localStorage.getItem("optCanvasValue") !== null) {
+            const canvasMap = { high: "gl-high", mid: "gl-high", low: "gl-low", canvas: "2d-high", software: "2d-high" };
+            setOptValue("renderer", canvasMap[localStorage.getItem("optCanvasValue")] || "auto");
+        }
+    }
+
+    function sanitizeOptionSelections() {
+        for (const item of optionsMenuItems) {
+            if (item.type !== "dropdown") continue;
+            const list = entries(item);
+            if (!list.length) continue;
+            const value = getValue(item);
+            if (!list.some((entry) => entryValue(item, entry) === value)) {
+                const fallback = list.find((entry) => entry.id === item.default) || list[0];
+                setValue(item, entryValue(item, fallback));
+            }
+        }
+    }
+
+    function visibleMenuTabs() {
+        return optionsMenu ? optionsMenu.tabs.filter((tab) => !tab.hidden || (tab.name === "Secrets" && checked("secret_options"))) : [];
+    }
+
+    function ensureVisibleActiveTab() {
+        if (!optionsMenu) return;
+        const tabs = visibleMenuTabs();
+        const index = global.optionsMenu_Anim.activeTab || 0;
+        if (tabs.some((tab) => tab.index === index)) return;
+        const target = tabs.length ? tabs[0].index : 0;
+        global.optionsMenu_Anim.activeTab = target;
+        if (global.optionsMenu_Anim.tabOffset) global.optionsMenu_Anim.tabOffset.set(target);
+        global.optionsMenu_Anim.scrollTarget = 0;
+        global.optionsMenu_Anim.mainMenuHeight.set(optionsMenuTabHeights[target] || 0);
+    }
+
+    function optionChanged(item) {
+        if (!item || item.placeholder || item.id === "neon" || item.id === "blend") return;
+        if (item.id === "secret_options") {
+            rebuildOptionsMenuLayout();
+            return;
+        }
+        if (item.id === "brainrot_filter" || item.id === "legacy_themes") {
+            sanitizeOptionSelections();
+            if (item.id === "legacy_themes" && global.themeOverlay) rebuildThemeSelect();
+        }
+        loadSettings();
+        if (item.id === "crosshair") global.applyCrosshairCursor();
+        if (item.id === "rainbow_player_teams") config.game.rainbowTeamColors = !!getValue(item);
+        if (item.id === "resolution") resizeEvent();
+        if (item.id === "show_background_image" || item.id === "recording_parameters") rebuildOptionsMenuLayout();
+        if (item.id === "all_servers" && global.loadServerSelector) global.loadServerSelector(global.servers);
+    }
+
+    function sliderChanged(item) {
+        const bounds = item._sliderBounds;
+        if (!bounds) return;
+        const pointer = optionsMenu_getPointer();
+        const knobWidth = 12.5;
+        const ratio = Math.max(0, Math.min(1, (pointer.x - bounds.x - knobWidth / 2) / (bounds.width - knobWidth)));
+        setValue(item, item.min + ratio * (item.max - item.min));
+    }
+
+    function preferredWidth(item, colWidth) {
+        if (item.type === "option") return MENU_LAYOUT.checkbox + 10.5 + measureText(item.label, 13.5);
+        if (item.type === "slider") return MENU_LAYOUT.sliderWidth + 8 + measureText(item.label, 13.5);
+        if (item.type === "dropdown") return MENU_LAYOUT.dropdownWidth;
+        if (item.type === "textinput") return item.id === "themeCode" ? MENU_LAYOUT.width : MENU_LAYOUT.dropdownWidth;
+        if (item.type === "color") return MENU_LAYOUT.swatch + 9 + measureText(item.label, 13.5);
+        if (item.type === "keybind") return MENU_LAYOUT.badge + 13 + measureText(item.label, 13.5);
+        if (item.type === "keybindGroup") {
+            const count = (item.keybindEntries || []).length;
+            return count * MENU_LAYOUT.badge + Math.max(0, count - 1) * 4 + 9 + measureText(item.label, 13.5);
+        }
+        return colWidth;
+    }
+
+    function rebuildOptionsMenuLayout() {
+        if (!optionsMenu) return;
+        const contentWidth = MENU_LAYOUT.width - MENU_LAYOUT.padding * 2;
+        for (const tab of optionsMenu.tabs) {
+            let cursor = MENU_LAYOUT.titleTop;
+            const sections = [];
+            const widgets = [];
+            for (const section of tab.sections) {
+                const visible = !section.hidden
+                    || (section.name === "Background Image" && checked("show_background_image"))
+                    || (section.name === "Recording Parameters" && checked("recording_parameters"));
+                if (!visible) continue;
+                const items = section.items.filter((item) => !item.hidden);
+                if (!items.length) continue;
+                const columns = Math.max(1, section.width || 2);
+                const colWidth = (contentWidth - (columns - 1) * MENU_LAYOUT.columnGap) / columns;
+                const titleY = cursor;
+                const controlsTop = titleY + MENU_LAYOUT.titleGap;
+                let row = 0;
+                let col = 0;
+                const placed = [];
+                for (const item of items) {
+                    const span = Math.min(columns, Math.max(1, Math.ceil((preferredWidth(item, colWidth) + MENU_LAYOUT.columnGap) / (colWidth + MENU_LAYOUT.columnGap))));
+                    if (col + span > columns) {
+                        row++;
+                        col = 0;
+                    }
+                    const x = MENU_LAYOUT.padding + col * (colWidth + MENU_LAYOUT.columnGap);
+                    item.layout = {
+                        x,
+                        y: controlsTop + row * MENU_LAYOUT.rowPitch,
+                        width: span * colWidth + (span - 1) * MENU_LAYOUT.columnGap,
+                        span,
+                        row,
+                        col
+                    };
+                    item.widgetIndex = widgets.length;
+                    widgets.push(item);
+                    placed.push(item);
+                    col += span;
+                    if (col >= columns) {
+                        col = 0;
+                        row++;
+                    }
+                }
+                const rows = row + (col > 0 ? 1 : 0);
+                const bottom = controlsTop + (rows - 1) * MENU_LAYOUT.rowPitch + MENU_LAYOUT.rowHeight;
+                sections.push({ section, titleY, controlsTop, items: placed, bottom });
+                cursor = bottom + MENU_LAYOUT.sectionGap;
+            }
+            const height = sections.length ? sections[sections.length - 1].bottom + MENU_LAYOUT.bottomPadding : 70;
+            tab.layout = { sections, widgets, height };
+        }
+        optionsMenuTabHeights = optionsMenu.tabs.map((tab) => tab.layout.height);
+        global.optionsMenu_Anim.tabs = optionsMenu.tabs.map((tab) => [tab.name, tab.layout.height]);
+        for (const tab of optionsMenu.tabs) {
+            global[global.optionsMenu_Anim.storageName[tab.index]] = tab.layout.widgets.map((item) => item.canvasBox || null);
+        }
+        ensureVisibleActiveTab();
+        const active = global.optionsMenu_Anim.activeTab || 0;
+        global.optionsMenu_Anim.mainMenuHeight.set(optionsMenuTabHeights[active] || 0);
+    }
 
     let _themeList = null;
     function loadThemes() {
         if (!_themeList) {
-            _themeList = Promise.resolve(Object.values(colors).map((theme) => ({
-                name: theme.name,
-                author: theme.author,
-                content: theme,
-                paletteSize: theme.paletteSize,
-                border: theme.border,
-                neon: theme.neon,
-                legacy: !!theme.legacy,
+            _themeList = Promise.resolve(Object.entries(colors).map(([key, theme]) => ({
+                key, name: theme.name, author: theme.author, content: theme, paletteSize: theme.paletteSize,
+                border: theme.border, neon: theme.neon, legacy: !!theme.legacy
             })));
         }
         return _themeList;
@@ -5171,27 +5726,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         try { localStorage.setItem(PERSONAL_THEMES_KEY, JSON.stringify(list)); } catch { }
     }
 
-    let _keybindEntries = null;
-    function getKeybindEntries() {
-        if (_keybindEntries) return _keybindEntries;
-        const out = [];
-        document.querySelectorAll("#controlSettings tr:not(.hidden)").forEach((tr) => {
-            tr.querySelectorAll("td").forEach((td) => {
-                const b = td.querySelector("b");
-                if (!b) return;
-                const label = td.textContent.replace(b.textContent, "").replace(/^[\s-]+/, "").trim()
-                    .replace(/[a-z]+/g, (wd) => wd.charAt(0).toUpperCase() + wd.slice(1));
-                out.push({ el: b, label });
-            });
-        });
-        _keybindEntries = out;
-        return out;
+    function getThemeColorItems() {
+        if (!optionsMenu) return [];
+        const tab = optionsMenu.tabs.find((tab) => tab.name === "Theme");
+        const section = tab && tab.sections.find((section) => section.name === "Colors");
+        return section ? section.items.filter((item) => item.type === "color") : [];
     }
-    function keybindsPanelHeight() {
-        const rows = Math.max(1, Math.ceil(getKeybindEntries().length / 2));
-        return KB_ROW_TOP + (rows - 1) * KB_ROW_PITCH + OV_BADGE + 28;
-    }
-    global.keybindsPanelHeight = keybindsPanelHeight;
 
     function themeCode(palette, name, author) {
         const bytes = [0x6a, 0xba, 0xda, 0xb3, 0xf0, 1];
@@ -5247,91 +5787,83 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         sel.value = sel.value === "neon" ? "normal" : "neon";
         sel.dispatchEvent(new Event("change"));
     };
+    global.applyCrosshairCursor = () => {
+        const enabled = localStorage.getItem("optCrosshairCursorChecked") === "true";
+        document.body.classList.toggle("crosshair-cursor", enabled);
+    };
 
     function ensureThemeOverlay() {
         if (global.themeOverlay) return global.themeOverlay;
         const wrap = document.createElement("div");
         wrap.id = "ingameThemeOverlay";
         wrap.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;display:none;z-index:20;pointer-events:none;font-family:Ubuntu,sans-serif";
-
-        const st = document.createElement("style");
-        st.textContent =
+        const style = document.createElement("style");
+        style.textContent =
             "#ingameThemeOverlay input[type=color]::-webkit-color-swatch-wrapper{padding:0}" +
             "#ingameThemeOverlay input[type=color]::-webkit-color-swatch{border:none}" +
             "#ingameThemeOverlay input[type=text]::placeholder{color:#8f8f8f}";
-        document.head.appendChild(st);
-
+        document.head.appendChild(style);
         const mk = (tag, css, id) => {
-            const e = document.createElement(tag);
-            e.style.cssText = css;
-            if (id) e.id = id;
-            wrap.appendChild(e);
-            return e;
+            const element = document.createElement(tag);
+            element.style.cssText = css;
+            if (id) element.id = id;
+            wrap.appendChild(element);
+            return element;
         };
-
         const name = mk("input", OV_INPUT, "ovName"); name.type = "text"; name.placeholder = "Theme Name";
         const author = mk("input", OV_INPUT, "ovAuthor"); author.type = "text"; author.placeholder = "Author";
         const code = mk("input", OV_INPUT, "ovCode"); code.type = "text"; code.spellcheck = false; code.autocomplete = "off";
         const remove = mk("button", OV_BTN, "ovRemove"); remove.type = "button"; remove.textContent = "Remove";
         const colorsSel = mk("select", OV_SELECT, "ovColors");
         const bordersSel = mk("select", OV_SELECT, "ovBorders");
-        const borderColor = mk("input", OV_COLOR, "ovBorderColor"); borderColor.type = "color";
-        const swatches = THEME_SWATCHES.map(([key]) => {
-            const inp = mk("input", OV_COLOR);
-            inp.type = "color";
-            inp.dataset.key = key;
-            return inp;
-        });
-        const hits = THEME_SWATCHES.map(() => mk("div", "position:absolute;pointer-events:auto", null));
-        const borderHit = mk("div", "position:absolute;pointer-events:auto", null);
-        // Invisible inputs keep the native picker on the swatch; these cover the labels for tooltips.
-        wrap._colorHover = -1;
-        wrap.tooltipService = {
-            text: "",
-            targetAlpha: 0,
-            alpha: Smoothbar(0, 2, 3, 0.06, 0.025, true),
-            x: 0,
-            y: 0
-        };
-        const bindHover = (el, i) => {
-            el.addEventListener("mouseenter", () => { wrap._colorHover = i; });
-            el.addEventListener("mouseleave", () => { if (wrap._colorHover === i) wrap._colorHover = -1; });
-        };
-        [...swatches, borderColor].forEach((inp, i) => {
-            inp.style.opacity = "0";
-            bindHover(inp, i);
-        });
-        [...hits, borderHit].forEach(bindHover);
-
-        wrap._ov = { name, author, code, remove, colorsSel, bordersSel, borderColor, swatches, hits, borderHit };
+        const borderColor = mk("input", OV_COLOR, "ovBorderColor"); borderColor.type = "color"; borderColor.style.opacity = "0";
+        const colorInputs = new Map();
+        for (const item of getThemeColorItems()) {
+            const input = mk("input", OV_COLOR);
+            input.type = "color";
+            input.dataset.key = item.id;
+            input.style.opacity = "0";
+            colorInputs.set(item.id, input);
+            item.domInput = input;
+            input.addEventListener("input", () => setValue(item, input.value));
+        }
+        colorInputs.set("blendColor", borderColor);
+        const blendColorItem = menuWidget("blendColor");
+        if (blendColorItem) blendColorItem.domInput = borderColor;
+        wrap._ov = { name, author, code, remove, colorsSel, bordersSel, borderColor, colorInputs };
         document.body.appendChild(wrap);
         global.themeOverlay = wrap;
 
-        for (const [value, label] of [["normal", "Light"], ["dark", "Dark"], ["neon", "Neon"], ["glass", "Glass"]]) {
-            const o = document.createElement("option");
-            o.value = value;
-            o.textContent = label;
-            bordersSel.appendChild(o);
+        const borderWidget = menuWidget("themeBorder");
+        if (borderWidget) {
+            for (const entry of entries(borderWidget)) {
+                const option = document.createElement("option");
+                option.value = entryValue(borderWidget, entry);
+                option.textContent = entry.label;
+                bordersSel.appendChild(option);
+            }
         }
-        bordersSel.value = config.graphical.neon ? "neon" : config.graphical.darkBorders ? "dark" : "normal";
-
+        const initialBorder = normalizeBorderValue(optValue("optBorders", "normal"));
+        if (bordersSel.querySelector(`option[value="${initialBorder}"]`)) bordersSel.value = initialBorder;
         loadThemes().then((list) => {
             wrap._themes = Array.isArray(list) ? list : [];
+            wrap._themesByKey = {};
+            for (const theme of wrap._themes) wrap._themesByKey[theme.key] = theme;
             wrap._personal = loadPersonalThemes();
             rebuildThemeSelect();
-            const srcColors = document.getElementById("optColors");
-            if (srcColors && srcColors.value === "custom") {
+            const stored = normalizeThemeValue(optValue("optColors", "normal"));
+            if (stored === "custom") {
                 colorsSel.value = "custom";
                 applyCustomTheme();
             } else {
-                selectTheme(srcColors?.selectedOptions[0]?.textContent.replace(/ \(by .*\)$/, ""));
+                selectTheme(stored);
                 syncThemeOverlay();
             }
         });
-
         colorsSel.addEventListener("change", () => {
             updateThemeButton();
             if (colorsSel.value === "custom") {
+                setOptValue("optColors", "custom");
                 applyCustomTheme();
                 return;
             }
@@ -5339,25 +5871,13 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             if (theme) applyTheme(theme);
         });
         bordersSel.addEventListener("change", () => {
-            config.graphical.darkBorders = bordersSel.value === "dark" || bordersSel.value === "neon";
-            config.graphical.neon = bordersSel.value === "neon" || bordersSel.value === "glass";
-            if (gameDraw.color) { gameDraw.color.neon = config.graphical.neon; gameDraw.colorCache = {}; }
-            const src = document.getElementById("optBorders");
-            if (src) src.value = bordersSel.value;
+            const value = normalizeBorderValue(bordersSel.value);
+            bordersSel.value = value;
+            setOptValue("optBorders", value);
+            applyBorderSelection(value);
             refreshThemeCode();
         });
-        borderColor.addEventListener("input", (e) => {
-            if (gameDraw.color) { gameDraw.color.borderColor = e.target.value; gameDraw.colorCache = {}; }
-            markThemeCustom();
-            refreshThemeCode();
-        });
-        swatches.forEach((inp) => {
-            inp.addEventListener("input", () => {
-                if (gameDraw.color) { gameDraw.color[inp.dataset.key] = inp.value; gameDraw.colorCache = {}; }
-                markThemeCustom();
-                refreshThemeCode();
-            });
-        });
+        borderColor.addEventListener("input", (event) => setValue(menuWidget("blendColor"), event.target.value));
         remove.addEventListener("click", () => {
             if (colorsSel.value === "custom") {
                 addCustomTheme();
@@ -5368,14 +5888,16 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 wrap._personal.splice(parseInt(mine[1], 10), 1);
                 savePersonalThemes(wrap._personal);
                 rebuildThemeSelect();
+                if (colorsSel.options.length) colorsSel.selectedIndex = 0;
             }
-            const list = wrap._themes;
-            if (list && list.length) {
-                colorsSel.value = "t0";
-                applyTheme(list[0]);
-            } else {
-                const c = colors["normal"];
-                gameDraw.color = c; gameDraw.colorCache = {}; global.currentColors = c;
+            const theme = selectedTheme();
+            if (theme) applyTheme(theme);
+            else if (colorsSel.value === "custom") applyCustomTheme();
+            else {
+                gameDraw.color = colors.normal;
+                gameDraw.colorCache = {};
+                global.currentColors = gameDraw.color;
+                setOptValue("optColors", "normal");
                 syncThemeOverlay();
             }
         });
@@ -5383,56 +5905,74 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         author.addEventListener("input", () => { markThemeCustom(); refreshThemeCode(); });
         code.addEventListener("change", () => {
             const parsed = parseTheme(code.value);
-            if (parsed && parsed.content) {
-                const c = Object.assign({}, colors["normal"], parsed.content);
-                c.border = parsed.content.border;
-                c.neon = !!parsed.content.neon;
-                gameDraw.color = c;
-                gameDraw.colorCache = {};
-                global.currentColors = c;
-                markThemeCustom();
-                syncThemeOverlay(parsed.name, parsed.author);
-            }
+            if (!parsed || !parsed.content) return;
+            setOptValue("optCustom", code.value);
+            setOptValue("optColors", "custom");
+            const c = Object.assign({}, colors.normal, parsed.content);
+            c.border = parsed.content.border;
+            c.neon = !!parsed.content.neon;
+            gameDraw.color = c;
+            gameDraw.colorCache = {};
+            global.currentColors = c;
+            const border = c.neon ? "neon" : "normal";
+            setOptValue("optBorders", border);
+            applyBorderSelection(border);
+            if (bordersSel.querySelector(`option[value="${border}"]`)) bordersSel.value = border;
+            colorsSel.value = "custom";
+            syncThemeOverlay(parsed.name, parsed.author);
         });
         return wrap;
     }
 
     function rebuildThemeSelect() {
         const wrap = global.themeOverlay;
-        if (!wrap) return;
-        const o = wrap._ov;
-        const previous = o.colorsSel.value;
-        o.colorsSel.textContent = "";
+        if (!wrap || !wrap._themes) return;
+        const select = wrap._ov.colorsSel;
+        const previous = select.value;
+        select.textContent = "";
         const add = (value, label) => {
-            const opt = document.createElement("option");
-            opt.value = value;
-            opt.textContent = label;
-            o.colorsSel.appendChild(opt);
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = label;
+            select.appendChild(option);
         };
-        const legacyEnabled = localStorage.getItem("optLegacyThemesChecked") === "true";
-        (wrap._themes || []).forEach((theme, i) => {
-            if (!theme.legacy || legacyEnabled) add("t" + i, theme.name);
-        });
-        (wrap._personal || []).forEach((theme, i) => add("p" + i, theme.name));
-        add("custom", "Custom");
-        if (previous && o.colorsSel.querySelector(`option[value="${previous}"]`)) o.colorsSel.value = previous;
+        const widget = menuWidget("theme");
+        const list = widget ? entries(widget) : [];
+        let hasCustom = false;
+        for (const entry of list) {
+            if (entry.id === "custom") {
+                hasCustom = true;
+                continue;
+            }
+            const value = entryValue(widget, entry);
+            if (colors[value]) add(value, entry.label);
+        }
+        for (let i = 0; i < (wrap._personal || []).length; i++) add("p" + i, wrap._personal[i].name);
+        if (hasCustom) add("custom", "Custom");
+        if (previous && select.querySelector(`option[value="${previous}"]`)) select.value = previous;
+        else {
+            const stored = normalizeThemeValue(optValue("optColors", "normal"));
+            if (select.querySelector(`option[value="${stored}"]`)) select.value = stored;
+        }
         updateThemeButton();
     }
 
     function selectedTheme() {
         const wrap = global.themeOverlay;
         if (!wrap) return null;
-        const match = /^([tp])(\d+)$/.exec(wrap._ov.colorsSel.value);
-        if (!match) return null;
-        const list = match[1] === "t" ? wrap._themes : wrap._personal;
-        return (list && list[parseInt(match[2], 10)]) || null;
+        const value = wrap._ov.colorsSel.value;
+        const mine = /^p(\d+)$/.exec(value);
+        if (mine) return wrap._personal ? wrap._personal[parseInt(mine[1], 10)] : null;
+        return wrap._themesByKey ? wrap._themesByKey[value] : null;
     }
 
-    function selectTheme(name) {
+    function selectTheme(key) {
         const wrap = global.themeOverlay;
-        if (!wrap || !wrap._themes) return;
-        const index = wrap._themes.findIndex((theme) => theme.name === name);
-        wrap._ov.colorsSel.value = index === -1 ? "t0" : "t" + index;
+        if (!wrap) return;
+        const select = wrap._ov.colorsSel;
+        const option = select.querySelector(`option[value="${key}"]`);
+        if (option) select.value = key;
+        else if (select.options.length) select.selectedIndex = 0;
     }
 
     function updateThemeButton() {
@@ -5447,10 +5987,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const o = wrap._ov;
         const c = gameDraw.color;
         const content = {};
-        THEME_PALETTE_KEYS.forEach((key) => {
-            const v = c[key];
-            content[key] = typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : "#000000";
-        });
+        for (const key of THEME_PALETTE_KEYS) {
+            content[key] = typeof c[key] === "string" && /^#[0-9a-fA-F]{6}$/.test(c[key]) ? c[key] : "#000000";
+        }
         if (!wrap._personal) wrap._personal = [];
         wrap._personal.push({
             name: o.name.value.trim() || "Custom",
@@ -5458,7 +5997,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             content,
             paletteSize: THEME_PALETTE_KEYS.length,
             border: typeof c.border === "number" ? c.border : 0.6,
-            neon: !!c.neon,
+            neon: !!c.neon
         });
         savePersonalThemes(wrap._personal);
         rebuildThemeSelect();
@@ -5472,44 +6011,52 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             wrap._ov.colorsSel.value = "custom";
             updateThemeButton();
         }
+        setOptValue("optColors", "custom");
     }
 
     function applyCustomTheme() {
-        const src = document.getElementById("optCustom");
-        const code = (src && src.value) || localStorage.getItem("optCustomValue") || "";
+        const code = optValue("optCustom", "");
         const parsed = code ? parseTheme(code) : null;
-        if (parsed && parsed.content) {
-            const c = Object.assign({}, colors["normal"], parsed.content);
-            c.border = parsed.content.border;
-            c.neon = !!parsed.content.neon;
-            gameDraw.color = c;
-            gameDraw.colorCache = {};
-            global.currentColors = c;
-            config.graphical.darkBorders = !!parsed.content.neon;
-            config.graphical.neon = !!parsed.content.neon;
-            const wrap = global.themeOverlay;
-            if (wrap) wrap._ov.bordersSel.value = parsed.content.neon ? "neon" : "normal";
-            syncThemeOverlay(parsed.name, parsed.author);
-        } else {
+        if (!parsed || !parsed.content) {
             syncThemeOverlay();
+            return;
         }
+        const c = Object.assign({}, colors.normal, parsed.content);
+        c.border = parsed.content.border;
+        c.neon = !!parsed.content.neon;
+        gameDraw.color = c;
+        gameDraw.colorCache = {};
+        global.currentColors = c;
+        setOptValue("optColors", "custom");
+        const border = c.neon ? "neon" : "normal";
+        setOptValue("optBorders", border);
+        applyBorderSelection(border);
+        const wrap = global.themeOverlay;
+        if (wrap) {
+            wrap._ov.colorsSel.value = "custom";
+            if (wrap._ov.bordersSel.querySelector(`option[value="${border}"]`)) wrap._ov.bordersSel.value = border;
+        }
+        syncThemeOverlay(parsed.name, parsed.author);
     }
 
     function applyTheme(theme) {
         if (!theme || !theme.content) return;
-        const c = Object.assign({}, colors["normal"], theme.content);
+        const c = Object.assign({}, colors.normal, theme.content);
         c.paletteSize = theme.paletteSize || THEME_PALETTE_KEYS.length;
         c.border = typeof theme.border === "number" ? theme.border : 0.6;
         c.neon = !!theme.neon;
         gameDraw.color = c;
         gameDraw.colorCache = {};
         global.currentColors = c;
-        config.graphical.darkBorders = !!theme.neon;
-        config.graphical.neon = !!theme.neon;
+        if (theme.key) setOptValue("optColors", theme.key);
+        const border = theme.neon ? "neon" : "normal";
+        setOptValue("optBorders", border);
+        applyBorderSelection(border);
         const wrap = global.themeOverlay;
-        if (wrap) wrap._ov.bordersSel.value = theme.neon ? "neon" : "normal";
-        const src = document.getElementById("optBorders");
-        if (src) src.value = theme.neon ? "neon" : "normal";
+        if (wrap) {
+            if (theme.key && wrap._ov.colorsSel.querySelector(`option[value="${theme.key}"]`)) wrap._ov.colorsSel.value = theme.key;
+            if (wrap._ov.bordersSel.querySelector(`option[value="${border}"]`)) wrap._ov.bordersSel.value = border;
+        }
         syncThemeOverlay(theme.name, theme.author);
     }
 
@@ -5517,9 +6064,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const wrap = global.themeOverlay;
         if (!wrap || !gameDraw.color) return;
         const o = wrap._ov;
-        const name = o.name.value || "Custom";
-        const author = o.author.value || "";
-        if (document.activeElement !== o.code) o.code.value = themeCode(gameDraw.color, name, author);
+        const generated = themeCode(gameDraw.color, o.name.value || "Custom", o.author.value || "");
+        if (document.activeElement !== o.code) o.code.value = generated;
+        setOptValue("optCustom", generated);
     }
 
     function syncThemeOverlay(name, author) {
@@ -5527,12 +6074,10 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         if (!wrap || !gameDraw.color) return;
         const o = wrap._ov;
         const c = gameDraw.color;
-        o.swatches.forEach((inp) => {
-            const v = c[inp.dataset.key];
-            if (typeof v === "string" && /^#/.test(v) && inp.value.toLowerCase() !== v.toLowerCase()) inp.value = v;
-        });
-        const borderColor = c.borderColor || c.black;
-        if (typeof borderColor === "string" && /^#/.test(borderColor)) o.borderColor.value = borderColor;
+        for (const [key, input] of o.colorInputs) {
+            const value = key === "blendColor" ? c.borderColor || c.black : c[key];
+            if (typeof value === "string" && /^#/.test(value) && input.value.toLowerCase() !== value.toLowerCase()) input.value = value;
+        }
         if (name === undefined) {
             const theme = selectedTheme();
             name = theme ? theme.name : o.name.value;
@@ -5540,581 +6085,275 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         if (document.activeElement !== o.name) o.name.value = name || "";
         if (document.activeElement !== o.author) o.author.value = author || "";
+        const border = normalizeBorderValue(optValue("optBorders", "normal"));
+        if (o.bordersSel.querySelector(`option[value="${border}"]`)) o.bordersSel.value = border;
         updateThemeButton();
         refreshThemeCode();
     }
 
-    function drawThemeTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio) {
-        const wrap = global.themeOverlay || ensureThemeOverlay();
-        const o = wrap._ov;
-        if (wrap.style.display !== "block") syncThemeOverlay();
-        wrap.style.display = "block";
-        const r = clickableRatio;
-        const L = PANEL_X + OV_INSET_L, W = PANEL_WIDTH - OV_INSET_L - OV_INSET_R, T = PANEL_Y - scrollY;
-        const hw = (W - OV_GAP) / 2;
-        const put = (el, x, y, w, h) => {
-            el.style.left = (x * r) + "px";
-            el.style.top = (y * r) + "px";
-            el.style.width = (w * r) + "px";
-            el.style.height = (h * r) + "px";
-            el.style.borderWidth = (3 * r) + "px";
-        };
-        put(o.name, L, T + OV_ROW1, hw, OV_CTRL_H);
-        put(o.author, L + hw + OV_GAP, T + OV_ROW1, hw, OV_CTRL_H);
-        put(o.code, L, T + OV_ROW2, W - OV_REMOVE_W - OV_CODE_GAP, OV_CTRL_H);
-        put(o.remove, L + W - OV_REMOVE_W, T + OV_ROW2, OV_REMOVE_W, OV_CTRL_H);
-        put(o.colorsSel, L, T + OV_ROW3, hw, OV_CTRL_H);
-        put(o.bordersSel, L + hw + OV_GAP, T + OV_ROW3, hw, OV_CTRL_H);
-        const bcx = L + 2 * OV_COL_PITCH, bcy = T + OV_SLIDER_TOP - 2;
-        put(o.borderColor, bcx, bcy, OV_SWATCH, OV_SWATCH);
-        put(o.borderHit, bcx + OV_SWATCH, bcy, 9 + measureText("Borders", 13.5), OV_SWATCH);
-        o.swatches.forEach((inp, i) => {
-            const col = i % 3, row = (i / 3) | 0;
-            const x = L + col * OV_COL_PITCH, y = T + OV_GRID_TOP + row * OV_GRID_PITCH;
-            put(inp, x, y, OV_SWATCH, OV_SWATCH);
-            put(o.hits[i], x + OV_SWATCH, y, 9 + measureText(THEME_SWATCHES[i][1], 13.5), OV_SWATCH);
-            ctx[2].fillStyle = inp.value;
-            drawGuiRect(x, y, OV_SWATCH, OV_SWATCH);
-            ctx[2].strokeStyle = color.black;
-            ctx[2].lineWidth = 3;
-            drawGuiRect(x, y, OV_SWATCH, OV_SWATCH, true);
-            drawText(THEME_SWATCHES[i][1], x + OV_SWATCH + 9, y + OV_SWATCH / 2 + 1, 13.5, color.guiwhite, "left", true);
-        });
-        ctx[2].fillStyle = o.borderColor.value;
-        drawGuiRect(bcx, bcy, OV_SWATCH, OV_SWATCH);
-        ctx[2].strokeStyle = color.black;
-        ctx[2].lineWidth = 3;
-        drawGuiRect(bcx, bcy, OV_SWATCH, OV_SWATCH, true);
-
-        const cx = PANEL_X + PANEL_WIDTH / 2;
-        drawText("Colors", cx, T + OV_COLORS_HEAD, 15.5, color.guiwhite, "center", true);
-        drawText("Borders", cx, T + OV_BORDERS_HEAD, 15.5, color.guiwhite, "center", true);
-
-        const sx = L, sy = T + OV_SLIDER_TOP, SW = OV_SLIDER_W, SH = 20;
-        const sv = themeBlend();
-        ctx[2].fillStyle = color.guiwhite;
-        drawGuiRect(sx, sy + 2.5, SW, SH);
-        ctx[2].fillStyle = color.green;
-        ctx[2].globalAlpha *= 0.7;
-        drawGuiRect(sx, sy + 2.5, SW * sv, SH);
-        ctx[2].globalAlpha /= 0.7;
-        ctx[2].strokeStyle = color.black;
-        ctx[2].lineWidth = 3;
-        drawGuiRect(sx, sy + 2.5, SW, SH, true);
-        const knob = sx + (SW - 12.5) * sv;
-        ctx[2].fillStyle = color.green;
-        drawGuiRect(knob, sy, 12.5, SH + 5);
-        ctx[2].strokeStyle = color.black;
-        drawGuiRect(knob, sy, 12.5, SH + 5, true);
-        const midY = sy + SH / 2 + 2.5;
-        drawText("Blend Ratio", sx + SW + 8, midY, 13.5, color.guiwhite, "left", true);
-        drawText("Borders", sx + 2 * OV_COL_PITCH + OV_SWATCH + 9, midY, 13.5, color.guiwhite, "left", true);
-
-        const nx = L, ny = T + OV_NEON_TOP;
-        const on = !!config.graphical.neon;
-        ctx[2].lineWidth = 3;
-        gameDraw.setColor(ctx[2], on ? color.green : color.guiwhite);
-        drawGuiRect(nx, ny, OV_SWATCH, OV_SWATCH);
-        if (on) {
-            ctx[2].strokeStyle = "#FFFFFF";
-            ctx[2].lineWidth = 3;
-            ctx[2].beginPath();
-            ctx[2].moveTo(nx + 5.5, ny + OV_SWATCH / 1.8);
-            ctx[2].lineTo(nx + OV_SWATCH / 2 - 3, ny + OV_SWATCH - 7);
-            ctx[2].lineTo(nx + OV_SWATCH - 6, ny + 8);
-            ctx[2].stroke();
-        }
-        gameDraw.setColor(ctx[2], color.black);
-        drawGuiRect(nx, ny, OV_SWATCH, OV_SWATCH, true);
-        drawText("Neon Borders", nx + OV_SWATCH + 9, ny + OV_SWATCH / 2 + 1, 13.5, color.guiwhite, "left", true);
-
-        const ts = wrap.tooltipService;
-        const hover = wrap._colorHover;
-        ts.targetAlpha = hover >= 0 ? 1 : 0;
-        if (hover === o.swatches.length) {
-            ts.text = "The border blend color of all entities";
-            ts.x = bcx * r;
-            ts.y = (bcy + OV_SWATCH + 10) * r;
-        } else if (hover >= 0) {
-            const col = hover % 3, row = (hover / 3) | 0;
-            ts.text = THEME_SWATCHES[hover][2];
-            ts.x = (L + col * OV_COL_PITCH) * r;
-            ts.y = (T + OV_GRID_TOP + row * OV_GRID_PITCH + OV_SWATCH + 10) * r;
-        }
-
-        global.ingameKeybindRects = null;
-        const cr = r * global.ratio;
-        global.ingameThemeSlider = { x: sx * cr, y: sy * cr, w: SW * cr, h: (SH + 5) * cr, track: SW };
-        global.ingameThemeNeon = { x: nx * cr, y: ny * cr, w: OV_SWATCH * cr, h: OV_SWATCH * cr };
-    }
-
-    function drawKeybindsTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio) {
-        if (global.themeOverlay) global.themeOverlay.style.display = "none";
-        global.ingameThemeSlider = null;
-        global.ingameThemeNeon = null;
-        const L = PANEL_X + 22, W = PANEL_WIDTH - 44;
-        const T = PANEL_Y - scrollY;
-        const cr = clickableRatio * global.ratio;
-        const colW = W / 2;
-        const entries = getKeybindEntries();
-        const rows = Math.max(1, Math.ceil(entries.length / 2));
-
-        drawText("Keybinds", PANEL_X + PANEL_WIDTH / 2, PANEL_Y + OV_TITLE_TOP, 15.5, color.guiwhite, "center");
-
-        const rects = [];
-        entries.forEach((e, i) => {
-            const col = i % 2, row = (i / 2) | 0;
-            const x = L + col * colW;
-            const y = T + KB_ROW_TOP + row * KB_ROW_PITCH;
-            const td = e.el.closest("td");
-            ctx[2].lineWidth = 3;
-            ctx[2].fillStyle = color.guiwhite;
-            drawGuiRect(x, y, OV_BADGE, OV_BADGE);
-            if (td && td.classList.contains("editing")) {
-                ctx[2].fillStyle = color.green;
-                drawGuiRect(x, y, OV_BADGE, OV_BADGE);
-            }
-            ctx[2].strokeStyle = color.black;
-            drawGuiRect(x, y, OV_BADGE, OV_BADGE, true);
-            drawText(getKeybind(e.el.dataset.key) || "", x + OV_BADGE / 2, y + OV_BADGE / 2, 12, color.black, "center", true, 1, false);
-            ctx[2].save();
-            ctx[2].beginPath();
-            ctx[2].rect(x + OV_BADGE + 10, y, colW - OV_BADGE - 18, OV_BADGE);
-            ctx[2].clip();
-            drawText(e.label, x + OV_BADGE + 13, y + OV_BADGE / 2, 13.5, color.guiwhite, "left", true);
-            ctx[2].restore();
-            rects.push({ el: e.el, x: x * cr, y: y * cr, w: colW * cr, h: OV_BADGE * cr });
-        });
-        global.ingameKeybindRects = rects;
-    }
-
-    global.refreshBrainrotOption = () => {
-        const select = document.getElementById("optNames");
-        if (!select) return;
-        const enabled = localStorage.getItem("optBrainrotFilterChecked") === "true";
-        const option = select.querySelector('option[value="brainrot"]');
-        if (enabled && !option) {
-            const created = document.createElement("option");
-            created.value = "brainrot";
-            created.textContent = 'Filter "Brainrot" Words';
-            select.appendChild(created);
-        } else if (!enabled && option) {
-            if (select.value === "brainrot") select.value = "none";
-            option.remove();
-        }
-        const cb = (global.optionsCheckboxes || []).find(cb => cb.id === "optNames");
-        if (!cb) return;
-        cb.optionData = Array.from(select.options).map(option => ({ value: option.value, label: option.textContent }));
-        if (cb.optionService) cb.optionService.selected = select.selectedOptions[0]?.textContent || "";
-    };
-    global.refreshBrainrotOption();
-    global.refreshSecretThemes = () => {
-        const select = document.getElementById("optColors");
-        if (!select) return;
-        const enabled = localStorage.getItem("optLegacyThemesChecked") === "true";
-        for (const option of select.querySelectorAll("option[data-secret-theme]")) {
-            option.hidden = option.disabled = !enabled;
-        }
-        if (!enabled && select.selectedOptions[0]?.hidden) select.value = "normal";
-        rebuildThemeSelect();
-    };
-    global.applyCrosshairCursor = () => {
-        const enabled = localStorage.getItem("optCrosshairCursorChecked") === "true";
-        document.body.classList.toggle("crosshair-cursor", enabled);
-    };
-    global.applyCrosshairCursor();
-
-    function backgroundImageInput() {
-        if (global.backgroundImageInput) return global.backgroundImageInput;
+    function menuInput(item) {
+        if (item.domInput) return item.domInput;
         const input = document.createElement("input");
         input.type = "text";
-        input.placeholder = "Image URL (site must allow cross-origin embedding)";
+        input.placeholder = item.label || "";
         input.style.cssText = OV_INPUT + ";position:fixed;display:none;z-index:20;border-radius:0";
-        input.value = localStorage.getItem("backgroundImageUrl") || "";
-        input.addEventListener("input", () => {
-            config.graphical.backgroundImageUrl = input.value;
-            localStorage.setItem("backgroundImageUrl", input.value);
-        });
+        input.value = getValue(item);
+        input.addEventListener("input", () => setValue(item, input.value));
         document.body.appendChild(input);
-        global.backgroundImageInput = input;
+        item.domInput = input;
+        optionsMenuInputs.push(input);
         return input;
     }
 
-    function drawSecretTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio, mpos, fadeSecret) {
-        if (global.themeOverlay) global.themeOverlay.style.display = "none";
-        global.ingameThemeSlider = null;
-        global.ingameThemeNeon = null;
-        global.ingameKeybindRects = null;
-        global.clickables.optionsMenu.toggleBoxes.hide();
-        global.clickables.optionsMenu.HoverBoxes.hide();
-        for (const [section, layout] of Object.entries(SECRET_SECTION_LAYOUT)) {
-            const titleY = section === "legacy" && config.graphical.backgroundImage ? layout.titleY + BG_IMAGE_SECTION_H : layout.titleY;
-            drawText(layout.title, PANEL_X + PANEL_WIDTH / 2, PANEL_Y + titleY, 15.5, color.guiwhite, "center");
-        }
-        if (!global.optionsSecretCheckboxes) {
-            global.optionsSecretCheckboxes = [
-                { type: "checkbox", id: "optCrosshairCursor",     label: "Crosshair Cursor",        column: 0, row: 0, section: "secret", tooltip: "Use a crosshair for the cursor.",
-                    trigger: (cb) => {
-                        global.applyCrosshairCursor();
-                    }
-                },
-                { type: "checkbox", id: "optRainbowTeamColors",   label: "Rainbow Team Colors",     column: 1, row: 0, section: "secret", tooltip: "Replace the colors of the teams with colors of the rainbow.",
-                    trigger: (cb) => {
-                        config.game.rainbowTeamColors = !!cb.value;
-                    }
-                },
-                { type: "checkbox", id: "optCopyScreenshots",     label: "Copy Screenshots",        column: 0, row: 1, section: "secret", tooltip: "Copy screenshots to the clipboard instead of downloading them." },
-                { type: "checkbox", id: "optForce169AspectRatio", label: "Force 16:9 Aspect Ratio", column: 1, row: 1, section: "secret", tooltip: "Always use a 16:9 aspect ratio to render the game." },
-                { type: "checkbox", id: "optSelfCenteredMinimap", label: "Self-Centered Minimap",   column: 0, row: 2, section: "secret", tooltip: "Make yourself always centered on the minimap." },
-                { type: "checkbox", id: "optBrainrotFilter",      label: "\"Brainrot\" Filter",     column: 1, row: 2, section: "secret", tooltip: "Add the option to filter \"brainrot\" words.",
-                    trigger: (cb) => {
-                        global.refreshBrainrotOption();
-                    }
-                },
-                { type: "checkbox", id: "optRenderOldNest",       label: "Render Old Nest",         column: 0, row: 3, section: "secret", tooltip: "Color the middle third of the arena purple.\nNote: This does not accurately show where the nest is.",
-                    trigger: (cb) => {
-                        config.graphical.renderOldNest = !!cb.value;
-                    }
-                },
-                { type: "checkbox", id: "optWireframes",          label: "Wireframes",              column: 1, row: 3, section: "secret", tooltip: "Skip entity fills, leaving only their borders." },
-                { type: "checkbox", id: "optFadeLargeEntities",   label: "Fade Large Entities",     column: 0, row: 4, section: "secret", tooltip: "Make large entities transparent." },
-                { type: "checkbox", id: "optListAllServers",      label: "List All Servers",        column: 1, row: 4, section: "secret", tooltip: "List all servers, including normally hidden servers, in the server list.",
-                    trigger: (cb) => {
-                        global.loadServerSelector(global.servers);
-                    }
-                },
-                { type: "checkbox", id: "optDebugHitboxes",       label: "Debug Hitboxes",          column: 0, row: 5, section: "secret", tooltip: "Show hitboxes." },
-                { type: "checkbox", id: "optBackgroundImage",     label: "Background Image",        column: 1, row: 5, section: "secret", tooltip: "Display the configured custom background image.\nNote: The site hosting the image must allow cross-origin embedding, such as Discord or Imgur." },
-                { type: "checkbox", id: "optHealthPercent",       label: "Health Percentages",      column: 0, row: 6, section: "secret", tooltip: "Show the health percentages on health bars.", },
-                { type: "checkbox", id: "optKeyboardDisplay",     label: "Keyboard Display",        column: 1, row: 6, section: "secret", tooltip: "Display movement and mouse control inputs beside the minimap.", },
-                { type: "checkbox", id: "optDirectNetwork",       label: "Direct Network",          column: 0, row: 7, section: "secret", placeholder: true, tooltip: "[WIP] Connect to game servers directly.\nNote: This option may cause connections to fail depending on server firewall settings.", },
-                { type: "checkbox", id: "optMovementTimeout",     label: "Movement Timeout",        column: 1, row: 7, section: "secret", placeholder: true, tooltip: "[WIP] Stop moving when you're lagging instead of continuing to move in the same direction.", },
-
-                // Beta
-                { type: "checkbox", id: "optPlayerList",    label: "Player Menu",    column: 0, row: 0, section: "beta", placeholder: true, tooltip: "[WIP] Display a list of players you have recently interacted with." },
-                { type: "checkbox", id: "optAnonymousMode", label: "Anonymous Mode", column: 1, row: 0, section: "beta", placeholder: true, tooltip: "[WIP] Prevent other players from seeing which account you logged in as\nNote: This option is enabled by default to protect the privacy of users without access to the secret options menu." },
-                { type: "checkbox", id: "optChangelogMenu", label: "Changelog Menu", column: 0, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Enable the experimental changelog menu." },
-                { type: "checkbox", id: "optHoldInput",     label: "Hold Input",     column: 1, row: 1, section: "beta", placeholder: true, tooltip: "[WIP] Add the ability to toggle input holding, where you'll continue moving in the direction you were last moving in, when you press H." },
-                { type: "checkbox", id: "optMapOverview",   label: "Map Overview",   column: 0, row: 2, section: "beta", tooltip: "Add the ability to display the map overview when you press G." },
-
-                // Legacy
-                { type: "checkbox", id: "opt3DMode",                label: "3D Mode",                  column: 0, row: 0, section: "legacy", tooltip: "[WIP] Make arras.io 3D.\nMay lower the frame rate." },
-                { type: "checkbox", id: "optLegacyThemes",          label: "Legacy Themes",            column: 1, row: 0, section: "legacy", tooltip: "Display legacy themes in the options menu.",
-                    trigger: (cb) => {
-                        global.refreshSecretThemes();
-                    }  
-                },
-                { type: "checkbox", id: "optUncappedFrameRate",     label: "Uncapped Frame Rate",      column: 0, row: 1, section: "legacy", tooltip: "Attempt to render as many frames as possible, regardless of your monitor FPS.\nNote that this option is unlikely to actually improve game performance, and may cause crashes or significant lag on weaker devices." },
-                { type: "checkbox", id: "optUnscaledOldSpawnPanel", label: "Unscaled Old Spawn Panel", column: 1, row: 1, section: "legacy", placeholder: true, tooltip: "[WIP] Scale the original spawn panel to look the same regardless of display size." },
-                { type: "checkbox", id: "optDmcaMode",              label: "DMCA Mode",                column: 0, row: 2, section: "legacy", tooltip: "Censor the names and designs of all tanks which also appear in diep.io to comply with 3AM Experiences LLC's DMCA notices." },
-                { type: "checkbox", id: "optShowLocalhost",         label: "Show Localhost",           column: 1, row: 2, section: "legacy", tooltip: "Display wss://localhost:5000 as one of the servers.",
-                    trigger: (cb) => {
-                        if (cb.value) global.servers.unshift({
-                            id: "x",
-                            ip: "localhost:5000",
-                            players: 0,
-                            maxPlayers: 80,
-                            featured: false,
-                            hidden: false,
-                            private: false,
-                            region: "Local",
-                            location: "Localhost",
-                            gameMode: "Private"
-                        });
-                        else global.servers = global.servers.filter(s => s.id !== "localhost");
-                        global.loadServerSelector(global.servers);
-                    }
-                },
-                { type: "checkbox", id: "optDebugBoxes",            label: "Debug Boxes",              column: 0, row: 3, section: "legacy", placeholder: true, tooltip: "[WIP] Show debug boxes.\nNote: This option only works when debug assertions are enabled." },
-                { type: "checkbox", id: "optUnreleasedFeatures",    label: "Additional Unreleased Features", column: 1, row: 3, section: "legacy", placeholder: true, tooltip: "[WIP] Enable the experimental server selector and changelog." },
-            ]
-            for (const cb of global.optionsSecretCheckboxes) {
-                if (cb.type === "checkbox") {
-                    let doc = document.getElementById(cb.id);
-                    if (doc) cb.value = doc.checked, cb.lastValue = cb.value;
-                    else cb.value = localStorage.getItem(cb.id + "Checked") === "true", cb.lastValue = cb.value;
-                }
-            }
-        }
-        const BOX_SIZE = 25;
-        const LINE_HEIGHT = 40;
-        optionsMenu_drawOptions(global.optionsSecretCheckboxes, PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, 0, BOX_SIZE, LINE_HEIGHT, clickableRatio, fadeSecret, mpos); // Draw everything
-
-        const input = backgroundImageInput();
-        if (config.graphical.backgroundImage) {
-            const r = clickableRatio;
-            const titleY = SECRET_SECTION_LAYOUT.legacy.titleY;
-            const ix = PANEL_X + 20, iy = PANEL_Y - scrollY + titleY + 15;
-            drawText("Background Image", PANEL_X + PANEL_WIDTH / 2, PANEL_Y + titleY, 15.5, color.guiwhite, "center");
-            input.style.display = "block";
-            input.style.left = ix * r + "px";
-            input.style.top = iy * r + "px";
-            input.style.width = (PANEL_WIDTH - 40) * r + "px";
-            input.style.height = 25 * r + "px";
-            input.style.borderWidth = 3 * r + "px";
-            input.style.opacity = fadeSecret;
-        } else input.style.display = "none";
+    function placeDom(element, x, y, width, height, ratio) {
+        element.style.left = x * ratio + "px";
+        element.style.top = y * ratio + "px";
+        element.style.width = width * ratio + "px";
+        element.style.height = height * ratio + "px";
+        element.style.borderWidth = 3 * ratio + "px";
+        element.style.display = "block";
     }
 
-    function optionsMenu_drawOptions(theArray, PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, PANEL_HEIGHT, BOX_SIZE, LINE_HEIGHT, clickableRatio, fadeOptions, mpos) {
-        for (let i = 0; i < theArray.length; i++) {
-            const cb = theArray[i];
+    function drawKeybindBadge(entry, x, y) {
+        ctx[2].lineWidth = 3;
+        ctx[2].fillStyle = global.ingameRebind === entry.element ? color.green : color.guiwhite;
+        drawGuiRect(x, y, MENU_LAYOUT.badge, MENU_LAYOUT.badge);
+        ctx[2].strokeStyle = color.black;
+        drawGuiRect(x, y, MENU_LAYOUT.badge, MENU_LAYOUT.badge, true);
+        drawText(getKeybind(entry.keyId) || "", x + MENU_LAYOUT.badge / 2, y + MENU_LAYOUT.badge / 2, 11.5, color.black, "center", true, 1, false);
+    }
 
-            let baseY = PANEL_Y + 45;
-            if (cb.section === "ui")    baseY = PANEL_Y + 365;
-            if (cb.section === "extra") baseY = PANEL_Y + 525;
-            if (cb.section === "perf")  baseY = PANEL_Y + 725;
-            if (cb.section === "secret") baseY = PANEL_Y + 205;
-            if (cb.section === "beta")   baseY = PANEL_Y + 45;
-            if (cb.section === "legacy")  baseY = PANEL_Y + 565 + (config.graphical.backgroundImage ? BG_IMAGE_SECTION_H : 0);
-
-            const baseXLeft  = PANEL_X + 20;
-            const baseXRight = PANEL_X + PANEL_WIDTH / 2 + 7.5;
-
-            const x = (cb.column === 0 ? baseXLeft : baseXRight);
-            const y = baseY + cb.row * LINE_HEIGHT;
-            const hitX = x * clickableRatio;
-            const hitY = y * clickableRatio;
-            let hitYCalc = hitY - scrollY * clickableRatio;
-            if (!cb.tooltipService) {
-                cb.tooltipService = {
-                    text: cb.tooltip,
-                    targetAlpha: 0,
-                    alpha: Smoothbar(0, 2, 3, 0.06, 0.025, true),
-                    x: 0,
-                    y: 0
-                }
+    function drawMenuItem(item, panelX, panelY, scrollY, clickableRatio, mpos, interactive) {
+        const layout = item.layout;
+        if (!layout) return;
+        const x = panelX + layout.x;
+        const y = panelY - scrollY + layout.y;
+        const width = layout.width;
+        const index = item.widgetIndex;
+        const ratio = clickableRatio * global.ratio;
+        if (interactive) {
+            global.clickables.optionsMenu.HoverBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, MENU_LAYOUT.rowHeight * clickableRatio);
+        }
+        if (item.type === "option") {
+            const size = MENU_LAYOUT.checkbox;
+            const value = !!getValue(item);
+            const on = !item.placeholder && value;
+            if (item.canvasBox) item.canvasBox.value = value;
+            if (interactive && !item.placeholder) global.clickables.optionsMenu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, size * clickableRatio, size * clickableRatio);
+            const hovered = interactive && !item.placeholder && global.clickables.optionsMenu.toggleBoxes.check(mpos) === index;
+            ctx[2].lineWidth = 3;
+            gameDraw.setColor(ctx[2], on ? color.green : color.guiwhite);
+            drawGuiRect(x, y, size, size);
+            if (hovered) {
+                const alpha = ctx[2].globalAlpha;
+                gameDraw.setColor(ctx[2], !on ? (global.clickables.clicked ? color.guiblack : color.black) : (global.clickables.clicked ? color.black : color.guiwhite));
+                ctx[2].globalAlpha = alpha * (global.clickables.clicked ? 0.25 : 0.2);
+                drawGuiRect(x, y, size, size);
+                ctx[2].globalAlpha = alpha;
             }
-            if (cb.type === "option") {
-                cb.tooltipService.x = hitX;
-                cb.tooltipService.y = hitY + 33 - scrollY * clickableRatio;
-                cb.tooltipService.targetAlpha = 0;
-                if (!cb.optionService) cb.optionService = {
-                    opened: false,
-                    smoothbar: Smoothbar(0, 2, 3, 0.07, 0.025, true),
-                    selected: "",
-                    x: x,
-                    y: y,
-                    hitX: hitX,
-                    hitY: hitY,
-                    hitYCalc: hitYCalc
-                };
-                if (!cb.optionService.selected) {
-                    if (cb.order) {
-                        let sorted = [];
-                        for (let e of cb.order) {
-                            for (let o of cb.optionData) {
-                                if (o.value === e) sorted.push(o);
-                            }
-                        }
-                        cb.optionData = sorted;
-                    }
-                    let doc = document.getElementById(cb.id);
-                    let fd = cb.optionData.find(o => o.value === doc.value);
-                    if (fd) {
-                        cb.optionService.selected = fd.label;
-                    }
-                }
-                cb.optionService.x = x;
-                cb.optionService.y = y - scrollY;
-                cb.optionService.hitX = hitX;
-                cb.optionService.hitY = hitY;
-                cb.optionService.hitYCalc = hitYCalc;
-                ctx[2].fillStyle = color.guiwhite;
-                drawGuiRect(x, y, cb.width, 25);
-                ctx[2].strokeStyle = color.black;
+            gameDraw.setColor(ctx[2], color.black);
+            drawGuiRect(x, y, size, size, true);
+            if (on) {
+                ctx[2].strokeStyle = "#FFFFFF";
                 ctx[2].lineWidth = 3;
-                drawGuiRect(x, y, cb.width, 25, true);
-                drawText(cb.optionService.selected, x + 13, y + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
-                ctx[2].fillStyle = color.black;
-                const arrowW = 5; // Arrow width (horizontal)
-                const arrowH = 30 * 0.3; // Arrow height (vertical)
-                const arrowBaseX = x + cb.width + 17;
-                const arrowCenterX = arrowBaseX - 19;
-                const arrowCenterY = y + 18.4;
-
-
-                const leftX = arrowCenterX - arrowW;
-                const tipX = arrowCenterX + arrowW;
-                const topY = arrowCenterY - arrowH;
-                const botY = arrowCenterY - 2.9;
                 ctx[2].beginPath();
-                ctx[2].moveTo(leftX - 14, topY);
-                ctx[2].lineTo(tipX - 12, arrowCenterY - 9);
-                ctx[2].lineTo(leftX - 8, botY);
-                ctx[2].closePath();
-                ctx[2].fill();
-                global.clickables.optionsMenu.toggleBoxes.place(i, hitX, hitYCalc, cb.width * clickableRatio, 25 * clickableRatio);
-                global.clickables.optionsMenu.HoverBoxes.place(i, hitX, hitYCalc, cb.width * clickableRatio, 25 * clickableRatio);
-            } else if (cb.type === "slidingBar") {
-                cb.tooltipService.x = hitX;
-                cb.tooltipService.y = hitY + 35 - scrollY * clickableRatio;
-                cb.tooltipService.targetAlpha = 0;
-                cb.bounds = {x: x, width: 150};
-                let listFolder = config[cb.listTarget];
-                const rawStrokeValue = listFolder[cb.target] ?? 0;
-                const strokeValue = Math.max(cb.maxLowestValue, Math.min(cb.maxValue, rawStrokeValue));
-                const renderRange = cb.maxValue - cb.maxLowestValue;
-                const strokeRatio = renderRange > 0 ? (strokeValue - cb.maxLowestValue) / renderRange : 0;
-                ctx[2].fillStyle = color.guiwhite;
-                drawGuiRect(x, y + 2.5, 150, 20);
-                ctx[2].fillStyle = color.green;
-                ctx[2].globalAlpha = 0.7 * fadeOptions;
-                drawGuiRect(x, y + 2.5, 150 * strokeRatio, 20);
-                ctx[2].globalAlpha = fadeOptions;
-                ctx[2].strokeStyle = color.black;
-                ctx[2].lineWidth = 3;
-                drawGuiRect(x, y + 2.5, 150, 20, true);
-
-                const knob = x + 137.5 * strokeRatio;
-                ctx[2].fillStyle = color.green;
-                drawGuiRect(knob, y, 12.5, 17 + 8);
-                ctx[2].strokeStyle = color.black;
-                drawGuiRect(knob, y, 12.5, 17 + 8, true);
-
-                drawText(cb.label, x + 160, y + 18, 13.5, color.guiwhite, "left", false, 1, 5.5);
-
-                global.clickables.optionsMenu.HoverBoxes.place(i, hitX, hitYCalc + 2.5, 150 + measureText(cb.label, 25 * clickableRatio) * 0.65, 22 * clickableRatio);
-                global.clickables.optionsMenu.toggleBoxes.place(i, hitX, hitYCalc + 2.5, 150 * clickableRatio, 22 * clickableRatio);
-            } else if (cb.type === "checkbox") {
-                const hitSize = BOX_SIZE * clickableRatio;
-
-                cb.tooltipService.x = hitX;
-                cb.tooltipService.y = hitY + hitSize + 10 - scrollY * clickableRatio;
-                if (fadeOptions > 0.2 && global.clickables.optionsMenu.optionBoxes.check(mpos) === -1) {
-                    if (!cb.placeholder) global.clickables.optionsMenu.toggleBoxes.place(i, hitX, hitYCalc, hitSize, hitSize);
-                    global.clickables.optionsMenu.HoverBoxes.place(i, hitX, hitYCalc, hitSize + (10.5 + measureText(cb.label, BOX_SIZE) * 0.65 + 1) * clickableRatio, hitSize);
+                ctx[2].moveTo(x + 5.5, y + size / 1.8);
+                ctx[2].lineTo(x + size / 2 - 3, y + size - 7);
+                ctx[2].lineTo(x + size - 6, y + 8);
+                ctx[2].stroke();
+            }
+            drawText(item.label, x + size + 10.5, y + size / 2 + 6, 13.5, color.guiwhite, "left", false, 1, 5.5);
+        } else if (item.type === "slider") {
+            const value = getValue(item);
+            const ratioValue = Math.max(0, Math.min(1, (value - item.min) / (item.max - item.min)));
+            const trackWidth = Math.min(MENU_LAYOUT.sliderWidth, Math.max(60, width - 8 - measureText(item.label, 13.5)));
+            item._sliderBounds = { x, width: trackWidth };
+            ctx[2].fillStyle = color.guiwhite;
+            drawGuiRect(x, y + 2.5, trackWidth, 20);
+            const alpha = ctx[2].globalAlpha;
+            ctx[2].fillStyle = color.green;
+            ctx[2].globalAlpha = alpha * 0.7;
+            drawGuiRect(x, y + 2.5, trackWidth * ratioValue, 20);
+            ctx[2].globalAlpha = alpha;
+            ctx[2].strokeStyle = color.black;
+            ctx[2].lineWidth = 3;
+            drawGuiRect(x, y + 2.5, trackWidth, 20, true);
+            const knob = x + (trackWidth - 12.5) * ratioValue;
+            ctx[2].fillStyle = color.green;
+            drawGuiRect(knob, y, 12.5, 25);
+            drawGuiRect(knob, y, 12.5, 25, true);
+            drawText(item.label, x + trackWidth + 8, y + 18, 13.5, color.guiwhite, "left", false, 1, 5.5);
+            if (interactive) {
+                if (item.id === "blend") {
+                    global.ingameThemeSlider = { x: x * ratio, y: y * ratio, w: trackWidth * ratio, h: 25 * ratio, track: trackWidth };
                 } else {
-                    global.clickables.optionsMenu.toggleBoxes.hide();
-                    global.clickables.optionsMenu.HoverBoxes.hide();
+                    global.clickables.optionsMenu.toggleBoxes.place(index, x * clickableRatio, (y + 2.5) * clickableRatio, trackWidth * clickableRatio, 22 * clickableRatio);
                 }
-                let clickHover = global.clickables.optionsMenu.toggleBoxes.check(mpos);
-                let hovered = global.clickables.optionsMenu.HoverBoxes.check(mpos);
-
-                if (hovered !== -1) {
-                    theArray[hovered].tooltipService.targetAlpha = 1;
-                } else theArray[i].tooltipService.targetAlpha = 0;
-
-                if (!cb.placeholder && cb.lastValue !== cb.value) {
-                    cb.lastValue = cb.value;
-                    loadSettings();
-                    if (cb.id === "optBackgroundImage" && global.optionsMenu_Anim.activeTab === 3)
-                        global.optionsMenu_Anim.mainMenuHeight.set(secretPanelHeight());
-                    if (cb.id === "optLowResolution") resizeEvent();
+            }
+        } else if (item.type === "dropdown") {
+            if (item.id === "theme" || item.id === "themeBorder") {
+                if (!interactive) return;
+                const o = ensureThemeOverlay()._ov;
+                placeDom(item.id === "theme" ? o.colorsSel : o.bordersSel, x, y, width, MENU_LAYOUT.controlHeight, clickableRatio);
+                return;
+            }
+            item.optionData = entries(item).map((entry) => ({ value: entryValue(item, entry), label: entry.label }));
+            if (item.canvasBox) item.canvasBox.optionData = item.optionData;
+            const selected = item.optionData.find((entry) => entry.value === getValue(item)) || item.optionData[0];
+            const service = item.optionService;
+            service.selected = selected ? selected.label : "";
+            service.x = x;
+            service.y = y;
+            service.width = width;
+            ctx[2].fillStyle = color.guiwhite;
+            drawGuiRect(x, y, width, 25);
+            ctx[2].strokeStyle = color.black;
+            ctx[2].lineWidth = 3;
+            drawGuiRect(x, y, width, 25, true);
+            drawText(service.selected, x + 13, y + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
+            ctx[2].fillStyle = color.black;
+            const arrowCenterX = x + width - 2;
+            const arrowCenterY = y + 18.4;
+            ctx[2].beginPath();
+            ctx[2].moveTo(arrowCenterX - 19, arrowCenterY - 9);
+            ctx[2].lineTo(arrowCenterX - 7, arrowCenterY - 9);
+            ctx[2].lineTo(arrowCenterX - 13, arrowCenterY - 2.9);
+            ctx[2].closePath();
+            ctx[2].fill();
+            if (interactive && !item.placeholder) global.clickables.optionsMenu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, 25 * clickableRatio);
+        } else if (item.type === "textinput") {
+            if (!interactive || item.placeholder) return;
+            if (item.id === "name" || item.id === "author" || item.id === "themeCode") {
+                const o = ensureThemeOverlay()._ov;
+                if (item.id === "themeCode") {
+                    const codeWidth = Math.max(40, width - MENU_LAYOUT.removeWidth - MENU_LAYOUT.codeGap);
+                    placeDom(o.code, x, y, codeWidth, MENU_LAYOUT.controlHeight, clickableRatio);
+                    placeDom(o.remove, x + width - MENU_LAYOUT.removeWidth, y, MENU_LAYOUT.removeWidth, MENU_LAYOUT.controlHeight, clickableRatio);
+                    updateThemeButton();
+                } else placeDom(item.id === "name" ? o.name : o.author, x, y, width, MENU_LAYOUT.controlHeight, clickableRatio);
+            } else {
+                const input = menuInput(item);
+                placeDom(input, x, y, width, MENU_LAYOUT.controlHeight, clickableRatio);
+                const value = getValue(item);
+                if (document.activeElement !== input && input.value !== value) input.value = value;
+            }
+        } else if (item.type === "color") {
+            const value = getValue(item);
+            if (interactive) {
+                const input = ensureThemeOverlay()._ov.colorInputs.get(item.id);
+                if (!input) return;
+                placeDom(input, x, y, MENU_LAYOUT.swatch, MENU_LAYOUT.swatch, clickableRatio);
+                if (input.value.toLowerCase() !== String(value).toLowerCase()) input.value = value;
+            }
+            ctx[2].fillStyle = value;
+            drawGuiRect(x, y, MENU_LAYOUT.swatch, MENU_LAYOUT.swatch);
+            ctx[2].strokeStyle = color.black;
+            ctx[2].lineWidth = 3;
+            drawGuiRect(x, y, MENU_LAYOUT.swatch, MENU_LAYOUT.swatch, true);
+            drawText(item.label, x + MENU_LAYOUT.swatch + 9, y + MENU_LAYOUT.swatch / 2 + 1, 13.5, color.guiwhite, "left", true);
+        } else if (item.type === "keybindGroup") {
+            const list = item.keybindEntries || [];
+            let badgeX = x;
+            for (const entry of list) {
+                const badgeY = y;
+                drawKeybindBadge(entry, badgeX, badgeY);
+                if (interactive) {
+                    global.ingameKeybindRects.push({ entry, el: entry.element, x: badgeX * ratio, y: badgeY * ratio, w: MENU_LAYOUT.badge * ratio, h: MENU_LAYOUT.badge * ratio });
                 }
-
-                const isOn = !cb.placeholder && ((cb.reverseCheck && !cb.value) || (!cb.reverseCheck && cb.value));
-                ctx[2].lineWidth = 3;
-                gameDraw.setColor(ctx[2], isOn ? color.green : color.guiwhite);
-                drawGuiRect(x, y, BOX_SIZE, BOX_SIZE);
-                if (!cb.placeholder && clickHover !== -1 && clickHover === i) {
-                    gameDraw.setColor(ctx[2], !isOn ? global.clickables.clicked ? color.guiblack : color.black : global.clickables.clicked ? color.black : color.guiwhite);
-                    ctx[2].globalAlpha = global.clickables.clicked ? 0.25 : 0.2;
-                    drawGuiRect(x, y, BOX_SIZE, BOX_SIZE);
-                    ctx[2].globalAlpha = 1 * fadeOptions;
-                }
-                gameDraw.setColor(ctx[2], color.black);
-                drawGuiRect(x, y, BOX_SIZE, BOX_SIZE, true);
-
-                if (isOn) {
-                    ctx[2].strokeStyle = "#FFFFFF";
-                    ctx[2].lineWidth = 3;
-                    ctx[2].beginPath();
-                    ctx[2].moveTo(x + 5.5, y + BOX_SIZE / 1.8);
-                    ctx[2].lineTo(x + BOX_SIZE / 2 - 3, y + BOX_SIZE - 7);
-                    ctx[2].lineTo(x + BOX_SIZE - 6, y + 8);
-                    ctx[2].stroke();
-                }
-
-                drawText(cb.label, x + BOX_SIZE + 10.5, y + BOX_SIZE / 2 + 6, 13.5, color.guiwhite, "left", false, 1, 5.5);
+                badgeX += MENU_LAYOUT.badge + 4;
+            }
+            const labelX = badgeX - 4 + 9;
+            ctx[2].save();
+            ctx[2].beginPath();
+            ctx[2].rect(labelX, y, Math.max(0, x + width - labelX), MENU_LAYOUT.rowHeight);
+            ctx[2].clip();
+            drawText(item.label, labelX, y + 14, 13.5, color.guiwhite, "left", true);
+            ctx[2].restore();
+        } else if (item.type === "keybind") {
+            const entry = item.keybindEntries && item.keybindEntries[0];
+            if (!entry) {
+                drawText(item.label, x, y + 14, 13.5, color.guiwhite, "left", true);
+                return;
+            }
+            const badgeY = y;
+            drawKeybindBadge(entry, x, badgeY);
+            ctx[2].save();
+            ctx[2].beginPath();
+            ctx[2].rect(x + MENU_LAYOUT.badge + 10, y, Math.max(0, width - MENU_LAYOUT.badge - 18), MENU_LAYOUT.rowHeight);
+            ctx[2].clip();
+            drawText(item.label, x + MENU_LAYOUT.badge + 13, y + 14, 13.5, color.guiwhite, "left", true);
+            ctx[2].restore();
+            if (interactive) {
+                global.ingameKeybindRects.push({ entry, el: entry.element, x: x * ratio, y: badgeY * ratio, w: width * ratio, h: MENU_LAYOUT.badge * ratio });
             }
         }
     }
 
-    function optionsMenu_drawRest(theArray, mpos, clickableRatio) {
-        for (const cb of theArray) {
-            if (cb.type === "option" && cb.optionService) {
-                let above = cb.location === "top";
-                let height = 0;
-                for (let box of cb.optionData) {
-                    height += 25;
-                }
-                const bottomPos = cb.optionService.y + 25 + height;
-                if (bottomPos > global.screenHeight && cb.location === "auto") {
-                    above = true;
-                }
-                if (cb.optionService.opened) {
-                    cb.optionService.smoothbar.set(height);
-                    cb.optionService.visible = true;
-                } else if (cb.optionService.visible) {
-                    cb.optionService.smoothbar.set(0);
-                }
-                if (cb.optionService.visible) {
-                    const cbp = cb.optionService;
-                    const heightCalc = cbp.smoothbar.get();
-                    if (!cbp.opened && heightCalc < 0.5) {
-                        cbp.smoothbar.force(0);
-                        cbp.visible = false;
-                    }
-                    if (above) { // Above
-                        let yy = cbp.y - heightCalc;
-                        ctx[2].save();
-                        ctx[2].beginPath();
-                        ctx[2].rect(cbp.x - 3, cbp.y - cb.optionData.length * 25 - 3, cb.width + 6, cb.optionData.length * 25 + 3);
-                        ctx[2].clip();
-                        for (let i = 0; i < cb.optionData.length; i++) {
-                            let box = cb.optionData[i];
-                            let hover = global.clickables.optionsMenu.optionBoxes.check(mpos);
-                            ctx[2].fillStyle = color.guiwhite;
-                            drawGuiRect(cbp.x, yy, cb.width, 25);
-                            if (hover === i) {
-                                ctx[2].fillStyle = color.black;
-                                ctx[2].globalAlpha = global.clickables.clicked ? 0.9 : 0.7;
-                                drawGuiRect(cbp.x, yy, cb.width, 25);
-                                ctx[2].globalAlpha = 1;
-                            }
-                            ctx[2].strokeStyle = color.black;
-                            ctx[2].lineWidth = 3;
-                            drawGuiRect(cbp.x, yy, cb.width, 25, true);
-                            drawText(box.label, cbp.x + 13, yy + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
-                            if (cbp.opened && cbp.canClick) global.clickables.optionsMenu.optionBoxes.place(i, cbp.x * clickableRatio, yy * clickableRatio, cb.width * clickableRatio, 25 * clickableRatio); else global.clickables.optionsMenu.optionBoxes.hide();
-                            yy += 25;
-                        }
-                        ctx[2].restore();
-                        ctx[2].lineWidth = 3;
-                        drawGuiRect(cbp.x, cbp.y, cb.width, 0, true);
-                    } else { // Bottom
-                        let yy = cbp.y + 25;
-                        ctx[2].save();
-                        ctx[2].beginPath();
-                        ctx[2].rect(cbp.x, yy, cb.width, heightCalc);
-                        ctx[2].clip();
-                        for (let i = 0; i < cb.optionData.length; i++) {
-                            let box = cb.optionData[i];
-                            let hover = global.clickables.optionsMenu.optionBoxes.check(mpos);
-                            ctx[2].fillStyle = color.guiwhite;
-                            drawGuiRect(cbp.x, yy, cb.width, 25);
-                            if (hover === i) {
-                                ctx[2].fillStyle = color.black;
-                                ctx[2].globalAlpha = global.clickables.clicked ? 0.9 : 0.7;
-                                drawGuiRect(cbp.x, yy, cb.width, 25);
-                                ctx[2].globalAlpha = 1;
-                            }
-                            ctx[2].strokeStyle = color.black;
-                            ctx[2].lineWidth = 3;
-                            drawGuiRect(cbp.x, yy, cb.width, 25, true);
-                            drawText(box.label, cbp.x + 13, yy + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
-                            if (cbp.opened) global.clickables.optionsMenu.optionBoxes.place(i, cbp.x * clickableRatio, yy * clickableRatio, cb.width * clickableRatio, 25 * clickableRatio); else global.clickables.optionsMenu.optionBoxes.hide();
-                            yy += 25;
-                        }
-                        ctx[2].restore();
-                        ctx[2].lineWidth = 3;
-                        drawGuiRect(cbp.x, cbp.y + 25, cb.width, heightCalc, true);
-                    }
+    function drawMenuTab(tab, panelX, panelY, scrollY, clickableRatio, mpos, interactive) {
+        for (const section of tab.layout.sections) {
+            drawText(section.section.name, panelX + MENU_LAYOUT.width / 2, panelY - scrollY + section.titleY, 15.5, color.guiwhite, "center");
+            for (const item of section.items) drawMenuItem(item, panelX, panelY, scrollY, clickableRatio, mpos, interactive);
+        }
+    }
+
+    function drawMenuDropdowns(tabLayout, panelX, panelY, scrollY, clickableRatio, mpos) {
+        if (!tabLayout) return;
+        for (const item of tabLayout.widgets) {
+            if (item.type !== "dropdown" || item.id === "theme" || item.id === "themeBorder") continue;
+            const service = item.optionService;
+            const data = item.optionData || [];
+            const height = data.length * 25;
+            const above = service.y + 25 + height > global.screenHeight;
+            if (service.opened) {
+                service.smoothbar.set(height);
+                service.visible = true;
+            } else if (service.visible) {
+                service.smoothbar.set(0);
+            }
+            if (!service.visible) continue;
+            const heightCalc = service.smoothbar.get();
+            if (!service.opened && heightCalc < 0.5) {
+                service.smoothbar.force(0);
+                service.visible = false;
+                continue;
+            }
+            const boxWidth = item.layout.width;
+            if (service.opened && service.canClick) {
+                for (let i = 0; i < data.length; i++) {
+                    const boxY = above ? service.y - heightCalc + i * 25 : service.y + 25 + i * 25;
+                    global.clickables.optionsMenu.optionBoxes.place(i, service.x * clickableRatio, boxY * clickableRatio, boxWidth * clickableRatio, 25 * clickableRatio);
                 }
             }
-            drawToolip(cb);
+            const hover = service.opened && service.canClick ? global.clickables.optionsMenu.optionBoxes.check(mpos) : -1;
+            let yy = above ? service.y - heightCalc : service.y + 25;
+            ctx[2].save();
+            ctx[2].beginPath();
+            ctx[2].rect(service.x - (above ? 3 : 0), above ? service.y - data.length * 25 - 3 : yy, boxWidth + (above ? 6 : 0), above ? data.length * 25 + 3 : heightCalc);
+            ctx[2].clip();
+            for (let i = 0; i < data.length; i++) {
+                ctx[2].fillStyle = color.guiwhite;
+                drawGuiRect(service.x, yy, boxWidth, 25);
+                if (hover === i) {
+                    ctx[2].fillStyle = color.black;
+                    ctx[2].globalAlpha = global.clickables.clicked ? 0.9 : 0.7;
+                    drawGuiRect(service.x, yy, boxWidth, 25);
+                    ctx[2].globalAlpha = 1;
+                }
+                ctx[2].strokeStyle = color.black;
+                ctx[2].lineWidth = 3;
+                drawGuiRect(service.x, yy, boxWidth, 25, true);
+                drawText(data[i].label, service.x + 13, yy + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
+                yy += 25;
+            }
+            ctx[2].restore();
+            ctx[2].lineWidth = 3;
+            drawGuiRect(service.x, above ? service.y : service.y + 25, boxWidth, above ? 0 : heightCalc, true);
         }
+    }
+
+    function hideMenuDomControls() {
+        if (global.themeOverlay) global.themeOverlay.style.display = "none";
+        for (const input of optionsMenuInputs) input.style.display = "none";
     }
 
     function drawOptionsMenu() {
@@ -6231,58 +6470,34 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         ctx[2].translate(-RENDERX, -0);
 
         const mainMenuAnim = global.optionsMenu_Anim.mainMenu.get();
-        if (mainMenuAnim < -470) { // fully hidden
-            if (global.themeOverlay && global.themeOverlay.style.display !== "none") global.themeOverlay.style.display = "none";
-            if (global.backgroundImageInput && global.backgroundImageInput.style.display !== "none") global.backgroundImageInput.style.display = "none";
+        if (mainMenuAnim < -470 || !optionsMenu) {
+            hideMenuDomControls();
             return;
         }
+        ensureVisibleActiveTab();
         const extraLeftX = config.graphical.oldUIStyle ? 5 : 0;
         const extraTopY = config.graphical.oldUIStyle ? 6 : 0;
-        const PANEL_WIDTH = 460;
+        const PANEL_WIDTH = MENU_LAYOUT.width;
         const PANEL_Y = 75 - extraTopY;
-        const MAX_PANEL_HEIGHT = global.screenHeight - PANEL_Y - 25; // 25px bottom margin
-        const PANEL_HEIGHT = Math.min(global.optionsMenu_Anim.mainMenuHeight.get(), MAX_PANEL_HEIGHT);
-
-        // slide from off-screen left → visible
-        const PANEL_VISIBLE_X = mainMenuAnim;
-        const PANEL_HIDDEN_X = PANEL_VISIBLE_X - PANEL_WIDTH - 20;
-        const PANEL_X = PANEL_HIDDEN_X + (PANEL_VISIBLE_X - PANEL_HIDDEN_X) - extraLeftX;
-        const TAB_CONTENT_HEIGHTS = [
-            global.optionsMenu_Anim.tabs[0][1],
-            global.optionsMenu_Anim.tabs[1][1],
-            keybindsPanelHeight(),
-            secretPanelHeight()
-        ];
-        const secretBox = (global.optionsCheckboxes || []).find(cb => cb.id === "optSecretOptions");
-        const secretUnlocked = secretBox ? !!secretBox.value : localStorage.getItem("optSecretOptionsChecked") === "true";
-        global.clickables.optionsMenu.mainMenuIdle.set(PANEL_X * clickableRatio, PANEL_Y * clickableRatio, PANEL_WIDTH * clickableRatio, PANEL_HEIGHT * clickableRatio);
-        if (!secretUnlocked && (global.optionsMenu_Anim.activeTab || 0) === 3) {
-            global.optionsMenu_Anim.activeTab = 0;
-            global.optionsMenu_Anim.tabOffset.set(0);
-            global.optionsMenu_Anim.mainMenuHeight.set(global.optionsMenu_Anim.tabs[0][1]);
-        }
+        const PANEL_HEIGHT = Math.min(global.optionsMenu_Anim.mainMenuHeight.get(), global.screenHeight - PANEL_Y - 25);
+        const PANEL_X = mainMenuAnim - extraLeftX;
         const activeTab = global.optionsMenu_Anim.activeTab || 0;
-        const scrollOffsetAnim = global.optionsMenu_Anim.scrollOffset;
-        const contentH = TAB_CONTENT_HEIGHTS[activeTab];
+        const activeTabModel = optionsMenu.tabs[activeTab];
+        const contentH = optionsMenuTabHeights[activeTab] || 0;
         const maxScroll = Math.max(0, contentH - PANEL_HEIGHT);
-
-        if (global.optionsMenu_Anim.scrollTarget < 0)
-            global.optionsMenu_Anim.scrollTarget = 0;
-        if (global.optionsMenu_Anim.scrollTarget > maxScroll)
-            global.optionsMenu_Anim.scrollTarget = maxScroll;
-
+        global.clickables.optionsMenu.mainMenuIdle.set(PANEL_X * clickableRatio, PANEL_Y * clickableRatio, PANEL_WIDTH * clickableRatio, PANEL_HEIGHT * clickableRatio);
+        const scrollOffsetAnim = global.optionsMenu_Anim.scrollOffset;
+        global.optionsMenu_Anim.scrollTarget = Math.max(0, Math.min(maxScroll, global.optionsMenu_Anim.scrollTarget));
         scrollOffsetAnim.set(global.optionsMenu_Anim.scrollTarget);
         const scrollY = scrollOffsetAnim.get();
-
-        // Store live panel bounds for the wheel handler to read each frame
-        global.optionsMenu_Anim._PANEL_X = PANEL_X;        // already defined above
+        global.optionsMenu_Anim._PANEL_X = PANEL_X;
         global.optionsMenu_Anim._panelY = PANEL_Y;
         global.optionsMenu_Anim._panelW = PANEL_WIDTH;
         global.optionsMenu_Anim._panelH = PANEL_HEIGHT;
-        if (global.optionsMenu_Anim.isOpened && global.optionsMenu_Anim._wheelHandler === undefined) {
-            global.optionsMenu_Anim._wheelHandler = (e) => {
-                if (!global.clickables.optionsMenu.mainMenuIdle.check({x: global.mouse.x, y: global.mouse.y})) return;
-                global.optionsMenu_Anim.scrollTarget = global.optionsMenu_Anim.scrollTarget + e.deltaY * 0.8;
+        if (global.optionsMenu_Anim.isOpened && !global.optionsMenu_Anim._wheelHandler) {
+            global.optionsMenu_Anim._wheelHandler = (event) => {
+                if (!global.clickables.optionsMenu.mainMenuIdle.check({ x: global.mouse.x, y: global.mouse.y })) return;
+                global.optionsMenu_Anim.scrollTarget += event.deltaY * 0.8;
             };
             window.addEventListener("wheel", global.optionsMenu_Anim._wheelHandler, { passive: true });
         } else if (!global.optionsMenu_Anim.isOpened && global.optionsMenu_Anim._wheelHandler) {
@@ -6291,286 +6506,100 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         ctx[2].save();
         ctx[2].globalAlpha = 1;
-
-        // background
         ctx[2].lineWidth = 3;
         gameDraw.setColor(ctx[2], color.grey);
         drawGuiRect(PANEL_X, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT);
         gameDraw.setColor(ctx[2], color.black);
         drawGuiRect(PANEL_X, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT, true);
 
-        // Top tabs with interactive functionality
-        const TAB_NAMES = secretUnlocked ? global.optionsMenu_Anim.tabs : global.optionsMenu_Anim.tabs.slice(0, 3);
-        const TAB_WIDTH = PANEL_WIDTH / (TAB_NAMES.length === 4 ? 5.03 : 3.73);
+        const visibleTabs = visibleMenuTabs();
+        const TAB_LEFT = 50;
+        const TAB_GAP = 15;
         const TAB_HEIGHT = 50;
         const TAB_Y = PANEL_Y - TAB_HEIGHT;
+        const TAB_WIDTH = Math.max(1, (PANEL_WIDTH - TAB_LEFT - (visibleTabs.length - 1) * TAB_GAP) / Math.max(1, visibleTabs.length));
 
         drawText("ingame options is not finished, expect missing features and bugs lol", PANEL_X + PANEL_WIDTH / 2, PANEL_Y - 57, 9.5, color.guiwhite, "center");
-
-        // Initialize tab clickables
         global.optionsMenu_Anim.tabClickables.hide();
-
-        // Draw tabs backgrounds and place clickables
-        for (let tabIndex = 0; tabIndex < TAB_NAMES.length; tabIndex++) {
-            const x = PANEL_X + tabIndex * TAB_WIDTH * 1.162;
-            const TAB_X = x + 50;
-            const tabClickableX = TAB_X * clickableRatio;
-            const tabClickableY = TAB_Y * clickableRatio;
-            const tabClickableW = TAB_WIDTH * clickableRatio;
-            const tabClickableH = TAB_HEIGHT * clickableRatio;
-
-            global.optionsMenu_Anim.tabClickables.place(tabIndex, tabClickableX, tabClickableY, tabClickableW, tabClickableH);
-
-            const tabHover = global.optionsMenu_Anim.tabClickables.check(mpos) === tabIndex;
-
-            // Draw tab background
+        global.clickables.optionsMenu.toggleBoxes.hide();
+        global.clickables.optionsMenu.HoverBoxes.hide();
+        global.clickables.optionsMenu.optionBoxes.hide();
+        for (const tab of visibleTabs) {
+            const position = visibleTabs.indexOf(tab);
+            const x = PANEL_X + TAB_LEFT + position * (TAB_WIDTH + TAB_GAP);
+            global.optionsMenu_Anim.tabClickables.place(tab.index, x * clickableRatio, TAB_Y * clickableRatio, TAB_WIDTH * clickableRatio, TAB_HEIGHT * clickableRatio);
             ctx[2].lineWidth = 3;
             gameDraw.setColor(ctx[2], gameDraw.mixColors(color.grey, color.black, 0.3));
-            drawGuiRect(TAB_X, TAB_Y, TAB_WIDTH, TAB_HEIGHT);
-            if (tabHover) {
+            drawGuiRect(x, TAB_Y, TAB_WIDTH, TAB_HEIGHT);
+            if (global.optionsMenu_Anim.tabClickables.check(mpos) === tab.index) {
                 gameDraw.setColor(ctx[2], global.clickables.clicked ? color.guiblack : color.lgrey);
                 ctx[2].globalAlpha = global.clickables.clicked ? 0.10 : 1;
-                drawGuiRect(TAB_X, TAB_Y, TAB_WIDTH, TAB_HEIGHT);
+                drawGuiRect(x, TAB_Y, TAB_WIDTH, TAB_HEIGHT);
                 ctx[2].globalAlpha = 1;
             }
         }
-
-        // Draw tabs borders
-        for (let tabIndex = 0; tabIndex < TAB_NAMES.length; tabIndex++) {
-            const x = PANEL_X + tabIndex * TAB_WIDTH * 1.162;
-            const TAB_X = x + 50;
-
-            // Draw tab border
+        for (const tab of visibleTabs) {
+            const x = PANEL_X + TAB_LEFT + visibleTabs.indexOf(tab) * (TAB_WIDTH + TAB_GAP);
             ctx[2].lineWidth = 3;
             gameDraw.setColor(ctx[2], color.black);
-            drawGuiRect(TAB_X, TAB_Y, TAB_WIDTH, TAB_HEIGHT, true);
+            drawGuiRect(x, TAB_Y, TAB_WIDTH, TAB_HEIGHT, true);
         }
-
-        // Sliding tab background and border (above borders, below text)
         const currentTab = global.optionsMenu_Anim.tabOffset.get();
-        const bgX = PANEL_X + currentTab * TAB_WIDTH * 1.162 + 50;
+        const bgX = PANEL_X + TAB_LEFT + currentTab * (TAB_WIDTH + TAB_GAP);
         gameDraw.setColor(ctx[2], color.grey);
-        drawGuiRect(bgX, TAB_Y, TAB_WIDTH, TAB_HEIGHT + 3); // Extend height to cover bottom border
-        // Draw border without bottom
+        drawGuiRect(bgX, TAB_Y, TAB_WIDTH, TAB_HEIGHT + 3);
         ctx[2].strokeStyle = color.black;
         ctx[2].lineWidth = 3;
         ctx[2].beginPath();
         ctx[2].moveTo(bgX, TAB_Y);
-        ctx[2].lineTo(bgX + TAB_WIDTH, TAB_Y); // top
+        ctx[2].lineTo(bgX + TAB_WIDTH, TAB_Y);
         ctx[2].moveTo(bgX, TAB_Y);
-        ctx[2].lineTo(bgX, TAB_Y + TAB_HEIGHT); // left
+        ctx[2].lineTo(bgX, TAB_Y + TAB_HEIGHT);
         ctx[2].moveTo(bgX + TAB_WIDTH, TAB_Y);
-        ctx[2].lineTo(bgX + TAB_WIDTH, TAB_Y + TAB_HEIGHT); // right
+        ctx[2].lineTo(bgX + TAB_WIDTH, TAB_Y + TAB_HEIGHT);
         ctx[2].stroke();
-
-        // Draw tabs labels
-        for (let tabIndex = 0; tabIndex < TAB_NAMES.length; tabIndex++) {
-            const x = PANEL_X + tabIndex * TAB_WIDTH * 1.162;
-            const TAB_X = x + 50;
-
-            // Tab label, centered on the tab
-            const cx = TAB_X + TAB_WIDTH / 2;
-            const cy = TAB_Y + TAB_HEIGHT - 18;
-            drawText(TAB_NAMES[tabIndex][0], cx, cy, TAB_NAMES.length === 4 ? 13.5 : 16, color.guiwhite, "center");
+        for (const tab of visibleTabs) {
+            const x = PANEL_X + TAB_LEFT + visibleTabs.indexOf(tab) * (TAB_WIDTH + TAB_GAP);
+            drawText(tab.name, x + TAB_WIDTH / 2, TAB_Y + TAB_HEIGHT - 18, visibleTabs.length === 4 ? 13.5 : 16, color.guiwhite, "center");
         }
 
-        // Draw tab content with fade animation
-        const fadeOptions = Math.max(0, 1 - Math.abs(0 - currentTab));
-        const fadeTheme = Math.max(0, 1 - Math.abs(1 - currentTab));
-        const fadeKeybinds = Math.max(0, 1 - Math.abs(2 - currentTab));
-        const fadeSecret = Math.max(0, 1 - Math.abs(3 - currentTab));
-
-        ctx[2].save();
-        ctx[2].globalAlpha *= fadeOptions;
-        ctx[2].beginPath();
-        ctx[2].rect(PANEL_X, PANEL_Y + 15, PANEL_WIDTH, PANEL_HEIGHT - 30);
-        ctx[2].clip();
-        ctx[2].translate(0, -scrollY);
-        if (fadeOptions > 0.01) {
-
-            // OPTIONS TAB
-
-            drawText("Game Appearance", PANEL_X + PANEL_WIDTH / 2, PANEL_Y + OV_TITLE_TOP,       15.5, color.guiwhite, "center");
-            drawText("UI Elements",     PANEL_X + PANEL_WIDTH / 2, PANEL_Y + OV_TITLE_TOP + 320, 15.5, color.guiwhite, "center");
-            drawText("Extra",           PANEL_X + PANEL_WIDTH / 2, PANEL_Y + OV_TITLE_TOP + 480, 15.5, color.guiwhite, "center");
-            drawText("Performance",     PANEL_X + PANEL_WIDTH / 2, PANEL_Y + OV_TITLE_TOP + 680, 15.5, color.guiwhite, "center");
-
-            if (!global.optionsCheckboxes) {
-                global.optionsCheckboxes = [
-                    // Game Appearance
-                    { type: "checkbox",   id: "optRenderNames",         label: "Player Names",          column: 0, row: 0, section: "appearance", tooltip: "Show player names." },
-                    { type: "checkbox",   id: "optRenderScores",        label: "Player Scores",         column: 0, row: 1, section: "appearance", tooltip: "Show player scores." },
-                    { type: "checkbox",   id: "optBackgroundGrid",      label: "Background Grid",       column: 0, row: 2, section: "appearance", tooltip: "Show the background grid." },
-                    { type: "checkbox",   id: "optPointy",              label: "Sharp Traps",           column: 0, row: 3, section: "appearance", tooltip: "Sharpen the corners of traps." },
-                    { type: "checkbox",   id: "optSharpEdges",          label: "Sharp Polygons",        column: 0, row: 4, section: "appearance", tooltip: "Sharpen the corners of all polygons.\n" + "May slightly lower the frame rate." },
-                    //{ type: "checkbox",   id: "coloredHealthbars",      label: "Colored Health Bars",   column: 0, row: 5, section: "appearance", tooltip: "Make the health and shield bar(s) of entities match their body color." },
-                    { type: "checkbox",   id: "optSecretOptions",       label: "Secret Options",        column: 0, row: 5, section: "appearance", tooltip: "Unlock the secret options tab.\n" + "Note: Some of these options are hidden for a reason. They can cause glitches, and may get removed at any time." },
-                    { type: "slidingBar", id: "strokeThickness",        label: "Border Thickness",      column: 0, row: 6, section: "appearance", tooltip: "Choose the thickness of the borders of entities.",
-                      maxValue: 6, maxLowestValue: 0.7, listTarget: "graphical", target: "borderChunk",
-                      trigger: (mouse, data) => {
-                        let pointer = optionsMenu_getPointer();
-                        if (data.bounds) {
-                            let listFolder = config[data.listTarget];
-                            const knobWidth = 12.2;
-                            const halfKnob = knobWidth / 2;
-                            const adjustedX = data.bounds.x + halfKnob;
-                            const adjustedWidth = data.bounds.width - knobWidth;
-                            const ratio = Math.max(0, Math.min(1, (pointer.x - adjustedX) / adjustedWidth));
-                            const range = data.maxValue - data.maxLowestValue;
-                            let value = (ratio * range) + data.maxLowestValue;
-                            listFolder[data.target] = value;
-                            localStorage.setItem(data.id + "Value", value);
-                        }
-                      }
-                    },
-
-                    { type: "checkbox", id: "optChatMessages",        label: "Chat Messages",         column: 1, row: 0, section: "appearance", tooltip: "Show chat messages." },
-                    { type: "checkbox", id: "optRenderHealth",        label: "Health Bars",           column: 1, row: 1, section: "appearance", tooltip: "Show health bars." },
-                    { type: "checkbox", id: "separatedHealthbars",    label: "Separate Shield Bar",   column: 1, row: 2, section: "appearance", tooltip: "Separate the shield bar from the health bar." },
-                    { type: "checkbox", id: "optCurvyTraps",          label: "Curvy Traps",           column: 1, row: 3, section: "appearance", tooltip: "Add curvature to the sides of traps.\n" + "May slightly lower the frame rate." },
-                    { type: "checkbox", id: "optTankSkins",           label: "Tank Skins",            column: 1, row: 4, section: "appearance", tooltip: "Show tank skins.\n" + "Note: Skins will be in grayscale if the low WebGl driver is selected." },
-                    //{ type: "checkbox", id: "optHexaGrid",            label: "Hexagon Grid",          column: 1, row: 5, section: "appearance", tooltip: "Make the background grid hexagonal.\n" + "May slightly lower the frame rate." },
-
-                    // UI Elements
-                    { type: "checkbox", id: "optRenderUpgrades",      label: "Upgrades",              column: 0, row: 0, section: "ui", tooltip: "Toggle the visibility of the class and skill upgrade menus." },
-                    { type: "checkbox", id: "optRenderPlayerBars",    label: "Player Bars",           column: 0, row: 1, section: "ui", tooltip: "Toggle the visibility of the score and level bars." },
-                    { type: "checkbox", id: "optRenderKillbar",       label: "Kill Bar",              column: 0, row: 2, section: "ui", tooltip: "Toggle the visibility of the kill bar, which shows the number of kills, assists, and boss kills." },
-                    //{ type: "checkbox", id: "optOldUiStyle",          label: "Classic UI",            column: 0, row: 3, section: "ui", tooltip: "Changes the UI to the classic layout." },
-
-                    { type: "checkbox", id: "optRenderLeaderboard",   label: "Leaderboard",           column: 1, row: 0, section: "ui", tooltip: "Toggle the visibility of the leaderboard." },
-                    { type: "checkbox", id: "optRenderMinimap",       label: "Minimap",               column: 1, row: 1, section: "ui", tooltip: "Toggle the visibility of the minimap." },
-                    { type: "checkbox", id: "optExtraInfo",         label: "Extra Info",            column: 1, row: 2, section: "ui", tooltip: "Show various extra information in the bottom right corner." },
-
-                    // Extra
-                    { type: "option",    id: "optUiScale",             label: "",                      column: 0, row: 0, section: "extra", tooltip: "Configure the size of the user interface.",
-                      optionData: optionsMenu_getUserInterfaceOptions(),
-                      width: 202.5,
-                      location: "auto",
-                      trigger: (data, theChosenOne) => {
-                        let doc = document.getElementById(data.id);
-                        doc.value = theChosenOne.value;
-                        util.submitToLocalStorage(data.id);
-                        data.optionService.opened = false;
-                        data.optionService.selected = data.label;
-                        loadSettings();
-                      }
-                    },
-                    { type: "option",    id: "optNames",               label: "",                      column: 1, row: 0, section: "extra", tooltip: "Select what word filter to use.\nEach tier includes the tiers above it. Inappropriate is the default.",
-                      optionData: Array.from(document.getElementById("optNames").options).map((option) => ({ value: option.value, label: option.textContent })),
-                      width: 202.5,
-                      location: "auto",
-                      trigger: (data, theChosenOne) => {
-                        let doc = document.getElementById(data.id);
-                        doc.value = theChosenOne.value;
-                        util.submitToLocalStorage(data.id);
-                        data.optionService.opened = false;
-                        data.optionService.selected = data.label;
-                      }
-                    },
-                    { type: "checkbox",  id: "smoothCamera",           label: "Smooth Camera",         column: 0, row: 1, section: "extra", tooltip: "Make the camera follow your tank instead of being fixed at it." },
-                    { type: "checkbox",  id: "autoLevelUp",            label: "Auto-Level Up",         column: 0, row: 2, section: "extra", tooltip: "Automatically level you up to level 45 upon joining the game." },
-                    { type: "checkbox",  id: "optAutoReconnect",       label: "Auto-Reconnect",        column: 0, row: 3, section: "extra", tooltip: "Automatically reconnect after a disconnection." },
-
-                    { type: "checkbox",  id: "optFancy",               label: "Fading Animation",      column: 1, row: 1, section: "extra", tooltip: "Make dying entities fade out instead of shrinking until disappearing.\nMay slightly lower the frame rate." },
-                    { type: "checkbox",  id: "optIncognitoMode",       label: "Incognito Mode",        column: 1, row: 2, section: "extra", tooltip: "Hide you from the leaderboard and make your score appear low to other players." },
-
-                    // Performance
-                    { type: "option",    id: "optCanvas",              label: "",                      column: 0, row: 0, section: "perf", tooltip: "[WIP] Select which canvas rendering driver to use.\nMay affect the frame rate.",
-                      optionData: Array.from(document.getElementById("optCanvas").options).map((option) => ({ value: option.value, label: option.textContent })),
-                      width: 202.5,
-                      location: "auto",
-                      trigger: (data, theChosenOne) => {
-                        let doc = document.getElementById(data.id);
-                        doc.value = theChosenOne.value;
-                        util.submitToLocalStorage(data.id);
-                        data.optionService.opened = false;
-                        data.optionService.selected = data.label;
-                      }
-                    },
-                    { type: "checkbox",  id: "optLowResolution",       label: "Low Resolution",         column: 1, row: 0, section: "perf", tooltip: "Lower the game's resolution.\nMay help to improve the frame rate." },
-                ];
-
-                for (const cb of global.optionsCheckboxes) {
-                    if (cb.type === "checkbox") {
-                        let doc = document.getElementById(cb.id);
-                        if (doc) cb.value = doc.checked, cb.lastValue = cb.value;
-                        else cb.value = localStorage.getItem(cb.id + "Checked") === "true", cb.lastValue = cb.value;
-                    }
-                }
+        if (global.optionsMenu_Anim.isOpened && activeTabModel && activeTabModel.name === "Theme") {
+            const wrap = ensureThemeOverlay();
+            if (wrap.style.display !== "block") syncThemeOverlay();
+            wrap.style.display = "block";
+        } else if (global.themeOverlay) global.themeOverlay.style.display = "none";
+        for (const input of optionsMenuInputs) input.style.display = "none";
+        global.ingameKeybindRects = [];
+        for (const tab of visibleTabs) {
+            const fade = Math.max(0, 1 - Math.abs(tab.index - currentTab));
+            if (fade <= 0.01) continue;
+            const interactive = activeTab === tab.index && global.optionsMenu_Anim.isOpened;
+            ctx[2].save();
+            ctx[2].globalAlpha *= fade;
+            ctx[2].beginPath();
+            ctx[2].rect(PANEL_X, PANEL_Y + 15, PANEL_WIDTH, PANEL_HEIGHT - 30);
+            ctx[2].clip();
+            drawMenuTab(tab, PANEL_X, PANEL_Y, scrollY, clickableRatio, mpos, interactive);
+            ctx[2].restore();
+        }
+        const activeLayout = activeTabModel ? activeTabModel.layout : null;
+        global.optionsCheckboxes = (global[global.optionsMenu_Anim.storageName[activeTab]] || []).filter((box) => box && box.type === "option");
+        if (activeLayout) {
+            drawMenuDropdowns(activeLayout, PANEL_X, PANEL_Y, scrollY, clickableRatio, mpos);
+            const hovered = global.clickables.optionsMenu.HoverBoxes.check(mpos);
+            for (const item of activeLayout.widgets) {
+                if (!item.tooltipService) continue;
+                item.tooltipService.targetAlpha = item.widgetIndex === hovered && item.desc ? 1 : 0;
+                item.tooltipService.x = (PANEL_X + item.layout.x) * clickableRatio;
+                item.tooltipService.y = (PANEL_Y - scrollY + item.layout.y + MENU_LAYOUT.rowHeight + 6) * clickableRatio;
+                drawToolip(item);
             }
-
-            const BOX_SIZE = 25;
-            const LINE_HEIGHT = 40;
-            optionsMenu_drawOptions(global.optionsCheckboxes, PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, PANEL_HEIGHT, BOX_SIZE, LINE_HEIGHT, clickableRatio, fadeOptions, mpos); // Draw everything
         }
-        ctx[2].restore();
-
-        optionsMenu_drawRest(global.optionsCheckboxes, mpos, clickableRatio) // `Rest` it means we draw the rest of it
-
-        ctx[2].save();
-        ctx[2].globalAlpha *= fadeTheme;
-        ctx[2].beginPath();
-        ctx[2].rect(PANEL_X, PANEL_Y + 15, PANEL_WIDTH, PANEL_HEIGHT - 30);
-        ctx[2].clip();
-        ctx[2].translate(0, -scrollY);
-        if (fadeTheme > 0.01 && activeTab === 1) {
-            // THEME TAB
-            drawText("Theme", PANEL_X + PANEL_WIDTH / 2, PANEL_Y + OV_TITLE_TOP, 15.5, color.guiwhite, "center");
-            drawThemeTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio);
-        } else if (global.themeOverlay) {
-            global.themeOverlay.style.display = "none";
-            global.themeOverlay._colorHover = -1;
-        }
-        ctx[2].restore();
-        ctx[2].restore();
-
-        if (fadeTheme > 0.01 && activeTab === 1 && global.themeOverlay) drawToolip(global.themeOverlay);
-
-        ctx[2].save();
-        ctx[2].globalAlpha *= fadeKeybinds;
-        ctx[2].beginPath();
-        ctx[2].rect(PANEL_X, PANEL_Y + 15, PANEL_WIDTH, PANEL_HEIGHT - 30);
-        ctx[2].clip();
-        ctx[2].translate(0, -scrollY);
-        if (fadeKeybinds > 0.01 && activeTab === 2) {
-            // KEYBINDS TAB
-            drawKeybindsTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio);
-        }
-        ctx[2].restore();
-        ctx[2].restore();
-
-        ctx[2].save();
-        ctx[2].globalAlpha *= fadeSecret;
-        ctx[2].beginPath();
-        ctx[2].rect(PANEL_X, PANEL_Y + 15, PANEL_WIDTH, PANEL_HEIGHT - 30);
-        ctx[2].clip();
-        ctx[2].translate(0, -scrollY);
-        if (fadeSecret > 0.01 && secretUnlocked) {
-            drawSecretTab(PANEL_X, PANEL_Y, scrollY, PANEL_WIDTH, clickableRatio, mpos, fadeSecret);
-        } else if (global.backgroundImageInput) {
-            global.backgroundImageInput.style.display = "none";
-        }
-        ctx[2].restore();
-        ctx[2].restore();
-
-        optionsMenu_drawRest(global.optionsSecretCheckboxes ?? [], mpos, clickableRatio) // `Rest` it means we draw the rest of it
-
-        // Close button
         const CLOSE_SIZE = 30;
         const closeX = PANEL_X;
         const closeY = PANEL_Y - CLOSE_SIZE - 20;
-
-        global.clickables.optionsMenu.switchButton.place(
-            1,
-            closeX * clickableRatio,
-            closeY * clickableRatio,
-            CLOSE_SIZE * clickableRatio,
-            CLOSE_SIZE * clickableRatio
-        );
-
-        const cstate = global.clickables.optionsMenu.switchButton.check(mpos);
-        drawGuiCloseButton(closeX, closeY, CLOSE_SIZE, CLOSE_SIZE, 1, cstate === 1);
-
+        global.clickables.optionsMenu.switchButton.place(1, closeX * clickableRatio, closeY * clickableRatio, CLOSE_SIZE * clickableRatio, CLOSE_SIZE * clickableRatio);
+        drawGuiCloseButton(closeX, closeY, CLOSE_SIZE, CLOSE_SIZE, 1, global.clickables.optionsMenu.switchButton.check(mpos) === 1);
         ctx[2].restore();
     }
 
