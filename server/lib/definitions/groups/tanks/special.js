@@ -9,6 +9,7 @@ import * as food from "./../food.js";
 import * as tanks from "./../tanks/main.js";
 import * as generics from "./../generics.js";
 import * as turrets from "./../turrets.js";
+import { PACKETS } from "../../../fasttalk.js";
 
 // Admin Tanks
 export const aeolus = {
