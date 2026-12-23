@@ -455,7 +455,7 @@ class socketManager {
                     return;
                 };
                 // Verify it
-                if (typeof name != "string") {
+                if (typeof name != "string" || !name.isWellFormed()) {
                     socket.kick("Bad spawn request. (name)"); return 1; 
                 }
                 if (encodeURI(name).split(/%..|./).length > 48) {
