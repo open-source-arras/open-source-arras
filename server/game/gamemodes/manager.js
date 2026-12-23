@@ -1,15 +1,15 @@
-import { Siege } from "./scripts/siege.js";
-import { Assault } from "./scripts/assault.js";
+import { Siege } from "#gamemodes/scripts/siege.js";
+import { Assault } from "#gamemodes/scripts/assault.js";
 import { Tag } from "#gamemodes/scripts/tag.js";
-import { Domination } from "./scripts/dominator.js";
-import { Mothership } from "./scripts/mothership.js";
-import { Sandbox } from "./scripts/sandbox.js";
-import { Train } from "./scripts/trainwars.js";
-import { Maze } from "./scripts/maze.js";
-import { Labyrinth } from "./scripts/labyrinth.js";
-import { Outbreak } from "./scripts/outbreak.js";
-import { ClanWars } from "./scripts/clan_wars.js";
-import { GroupHandler } from "./scripts/groups.js";
+import { Domination } from "#gamemodes/scripts/dominator.js";
+import { Mothership } from "#gamemodes/scripts/mothership.js";
+import { Sandbox } from "#gamemodes/scripts/sandbox.js";
+import { Train } from "#gamemodes/scripts/trainwars.js";
+import { Maze } from "#gamemodes/scripts/maze.js";
+import { Labyrinth } from "#gamemodes/scripts/labyrinth.js";
+import { Outbreak } from "#gamemodes/scripts/outbreak.js";
+import { ClanWars } from "#gamemodes/scripts/clan_wars.js";
+import { GroupHandler } from "#gamemodes/scripts/groups.js";
 import { Config } from "#globals";
 import { gameManager } from "#server/game.js";
 

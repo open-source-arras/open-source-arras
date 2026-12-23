@@ -1,5 +1,5 @@
 import { makeMenu } from "#definitions/facilitators.js";
-import { menu_addons } from "../../groups/tanks/menus.js";
+import { menu_addons } from "#definitions/groups/tanks/menus.js";
 
 export const menu_dreads_dVX = makeMenu("Dreadnoughts", {
     upgrades: ["dreadnought_dreadsV1", "dreadnought_dreadsV2"]

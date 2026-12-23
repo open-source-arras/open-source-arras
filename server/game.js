@@ -19,8 +19,8 @@ import { TileEntity } from "#misc/tileEntity.js";
 import { Entity } from "#entities/entity.js";
 import { NodeClient } from "#game/nodeClient.js";
 import { GamemodeManager } from "#gamemodes/manager.js";
-import { ServerTravelHandler } from "./game/addons/serverTravel.js";
-import { initKeyCommands } from "./game/addons/keyCommands.js";
+import { ServerTravelHandler } from "#game/addons/serverTravel.js";
+import { initKeyCommands } from "#game/addons/keyCommands.js";
 
 // Gamemode names
 const getName = (name, data) => {

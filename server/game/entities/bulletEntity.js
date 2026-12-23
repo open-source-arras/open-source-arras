@@ -1,9 +1,9 @@
-import { Gun } from "./gun.js";
+import { Gun } from "#entities/gun.js";
 import { Vector } from "#entities/vector.js";
 import { Activation, getRealSizeLazy } from "#entities/subFunctions.js";
-import { Color } from "../../miscFiles/color.js";
-import { HealthType } from "./healthType.js";
-import { Skill } from "./skills.js";
+import { Color } from "#misc/color.js";
+import { HealthType } from "#entities/healthType.js";
+import { Skill } from "#entities/skills.js";
 import { Entity } from "#entities/entity.js";
 import { entities } from "#game/debug/logs.js";
 import { bringToLife, Config, ensureIsClass, runFace, runMove, targetableEntities } from "#globals";

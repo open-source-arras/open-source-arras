@@ -1,16 +1,16 @@
 import EventEmitter from "events";
-import HashGrid from "../lib/hashgrid.js";
-import * as Config from "../config.js";
+import HashGrid from "#lib/hashgrid.js";
+import * as Config from "#server/config.js";
 import { angleDifference, getDistance, loopSmooth, rounder } from "#utils";
-import { Gun } from "../game/entities/gun.js";
+import { Gun } from "#entities/gun.js";
 import { dirtyCheck, remapTarget } from "#entities/subFunctions.js";
 import { though } from "#game/debug/logs.js";
-import { TurretEntity } from "../game/entities/turretEntity.js";
-import { Prop } from "../game/entities/propEntity.js";
+import { TurretEntity } from "#entities/turretEntity.js";
+import { Prop } from "#entities/propEntity.js";
 import { ioTypes } from "#misc/controllers.js";
-import { buildMockup } from "../miscFiles/mockups.js";
+import { buildMockup } from "#misc/mockups.js";
 import { gameManager } from "#server/game.js";
-import { defeatedTeams } from "../game/gamemodes/scripts/mothership.js";
+import { defeatedTeams } from "#gamemodes/scripts/mothership.js";
 import { choose } from "#lib/random.js";
 
 export { Config };

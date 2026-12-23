@@ -1,6 +1,6 @@
-import { Gun } from "./gun.js";
+import { Gun } from "#entities/gun.js";
 import { Vector } from "#entities/vector.js";
-import { Color } from "../../miscFiles/color.js";
+import { Color } from "#misc/color.js";
 import { Entity } from "#entities/entity.js";
 import { ensureIsClass } from "#globals";
 

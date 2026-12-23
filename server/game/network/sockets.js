@@ -5,10 +5,10 @@ import { minimap, network } from "#game/debug/logs.js";
 import { choose, randomAngle } from "#lib/random.js";
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
-import { Color } from "../../miscFiles/color.js";
-import { buildMockup } from "../../miscFiles/mockups.js";
-import { runKeyCommand } from "../addons/keyCommands.js";
-import { handleChatCommand } from "../chatCommands.js";
+import { Color } from "#misc/color.js";
+import { buildMockup } from "#misc/mockups.js";
+import { runKeyCommand } from "#game/addons/keyCommands.js";
+import { handleChatCommand } from "#game/chatCommands.js";
 import {
     Config,
     entities,
@@ -30,11 +30,11 @@ import {
     viewGrid,
     definitionMap
 } from "#globals";
-import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
+import { defeatedTeams } from "#gamemodes/scripts/mothership.js";
 import { gameManager } from "#server/game.js";
 import { encode, decode, PACKETS } from "#lib/fasttalk.js";
-import { banMessage, newBanId } from "../../lib/banId.js";
-import { saveScore } from "../saveScore.js";
+import { banMessage, newBanId } from "#lib/banId.js";
+import { saveScore } from "#game/saveScore.js";
 import {
     clamp,
     error,

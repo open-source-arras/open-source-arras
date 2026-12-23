@@ -1,12 +1,12 @@
 import EventEmitter from "events";
 import { Vector } from "#entities/vector.js";
-import { Color } from "../../miscFiles/color.js";
-import { Skill } from "./skills.js";
+import { Color } from "#misc/color.js";
+import { Skill } from "#entities/skills.js";
 import { Entity } from "#entities/entity.js";
 import { Config, definitionMap, ensureIsClass } from "#globals";
 import { getDistance, time } from "#utils";
 import { gauss } from "#lib/random.js";
-import { BulletEntity } from "./bulletEntity.js";
+import { BulletEntity } from "#entities/bulletEntity.js";
 import { gameManager } from "#server/game.js";
 import { PACKETS } from "#lib/fasttalk.js";
 import { DefinitionCombiner } from "#definitions/combined.js";
