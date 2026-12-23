@@ -55,6 +55,8 @@ export class DefinitionCombiner {
             value.index = i;
             definitionIndexMap.set(i++, key);
         }
+        console.log(i, "definitions loaded");
+        console.log("abomination present:", definitionMap.has("abomination"));
     }
     calculateGroupsLength(directory) {
         let total = 0;
@@ -78,6 +80,34 @@ export class DefinitionCombiner {
         }
         return total;
     }
+    loadGroupModuleIntoDefinitionMap(groupModule) {
+        // TODO: this is required or else some imports
+        // (specifically shinySentryTrap) have no value??????
+        // ok listen i am not happy about this either -tau
+        // THIS BRICKS `ON: []` EVENT LISTENERS TOO.
+        const exports = JSON.parse(JSON.stringify(groupModule));
+
+        for (const definitionKey in exports) {
+            const definition = exports[definitionKey];
+
+            if (definitionMap.has(definitionKey)) {
+                warn(`Skipping dublicate definition: ${definitionKey} (export key)`);
+            } else {
+                definitionMap.set(definitionKey, definition);
+            }
+
+            const referenceKey = definition.REFERENCE_KEY;
+            if (referenceKey === undefined || definitionKey === referenceKey) {
+                continue;
+            }
+
+            if (definitionMap.has(referenceKey)) {
+                warn(`Skipping dublicate definition: ${referenceKey} (reference key)`);
+            } else {
+                definitionMap.set(referenceKey, definition);
+            }
+        }
+    }
     async loadGroups(directory, log) {
         // Take the folder
         const folder = readdirSync(directory);
@@ -97,30 +127,8 @@ export class DefinitionCombiner {
                 console.log(`Loading group: ${filename}`);
             }
 
-            // TODO: this is required or else some imports
-            // (specifically shinySentryTrap) have no value??????
-            // ok listen i am not happy about this either -tau
-            const exports = JSON.parse(JSON.stringify(await import(filepath)));
-            for (const definitionKey in exports) {
-                const definition = exports[definitionKey];
-
-                if (definitionMap.has(definitionKey)) {
-                    warn(`Skipping dublicate definition: ${definitionKey} (export key)`);
-                } else {
-                    definitionMap.set(definitionKey, definition);
-                }
-
-                const referenceKey = definition.REFERENCE_KEY;
-                if (referenceKey === undefined || definitionKey === referenceKey) {
-                    continue;
-                }
-
-                if (definitionMap.has(referenceKey)) {
-                    warn(`Skipping dublicate definition: ${referenceKey} (reference key)`);
-                } else {
-                    definitionMap.set(referenceKey, definition);
-                }
-            }
+            const groupModule = await import(filepath);
+            this.loadGroupModuleIntoDefinitionMap(groupModule);
         }
     }
     async loadAddons(directory, logs = true, overrideLoadTextLog = false) {
@@ -132,7 +140,7 @@ export class DefinitionCombiner {
             const filepath = `${directory}/${filename}`;
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
-                this.loadAddons(filepath, logs, overrideLoadTextLog);
+                await this.loadAddons(filepath, logs, overrideLoadTextLog);
             }
             // If we found a addon folder with an info, push it. (Can be better descripted)
             if (filename.startsWith("addon") && filename.endsWith(".json")) {
@@ -146,7 +154,13 @@ export class DefinitionCombiner {
                 console.log(`Loading ${overrideLoadTextLog ? overrideLoadTextLog : "group addon"}: ${filename}`);
             }
 
-            const entityAddonInit = await import(filepath);
+            // An entity addon has 2 things:
+            // optionally, any number of its own definitions
+            // optionally, a default function export
+            const entityAddon = await import(filepath);
+            this.loadGroupModuleIntoDefinitionMap(entityAddon);
+
+            const entityAddonInit = entityAddon.default;
             if ("function" === typeof entityAddonInit) {
                 entityAddonInit({ definitionMap, Config, Events });
             }

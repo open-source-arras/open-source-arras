@@ -1,16 +1,18 @@
 import { log, rounder, saveToLog, warn } from "./lib/util.js";
 import { Config, loadAllMockups, servers } from "./loaders/global.js";
 import { DefinitionCombiner } from "./lib/definitions/combined.js";
-
-// Log startup messages
-log("Starting up...");
-log("Importing modules...\n");
-
 import { join } from "path";
 import { createReadStream, existsSync, lstatSync, readFileSync } from "fs";
 import { createServer } from "http";
 import { Worker } from "worker_threads";
 import dotenv from "./lib/dotenv.js";
+import { loadRooms, creationDate, creationTime } from "./loaders/loader.js";
+import { GameServer } from "./game.js";
+import { WebSocketServer } from "ws";
+import { startControl, resolveKeysFromEnv, resolvePanelKey } from "../control/index.js";
+
+// Log startup messages
+log("Starting up...");
 
 const webOnly = process.argv.includes("--webserver");
 
@@ -35,11 +37,6 @@ try {
 if (Config.default_dev_token) {
     process.env.DEVELOPER_AUTH_TOKEN ??= crypto.randomBytes(10).toString("hex");
 }
-
-// Load all necessary modules and files via the loader
-import { loadRooms, creationDate, creationTime } from "./loaders/loader.js";
-import { GameServer } from "./game.js";
-import { WebSocketServer } from "ws";
 
 // Load definitions and tile definitions
 if (!webOnly) {
@@ -273,7 +270,6 @@ if (!webOnly) {
     server.unref();
 }
 
-import { startControl, resolveKeysFromEnv, resolvePanelKey } from "../control/index.js";
 async function startControlServer() {
     try {
         process.env.CONTROL_DEV_BUILD ??= Config.dev_build ? "1" : "0";

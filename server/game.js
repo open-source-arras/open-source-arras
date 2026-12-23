@@ -110,9 +110,9 @@ const getName = (name, data) => {
 export class GameServer {
     constructor(host, gamemode, region, location, webProperties, serverProperties, isfeatured, isHidden, isPrivate, parentPort, launchedOnMainServer, loaderGlobal, options = {}) {
         // Override the default settings in Config.js.
-        Object.entries(serverProperties).forEach(([key, value]) => {
+        for (const [key, value] of Object.entries(serverProperties)) {
             Config[key] = value;
-        });
+        }
 
         // Define host, port, gamemode, region, and publicly define webProperties, and serverProperties.
         this.host = host;

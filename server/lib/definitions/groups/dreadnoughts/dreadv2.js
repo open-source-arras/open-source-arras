@@ -1,22 +1,8 @@
 import { combineStats, dereference, makeAura, makeAuto, makeHat, weaponArray, weaponMirror } from "../../facilitators.js";
 import { base, smshskl } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Config } from "#globals";
 import { forcePush } from "#utils";
-// import { appendFileSync, writeFileSync } from "fs";
-import { join } from "path";
-
-// some bullshit because rendering the file out rn is not what we need
-function appendFileSync(a, b) {
-    if (Math.random() == 22) {
-        console.log(a, b);
-    }
-}
-function writeFileSync(a, b) {
-    if (Math.random() == 22) {
-        console.log(a, b);
-    }
-}
+import { Config } from "#globals";
 
 // ARMS RACE V2 DREADNOUGHTS BY FROSTBYTE
 
@@ -2708,51 +2694,66 @@ dreadBody_dreadsV2[`UPGRADES_TIER_${tier1}`] = ["byte", "atmosphere", "juggernau
 byte_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["automation", "kilobyte"].map((x) => `${x}_dreadsV2`);
 automation_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["mechanism", "fusion", "binary", "exosphere"].map((x) => `${x}_dreadsV2`);
 mechanism_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["skynet"].map((x) => `${x}_dreadsV2`);
-skynet_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(skynet_dreadsV2);
+export const skynet2_dreadsV2 = makeHexnoughtBodyV2(skynet_dreadsV2);
+skynet_dreadsV2[`UPGRADES_TIER_${tier5}`] = [skynet2_dreadsV2.REFERENCE_KEY];
 fusion_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["supernova"].map((x) => `${x}_dreadsV2`);
-supernova_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(supernova_dreadsV2);
+export const supernova2_dreadsV2 = makeHexnoughtBodyV2(supernova_dreadsV2);
+supernova_dreadsV2[`UPGRADES_TIER_${tier5}`] = [supernova2_dreadsV2.REFERENCE_KEY];
 binary_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["cipher"].map((x) => `${x}_dreadsV2`);
-cipher_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(cipher_dreadsV2);
+export const cipher2_dreadsV2 = makeHexnoughtBodyV2(cipher_dreadsV2);
+cipher_dreadsV2[`UPGRADES_TIER_${tier5}`] = [cipher2_dreadsV2.REFERENCE_KEY];
 exosphere_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["interstellar"].map((x) => `${x}_dreadsV2`);
-interstellar_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(interstellar_dreadsV2);
+export const interstellar2_dreadsV2 = makeHexnoughtBodyV2(interstellar_dreadsV2);
+interstellar_dreadsV2[`UPGRADES_TIER_${tier5}`] = [interstellar2_dreadsV2.REFERENCE_KEY];
 kilobyte_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["megabyte", "binary", "trojan", "hardware"].map((x) => `${x}_dreadsV2`);
 megabyte_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["gigabyte"].map((x) => `${x}_dreadsV2`);
-gigabyte_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(gigabyte_dreadsV2);
+export const gigabyte2_dreadsV2 = makeHexnoughtBodyV2(gigabyte_dreadsV2);
+gigabyte_dreadsV2[`UPGRADES_TIER_${tier5}`] = [gigabyte2_dreadsV2.REFERENCE_KEY];
 //binary_dreadsV2
 trojan_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["malware"].map((x) => `${x}_dreadsV2`);
-malware_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(malware_dreadsV2);
+export const malware2_dreadsV2 = makeHexnoughtBodyV2(malware_dreadsV2);
+malware_dreadsV2[`UPGRADES_TIER_${tier5}`] = [malware2_dreadsV2.REFERENCE_KEY];
 hardware_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["software"].map((x) => `${x}_dreadsV2`);
-software_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(software_dreadsV2);
+export const software2_dreadsV2 = makeHexnoughtBodyV2(software_dreadsV2);
+software_dreadsV2[`UPGRADES_TIER_${tier5}`] = [software2_dreadsV2.REFERENCE_KEY];
 
 atmosphere_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["corona", "thermosphere"].map((x) => `${x}_dreadsV2`);
 corona_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["chromosphere", "fusion", "trojan", "planet"].map((x) => `${x}_dreadsV2`);
 chromosphere_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["photosphere"].map((x) => `${x}_dreadsV2`);
-photosphere_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(photosphere_dreadsV2);
+export const photosphere2_dreadsV2 = makeHexnoughtBodyV2(photosphere_dreadsV2);
+photosphere_dreadsV2[`UPGRADES_TIER_${tier5}`] = [photosphere2_dreadsV2.REFERENCE_KEY];
 //fusion_dreadsV2
 //trojan_dreadsV2
 planet_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["astronomic"].map((x) => `${x}_dreadsV2`);
-astronomic_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(astronomic_dreadsV2);
+export const astronomic2_dreadsV2 = makeHexnoughtBodyV2(astronomic_dreadsV2);
+astronomic_dreadsV2[`UPGRADES_TIER_${tier5}`] = [astronomic2_dreadsV2.REFERENCE_KEY];
 thermosphere_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["mesosphere", "exosphere", "hardware", "moon"].map((x) => `${x}_dreadsV2`);
 mesosphere_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["stratosphere"].map((x) => `${x}_dreadsV2`);
-stratosphere_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(stratosphere_dreadsV2);
+export const stratosphere2_dreadsV2 = makeHexnoughtBodyV2(stratosphere_dreadsV2);
+stratosphere_dreadsV2[`UPGRADES_TIER_${tier5}`] = [stratosphere2_dreadsV2.REFERENCE_KEY];
 //exosphere_dreadsV2
 //hardware_dreadsV2
 moon_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["grandiose"].map((x) => `${x}_dreadsV2`);
-grandiose_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(grandiose_dreadsV2);
+export const grandiose2_dreadsV2 = makeHexnoughtBodyV2(grandiose_dreadsV2);
+grandiose_dreadsV2[`UPGRADES_TIER_${tier5}`] = [grandiose2_dreadsV2.REFERENCE_KEY];
 
 juggernaut_dreadsV2[`UPGRADES_TIER_${tier2}`] = ["jumbo", "colossus"].map((x) => `${x}_dreadsV2`);
 jumbo_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["goliath", "planet", "moon"].map((x) => `${x}_dreadsV2`);
 goliath_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["behemoth"].map((x) => `${x}_dreadsV2`);
-behemoth_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(behemoth_dreadsV2);
+export const behemoth2_dreadsV2 = makeHexnoughtBodyV2(behemoth_dreadsV2);
+behemoth_dreadsV2[`UPGRADES_TIER_${tier5}`] = [behemoth2_dreadsV2.REFERENCE_KEY];
 //planet_dreadsV2
 //moon_dreadsV2
 colossus_dreadsV2[`UPGRADES_TIER_${tier3}`] = ["titan", "siren", "harpy"].map((x) => `${x}_dreadsV2`);
 titan_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["leviathan"].map((x) => `${x}_dreadsV2`);
-leviathan_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(leviathan_dreadsV2);
+export const leviathan2_dreadsV2 = makeHexnoughtBodyV2(leviathan_dreadsV2);
+leviathan_dreadsV2[`UPGRADES_TIER_${tier5}`] = [leviathan2_dreadsV2.REFERENCE_KEY];
 siren_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["valrayvn"].map((x) => `${x}_dreadsV2`);
-valrayvn_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(valrayvn_dreadsV2);
+export const valrayvn2_dreadsV2 = makeHexnoughtBodyV2(valrayvn_dreadsV2);
+valrayvn_dreadsV2[`UPGRADES_TIER_${tier5}`] = [valrayvn2_dreadsV2.REFERENCE_KEY];
 harpy_dreadsV2[`UPGRADES_TIER_${tier4}`] = ["pegasus"].map((x) => `${x}_dreadsV2`);
-pegasus_dreadsV2[`UPGRADES_TIER_${tier5}`] = makeHexnoughtBodyV2(pegasus_dreadsV2);
+export const pegasus2_dreadsV2 = makeHexnoughtBodyV2(pegasus_dreadsV2);
+pegasus_dreadsV2[`UPGRADES_TIER_${tier5}`] = [pegasus2_dreadsV2.REFERENCE_KEY];
 
 if (Config.arms_race) {
     //dreadWeapon_dreadsV2
@@ -3182,7 +3183,7 @@ function setGladiatorMinion(gun, index) {
     }
     return index + 1;
 }
-function mergeHexnoughtWeaponV2(weapon1, weapon2) {
+function mergeHexnoughtWeaponV2(definitionMap, weapon1, weapon2) {
     const PARENT = "genericHexnought";
     const GUNS = [];
     const gunsOnOneSide = [];
@@ -3282,15 +3283,10 @@ function mergeHexnoughtWeaponV2(weapon1, weapon2) {
         bodyStatFactors[m] *= hexnoughtBody[m] / 2;
     }
 
-    // Smash it together
-    appendFileSync(join(import.meta.dirname, "../renderedV2.js"), `export const ${className} = ${JSON.stringify({ PARENT, LABEL, GUNS, TURRETS, BODY: bodyStatFactors }, undefined, 4)};\n`);
+    definitionMap.set(className, { PARENT, LABEL, GUNS, TURRETS, BODY: bodyStatFactors });
     return className;
 }
 function makeHexnoughtBodyV2(body) {
-    if (!buildHexnoughts) {
-        return [];
-    }
-
     const PARENT = "genericHexnought";
     const BODY = {};
     const TURRETS = [];
@@ -3353,8 +3349,7 @@ function makeHexnoughtBodyV2(body) {
     }
 
     // Smash it together
-    appendFileSync(join(import.meta.dirname, "../renderedV2.js"), `export const ${className} = ${JSON.stringify({ PARENT, BODY, LABEL, TURRETS, PROPS }, undefined, 4)};\n`);
-    return className;
+    return { REFERENCE_KEY: className, PARENT, BODY, LABEL, TURRETS, PROPS };
 }
 
 // Merge hexdreads
@@ -3373,14 +3368,15 @@ const pentanoughtWeapons = [
 if (Config.arms_race) {
     pentanoughtWeapons.splice(2, 0, woomera_dreadsV2);
 }
-if (buildHexnoughts) {
-    writeFileSync(join(import.meta.dirname, "../renderedV2.js"), "");
-    for (const i of pentanoughtWeapons) {
-        for (const j of pentanoughtWeapons) {
-            const upgradeKey = mergeHexnoughtWeaponV2(i, j);
-            appendFileSync(join(import.meta.dirname, "../renderedV2.js"), `${i.REFERENCE_KEY}.UPGRADES_TIER_${tier5}.push("${upgradeKey}");\n`);
+
+export default function entityAddonInit({ definitionMap }) {
+    if (buildHexnoughts) {
+        for (const i of pentanoughtWeapons) {
+            for (const j of pentanoughtWeapons) {
+                const upgradeKey = mergeHexnoughtWeaponV2(definitionMap, i, j);
+
+                i[`UPGRADES_TIER_${tier5}`].push(upgradeKey);
+            }
         }
     }
 }
-
-console.log("---\nDreadsV2 exported\n---");

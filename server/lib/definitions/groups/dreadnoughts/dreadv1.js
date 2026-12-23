@@ -3,20 +3,7 @@ import { smshskl, base } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import { TEAM_ROOM } from "../../../../loaders/global.js";
 import * as generics from "../generics.js";
-// import { appendFileSync, writeFileSync } from "fs";
-import { join } from "path";
-
-// some bullshit because rendering the file out rn is not what we need
-function appendFileSync(a, b) {
-    if (Math.random() == 22) {
-        console.log(a, b);
-    }
-}
-function writeFileSync(a, b) {
-    if (Math.random() == 22) {
-        console.log(a, b);
-    }
-}
+import { forcePush } from "#utils";
 
 const dreadnoughtBody = {
     SPEED: base.SPEED * 0.6,
@@ -702,7 +689,7 @@ automation_dreadsV1.UPGRADE_M1 = [mechanism_dreadsV1];
 juggernaut_dreadsV1.UPGRADE_M1 = [behemoth_dreadsV1];
 medicare_dreadsV1.UPGRADE_M1 = [medicaid_dreadsV1];
 
-function mergeDreads(dread1, dread2, sourceDread, tier) {
+function mergeDreads(definitionMap, dread1, dread2, sourceDread, tier) {
     const GUNS = [];
     const TURRETS = [];
     const BODY = structuredClone(dreadnoughtBody);
@@ -763,10 +750,8 @@ function mergeDreads(dread1, dread2, sourceDread, tier) {
         TURRETS
     };
 
-    appendFileSync(
-        join(import.meta.dirname, "../renderedV1.js"),
-        `export const ${definitionName} = ${JSON.stringify(definition, undefined, 4)};\nforcePush(${sourceDread.REFERENCE_KEY}, "UPGRADES_TIER_${[undefined, tier1, tier2][tier]}", "${definitionName}");\n`
-    );
+    definitionMap.set(definitionName, definition);
+    forcePush(definition, `UPGRADES_TIER_${[undefined, tier1, tier2][tier]}`, definitionName);
 
     if (!dread1.UPGRADE_M1 || !dread2.UPGRADE_M1) {
         return;
@@ -774,16 +759,15 @@ function mergeDreads(dread1, dread2, sourceDread, tier) {
 
     for (const upgrade1 of dread1.UPGRADE_M1) {
         for (const upgrade2 of dread2.UPGRADE_M1) {
-            mergeDreads(upgrade1, upgrade2, definition, tier + 1);
+            mergeDreads(definitionMap, upgrade1, upgrade2, definition, tier + 1);
         }
     }
 }
 
-writeFileSync(join(import.meta.dirname, "../renderedV1.js"), "");
-for (const branch1 of [sword_dreadsV1, pacifier_dreadsV1, invader_dreadsV1, centaur_dreadsV1]) {
-    for (const branch2 of [sword_dreadsV1, pacifier_dreadsV1, invader_dreadsV1, centaur_dreadsV1, medicare_dreadsV1, automation_dreadsV1, juggernaut_dreadsV1]) {
-        mergeDreads(branch1, branch2, branch1, 1);
+export default function entityAddonInit({ definitionMap }) {
+    for (const branch1 of [sword_dreadsV1, pacifier_dreadsV1, invader_dreadsV1, centaur_dreadsV1]) {
+        for (const branch2 of [sword_dreadsV1, pacifier_dreadsV1, invader_dreadsV1, centaur_dreadsV1, medicare_dreadsV1, automation_dreadsV1, juggernaut_dreadsV1]) {
+            mergeDreads(definitionMap, branch1, branch2, branch1, 1);
+        }
     }
 }
-
-console.log("---\nDreadsV1 exported\n---");
