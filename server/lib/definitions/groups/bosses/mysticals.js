@@ -1,7 +1,7 @@
 import { combineStats, weaponArray } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Config } from "../../../../loaders/global.js";
+import { Config } from "#globals";
 
 const mystical_gun_position = {
     LENGTH: 3.5,

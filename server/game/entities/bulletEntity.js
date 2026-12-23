@@ -6,11 +6,11 @@ import { HealthType } from "./healthType.js";
 import { Skill } from "./skills.js";
 import { Entity } from "./entity.js";
 import { entities } from "../debug/logs.js";
-import { bringToLife, Config, ensureIsClass, runFace, runMove, targetableEntities } from "../../loaders/global.js";
+import { bringToLife, Config, ensureIsClass, runFace, runMove, targetableEntities } from "#globals";
 import { ioTypes } from "../../miscFiles/controllers.js";
 import { randomRange } from "../../lib/random.js";
 import { gameManager } from "../../game.js";
-import { clamp, error, getDistance, lerp, remove } from "../../lib/util.js";
+import { clamp, error, getDistance, lerp, remove } from "#utils";
 
 export class BulletEntity { // Basically an (Entity) but with heavy limitations to improve performance.
     constructor(position, master) {

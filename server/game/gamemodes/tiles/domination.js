@@ -1,4 +1,4 @@
-import { Tile, tileClass } from "../../../loaders/global.js";
+import { Tile, tileClass } from "#globals";
 
 tileClass.dominationTile = new Tile({
     COLOR: "yellow",

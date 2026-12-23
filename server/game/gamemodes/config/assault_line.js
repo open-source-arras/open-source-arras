@@ -1,4 +1,4 @@
-import { TEAM_BLUE, TEAM_GREEN } from "../../../loaders/global.js";
+import { TEAM_BLUE, TEAM_GREEN } from "#globals";
 
 export const mode = "tdm";
 export const teams = 2;

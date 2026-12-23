@@ -1,7 +1,7 @@
 import { combineStats, makeMenu, removeUpgrades } from "../../facilitators.js";
 import { base } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { Config } from "../../../../loaders/global.js";
+import { Config } from "#globals";
 import * as tanks from "./main.js";
 
 let dreadnought = "dreadnought_dreadsV2";

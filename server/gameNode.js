@@ -15,7 +15,7 @@ try {
 
 import GLOBAL from "./loaders/loader.js";
 import { GameServer } from "./game.js";
-import { Config } from "./loaders/global.js";
+import { Config } from "#globals";
 
 const index = process.argv.indexOf("--server");
 const id = index === -1 ? null : process.argv[index + 1];

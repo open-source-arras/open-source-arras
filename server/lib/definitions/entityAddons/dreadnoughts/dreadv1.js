@@ -1,7 +1,7 @@
 import { combineStats, makeAuto, weaponArray, makeTurret } from "../../facilitators.js";
 import { smshskl, base } from "../../constants.js";
 import * as g from "../../gunvals.js";
-import { TEAM_ROOM } from "../../../../loaders/global.js";
+import { TEAM_ROOM } from "#globals";
 import * as generics from "../generics.js";
 import { forcePush } from "#utils";
 

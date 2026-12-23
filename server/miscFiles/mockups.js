@@ -1,6 +1,6 @@
 import { MockupEntity } from "./mockupEntity.js";
-import { rounder } from "../lib/util.js";
-import { definitionMap, mockupData, mockupMap } from "../loaders/global.js";
+import { rounder } from "#utils";
+import { definitionMap, mockupData, mockupMap } from "#globals";
 import { getDimensions } from "./mockupDimensions.js";
 
 function getMockup(e, positionInfo) {

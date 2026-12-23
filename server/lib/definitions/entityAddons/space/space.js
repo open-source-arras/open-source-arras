@@ -1,4 +1,4 @@
-import { Config, definitionMap, ensureIsClass } from "../../../../loaders/global.js";
+import { Config, definitionMap, ensureIsClass } from "#globals";
 
 const playableTanks = [];
 

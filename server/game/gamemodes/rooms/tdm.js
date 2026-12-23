@@ -1,4 +1,4 @@
-import { Config, tileClass } from "../../../loaders/global.js";
+import { Config, tileClass } from "#globals";
 
 const room = Array(Config.roomHeight).fill(() => Array(Config.roomWidth).fill()).map((x) => x());
 const spacing = 0;

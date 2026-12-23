@@ -1,4 +1,4 @@
-import { tileClass } from "../../../loaders/global.js";
+import { tileClass } from "#globals";
 
 const room = Array(15).fill(() => Array(15).fill()).map((x) => x());
 

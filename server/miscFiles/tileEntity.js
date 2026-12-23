@@ -1,5 +1,5 @@
 import { gameManager } from "../game.js";
-import { Tile } from "../loaders/global.js";
+import { Tile } from "#globals";
 
 export class TileEntity {
     constructor(tile, loc) {

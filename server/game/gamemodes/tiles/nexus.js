@@ -1,4 +1,4 @@
-import { Tile, tileClass } from "../../../loaders/global.js";
+import { Tile, tileClass } from "#globals";
 
 tileClass.nexus = new Tile({
     COLOR: "white",

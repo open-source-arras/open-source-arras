@@ -1,6 +1,6 @@
 import { gameManager } from "../../../game.js";
 import { choose } from "../../../lib/random.js";
-import { getTeamColor, Config, getTeamName, getWeakestTeam, entities } from "../../../loaders/global.js";
+import { getTeamColor, Config, getTeamName, getWeakestTeam, entities } from "#globals";
 import { ioTypes } from "../../../miscFiles/controllers.js";
 import { Entity } from "../../entities/entity.js";
 

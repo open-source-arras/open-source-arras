@@ -1,5 +1,5 @@
-import { log, rounder, saveToLog, warn } from "./lib/util.js";
-import { Config, loadAllMockups, servers } from "./loaders/global.js";
+import { log, rounder, saveToLog, warn } from "#utils";
+import { Config, loadAllMockups, servers } from "#globals";
 import { DefinitionCombiner } from "./lib/definitions/combined.js";
 import { join } from "path";
 import { createReadStream, existsSync, lstatSync, readFileSync } from "fs";

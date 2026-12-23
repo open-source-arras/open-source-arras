@@ -1,4 +1,4 @@
-import { Config, definitionMap } from "../../../../loaders/global.js";
+import { Config, definitionMap } from "#globals";
 
 if (Config.march_madness) {
     const s = Math.floor(Math.random() * 5) + 1;

@@ -1,5 +1,5 @@
 import { gameManager } from "../../game.js";
-import { Config, definitionMap, flatten, setSyncedTimeout } from "../../loaders/global.js";
+import { Config, definitionMap, flatten, setSyncedTimeout } from "#globals";
 import { banMessage } from "../../lib/banId.js";
 
 function targets(gameManager, playerIds) {

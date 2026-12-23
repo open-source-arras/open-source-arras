@@ -1,4 +1,4 @@
-import { Config } from "../../loaders/global.js";
+import { Config } from "#globals";
 
 export const placeholder = {
     UPGRADE_COLOR: "black",

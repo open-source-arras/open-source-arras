@@ -5,8 +5,8 @@ import { getRealSizeLazy } from "./subFunctions.js";
 import { Color } from "../../miscFiles/color.js";
 import { Skill } from "./skills.js";
 import { Entity } from "./entity.js";
-import { remove } from "../../lib/util.js";
-import { bringToLife, ensureIsClass, entities, runFace, targetableEntities } from "../../loaders/global.js";
+import { remove } from "#utils";
+import { bringToLife, ensureIsClass, entities, runFace, targetableEntities } from "#globals";
 import { ioTypes } from "../../miscFiles/controllers.js";
 import { gameManager } from "../../game.js";
 

@@ -1,3 +1,3 @@
-import { tileClass } from "../../../loaders/global.js";
+import { tileClass } from "#globals";
 
 export default Array(20).fill(() => Array(20).fill(tileClass.normal)).map((x) => x());

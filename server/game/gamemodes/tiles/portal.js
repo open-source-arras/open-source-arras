@@ -1,5 +1,5 @@
 import { choose } from "../../../lib/random.js";
-import { Config, Tile, tileClass } from "../../../loaders/global.js";
+import { Config, Tile, tileClass } from "#globals";
 import { entities } from "../../debug/logs.js";
 
 const launchForce = 7500;

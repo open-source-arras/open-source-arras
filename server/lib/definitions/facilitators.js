@@ -1,6 +1,6 @@
 import { Entity } from "../../game/entities/entity.js";
 import { getRealSizeLazy } from "../../game/entities/subFunctions.js";
-import { Config } from "../../loaders/global.js";
+import { Config } from "#globals";
 import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./constants.js";
 import * as g from "./gunvals.js";
 import * as generics from "./groups/generics.js";

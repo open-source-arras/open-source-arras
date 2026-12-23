@@ -1,7 +1,7 @@
 import { key } from "#utils";
 import { gameManager } from "../../../game.js";
 import { choose } from "../../../lib/random.js";
-import { TEAM_ENEMIES, getTeamName, getTeamColor, TEAM_ROOM, Config, isPlayerTeam } from "../../../loaders/global.js";
+import { TEAM_ENEMIES, getTeamName, getTeamColor, TEAM_ROOM, Config, isPlayerTeam } from "#globals";
 import { ioTypes } from "../../../miscFiles/controllers.js";
 import { Entity } from "../../entities/entity.js";
 

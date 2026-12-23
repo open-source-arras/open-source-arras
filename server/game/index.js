@@ -1,7 +1,7 @@
 import { gameManager } from "../game.js";
 import { choose, chooseBossName, chooseBotName, chooseChance, irandomRange, randomAngle } from "../lib/random.js";
-import { listify, remove, time } from "../lib/util.js";
-import { Config, definitionMap, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "../loaders/global.js";
+import { listify, remove, time } from "#utils";
+import { Config, definitionMap, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "#globals";
 import { advancedcollide, firmcollide, firmcollidehard, mazewallcollide, mazewallcustomcollide, mooncollide, simplecollide } from "../miscFiles/collisionFunctions.js";
 import { activation, collide, entities, life, loops, master, physics, selfie } from "./debug/logs.js";
 import { Entity } from "./entities/entity.js";

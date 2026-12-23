@@ -2,7 +2,7 @@ import { combineStats, skillSet, makeAuto, makeRadialAuto, weaponArray, weaponMi
 import { base, dfltskl, statnames } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
-import { key, entities } from "../../../../loaders/global.js";
+import { key, entities } from "#globals";
 import "./main.js";
 import { gameManager } from "../../../../game.js";
 import * as food from "./../food.js";

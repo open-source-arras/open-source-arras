@@ -1,7 +1,7 @@
 import { gameManager } from "../../game.js";
 import { PACKETS } from "../../lib/fasttalk.js";
-import { warn, error } from "../../lib/util.js";
-import { entities, Config } from "../../loaders/global.js";
+import { warn, error } from "#utils";
+import { entities, Config } from "#globals";
 import { loops, activation, collide, minimap, physics, life, though, selfie, network, master } from "./logs.js";
 
 // This is the checking loop. Runs at 1Hz.

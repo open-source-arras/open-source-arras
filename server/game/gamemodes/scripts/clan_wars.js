@@ -1,6 +1,6 @@
 import { choose } from "../../../lib/random.js";
-import { log, remove } from "../../../lib/util.js";
-import { getSpawnableArea, getRandomTeam, Config } from "../../../loaders/global.js";
+import { log, remove } from "#utils";
+import { getSpawnableArea, getRandomTeam, Config } from "#globals";
 
 export class ClanWars {
     constructor(gameManager) {

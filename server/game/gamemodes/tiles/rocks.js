@@ -1,5 +1,5 @@
 import { randomAngle } from "../../../lib/random.js";
-import { Config, ensureIsClass, Tile, tileClass } from "../../../loaders/global.js";
+import { Config, ensureIsClass, Tile, tileClass } from "#globals";
 import { Entity } from "../../entities/entity.js";
 import { dirtyCheck } from "../../entities/subFunctions.js";
 

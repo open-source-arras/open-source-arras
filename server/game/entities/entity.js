@@ -1,7 +1,7 @@
 import EventEmitter from "events";
 import { combineStats } from "../../lib/definitions/facilitators.js";
 import { Gun } from "./gun.js";
-import { bringToLife, chats, definitionIndexMap, Config, defineSplit, definitionMap, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities } from "../../loaders/global.js";
+import { bringToLife, chats, definitionIndexMap, Config, defineSplit, definitionMap, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities } from "#globals";
 import { Vector } from "./vector.js";
 import { buildMockup } from "../../miscFiles/mockups.js";
 import { Activation, getRealSizeLazy } from "./subFunctions.js";
@@ -14,7 +14,7 @@ import { randomRange } from "../../lib/random.js";
 import { ioTypes } from "../../miscFiles/controllers.js";
 import { TurretEntity } from "./turretEntity.js";
 import { gameManager } from "../../game.js";
-import { addArticle, clamp, error, getDistance, getJackpot, lerp, remove } from "../../lib/util.js";
+import { addArticle, clamp, error, getDistance, getJackpot, lerp, remove } from "#utils";
 import { PACKETS } from "../../lib/fasttalk.js";
 
 const forceTwiggle = ["autospin", "turnWithSpeed", "spin", "fastspin", "veryfastspin", "withMotion", "smoothWithMotion", "looseWithMotion"];

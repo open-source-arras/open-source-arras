@@ -3,8 +3,8 @@ import { base } from "../constants.js";
 import * as g from "../gunvals.js";
 import * as preset from "../presets.js";
 import { Entity } from "../../../game/entities/entity.js";
-import { clamp } from "../../util.js";
-import { entities } from "../../../loaders/global.js";
+import { clamp } from "#utils";
+import { entities } from "#globals";
 import * as generics from "../groups/generics.js";
 
 // Bullets

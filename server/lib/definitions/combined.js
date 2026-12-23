@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from "fs";
 import { join } from "path";
 import { addonAuthorInfos, definitionIndexMap, Config, definitionMap, Events, loadedAddons, ensureIsClass } from "#globals";
-import { rounder, warn } from "../util.js";
+import { rounder, warn } from "#utils";
 
 export class DefinitionCombiner {
     constructor(data) {

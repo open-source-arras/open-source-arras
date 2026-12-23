@@ -1,6 +1,6 @@
 import { readdirSync } from "fs";
 import { join } from "path";
-import { Config } from "./global.js";
+import { Config } from "#globals";
 
 const loadRooms = (log = false) => {
     if (Config.verbose_logs && log) {
