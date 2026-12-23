@@ -74,7 +74,11 @@ const TEAM_DREADNOUGHTS = -10;
 const TEAM_ROOM = -100;
 const TEAM_ENEMIES = -101;
 function getSpawnableArea(team, gameManager) {
-    gameManager = ensureIsManager(gameManager);
+    if ("undefined" == typeof gameManager) {
+        console.error("No game manager detected! Please check your code.");
+        throw new Error("No game manager detected!");
+    }
+
     const room = gameManager.room;
     const spawnables =
         team in room.spawnable && room.spawnable[team].length
@@ -220,14 +224,6 @@ function ensureIsClass(str) {
         * You forgot to re-export it from your facilitator
         * Any of the above but someone else is at fault`
     );
-};
-
-function ensureIsManager(str) {
-    if ("undefined" == typeof str) {
-        console.error("No game manager detected! Please check your code.");
-        throw new Error("No game manager detected!");
-    }
-    return str;
 };
 
 let tickIndex = 0;
@@ -925,4 +921,4 @@ function loadAllMockups(logText = true) {
     }
 };
 
-export { Events, Config, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, tileClass, definitionIndexMap, ensureIsClass, ensureIsManager, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, makeHitbox, becomeBulletChildren, loadAllMockups, clearDefinitions };
+export { Events, Config, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, tileClass, definitionIndexMap, ensureIsClass, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, makeHitbox, becomeBulletChildren, loadAllMockups, clearDefinitions };
