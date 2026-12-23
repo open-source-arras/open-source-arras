@@ -4,7 +4,7 @@ import { Vector } from "#entities/vector.js";
 import { clamp, getDistance } from "#utils";
 import { Config } from "#globals";
 
-function simplecollide(my, n) {
+export function simplecollide(my, n) {
     // Cache values to avoid redundant calculations
     const dx = my.x - n.x;
     const dy = my.y - n.y;
@@ -21,7 +21,7 @@ function simplecollide(my, n) {
     n.accel.y -= fy;
 }
 
-function firmcollide(my, n, buffer = 0) {
+export function firmcollide(my, n, buffer = 0) {
     // Cache positions and motions
     const mx = my.x + my.xMotion;
     const myy = my.y + my.yMotion;
@@ -88,7 +88,7 @@ function firmcollide(my, n, buffer = 0) {
     }
 }
 
-function firmcollidehard(my, n, buffer = 0) {
+export function firmcollidehard(my, n, buffer = 0) {
     let item1 = {
         x: my.x + my.xMotion,
         y: my.y + my.yMotion
@@ -138,7 +138,7 @@ function firmcollidehard(my, n, buffer = 0) {
     }
 }
 
-function reflectcollide(wall, bounce) {
+export function reflectcollide(wall, bounce) {
     // Use cached values and avoid repeated Math.sqrt
     const dx = wall.x - bounce.x;
     const dy = wall.y - bounce.y;
@@ -153,7 +153,7 @@ function reflectcollide(wall, bounce) {
     return 0;
 }
 
-function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
+export function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
     const tock = Math.min(my.stepRemaining, n.stepRemaining);
     const combinedRadius = n.size + my.size;
     const motion = {
@@ -390,7 +390,7 @@ function advancedcollide(my, n, doDamage, doInelastic, nIsFirmCollide = false) {
 
 }
 
-function mooncollide(moon, bounce) {
+export function mooncollide(moon, bounce) {
     if (bounce.ac) {
         return;
     }
@@ -438,7 +438,7 @@ function mazewallcollidekill(bounce, wall) {
     }
 }
 
-function mazewallcollide(wall, bounce) {
+export function mazewallcollide(wall, bounce) {
     if (bounce.ac || bounce.god === true || bounce.passive === true || bounce.isArenaCloser || (bounce.isArenaCloser !== false && bounce.master.isArenaCloser)) {
         return;
     }
@@ -516,7 +516,7 @@ function mazewallcollide(wall, bounce) {
     }
 }
 const bounceFactor = 18.5;
-function mazewallcustomcollide(wall, bounce) {
+export function mazewallcustomcollide(wall, bounce) {
     /* By LA3T */
     if (!bounce || bounce.ac || bounce.passive) {
         return;
@@ -704,13 +704,3 @@ function mazewallcustomcollide(wall, bounce) {
         return;
     }
 }
-export {
-    simplecollide,
-    firmcollide,
-    firmcollidehard,
-    reflectcollide,
-    advancedcollide,
-    mooncollide,
-    mazewallcollide,
-    mazewallcustomcollide
-};
