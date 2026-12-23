@@ -588,7 +588,6 @@ setInterval(() => {
         }
         const team = seesAllTeams ? minimapAllTeamsUpdate : minimapTeamUpdates;
 
-        // Send the leaderboard tanks' mockups
         if (gameManager.gameHandler.active) {
             for (const e of leaderboardNow) {
                 this.sendMockup(e.data[1], socket);
@@ -640,6 +639,29 @@ const broadcast = {
         }
     }
 };
+
+const BRANCH_DAILY_TANKS = -1;
+
+function takeControl(player, body, target, label, dominated = false) {
+    target.controllers = [];
+    target.underControl = true;
+    player.body = target;
+    target.become(player, dominated);
+    if (dominated) {
+        body.dontSendDeathMessage = true;
+    }
+    body.kill();
+    if (!target.dontIncreaseFov) {
+        target.FOV += 0.5;
+    }
+    target.dontIncreaseFov = true;
+    target.skill.points = 0;
+    target.refreshBodyAttributes();
+    target.name = body.name;
+    target.sendMessage(`You are now controlling the ${label}.`);
+    target.sendMessage(`Press ${key("ability")} to relinquish control of the ${label}.`);
+};
+
 export class SocketManager {
     constructor(parent) {
         this.clients = parent.clients;
@@ -817,7 +839,6 @@ export class SocketManager {
         }
     }
     chatLoop() {
-        // clean up expired messages
         const now = Date.now();
         for (const i in chats) {
             chats[i].messages = chats[i].messages.filter(
@@ -825,7 +846,6 @@ export class SocketManager {
             );
         }
 
-        // Send chat messages to everyone
         for (const view of gameManager.views) {
             const nearby = view.getNearby();
             const array = [];
@@ -835,8 +855,7 @@ export class SocketManager {
             for (const entity of nearby.values()) {
                 if (
                     entity.settings.fullyInvisible &&
-                    entity.alpha <= 0 &&
-                    !(
+                    entity.alpha <= 0 && !(
                         view.socket.player.body &&
                         view.socket.player.body.settings.canSeeInvisible
                     )
@@ -844,22 +863,23 @@ export class SocketManager {
                     continue;
                 }
                 const id = entity.id;
-                if (chats[id]) {
-                    array.push({ id: id, messages: [] });
-                    const index = array.length - 1;
-                    for (const chat of chats[id].messages) {
-                        const chatChannel = chat.channel ?? "global";
-                        if (chatChannel !== viewerChannel) {
-                            continue;
-                        }
-                        if (chatChannel === "team" && chat.team !== viewerTeam) {
-                            continue;
-                        }
-                        array[index].messages.push({
-                            text: chat.message,
-                            id: chat.id
-                        });
+                if (!chats[id]) {
+                    return;
+                }
+                array.push({ id: id, messages: [] });
+                const index = array.length - 1;
+                for (const chat of chats[id].messages) {
+                    const chatChannel = chat.channel ?? "global";
+                    if (chatChannel !== viewerChannel) {
+                        continue;
                     }
+                    if (chatChannel === "team" && chat.team !== viewerTeam) {
+                        continue;
+                    }
+                    array[index].messages.push({
+                        text: chat.message,
+                        id: chat.id
+                    });
                 }
             }
             if (view.socket.status.disablechat) {
@@ -873,13 +893,12 @@ export class SocketManager {
     }
     close(socket) {
         socket.closed = true;
-        // Figure out who the player was
         const player = socket.player;
         const index = this.players.indexOf(player);
-        // Remove it from any group if there was one...
         if (socket.group) {
             gameManager.removeMember(socket);
         }
+
         // Remove the player if one was created
         if (index != -1) {
             // Kill the body if it exists
@@ -963,16 +982,13 @@ export class SocketManager {
     }
     incoming(message, socket) {
         socket.status.requests++;
-        // Decode it
         const m = decode(message);
-        // Remember who we are
         const player = socket.player;
-        // Make sure it looks legit
         if (m === null) {
             socket.kick("Malformed packet.");
             return;
         }
-        // Hold packets until control answers the handshake.
+
         if (socket.status.awaitingHandshake && m[0] !== PACKETS.KEY_VERIFICATION) {
             socket.status.handshakeQueue.push(message);
             if (socket.status.handshakeQueue.length > 50) {
@@ -980,9 +996,10 @@ export class SocketManager {
             }
             return;
         }
+
         const packetType = m.shift();
         switch (packetType) {
-            case PACKETS.KEY_VERIFICATION: { // key verification
+            case PACKETS.KEY_VERIFICATION: {
                 if (m.length > 2) {
                     socket.kick("Ill-sized key request.");
                     return;
@@ -995,10 +1012,11 @@ export class SocketManager {
                 if (m.length >= 1) {
                     const key = m[0].toString().trim();
                     const travelToken = typeof m[1] === "string" ? m[1] : "";
-                    if (this.beginHandshake(socket, key, travelToken)) {
-                        // Waiting on control; rest happens on arrival.
+                    const successfullyVerified = this.beginHandshake(socket, key, travelToken);
+                    if (successfullyVerified) {
                         return;
                     }
+
                     log("[WARNING]: A socket failed to verify.");
                     socket.key = key;
                     setPermissionLevel(socket, 0);
@@ -1013,7 +1031,7 @@ export class SocketManager {
                     log(`[INFO]: ${this.clients.length} clients connected`);
                 }
             } break;
-            case PACKETS.SPAWN_REQUEST: { // spawn request
+            case PACKETS.SPAWN_REQUEST: {
                 if (socket.status.spawning || !socket.status.deceased) {
                     socket.kick("Trying to spawn while already alive.");
                     return;
@@ -1055,7 +1073,6 @@ export class SocketManager {
                         return;
                     }
                 }
-                // Get data
                 if (m.length < 4) {
                     socket.kick("Ill-sized spawn request.");
                     return;
@@ -1078,7 +1095,6 @@ export class SocketManager {
                     }
                     return;
                 };
-                // Verify it
                 if (typeof name != "string" || !name.isWellFormed()) {
                     socket.kick("Bad spawn request. (name)");
                     return;
@@ -1099,16 +1115,14 @@ export class SocketManager {
                     socket.kick("Bad spawn request. (incognito)");
                     return;
                 }
-                // Get rid of the banned characters
                 name = name.replace(Config.banned_characters, "");
-
-                // Give it the room state and move the camera.
                 if (needsRoom) {
                     socket.status.spawning = false;
                     if (Config.hidden) {
                         socket.close();
                         return;
-                    } // If the server is hidden then just kick the client.
+                    }
+
                     this.newPlayer(socket);
                     socket.talk(
                         PACKETS.ROOM_SETUP,
@@ -1126,86 +1140,81 @@ export class SocketManager {
                     );
                     return;
                 }
+
                 const loop = setInterval(() => {
-                    // You can put your code here to prevent players from spawning.
-                    if (!gameManager.cannotRespawn && !gameManager.arenaClosed && socket.status.readyToSpawn && !socket.closed) {
+                    if (!gameManager.cannotRespawn &&
+                        !gameManager.arenaClosed &&
+                        socket.status.readyToSpawn &&
+                        !socket.closed
+                    ) {
                         clearInterval(loop);
-                        const epackage = {};
-                        epackage.name = name;
-                        epackage.autoLVLup = autoLVLup;
-                        // Easter eggs
-                        epackage.braindamagemode = false;
-                        if (Config.brain_damage && name.toLowerCase().includes("brain damage")) {
-                            epackage.braindamagemode = true;
-                        }
-                        this.initalizePlayer(epackage, socket);
+                        const includesBrainDamage = name.toLowerCase().includes("brain damage");
+                        this.initalizePlayer({
+                            name,
+                            autoLVLup,
+                            braindamagemode: Config.brain_damage && includesBrainDamage
+                        }, socket);
                         socket.status.spawning = false;
                     }
                 }, 20);
             } break;
-            case PACKETS.CLOCK_SYNC: { // clock syncing
+            case PACKETS.CLOCK_SYNC: {
                 if (m.length !== 1) {
                     socket.kick("Ill-sized sync packet.");
                     return;
                 }
-                // Get data
+
                 const synctick = m[0];
-                // Verify it
                 if (typeof synctick !== "number") {
                     socket.kick("Weird sync packet.");
                     return;
                 }
-                // Bounce it back
+
                 socket.talk(PACKETS.CLOCK_SYNC, synctick, time());
             } break;
-            case PACKETS.PING: { // ping
+            case PACKETS.PING: {
                 if (m.length !== 1) {
                     socket.kick("Ill-sized ping.");
                     return;
                 }
-                // Get data
+
                 const ping = m[0];
-                // Verify it
                 if (typeof ping !== "number") {
                     socket.kick("Weird ping.");
                     return;
                 }
-                // Pong
-                socket.talk(PACKETS.PING, ping.toFixed(1)); // Just pong it right back
+
+                socket.talk(PACKETS.PING, ping.toFixed(1));
                 socket.status.lastHeartbeat = time();
             } break;
             case PACKETS.DOWNLINK: {
-                // downlink
                 if (m.length !== 1) {
                     socket.kick("Ill-sized downlink.");
                     return;
                 }
-                // Get data
+
                 const time = m[0];
-                // Verify data
                 if (typeof time !== "number") {
                     socket.kick("Bad downlink.");
                     return;
                 }
-                // The downlink indicates that the client has received an update and is now ready to receive more.
+
                 socket.status.receiving = 0;
                 socket.camera.ping = time() - time;
                 socket.camera.lastDowndate = time();
             } break;
             case PACKETS.COMMAND: {
-                // command packet
                 if (m.length !== 4) {
                     socket.kick("Ill-sized command packet.");
                     return;
                 }
-                // Get data
+
                 const target = {
                     x: m[0],
                     y: m[1]
                 };
                 let reverseTank = m[2];
                 const commands = m[3];
-                // Verify data
                 if (
                     typeof target.x !== "number" ||
                     typeof target.y !== "number" ||
@@ -1221,12 +1230,15 @@ export class SocketManager {
                 if (player.body == null) {
                     return;
                 }
-                // Put the new target in
+
                 if (!socket.player.body.eastereggs.braindamage) {
                     player.target = target;
                 }
-                // Reverse the tank's facing if we want.
-                if (Config.reverse_tank_cooldown && reverseTank !== player.body.reverseTank && reverseTank !== socket.status.lastReverseTank) {
+
+                if (Config.reverse_tank_cooldown &&
+                    reverseTank !== player.body.reverseTank &&
+                    reverseTank !== socket.status.lastReverseTank
+                ) {
                     socket.status.reverseSpam = (socket.status.reverseSpam || 0) + 1;
                     setTimeout(() => socket.status.reverseSpam--, 10_000);
                     if (socket.status.reverseSpam >= 7) {
@@ -1236,8 +1248,19 @@ export class SocketManager {
                 }
                 socket.status.lastReverseTank = m[2];
                 player.body.reverseTank = reverseTank;
-                // Process the commands
-                if (player.command != null) {
+                if (player.command == null) {
+                    break;
+                }
+
+                if (socket.status.isAFK) {
+                    player.command.up = 0;
+                    player.command.down = 0;
+                    player.command.left = 0;
+                    player.command.right = 0;
+                    player.command.lmb = 0;
+                    player.command.mmb = 0;
+                    player.command.rmb = 0;
+                } else {
                     player.command.up = commands & 1;
                     player.command.down = (commands & 2) >> 1;
                     player.command.left = (commands & 4) >> 2;
@@ -1245,16 +1268,13 @@ export class SocketManager {
                     player.command.lmb = (commands & 16) >> 4;
                     player.command.mmb = (commands & 32) >> 5;
                     player.command.rmb = (commands & 64) >> 6;
-                    if (socket.status.isAFK) {
-                        // AFK players may rotate but cannot move or shoot themselves.
-                        player.command.up = player.command.down = player.command.left = player.command.right = 0;
-                        player.command.lmb = player.command.mmb = player.command.rmb = 0;
-                    }
                 }
             } break;
             case PACKETS.SPECIAL_KEY: {
-                // AFK players cannot use operator actions
-                if (!Config.afk_key_commands && socket.status.isAFK && player.body != null) {
+                if (!Config.afk_key_commands &&
+                    socket.status.isAFK &&
+                    player.body != null
+                ) {
                     player.body.sendMessage("Exit AFK mode before using operator actions.");
                     return;
                 }
@@ -1265,20 +1285,17 @@ export class SocketManager {
                 }
             } break;
             case PACKETS.TOGGLE: {
-                // player toggle
                 if (m.length !== 2) {
                     socket.kick("Ill-sized toggle.");
                     return;
                 }
-                // Get data
+
                 const tog = m[0];
-                // Verify request
                 if (typeof tog !== "number") {
                     socket.kick("Weird toggle.");
                     return;
                 }
                 const sendMessage = m[1];
-                // ...what are we supposed to do?
                 const given = [
                     "autospin",
                     "autofire",
@@ -1286,45 +1303,44 @@ export class SocketManager {
                     "autoalt"
                 ][tog];
 
-                // Kick if it sent us shit.
                 if (!given) {
                     socket.kick("Bad toggle.");
                     return;
                 }
-                // AFK players may only toggle autospin.
+
                 if (socket.status.isAFK && given !== "autospin") {
                     return;
                 }
-                // Apply a good request.
+
                 if (player.command != null && player.body != null) {
                     player.command[given] = !player.command[given];
-                    // Send a message.
+
                     if (sendMessage) {
                         player.body.sendMessage(given.charAt(0).toUpperCase() + given.slice(1) + (player.command[given] ? " enabled." : " disabled."));
                     }
                 }
             } break;
             case PACKETS.UPGRADE: {
-                // upgrade request
                 if (m.length !== 2) {
                     socket.kick("Ill-sized upgrade request.");
                     return;
                 }
-                // Get data
+
                 const upgrade = m[0];
                 const branchId = m[1];
                 if (player.body == null) {
                     return;
                 }
-                if (upgrade === 0 && branchId === -1) { // If client sends an daily tank request then we execute that
+
+                if (upgrade === 0 && branchId === BRANCH_DAILY_TANKS) {
                     if (!Config.daily_tank) {
                         socket.kick("Bad daily tank upgrade request (there is no daily tanks set up)");
                         return;
                     }
-                    player.body.upgrade(upgrade, branchId, false, true); // Ask to upgrade (daily tank request)
+                    player.body.upgrade(upgrade, branchId, false, true);
                     return;
                 }
-                // Verify the request
+
                 if (!Number.isInteger(upgrade) || upgrade < 0 || !Number.isInteger(branchId) || branchId < 0) {
                     socket.kick("Bad upgrade request.");
                     return;
@@ -1335,20 +1351,31 @@ export class SocketManager {
                 if (branchId >= player.body.defs.length) {
                     return;
                 }
-                // Upgrade it
+
                 if (player.body != null) {
-                    player.body.upgrade(upgrade, branchId); // Ask to upgrade
+                    player.body.upgrade(upgrade, branchId);
                 }
             } break;
             case PACKETS.SKILL: {
-                // ["x", slot, value]: -1 spends a point, 255 maxes, n sets the stat.
                 if (m.length !== 2) {
                     socket.kick("Ill-sized skill request.");
                     return;
                 }
+
                 const number = m[0];
                 const max = m[1];
-                const stat = ["atk", "hlt", "spd", "str", "pen", "dam", "rld", "mob", "rgn", "shi"][number];
+                const stat = [
+                    "atk",
+                    "hlt",
+                    "spd",
+                    "str",
+                    "pen",
+                    "dam",
+                    "rld",
+                    "mob",
+                    "rgn",
+                    "shi"
+                ][number];
 
                 if (typeof number != "number") {
                     socket.kick("Weird stat upgrade request number.");
@@ -1372,17 +1399,20 @@ export class SocketManager {
                     let limit = 256;
                     do {
                         player.body.skillUp(stat);
-                    } while (limit-- && max && player.body.skill.points && player.body.skill.amount(stat) < player.body.skill.cap(stat));
+                    } while (limit-- &&
+                        max &&
+                        player.body.skill.points &&
+                        player.body.skill.amount(stat) < player.body.skill.cap(stat)
+                    );
                 }
 
             } break;
             case PACKETS.LEVEL_UP: {
-                // level up cheat
                 if (m.length !== 0) {
                     socket.kick("Ill-sized level-up request.");
                     return;
                 }
-                // cheatingbois
+
                 if (player.body == null || player.body.underControl) {
                     return;
                 }
@@ -1393,18 +1423,25 @@ export class SocketManager {
                 }
             } break;
             case PACKETS.SELF_DESTRUCT: {
-                //suicide squad
-                if (player.body != null && !player.body.underControl && player.body.invuln) {
-                    for (const instance of entities.values()) {
-                        if (instance.settings.clearOnMasterUpgrade && instance.master.id === player.body.id) {
-                            instance.kill();
-                        }
+                if (player.body == null ||
+                    player.body.underControl ||
+                    !player.body.invuln
+                ) {
+                    return;
+                }
+
+                for (const instance of entities.values()) {
+                    if (instance.settings.clearOnMasterUpgrade &&
+                        instance.master.id === player.body.id
+                    ) {
+                        instance.kill();
                     }
-                    player.body.sendMessage("You have self-destructed.");
-                    player.body.destroy();
-                    if (Config.tag) {
-                        Config.tag_data.removeFromTeam(-player.body.team);
-                    }
+                }
+
+                player.body.sendMessage("You have self-destructed.");
+                player.body.destroy();
+                if (Config.tag) {
+                    Config.tag_data.removeFromTeam(-player.body.team);
                 }
             } break;
             case PACKETS.ABILITY: {
@@ -1429,60 +1466,43 @@ export class SocketManager {
                     body.giveUp(player, body.isDominator ? "" : undefined);
                     return;
                 }
-                const takeControl = (target, label, dominated = false) => {
-                    target.controllers = [];
-                    target.underControl = true;
-                    player.body = target;
-                    target.become(player, dominated);
-                    if (dominated) {
-                        body.dontSendDeathMessage = true;
-                    }
-                    body.kill();
-                    if (!target.dontIncreaseFov) {
-                        target.FOV += 0.5;
-                    }
-                    target.dontIncreaseFov = true;
-                    target.skill.points = 0;
-                    target.refreshBodyAttributes();
-                    target.name = body.name;
-                    target.sendMessage(`You are now controlling the ${label}.`);
-                    target.sendMessage(`Press ${key("ability")} to relinquish control of the ${label}.`);
-                };
+
                 if (Config.mothership) {
                     const mothership = ent.find((entry) => entry.isMothership && entry.team === body.team && !entry.underControl);
                     if (!mothership) {
                         body.sendMessage("There are no motherships available that are on your team or not already controlled by a player.");
                         return;
                     }
-                    takeControl(mothership, "mothership");
-                    if (Config.mothership_time_limit != 0) {
-                        if (Config.mothership_time_limit <= 10_000) {
+                    takeControl(player, body, mothership, "mothership");
+                    if (Config.mothership_time_limit == 0) {
+                        return;
+                    }
+                    if (Config.mothership_time_limit <= 10_000) {
+                        if (player.body == null) {
+                            return;
+                        }
+                        player.body.sendMessage(`You only have ${Math.floor(Config.mothership_time_limit / 1000)} second${Math.floor(Config.mothership_time_limit / 1000) == 1 ? "" : "s"} in control of the mothership!`);
+                        setTimeout(() => {
                             if (player.body == null) {
                                 return;
                             }
-                            player.body.sendMessage(`You only have ${Math.floor(Config.mothership_time_limit / 1000)} second${Math.floor(Config.mothership_time_limit / 1000) == 1 ? "" : "s"} in control of the mothership!`);
+                            player.body.sendMessage("You have lost control of the mothership.");
+                            body.giveUp(player, body.isDominator ? "" : undefined);
+                        }, Config.mothership_time_limit);
+                    } else {
+                        setTimeout(() => {
+                            if (player.body == null) {
+                                return;
+                            }
+                            player.body.sendMessage("You only have 10 seconds left in control of the mothership!");
                             setTimeout(() => {
                                 if (player.body == null) {
                                     return;
                                 }
                                 player.body.sendMessage("You have lost control of the mothership.");
                                 body.giveUp(player, body.isDominator ? "" : undefined);
-                            }, Config.mothership_time_limit);
-                        } else {
-                            setTimeout(() => {
-                                if (player.body == null) {
-                                    return;
-                                }
-                                player.body.sendMessage("You only have 10 seconds left in control of the mothership!");
-                                setTimeout(() => {
-                                    if (player.body == null) {
-                                        return;
-                                    }
-                                    player.body.sendMessage("You have lost control of the mothership.");
-                                    body.giveUp(player, body.isDominator ? "" : undefined);
-                                }, 10_000);
-                            }, Config.mothership_time_limit - 10_000);
-                        }
+                            }, 10_000);
+                        }, Config.mothership_time_limit - 10_000);
                     }
                 } else if (Config.domination) {
                     const dominator = ent.find((entry) => entry.isDominator && entry.team === body.team && !entry.underControl);
@@ -1490,14 +1510,14 @@ export class SocketManager {
                         body.sendMessage("There are no dominators available that are on your team or not already controlled by a player.");
                         return;
                     }
-                    takeControl(dominator, "dominator", true);
+                    takeControl(player, body, dominator, "dominator", true);
                 } else if (Config.boss_control) {
                     const boss = ent.find((entry) => entry.isBoss && !entry.underControl);
                     if (!boss) {
                         body.sendMessage("There are no visitors available that are not already controlled by a player.");
                         return;
                     }
-                    takeControl(boss, "visitor");
+                    takeControl(player, body, boss, "visitor");
                 }/* else {
                     player.body.sendMessage("There are no special tanks in this mode that you can control.");
                 }*/
@@ -1518,7 +1538,6 @@ export class SocketManager {
                 log(`${player.body.name}: ${original}`);
 
                 if (Config.sanitize_chat_input) {
-                    // I thought it should be "§§" but it only works if you do "§§§§"?
                     message = message.replace(/§/g, "§§§§");
                     original = original.replace(/§/g, "§§§§");
                 }
@@ -1528,14 +1547,17 @@ export class SocketManager {
                 }
 
                 Events.emit("chatMessage", {
-                    gameManager: gameManager, message: original, socket, preventDefault: () => {
+                    gameManager: gameManager,
+                    message: original,
+                    socket,
+                    preventDefault: () => {
                         abort = true;
-                    }, setMessage: (str) => {
+                    },
+                    setMessage: (str) => {
                         message = str;
                     }
                 });
 
-                // we are not anti-choice here.
                 if (abort) {
                     break;
                 }
@@ -1551,12 +1573,9 @@ export class SocketManager {
                 }
 
                 chats[id].messages.unshift({ message, channel: socket.status.selectedChannel ?? "global", team: player.body.team, expires: Date.now() + Config.chat_message_duration, id: Entity.chatId++ });
-
-                // do one tick of the chat loop so they don't need to wait 100ms to receive it.
                 this.chatLoop();
             } break;
             case PACKETS.TANK_TREE: {
-                // Send the class tree mockups
                 if (player.body && socket.status.lastTank != player.body.index) {
                     socket.status.lastTank = player.body.index;
                     this.sendMockup(player.body.index, socket);
@@ -1585,17 +1604,32 @@ export class SocketManager {
                     socket.kick("Bad daily tank ad request");
                     return;
                 }
-                if (player.body && player.body.skill.level >= Config.tier_multiplier * Config.daily_tank.tier && Config.daily_tank.ads && !socket.status.daily_tank_watched_ad) {
-                    const chosenAd = choose(Config.daily_tank.ads);
-                    const isImage = chosenAd.file.endsWith(".png") || chosenAd.file.endsWith(".jpg") || chosenAd.file.endsWith(".jpeg");
-                    socket.talk(PACKETS.DAILY_TANK_AD, JSON.stringify({ src: chosenAd.file, normalAdSize: chosenAd.use_regular_ad_size ?? true, waitTime: isImage ? chosenAd.image_wait_time : "isVideo" }));
-                    if (isImage) {
-                        setTimeout(() => {
-                            setTimeout(() => {
-                                socket.status.daily_tank_watched_ad_client = true;
-                            }, `${chosenAd.image_wait_time ?? "3"}000`);
-                        }, socket.camera.ping); // make the counter accurate sycned as possible with the client.
-                    }
+
+                if (!player.body ||
+                    player.body.skill.level < Config.tier_multiplier * Config.daily_tank.tier ||
+                    !Config.daily_tank.ads ||
+                    socket.status.daily_tank_watched_ad
+                ) {
+                    return;
+                }
+
+                const chosenAd = choose(Config.daily_tank.ads);
+                const isImage = chosenAd.file.endsWith(".png") ||
+                    chosenAd.file.endsWith(".jpg") ||
+                    chosenAd.file.endsWith(".jpeg");
+
+                socket.talk(PACKETS.DAILY_TANK_AD, JSON.stringify({
+                    src: chosenAd.file,
+                    normalAdSize: chosenAd.use_regular_ad_size ?? true,
+                    waitTime: isImage ? chosenAd.image_wait_time : "isVideo"
+                }));
+
+                if (isImage) {
+                    const imageWaitSecs = chosenAd.image_wait_time ?? 3;
+                    setTimeout(() => {
+                        socket.status.daily_tank_watched_ad_client = true;
+                    // make the counter accurate sycned as possible with the client.
+                    }, imageWaitSecs * 1_000 + socket.camera.ping);
                 }
             } break;
             case PACKETS.DAILY_TANK_AD_DONE: {
@@ -1603,6 +1637,7 @@ export class SocketManager {
                     socket.kick("Bad daily tank ad request");
                     return;
                 }
+
                 if (socket.status.daily_tank_watched_ad_client) {
                     socket.status.daily_tank_watched_ad = true;
                     socket.talk(PACKETS.DAILY_TANK_AD_DONE);
@@ -1613,6 +1648,7 @@ export class SocketManager {
                     socket.kick("Bad daily tank ad request");
                     return;
                 }
+
                 socket.talk(PACKETS.DAILY_TANK_AD_START);
                 setTimeout(() => {
                     socket.status.daily_tank_watched_ad_client = true;
@@ -1653,9 +1689,8 @@ export class SocketManager {
     }
     traffic(socket) {
         let strikes = 0;
-        // This function wiSl be called in the slow loop
+
         return () => {
-            // Kick if it's d/c'd
             if (
                 time() - socket.status.lastHeartbeat >
                 Config.max_heartbeat_interval
@@ -1663,39 +1698,39 @@ export class SocketManager {
                 socket.kick("Heartbeat lost.");
                 return;
             }
-            // Add a strike if there's more than 50 requests in a second
+
             if (socket.status.requests > 50) {
                 strikes++;
             } else {
                 strikes = 0;
             }
-            // Kick if we've had 3 violations in a row
+
             if (strikes > 3) {
                 socket.kick("Socket traffic volume violation!");
                 return;
             }
-            // Reset the requests
+
             socket.status.requests = 0;
         };
     }
     floppy(value = null) {
         let flagged = true;
+
         return {
-            // The update method
             update: (newValue, force = false) => {
-                let eh = force;
+                let shouldUpdate = force;
                 if (value == null) {
-                    eh = true;
+                    shouldUpdate = true;
                 } else {
                     if (typeof newValue != typeof value) {
-                        eh = true;
+                        shouldUpdate = true;
                     }
-                    // Decide what to do based on what type it is
+
                     switch (typeof newValue) {
                         case "number":
                         case "string":
                             if (newValue !== value) {
-                                eh = true;
+                                shouldUpdate = true;
                             }
                             break;
                         case "object":
@@ -1704,11 +1739,11 @@ export class SocketManager {
                                 throw new Error("Unsupported type for a floppyvar!");
                             }
                             if (newValue.length !== value.length) {
-                                eh = true;
+                                shouldUpdate = true;
                             } else {
                                 for (let i = 0, len = newValue.length; i < len; i++) {
                                     if (newValue[i] !== value[i]) {
-                                        eh = true;
+                                        shouldUpdate = true;
                                     }
                                 }
                             }
@@ -1718,14 +1753,13 @@ export class SocketManager {
                             throw new Error("Unsupported type for a floppyvar!");
                     }
                 }
-                // Update if neeeded
-                if (eh) {
+
+                if (shouldUpdate) {
                     flagged = true;
                     value = newValue;
                 }
-                return eh;
+                return shouldUpdate;
             },
-            // The return method
             publish: () => {
                 if (flagged && value != null) {
                     flagged = false;
@@ -3246,7 +3280,9 @@ export class SocketManager {
         };
         // Set up loops
         let nextUpdateCall = null; // has to be started manually
-        const trafficMonitoring = setInterval(() => this.traffic(socket), 1500);
+        const trafficMonitoring = setInterval(() => {
+            this.traffic(socket);
+        }, 1500);
         this.deltaHandler.subscribe(socket);
         socket.loops = {
             setUpdate: (timeout) => {
@@ -3272,7 +3308,6 @@ export class SocketManager {
             scoping: false,
             fov: 2000
         };
-        // Set up the viewer
         socket.makeView = () => {
             socket.view = this.eyes(socket);
         };
@@ -3353,19 +3388,14 @@ export class SocketManager {
             }
         }
 
-        // Let the client know that we are connected.
         socket.talk(PACKETS.KEY_REQUEST, true);
     };
     disconnect(socket) {
         const check = this.clients.find((o) => o.id === socket.id);
         if (check) {
             check.loops.terminate();
-            log(
-                `[INFO]: ${check.player.body ? check.player.body.name : "A Client"} has disconnected!`
-            );
-            // Free the view
+            log(`[INFO]: ${check.player.body ? check.player.body.name : "A Client"} has disconnected!`);
             remove(gameManager.views, gameManager.views.indexOf(socket.view));
-            // Remove the client from the server.
             remove(this.clients, this.clients.indexOf(check));
             this.close(socket);
         }

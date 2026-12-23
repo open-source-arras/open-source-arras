@@ -174,15 +174,13 @@ const error = (text) => {
     console.log(text);
 };
 const remove = (array, index) => {
-    // there is more than one object in the container
     if (index === array.length - 1) {
-        // special case if the obj is the newest in the container
         return array.pop();
-    } else {
-        const o = array[index];
-        array[index] = array.pop();
-        return o;
     }
+
+    const o = array[index];
+    array[index] = array.pop();
+    return o;
 };
 // convenience
 const forcePush = (object, property, ...items) => {

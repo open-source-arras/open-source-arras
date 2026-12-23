@@ -1725,7 +1725,7 @@ export class Entity extends EventEmitter {
     }
     say(message, duration = Config.CHAT_MESSAGE_DURATION) {
         if (!chats[this.id]) {
-            chats[this.id] = [];
+            chats[this.id] = {};
             chats[this.id].messages = [];
         }
         chats[this.id].messages.unshift({ message, expires: Date.now() + duration, id: Entity.chatId++ });
