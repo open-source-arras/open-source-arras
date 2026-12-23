@@ -64,7 +64,8 @@ class Canvas {
         global.canvas = this;
     }
     init() {
-        global.mobile && optMobile.value == "mobile" || optMobile.value == "mobileWithBigJoysticks" ? ( // Mobile
+        const mobileOption = localStorage.getItem("optMobileValue") || "mobile";
+        global.mobile && mobileOption == "mobile" || mobileOption == "mobileWithBigJoysticks" ? ( // Mobile
             this.mobilecv = this.cv,
             this.controlTouch = null,
             this.movementTouch = null,
@@ -105,8 +106,6 @@ class Canvas {
                 kb[el.dataset.key] = [name, event.code];
                 localStorage.setItem("keybinds", JSON.stringify(kb));
             }
-            const td = el.closest("td");
-            if (td) td.classList.remove("editing");
             global.ingameRebind = null;
         }, true);
         window.addEventListener("gamepadconnected", (e) => {
@@ -680,7 +679,6 @@ class Canvas {
                     break;
                 }
                 if (optionsMenu_Switch === 1) {
-                    document.querySelectorAll("#controlSettings td.editing").forEach((td) => td.classList.remove("editing"));
                     global.ingameRebind = null;
                     global.optionsMenu_Anim.switchMenu_button.set(0);
                     global.optionsMenu_Anim.mainMenu.set(-500);
@@ -695,9 +693,6 @@ class Canvas {
                 if (global.ingameKeybindRects) {
                     for (const r of global.ingameKeybindRects) {
                         if (mpos.x >= r.x && mpos.x <= r.x + r.w && mpos.y >= r.y && mpos.y <= r.y + r.h) {
-                            document.querySelectorAll("#controlSettings td.editing").forEach((td) => td.classList.remove("editing"));
-                            const td = r.el.closest("td");
-                            if (td) td.classList.add("editing");
                             global.ingameRebind = r.el;
                             return;
                         }
@@ -726,11 +721,8 @@ class Canvas {
                         break;
                     }
                     if (box.type === "checkbox") {
-                        let doc = document.getElementById(box.id);
                         box.value = !box.value;
-                        if (doc) doc.checked = box.value;
-                        if (doc) util.submitToLocalStorage(box.id);
-                        else localStorage.setItem(box.id + "Checked", box.value ? "true" : "false");
+                        localStorage.setItem(box.id + "Checked", box.value ? "true" : "false");
                         if (box.trigger) box.trigger(box);
                     }
                     break;

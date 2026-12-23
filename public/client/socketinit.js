@@ -1064,8 +1064,6 @@ let incoming = async function(message, socket) {
             case PACKETS.ACCOUNT_KEY: { // keep the linked account secret for next login
                 let secret = (m[0] || "").toString().substring(0, 64);
                 localStorage.setItem("playerKeyInputValue", secret);
-                let input = document.getElementById("playerKeyInput");
-                if (input) input.value = secret;
             }; break;
             case PACKETS.ROOM_SETUP: { // room setup
                 global.gameWidth = m[0];
