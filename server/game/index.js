@@ -476,14 +476,13 @@ export class GameHandler {
         }
 
         if (Config.classic_food &&
-            Math.random() < 1 / 3 &&
-            this.enemyFoods.length < Config.enemy_cap_nest
-        ) {
-            const tile = choose(gameManager.room.spawnable[TEAM_ENEMIES]);
-            const position = tile.randomInside();
-            const o = spawnFoodEntity(position, Config.classic_enemy_types_nest);
-            this.enemyFoods.push(o);
-            setupCleanup(this.enemyFoods, o);
+            Math.random() < 1 / 3) {
+            this.spawnFood(
+                this.enemyFoods,
+                Config.enemy_cap_nest,
+                Config.classic_enemy_types_nest,
+                1
+            );
         }
 
         this.spawnFood(
