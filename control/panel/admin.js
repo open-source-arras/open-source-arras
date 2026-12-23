@@ -273,18 +273,6 @@ document.getElementById("userForm").addEventListener("submit", async(event) => {
     }
 });
 
-document.getElementById("mintForm").addEventListener("submit", async(event) => {
-    event.preventDefault();
-    let form = event.target;
-    try {
-        let minted = await api("POST", "/panel/auth/code", { discordId: form.mintId.value.trim() });
-        showError("");
-        document.getElementById("codeOut").textContent = `Code ${minted.code} for ${form.mintId.value.trim()}, single use, expires in 3 minutes. Type $auth ${minted.code} in game chat.`;
-    } catch(err) {
-        showError(err.message);
-    }
-});
-
 async function main() {
     buildFlagEditor();
     document.getElementById("loginForm").addEventListener("submit", async(event) => {
