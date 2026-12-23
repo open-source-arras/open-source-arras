@@ -234,7 +234,10 @@ let tickIndex = 0;
 const tickEvents = new EventEmitter();
 const syncedDelaysLoop = () => tickEvents.emit(tickIndex++);
 function setSyncedTimeout(callback, ticks = 0, ...args) {
-    tickEvents.once(tickIndex + Math.round(ticks), () => callback(...args));
+    const fireWhen = tickIndex + Math.round(ticks);
+    tickEvents.once(fireWhen, () => {
+        return callback(...args);
+    });
 };
 
 function bringToLife(my) {
