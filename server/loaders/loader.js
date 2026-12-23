@@ -2,33 +2,23 @@ import { readdirSync } from "fs";
 import { join } from "path";
 import { Config } from "#globals";
 
-const loadRooms = (log = false) => {
+export async function loadRooms(log = false) {
     if (Config.verbose_logs && log) {
         console.log("Importing tile definitions...");
     }
 
     const tilesPath = "#gamemodes/tiles/";
     const groups = readdirSync(tilesPath);
-    const allOfThem = Promise.all(groups.map((filename) => {
+    for (const filename of groups) {
         if (Config.verbose_logs && log) {
             console.log(`Loading tile file: ${filename}`);
         }
 
-        return import(join(tilesPath, filename));
-    }));
-
-    if (log) {
-        allOfThem.then(() => {
-            console.log("Successfully imported tile definitions.\n");
-        });
+        await import(join(tilesPath, filename));
     }
+
+    console.log("Successfully imported tile definitions.\n");
 };
 
-const creationDate = new Date();
-const creationTime = creationDate.getTime();
-
-export {
-    loadRooms,
-    creationDate,
-    creationTime
-};
+export const creationDate = new Date();
+export const creationTime = creationDate.getTime();

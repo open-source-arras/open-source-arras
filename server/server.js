@@ -43,7 +43,7 @@ if (!webOnly) {
         groups: join(currentDirName, "./lib/definitions/groups"),
         addonsFolder: join(currentDirName, "./lib/definitions/entityAddons")
     }).loadDefinitions();
-    loadRooms(true);
+    await loadRooms(true);
 
     // Optionally load all mockups if enabled in configuration
     if (Config.load_all_mockups) {

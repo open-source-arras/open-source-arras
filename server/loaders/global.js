@@ -794,21 +794,21 @@ class Tile {
         this.name = args.NAME;
         this.image = args.IMAGE;
         if ("object" !== typeof this.args) {
-            throw new Error("First argument has to be an object!");
+            throw new TypeError("First argument must be an object!");
         }
         this.visibleOnBlackout = args.VISIBLE_FROM_BLACKOUT ?? false;
         this.color = args.COLOR;
         this.data = args.DATA || {};
         if ("object" !== typeof this.data) {
-            throw new Error("'data' property must be an object!");
+            throw new TypeError("'data' property must be an object!");
         }
         this.init = args.INIT || (() => { });
         if ("function" !== typeof this.init) {
-            throw new Error("'init' property must be a function!");
+            throw new TypeError("'init' property must be a function!");
         }
         this.tick = args.TICK || (() => { });
         if ("function" !== typeof this.tick) {
-            throw new Error("'tick' property must be a function!");
+            throw new TypeError("'tick' property must be a function!");
         }
     }
 };
@@ -921,4 +921,63 @@ function loadAllMockups(logText = true) {
     }
 };
 
-export { Events, Config, MazeGenerator, grid, viewGrid, cannotRespawn, mockupData, mockupMap, entities, targetableEntities, unspawnableTeam, walls, entitiesToAvoid, servers, chats, travellingPlayers, loadedAddons, addonAuthorInfos, TEAM_BLUE, TEAM_GREEN, TEAM_RED, TEAM_PURPLE, TEAM_YELLOW, TEAM_ORANGE, TEAM_BROWN, TEAM_CYAN, TEAM_DREADNOUGHTS, TEAM_ROOM, TEAM_ENEMIES, getSpawnableArea, teamNames, teamColors, getTeamName, getTeamColor, isPlayerTeam, setPermissionLevel, permissionLevelValue, getWeakestTeam, getRandomTeam, tileClass, definitionIndexMap, ensureIsClass, tickIndex, tickEvents, syncedDelaysLoop, setSyncedTimeout, bringToLife, runMove, runFace, defineSplit, handleBatchUpgradeSplit, checkIfInView, Tile, flatten, makeHitbox, becomeBulletChildren, loadAllMockups, clearDefinitions };
+export {
+    Events,
+    Config,
+    MazeGenerator,
+    grid,
+    viewGrid,
+    cannotRespawn,
+    mockupData,
+    mockupMap,
+    entities,
+    targetableEntities,
+    unspawnableTeam,
+    walls,
+    entitiesToAvoid,
+    servers,
+    chats,
+    travellingPlayers,
+    loadedAddons,
+    addonAuthorInfos,
+    TEAM_BLUE,
+    TEAM_GREEN,
+    TEAM_RED,
+    TEAM_PURPLE,
+    TEAM_YELLOW,
+    TEAM_ORANGE,
+    TEAM_BROWN,
+    TEAM_CYAN,
+    TEAM_DREADNOUGHTS,
+    TEAM_ROOM,
+    TEAM_ENEMIES,
+    getSpawnableArea,
+    teamNames,
+    teamColors,
+    getTeamName,
+    getTeamColor,
+    isPlayerTeam,
+    setPermissionLevel,
+    permissionLevelValue,
+    getWeakestTeam,
+    getRandomTeam,
+    tileClass,
+    definitionIndexMap,
+    ensureIsClass,
+    tickIndex,
+    tickEvents,
+    syncedDelaysLoop,
+    setSyncedTimeout,
+    bringToLife,
+    runMove,
+    runFace,
+    defineSplit,
+    handleBatchUpgradeSplit,
+    checkIfInView,
+    Tile,
+    flatten,
+    makeHitbox,
+    becomeBulletChildren,
+    loadAllMockups,
+    clearDefinitions
+};

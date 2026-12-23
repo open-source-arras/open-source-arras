@@ -3,6 +3,10 @@ import { join } from "path";
 import { addonAuthorInfos, definitionIndexMap, Config, definitionMap, Events, loadedAddons, ensureIsClass } from "#globals";
 import { rounder, warn } from "#utils";
 
+function isGroup(filename) {
+    return filename.endsWith(".js");
+}
+
 export class DefinitionCombiner {
     constructor(data) {
         this.groupLoc = data.groups;
@@ -13,7 +17,6 @@ export class DefinitionCombiner {
             console.log(`Loading ${this.calculateGroupsLength(this.groupLoc)} groups...`);
         }
 
-        // Load all the groups
         await this.loadGroups(this.groupLoc, log);
 
         const definitionGroupsLoadEnd = performance.now();
@@ -21,7 +24,6 @@ export class DefinitionCombiner {
             console.log(`Loaded definitions in ${rounder(definitionGroupsLoadEnd - definitionGroupsLoadStart, 3)} milliseconds. \n`);
         }
 
-        // Now we can load the tank addons
         if (Config.verbose_logs && log) {
             console.log("Loading group addons...");
         }
@@ -32,7 +34,6 @@ export class DefinitionCombiner {
             console.log(`Loaded group addons in ${rounder(addonsLoadEnd - definitionGroupsLoadEnd, 3)} milliseconds. \n`);
         }
 
-        // Also include the other addons if needed!
         if (Config.verbose_logs && log) {
             console.log("Loading game addons...");
         }
@@ -49,7 +50,6 @@ export class DefinitionCombiner {
             console.log(`Combined ${this.calculateGroupsLength(this.groupLoc)} definition groups and ${loadedAddons.length} addons into ${definitionMap.size} definitions!\n`);
         }
 
-        // Get each class a unique index
         let i = 0;
         for (const [key, value] of definitionMap.entries()) {
             value.index = i;
@@ -62,28 +62,21 @@ export class DefinitionCombiner {
         let total = 0;
         const folder = readdirSync(directory);
         for (const filename of folder) {
-            // Create this file it's own filepath
-            const filepath = `${directory}/${filename}`;
+            const filepath = join(directory, filename);
             const isDirectory = statSync(filepath).isDirectory();
-            // If we are fooled and it's a folder, restart it's court
             if (isDirectory) {
-                const Etotal = this.calculateGroupsLength(filepath);
-                if (Etotal !== 0) {
-                    total += Etotal;
-                }
+                total += this.calculateGroupsLength(filepath);
+            } else if (isGroup(filename)) {
+                total++;
             }
-            // Now we don't want any html files in!
-            if (!filename.endsWith(".js")) {
-                continue;
-            }
-            total++;
         }
         return total;
     }
     loadGroupModuleIntoDefinitionMap(groupModule) {
         // TODO: this is required or else some imports
         // (specifically shinySentryTrap) have no value??????
-        // ok listen i am not happy about this either -tau
+        // ok listen i am not happy about this either,
+        // but structuredClone does not like es6 modules! -tau
         // THIS BRICKS `ON: []` EVENT LISTENERS TOO.
         const exports = JSON.parse(JSON.stringify(groupModule));
 
@@ -109,18 +102,15 @@ export class DefinitionCombiner {
         }
     }
     async loadGroups(directory, log) {
-        // Take the folder
         const folder = readdirSync(directory);
         for (const filename of folder) {
-            // Create this file it's own filepath
-            const filepath = `${directory}/${filename}`;
+            const filepath = join(directory, filename);
             const isDirectory = statSync(filepath).isDirectory();
             // If we are fooled and it's a folder, restart it's court
             if (isDirectory) {
                 this.loadGroups(filepath, log);
             }
-            // Now we don't want any html files in!
-            if (!filename.endsWith(".js")) {
+            if (!isGroup(filename)) {
                 continue;
             }
             if (Config.verbose_logs && log) {
@@ -137,7 +127,7 @@ export class DefinitionCombiner {
         // And check every file in it
         for (const filename of folder) {
             // Create this file it's own filepath
-            const filepath = `${directory}/${filename}`;
+            const filepath = join(directory, filename);
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
                 await this.loadAddons(filepath, logs, overrideLoadTextLog);
@@ -146,8 +136,7 @@ export class DefinitionCombiner {
             if (filename.startsWith("addon") && filename.endsWith(".json")) {
                 addonAuthorInfos.push(await import(filepath, { with: { type: "json" } }));
             };
-            // Now we don't want any html files in!
-            if (!filename.endsWith(".js")) {
+            if (!isGroup(filename)) {
                 continue;
             }
             if (Config.verbose_logs && logs) {
@@ -184,23 +173,22 @@ export class DefinitionCombiner {
         }
 
         for (const key in definition) {
-            // Skip parents
             if (key === "PARENT") {
                 continue;
             }
-            // Handle body stats (prevent overwriting of undefined stats)
-            if (key === "BODY") {
-                const body = definition.BODY;
-                if (!output.BODY) {
-                    output.BODY = {};
-                }
-                for (const stat in body) {
-                    output.BODY[stat] = body[stat];
-                }
+
+            if (key !== "BODY") {
+                output[key] = definition[key];
                 continue;
             }
-            // Handle other properties
-            output[key] = definition[key];
+
+            const body = definition.BODY;
+            if (!output.BODY) {
+                output.BODY = {};
+            }
+            for (const stat in body) {
+                output.BODY[stat] = body[stat];
+            }
         }
 
         return output;

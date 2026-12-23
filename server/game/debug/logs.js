@@ -33,38 +33,19 @@ class Logger {
     }
 }
 
-const entities = new Logger();
-const update = new Logger();
-const collide = new Logger();
-const network = new Logger();
-const minimap = new Logger();
-const misc2 = new Logger();
-const misc3 = new Logger();
-const physics = new Logger();
-const life = new Logger();
-const though = new Logger();
-const selfie = new Logger();
-const master = new Logger();
-const activation = new Logger();
-const loops = new Logger();
-const gamemodeLoop = new Logger();
-const lagtesting = new Logger();
-
-export {
-    entities,
-    update,
-    collide,
-    network,
-    minimap,
-    misc2,
-    misc3,
-    physics,
-    life,
-    though,
-    selfie,
-    master,
-    activation,
-    loops,
-    gamemodeLoop,
-    lagtesting
-};
+export const entities = new Logger();
+export const update = new Logger();
+export const collide = new Logger();
+export const network = new Logger();
+export const minimap = new Logger();
+export const misc2 = new Logger();
+export const misc3 = new Logger();
+export const physics = new Logger();
+export const life = new Logger();
+export const though = new Logger();
+export const selfie = new Logger();
+export const master = new Logger();
+export const activation = new Logger();
+export const loops = new Logger();
+export const gamemodeLoop = new Logger();
+export const lagtesting = new Logger();

@@ -605,7 +605,7 @@ const commands = [
                             continue;
                         }
 
-                        const entityDefs = JSON.parse(JSON.stringify(entity.defs));
+                        const entityDefs = structuredClone(entity.defs);
                         // Save color to put it back later
                         const entityColor = entity.color.compiled;
 

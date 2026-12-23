@@ -329,7 +329,7 @@ export class GameServer {
             this.definitionsCombiner.loadDefinitions(false);
 
             // Get the tile definitions
-            this.loaderGlobal?.loadRooms(false);
+            await this.loaderGlobal?.loadRooms(false);
 
             // Also load all mockups if needed.
             if (Config.load_all_mockups) {

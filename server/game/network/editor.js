@@ -159,7 +159,7 @@ export class Editor {
                                 continue;
                             }
 
-                            const entityDefs = JSON.parse(JSON.stringify(entity.defs));
+                            const entityDefs = structuredClone(entity.defs);
                             const entityColor = entity.color.compiled;
 
                             entity.upgrades = [];

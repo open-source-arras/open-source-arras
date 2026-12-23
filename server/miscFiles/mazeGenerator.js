@@ -158,7 +158,7 @@ const MazeZone = class {
     }
 };
 
-class MazeGenerator {
+export class MazeGenerator {
     constructor(type) { // TODO new config format
         this.type = type;
         this.staticRand = Math.random();
@@ -1334,5 +1334,3 @@ class MazeGenerator {
         };
     }
 };
-
-export { MazeGenerator };
