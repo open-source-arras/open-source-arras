@@ -4,7 +4,6 @@ import { config, controlUrl } from "./config.js";
 import { Canvas } from "./canvas.js";
 import colors from "./color.json" with { type: "json" };
 import { gameDraw } from "./gameDraw.js";
-import { keybinderHandler } from "./keybindsHandler.js";
 import { skinShape } from "./skins.js";
 import { missingTextureSrc } from "./missingTexture.js";
 import { censorChat } from "./chatFilter.js";
@@ -22,7 +21,7 @@ const BODY_SCALE = 1.015;
 const SIDE_BORDER = 0.5;
 const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
 
-(async function (util, global, config, Canvas, color, gameDraw, socketStuff, keybinderHandler) {
+(async function (util, global, config, Canvas, color, gameDraw, socketStuff) {
     let { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
     // Get the changelog
     fetch("CHANGELOG.md", { cache: "no-cache" }).then(response => response.text()).then(response => {
@@ -127,70 +126,21 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         })
 
         // Retrieve forms
-        util.retrieveFromLocalStorage("optName");
-        util.retrieveFromLocalStorage("playerKeyInput");
-        util.retrieveFromLocalStorage("optSharpEdges");
-        util.retrieveFromLocalStorage("optTankSkins");
-        util.retrieveFromLocalStorage("optSlowerFOV");
-        util.retrieveFromLocalStorage("optPredictive");
-        util.retrieveFromLocalStorage("optFancy");
-        util.retrieveFromLocalStorage("optLowResolution");
-        util.retrieveFromLocalStorage("coloredHealthbars");
-        util.retrieveFromLocalStorage("smoothCamera");
-        util.retrieveFromLocalStorage("optColors");
-        util.retrieveFromLocalStorage("optPointy");
-        util.retrieveFromLocalStorage("optCurvyTraps");
-        util.retrieveFromLocalStorage("optInterpolation");
-        util.retrieveFromLocalStorage("optLerpAnim");
-        util.retrieveFromLocalStorage("optOptimizeMode");
-        util.retrieveFromLocalStorage("optBorders");
-        util.retrieveFromLocalStorage("optBackgroundGrid");
-        util.retrieveFromLocalStorage("optHexaGrid");
-        util.retrieveFromLocalStorage("optRenderKillbar");
-        util.retrieveFromLocalStorage("separatedHealthbars");
-        util.retrieveFromLocalStorage("autoLevelUp");
-        util.retrieveFromLocalStorage("optMobile");
-        // GUI
-        util.retrieveFromLocalStorage("optRenderLeaderboard");
-        util.retrieveFromLocalStorage("optRenderUpgrades");
-        util.retrieveFromLocalStorage("optRenderMinimap");
-        util.retrieveFromLocalStorage("optRenderNames");
-        util.retrieveFromLocalStorage("optRenderHealth");
-        util.retrieveFromLocalStorage("optRenderScores");
-        util.retrieveFromLocalStorage("optRenderPlayerBars");
-        util.retrieveFromLocalStorage("optExtraInfo");
-        util.retrieveFromLocalStorage("showCrosshair");
-        util.retrieveFromLocalStorage("showJoystick");
-        util.retrieveFromLocalStorage("optFullHD");
-        util.retrieveFromLocalStorage("optUiScale");
-        util.retrieveFromLocalStorage("optNames");
-        util.retrieveFromLocalStorage("optCanvas");
-        util.retrieveFromLocalStorage("optOldUiStyle");
-        // Game
-        util.retrieveFromLocalStorage("optIncognitoMode");
+        document.getElementById("optName").value = localStorage.getItem("optNameValue") || "";
         // Default to true
-        if (localStorage.getItem("optRenderKillbarChecked") === null) {
-            document.getElementById("optRenderKillbar").checked = true;
-            util.submitToLocalStorage("optRenderKillbar");
-        }
+        if (localStorage.getItem("optRenderKillbarChecked") === null) localStorage.setItem("optRenderKillbarChecked", "true");
         config.game.rainbowTeamColors = localStorage.getItem("optRainbowTeamColorsChecked") === "true";
         const savedBorderChunk = parseFloat(localStorage.getItem("strokeThicknessValue"));
         if (!isNaN(savedBorderChunk)) config.graphical.borderChunk = savedBorderChunk;
         if (localStorage.getItem("optAutoReconnectChecked") === null) localStorage.setItem("optAutoReconnectChecked", "false");
         if (localStorage.getItem("optChatMessagesChecked") === null) localStorage.setItem("optChatMessagesChecked", "true");
         if (localStorage.getItem("optAnonymousModeChecked") === null) localStorage.setItem("optAnonymousModeChecked", "true");
-        if (localStorage.getItem("optTankSkinsChecked") === null) document.getElementById("optTankSkins").checked = true;
+        if (localStorage.getItem("optTankSkinsChecked") === null) localStorage.setItem("optTankSkinsChecked", "true");
         // Set default theme
-        if (document.getElementById("optColors").value === "") {
-            document.getElementById("optColors").value = "normal";
-        }
-        if (document.getElementById("optBorders").value === "") {
-            document.getElementById("optBorders").value = "normal";
-        }
+        if (!localStorage.getItem("optColorsValue")) localStorage.setItem("optColorsValue", "normal");
+        if (!localStorage.getItem("optBordersValue")) localStorage.setItem("optBordersValue", "normal");
         // Mobile Selection stuff
-        if (document.getElementById("optMobile").value === "") {
-            document.getElementById("optMobile").value = "mobile";
-        }
+        if (!localStorage.getItem("optMobileValue")) localStorage.setItem("optMobileValue", "mobile");
         // If we are loaded for the first time then load the default options settings.
         if (!localStorage.getItem("loadedForFirstTime")) {
             [
@@ -210,47 +160,34 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 "optBackgroundGrid",
                 "optExtraInfo"
             ].forEach(i => {
-                document.getElementById(i).checked = true;
-                util.submitToLocalStorage(i);
+                localStorage.setItem(i + "Checked", "true");
             });
             if (global.mobile) {
                 ["showCrosshair", "showJoystick"].forEach(i => {
-                    document.getElementById(i).checked = true;
-                    util.submitToLocalStorage(i);
+                    localStorage.setItem(i + "Checked", "true");
                 });
             }
             // Dont forget to save it.
             localStorage.setItem("loadedForFirstTime", "true");
             localStorage.setItem("uiScaleSettings", null);
         }
-        if (!localStorage.getItem("uiScaleSettings") || document.getElementById("optUiScale").value === "") {
-            document.getElementById("optUiScale").value = global.mobile ? "mobile" : "normal";
-            util.submitToLocalStorage("optUiScale");
+        if (!localStorage.getItem("uiScaleSettings") || !localStorage.getItem("optUiScaleValue")) {
+            localStorage.setItem("optUiScaleValue", global.mobile ? "mobile" : "normal");
             localStorage.setItem("uiScaleSettings", "true");
         }
-        if (!document.getElementById("optNames").value) document.getElementById("optNames").value = "inappropriate";
-        if (!document.getElementById("optCanvas").value) document.getElementById("optCanvas").value = "auto";
+        if (!localStorage.getItem("optNamesValue")) localStorage.setItem("optNamesValue", "inappropriate");
+        if (!localStorage.getItem("optCanvasValue")) localStorage.setItem("optCanvasValue", "auto");
         try {
             setupOptionsMenu(await loadMenuXml(new URL("./menus/options.xml", import.meta.url)));
         } catch (error) {
             console.error(error);
         }
         loadSettings();
-        // Keybinds stuff
-        keybinderHandler.initalize("controlSettings", "resetControls", "keybinds"); // Gameplay keys
-        keybinderHandler.initalize("sandboxControlSettings", "resetSandboxControls", "sandboxkeybinds"); // Sandbox command keys
-        keybinderHandler.initalize("sandboxSkillControlSettings", "resetSandboxSkillControls", "sandboxskillkeybinds"); // Sandbox command keys (Skill)
-        keybinderHandler.initalize("sandboxAttributeControlSettings", "resetSandboxAttributeControls", "sandboxattributekeybinds"); // Sandbox command keys (Attribute)
 
-        // Addon info handler
+        // Version info
         try {
             fetch(controlUrl("/version")).then(json => json.json()).then(ve => {
                 global.version = ve.ver;
-                (async function() {
-                    let A_response = await fetch(controlUrl("/api/getAddonAuthors"));
-                    let A_data = await A_response.json().catch(() => false);
-                    if (A_data && Array.isArray(A_data)) initalizeAddonAuthors(A_data);
-                })();
             });
         } catch { };
 
@@ -258,7 +195,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         document.getElementById("startButton").onclick = () => startGame();
         document.onkeydown = (e) => {
             if (!(global.gameStart || e.shiftKey || e.ctrlKey || e.altKey)) {
-                keybinderHandler.triggerKey(e);
                 let key = e.code;
                 if (key === "Enter") {
                     startGame();
@@ -269,209 +205,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         // Resizing stuff
         resizeEvent();
     };
-
-    // Tab options
-    function initalizeAddonAuthors(data) {
-        let mainDoc = document.getElementById("tabAddons");
-        if (!mainDoc) return;
-        mainDoc.innerHTML = "";
-        let menuTabs = document.getElementById("optionMenuTabs");
-        if (menuTabs) for (let doc of menuTabs.children) {
-            if (doc.textContent.toLowerCase() === "addons") doc.style.display = "";
-        }
-
-        // OSA info
-        let i_div = document.createElement("div");
-        i_div.textContent = `Open Source Arras ${global.version}` + `${global.dev_build ? " (dev build)" : ""}`;
-        mainDoc.appendChild(i_div);
-
-        // Addon stuff
-        for (let e of data) {
-            let divDoc = document.createElement("div");
-            let name = document.createElement("ul");
-            let addonVer = document.createElement("ul");
-            let versionValue = document.createElement("ul2");
-            let author = document.createElement("ul");
-            let authorValue = document.createElement("ul2");
-            let targetVer = document.createElement("ul");
-
-            name.textContent = e.name;
-            addonVer.textContent = "Version: ";
-            versionValue.textContent = `${e["version"]}`;
-            addonVer.appendChild(versionValue);
-            author.textContent = "Author(s): ";
-            authorValue.textContent = "";
-            for (let i = 0; i < e.authors.length; i++) {
-                let auth = e.authors[i];
-                authorValue.textContent += `${i !== 0 ? ", " : ""}${auth}`;
-            }
-            author.appendChild(authorValue);
-
-            divDoc.appendChild(name);
-            divDoc.appendChild(author);
-            divDoc.appendChild(addonVer);
-            divDoc.appendChild(targetVer);
-
-            mainDoc.appendChild(divDoc);
-        }
-    }
-    function menuSettingsHandler() {
-        let menu_mainWrapperHeight = window.getComputedStyle(document.getElementsByClassName("mainWrapper")[0]).getPropertyValue("height").toString();
-        let menu_mainWrapperHeight_padding = window.getComputedStyle(document.getElementsByClassName("mainWrapper")[0]).getPropertyValue("padding").toString();
-        let menu_menuHeight = window.getComputedStyle(document.getElementsByClassName("startMenu")[0]).getPropertyValue("height").toString();
-        let menu_addonScrollHeight = window.getComputedStyle(document.getElementById("tabAddons")).getPropertyValue("height").toString();
-
-        // Uncap menu height
-        util.retrieveFromLocalStorage("unlimitedMenuHeight");
-        let menu_uncapbutton = document.getElementById("unlimitedMenuHeight");
-        let menu_uncap_lessHeight = false;
-        let menu_uncap_lessHeightReach = 750;
-
-        let menu_uncapClick = () => {
-            let setHeight = (doc, x) => doc.style.maxHeight = doc.style.height = x;
-            if (menu_uncapbutton.checked) {
-                document.getElementById("startMenuSlidingTrigger").style.display = "none";
-                // Thanks to Taureon's "Arras.io - Start Menu Modifier" Greasyfork script. (Modified by AE)
-                if (menu_uncap_lessHeight) {
-                    document.getElementById("startMenuSlidingTrigger").style.display = "block";
-                    document.getElementById("tabOptions").classList.remove("shadowScroll");
-                    document.getElementById("controlSettingsScollbar").classList.remove("shadowScroll");
-                    document.getElementById("tabAddons").style.height = "";
-                    document.getElementById("tabAddons").style.maxHeight = "300px";
-                    if (global.optionsMenuToggle) {
-                        document.getElementsByClassName("sliderHolder")[0].classList.remove("slided");
-                        document.getElementsByClassName("sliderHolder")[0].classList.add("slided2");
-                    } else document.getElementsByClassName("slider")[2].style.opacity = 0;
-                } else {
-                    document.getElementById("tabOptions").classList.add("shadowScroll");
-                    document.getElementById("controlSettingsScollbar").classList.add("shadowScroll");
-                    document.getElementById("tabAddons").style.height = menu_addonScrollHeight;
-                    document.getElementById("tabAddons").style.maxHeight = "";
-                    document.getElementsByClassName("sliderHolder")[0].classList.remove("slided");
-                    document.getElementsByClassName("sliderHolder")[0].classList.remove("slided2");
-                    document.getElementsByClassName("slider")[2].style.opacity = 1;
-                    document.getElementsByClassName("slider")[0].style.opacity = 1;
-                }
-                for (let docs of [".serverSelector", ".slider", ".sliderHolder", ".startMenuHolder", ".startMenuHolder.changelogHolder", ".startMenu", ".mainWrapper", "#startMenuWrapper", "#patchNotes"]) {
-                    let doc;
-                    if (docs.startsWith("#")) doc = document.getElementById(docs.substring(docs.length, 1));
-                    if (docs.startsWith(".")) doc = document.getElementsByClassName(docs.substring(docs.length, 1))[0];
-                    switch (docs) {
-                        case ".mainWrapper":
-                            doc.style.padding = "28px";
-                            setHeight(doc, "calc(100% - 55px)");
-                            break;
-                        case "#startMenuWrapper":
-                            setHeight(doc, "calc(100% - 20px)");
-                            break;
-                        case ".startMenuHolder":
-                            doc = document.getElementsByClassName("startMenuHolder")[1];
-                            setHeight(doc, "calc(100% - 20px)");
-                            break;
-                        case ".startMenu":
-                            setHeight(doc, "calc(100%)");
-                            break;
-                        case ".slider":
-                            doc = document.getElementsByClassName("slider")[0];
-                            if (menu_uncap_lessHeight) {
-                                setHeight(doc, "calc(100% - 30px)");
-                            } else setHeight(doc, "calc(100% - 280px)");
-                            break;
-                        case ".sliderHolder":
-                            setHeight(doc, "calc(100% - 50px)");
-                            break;
-                        case ".serverSelector":
-                            if (menu_uncap_lessHeight) {
-                                setHeight(doc, "calc(100% - 170px)");
-                            } else setHeight(doc, "calc(100% - 180px)");
-                            break;
-                        case ".startMenuHolder.changelogHolder":
-                            doc = document.getElementsByClassName("changelogHolder")[0];
-                            setHeight(doc, "calc(100% - 20px)");
-                            break;
-                        case "#patchNotes":
-                            setHeight(doc, "calc(100% - 39px)");
-                            break;
-                    }
-                }
-            } else {
-                document.getElementById("startMenuSlidingTrigger").style.display = "block";
-                if (menu_uncap_lessHeight) {
-                    document.getElementById("tabOptions").classList.add("shadowScroll");
-                    document.getElementById("controlSettingsScollbar").classList.add("shadowScroll");
-                    document.getElementById("tabAddons").style.height = menu_addonScrollHeight;
-                    document.getElementById("tabAddons").style.maxHeight = "";
-                }
-                for (let docs of [".serverSelector", ".slider", ".sliderHolder", ".startMenuHolder.changelogHolder", ".startMenu", ".mainWrapper", "#startMenuWrapper", "#patchNotes"]) {
-                    let doc;
-                    if (docs.startsWith("#")) doc = document.getElementById(docs.substring(docs.length, 1));
-                    if (docs.startsWith(".")) doc = document.getElementsByClassName(docs.substring(docs.length, 1))[0];
-                    switch (docs) {
-                        case ".mainWrapper":
-                            doc.style.padding = menu_mainWrapperHeight_padding;
-                            doc.style.height = menu_mainWrapperHeight;
-                            break;
-                        case ".startMenu":
-                            setHeight(doc, menu_menuHeight);
-                            break;
-                        case ".slider":
-                            doc = document.getElementsByClassName("slider")[0];
-                            doc.style = "";
-                            break;
-                        case ".sliderHolder":
-                            doc.style = "";
-                            doc.classList.remove("slided2");
-                            if (global.optionsMenuToggle) {
-                                doc.classList.add("slided");
-                            }
-                            break;
-                        case ".serverSelector":
-                            doc.style = "";
-                            if (global.fixedServerSelectorHeight) doc.style.height = global.fixedServerSelectorHeight;
-                            break;
-                        case "#patchNotes":
-                            doc.style = "";
-                            break;
-                    }
-                }
-            }
-            util.submitToLocalStorage("unlimitedMenuHeight");
-            global.uncappedMenu = menu_uncapbutton.checked;
-        }
-
-        menu_uncapbutton.onclick = () => menu_uncapClick();
-
-        if (menu_uncapbutton.checked) menu_uncapClick();
-        setInterval(() => {
-            if (menu_uncapbutton.checked) {
-                if (window.innerHeight < menu_uncap_lessHeightReach && !menu_uncap_lessHeight) {
-                    menu_uncap_lessHeight = true;
-                    menu_uncapClick();
-                } else if (window.innerHeight > menu_uncap_lessHeightReach && menu_uncap_lessHeight) {
-                    menu_uncap_lessHeight = false;
-                    menu_uncapClick();
-                }
-            }
-        }, 25);
-    }
-    // Custom theme display handler
-    function customThemeDisplayHandler() {
-        // Custom theme handler
-        util.retrieveFromLocalStorage("optCustom");
-        let themeValue = document.getElementById("optCustom");
-        let optColors = document.getElementById("optColors");
-        if (!themeValue || !optColors) return;
-        let customPlate;
-        for (let e of optColors.children) {
-            if (e.value === "custom") customPlate = e;
-        }
-        let {name, author} = getThemeDisplayName(themeValue);
-        if (name !== null && author !== null) customPlate.textContent = `Custom - ${name} ${author}`;
-        themeValue.addEventListener("input", () => {
-            let {name, author} = getThemeDisplayName(themeValue);
-            if (name !== null && author !== null) customPlate.textContent = `Custom - ${name} ${author}`; else customPlate.textContent = "Custom - Unable to pull name or author.";
-        });
-    }
 
     function snowAndFireworkEffects() {
         let currentDate = new Date(),
@@ -625,9 +358,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     // Important functions
-    customThemeDisplayHandler();
     snowAndFireworkEffects();
-    menuSettingsHandler();
 
     // Prepare canvas
     function resizeEvent() {
@@ -919,22 +650,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             content: null,
         };
     }
-    function getThemeDisplayName(doc) {
-        if (doc.value !== "") {
-            let {name, author, content} = parseTheme(doc.value);
-            if (content !== null) {
-                let displayName = name;
-                let displayAuthor = author === "" ? "" : author === "fan-made" || author === "Fan-made" || author === "Fan-Made" ? "(Fan-Made)" : `(by ${author})`;
-                return {
-                    name: displayName,
-                    author: displayAuthor
-                }
-            }
-        } else return {
-            name: null,
-            author: null,
-        }
-    }
     function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
         let triggerChangelog = ( () => {
             let a = document.getElementById("changelogTabs");
@@ -1029,45 +744,45 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function loadSettings() {
-        config.graphical.fancyAnimations = document.getElementById("optFancy").checked;
-        config.graphical.interpolation = document.getElementById("optInterpolation").checked;
-        config.graphical.lerpAnimations = document.getElementById("optLerpAnim").checked;
-        config.graphical.smoothcamera = document.getElementById("smoothCamera").checked;
-        config.graphical.pointy = document.getElementById("optPointy").checked;
-        config.graphical.curvyTraps = document.getElementById("optCurvyTraps").checked;
-        config.game.autoLevelUp = document.getElementById("autoLevelUp").checked;
+        config.graphical.fancyAnimations = optChecked("optFancy");
+        config.graphical.interpolation = optChecked("optInterpolation");
+        config.graphical.lerpAnimations = optChecked("optLerpAnim");
+        config.graphical.smoothcamera = optChecked("smoothCamera");
+        config.graphical.pointy = optChecked("optPointy");
+        config.graphical.curvyTraps = optChecked("optCurvyTraps");
+        config.game.autoLevelUp = optChecked("autoLevelUp");
         config.game.centeredMinimap = localStorage.getItem("optSelfCenteredMinimapChecked") === "true";
         config.game.dmcaMode = localStorage.getItem("optDmcaModeChecked") === "true";
         config.game.keyboardDisplay = localStorage.getItem("optKeyboardDisplayChecked") === "true";
         config.game.healthPercentages = localStorage.getItem("optHealthPercentChecked") === "true";
         config.game.displayOverview = localStorage.getItem("optMapOverviewChecked") === "true";
-        config.lag.unresponsive = document.getElementById("optPredictive").checked;
-        config.graphical.sharpEdges = document.getElementById("optSharpEdges").checked;
-        config.graphical.renderSkins = document.getElementById("optTankSkins").checked;
-        config.graphical.coloredHealthbars = document.getElementById("coloredHealthbars").checked;
-        config.graphical.separatedHealthbars = document.getElementById("separatedHealthbars").checked;
-        config.graphical.lowResolution = document.getElementById("optLowResolution").checked;
+        config.lag.unresponsive = optChecked("optPredictive");
+        config.graphical.sharpEdges = optChecked("optSharpEdges");
+        config.graphical.renderSkins = optChecked("optTankSkins");
+        config.graphical.coloredHealthbars = optChecked("coloredHealthbars");
+        config.graphical.separatedHealthbars = optChecked("separatedHealthbars");
+        config.graphical.lowResolution = optChecked("optLowResolution");
         config.graphical.force169AspectRatio = localStorage.getItem("optForce169AspectRatioChecked") === "true";
-        config.graphical.showGrid = document.getElementById("optBackgroundGrid").checked;
-        config.graphical.hexaGrid = document.getElementById("optHexaGrid").checked;
+        config.graphical.showGrid = optChecked("optBackgroundGrid");
+        config.graphical.hexaGrid = optChecked("optHexaGrid");
         config.graphical.renderOldNest = localStorage.getItem("optRenderOldNestChecked") === "true";
-        config.graphical.slowerFOV = document.getElementById("optSlowerFOV").checked;
-        config.graphical.optimizeMode = document.getElementById("optOptimizeMode").checked;
+        config.graphical.slowerFOV = optChecked("optSlowerFOV");
+        config.graphical.optimizeMode = optChecked("optOptimizeMode");
         // GUI
-        global.GUIStatus.renderLeaderboard = document.getElementById("optRenderLeaderboard").checked;
-        global.GUIStatus.renderUpgrades = document.getElementById("optRenderUpgrades").checked;
-        global.GUIStatus.renderMinimap = document.getElementById("optRenderMinimap").checked;
-        global.GUIStatus.renderPlayerNames = document.getElementById("optRenderNames").checked;
-        global.GUIStatus.renderPlayerScores = document.getElementById("optRenderScores").checked;
+        global.GUIStatus.renderLeaderboard = optChecked("optRenderLeaderboard");
+        global.GUIStatus.renderUpgrades = optChecked("optRenderUpgrades");
+        global.GUIStatus.renderMinimap = optChecked("optRenderMinimap");
+        global.GUIStatus.renderPlayerNames = optChecked("optRenderNames");
+        global.GUIStatus.renderPlayerScores = optChecked("optRenderScores");
         global.GUIStatus.renderChatMessages = localStorage.getItem("optChatMessagesChecked") !== "false";
-        global.GUIStatus.renderPlayerBars = document.getElementById("optRenderPlayerBars").checked;
-        global.GUIStatus.renderPlayerKillbar = document.getElementById("optRenderKillbar").checked;
-        global.GUIStatus.renderhealth = document.getElementById("optRenderHealth").checked;
-        global.GUIStatus.minimapReducedInfo = !document.getElementById("optExtraInfo").checked;
-        global.GUIStatus.fullHDMode = document.getElementById("optFullHD").checked;
-        global.mobileStatus.enableCrosshair = document.getElementById("showCrosshair").checked;
-        global.mobileStatus.showJoysticks = document.getElementById("showJoystick").checked;
-        config.graphical.oldUIStyle = document.getElementById("optOldUiStyle").checked;
+        global.GUIStatus.renderPlayerBars = optChecked("optRenderPlayerBars");
+        global.GUIStatus.renderPlayerKillbar = optChecked("optRenderKillbar");
+        global.GUIStatus.renderhealth = optChecked("optRenderHealth");
+        global.GUIStatus.minimapReducedInfo = !optChecked("optExtraInfo");
+        global.GUIStatus.fullHDMode = optChecked("optFullHD");
+        global.mobileStatus.enableCrosshair = optChecked("showCrosshair");
+        global.mobileStatus.showJoysticks = optChecked("showJoystick");
+        config.graphical.oldUIStyle = optChecked("optOldUiStyle");
         config.graphical.threeDimensional = localStorage.getItem("opt3DModeChecked") === "true";
         config.graphical.wireframes = localStorage.getItem("optWireframesChecked") === "true";
         config.graphical.alphaLarge = localStorage.getItem("optFadeLargeEntitiesChecked") === "true";
@@ -1075,8 +790,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         config.graphical.backgroundImage = localStorage.getItem("optBackgroundImageChecked") === "true";
         config.graphical.backgroundImageUrl = localStorage.getItem("backgroundImageUrl") || "";
         // Game
-        config.game.incognitoMode = document.getElementById("optIncognitoMode").checked;
-        switch (document.getElementById("optBorders").value) {
+        config.game.incognitoMode = optChecked("optIncognitoMode");
+        switch (optValue("optBorders", "normal")) {
             case "normal":
                 config.graphical.darkBorders = config.graphical.neon = false;
                 break;
@@ -1092,7 +807,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 config.graphical.darkBorders = config.graphical.neon = true;
                 break;
         }
-        switch (document.getElementById("optMobile").value) {
+        switch (optValue("optMobile", "mobile")) {
             case "desktop":
                 global.mobile = false;
                 break;
@@ -1101,7 +816,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 break;
         }
         global.autoScale = false;
-        switch (document.getElementById("optUiScale").value) {
+        switch (optValue("optUiScale", "auto")) {
             case "auto":
                 global.autoScale = true;
                 break;
@@ -1118,13 +833,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 global.UIscale = 1280;
                 break;
         }
-        util.submitToLocalStorage("optColors");
-        let a = document.getElementById("optColors").value;
+        let a = optValue("optColors", "normal");
         color = colors[a === "" ? "normal" : a];
         if (a == "custom") {
-            let customTheme = document.getElementById("optCustom").value;
+            let customTheme = optValue("optCustom", "");
             color = parseTheme(customTheme).content;
-            util.submitToLocalStorage("optCustom");
         }
         gameDraw.color = color;
         gameDraw.colorCache = {};
@@ -1149,55 +862,15 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
 
         // Save forms and get options
-        util.submitToLocalStorage("optFancy");
-        util.submitToLocalStorage("optLowResolution");
-        util.submitToLocalStorage("smoothCamera");
-        util.submitToLocalStorage("optBorders");
-        util.submitToLocalStorage("optPointy");
-        util.submitToLocalStorage("optCurvyTraps");
-        util.submitToLocalStorage("optInterpolation");
-        util.submitToLocalStorage("optLerpAnim");
-        util.submitToLocalStorage("optOptimizeMode");
-        util.submitToLocalStorage("autoLevelUp");
-        util.submitToLocalStorage("optMobile");
-        util.submitToLocalStorage("optPredictive");
-        util.submitToLocalStorage("optSharpEdges");
-        util.submitToLocalStorage("optSlowerFOV");
-        util.submitToLocalStorage("optRenderKillbar");
-        util.submitToLocalStorage("coloredHealthbars");
-        util.submitToLocalStorage("separatedHealthbars");
-        util.submitToLocalStorage("optBackgroundGrid");
-        util.submitToLocalStorage("optHexaGrid");
-        // GUI
-        util.submitToLocalStorage("optRenderLeaderboard");
-        util.submitToLocalStorage("optRenderUpgrades");
-        util.submitToLocalStorage("optRenderMinimap");
-        util.submitToLocalStorage("optRenderNames");
-        util.submitToLocalStorage("optRenderHealth");
-        util.submitToLocalStorage("optRenderScores");
-        util.submitToLocalStorage("optRenderPlayerBars");
-        util.submitToLocalStorage("optExtraInfo");
-        util.submitToLocalStorage("showCrosshair");
-        util.submitToLocalStorage("showJoystick");
-        util.submitToLocalStorage("optFullHD");
-        util.submitToLocalStorage("optUiScale");
-        util.submitToLocalStorage("optNames");
-        util.submitToLocalStorage("optCanvas");
-        util.submitToLocalStorage("optOldUiStyle");
-        // Game
-        util.submitToLocalStorage("optIncognitoMode");
         loadSettings();
         global.optionsCheckboxes = undefined;
         // Other more important stuff
         let optName = document.getElementById("optName");
-        let playerKeyInput = document.getElementById("playerKeyInput");
-        let autolevelUpInput = document.getElementById("autoLevelUp").checked;
-        global.autolvlUp = autolevelUpInput;
+        global.autolvlUp = config.game.autoLevelUp;
         // Name and keys
-        util.submitToLocalStorage("optName");
-        util.submitToLocalStorage("playerKeyInput");
+        localStorage.setItem("optNameValue", optName.value);
         global.playerName = global.player.name = optName.value;
-        global.playerKey = playerKeyInput.value.replace(/(<([^>]+)>)/gi, "").substring(0, 64);
+        global.playerKey = (localStorage.getItem("playerKeyInputValue") || "").replace(/(<([^>]+)>)/gi, "").substring(0, 64);
         // Change the screen
         global.screenWidth = window.innerWidth;
         global.screenHeight = window.innerHeight;
@@ -3599,7 +3272,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         for (let i = 0; i < messages.length; i++) {
             let chatIndex = messages.length - 1 - i;
             let chat = messages[chatIndex],
-                text = censorChat(chat.text, document.getElementById("optNames").value),
+                text = censorChat(chat.text, optValue("optNames", "inappropriate")),
                 msgLengthHalf = measureText(text, 0.5 * g) / 2,
                 barScale = global.GUIStatus.renderPlayerScores ? 2.66 : 2.26,
                 textScale = global.GUIStatus.renderPlayerScores ? 2.45 : 2.05,
@@ -5100,27 +4773,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         };
     }
 
-    function optionsMenu_getUserInterfaceOptions() {
-        let doc = document.getElementById("optUiScale");
-        if (!doc) return [];
-        return Array.from(doc.options).filter((option) => option.value).map((option) => ({
-            value: option.value,
-            label: option.textContent.replace("UI Scale", "").replace("(", "").replace(")", "").replace(" ", ""),
-        }))
-    }
-    function optionsMenu_getGraphicsOptions() {
-        let doc = document.getElementById("optGraphics");
-        if (!doc) return [];
-        console.log(Array.from(doc.options).filter((option) => option.value).map((option) => ({
-            value: option.value,
-            label: option.textContent,
-        })))
-        return Array.from(doc.options).filter((option) => option.value).map((option) => ({
-            value: option.value,
-            label: option.textContent,
-        }))
-    }
-
     function readMenuFlag(element, name) {
         return element.getAttribute(name) === "true";
     }
@@ -5335,33 +4987,21 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function optChecked(name, fallback = false) {
-        const doc = document.getElementById(name);
-        if (doc && typeof doc.checked === "boolean") return doc.checked;
         const value = localStorage.getItem(name + "Checked");
         return value === null ? fallback : value === "true";
     }
 
     function setOptChecked(name, value) {
-        const doc = document.getElementById(name);
-        if (doc && typeof doc.checked === "boolean") {
-            doc.checked = !!value;
-            util.submitToLocalStorage(name);
-        } else localStorage.setItem(name + "Checked", value ? "true" : "false");
+        localStorage.setItem(name + "Checked", value ? "true" : "false");
     }
 
     function optValue(name, fallback = "") {
-        const doc = document.getElementById(name);
-        if (doc && typeof doc.value === "string") return doc.value || fallback;
         const value = localStorage.getItem(name + "Value");
         return value === null || value === "" ? fallback : value;
     }
 
     function setOptValue(name, value) {
-        const doc = document.getElementById(name);
-        if (doc && typeof doc.value === "string") {
-            doc.value = value;
-            util.submitToLocalStorage(name);
-        } else localStorage.setItem(name + "Value", value);
+        localStorage.setItem(name + "Value", value);
     }
 
     function menuWidget(id) {
@@ -5662,7 +5302,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         if (keybindsTab) {
             localStorage.removeItem("keybinds");
             global.ingameRebind = null;
-            document.querySelectorAll("#controlSettings td.editing").forEach((td) => td.classList.remove("editing"));
             return;
         }
         sanitizeOptionSelections();
@@ -6883,4 +6522,4 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         let t = performance.now();
         global.metrics.mspt = t - p;
     }
-})(util, global, config, Canvas, colors, gameDraw, socketStuff, keybinderHandler)
+})(util, global, config, Canvas, colors, gameDraw, socketStuff)

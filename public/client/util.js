@@ -4,16 +4,6 @@ import { censorText } from "./dmca.js";
 
 const util = (function() {
     return {
-        submitToLocalStorage: name => {
-            localStorage.setItem(name + "Value", document.getElementById(name).value);
-            localStorage.setItem(name + "Checked", document.getElementById(name).checked);
-            return false;
-        },
-        retrieveFromLocalStorage: name => {
-            document.getElementById(name).value = localStorage.getItem(name + "Value");
-            document.getElementById(name).checked = localStorage.getItem(name + "Checked") === "true";
-            return false;
-        },
         pullJSON: fileName => {
             return new Promise((resolve, reject) => {
                 const url = `${location.protocol}//${window.serverAdd}/${fileName}.json`;
@@ -48,8 +38,7 @@ const util = (function() {
                 else scale = global.UIscale;
                 return Math.max(global.screenWidth, 16 * global.screenHeight / 9) / scale;
             } catch (e) {
-                document.getElementById("optUiScale").value = global.mobile ? "mobile" : "normal",
-                util.submitToLocalStorage("optUiScale");
+                localStorage.setItem("optUiScaleValue", global.mobile ? "mobile" : "normal");
                 location.reload();
             }
         },
