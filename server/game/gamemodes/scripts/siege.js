@@ -5,6 +5,7 @@ import { Config, makeHitbox, walls, TEAM_BLUE, TEAM_ENEMIES, getTeamColor, getTe
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
 import { getRealSizeLazy } from "#entities/subFunctions.js";
+import { MazeGenerator } from "#misc/mazeGenerator.js";
 
 const calculatePoints = (wave) => 5 + wave * 3;
 // Each wave has a certain amount of "points" that it can spend on bosses, calculated above.
@@ -333,8 +334,8 @@ export class Siege {
         }
         // Spawn maze if we want to.
         if (mazeType) {
-            const MazeGenerator = new MazeGenerator.MazeGenerator(mazeType);
-            const { squares, width, height } = MazeGenerator.placeMinimal();
+            const mazeGenerator = new MazeGenerator(mazeType);
+            const { squares, width, height } = mazeGenerator.placeMinimal();
             squares.forEach((element) => {
                 const wall = new Entity({
                     x: gameManager.room.width / width * element.x - gameManager.room.width / 2 + gameManager.room.width / width / 2 * element.size,

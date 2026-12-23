@@ -2,7 +2,6 @@ import EventEmitter from "events";
 import HashGrid from "../lib/hashgrid.js";
 import * as Config from "../config.js";
 import { angleDifference, getDistance, loopSmooth, rounder } from "#utils";
-import { MazeGenerator } from "../miscFiles/mazeGenerator.js";
 import { Gun } from "../game/entities/gun.js";
 import { dirtyCheck, remapTarget } from "#entities/subFunctions.js";
 import { though } from "#game/debug/logs.js";
@@ -14,7 +13,9 @@ import { gameManager } from "#server/game.js";
 import { defeatedTeams } from "../game/gamemodes/scripts/mothership.js";
 import { choose } from "#lib/random.js";
 
-const Events = new EventEmitter();
+export { Config };
+
+export const Events = new EventEmitter();
 function chooseUpgradeFromBranch(remaining, my) {
     if (remaining > 0) {
         const branchUpgrades = my.tempUpgrades[my.defs.length - remaining];
@@ -47,33 +48,33 @@ function chooseUpgradeFromBranch(remaining, my) {
     });
 }
 
-const grid = new HashGrid(7);
-const viewGrid = new HashGrid(10, false);
-const cannotRespawn = false;
-const mockupData = new Map();
-const mockupMap = new Map();
-const entities = new Map();
-const targetableEntities = new Map();
-const unspawnableTeam = [];
-const walls = [];
-const entitiesToAvoid = [];
-const servers = [];
-const chats = {};
-const travellingPlayers = [];
-const loadedAddons = [];
-const addonAuthorInfos = [];
-const TEAM_BLUE = -1;
-const TEAM_GREEN = -2;
-const TEAM_RED = -3;
-const TEAM_PURPLE = -4;
-const TEAM_YELLOW = -5;
-const TEAM_ORANGE = -6;
-const TEAM_BROWN = -7;
-const TEAM_CYAN = -8;
-const TEAM_DREADNOUGHTS = -10;
-const TEAM_ROOM = -100;
-const TEAM_ENEMIES = -101;
-function getSpawnableArea(team, gameManager) {
+export const grid = new HashGrid(7);
+export const viewGrid = new HashGrid(10, false);
+export const cannotRespawn = false;
+export const mockupData = new Map();
+export const mockupMap = new Map();
+export const entities = new Map();
+export const targetableEntities = new Map();
+export const unspawnableTeam = [];
+export const walls = [];
+export const entitiesToAvoid = [];
+export const servers = [];
+export const chats = {};
+export const travellingPlayers = [];
+export const loadedAddons = [];
+export const addonAuthorInfos = [];
+export const TEAM_BLUE = -1;
+export const TEAM_GREEN = -2;
+export const TEAM_RED = -3;
+export const TEAM_PURPLE = -4;
+export const TEAM_YELLOW = -5;
+export const TEAM_ORANGE = -6;
+export const TEAM_BROWN = -7;
+export const TEAM_CYAN = -8;
+export const TEAM_DREADNOUGHTS = -10;
+export const TEAM_ROOM = -100;
+export const TEAM_ENEMIES = -101;
+export function getSpawnableArea(team, gameManager) {
     if ("undefined" == typeof gameManager) {
         console.error("No game manager detected! Please check your code.");
         throw new Error("No game manager detected!");
@@ -91,7 +92,7 @@ function getSpawnableArea(team, gameManager) {
     } while (attempts-- && dirtyCheck(loc, 0));
     return loc;
 };
-const teamNames = new Map([
+export const teamNames = new Map([
     [TEAM_BLUE, "BLUE"],
     [TEAM_GREEN, "GREEN"],
     [TEAM_RED, "RED"],
@@ -102,7 +103,7 @@ const teamNames = new Map([
     [TEAM_CYAN, "CYAN"],
     [TEAM_DREADNOUGHTS, "DREADNOUGHT"]
 ]);
-const teamColors = new Map([
+export const teamColors = new Map([
     [TEAM_BLUE, "blue"],
     [TEAM_GREEN, "green"],
     [TEAM_RED, "red"],
@@ -113,8 +114,8 @@ const teamColors = new Map([
     [TEAM_CYAN, "cyan"],
     [TEAM_DREADNOUGHTS, "aqua"]
 ]);
-const getTeamName = (team) => teamNames.get(team) ?? "NEUTRAL";
-function getTeamColor(team, fixMode = false) {
+export const getTeamName = (team) => teamNames.get(team) ?? "NEUTRAL";
+export function getTeamColor(team, fixMode = false) {
     let color = teamColors.get(team) ?? "yellow";
     if (fixMode) {
         color = `${color} 0 1 0 false`;
@@ -122,8 +123,8 @@ function getTeamColor(team, fixMode = false) {
     return color;
 };
 
-const isPlayerTeam = (team) => team < 0 || team > -11;
-function setPermissionLevel(socket, level) {
+export const isPlayerTeam = (team) => team < 0 || team > -11;
+export function setPermissionLevel(socket, level) {
     if (!socket || !socket.status) {
         return;
     }
@@ -135,14 +136,14 @@ function setPermissionLevel(socket, level) {
     }
 };
 
-function permissionLevelValue(level) {
+export function permissionLevelValue(level) {
     if (typeof level === "number") {
         return level;
     }
     return { player: 0, AC: 1, AS: 2, AO: 3 }[level];
 };
 
-function getWeakestTeam() {
+export function getWeakestTeam() {
     let teamCounts = {};
     for (let i = -Config.teams; i < 0; i++) {
         if (defeatedTeams.includes(i)) {
@@ -198,15 +199,15 @@ function getWeakestTeam() {
     );
 };
 
-const getRandomTeam = () => -Math.floor(Math.random() * 3000) + 1;
-const tileClass = {};
-const definitionIndexMap = new Map();
+export const getRandomTeam = () => -Math.floor(Math.random() * 3000) + 1;
+export const tileClass = {};
+export const definitionIndexMap = new Map();
 export const definitionMap = new Map();
-function clearDefinitions() {
+export function clearDefinitions() {
     definitionMap.clear();
     definitionIndexMap.clear();
 }
-function ensureIsClass(str) {
+export function ensureIsClass(str) {
     if ("object" == typeof str) {
         return str;
     }
@@ -228,15 +229,15 @@ function ensureIsClass(str) {
 
 let tickIndex = 0;
 const tickEvents = new EventEmitter();
-const syncedDelaysLoop = () => tickEvents.emit(tickIndex++);
-function setSyncedTimeout(callback, ticks = 0, ...args) {
+export const syncedDelaysLoop = () => tickEvents.emit(tickIndex++);
+export function setSyncedTimeout(callback, ticks = 0, ...args) {
     const fireWhen = tickIndex + Math.round(ticks);
     tickEvents.once(fireWhen, () => {
         return callback(...args);
     });
 };
 
-function bringToLife(my) {
+export function bringToLife(my) {
     const now = Date.now();
     // Size animation
     if (my.permanentSize) {
@@ -364,7 +365,7 @@ function bringToLife(my) {
     }
 };
 
-function runMove(my, now = Date.now()) {
+export function runMove(my, now = Date.now()) {
     let engine = { x: 0, y: 0 };
     const g = { x: my.control.goal.x - my.x, y: my.control.goal.y - my.y };
     const gactive = g.x !== 0 || g.y !== 0;
@@ -466,7 +467,7 @@ function runMove(my, now = Date.now()) {
     my.accel.y += engine.y * my.control.power;
 };
 
-function runFace(my) {
+export function runFace(my) {
     const t = my.control.target;
     const oldFacing = my.facing;
     function defaultBound() {
@@ -585,7 +586,7 @@ function runFace(my) {
     my.vfacing = angleDifference(oldFacing, my.facing) * gameManager.roomSpeed;
 };
 
-function defineSplit(defs, branch, set, my) {
+export function defineSplit(defs, branch, set, my) {
     set = ensureIsClass(defs[branch]);
 
     if (set.index != null) {
@@ -757,7 +758,7 @@ function defineSplit(defs, branch, set, my) {
     }
 };
 
-function handleBatchUpgradeSplit(my) {
+export function handleBatchUpgradeSplit(my) {
     my.tempUpgrades = [];
     const numBranches = my.defs.length;
     for (let i = 0; i < numBranches; i++) {
@@ -773,7 +774,7 @@ function handleBatchUpgradeSplit(my) {
     chooseUpgradeFromBranch(numBranches, my);
 };
 
-function checkIfInView(boolean, addToNearby, clients, my) {
+export function checkIfInView(boolean, addToNearby, clients, my) {
     for (const socket of clients) {
         boolean = my.gameManager.views.some((v) => v.check(my));
 
@@ -788,7 +789,7 @@ function checkIfInView(boolean, addToNearby, clients, my) {
     return boolean;
 };
 
-class Tile {
+export class Tile {
     constructor(args) {
         this.args = args;
         this.name = args.NAME;
@@ -813,7 +814,7 @@ class Tile {
     }
 };
 
-function flatten(output, definition) {
+export function flatten(output, definition) {
     definition = ensureIsClass(definition);
 
     if (definition.PARENT) {
@@ -835,7 +836,7 @@ function flatten(output, definition) {
     return output;
 };
 
-function makeHitbox(wall) {
+export function makeHitbox(wall) {
     const z = wall.size - 4;
     //calculate the relative corners
     const relativeCorners = [
@@ -863,7 +864,7 @@ function makeHitbox(wall) {
     wall.hitboxRadius = distance;
 };
 
-function becomeBulletChildren(socket, player, exit, newgui) {
+export function becomeBulletChildren(socket, player, exit, newgui) {
     const a = player.body.bulletchildren[player.body.bulletchildren.length - 1];
     if (a !== undefined && a !== null) {
         a.parent = a;
@@ -902,7 +903,7 @@ function becomeBulletChildren(socket, player, exit, newgui) {
     }
 };
 
-function loadAllMockups(logText = true) {
+export function loadAllMockups(logText = true) {
     const mockupsLoadStartTime = performance.now();
     if (logText) {
         console.log("Started Loading All Mockups...");
@@ -919,65 +920,4 @@ function loadAllMockups(logText = true) {
             `Mockups generated in ${rounder(mockupsLoadEndTime - mockupsLoadStartTime, 3)} milliseconds.\n`
         );
     }
-};
-
-export {
-    Events,
-    Config,
-    MazeGenerator,
-    grid,
-    viewGrid,
-    cannotRespawn,
-    mockupData,
-    mockupMap,
-    entities,
-    targetableEntities,
-    unspawnableTeam,
-    walls,
-    entitiesToAvoid,
-    servers,
-    chats,
-    travellingPlayers,
-    loadedAddons,
-    addonAuthorInfos,
-    TEAM_BLUE,
-    TEAM_GREEN,
-    TEAM_RED,
-    TEAM_PURPLE,
-    TEAM_YELLOW,
-    TEAM_ORANGE,
-    TEAM_BROWN,
-    TEAM_CYAN,
-    TEAM_DREADNOUGHTS,
-    TEAM_ROOM,
-    TEAM_ENEMIES,
-    getSpawnableArea,
-    teamNames,
-    teamColors,
-    getTeamName,
-    getTeamColor,
-    isPlayerTeam,
-    setPermissionLevel,
-    permissionLevelValue,
-    getWeakestTeam,
-    getRandomTeam,
-    tileClass,
-    definitionIndexMap,
-    ensureIsClass,
-    tickIndex,
-    tickEvents,
-    syncedDelaysLoop,
-    setSyncedTimeout,
-    bringToLife,
-    runMove,
-    runFace,
-    defineSplit,
-    handleBatchUpgradeSplit,
-    checkIfInView,
-    Tile,
-    flatten,
-    makeHitbox,
-    becomeBulletChildren,
-    loadAllMockups,
-    clearDefinitions
 };

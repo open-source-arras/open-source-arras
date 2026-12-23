@@ -1,4 +1,4 @@
-const MazeZone = class {
+class MazeZone {
     constructor(array = [], offset = { x: 0, y: 0 }, length = array.map((row) => row.filter((r) => r).length).reduce((a, b) => a + b, 0)) {
         this.array = array;
         this.offset = offset;
