@@ -164,12 +164,9 @@ function spawnFoodEntity(tile, layeredSet) {
 }
 
 function setupCleanup(arr, o) {
-    const loop = setInterval(() => {
-        if (o.isDead()) {
-            remove(arr, arr.indexOf(o));
-            clearInterval(loop);
-        }
-    }, 1500);
+    o.on("dead", () => {
+        remove(arr, arr.indexOf(o));
+    });
 }
 
 export class GameHandler {
