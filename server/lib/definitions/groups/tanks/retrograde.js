@@ -689,11 +689,6 @@ if (better_retrograde) {
         tanks.focal.CONTROLLERS = ["zoom"];
         tanks.hunter.UPGRADES_TIER_3.push("focal");
         tanks.sprayer.UPGRADES_TIER_3.push("splasher");
-
-        if (Config.arms_race) {
-            import("./armsRace.js");
-        } else {
-            tanks.pounder.UPGRADES_TIER_3.push("subverter", "deathStar");
-        };
+        tanks.pounder.UPGRADES_TIER_3.push("subverter", "deathStar");
     };
 };

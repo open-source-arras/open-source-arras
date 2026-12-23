@@ -7,7 +7,7 @@ const loadRooms = (log = false) => {
         console.log("Importing tile definitions...");
     }
 
-    const tilesPath = join(import.meta.dirname, "../game/gamemodes/tiles/");
+    const tilesPath = "#gamemodes/tiles/";
     const groups = readdirSync(tilesPath);
     const allOfThem = Promise.all(groups.map((filename) => {
         if (Config.verbose_logs && log) {
