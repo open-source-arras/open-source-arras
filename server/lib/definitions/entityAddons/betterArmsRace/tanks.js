@@ -1,8 +1,8 @@
 import { Config } from "#globals";
-import { combineStats, weaponMirror, makeBird } from "../../facilitators.js";
-import * as g from "../../gunvals.js";
-import * as preset from "../../presets.js";
-import * as tanks from "../../groups/tanks/main.js";
+import { combineStats, weaponMirror, makeBird } from "#definitions/facilitators.js";
+import * as g from "#definitions/gunvals.js";
+import * as preset from "#definitions/presets.js";
+import * as tanks from "#definitions/groups/tanks/main.js";
 
 // Tier 2 (Level 30)
 export const crossfire = {
@@ -191,7 +191,7 @@ export const slugger = {
 };
 
 // Existing Upgrade Management
-import enable_missing_tanks from "../../groups/tanks/armsRace.js";
+import enable_missing_tanks from "#definitions/groups/tanks/armsRace.js";
 if (enable_missing_tanks && Config.arms_race) {
     tanks.pounder.UPGRADES_TIER_2.push("fusion");
     tanks.sniper.UPGRADES_TIER_2.push("crossfire");

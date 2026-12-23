@@ -1,7 +1,7 @@
-import { combineStats, makeAuto, makeSnake, makeTurret, weaponArray, weaponMirror } from "../../facilitators.js";
-import { base, dfltskl, statnames } from "../../constants.js";
-import * as g from "../../gunvals.js";
-import * as tanks from "../tanks/main.js";
+import { combineStats, makeAuto, makeSnake, makeTurret, weaponArray, weaponMirror } from "#definitions/facilitators.js";
+import { base, dfltskl, statnames } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
+import * as tanks from "#definitions/groups/tanks/main.js";
 
 // Tier 1 (Level 15)
 export const flail = {

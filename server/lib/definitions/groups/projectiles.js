@@ -1,11 +1,11 @@
-import { combineStats, makeAuto, weaponArray, weaponMirror } from "../facilitators.js";
-import { base } from "../constants.js";
-import * as g from "../gunvals.js";
-import * as preset from "../presets.js";
+import { combineStats, makeAuto, weaponArray, weaponMirror } from "#definitions/facilitators.js";
+import { base } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
+import * as preset from "#definitions/presets.js";
 import { Entity } from "#entities/entity.js";
 import { clamp } from "#utils";
 import { entities } from "#globals";
-import * as generics from "../groups/generics.js";
+import * as generics from "#definitions/groups/generics.js";
 
 // Bullets
 export const casing = {

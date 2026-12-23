@@ -1,8 +1,8 @@
-import { combineStats, removeUpgrades, attachTank, makeAuto, makeBird, makeDrive, makeFlank, makeGuard, makeOver, makeRadialAuto, makeWhirlwind, weaponArray, weaponMirror, weaponStack, makeTurret } from "../../facilitators.js";
-import { base, smshskl, statnames } from "../../constants.js";
-import * as g from "../../gunvals.js";
-import * as preset from "../../presets.js";
-import * as turrets from "../turrets.js";
+import { combineStats, removeUpgrades, attachTank, makeAuto, makeBird, makeDrive, makeFlank, makeGuard, makeOver, makeRadialAuto, makeWhirlwind, weaponArray, weaponMirror, weaponStack, makeTurret } from "#definitions/facilitators.js";
+import { base, smshskl, statnames } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
+import * as preset from "#definitions/presets.js";
+import * as turrets from "#definitions/groups/turrets.js";
 import { Config } from "#globals";
 import { key } from "#utils";
 

@@ -8,7 +8,7 @@ import { dirtyCheck, remapTarget } from "#entities/subFunctions.js";
 import { though } from "#game/debug/logs.js";
 import { TurretEntity } from "../game/entities/turretEntity.js";
 import { Prop } from "../game/entities/propEntity.js";
-import { ioTypes } from "../miscFiles/controllers.js";
+import { ioTypes } from "#misc/controllers.js";
 import { buildMockup } from "../miscFiles/mockups.js";
 import { gameManager } from "#server/game.js";
 import { defeatedTeams } from "../game/gamemodes/scripts/mothership.js";

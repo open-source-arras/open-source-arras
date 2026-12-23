@@ -7,7 +7,7 @@ import { Skill } from "./skills.js";
 import { Entity } from "#entities/entity.js";
 import { entities } from "#game/debug/logs.js";
 import { bringToLife, Config, ensureIsClass, runFace, runMove, targetableEntities } from "#globals";
-import { ioTypes } from "../../miscFiles/controllers.js";
+import { ioTypes } from "#misc/controllers.js";
 import { randomRange } from "#lib/random.js";
 import { gameManager } from "#server/game.js";
 import { clamp, error, getDistance, lerp, remove } from "#utils";

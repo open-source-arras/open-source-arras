@@ -1,5 +1,5 @@
 import { gameManager } from "#server/game.js";
-import { PACKETS } from "../lib/fasttalk.js";
+import { PACKETS } from "#lib/fasttalk.js";
 import { Config, definitionMap } from "#globals";
 
 const MIN_SCORE = 750_000;

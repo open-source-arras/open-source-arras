@@ -1,6 +1,6 @@
-import { combineStats, skillSet, makeAuto, weaponMirror } from "../../facilitators.js";
-import { base } from "../../constants.js";
-import * as g from "../../gunvals.js";
+import { combineStats, skillSet, makeAuto, weaponMirror } from "#definitions/facilitators.js";
+import { base } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
 
 // Sentries
 export const sentry = {

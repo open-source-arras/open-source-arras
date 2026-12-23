@@ -1,6 +1,6 @@
 import { gameManager } from "#server/game.js";
 import { Config, ensureIsClass } from "#globals";
-import { ioTypes } from "../../../miscFiles/controllers.js";
+import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
 
 export class Outbreak {

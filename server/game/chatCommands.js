@@ -10,7 +10,7 @@ import {
     clearDefinitions
 } from "#globals";
 import { gameManager } from "#server/game.js";
-import { PACKETS } from "../lib/fasttalk.js";
+import { PACKETS } from "#lib/fasttalk.js";
 import { log, time, warn } from "#utils";
 import { inspect } from "util";
 

@@ -1,8 +1,8 @@
-import { combineStats, makeAuto, weaponArray, makeTurret } from "../../facilitators.js";
-import { smshskl, base } from "../../constants.js";
-import * as g from "../../gunvals.js";
+import { combineStats, makeAuto, weaponArray, makeTurret } from "#definitions/facilitators.js";
+import { smshskl, base } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
 import { TEAM_ROOM } from "#globals";
-import * as generics from "../generics.js";
+import * as generics from "#definitions/groups/generics.js";
 import { forcePush } from "#utils";
 
 const dreadnoughtBody = {

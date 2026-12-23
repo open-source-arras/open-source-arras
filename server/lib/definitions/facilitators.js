@@ -1,9 +1,9 @@
 import { Entity } from "#entities/entity.js";
 import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { Config } from "#globals";
-import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "./constants.js";
-import * as g from "./gunvals.js";
-import * as generics from "./groups/generics.js";
+import { statnames, basePolygonDamage, basePolygonHealth, dfltskl } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
+import * as generics from "#definitions/groups/generics.js";
 
 /** structuredClone wrapper that removes upgrade tiers and fixes some references to other types */
 export function dereference(type) {

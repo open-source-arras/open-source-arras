@@ -1,11 +1,11 @@
-import { combineStats, weaponMirror, attachTank, makeAuto, makeRadialAuto, makeBattle, makeCap, makeDrive, makeFlank, makeFore, makeGunner, makeOver } from "../../facilitators.js";
-import * as g from "../../gunvals.js";
-import * as preset from "../../presets.js";
-import * as turretsARRG from "./turrets.js";
+import { combineStats, weaponMirror, attachTank, makeAuto, makeRadialAuto, makeBattle, makeCap, makeDrive, makeFlank, makeFore, makeGunner, makeOver } from "#definitions/facilitators.js";
+import * as g from "#definitions/gunvals.js";
+import * as preset from "#definitions/presets.js";
+import * as turretsARRG from "#definitions/groups/turrets.js";
 import { Config } from "#globals";
-import * as tanks from "../../groups/tanks/main.js";
-import * as armsRace from "../../groups/tanks/armsRace.js";
-import * as retrograde from "../../groups/tanks/retrograde.js";
+import * as tanks from "#definitions/groups/tanks/main.js";
+import * as armsRace from "#definitions/groups/tanks/armsRace.js";
+import * as retrograde from "#definitions/groups/tanks/retrograde.js";
 
 // Tier 3 (Level 45)
 export const autoBlaster = makeAuto(retrograde.blaster);

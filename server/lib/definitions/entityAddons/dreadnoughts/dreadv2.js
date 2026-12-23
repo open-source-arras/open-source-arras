@@ -1,6 +1,6 @@
-import { combineStats, dereference, makeAura, makeAuto, makeHat, weaponArray, weaponMirror } from "../../facilitators.js";
-import { base, smshskl } from "../../constants.js";
-import * as g from "../../gunvals.js";
+import { combineStats, dereference, makeAura, makeAuto, makeHat, weaponArray, weaponMirror } from "#definitions/facilitators.js";
+import { base, smshskl } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
 import { forcePush } from "#utils";
 import { Config } from "#globals";
 

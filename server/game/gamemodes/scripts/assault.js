@@ -1,7 +1,7 @@
 import { gameManager } from "#server/game.js";
 import { choose } from "#lib/random.js";
 import { TEAM_BLUE, TEAM_GREEN, getTeamColor, getTeamName } from "#globals";
-import { ioTypes } from "../../../miscFiles/controllers.js";
+import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
 
 export class Assault {

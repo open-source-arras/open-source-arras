@@ -1,10 +1,10 @@
-import { combineStats, weaponArray, weaponMirror } from "../facilitators.js";
-import { base } from "../constants.js";
+import { combineStats, weaponArray, weaponMirror } from "#definitions/facilitators.js";
+import { base } from "#definitions/constants.js";
 import { Config } from "#globals";
-import * as food from "./food.js";
-import * as generics from "./generics.js";
-import * as obstacles from "./obstacles.js";
-import * as sentries from "./bosses/sentries.js";
+import * as food from "#definitions/groups/food.js";
+import * as generics from "#definitions/groups/generics.js";
+import * as obstacles from "#definitions/groups/obstacles.js";
+import * as sentries from "#definitions/groups/bosses/sentries.js";
 
 export const genBody = {
     PARENT: "spectator",

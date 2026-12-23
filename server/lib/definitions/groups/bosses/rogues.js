@@ -1,6 +1,6 @@
-import { combineStats, makeMenu, weaponArray } from "../../facilitators.js";
-import { base } from "../../constants.js";
-import * as g from "../../gunvals.js";
+import { combineStats, makeMenu, weaponArray } from "#definitions/facilitators.js";
+import { base } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
 
 export const menu_rogues = makeMenu("Rogues", {
     upgrades: [

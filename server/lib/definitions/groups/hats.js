@@ -1,5 +1,5 @@
-import { makeHat, makePolygon, weaponArray, weaponMirror } from "../facilitators.js";
-import * as turrets from "./turrets.js";
+import { makeHat, makePolygon, weaponArray, weaponMirror } from "#definitions/facilitators.js";
+import * as turrets from "#definitions/groups/turrets.js";
 
 const makeHatPresets = {
     makeAuto: {

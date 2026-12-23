@@ -3,7 +3,7 @@ import * as net from "net";
 import * as fs from "fs";
 import { minimap, network } from "#game/debug/logs.js";
 import { choose, randomAngle } from "#lib/random.js";
-import { ioTypes } from "../../miscFiles/controllers.js";
+import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
 import { Color } from "../../miscFiles/color.js";
 import { buildMockup } from "../../miscFiles/mockups.js";
@@ -32,7 +32,7 @@ import {
 } from "#globals";
 import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
 import { gameManager } from "#server/game.js";
-import { encode, decode, PACKETS } from "../../lib/fasttalk.js";
+import { encode, decode, PACKETS } from "#lib/fasttalk.js";
 import { banMessage, newBanId } from "../../lib/banId.js";
 import { saveScore } from "../saveScore.js";
 import {
@@ -45,7 +45,7 @@ import {
     time,
     warn
 } from "#utils";
-import { Speedcheckloop } from "#debug/editor.js";
+import { Speedcheckloop } from "#debug/speedLoop.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];

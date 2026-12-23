@@ -1,9 +1,9 @@
-import { combineStats, makeAuto, makeTurret, weaponArray, weaponMirror, skillSet } from "../facilitators.js";
-import { base } from "../constants.js";
-import * as g from "../gunvals.js";
-import * as preset from "../presets.js";
-import * as food from "./food.js";
-import * as generics from "./generics.js";
+import { combineStats, makeAuto, makeTurret, weaponArray, weaponMirror, skillSet } from "#definitions/facilitators.js";
+import { base } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
+import * as preset from "#definitions/presets.js";
+import * as food from "#definitions/groups/food.js";
+import * as generics from "#definitions/groups/generics.js";
 
 // Radial Auto Guns
 export const autoTankGun = makeTurret({

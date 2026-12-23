@@ -1,9 +1,9 @@
-import { combineStats, makeAura, makeHat, skillSet, weaponArray, weaponMirror } from "../../facilitators.js";
-import { base, smshskl } from "../../constants.js";
-import * as g from "../../gunvals.js";
+import { combineStats, makeAura, makeHat, skillSet, weaponArray, weaponMirror } from "#definitions/facilitators.js";
+import { base, smshskl } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
 import { Entity } from "#entities/entity.js";
 import { gameManager } from "#server/game.js";
-import * as generics from "../generics.js";
+import * as generics from "#definitions/groups/generics.js";
 
 // Taureon
 export const taureonCoreBase = {

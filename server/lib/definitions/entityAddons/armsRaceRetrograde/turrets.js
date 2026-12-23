@@ -1,5 +1,5 @@
-import { combineStats, makeTurret } from "../../facilitators.js";
-import * as g from "../../gunvals.js";
+import { combineStats, makeTurret } from "#definitions/facilitators.js";
+import * as g from "#definitions/gunvals.js";
 
 export const gatlingAutoTankGun = makeTurret({
     GUNS: [

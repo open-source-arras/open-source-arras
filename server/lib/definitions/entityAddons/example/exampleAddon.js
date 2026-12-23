@@ -7,8 +7,8 @@
 // You can disable any addon by not making them end with ".js"
 
 import { warn } from "#utils";
-import { base } from "../../constants.js";
-import { makeMenu } from "../../facilitators.js";
+import { base } from "#definitions/constants.js";
+import { makeMenu } from "#definitions/facilitators.js";
 
 export default function entityAddonInit({ definitionMap, Config }) {
     let MAX_CHILDREN = 0;

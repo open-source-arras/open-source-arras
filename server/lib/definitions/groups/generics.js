@@ -1,6 +1,6 @@
-import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "../facilitators.js";
-import { base, dfltskl, smshskl, statnames } from "../constants.js";
-import * as g from "../gunvals.js";
+import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "#definitions/facilitators.js";
+import { base, dfltskl, smshskl, statnames } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
 import { clamp } from "#utils";
 import { Config, entities } from "#globals";
 

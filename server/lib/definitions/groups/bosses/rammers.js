@@ -1,4 +1,4 @@
-import { base } from "../../constants.js";
+import { base } from "#definitions/constants.js";
 
 export const ramMiniboss = {
     PARENT: "genericBoss",

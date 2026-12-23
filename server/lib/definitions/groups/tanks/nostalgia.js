@@ -1,11 +1,11 @@
-import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, makeRadialAuto, makeTurret, makeWhirlwind, weaponArray, weaponMirror } from "../../facilitators.js";
-import { base, smshskl, statnames } from "../../constants.js";
-import * as g from "../../gunvals.js";
-import * as preset from "../../presets.js";
-import * as generics from "..//generics.js";
-import * as tanks from "./main.js";
-import * as turrets from "../turrets.js";
-import { prodigy } from "./armsRace.js";
+import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, makeRadialAuto, makeTurret, makeWhirlwind, weaponArray, weaponMirror } from "#definitions/facilitators.js";
+import { base, smshskl, statnames } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
+import * as preset from "#definitions/presets.js";
+import * as generics from "#definitions/groups/generics.js";
+import * as tanks from "#definitions/groups/tanks/main.js";
+import * as turrets from "#definitions/groups/turrets.js";
+import { prodigy } from "#definitions/groups/tanks/armsRace.js";
 
 // Tier 1 (Level 15)
 export const desmos = {

@@ -2,7 +2,7 @@
 // Adds a simple ratelimit for sending too many messages.
 // Allows you to spam if you have the allowSpam flag in your permissions.
 
-import { PACKETS } from "../../lib/fasttalk.js";
+import { PACKETS } from "#lib/fasttalk.js";
 import { Config, Events } from "#globals";
 
 const recent = {};

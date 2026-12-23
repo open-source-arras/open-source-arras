@@ -1,6 +1,6 @@
-import { makeCrasher, makeLaby, makePolychoron, makePolyhedron, makePresent, makeRare, makeRelic } from "../facilitators.js";
-import { basePolygonDamage, basePolygonHealth } from "../constants.js";
-import * as preset from "../presets.js";
+import { makeCrasher, makeLaby, makePolychoron, makePolyhedron, makePresent, makeRare, makeRelic } from "#definitions/facilitators.js";
+import { basePolygonDamage, basePolygonHealth } from "#definitions/constants.js";
+import * as preset from "#definitions/presets.js";
 
 // Set the below variable to true to enable the flat 3D shapes from Old Dreadnoughts.
 const classic_3D_shapes = false;

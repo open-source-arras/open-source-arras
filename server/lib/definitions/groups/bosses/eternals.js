@@ -1,7 +1,7 @@
-import { combineStats, LayeredBoss } from "../../facilitators.js";
-import { base } from "../../constants.js";
-import * as g from "../../gunvals.js";
-import * as preset from "../../presets.js";
+import { combineStats, LayeredBoss } from "#definitions/facilitators.js";
+import { base } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
+import * as preset from "#definitions/presets.js";
 
 export const eternal = {
     PARENT: "miniboss",

@@ -1,4 +1,4 @@
-import { weaponArray } from "../facilitators.js";
+import { weaponArray } from "#definitions/facilitators.js";
 
 // Rocks
 export const gravel = {

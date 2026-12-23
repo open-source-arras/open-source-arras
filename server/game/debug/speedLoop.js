@@ -1,5 +1,5 @@
 import { gameManager } from "#server/game.js";
-import { PACKETS } from "../../lib/fasttalk.js";
+import { PACKETS } from "#lib/fasttalk.js";
 import { warn, error } from "#utils";
 import { entities, Config } from "#globals";
 import { loops, activation, collide, minimap, physics, life, though, selfie, network, master } from "#game/debug/logs.js";

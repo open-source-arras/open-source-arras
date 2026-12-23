@@ -1,4 +1,4 @@
-import { makeMenu } from "../../facilitators.js";
+import { makeMenu } from "#definitions/facilitators.js";
 import { menu_addons } from "../../groups/tanks/menus.js";
 
 export const menu_dreads_dVX = makeMenu("Dreadnoughts", {

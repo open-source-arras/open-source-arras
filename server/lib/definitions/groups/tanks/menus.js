@@ -1,8 +1,8 @@
-import { combineStats, makeMenu, removeUpgrades } from "../../facilitators.js";
-import { base } from "../../constants.js";
-import * as g from "../../gunvals.js";
+import { combineStats, makeMenu, removeUpgrades } from "#definitions/facilitators.js";
+import { base } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
 import { Config } from "#globals";
-import * as tanks from "./main.js";
+import * as tanks from "#definitions/groups/tanks/main.js";
 
 let dreadnought = "dreadnought_dreadsV2";
 if (Config.classic_food) {
