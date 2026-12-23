@@ -201,7 +201,7 @@ export class NodeClient {
     }
     async capabilities() {
         try {
-            return await import("#game/commands/index.js").capabilities;
+            return await import("./commands/index.js").capabilities;
         } catch {
             return [];
         }
@@ -527,7 +527,7 @@ export class NodeClient {
         }
         let dispatch;
         try {
-            dispatch = await import("#game/commands/index.js").dispatch;
+            dispatch = await import("./commands/index.js").dispatch;
         } catch {
             this.send("commandAck", { commandId: frame.id, ok: false, error: "unsupported" });
             return;

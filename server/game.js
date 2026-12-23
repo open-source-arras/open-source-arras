@@ -303,7 +303,7 @@ export class GameServer {
             let overrideRoom = true;
             // Get gamemode
             for (const gamemode of this.gamemode) {
-                const mode = await import(`#gamemodes/config/${gamemode}.js`);
+                const mode = await import(`./game/gamemodes/config/${gamemode}.js`);
                 for (const key in mode) {
                     if (key === "do_not_override_room") {
                         overrideRoom = mode[key];
@@ -499,7 +499,7 @@ export class GameServer {
         // Get the room setup(s)
         for (const filename of Config.room_setup) {
             // ... get the current setup
-            this.currentRoom = await import(`#gamemodes/rooms/${filename}.js`);
+            this.currentRoom = await import(`./game/gamemodes/rooms/${filename}.js`);
             Config.roomHeight = this.currentRoom.length;
             Config.roomWidth = this.currentRoom[0].length;
 

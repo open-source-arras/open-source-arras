@@ -3,18 +3,18 @@
     "checkJs": false,
     "module": "esnext",
     "paths": {
-      "#control/*": ["./control/*"],
-      "#definitions/*": ["./server/lib/definitions/*"],
-      "#globals": ["./server/loaders/globals.js"],
-      "#utils": ["./server/lib/utils.js"],
-      "#game/*": ["./server/game/*"],
-      "#debug/*": ["./server/game/debug/*"],
-      "#entities/*": ["./server/game/entities/*"],
-      "#gamemodes/*": ["./server/game/gamemodes/*"],
-      "#network/*": ["./server/game/network/*"],
-      "#lib/*": ["./server/lib/*"],
-      "#misc/*": ["./server/miscFiles/*"],
-      "#server/*": ["./server/*"]
+        "#control/*": ["./control/*"],
+        "#definitions/*": ["./server/lib/definitions/*"],
+        "#globals": ["./server/loaders/globals.js"],
+        "#utils": ["./server/lib/utils.js"],
+        "#game/*": ["./server/game/*"],
+        "#debug/*": ["./server/game/debug/*"],
+        "#entities/*": ["./server/game/entities/*"],
+        "#gamemodes/*": ["./server/game/gamemodes/*"],
+        "#network/*": ["./server/game/network/*"],
+        "#lib/*": ["./server/lib/*"],
+        "#misc/*": ["./server/miscFiles/*"],
+        "#server/*": ["./server/*"]
     }
   }
 }

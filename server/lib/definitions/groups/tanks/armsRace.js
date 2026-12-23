@@ -6954,7 +6954,7 @@ tanks.underseer.UPGRADES_TIER_4 = ["conductor", "conjurer"];
 
 if (Config.retrograde) {
     try {
-        await import("#definitions/entityAddons/armsRaceRetrograde/tanks.js");
+        await import("../../entityAddons/armsRaceRetrograde/tanks.js");
     } catch (error) {
         if (error.code !== "MODULE_NOT_FOUND") {
             throw error;
@@ -6983,7 +6983,7 @@ if (!enable_missing_tanks) {
     removeUpgrades(tanks.single, 4, ["custodian"]);
 
     try {
-        await import("#definitions/entityAddons/betterArmsRace/tanks.js");
+        await import("../../entityAddons/betterArmsRace/tanks.js");
     } catch (error) {
         if (error.code !== "MODULE_NOT_FOUND") {
             throw error;

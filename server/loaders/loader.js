@@ -7,7 +7,7 @@ export async function loadRooms(log = false) {
         console.log("Importing tile definitions...");
     }
 
-    const tilesPath = "#gamemodes/tiles/";
+    const tilesPath = join(import.meta.dirname, "../game/gamemodes/tiles/");
     const groups = readdirSync(tilesPath);
     for (const filename of groups) {
         if (Config.verbose_logs && log) {
