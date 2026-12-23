@@ -3323,7 +3323,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 x += global.screenWidth / 2;
                 y += global.screenHeight / 2;
 
-                if (health < 0.99 || shield < 0.99 && global.GUIStatus.renderhealth) {
+                if ((health < 0.99 || shield < 0.99) && global.GUIStatus.renderhealth) {
                     let col = config.graphical.coloredHealthbars ? gameDraw.mixColors(gameDraw.modifyColor(instance.color), color.guiwhite, 0.5) : color.lgreen;
                     let yy = y + realSize + 14.3 * ratio;
                     let barWidth = 1 * ratio;
