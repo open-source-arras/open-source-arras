@@ -341,12 +341,9 @@ class gameHandler {
 
         // Helper for cleanup interval
         const setupCleanup = (arr, o) => {
-            const loop = setInterval(() => {
-                if (o.isDead()) {
-                    util.remove(arr, arr.indexOf(o));
-                    clearInterval(loop);
-                }
-            }, 1500);
+            o.on("dead", () => {
+                util.remove(arr, arr.indexOf(o));
+            });
         };
 
         // Nest food/enemy spawn
