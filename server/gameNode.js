@@ -1,7 +1,7 @@
 import { join } from "path";
 import { readFileSync } from "fs";
 
-import dotenv from "./lib/dotenv.js";
+import dotenv from "#lib/dotenv.js";
 try {
     const environment = dotenv(readFileSync(join(import.meta.dirname, "./.env")).toString());
     for (const key in environment) {
@@ -13,8 +13,8 @@ try {
     console.warn("Missing server/.env; using defaults.");
 }
 
-import GLOBAL from "./loaders/loader.js";
-import { GameServer } from "#root/game.js";
+import GLOBAL from "#server/loaders/loader.js";
+import { GameServer } from "#server/game.js";
 import { Config } from "#globals";
 
 const index = process.argv.indexOf("--server");

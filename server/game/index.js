@@ -1,4 +1,4 @@
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { choose, chooseBossName, chooseBotName, chooseChance, irandomRange, randomAngle } from "#lib/random.js";
 import { listify, remove, time } from "#utils";
 import { Config, definitionMap, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "#globals";

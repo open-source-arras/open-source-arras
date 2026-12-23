@@ -10,7 +10,7 @@ import { TurretEntity } from "../game/entities/turretEntity.js";
 import { Prop } from "../game/entities/propEntity.js";
 import { ioTypes } from "../miscFiles/controllers.js";
 import { buildMockup } from "../miscFiles/mockups.js";
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { defeatedTeams } from "../game/gamemodes/scripts/mothership.js";
 import { choose } from "#lib/random.js";
 

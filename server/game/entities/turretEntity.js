@@ -8,7 +8,7 @@ import { Entity } from "#entities/entity.js";
 import { remove } from "#utils";
 import { bringToLife, ensureIsClass, entities, runFace, targetableEntities } from "#globals";
 import { ioTypes } from "../../miscFiles/controllers.js";
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 
 
 export class TurretEntity extends EventEmitter {

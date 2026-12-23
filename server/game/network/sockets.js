@@ -31,7 +31,7 @@ import {
     definitionMap
 } from "#globals";
 import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { encode, decode, PACKETS } from "../../lib/fasttalk.js";
 import { banMessage, newBanId } from "../../lib/banId.js";
 import { saveScore } from "../saveScore.js";
@@ -45,7 +45,7 @@ import {
     time,
     warn
 } from "#utils";
-import { Speedcheckloop } from "../debug/speedLoop.js";
+import { Speedcheckloop } from "#debug/editor.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];

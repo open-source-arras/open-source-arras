@@ -1,4 +1,4 @@
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { randomAngle, chooseN, choose } from "#lib/random.js";
 import { remove, log } from "#utils";
 import { Config, makeHitbox, walls, TEAM_BLUE, TEAM_ENEMIES, getTeamColor, getTeamName, entities } from "#globals";

@@ -1,4 +1,4 @@
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { entitiesToAvoid } from "#globals";
 import { Entity } from "#entities/entity.js";
 

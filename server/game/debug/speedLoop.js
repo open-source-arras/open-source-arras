@@ -1,4 +1,4 @@
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { PACKETS } from "../../lib/fasttalk.js";
 import { warn, error } from "#utils";
 import { entities, Config } from "#globals";

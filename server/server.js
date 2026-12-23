@@ -1,22 +1,21 @@
 import { log, rounder, saveToLog, warn } from "#utils";
 import { Config, loadAllMockups, servers } from "#globals";
-import { DefinitionCombiner } from "./lib/definitions/combined.js";
+import { DefinitionCombiner } from "#definitions/combined.js";
 import { join } from "path";
 import { createReadStream, existsSync, lstatSync, readFileSync } from "fs";
 import { createServer } from "http";
 import { Worker } from "worker_threads";
-import dotenv from "./lib/dotenv.js";
-import { loadRooms, creationDate, creationTime } from "./loaders/loader.js";
-import { GameServer } from "#root/game.js";
+import dotenv from "#lib/dotenv.js";
+import { loadRooms, creationDate, creationTime } from "#server/loaders/loader.js";
+import { GameServer } from "#server/game.js";
 import { WebSocketServer } from "ws";
-import { startControl, resolveKeysFromEnv, resolvePanelKey } from "../control/index.js";
+import { startControl, resolveKeysFromEnv, resolvePanelKey } from "#control/index.js";
 
-// Log startup messages
 log("Starting up...");
 
 const webOnly = process.argv.includes("--webserver");
 
-// Increase the stack trace limit for better debugging
+// Better debugging
 Error.stackTraceLimit = Infinity;
 
 // Optional .env. Missing file is fine, defaults and generated keys cover it.

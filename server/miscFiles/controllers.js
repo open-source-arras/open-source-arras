@@ -1,4 +1,4 @@
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { nearest, timeOfImpact, Vector } from "#entities/vector.js";
 import { chance, choose, gauss, irandom, random, randomRange } from "#lib/random.js";
 import { angleDifference, clamp, getDirection, getDistance, getDistanceSquared, lerp } from "#utils";

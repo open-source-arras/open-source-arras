@@ -1,5 +1,5 @@
-import { DefinitionCombiner } from "./lib/definitions/combined.js";
-import { onServerLoaded } from "./server.js";
+import { DefinitionCombiner } from "#definitions/combined.js";
+import { onServerLoaded } from "#server/server.js";
 
 import { workerData } from "worker_threads";
 
@@ -7,18 +7,18 @@ import http from "http";
 import { WebSocketServer } from "ws";
 import { join } from "path";
 
-import { SocketManager } from "./game/network/sockets.js";
-import { Editor } from "./game/network/editor.js";
-import { LagLogger } from "./game/debug/lagLogger.js";
-import { Speedcheckloop } from "./game/debug/speedLoop.js";
-import { GameHandler } from "./game/index.js";
+import { SocketManager } from "#network/sockets.js";
+import { Editor } from "#network/editor.js";
+import { LagLogger } from "#debug/lagLogger.js";
+import { Speedcheckloop } from "#debug/speedLoop.js";
+import { GameHandler } from "#game/index.js";
 import { Config, entities, grid, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES } from "#globals";
 import { log, saveToLog } from "#utils";
 import { irandom, pointInUnitCircle } from "#lib/random.js";
-import { TileEntity } from "./miscFiles/tileEntity.js";
+import { TileEntity } from "#misc/tileEntity.js";
 import { Entity } from "#entities/entity.js";
-import { NodeClient } from "./game/nodeClient.js";
-import { GamemodeManager } from "./game/gamemodes/manager.js";
+import { NodeClient } from "#game/nodeClient.js";
+import { GamemodeManager } from "#gamemodes/manager.js";
 import { ServerTravelHandler } from "./game/addons/serverTravel.js";
 import { initKeyCommands } from "./game/addons/keyCommands.js";
 

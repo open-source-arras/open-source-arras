@@ -1,7 +1,7 @@
 import { workerData, parentPort } from "worker_threads";
 
 // Load required game components
-import GLOBAL from "./loaders/loader.js";
+import GLOBAL from "#server/loaders/loader.js";
 
 // Create the game server
 import("./game.js").then(({gameServer}) => new gameServer(

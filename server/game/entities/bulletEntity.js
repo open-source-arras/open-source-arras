@@ -9,7 +9,7 @@ import { entities } from "#game/debug/logs.js";
 import { bringToLife, Config, ensureIsClass, runFace, runMove, targetableEntities } from "#globals";
 import { ioTypes } from "../../miscFiles/controllers.js";
 import { randomRange } from "#lib/random.js";
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { clamp, error, getDistance, lerp, remove } from "#utils";
 
 export class BulletEntity { // Basically an (Entity) but with heavy limitations to improve performance.

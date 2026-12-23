@@ -13,7 +13,7 @@ import { entities } from "#game/debug/logs.js";
 import { randomRange } from "#lib/random.js";
 import { ioTypes } from "../../miscFiles/controllers.js";
 import { TurretEntity } from "./turretEntity.js";
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { addArticle, clamp, error, getDistance, getJackpot, lerp, remove } from "#utils";
 import { PACKETS } from "../../lib/fasttalk.js";
 

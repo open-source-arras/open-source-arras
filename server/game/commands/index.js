@@ -1,4 +1,4 @@
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { Config, definitionMap, flatten, setSyncedTimeout } from "#globals";
 import { banMessage } from "../../lib/banId.js";
 

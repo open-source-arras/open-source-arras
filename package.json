@@ -22,15 +22,18 @@
     "sharp": "latest"
   },
   "imports": {
+    "#control/*": "./control/*",
     "#definitions/*": "./server/lib/definitions/*",
     "#globals": "./server/loaders/global.js",
     "#utils": "./server/lib/util.js",
     "#game/*": "./server/game/*",
-    "#gamemodes/*": "./server/game/gamemodes/*",
+    "#debug/*": "./server/game/debug/*",
     "#entities/*": "./server/game/entities/*",
+    "#gamemodes/*": "./server/game/gamemodes/*",
+    "#network/*": "./server/game/network/*",
     "#lib/*": "./server/lib/*",
     "#misc/*": "./server/miscFiles/*",
-    "#root/*": "./server/*"
+    "#server/*": "./server/*"
   },
   "allowScripts": {
     "better-sqlite3@13.0.3": true,

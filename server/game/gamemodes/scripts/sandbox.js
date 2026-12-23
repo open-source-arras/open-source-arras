@@ -1,4 +1,4 @@
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 export class Sandbox {
     constructor() {
         this.clients = gameManager.clients;

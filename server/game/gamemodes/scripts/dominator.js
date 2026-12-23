@@ -1,5 +1,5 @@
 import { key } from "#utils";
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { choose } from "#lib/random.js";
 import { TEAM_ENEMIES, getTeamName, getTeamColor, TEAM_ROOM, Config, isPlayerTeam } from "#globals";
 import { ioTypes } from "../../../miscFiles/controllers.js";

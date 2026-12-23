@@ -2,7 +2,7 @@ import { combineStats, makeAura, makeHat, skillSet, weaponArray, weaponMirror } 
 import { base, smshskl } from "../../constants.js";
 import * as g from "../../gunvals.js";
 import { Entity } from "#entities/entity.js";
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import * as generics from "../generics.js";
 
 // Taureon

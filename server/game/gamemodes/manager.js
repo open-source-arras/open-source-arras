@@ -11,7 +11,7 @@ import { Outbreak } from "./scripts/outbreak.js";
 import { ClanWars } from "./scripts/clan_wars.js";
 import { GroupHandler } from "./scripts/groups.js";
 import { Config } from "#globals";
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 
 export class GamemodeManager {
     constructor() {

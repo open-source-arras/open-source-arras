@@ -1,4 +1,4 @@
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { Vector } from "#entities/vector.js";
 import { clamp, getDistance } from "#utils";

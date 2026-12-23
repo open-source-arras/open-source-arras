@@ -1,4 +1,4 @@
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { PACKETS } from "../../lib/fasttalk.js";
 import { getDistance, key } from "#utils";
 import { definitionIndexMap, Config, definitionMap, entities, getTeamColor, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "#globals";

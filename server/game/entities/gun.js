@@ -7,9 +7,9 @@ import { Config, definitionMap, ensureIsClass } from "#globals";
 import { getDistance, time } from "#utils";
 import { gauss } from "#lib/random.js";
 import { BulletEntity } from "./bulletEntity.js";
-import { gameManager } from "#root/game.js";
+import { gameManager } from "#server/game.js";
 import { PACKETS } from "../../lib/fasttalk.js";
-import { DefinitionCombiner } from "../../lib/definitions/combined.js";
+import { DefinitionCombiner } from "#definitions/combined.js";
 
 export class Gun extends EventEmitter {
     constructor(body, info) {
