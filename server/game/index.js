@@ -476,7 +476,8 @@ export class GameHandler {
         }
 
         if (Config.classic_food &&
-            Math.random() < 1 / 3) {
+            Math.random() < 1 / 3
+        ) {
             this.spawnFood(
                 this.enemyFoods,
                 Config.enemy_cap_nest,
