@@ -1,6 +1,6 @@
-import { gameManager } from "../game.js";
-import { nearest, timeOfImpact, Vector } from "../game/entities/vector.js";
-import { chance, choose, gauss, irandom, random, randomRange } from "../lib/random.js";
+import { gameManager } from "#root/game.js";
+import { nearest, timeOfImpact, Vector } from "#entities/vector.js";
+import { chance, choose, gauss, irandom, random, randomRange } from "#lib/random.js";
 import { angleDifference, clamp, getDirection, getDistance, getDistanceSquared, lerp } from "#utils";
 import { Config, entities, targetableEntities, TEAM_ROOM, walls } from "#globals";
 

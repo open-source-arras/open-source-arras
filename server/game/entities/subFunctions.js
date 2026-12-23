@@ -1,6 +1,6 @@
-import { gameManager } from "../../game.js";
+import { gameManager } from "#root/game.js";
 import { entitiesToAvoid } from "#globals";
-import { Entity } from "./entity.js";
+import { Entity } from "#entities/entity.js";
 
 export class Activation {
     constructor(body) {

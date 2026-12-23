@@ -1,10 +1,10 @@
 import * as crypto from "crypto";
 import * as net from "net";
 import * as fs from "fs";
-import { minimap, network } from "../debug/logs.js";
-import { choose, randomAngle } from "../../lib/random.js";
+import { minimap, network } from "#game/debug/logs.js";
+import { choose, randomAngle } from "#lib/random.js";
 import { ioTypes } from "../../miscFiles/controllers.js";
-import { Entity } from "../entities/entity.js";
+import { Entity } from "#entities/entity.js";
 import { Color } from "../../miscFiles/color.js";
 import { buildMockup } from "../../miscFiles/mockups.js";
 import { runKeyCommand } from "../addons/keyCommands.js";
@@ -31,7 +31,7 @@ import {
     definitionMap
 } from "#globals";
 import { defeatedTeams } from "../gamemodes/scripts/mothership.js";
-import { gameManager } from "../../game.js";
+import { gameManager } from "#root/game.js";
 import { encode, decode, PACKETS } from "../../lib/fasttalk.js";
 import { banMessage, newBanId } from "../../lib/banId.js";
 import { saveScore } from "../saveScore.js";

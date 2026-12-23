@@ -1,10 +1,10 @@
-import { gameManager } from "../../../game.js";
-import { randomAngle, chooseN, choose } from "../../../lib/random.js";
+import { gameManager } from "#root/game.js";
+import { randomAngle, chooseN, choose } from "#lib/random.js";
 import { remove, log } from "#utils";
 import { Config, makeHitbox, walls, TEAM_BLUE, TEAM_ENEMIES, getTeamColor, getTeamName, entities } from "#globals";
 import { ioTypes } from "../../../miscFiles/controllers.js";
-import { Entity } from "../../entities/entity.js";
-import { getRealSizeLazy } from "../../entities/subFunctions.js";
+import { Entity } from "#entities/entity.js";
+import { getRealSizeLazy } from "#entities/subFunctions.js";
 
 const calculatePoints = (wave) => 5 + wave * 3;
 // Each wave has a certain amount of "points" that it can spend on bosses, calculated above.

@@ -1,14 +1,14 @@
 import EventEmitter from "events";
 import { Gun } from "./gun.js";
-import { Vector } from "./vector.js";
-import { getRealSizeLazy } from "./subFunctions.js";
+import { Vector } from "#entities/vector.js";
+import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { Color } from "../../miscFiles/color.js";
 import { Skill } from "./skills.js";
-import { Entity } from "./entity.js";
+import { Entity } from "#entities/entity.js";
 import { remove } from "#utils";
 import { bringToLife, ensureIsClass, entities, runFace, targetableEntities } from "#globals";
 import { ioTypes } from "../../miscFiles/controllers.js";
-import { gameManager } from "../../game.js";
+import { gameManager } from "#root/game.js";
 
 
 export class TurretEntity extends EventEmitter {

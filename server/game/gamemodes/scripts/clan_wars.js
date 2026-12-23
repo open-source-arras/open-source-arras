@@ -1,4 +1,4 @@
-import { choose } from "../../../lib/random.js";
+import { choose } from "#lib/random.js";
 import { log, remove } from "#utils";
 import { getSpawnableArea, getRandomTeam, Config } from "#globals";
 

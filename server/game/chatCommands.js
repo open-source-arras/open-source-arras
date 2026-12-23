@@ -9,7 +9,7 @@ import {
     Config,
     clearDefinitions
 } from "#globals";
-import { gameManager } from "../game.js";
+import { gameManager } from "#root/game.js";
 import { PACKETS } from "../lib/fasttalk.js";
 import { log, time, warn } from "#utils";
 import { inspect } from "util";

@@ -7,7 +7,7 @@ import { createServer } from "http";
 import { Worker } from "worker_threads";
 import dotenv from "./lib/dotenv.js";
 import { loadRooms, creationDate, creationTime } from "./loaders/loader.js";
-import { GameServer } from "./game.js";
+import { GameServer } from "#root/game.js";
 import { WebSocketServer } from "ws";
 import { startControl, resolveKeysFromEnv, resolvePanelKey } from "../control/index.js";
 

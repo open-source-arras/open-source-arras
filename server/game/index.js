@@ -1,13 +1,13 @@
-import { gameManager } from "../game.js";
-import { choose, chooseBossName, chooseBotName, chooseChance, irandomRange, randomAngle } from "../lib/random.js";
+import { gameManager } from "#root/game.js";
+import { choose, chooseBossName, chooseBotName, chooseChance, irandomRange, randomAngle } from "#lib/random.js";
 import { listify, remove, time } from "#utils";
 import { Config, definitionMap, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "#globals";
-import { advancedcollide, firmcollide, firmcollidehard, mazewallcollide, mazewallcustomcollide, mooncollide, simplecollide } from "../miscFiles/collisionFunctions.js";
-import { activation, collide, entities, life, loops, master, physics, selfie } from "./debug/logs.js";
-import { Entity } from "./entities/entity.js";
-import { dirtyCheck } from "./entities/subFunctions.js";
-import { Vector } from "./entities/vector.js";
-import { Tag } from "./gamemodes/scripts/tag.js";
+import { advancedcollide, firmcollide, firmcollidehard, mazewallcollide, mazewallcustomcollide, mooncollide, simplecollide } from "#misc/collisionFunctions.js";
+import { activation, collide, entities, life, loops, master, physics, selfie } from "#game/debug/logs.js";
+import { Entity } from "#entities/entity.js";
+import { dirtyCheck } from "#entities/subFunctions.js";
+import { Vector } from "#entities/vector.js";
+import { Tag } from "#gamemodes/scripts/tag.js";
 
 function handlePortalEntityCollision(portal, otherBody) {
     if (portal.settings.destination && otherBody.isPlayer && otherBody.socket && !otherBody.immuneToPortals) {

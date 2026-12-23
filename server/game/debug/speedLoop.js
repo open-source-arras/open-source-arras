@@ -1,8 +1,8 @@
-import { gameManager } from "../../game.js";
+import { gameManager } from "#root/game.js";
 import { PACKETS } from "../../lib/fasttalk.js";
 import { warn, error } from "#utils";
 import { entities, Config } from "#globals";
-import { loops, activation, collide, minimap, physics, life, though, selfie, network, master } from "./logs.js";
+import { loops, activation, collide, minimap, physics, life, though, selfie, network, master } from "#game/debug/logs.js";
 
 // This is the checking loop. Runs at 1Hz.
 export class Speedcheckloop {

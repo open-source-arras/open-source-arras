@@ -1,4 +1,4 @@
-import { gameManager } from "../../../game.js";
+import { gameManager } from "#root/game.js";
 import { Config } from "#globals";
 
 export class Tag {

@@ -1,4 +1,4 @@
-import { gameManager } from "../game.js";
+import { gameManager } from "#root/game.js";
 
 export class Color {
     #base = "mirror";

@@ -1,6 +1,6 @@
 import { Siege } from "./scripts/siege.js";
 import { Assault } from "./scripts/assault.js";
-import { Tag } from "./scripts/tag.js";
+import { Tag } from "#gamemodes/scripts/tag.js";
 import { Domination } from "./scripts/dominator.js";
 import { Mothership } from "./scripts/mothership.js";
 import { Sandbox } from "./scripts/sandbox.js";
@@ -11,7 +11,7 @@ import { Outbreak } from "./scripts/outbreak.js";
 import { ClanWars } from "./scripts/clan_wars.js";
 import { GroupHandler } from "./scripts/groups.js";
 import { Config } from "#globals";
-import { gameManager } from "../../game.js";
+import { gameManager } from "#root/game.js";
 
 export class GamemodeManager {
     constructor() {

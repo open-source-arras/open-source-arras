@@ -4,15 +4,15 @@ import * as Config from "../config.js";
 import { angleDifference, getDistance, loopSmooth, rounder } from "#utils";
 import { MazeGenerator } from "../miscFiles/mazeGenerator.js";
 import { Gun } from "../game/entities/gun.js";
-import { dirtyCheck, remapTarget } from "../game/entities/subFunctions.js";
-import { though } from "../game/debug/logs.js";
+import { dirtyCheck, remapTarget } from "#entities/subFunctions.js";
+import { though } from "#game/debug/logs.js";
 import { TurretEntity } from "../game/entities/turretEntity.js";
 import { Prop } from "../game/entities/propEntity.js";
 import { ioTypes } from "../miscFiles/controllers.js";
 import { buildMockup } from "../miscFiles/mockups.js";
-import { gameManager } from "../game.js";
+import { gameManager } from "#root/game.js";
 import { defeatedTeams } from "../game/gamemodes/scripts/mothership.js";
-import { choose } from "../lib/random.js";
+import { choose } from "#lib/random.js";
 
 const Events = new EventEmitter();
 function chooseUpgradeFromBranch(remaining, my) {

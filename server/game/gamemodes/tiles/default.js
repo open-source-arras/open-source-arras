@@ -1,9 +1,9 @@
-import { randomAngle } from "../../../lib/random.js";
+import { randomAngle } from "#lib/random.js";
 import { remove } from "#utils";
 import { Config, getTeamColor, makeHitbox, TEAM_ENEMIES, TEAM_RED, TEAM_ROOM, Tile, tileClass, walls } from "#globals";
 import { ioTypes } from "../../../miscFiles/controllers.js";
-import { Entity } from "../../entities/entity.js";
-import { getRealSizeLazy } from "../../entities/subFunctions.js";
+import { Entity } from "#entities/entity.js";
+import { getRealSizeLazy } from "#entities/subFunctions.js";
 
 const spawnPermanentAntiTankMachineGun = (loc, gameManager) => {
     const o = new Entity(loc);

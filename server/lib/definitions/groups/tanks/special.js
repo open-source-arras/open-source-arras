@@ -4,7 +4,7 @@ import * as g from "../../gunvals.js";
 import * as preset from "../../presets.js";
 import { key, entities } from "#globals";
 import "./main.js";
-import { gameManager } from "../../../../game.js";
+import { gameManager } from "#root/game.js";
 import * as food from "./../food.js";
 import * as tanks from "./../tanks/main.js";
 import * as generics from "./../generics.js";

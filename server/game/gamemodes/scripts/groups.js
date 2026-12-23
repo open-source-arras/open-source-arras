@@ -1,4 +1,4 @@
-import { choose } from "../../../lib/random.js";
+import { choose } from "#lib/random.js";
 import { Config } from "#globals";
 
 let activeGroups = [];

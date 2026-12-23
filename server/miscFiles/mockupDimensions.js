@@ -1,4 +1,4 @@
-import { getRealSizeLazy } from "../game/entities/subFunctions.js";
+import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { rounder } from "#utils";
 
 let endPoints;

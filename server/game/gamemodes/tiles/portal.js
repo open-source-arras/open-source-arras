@@ -1,6 +1,6 @@
-import { choose } from "../../../lib/random.js";
+import { choose } from "#lib/random.js";
 import { Config, Tile, tileClass } from "#globals";
-import { entities } from "../../debug/logs.js";
+import { entities } from "#game/debug/logs.js";
 
 const launchForce = 7500;
 const gravity = 33500;

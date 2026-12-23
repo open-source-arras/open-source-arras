@@ -2,7 +2,7 @@ import { combineStats, LayeredBoss, makeAura, makeMenu, makeRadialAuto, weaponAr
 import { base, statnames } from "../constants.js";
 import * as g from "../gunvals.js";
 import { IO, ioTypes } from "../../../miscFiles/controllers.js";
-import { Entity } from "../../../game/entities/entity.js";
+import { Entity } from "#entities/entity.js";
 import * as tanks from "../groups/tanks/main.js";
 import * as food from "../groups/food.js";
 import * as generics from "../groups/generics.js";

@@ -1,15 +1,15 @@
 import { Gun } from "./gun.js";
-import { Vector } from "./vector.js";
-import { Activation, getRealSizeLazy } from "./subFunctions.js";
+import { Vector } from "#entities/vector.js";
+import { Activation, getRealSizeLazy } from "#entities/subFunctions.js";
 import { Color } from "../../miscFiles/color.js";
 import { HealthType } from "./healthType.js";
 import { Skill } from "./skills.js";
-import { Entity } from "./entity.js";
-import { entities } from "../debug/logs.js";
+import { Entity } from "#entities/entity.js";
+import { entities } from "#game/debug/logs.js";
 import { bringToLife, Config, ensureIsClass, runFace, runMove, targetableEntities } from "#globals";
 import { ioTypes } from "../../miscFiles/controllers.js";
-import { randomRange } from "../../lib/random.js";
-import { gameManager } from "../../game.js";
+import { randomRange } from "#lib/random.js";
+import { gameManager } from "#root/game.js";
 import { clamp, error, getDistance, lerp, remove } from "#utils";
 
 export class BulletEntity { // Basically an (Entity) but with heavy limitations to improve performance.

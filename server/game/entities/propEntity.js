@@ -1,7 +1,7 @@
 import { Gun } from "./gun.js";
-import { Vector } from "./vector.js";
+import { Vector } from "#entities/vector.js";
 import { Color } from "../../miscFiles/color.js";
-import { Entity } from "./entity.js";
+import { Entity } from "#entities/entity.js";
 import { ensureIsClass } from "#globals";
 
 export class Prop {
