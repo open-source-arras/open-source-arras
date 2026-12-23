@@ -47,6 +47,35 @@ function handleWallEntityCollision(instance, other) {
     mazewallcustomcollide(wall, entity);
 }
 
+// Supports arbitrarily nested weighted sets where
+// `set: [number, set][] | [number, string][]`
+function pickFromChanceSet(set) {
+    while (Array.isArray(set)) {
+        const i = chooseChance(...set.map(([e]) => e));
+        set = set[i][1];
+    }
+    return set;
+}
+
+function spawnFoodEntity(tile, layeredSet) {
+    const o = new Entity(tile);
+    const type = pickFromChanceSet(layeredSet);
+    o.define(type);
+    o.facing = randomAngle();
+    o.team = TEAM_ENEMIES;
+    o.isFood = true;
+    return o;
+}
+
+function setupCleanup(arr, o) {
+    const loop = setInterval(() => {
+        if (o.isDead()) {
+            remove(arr, arr.indexOf(o));
+            clearInterval(loop);
+        }
+    }, 1500);
+};
+
 export class GameHandler {
     constructor() {
         this.loopCounter = 0;
@@ -61,9 +90,10 @@ export class GameHandler {
         this.bossTimer = 0;
         this.active = false;
     }
-    checkUsers = () => gameManager.clients.length >= 1;
-    // Collision stuff
-    collide = (instance, other) => {
+    checkUsers() {
+        return gameManager.clients.length >= 1;
+    }
+    collide(instance, other) {
 
         // Fast exit for noclip or ghosts
         if (instance.noclip || other.noclip) {
@@ -262,7 +292,6 @@ export class GameHandler {
                 break;
         }
     };
-
     gameloop() {
         loops.tally();
         master.set();
@@ -384,25 +413,6 @@ export class GameHandler {
             return;
         }
 
-        // Helper to pick a type from a weighted set
-        const pickFromChanceSet = (set) => {
-            while (Array.isArray(set)) {
-                set = set[chooseChance(...set.map((e) => e[0]))][1];
-            }
-            return set;
-        };
-
-        // Helper to spawn a food entity
-        const spawnFoodEntity = (tile, layeredSet) => {
-            const o = new Entity(tile);
-            const type = pickFromChanceSet(layeredSet);
-            o.define(type);
-            o.facing = randomAngle();
-            o.team = TEAM_ENEMIES;
-            o.isFood = true;
-            return o;
-        };
-
         if (Math.random() >= 0.1) {
             return;
         } // 1/10 chance to spawn food
@@ -411,16 +421,6 @@ export class GameHandler {
         if (Math.random() < 0.2) { // 1/5 chance to spawn a group
             totalFoods = 1 + Math.floor(Math.random() * Config.food_group_cap);
         }
-
-        // Helper for cleanup interval
-        const setupCleanup = (arr, o) => {
-            const loop = setInterval(() => {
-                if (o.isDead()) {
-                    remove(arr, arr.indexOf(o));
-                    clearInterval(loop);
-                }
-            }, 1500);
-        };
 
         // Nest food/enemy spawn
         if (Math.random() < 1 / 3 && gameManager.room.spawnable[TEAM_ENEMIES]) {
@@ -471,9 +471,8 @@ export class GameHandler {
                 instance.health.regenerate(instance.shield.max && instance.shield.max === instance.shield.amount);
             }
         }
-    };
-
-    maintainloop = () => {
+    }
+    maintainloop() {
         // Upgrade bots' skill
         for (let i = 0; i < this.bots.length; i++) {
             const o = this.bots[i];
@@ -517,8 +516,7 @@ export class GameHandler {
             }, Config.boss_spawn_delay * 30);
         }
     };
-
-    quickMaintainLoop = () => {
+    quickMaintainLoop() {
         // Auto get score
         for (let i = 0; i < this.bots.length; i++) {
             const o = this.bots[i];
@@ -541,7 +539,6 @@ export class GameHandler {
             this.spawnBots(loc, team);
         }
     };
-
     spawnBots(loc, team) {
         const botName = Config.bot_name_prefix + chooseBotName();
         const o = new Entity(loc);
