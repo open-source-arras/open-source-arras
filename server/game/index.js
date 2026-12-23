@@ -514,67 +514,89 @@ export class GameHandler {
             }
         }
 
-        if (this.checkUsers() &&
-            Config.enable_bosses &&
-            !this.naturallySpawnedBosses.length &&
-            this.bossTimer++ > Config.boss_spawn_cooldown
+        if (!this.checkUsers() ||
+            !Config.enable_bosses ||
+            this.naturallySpawnedBosses.length ||
+            this.bossTimer++ <= Config.boss_spawn_cooldown
         ) {
-            this.bossTimer = -Config.boss_spawn_delay - 2;
-            const selection = Config.boss_types[chooseChance(...Config.boss_types.map((selection) => selection.chance))];
-            const amount = chooseChance(...selection.amount) + 1;
-            if (selection.message) {
-                gameManager.socketManager.broadcast(selection.message);
-            }
-            gameManager.socketManager.broadcast(amount > 1 ? "Visitors are coming." : "A visitor is coming.");
-            setSyncedTimeout(() => {
-                const names = chooseBossName(selection.nameType, amount);
+            return;
+        }
 
-                for (let i = 0; i < amount; i++) {
-                    let spot;
-                    let attempts = 30;
-                    const name = names[i];
-                    do {
-                        spot = getSpawnableArea(TEAM_ENEMIES, gameManager);
-                    } while (attempts-- && dirtyCheck(spot, 500));
+        this.bossTimer = -Config.boss_spawn_delay - 2;
+        const selection = Config.boss_types[chooseChance(...Config.boss_types.map((selection) => selection.chance))];
+        const amount = chooseChance(...selection.amount) + 1;
+        if (selection.message) {
+            gameManager.socketManager.broadcast(selection.message);
+        }
+        gameManager.socketManager.broadcast(amount > 1 ? "Visitors are coming." : "A visitor is coming.");
 
-                    const boss = new Entity(spot);
-                    boss.define(selection.bosses.sort(() => 0.5 - Math.random())[i % selection.bosses.length]);
-                    boss.team = TEAM_ENEMIES;
-                    boss.isBoss = true;
-                    if (name) {
-                        boss.name = name;
-                    }
+        setSyncedTimeout(() => {
+            const names = chooseBossName(selection.nameType, amount);
 
-                    this.naturallySpawnedBosses.push(boss);
-                    boss.on("dead", () => remove(this.naturallySpawnedBosses, this.naturallySpawnedBosses.indexOf(boss)));
+            for (let i = 0; i < amount; i++) {
+                let spot;
+                let attempts = 30;
+                const name = names[i];
+                do {
+                    spot = getSpawnableArea(TEAM_ENEMIES, gameManager);
+                } while (attempts-- && dirtyCheck(spot, 500));
+
+                const boss = new Entity(spot);
+                boss.define(selection.bosses.sort(() => 0.5 - Math.random())[i % selection.bosses.length]);
+                boss.team = TEAM_ENEMIES;
+                boss.isBoss = true;
+                if (name) {
+                    boss.name = name;
                 }
 
-                gameManager.socketManager.broadcast(`${listify(names)} ha${names.length == 1 ? "s" : "ve"} arrived!`);
-            }, Config.boss_spawn_delay * 30);
-        }
+                this.naturallySpawnedBosses.push(boss);
+                boss.on("dead", () => {
+                    remove(this.naturallySpawnedBosses, this.naturallySpawnedBosses.indexOf(boss));
+                });
+            }
+
+            gameManager.socketManager.broadcast(`${listify(names)} ha${names.length == 1 ? "s" : "ve"} arrived!`);
+        }, Config.boss_spawn_delay * 30);
     }
     quickMaintainLoop() {
-        // Auto get score
-        for (let i = 0; i < this.bots.length; i++) {
-            const o = this.bots[i];
-            o.skill.maintain();
-            o.skillUp(["atk", "hlt", "spd", "str", "pen", "dam", "rld", "mob", "rgn", "shi"][chooseChance(...Config.bot_skill_upgrade_chances)]);
-            o.refreshSkills();
-            if (o.leftoverUpgrades && o.upgrade(irandomRange(0, o.upgrades.length))) {
-                o.leftoverUpgrades--;
+        for (const bot of this.bots.length) {
+            bot.skill.maintain();
+            bot.skillUp([
+                "atk",
+                "hlt",
+                "spd",
+                "str",
+                "pen",
+                "dam",
+                "rld",
+                "mob",
+                "rgn",
+                "shi"
+            ][chooseChance(...Config.bot_skill_upgrade_chances)]);
+            bot.refreshSkills();
+            if (bot.leftoverUpgrades &&
+                bot.upgrade(irandomRange(0, bot.upgrades.length))
+            ) {
+                bot.leftoverUpgrades--;
             }
         }
-        // Add new bots if arena is open
-        if (!gameManager.arenaClosed && !gameManager.cannotRespawn && this.bots.length < Config.bot_cap) {
-            const team = Config.mode === "tdm" || Config.mode === "tag" ? getWeakestTeam(gameManager) : undefined;
-            let limit = 20; // give up after 20 attempts and just pick whatever is currently chosen
-            let loc;
-            do {
-                loc = getSpawnableArea(team, gameManager);
-            } while (limit-- && dirtyCheck(loc, 50, gameManager));
 
-            this.spawnBots(loc, team);
+        if (gameManager.arenaClosed ||
+            gameManager.cannotRespawn ||
+            this.bots.length >= Config.bot_cap
+        ) {
+            return;
         }
+
+        const team = Config.mode === "tdm" || Config.mode === "tag" ?
+            getWeakestTeam(gameManager) : undefined;
+        let limit = 20;
+        let loc;
+        do {
+            loc = getSpawnableArea(team, gameManager);
+        } while (limit-- && dirtyCheck(loc, 50, gameManager));
+
+        this.spawnBots(loc, team);
     }
     spawnBots(loc, team) {
         const botName = Config.bot_name_prefix + chooseBotName();
@@ -609,7 +631,6 @@ export class GameHandler {
             Tag.nextTagBotTeam = null;
         }
         setTimeout(() => {
-            // allow them to move
             let CC = definitionMap.get(o.defs[0]);
             if (!CC) {
                 CC = {};
