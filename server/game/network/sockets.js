@@ -1079,7 +1079,7 @@ export class SocketManager {
                     return;
                 };
                 // Verify it
-                if (typeof name != "string") {
+                if (typeof name != "string" || !name.isWellFormed()) {
                     socket.kick("Bad spawn request. (name)");
                     return;
                 }

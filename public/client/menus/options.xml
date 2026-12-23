@@ -11,8 +11,9 @@
             <option id="miter_stars" desc="Sharpen the corners of traps.">Sharp Traps</option>
             <option id="quadratic_stars" desc="Add curvature to the sides of traps.&#10;May slightly lower the frame rate.">Curvy Traps</option>
             <option id="miter" desc="Sharpen the corners of all polygons.&#10;May slightly lower the frame rate.">Sharp Polygons</option>
-            <option id="render_skins" desc="Show tank skins.&#10;Note: Skins will be in grayscale if the low WebGL driver is selected.">Tank Skins</option>
+            <option id="render_skins" desc="Show tank skins.">Tank Skins</option> <!-- &#10;Note: Skins will be in grayscale if the low WebGL driver is selected. -->
             <option id="secret_options" desc="Unlock the secret options tab.&#10;Note: Some of these options are hidden for a reason. They can cause glitches, and may get removed at any time.">Secret Options</option>
+            <option id="hexagon_grid" desc="Make the background grid hexagonal.&#10;May slightly lower the frame rate.">Hexagon Grid</option>
             <slider id="border_thickness" desc="Choose the thickness of the borders of entities." default="1">Border Thickness</slider>
         </section>
         <section name="UI Elements">
@@ -43,6 +44,7 @@
             <option id="auto_max" desc="Automatically level you up to level 45 upon joining the game." default="true">Auto-Level Up</option>
             <option id="incognito" desc="Hide you from the leaderboard and make your score appear low to other players.">Incognito Mode</option>
             <option id="auto_reconnect" desc="Automatically reconnect after a disconnection." default="true">Auto-Reconnect</option>
+            <option id="old_ui_style" desc="Changes the UI to the classic layout." default="true">Classic UI</option>
         </section>
         <section name="Performance">
             <dropdown id="resolution" desc="[WIP] Select the game's resolution.&#10;May affect the frame rate." default="normal" placeholder="true">
