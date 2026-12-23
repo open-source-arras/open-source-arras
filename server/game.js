@@ -163,7 +163,11 @@ export class GameServer {
         // TODO: Do something less stupid than this
         if (!launchedOnMainServer && !this.standalone) {
             console._log = console.log;
-            console.log = (...args) => this.showConsoleLoggings && console._log(`[I${workerData.index}]`, ...args);
+            console.log = (...args) => {
+                if (this.showConsoleLoggings) {
+                    console._log(`[I${workerData.index}]`, ...args);
+                }
+            };
         }
 
         // Don't forget to bind our manager!
@@ -301,16 +305,14 @@ export class GameServer {
             for (const gamemode of this.gamemode) {
                 const mode = await import(`./game/gamemodes/config/${gamemode}.js`);
                 for (const key in mode) {
-                    if (key == "do_not_override_room") {
+                    if (key === "do_not_override_room") {
                         overrideRoom = mode[key];
-                    } else if (key == "room_setup") {
-                        if (!overrideRoom) {
-                            Config.room_setup = mode[key];
-                        } else {
-                            Config[key].push(...mode[key]);
-                        }
-                    } else {
+                    } else if (key !== "room_setup") {
                         Config[key] = mode[key];
+                    } else if (!overrideRoom) {
+                        Config.room_setup = mode[key];
+                    } else {
+                        Config[key].push(...mode[key]);
                     }
                 }
             };
