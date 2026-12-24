@@ -62,6 +62,7 @@ const config = {
         autoLevelUp: false,
         autoReconnectDelay: 20_000,
         centeredMinimap: false,
+        centeredTree: false,
         incognitoMode: false,
         rainbowTeamColors: false,
         dmcaMode: false,

@@ -261,7 +261,7 @@
             <option id="copy_captures" desc="Copy screenshots instead of downloading them.">Copy Screenshots</option>
             <option id="force_aspect_ratio" desc="Always use a 16:9 aspect ratio to render the game.">Force 16:9 Aspect Ratio</option>
             <option id="self_centered_minimap" desc="Make yourself always centered on the minimap.">Self-Centered Minimap</option>
-            <option id="self_centered_tree" desc="[WIP] Start the class tree from your current class." placeholder="true">Self-Centered Tree</option>
+            <option id="self_centered_tree" desc="Start the class tree from your current class.">Self-Centered Tree</option>
             <option id="brainrot_filter" desc="Add the option to filter &quot;Brainrot&quot; words.">"Brainrot" Filter</option>
             <option id="render_old_nest" desc="Color the middle third of the arena purple.&#10;Note: This does not accurately show where the nest is.">Render Old Nest</option>
             <option id="wireframes" desc="Skip entity fills, leaving only their borders.">Wireframes</option>
