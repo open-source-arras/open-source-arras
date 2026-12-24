@@ -85,7 +85,7 @@ export class DefinitionCombiner {
             const definition = exports[exportKey];
 
             if (definitionMap.has(exportKey)) {
-                warn(`Skipping dublicate definition: ${exportKey} (export key)`);
+                warn(`Skipping duplicate definition: ${exportKey} (export key)`);
             } else {
                 definitionMap.set(exportKey, definition);
             }
@@ -96,7 +96,7 @@ export class DefinitionCombiner {
             }
 
             if (definitionMap.has(referenceKey)) {
-                warn(`Skipping dublicate definition: ${referenceKey} (reference key)`);
+                warn(`Skipping duplicate definition: ${referenceKey} (reference key)`);
             } else {
                 definitionMap.set(referenceKey, definition);
             }
