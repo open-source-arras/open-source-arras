@@ -1,6 +1,6 @@
 import EventEmitter from "events";
 import HashGrid from "#lib/hashgrid.js";
-import * as Config from "#server/config.js";
+import * as rawConfig from "#server/config.js";
 import { angleDifference, getDistance, loopSmooth, rounder } from "#utils";
 import { Gun } from "#entities/gun.js";
 import { dirtyCheck, remapTarget } from "#entities/subFunctions.js";
@@ -13,7 +13,10 @@ import { gameManager } from "#server/game.js";
 import { defeatedTeams } from "#gamemodes/scripts/mothership.js";
 import { choose } from "#lib/random.js";
 
-export { Config };
+export const Config  = {};
+for (const key in rawConfig) {
+    Config[key] = rawConfig[key];
+}
 
 export const Events = new EventEmitter();
 function chooseUpgradeFromBranch(remaining, my) {
