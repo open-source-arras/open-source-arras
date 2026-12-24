@@ -1,9 +1,7 @@
-import { tileClass } from "#globals";
+import { nest } from "#tiles/default.js";
+import { roid } from "#tiles/rocks.js";
 
-const {
-    roid: ____,
-    nest
-} = tileClass;
+const ____ = roid;
 
 export default [
     [____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____],

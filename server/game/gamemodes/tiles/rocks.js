@@ -1,5 +1,5 @@
 import { randomAngle } from "#lib/random.js";
-import { ensureIsClass, Tile, tileClass } from "#globals";
+import { ensureIsClass, Tile } from "#globals";
 import { Entity } from "#entities/entity.js";
 import { dirtyCheck } from "#entities/subFunctions.js";
 import { Config } from "#config";
@@ -26,7 +26,7 @@ const placeRoids = (defs, tile) => {
 
 const spookyMonth = Config.force_spooky_theme ? true : Config.seasonal_events && new Date().getMonth() === 9 ? true : false;
 
-tileClass.rock = new Tile({
+export const rock = new Tile({
     COLOR: "white",
     NAME: "Rock Tile",
     INIT: (tile, room) => {
@@ -38,7 +38,7 @@ tileClass.rock = new Tile({
         room.spawnableDefault.push(tile);
     }
 });
-tileClass.roid = new Tile({
+export const roid = new Tile({
     COLOR: "white",
     NAME: "Roid Tile",
     INIT: (tile, room) => {

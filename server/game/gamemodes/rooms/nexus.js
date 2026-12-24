@@ -1,13 +1,12 @@
-import { tileClass } from "#globals";
+import { atmg, normal, wall } from "#tiles/default.js";
+import { nexus } from "#tiles/nexus.js";
+import { base1, baseprotected1 } from "#tiles/teams.js";
 
-const {
-    normal: ____,
-    nexus: X__X,
-    wall: WALL,
-    atmg,
-    base1: bas1,
-    baseprotected1: bap1
-} = tileClass;
+const ____ = normal;
+const X__X = nexus;
+const WALL = wall;
+const bas1 = base1;
+const bap1 = baseprotected1;
 
 export default [
     [____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____],

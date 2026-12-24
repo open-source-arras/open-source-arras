@@ -1,8 +1,9 @@
 import { readdirSync, statSync } from "fs";
 import { join } from "path";
 import { addonAuthorInfos, definitionIndexMap, definitionMap, Events, loadedAddons, ensureIsClass } from "#globals";
-import { rounder, warn } from "#utils";
+import { rounder } from "#utils";
 import { Config } from "#config";
+import { warn } from "console";
 
 function isGroup(filename) {
     return filename.endsWith(".js");

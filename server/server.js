@@ -6,7 +6,7 @@ import { createReadStream, existsSync, lstatSync, readFileSync } from "fs";
 import { createServer } from "http";
 import { Worker } from "worker_threads";
 import dotenv from "#lib/dotenv.js";
-import { loadRooms, creationDate, creationTime } from "#server/loaders/loader.js";
+import { creationDate, creationTime } from "#server/loaders/loader.js";
 import { GameServer } from "#server/game.js";
 import { WebSocketServer } from "ws";
 import { startControl, resolveKeysFromEnv, resolvePanelKey } from "#control/index.js";
@@ -47,7 +47,6 @@ if (!webOnly) {
     // No top level async, it is assumed this is fine?
     // TODO: Investigation, check if this is alright.
     combiner.loadDefinitions()
-        .then(() => loadRooms(true))
         .then(() => {
             if (Config.load_all_mockups) {
                 loadAllMockups();

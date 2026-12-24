@@ -1,6 +1,6 @@
-import { Tile, tileClass } from "#globals";
+import { Tile } from "#globals";
 
-tileClass.nexus = new Tile({
+export const nexus = new Tile({
     COLOR: "white",
     NAME: "Level 90 tile",
     TICK: (tile) => {
@@ -22,7 +22,7 @@ tileClass.nexus = new Tile({
         }
     }
 });
-tileClass.nexus_portal_tile = new Tile({
+export const nexus_portal_tile = new Tile({
     COLOR: "white",
     NAME: "Portal tile",
     DATA: {
@@ -35,10 +35,10 @@ tileClass.nexus_portal_tile = new Tile({
         room.portalTiles.push(tile);
     }
 });
-tileClass.greyWall = new Tile({
+export const greyWall = new Tile({
     COLOR: "pureBlack"
 });
-tileClass.nexusKillTile = new Tile({
+export const nexusKillTile = new Tile({
     COLOR: "red",
     NAME: "Nexus Kill Tile",
     TICK: (tile) => {

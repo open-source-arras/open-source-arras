@@ -1,4 +1,4 @@
-import { getTeamColor, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW, Tile, tileClass } from "#globals";
+import { getTeamColor, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW, Tile } from "#globals";
 import { Entity } from "#entities/entity.js";
 import { Config } from "#config";
 
@@ -35,12 +35,12 @@ const teamRoomCheck = (tile, team, room) => {
 };
 
 // Team -1 (blue)
-tileClass.base1 = new Tile({
+export const base1 = new Tile({
     COLOR: "blue",
     INIT: (tile, room) => teamRoomCheck(tile, TEAM_BLUE, room),
     TICK: (tile) => teamCheck(tile, TEAM_BLUE)
 });
-tileClass.baseprotected1 = new Tile({
+export const baseprotected1 = new Tile({
     COLOR: "blue",
     VISIBLE_FROM_BLACKOUT: true,
     INIT: (tile, room) => {
@@ -51,12 +51,12 @@ tileClass.baseprotected1 = new Tile({
 });
 
 // Team -2 (Green)
-tileClass.base2 = new Tile({
+export const base2 = new Tile({
     COLOR: "green",
     INIT: (tile, room) => teamRoomCheck(tile, TEAM_GREEN, room),
     TICK: (tile) => teamCheck(tile, TEAM_GREEN)
 });
-tileClass.baseprotected2 = new Tile({
+export const baseprotected2 = new Tile({
     COLOR: "green",
     VISIBLE_FROM_BLACKOUT: true,
     INIT: (tile, room) => {
@@ -67,12 +67,12 @@ tileClass.baseprotected2 = new Tile({
 });
 
 // Team -3 (Red)
-tileClass.base3 = new Tile({
+export const base3 = new Tile({
     COLOR: "red",
     INIT: (tile, room) => teamRoomCheck(tile, TEAM_RED, room),
     TICK: (tile) => teamCheck(tile, TEAM_RED)
 });
-tileClass.baseprotected3 = new Tile({
+export const baseprotected3 = new Tile({
     COLOR: "red",
     VISIBLE_FROM_BLACKOUT: true,
     INIT: (tile, room) => {
@@ -83,12 +83,12 @@ tileClass.baseprotected3 = new Tile({
 });
 
 // Team -4 (Purple)
-tileClass.base4 = new Tile({
+export const base4 = new Tile({
     COLOR: "magenta",
     INIT: (tile, room) => teamRoomCheck(tile, TEAM_PURPLE, room),
     TICK: (tile) => teamCheck(tile, TEAM_PURPLE)
 });
-tileClass.baseprotected4 = new Tile({
+export const baseprotected4 = new Tile({
     COLOR: "magenta",
     VISIBLE_FROM_BLACKOUT: true,
     INIT: (tile, room) => {
@@ -99,12 +99,12 @@ tileClass.baseprotected4 = new Tile({
 });
 
 // Team -5 (Yellow)
-tileClass.base5 = new Tile({
+export const base5 = new Tile({
     COLOR: "mustard",
     INIT: (tile, room) => teamRoomCheck(tile, TEAM_YELLOW, room),
     TICK: (tile) => teamCheck(tile, TEAM_YELLOW)
 });
-tileClass.baseprotected5 = new Tile({
+export const baseprotected5 = new Tile({
     COLOR: "mustard",
     VISIBLE_FROM_BLACKOUT: true,
     INIT: (tile, room) => {
@@ -115,12 +115,12 @@ tileClass.baseprotected5 = new Tile({
 });
 
 // Team -6 (Orange)
-tileClass.base6 = new Tile({
+export const base6 = new Tile({
     COLOR: "tangerine",
     INIT: (tile, room) => teamRoomCheck(tile, TEAM_ORANGE, room),
     TICK: (tile) => teamCheck(tile, TEAM_ORANGE)
 });
-tileClass.baseprotected6 = new Tile({
+export const baseprotected6 = new Tile({
     COLOR: "tangerine",
     VISIBLE_FROM_BLACKOUT: true,
     INIT: (tile, room) => {
@@ -131,12 +131,12 @@ tileClass.baseprotected6 = new Tile({
 });
 
 // Team -7 (Brown)
-tileClass.base7 = new Tile({
+export const base7 = new Tile({
     COLOR: "brown",
     INIT: (tile, room) => teamRoomCheck(tile, TEAM_BROWN, room),
     TICK: (tile) => teamCheck(tile, TEAM_BROWN)
 });
-tileClass.baseprotected7 = new Tile({
+export const baseprotected7 = new Tile({
     COLOR: "brown",
     VISIBLE_FROM_BLACKOUT: true,
     INIT: (tile, room) => {
@@ -147,12 +147,12 @@ tileClass.baseprotected7 = new Tile({
 });
 
 // Team -8 (Cyan)
-tileClass.base8 = new Tile({
+export const base8 = new Tile({
     COLOR: "cyan",
     INIT: (tile, room) => teamRoomCheck(tile, TEAM_CYAN, room),
     TICK: (tile) => teamCheck(tile, TEAM_CYAN)
 });
-tileClass.baseprotected8 = new Tile({
+export const baseprotected8 = new Tile({
     COLOR: "cyan",
     VISIBLE_FROM_BLACKOUT: true,
     INIT: (tile, room) => {

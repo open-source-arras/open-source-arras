@@ -1,13 +1,12 @@
-import { tileClass } from "#globals";
+import { normal } from "#tiles/default.js";
+import { bossSpawn, bossSpawnVoid, outBorder, sbase1, stopAI } from "#tiles/siege.js";
 
-const {
-    normal: ____,
-    sbase1: sanc,
-    outBorder: X__X,
-    stopAI: i__i,
-    bossSpawn: boss,
-    bossSpawnVoid: spwn
-} = tileClass;
+const ____ = normal;
+const sanc = sbase1;
+const X__X = outBorder;
+const i__i = stopAI;
+const boss = bossSpawn;
+const spwn = bossSpawnVoid;
 
 export default [
     [X__X, X__X, X__X, X__X, X__X, X__X, spwn, spwn, X__X, X__X, X__X, X__X, X__X, X__X],

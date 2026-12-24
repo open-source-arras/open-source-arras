@@ -1,5 +1,5 @@
 import { choose } from "#lib/random.js";
-import { Tile, tileClass } from "#globals";
+import { Tile } from "#globals";
 import { entities } from "#game/debug/logs.js";
 import { Config } from "#config";
 
@@ -9,7 +9,7 @@ const minibossPush = 30000;
 
 const portals = [];
 
-tileClass.portal = new Tile({
+export const portal = new Tile({
     COLOR: "black",
     INIT: (tile) => portals.push(tile),
     TICK: (tile, room) => {

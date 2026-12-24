@@ -1,6 +1,6 @@
-import { Tile, tileClass } from "#globals";
+import { Tile } from "#globals";
 
-tileClass.dominationTile = new Tile({
+export const dominationTile = new Tile({
     COLOR: "yellow",
     NAME: "Domination Tile",
     INIT: (tile, room) => {

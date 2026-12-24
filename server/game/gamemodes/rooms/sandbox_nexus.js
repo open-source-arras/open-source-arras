@@ -1,14 +1,14 @@
-import { tileClass } from "#globals";
+import { normal, wall } from "#tiles/default.js";
+import { greyWall, nexus_portal_tile, nexusKillTile } from "#tiles/nexus.js";
+import { base1, baseprotected1 } from "#tiles/teams.js";
 
-const {
-    normal: ____,
-    nexus_portal_tile: prtl,
-    wall: WALL,
-    greyWall: grey,
-    base1: base,
-    baseprotected1: prot,
-    nexusKillTile: X__X
-} = tileClass;
+const ____ = normal;
+const prtl = nexus_portal_tile;
+const WALL = wall;
+const grey = greyWall;
+const base = base1;
+const prot = baseprotected1;
+const X__X = nexusKillTile;
 
 export default [
     [____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____],

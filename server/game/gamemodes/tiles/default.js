@@ -1,11 +1,10 @@
 import { randomAngle } from "#lib/random.js";
 import { remove } from "#utils";
-import { getTeamColor, makeHitbox, TEAM_ENEMIES, TEAM_RED, TEAM_ROOM, Tile, tileClass, walls } from "#globals";
+import { getTeamColor, makeHitbox, TEAM_ENEMIES, TEAM_RED, TEAM_ROOM, Tile, walls } from "#globals";
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
 import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { Config } from "#config";
-import { gameManager } from "#server/game.js";
 
 const spawnPermanentAntiTankMachineGun = (loc) => {
     const o = new Entity(loc);
@@ -14,19 +13,21 @@ const spawnPermanentAntiTankMachineGun = (loc) => {
         BODY: { FOV: 1.5 },
         FACING_TYPE: "spinWhenIdle"
     });
-    o.controllers = [new ioTypes.nearestDifferentMaster(o, {}, gameManager)];
+    o.controllers = [new ioTypes.nearestDifferentMaster(o, {})];
     o.team = TEAM_ROOM;
     o.SIZE = 15;
     o.color.base = getTeamColor(TEAM_RED);
-    o.on("dead", () => spawnPermanentAntiTankMachineGun(loc, gameManager));
+    o.on("dead", () => {
+        spawnPermanentAntiTankMachineGun(loc);
+    });
 };
 
-tileClass.normal = new Tile({
+export const normal = new Tile({
     COLOR: "white",
     NAME: "Default Tile",
     INIT: (tile, room) => room.spawnableDefault.push(tile)
 });
-tileClass.nest = new Tile({
+export const nest = new Tile({
     COLOR: "white",
     NAME: "Nest Tile",
     INIT: (tile, room) => {
@@ -36,7 +37,7 @@ tileClass.nest = new Tile({
         room.spawnable[TEAM_ENEMIES].push(tile);
     }
 });
-tileClass.wall = new Tile({
+export const wall = new Tile({
     COLOR: "white",
     NAME: "Wall Tile",
     INIT: (tile, room) => {
@@ -61,7 +62,7 @@ tileClass.wall = new Tile({
         }
     }
 });
-tileClass.atmg = new Tile({
+export const atmg = new Tile({
     COLOR: "white",
     NAME: "ATMG Tile",
     INIT: (tile) => spawnPermanentAntiTankMachineGun(tile.loc)

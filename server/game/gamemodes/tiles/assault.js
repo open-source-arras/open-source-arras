@@ -1,6 +1,6 @@
-import { Tile, tileClass } from "#globals";
+import { Tile } from "#globals";
 
-tileClass.abase2 = new Tile({
+export const abase2 = new Tile({
     COLOR: "green",
     NAME: "Green Tile",
     INIT: (tile, room) => {
@@ -11,7 +11,7 @@ tileClass.abase2 = new Tile({
         tile.isSanctuary = false;
     }
 });
-tileClass.sabase2 = new Tile({
+export const sabase2 = new Tile({
     COLOR: "green",
     NAME: "Green Tile",
     INIT: (tile, room) => {

@@ -1,11 +1,11 @@
-import { tileClass } from "#globals";
+import { normal } from "#tiles/default.js";
+import { abase2, sabase2 } from "#tiles/assault.js";
+import { base1 } from "#tiles/teams.js";
 
-const {
-    normal: ____,
-    base1: bas1,
-    abase2: bas2,
-    sabase2: bap2
-} = tileClass;
+const ____ = normal;
+const bas1 = base1;
+const bas2 = abase2;
+const bap2 = sabase2;
 
 export default [
     [bas1, bas1, bas1, bas1, bas1, bas1, bas1, bas1, bas1, bas1, bas1, bas1, bas1],

@@ -1,7 +1,7 @@
-import { TEAM_BLUE, Tile, tileClass } from "#globals";
+import { TEAM_BLUE, Tile } from "#globals";
 import { Config } from "#config";
 
-tileClass.outBorder = new Tile({
+export const outBorder = new Tile({
     COLOR: "white",
     TICK: (tile) => {
         for (let i = 0; i < tile.entities.length; i++) {
@@ -48,7 +48,7 @@ const bossTick = (tile, pushTo, allow) => {
     }
 };
 
-tileClass.bossSpawn = new Tile({
+export const bossSpawn = new Tile({
     COLOR: "red",
     NAME: "Boss Spawn",
     INIT: (tile, room) => {
@@ -58,7 +58,7 @@ tileClass.bossSpawn = new Tile({
     },
     TICK: (tile) => bossTick(tile, "right", "blitz")
 });
-tileClass.bossSpawnVoid = new Tile({
+export const bossSpawnVoid = new Tile({
     COLOR: "white",
     NAME: "Boss Spawn",
     INIT: (tile, room) => {
@@ -69,7 +69,7 @@ tileClass.bossSpawnVoid = new Tile({
     TICK: (tile) => bossTick(tile, "right", "blitz")
 });
 
-tileClass.sbase1 = new Tile({
+export const sbase1 = new Tile({
     COLOR: "blue",
     NAME: "Sanctuary Tile",
     INIT: (tile, room) => {
@@ -80,7 +80,7 @@ tileClass.sbase1 = new Tile({
     }
 });
 
-tileClass.stopAI = new Tile({
+export const stopAI = new Tile({
     COLOR: "white",
     NAME: "stopAI",
     TICK: (tile, room) => {

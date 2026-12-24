@@ -12,6 +12,7 @@
         "#debug/*": ["./server/game/debug/*"],
         "#entities/*": ["./server/game/entities/*"],
         "#gamemodes/*": ["./server/game/gamemodes/*"],
+        "#tiles/*": ["./server/game/gamemodes/tiles/*"],
         "#network/*": ["./server/game/network/*"],
         "#lib/*": ["./server/lib/*"],
         "#misc/*": ["./server/miscFiles/*"],

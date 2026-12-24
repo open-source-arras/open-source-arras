@@ -198,7 +198,6 @@ export function getWeakestTeam() {
 };
 
 export const getRandomTeam = () => -Math.floor(Math.random() * 3000) + 1;
-export const tileClass = {};
 export const definitionIndexMap = new Map();
 export const definitionMap = new Map();
 export function clearDefinitions() {
