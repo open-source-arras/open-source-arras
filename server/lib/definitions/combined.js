@@ -81,17 +81,17 @@ export class DefinitionCombiner {
         // THIS BRICKS `ON: []` EVENT LISTENERS TOO.
         const exports = JSON.parse(JSON.stringify(groupModule));
 
-        for (const definitionKey in exports) {
-            const definition = exports[definitionKey];
+        for (const exportKey in exports) {
+            const definition = exports[exportKey];
 
-            if (definitionMap.has(definitionKey)) {
-                warn(`Skipping dublicate definition: ${definitionKey} (export key)`);
+            if (definitionMap.has(exportKey)) {
+                warn(`Skipping dublicate definition: ${exportKey} (export key)`);
             } else {
-                definitionMap.set(definitionKey, definition);
+                definitionMap.set(exportKey, definition);
             }
 
             const referenceKey = definition.REFERENCE_KEY;
-            if (referenceKey === undefined || definitionKey === referenceKey) {
+            if (referenceKey === undefined || exportKey === referenceKey) {
                 continue;
             }
 
