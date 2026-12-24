@@ -8,13 +8,16 @@ export class TileEntity {
             throw new Error("Undefined tile class detected!");
         };
 
-        const gridLoc = this.gridLoc = { x: parseFloat(loc.x), y: parseFloat(loc.y) };
+        this.gridLoc = {
+            x: parseFloat(loc.x),
+            y: parseFloat(loc.y)
+        };
         this.loc = {
             get x() {
-                return gameManager.room.tileWidth * (gridLoc.x + 0.5) - gameManager.room.width / 2;
+                return gameManager.room.tileWidth * (this.gridLoc.x + 0.5) - gameManager.room.width / 2;
             },
             get y() {
-                return gameManager.room.tileHeight * (gridLoc.y + 0.5) - gameManager.room.height / 2;
+                return gameManager.room.tileHeight * (this.gridLoc.y + 0.5) - gameManager.room.height / 2;
             }
         };
 
@@ -23,10 +26,10 @@ export class TileEntity {
         this.visibleOnBlackout = tile.visibleOnBlackout;
         this.name = tile.name;
         this.image = tile.image ?? undefined;
-        this.init = tile.init;
         this.tick = tile.tick;
         this.entities = [];
         this.data = structuredClone(tile.data);
+        tile.init(this, gameManager.room);
     }
     randomInside() {
         return {

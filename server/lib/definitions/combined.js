@@ -8,47 +8,70 @@ function isGroup(filename) {
     return filename.endsWith(".js");
 }
 
+function setDefinitionGuarded(key, definition, moduleId, keyType) {
+    const alreadyLoaded = definitionMap.get(key);
+    if (!alreadyLoaded) {
+        definitionMap.set(key, definition);
+        return;
+    }
+
+    warn(`Skipping duplicate definition: ${key} (${keyType} key)`);
+    if (!Config.verbose_logs) {
+        return;
+    }
+
+    console.log(
+        `Already loaded from group: ${alreadyLoaded.ORIGIN_MODULE}`,
+        `\nTried to load from group: ${moduleId}`
+    );
+}
+
 export class DefinitionCombiner {
     constructor(data) {
         this.groupLoc = data.groups;
         this.tankAddonLoc = data.addonsFolder;
     }
-    async loadDefinitions(log = true, includeGameAddons = true, definitionGroupsLoadStart = performance.now()) {
+    async loadDefinitions(log = true, includeGameAddons = true) {
         if (Config.verbose_logs && log) {
-            console.log(`Loading ${this.calculateGroupsLength(this.groupLoc)} groups...`);
+            const groupCount = this.countGroups(this.groupLoc);
+            console.log(`Loading ${groupCount} groups...`);
         }
 
+        const definitionGroupsLoadStart = performance.now();
         await this.loadGroups(this.groupLoc, log);
-
         const definitionGroupsLoadEnd = performance.now();
-        if (Config.verbose_logs && log) {
-            console.log(`Loaded definitions in ${rounder(definitionGroupsLoadEnd - definitionGroupsLoadStart, 3)} milliseconds. \n`);
-        }
 
         if (Config.verbose_logs && log) {
+            const rounded = rounder(definitionGroupsLoadEnd - definitionGroupsLoadStart, 3);
+            console.log(`Loaded definitions in ${rounded} milliseconds. \n`);
             console.log("Loading group addons...");
         }
+
         await this.loadAddons(this.tankAddonLoc, log);
-
         const addonsLoadEnd = performance.now();
-        if (Config.verbose_logs && log) {
-            console.log(`Loaded group addons in ${rounder(addonsLoadEnd - definitionGroupsLoadEnd, 3)} milliseconds. \n`);
-        }
 
         if (Config.verbose_logs && log) {
-            console.log("Loading game addons...");
+            const rounded = rounder(addonsLoadEnd - definitionGroupsLoadEnd, 3);
+            console.log(`Loaded group addons in ${rounded} milliseconds. \n`);
         }
+
         if (includeGameAddons) {
-            await this.loadAddons(join(import.meta.dirname, "../../game/addons"), log, "game addon");
+            if (Config.verbose_logs && log) {
+                console.log("Loading game addons...");
+            }
+
+            const gameAddonLoc = join(import.meta.dirname, "../../game/addons");
+            await this.loadAddons(gameAddonLoc, log, "game addon");
+            const gameAddonsLoadEnd = performance.now();
+
+            if (Config.verbose_logs && log) {
+                const rounded = rounder(gameAddonsLoadEnd - addonsLoadEnd, 3);
+                console.log(`Loaded game addons in ${rounded} milliseconds. \n`);
+            }
         }
 
-        const gameaddonsLoadEnd = performance.now();
         if (Config.verbose_logs && log) {
-            console.log(`Loaded game addons in ${rounder(gameaddonsLoadEnd - addonsLoadEnd, 3)} milliseconds. \n`);
-        }
-
-        if (Config.verbose_logs && log) {
-            console.log(`Combined ${this.calculateGroupsLength(this.groupLoc)} definition groups and ${loadedAddons.length} addons into ${definitionMap.size} definitions!\n`);
+            console.log(`Combined ${this.countGroups(this.groupLoc)} definition groups and ${loadedAddons.length} addons into ${definitionMap.size} definitions!\n`);
         }
 
         let i = 0;
@@ -59,21 +82,21 @@ export class DefinitionCombiner {
         console.log(i, "definitions loaded");
         console.log("abomination present:", definitionMap.has("abomination"));
     }
-    calculateGroupsLength(directory) {
+    countGroups(directory) {
         let total = 0;
         const folder = readdirSync(directory);
         for (const filename of folder) {
             const filepath = join(directory, filename);
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
-                total += this.calculateGroupsLength(filepath);
+                total += this.countGroups(filepath);
             } else if (isGroup(filename)) {
                 total++;
             }
         }
         return total;
     }
-    loadGroupModuleIntoDefinitionMap(groupModule) {
+    loadGroupModuleIntoDefinitionMap(groupModule, moduleId) {
         // TODO: this is required or else some imports
         // (specifically shinySentryTrap) have no value??????
         // ok listen i am not happy about this either,
@@ -83,23 +106,16 @@ export class DefinitionCombiner {
 
         for (const exportKey in exports) {
             const definition = exports[exportKey];
+            definition.ORIGIN_MODULE = moduleId;
 
-            if (definitionMap.has(exportKey)) {
-                warn(`Skipping duplicate definition: ${exportKey} (export key)`);
-            } else {
-                definitionMap.set(exportKey, definition);
-            }
+            setDefinitionGuarded(exportKey, definition, moduleId, "export");
 
             const referenceKey = definition.REFERENCE_KEY;
             if (referenceKey === undefined || exportKey === referenceKey) {
                 continue;
             }
 
-            if (definitionMap.has(referenceKey)) {
-                warn(`Skipping duplicate definition: ${referenceKey} (reference key)`);
-            } else {
-                definitionMap.set(referenceKey, definition);
-            }
+            setDefinitionGuarded(referenceKey, definition, moduleId, "reference");
         }
     }
     async loadGroups(directory, log) {
@@ -107,39 +123,41 @@ export class DefinitionCombiner {
         for (const filename of folder) {
             const filepath = join(directory, filename);
             const isDirectory = statSync(filepath).isDirectory();
-            // If we are fooled and it's a folder, restart it's court
             if (isDirectory) {
                 this.loadGroups(filepath, log);
             }
+
             if (!isGroup(filename)) {
                 continue;
             }
+
             if (Config.verbose_logs && log) {
                 console.log(`Loading group: ${filename}`);
             }
 
             const groupModule = await import(filepath);
-            this.loadGroupModuleIntoDefinitionMap(groupModule);
+            this.loadGroupModuleIntoDefinitionMap(groupModule, filename);
         }
     }
     async loadAddons(directory, logs = true, overrideLoadTextLog = false) {
-        // Take the folder
         const folder = readdirSync(directory);
-        // And check every file in it
         for (const filename of folder) {
-            // Create this file it's own filepath
             const filepath = join(directory, filename);
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
                 await this.loadAddons(filepath, logs, overrideLoadTextLog);
             }
-            // If we found a addon folder with an info, push it. (Can be better descripted)
+
             if (filename.startsWith("addon") && filename.endsWith(".json")) {
-                addonAuthorInfos.push(await import(filepath, { with: { type: "json" } }));
+                const info = await import(filepath, { with: { type: "json" } });
+                addonAuthorInfos.push(info);
+                continue;
             };
+
             if (!isGroup(filename)) {
                 continue;
             }
+
             if (Config.verbose_logs && logs) {
                 console.log(`Loading ${overrideLoadTextLog ? overrideLoadTextLog : "group addon"}: ${filename}`);
             }
@@ -148,7 +166,7 @@ export class DefinitionCombiner {
             // optionally, any number of its own definitions
             // optionally, a default function export
             const entityAddon = await import(filepath);
-            this.loadGroupModuleIntoDefinitionMap(entityAddon);
+            this.loadGroupModuleIntoDefinitionMap(entityAddon, filename);
 
             const entityAddonInit = entityAddon.default;
             if ("function" === typeof entityAddonInit) {

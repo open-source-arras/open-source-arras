@@ -5,8 +5,9 @@ import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
 import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { Config } from "#config";
+import { gameManager } from "#server/game.js";
 
-const spawnPermanentAntiTankMachineGun = (loc, gameManager) => {
+const spawnPermanentAntiTankMachineGun = (loc) => {
     const o = new Entity(loc);
     o.define("antiTankMachineGun");
     o.define({
@@ -63,5 +64,5 @@ tileClass.wall = new Tile({
 tileClass.atmg = new Tile({
     COLOR: "white",
     NAME: "ATMG Tile",
-    INIT: (tile, _, gameManager) => spawnPermanentAntiTankMachineGun(tile.loc, gameManager)
+    INIT: (tile) => spawnPermanentAntiTankMachineGun(tile.loc)
 });

@@ -306,19 +306,12 @@ export class GameServer {
             this.arenaClosed = false;
             this.cannotRespawn = false;
             this.defineRoom();
-            log("New game instance is now running");
-
-            for (let y = 0; y < this.room.setup.length; y++) {
-                for (let x = 0; x < this.room.setup[y].length; x++) {
-                    const tile = this.room.setup[y][x];
-                    tile.entities = [];
-                    tile.init(tile, this.room, this);
-                }
-            };
 
             this.gamemodeManager.redefine(this);
             this.gamemodeManager.request("start");
             this.gameHandler.run();
+
+            log("New game instance is now running");
             return;
         }
 
@@ -396,17 +389,22 @@ export class GameServer {
     }
     defineRoom() {
         this.room = new Room(this.importRoom, this.roomSpeed);
+        for (let y = 0; 0 < this.room.setup.length; y++) {
+            for (let x = 0; 0 < this.room.setup[y].length; x++) {
+                this.room.setup[y][x] = new TileEntity(
+                    this.room.setup[y][x],
+                    { x, y }
+                );
+            }
+        };
     }
-    // Set up the room
     async setRoom() {
-        // Get the room setup(s)
         for (const filename of Config.room_setup) {
-            // ... get the current setup
-            this.currentRoom = await import(`./game/gamemodes/rooms/${filename}.js`);
+            const { default: roomData } = await import(`./game/gamemodes/rooms/${filename}.js`);
+            this.currentRoom = roomData;
             Config.roomHeight = this.currentRoom.length;
             Config.roomWidth = this.currentRoom[0].length;
 
-            // Now we loop for tiles
             for (let y = 0; y < Config.roomHeight; y++) {
                 for (let x = 0; x < Config.roomWidth; x++) {
                     if (this.importedRoom[y] == null) {
@@ -418,39 +416,25 @@ export class GameServer {
             }
         };
 
-        // Set the room
         this.defineRoom();
-
-        // Now lets make the tiles as TileEntity so they can work properly
-        for (const y in this.room.setup) {
-            for (const x in this.room.setup[y]) {
-                const tile = this.room.setup[y][x] = new TileEntity(this.room.setup[y][x], { x, y }, this);
-                // Initialize the tile
-                tile.init(tile, this.room, this);
-            }
-        };
     }
     // Room living loop
     roomLoop() {
-        // Update all the entities
         for (const entity of entities.values()) {
             const tile = this.room.getAt(entity);
             if (tile && !entity.godmode && !entity.bond && !entity.immuneToTiles) {
                 tile.entities.push(entity);
             }
         }
-        // Update all the tiles
+
         for (let y = 0; y < this.room.setup.length; y++) {
             for (let x = 0; x < this.room.setup[y].length; x++) {
                 const tile = this.room.setup[y][x];
                 tile.tick(tile, this.room, this);
-                // We can clean the tile entities now
                 tile.entities = [];
             }
         }
 
-        // If a client doesn't yet know what are we doing, broadcast it to him.
-        // But only once
         if (this.sendTileColorsToClient) {
             this.sendTileColorsToClient = false;
             this.socketManager.broadcastRoom();
@@ -607,8 +591,9 @@ export class GameServer {
         // Set this to true to run the softstart code
         this.start(true);
     }
-
-    reloadDefinitions = () => this.definitionsCombiner.loadDefinitions(false, false);
+    reloadDefinitions() {
+        this.definitionsCombiner.loadDefinitions(false, false);
+    }
 }
 
 export let gameManager;
