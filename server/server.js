@@ -59,15 +59,20 @@ log(`Created on date ${creationDate} at timestamp ${creationTime}`);
 
 // Define the public directory for static files
 const publicRoot = join(currentDirName, "../public/");
-const mimeSet = {
-    js: "application/javascript",
-    json: "application/json",
-    css: "text/css",
-    html: "text/html",
-    md: "text/markdown",
-    png: "image/png",
-    svg: "image/svg+xml"
-};
+const mimeSet = new Map([
+    ["js", "application/javascript"],
+    ["json", "application/json"],
+    ["css", "text/css"],
+    ["html", "text/html"],
+    ["md", "text/markdown"],
+    ["png", "image/png"],
+    ["svg", "image/svg+xml"]
+]);
+function getContentType(extension) {
+    return {
+        "Content-Type": mimeSet.get(extension) ?? mimeSet.get("html")
+    };
+}
 
 const wsServer = WebSocketServer;
 function serveStatic(req, res, pathname) {
@@ -81,13 +86,14 @@ function serveStatic(req, res, pathname) {
             selectedHeader = clientHeaders[i];
         }
     }
+
     if (selectedHeader) {
         let fileToGet = join(publicRoot, req.url);
         if (!existsSync(fileToGet) || !lstatSync(fileToGet).isFile()) {
-            fileToGet = join(publicRoot, `${selectedHeader}/index.html`);
+            fileToGet = join(publicRoot, selectedHeader, "index.html");
         }
         const extension = fileToGet.split(".").pop();
-        res.writeHead(200, { "Content-Type": mimeSet[extension] || "text/html" });
+        res.writeHead(200, getContentType(extension));
         createReadStream(fileToGet).pipe(res);
         return;
     }
@@ -98,7 +104,7 @@ function serveStatic(req, res, pathname) {
         fileToGet = join(publicRoot, "index.html");
     }
     const extension = fileToGet.split(".").pop();
-    res.writeHead(httpCode, { "Content-Type": mimeSet[extension] || "text/html" });
+    res.writeHead(httpCode, getContentType(extension));
     createReadStream(fileToGet).pipe(res);
 }
 
