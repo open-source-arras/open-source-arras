@@ -156,7 +156,7 @@ export class GameServer {
         this.gameHandler = new GameHandler(this);
         this.gameSpeedCheckHandler = new Speedcheckloop(this);
         this.definitionsCombiner = new DefinitionCombiner({
-            groups: join(import.meta.dirname, "../lib/definitions/groups")
+            groups: join(import.meta.dirname, "./lib/definitions/groups")
         });
         initKeyCommands(); // TODO: Add config for disabling this
 
