@@ -63,7 +63,7 @@ export const director = {
 export const flankGuard = makeFlank(basic, 3, "Flank Guard", { extraStats: [g.flankGuard] });
 flankGuard.BODY = { SPEED: 1.125 * base.SPEED };
 flankGuard.UPGRADES_TIER_2 = ["hexaTank", "triAngle", "auto3", "trapGuard", "triTrapper"];
-flankGuard.UPGRADES_TIER_3 = ["tripleTwin", "quadruplex"];
+flankGuard.UPGRADES_TIER_3 = ["tripleTwin"];
 export const machineGun = {
     PARENT: "genericTank",
     LABEL: "Machine Gun",
@@ -164,7 +164,7 @@ export const twin = {
             TYPE: "bullet"
         }
     }, { delayIncrement: 0.5 }),
-    UPGRADES_TIER_2: ["doubleTwin", "tripleShot", "gunner", "hexaTank", "helix"],
+    UPGRADES_TIER_2: ["doubleTwin", "tripleShot", "gunner", "hexaTank"],
     UPGRADES_TIER_3: ["dual", "bulwark", "musket"]
 };
 export const whirlwind = makeWhirlwind({
@@ -374,55 +374,6 @@ export const healer = {
         }
     ],
     UPGRADES_TIER_3: ["medic", "ambulance", "surgeon", "paramedic"]
-};
-export const helix = {
-    PARENT: "genericTank",
-    LABEL: "Helix",
-    DANGER: 6,
-    GUNS: [
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 6,
-                ASPECT: -1.5,
-                Y: -5
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.desmos]),
-                TYPE: ["bullet", { CONTROLLERS: ["snake"] }]
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 6,
-                ASPECT: -1.5,
-                Y: 5
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.desmos]),
-                TYPE: ["bullet", { CONTROLLERS: [["snake", { invert: true }]] }]
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 16.5,
-                WIDTH: 2,
-                ASPECT: -9.25
-            }
-        },
-        ...weaponMirror({
-            POSITION: {
-                LENGTH: 4,
-                WIDTH: 5,
-                ASPECT: -4,
-                X: -9.5,
-                Y: -7,
-                ANGLE: 90
-            }
-        })
-    ],
-    UPGRADES_TIER_3: ["triplex", "quadruplex"]
 };
 export const hexaTank = makeFlank(basic, 6, "Hexa Tank", { extraStats: [g.flankGuard, g.flankGuard], delayIncrement: 0.5, danger: 6 });
 hexaTank.UPGRADES_TIER_3 = ["octoTank", "cyclone", "hexaTrapper", "hexaWhirl"];
@@ -775,7 +726,7 @@ export const tripleShot = {
             }
         }
     ],
-    UPGRADES_TIER_3: ["pentaShot", "spreadshot", "bentHybrid", "bentDouble", "triplet", "triplex"]
+    UPGRADES_TIER_3: ["pentaShot", "spreadshot", "bentHybrid", "bentDouble", "triplet"]
 };
 export const underseer = {
     PARENT: "genericTank",
@@ -2753,71 +2704,6 @@ export const predator = {
     ]
 };
 export const prophet = makeWhirlwind(underseer, { label: "Prophet", satelliteType: "squareSatellite" });
-export const quadruplex = {
-    PARENT: "genericTank",
-    LABEL: "Quadruplex",
-    DANGER: 7,
-    GUNS: [
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 8,
-                ASPECT: -1.5,
-                ANGLE: 45
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.desmos, g.twin, { reload: 2 }]),
-                TYPE: ["bullet", { CONTROLLERS: [["snake", { invert: true, amplitude: 180, yOffset: 50 }]] }]
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 8,
-                ASPECT: -1.5,
-                ANGLE: -135
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.desmos, g.twin, { reload: 2 }]),
-                TYPE: ["bullet", { CONTROLLERS: [["snake", { invert: true, amplitude: 180, yOffset: -50 }]] }]
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 8,
-                ASPECT: -1.5,
-                ANGLE: -45
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.desmos, g.twin, { reload: 2 }]),
-                TYPE: ["bullet", { CONTROLLERS: [["snake", { invert: false, amplitude: 180, yOffset: -50 }]] }]
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 8,
-                ASPECT: -1.5,
-                ANGLE: 135
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.desmos, g.twin, { reload: 2 }]),
-                TYPE: ["bullet", { CONTROLLERS: [["snake", { invert: false, amplitude: 180, yOffset: 50 }]] }]
-            }
-        },
-        ...weaponArray(weaponMirror({
-            POSITION: {
-                LENGTH: 5,
-                WIDTH: 5,
-                ASPECT: -4,
-                X: -5.25,
-                Y: -7,
-                ANGLE: 45
-            }
-        }, { delayIncrement: 0.5 }), 4)
-    ]
-};
 export const ranger = {
     PARENT: "genericTank",
     LABEL: "Ranger",
@@ -3510,68 +3396,6 @@ export const triplet = {
                 TYPE: "bullet"
             }
         }
-    ]
-};
-export const triplex = {
-    PARENT: "genericTank",
-    LABEL: "Triplex",
-    DANGER: 7,
-    GUNS: [
-        {
-            POSITION: {
-                LENGTH: 18,
-                WIDTH: 7,
-                ASPECT: -1.5
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot, { speed: 1.25, maxSpeed: 1.25 }]),
-                TYPE: "bullet"
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 18,
-                WIDTH: 7,
-                ASPECT: -1.5,
-                ANGLE: 45,
-                DELAY: 0.5
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot, g.desmos]),
-                TYPE: ["bullet", { CONTROLLERS: ["snake"] }]
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 18,
-                WIDTH: 7,
-                ASPECT: -1.5,
-                ANGLE: -45,
-                DELAY: 0.5
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot, g.desmos]),
-                TYPE: ["bullet", { CONTROLLERS: [["snake", { invert: true }]] }]
-            }
-        },
-        ...weaponMirror([{
-            POSITION: {
-                LENGTH: 5,
-                WIDTH: 5,
-                ASPECT: -4,
-                X: -4.75,
-                Y: -5,
-                ANGLE: 45
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 15.5,
-                WIDTH: 3,
-                ASPECT: -4,
-                ANGLE: 22.5
-            }
-        }], { delayIncrement: 0.5 })
     ]
 };
 export const twister = {
