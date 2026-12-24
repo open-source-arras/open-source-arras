@@ -1,6 +1,6 @@
 import { combineStats, removeUpgrades, makeAuto, makeBattle, makeBird, makeCap, makeDrive, makeFlank, makeFore, makeGuard, makeGunner, makeOver, makeRadialAuto, makeStorm, makeVortex, weaponArray, weaponMirror, weaponStack } from "#definitions/facilitators.js";
 import { base, statnames } from "#definitions/constants.js";
-import { Config } from "#globals";
+import { Config } from "#config";
 import { makeBomber, makeDope } from "#definitions/facilitators.js";
 import * as g from "#definitions/gunvals.js";
 import * as preset from "#definitions/presets.js";

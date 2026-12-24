@@ -3,7 +3,8 @@
 // Allows you to spam if you have the allowSpam flag in your permissions.
 
 import { PACKETS } from "#lib/fasttalk.js";
-import { Config, Events } from "#globals";
+import { Events } from "#globals";
+import { Config } from "#config";
 
 const recent = {};
 const ratelimit = 3;

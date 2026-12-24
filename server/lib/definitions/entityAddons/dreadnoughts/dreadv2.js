@@ -2,7 +2,7 @@ import { combineStats, dereference, makeAura, makeAuto, makeHat, weaponArray, we
 import { base, smshskl } from "#definitions/constants.js";
 import * as g from "#definitions/gunvals.js";
 import { forcePush } from "#utils";
-import { Config } from "#globals";
+import { Config } from "#config";
 
 // ARMS RACE V2 DREADNOUGHTS BY FROSTBYTE
 

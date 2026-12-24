@@ -2,7 +2,7 @@ import { combineStats, weaponMirror, attachTank, makeAuto, makeRadialAuto, makeB
 import * as g from "#definitions/gunvals.js";
 import * as preset from "#definitions/presets.js";
 import * as turretsARRG from "#definitions/groups/turrets.js";
-import { Config } from "#globals";
+import { Config } from "#config";
 import * as tanks from "#definitions/groups/tanks/main.js";
 import * as armsRace from "#definitions/groups/tanks/armsRace.js";
 import * as retrograde from "#definitions/groups/tanks/retrograde.js";

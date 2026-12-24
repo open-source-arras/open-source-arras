@@ -6,6 +6,7 @@
         "#control/*": ["./control/*"],
         "#definitions/*": ["./server/lib/definitions/*"],
         "#globals": ["./server/loaders/globals.js"],
+        "#config": ["./server/loaders/config.js"],
         "#utils": ["./server/lib/utils.js"],
         "#game/*": ["./server/game/*"],
         "#debug/*": ["./server/game/debug/*"],

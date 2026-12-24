@@ -1,6 +1,7 @@
 import { choose } from "#lib/random.js";
 import { log, remove } from "#utils";
-import { getSpawnableArea, getRandomTeam, Config } from "#globals";
+import { getSpawnableArea, getRandomTeam } from "#globals";
+import { Config } from "#config";
 
 export class ClanWars {
     constructor(gameManager) {
@@ -8,6 +9,7 @@ export class ClanWars {
         this.clans = [];
         this.index = -1;
         this.teamID = 110;
+        // TODO: WHY IS THIS IN CONFIG
         Config.clan_wars_ft = {
             getClans: () => this.clans,
             add: (name, addToPartyList = false) => {

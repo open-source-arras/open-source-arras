@@ -1,4 +1,4 @@
-import { Config } from "#globals";
+import { Config } from "#config";
 import { combineStats, weaponMirror, makeBird } from "#definitions/facilitators.js";
 import * as g from "#definitions/gunvals.js";
 import * as preset from "#definitions/presets.js";

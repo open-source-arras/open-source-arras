@@ -2,7 +2,8 @@ import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "#definitio
 import { base, dfltskl, smshskl, statnames } from "#definitions/constants.js";
 import * as g from "#definitions/gunvals.js";
 import { clamp } from "#utils";
-import { Config, entities } from "#globals";
+import { entities } from "#globals";
+import { Config } from "#config";
 
 // Set the below variable to true to enable the flat ball from arras.io.
 const classic_ball = false;

@@ -1,5 +1,6 @@
 import { gameManager } from "#server/game.js";
-import { Config, ensureIsClass } from "#globals";
+import { ensureIsClass } from "#globals";
+import { Config } from "#config";
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
 

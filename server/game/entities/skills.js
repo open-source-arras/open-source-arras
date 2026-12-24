@@ -1,4 +1,4 @@
-import { Config } from "#globals";
+import { Config } from "#config";
 
 const skcnv = {
     rld: 0,

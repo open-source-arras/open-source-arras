@@ -1,4 +1,5 @@
-import { Config, TEAM_BLUE, Tile, tileClass } from "#globals";
+import { TEAM_BLUE, Tile, tileClass } from "#globals";
+import { Config } from "#config";
 
 tileClass.outBorder = new Tile({
     COLOR: "white",

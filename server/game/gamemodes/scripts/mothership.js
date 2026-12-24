@@ -1,8 +1,9 @@
 import { gameManager } from "#server/game.js";
 import { choose } from "#lib/random.js";
-import { getTeamColor, Config, getTeamName, getWeakestTeam, entities } from "#globals";
+import { getTeamColor, getTeamName, getWeakestTeam, entities } from "#globals";
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
+import { Config } from "#config";
 
 const today = new Date();
 const thanksgiving = (today.getMonth() === 10 && today.getDay() === 4 && today.getDate() >= 22 && today.getDate() <= 28) || Config.force_thanksgiving;

@@ -1,9 +1,10 @@
 import { key } from "#utils";
 import { gameManager } from "#server/game.js";
 import { choose } from "#lib/random.js";
-import { TEAM_ENEMIES, getTeamName, getTeamColor, TEAM_ROOM, Config, isPlayerTeam } from "#globals";
+import { TEAM_ENEMIES, getTeamName, getTeamColor, TEAM_ROOM, isPlayerTeam } from "#globals";
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
+import { Config } from "#config";
 
 export class Domination {
     constructor() {
@@ -55,7 +56,10 @@ export class Domination {
                 }
 
                 let killer = choose(killers);
-                killer = killer ? killer.master.master : { team: TEAM_ROOM, color: Config.mode === "tdm" ? "yellow" : "red" };
+                killer = killer ? killer.master.master : {
+                    team: TEAM_ROOM,
+                    color: Config.mode === "tdm" ? "yellow" : "red"
+                };
 
                 newTeam = killer.team;
                 newColor = getTeamColor(newTeam);

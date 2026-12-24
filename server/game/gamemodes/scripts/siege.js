@@ -1,11 +1,12 @@
 import { gameManager } from "#server/game.js";
 import { randomAngle, chooseN, choose } from "#lib/random.js";
 import { remove, log } from "#utils";
-import { Config, makeHitbox, walls, TEAM_BLUE, TEAM_ENEMIES, getTeamColor, getTeamName, entities } from "#globals";
+import { makeHitbox, walls, TEAM_BLUE, TEAM_ENEMIES, getTeamColor, getTeamName, entities } from "#globals";
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
 import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { MazeGenerator } from "#misc/mazeGenerator.js";
+import { Config } from "#config";
 
 const calculatePoints = (wave) => 5 + wave * 3;
 // Each wave has a certain amount of "points" that it can spend on bosses, calculated above.

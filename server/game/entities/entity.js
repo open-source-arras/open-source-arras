@@ -1,7 +1,7 @@
 import EventEmitter from "events";
 import { combineStats } from "#definitions/facilitators.js";
 import { Gun } from "#entities/gun.js";
-import { bringToLife, chats, definitionIndexMap, Config, defineSplit, definitionMap, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities } from "#globals";
+import { bringToLife, chats, definitionIndexMap, defineSplit, definitionMap, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities } from "#globals";
 import { Vector } from "#entities/vector.js";
 import { buildMockup } from "#misc/mockups.js";
 import { Activation, getRealSizeLazy } from "#entities/subFunctions.js";
@@ -16,6 +16,7 @@ import { TurretEntity } from "#entities/turretEntity.js";
 import { gameManager } from "#server/game.js";
 import { addArticle, clamp, error, getDistance, getJackpot, lerp, remove } from "#utils";
 import { PACKETS } from "#lib/fasttalk.js";
+import { Config } from "#config";
 
 const forceTwiggle = ["autospin", "turnWithSpeed", "spin", "fastspin", "veryfastspin", "withMotion", "smoothWithMotion", "looseWithMotion"];
 const shapeMockups = new Map();

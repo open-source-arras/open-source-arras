@@ -1,4 +1,4 @@
-import { Config } from "#globals";
+import { Config } from "#config";
 
 export const placeholder = {
     UPGRADE_COLOR: "black",

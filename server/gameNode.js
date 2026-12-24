@@ -1,7 +1,10 @@
 import { join } from "path";
 import { readFileSync } from "fs";
-
+import GLOBAL from "#server/loaders/loader.js";
+import { GameServer } from "#server/game.js";
+import { Config } from "#config";
 import dotenv from "#lib/dotenv.js";
+
 try {
     const environment = dotenv(readFileSync(join(import.meta.dirname, "./.env")).toString());
     for (const key in environment) {
@@ -12,10 +15,6 @@ try {
 } catch {
     console.warn("Missing server/.env; using defaults.");
 }
-
-import GLOBAL from "#server/loaders/loader.js";
-import { GameServer } from "#server/game.js";
-import { Config } from "#globals";
 
 const index = process.argv.indexOf("--server");
 const id = index === -1 ? null : process.argv[index + 1];

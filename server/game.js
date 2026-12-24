@@ -12,7 +12,7 @@ import { Editor } from "#network/editor.js";
 import { LagLogger } from "#debug/lagLogger.js";
 import { Speedcheckloop } from "#debug/speedLoop.js";
 import { GameHandler } from "#game/index.js";
-import { Config, entities, grid, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES } from "#globals";
+import { entities, grid, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES } from "#globals";
 import { log, saveToLog } from "#utils";
 import { irandom, pointInUnitCircle } from "#lib/random.js";
 import { TileEntity } from "#misc/tileEntity.js";
@@ -21,6 +21,7 @@ import { NodeClient } from "#game/nodeClient.js";
 import { GamemodeManager } from "#gamemodes/manager.js";
 import { ServerTravelHandler } from "#game/addons/serverTravel.js";
 import { initKeyCommands } from "#game/addons/keyCommands.js";
+import { Config } from "#config";
 
 // Gamemode names
 const getName = (name, data) => {

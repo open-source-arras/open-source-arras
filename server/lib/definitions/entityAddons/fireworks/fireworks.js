@@ -1,5 +1,6 @@
 import { Entity } from "#entities/entity.js";
-import { Config, TEAM_ROOM } from "#globals";
+import { TEAM_ROOM } from "#globals";
+import { Config } from "#config";
 
 const fireworkColors = [["blue", "red"], ["red", "orange"], ["blue", "cyan"], ["purple", "pink"], ["lime", "green"]];
 const fireworkCountMin = 6;

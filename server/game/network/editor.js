@@ -1,7 +1,8 @@
 import { inspect } from "util";
 import { runInNewContext } from "vm";
-import { entities, Config, definitionIndexMap, mockupData, mockupMap, loadAllMockups, definitionMap, clearDefinitions } from "#globals";
+import { entities, definitionIndexMap, mockupData, mockupMap, loadAllMockups, definitionMap, clearDefinitions } from "#globals";
 import { gameManager } from "#server/game.js";
+import { Config } from "#config";
 
 function isLegalName(str) {
     return str.match(/^[$_\p{ID_Start}][$\p{ID_Continue}]*$/u);

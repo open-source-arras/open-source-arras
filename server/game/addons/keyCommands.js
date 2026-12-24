@@ -1,9 +1,10 @@
 import { gameManager } from "#server/game.js";
 import { PACKETS } from "#lib/fasttalk.js";
 import { getDistance, key } from "#utils";
-import { definitionIndexMap, Config, definitionMap, entities, getTeamColor, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "#globals";
+import { definitionIndexMap, definitionMap, entities, getTeamColor, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "#globals";
 import { Entity } from "#entities/entity.js";
 import { createRadialSelector, getRealSizeLazy } from "#entities/subFunctions.js";
+import { Config } from "#config";
 
 const wallTypes = [
     { color: "grey", label: "Wall", alpha: 1, class: "wall" },

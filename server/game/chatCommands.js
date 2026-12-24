@@ -6,13 +6,13 @@ import {
     permissionLevelValue,
     loadAllMockups,
     mockupMap,
-    Config,
     clearDefinitions
 } from "#globals";
 import { gameManager } from "#server/game.js";
 import { PACKETS } from "#lib/fasttalk.js";
 import { log, time, warn } from "#utils";
 import { inspect } from "util";
+import { Config } from "#config";
 
 const prefix = "$";
 

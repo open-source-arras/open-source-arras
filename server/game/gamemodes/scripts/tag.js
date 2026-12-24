@@ -1,5 +1,5 @@
 import { gameManager } from "#server/game.js";
-import { Config } from "#globals";
+import { Config } from "#config";
 
 export class Tag {
     static nextTagBotTeam;

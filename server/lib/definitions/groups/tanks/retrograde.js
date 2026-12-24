@@ -1,7 +1,7 @@
 import { combineStats, makeFlank, makeGuard, makeGunner, weaponArray, weaponMirror, weaponStack } from "#definitions/facilitators.js";
 import { base } from "#definitions/constants.js";
 import * as g from "#definitions/gunvals.js";
-import { Config } from "#globals";
+import { Config } from "#config";
 import * as tanks from "#definitions/groups/tanks/main.js";
 
 // Set the below variable to true to enable OSA-specific fixes and adjustments for Retrograde and certain tank designs.

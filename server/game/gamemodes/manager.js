@@ -10,7 +10,7 @@ import { Labyrinth } from "#gamemodes/scripts/labyrinth.js";
 import { Outbreak } from "#gamemodes/scripts/outbreak.js";
 import { ClanWars } from "#gamemodes/scripts/clan_wars.js";
 import { GroupHandler } from "#gamemodes/scripts/groups.js";
-import { Config } from "#globals";
+import { Config } from "#config";
 import { gameManager } from "#server/game.js";
 
 export class GamemodeManager {

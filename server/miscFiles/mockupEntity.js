@@ -2,7 +2,8 @@ import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { Vector } from "#entities/vector.js";
 import { randomRange } from "#lib/random.js";
 import { rounder } from "#utils";
-import { Config, ensureIsClass, handleBatchUpgradeSplit } from "#globals";
+import { ensureIsClass, handleBatchUpgradeSplit } from "#globals";
+import { Config } from "#config";
 
 class MockupEntityGun {
     constructor(info) {

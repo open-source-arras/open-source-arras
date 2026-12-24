@@ -1,6 +1,6 @@
 import { combineStats, weaponArray, weaponMirror } from "#definitions/facilitators.js";
 import { base } from "#definitions/constants.js";
-import { Config } from "#globals";
+import { Config } from "#config";
 import * as food from "#definitions/groups/food.js";
 import * as generics from "#definitions/groups/generics.js";
 import * as obstacles from "#definitions/groups/obstacles.js";

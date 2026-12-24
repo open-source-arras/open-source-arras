@@ -1,5 +1,6 @@
-import { Config, getTeamColor, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW, Tile, tileClass } from "#globals";
+import { getTeamColor, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW, Tile, tileClass } from "#globals";
 import { Entity } from "#entities/entity.js";
+import { Config } from "#config";
 
 const spawnPermanentBaseProtector = (loc, team) => {
     const o = new Entity(loc);
@@ -11,7 +12,17 @@ const spawnPermanentBaseProtector = (loc, team) => {
 const teamCheck = (tile, team) => {
     for (let i = 0; i < tile.entities.length; i++) {
         const entity = tile.entities[i];
-        if (entity.team !== team && entity.team !== -101 && !entity.ac && (!entity.master.master.ac || entity.ac === false) && !entity.isArenaCloser && (!entity.master.master.isArenaCloser || entity.isArenaCloser === false) && !Config.disable_base_check) {
+        if (entity.team !== team &&
+            entity.team !== -101 &&
+            !entity.ac && (
+            !entity.master.master.ac ||
+            entity.ac === false
+        ) &&
+        !entity.isArenaCloser && (
+            !entity.master.master.isArenaCloser ||
+            entity.isArenaCloser === false
+        ) &&
+        !Config.disable_base_check) {
             entity.kill();
         };
     }

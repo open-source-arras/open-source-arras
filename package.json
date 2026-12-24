@@ -25,6 +25,7 @@
     "#control/*": "./control/*",
     "#definitions/*": "./server/lib/definitions/*",
     "#globals": "./server/loaders/global.js",
+    "#config": "./server/loaders/config.js",
     "#utils": "./server/lib/util.js",
     "#game/*": "./server/game/*",
     "#debug/*": "./server/game/debug/*",

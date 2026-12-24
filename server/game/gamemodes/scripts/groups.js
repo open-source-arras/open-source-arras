@@ -1,5 +1,5 @@
 import { choose } from "#lib/random.js";
-import { Config } from "#globals";
+import { Config } from "#config";
 
 let activeGroups = [];
 const getID = () => {

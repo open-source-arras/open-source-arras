@@ -1,6 +1,7 @@
 import { gameManager } from "#server/game.js";
-import { Config, definitionMap, flatten, setSyncedTimeout } from "#globals";
+import { definitionMap, flatten, setSyncedTimeout } from "#globals";
 import { banMessage } from "#lib/banId.js";
+import { Config } from "#config";
 
 function targets(gameManager, playerIds) {
     if (!Array.isArray(playerIds)) {

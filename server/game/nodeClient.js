@@ -5,7 +5,7 @@ import { randomUUID } from "crypto";
 import { readFileSync } from "fs";
 import { BlockList } from "net";
 import WebSocket from "ws";
-import { Config } from "#globals";
+import { Config } from "#config";
 import packageJson from "../../package.json" with { type: "json" };
 import { join } from "path";
 

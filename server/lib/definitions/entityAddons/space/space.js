@@ -1,4 +1,5 @@
-import { Config, definitionMap, ensureIsClass } from "#globals";
+import { definitionMap, ensureIsClass } from "#globals";
+import { Config } from "#config";
 
 const playableTanks = [];
 

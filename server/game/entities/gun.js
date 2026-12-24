@@ -3,13 +3,14 @@ import { Vector } from "#entities/vector.js";
 import { Color } from "#misc/color.js";
 import { Skill } from "#entities/skills.js";
 import { Entity } from "#entities/entity.js";
-import { Config, definitionMap, ensureIsClass } from "#globals";
+import { definitionMap, ensureIsClass } from "#globals";
 import { getDistance, time } from "#utils";
 import { gauss } from "#lib/random.js";
 import { BulletEntity } from "#entities/bulletEntity.js";
 import { gameManager } from "#server/game.js";
 import { PACKETS } from "#lib/fasttalk.js";
 import { DefinitionCombiner } from "#definitions/combined.js";
+import { Config } from "#config";
 
 export class Gun extends EventEmitter {
     constructor(body, info) {

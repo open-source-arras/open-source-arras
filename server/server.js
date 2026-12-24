@@ -1,5 +1,5 @@
 import { log, rounder, saveToLog, warn } from "#utils";
-import { Config, loadAllMockups, servers } from "#globals";
+import { loadAllMockups, servers } from "#globals";
 import { DefinitionCombiner } from "#definitions/combined.js";
 import { join } from "path";
 import { createReadStream, existsSync, lstatSync, readFileSync } from "fs";
@@ -10,6 +10,7 @@ import { loadRooms, creationDate, creationTime } from "#server/loaders/loader.js
 import { GameServer } from "#server/game.js";
 import { WebSocketServer } from "ws";
 import { startControl, resolveKeysFromEnv, resolvePanelKey } from "#control/index.js";
+import { Config } from "#config";
 
 log("Starting up...");
 

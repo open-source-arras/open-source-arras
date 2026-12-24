@@ -1,6 +1,6 @@
 import { readdirSync } from "fs";
 import { join } from "path";
-import { Config } from "#globals";
+import { Config } from "#config";
 
 export async function loadRooms(log = false) {
     if (Config.verbose_logs && log) {

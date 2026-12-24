@@ -10,7 +10,6 @@ import { buildMockup } from "#misc/mockups.js";
 import { runKeyCommand } from "#game/addons/keyCommands.js";
 import { handleChatCommand } from "#game/chatCommands.js";
 import {
-    Config,
     entities,
     ensureIsClass,
     servers,
@@ -46,6 +45,7 @@ import {
     warn
 } from "#utils";
 import { Speedcheckloop } from "#debug/speedLoop.js";
+import { Config } from "#config";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];

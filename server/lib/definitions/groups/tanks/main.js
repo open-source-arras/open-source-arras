@@ -3,7 +3,7 @@ import { base, smshskl, statnames } from "#definitions/constants.js";
 import * as g from "#definitions/gunvals.js";
 import * as preset from "#definitions/presets.js";
 import * as turrets from "#definitions/groups/turrets.js";
-import { Config } from "#globals";
+import { Config } from "#config";
 import { key } from "#utils";
 
 // Basic Tank
