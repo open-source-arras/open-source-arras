@@ -37,21 +37,24 @@ if (Config.default_dev_token) {
     process.env.DEVELOPER_AUTH_TOKEN ??= crypto.randomBytes(10).toString("hex");
 }
 
-// Load definitions and tile definitions
 if (!webOnly) {
-    await new DefinitionCombiner({
+    const combiner = new DefinitionCombiner({
         groups: join(currentDirName, "./lib/definitions/groups"),
         addonsFolder: join(currentDirName, "./lib/definitions/entityAddons")
-    }).loadDefinitions();
-    await loadRooms(true);
+    });
 
-    // Optionally load all mockups if enabled in configuration
-    if (Config.load_all_mockups) {
-        loadAllMockups();
-    }
+    // No top level async, it is assumed this is fine?
+    // TODO: Investigation, check if this is alright.
+    combiner.loadDefinitions()
+        .then(() => loadRooms(true))
+        .then(() => {
+            if (Config.load_all_mockups) {
+                loadAllMockups();
+            }
+        });
 }
-// Log loader information including creation date and time
-log("Successfully loaded all files.");
+
+log("Successfully loaded all definitions.");
 log(`Created on date ${creationDate} at timestamp ${creationTime}`);
 
 // Define the public directory for static files
@@ -223,21 +226,23 @@ const webPort = parseInt(Config.host.split(":")[1]);
 export function onServerLoaded() {
     loadedServers++;
     // Once all servers are loaded, log the status and routing table
-    if (loadedServers >= servers.length) {
-        saveToLog("Servers up", "All servers booted up.", 0x37F554);
-        if (Config.verbose_logs) {
-            log("Dumping endpoint -> gamemode/region routing table");
-            for (const game of servers) {
-                console.log(`> ${Config.host}/#${game.id} -> ${game.region} | ${game.location} - ${game.gameMode}`);
-            }
-            console.log("\n");
+    if (loadedServers < servers.length) {
+        return;
+    }
+
+    saveToLog("Servers up", "All servers booted up.", 0x37F554);
+    if (Config.verbose_logs) {
+        log("Dumping endpoint -> gamemode/region routing table");
+        for (const game of servers) {
+            console.log(`> ${Config.host}/#${game.id} -> ${game.region} | ${game.location} - ${game.gameMode}`);
         }
-        const serverStartEndTime = performance.now();
-        console.log(`Server loaded in ${rounder(serverStartEndTime, 4)} milliseconds.`);
-        console.log(`[WS] Listening on port ${webPort}`);
-        if (Config.default_dev_token) {
-            console.log(`\nDeveloper auth code: $auth ${process.env.DEVELOPER_AUTH_TOKEN}\n`);
-        }
+        console.log("\n");
+    }
+    const serverStartEndTime = performance.now();
+    console.log(`Server loaded in ${rounder(serverStartEndTime, 4)} milliseconds.`);
+    console.log(`[WS] Listening on port ${webPort}`);
+    if (Config.default_dev_token) {
+        console.log(`\nDeveloper auth code: $auth ${process.env.DEVELOPER_AUTH_TOKEN}\n`);
     }
 };
 
@@ -311,7 +316,7 @@ server.on("upgrade", (req, socket, head) => {
 });
 
 // Set up a loop to periodically call Bun's garbage collector if available
-// TODO: Why the fuck is this?? Is this benchmarked???
+// TODO: Investigation, why is this?? Is this benchmarked???
 const bunLoop = setInterval(() => {
     try {
         Bun.gc(true);
