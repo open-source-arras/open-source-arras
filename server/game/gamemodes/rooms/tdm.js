@@ -5,6 +5,8 @@ const room = Array(Config.roomHeight).fill(() => {
     return Array(Config.roomWidth).fill();
 }).map((x) => x());
 const spacing = 0;
+const roomWidthHalf = Math.floor(Config.roomWidth / 2);
+const roomHeightHalf = Math.floor(Config.roomHeight / 2);
 const locations = [[
     [
         [0 + spacing,  0 + spacing],
@@ -39,35 +41,35 @@ const locations = [[
     ]
 ], [
     [
-        [0 + spacing,  Math.floor(Config.roomWidth / 2) - 1],
-        [1 + spacing,  Math.floor(Config.roomWidth / 2)],
-        [0 + spacing,  Math.floor(Config.roomWidth / 2) + 1]
+        [0 + spacing,  roomWidthHalf - 1],
+        [1 + spacing,  roomWidthHalf],
+        [0 + spacing,  roomWidthHalf + 1]
     ], [
-        [0 + spacing,  Math.floor(Config.roomWidth / 2)]
+        [0 + spacing,  roomWidthHalf]
     ]
 ], [
     [
-        [Math.floor(Config.roomHeight / 2) - 1,  Config.roomWidth - 1 - spacing],
-        [Math.floor(Config.roomHeight / 2),		 Config.roomWidth - 2 - spacing],
-        [Math.floor(Config.roomHeight / 2) + 1,  Config.roomWidth - 1 - spacing]
+        [roomHeightHalf - 1,  Config.roomWidth - 1 - spacing],
+        [roomHeightHalf,      Config.roomWidth - 2 - spacing],
+        [roomHeightHalf + 1,  Config.roomWidth - 1 - spacing]
     ], [
-        [Math.floor(Config.roomHeight / 2),  Config.roomWidth - 1 - spacing]
+        [roomHeightHalf,      Config.roomWidth - 1 - spacing]
     ]
 ], [
     [
-        [Config.roomHeight - 1 - spacing,  Math.floor(Config.roomWidth / 2) - 1],
-        [Config.roomHeight - 2 - spacing,  Math.floor(Config.roomWidth / 2)],
-        [Config.roomHeight - 1 - spacing,  Math.floor(Config.roomWidth / 2) + 1]
+        [Config.roomHeight - 1 - spacing,  roomWidthHalf - 1],
+        [Config.roomHeight - 2 - spacing,  roomWidthHalf],
+        [Config.roomHeight - 1 - spacing,  roomWidthHalf + 1]
     ], [
-        [Config.roomHeight - 1 - spacing,  Math.floor(Config.roomWidth / 2)]
+        [Config.roomHeight - 1 - spacing,  roomWidthHalf]
     ]
 ], [
     [
-        [Math.floor(Config.roomHeight / 2) - 1,  0 + spacing],
-        [Math.floor(Config.roomHeight / 2),  	 1 + spacing],
-        [Math.floor(Config.roomHeight / 2) + 1,  0 + spacing]
+        [roomHeightHalf - 1,  0 + spacing],
+        [roomHeightHalf,  	  1 + spacing],
+        [roomHeightHalf + 1,  0 + spacing]
     ], [
-        [Math.floor(Config.roomHeight / 2),  0 + spacing]
+        [roomHeightHalf,      0 + spacing]
     ]
 ]];
 
