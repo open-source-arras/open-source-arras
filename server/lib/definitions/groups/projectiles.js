@@ -9,7 +9,7 @@ Class.casing = {
     LABEL: "Shell",
     TYPE: "swarm"
 };
-Class.developerBullet = {PARENT: "bullet", SHAPE: [[-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]]};
+Class.developerBullet = {PARENT: "bullet", LABEL: "Rocket", SHAPE: [[-2,-1],[0,-1],[1,0],[0,1],[-2,1]]};
 Class.flare = {
     PARENT: "growBullet",
     LABEL: "Flare",
