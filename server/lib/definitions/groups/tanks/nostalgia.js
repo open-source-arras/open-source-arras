@@ -3,12 +3,10 @@ const { base, smshskl, statnames } = require("../../constants.js");
 const g = require("../../gunvals.js");
 const preset = require("../../presets.js");
 
-
 const placeholder = {
     UPGRADE_COLOR: "black",
     UPGRADE_TOOLTIP: "THIS IS A PLACEHOLDER MOCKUP IT DOES NOT ACTUALLY WORK!!!"
 };
-
 
 // Tier 1 (Level 15)
 Class.desmos = {
@@ -41,6 +39,55 @@ Class.desmos = {
 };
 
 // Tier 2 (Level 30)
+Class.helix = {
+    PARENT: "genericTank",
+    LABEL: "Helix",
+    DANGER: 6,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 6,
+                ASPECT: -1.5,
+                Y: -5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.desmos]),
+                TYPE: ["bullet", {CONTROLLERS: ["snake"]}]
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 6,
+                ASPECT: -1.5,
+                Y: 5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.desmos]),
+                TYPE: ["bullet", {CONTROLLERS: [["snake", {invert: true}]]}]
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 16.5,
+                WIDTH: 2,
+                ASPECT: -9.25
+            }
+        },
+        ...weaponMirror({
+            POSITION: {
+                LENGTH: 4,
+                WIDTH: 5,
+                ASPECT: -4,
+                X: -9.5,
+                Y: -7,
+                ANGLE: 90
+            }
+        })
+    ],
+    UPGRADES_TIER_3: ["triplex", "quadruplex"]
+};
 Class.repeater = {
     PARENT: "genericTank",
     LABEL: "Repeater",
@@ -380,6 +427,71 @@ Class.quadBuilder = {
         }
     ], 4)
 };
+Class.quadruplex = {
+    PARENT: "genericTank",
+    LABEL: "Quadruplex",
+    DANGER: 7,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8,
+                ASPECT: -1.5,
+                ANGLE: 45
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.desmos, g.twin, { reload: 2 }]),
+                TYPE: ["bullet", {CONTROLLERS: [["snake", {invert: true, amplitude: 180, yOffset: 50}]]}]
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8,
+                ASPECT: -1.5,
+                ANGLE: -135
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.desmos, g.twin, { reload: 2 }]),
+                TYPE: ["bullet", {CONTROLLERS: [["snake", {invert: true, amplitude: 180, yOffset: -50}]]}]
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8,
+                ASPECT: -1.5,
+                ANGLE: -45
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.desmos, g.twin, { reload: 2 }]),
+                TYPE: ["bullet", {CONTROLLERS: [["snake", {invert: false, amplitude: 180, yOffset: -50}]]}]
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 20,
+                WIDTH: 8,
+                ASPECT: -1.5,
+                ANGLE: 135
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.desmos, g.twin, { reload: 2 }]),
+                TYPE: ["bullet", {CONTROLLERS: [["snake", {invert: false, amplitude: 180, yOffset: 50}]]}]
+            }
+        },
+        ...weaponArray(weaponMirror({
+            POSITION: {
+                LENGTH: 5,
+                WIDTH: 5,
+                ASPECT: -4,
+                X: -5.25,
+                Y: -7,
+                ANGLE: 45
+            }
+        }, {delayIncrement: 0.5}), 4)
+    ]
+};
 Class.oldRimfire = {
     PARENT: "genericTank",
     LABEL: "Old Rimfire",
@@ -540,6 +652,68 @@ Class.oldSpreadshot = {
     ]
 };
 Class.tornado_old = makeWhirlwind("genericTank", { hat: "circleHat", hatSize: 30, hatLayer: 0, satellites: 1, satelliteSize: 16, satelliteType: "satellite_old", extraStats: [g.pounder, g.destroyer], label: "Tornado", danger: 7 });
+Class.triplex = {
+    PARENT: "genericTank",
+    LABEL: "Triplex",
+    DANGER: 7,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 7,
+                ASPECT: -1.5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot, {speed: 1.25, maxSpeed: 1.25}]),
+                TYPE: "bullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 7,
+                ASPECT: -1.5,
+                ANGLE: 45,
+                DELAY: 0.5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot, g.desmos]),
+                TYPE: ["bullet", {CONTROLLERS: ["snake"]}]
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 7,
+                ASPECT: -1.5,
+                ANGLE: -45,
+                DELAY: 0.5
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.tripleShot, g.desmos]),
+                TYPE: ["bullet", {CONTROLLERS: [["snake", {invert: true}]]}]
+            }
+        },
+        ...weaponMirror([{
+            POSITION: {
+                LENGTH: 5,
+                WIDTH: 5,
+                ASPECT: -4,
+                X: -4.75,
+                Y: -5,
+                ANGLE: 45
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 15.5,
+                WIDTH: 3,
+                ASPECT: -4,
+                ANGLE: 22.5
+            }
+        }], {delayIncrement: 0.5})
+    ]
+};
 Class.typhoon_old = makeWhirlwind("genericTank", { dualLayer: true, hat: "circleHat", hatSize: 28, hatLayer: 0, hat2: "circleHat", hat2Size: 24, hat2Layer: 0, satellites: 6, satelliteType: "satellite_old", label: "Typhoon" });
 Class.vortex_old = makeWhirlwind("genericTank", { enableHat2: true, hat: "pentagonHat_spin", hatSize: 21.5, hatLayer: 0, hat2: "pentagonHat_spin", hat2Size: 21.5, hat2Layer: 0, satellites: 10, satelliteType: "satellite_old", label: "Vortex" });
 
