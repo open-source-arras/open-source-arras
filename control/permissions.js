@@ -4,7 +4,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 export const BOT_ACTIONS = ["reset", "kill", "broadcast", "kick", "ban", "unban", "restart", "restore-ban"];
 export const DEFAULT_TYPE = "player";
-const TYPES_FILE = join(import.meta.dirname, "../types.json");
+const TYPES_FILE = join(import.meta.dirname, "types.json");
 
 // Static list, loaded once. Tests can pass options.types instead of a file.
 function loadTypes(options = {}) {
