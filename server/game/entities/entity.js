@@ -85,17 +85,13 @@ export class Entity extends EventEmitter {
         this.isInGrid = false;
         this.sleeping = false;
         this.removeFromGrid = () => {
-            if (this.isInGrid) {
-                this.isInGrid = false;
-            }
+            this.isInGrid = false;
         };
         this.addToGrid = () => {
             if (!this.collidingBond && this.bond != null) {
                 return;
             }
-            if (!this.isInGrid) {
-                this.isInGrid = true;
-            }
+            this.isInGrid = true;
         };
         this.activation = new Activation(this);
         this.autoOverride = false;

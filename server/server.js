@@ -39,7 +39,7 @@ if (Config.default_dev_token) {
 
 // Load definitions and tile definitions
 if (!webOnly) {
-    new DefinitionCombiner({
+    await new DefinitionCombiner({
         groups: join(currentDirName, "./lib/definitions/groups"),
         addonsFolder: join(currentDirName, "./lib/definitions/entityAddons")
     }).loadDefinitions();
@@ -311,6 +311,7 @@ server.on("upgrade", (req, socket, head) => {
 });
 
 // Set up a loop to periodically call Bun's garbage collector if available
+// TODO: Why the fuck is this?? Is this benchmarked???
 const bunLoop = setInterval(() => {
     try {
         Bun.gc(true);

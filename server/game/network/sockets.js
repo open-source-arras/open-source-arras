@@ -550,92 +550,99 @@ const bossLeaderboard = new Delta(7, (_) => {
     }
     return makeLeaderboardHPList(list);
 });
-const subscribers = [];
-setInterval(() => {
-    minimap.set();
-    const minimapUpdate = minimapAll.update();
-    const minimapAllTeamsUpdate = minimapAllTeams.update();
-    const leaderboardsNow = new Map();
-    let leaderboardUpdate;
-    let minimapTeamUpdates;
-    for (const socket of subscribers) {
-        minimapTeamUpdates = minimapTeams.update(socket.id, socket.player.body ? socket.player.body.team : socket.player.team);
-        if (!socket.status.selectedLeaderboard) {
-            socket.status.selectedLeaderboard = "global";
-        }
-        if (!socket.status.hasSpawned || socket.status.selectedLeaderboard == "stop") {
-            continue;
-        }
-        const sl = socket.status.selectedLeaderboard;
-        const getLeaderboard =
-            sl == "global" ? globalLeaderboard :
-                sl == "default" ? defaultLeaderboard :
-                    sl == "players" ? playerLeaderboard :
-                        sl == "bosses" ? bossLeaderboard :
-                            globalLeaderboard;
-        let leaderboardNow = leaderboardsNow.get(getLeaderboard);
-        if (leaderboardNow === undefined) {
-            leaderboardNow = getLeaderboard.compute(
-                (Config.groups || (Config.mode == "ffa" && !Config.tag)) && socket.player.body ? socket.player.body.id : null
-            );
-            leaderboardsNow.set(getLeaderboard, leaderboardNow);
-        }
-        leaderboardUpdate = getLeaderboard.updateFrom(socket.id, leaderboardNow);
-        const seesAllTeams = socket.status.seesAllTeams || Boolean(socket.player.body?.settings.canSeeInvisible);
-        if (seesAllTeams !== socket.status.seesAllTeamsOnMinimap) {
-            socket.status.seesAllTeamsOnMinimap = seesAllTeams;
-            socket.status.needsNewBroadcast = true;
-        }
-        const team = seesAllTeams ? minimapAllTeamsUpdate : minimapTeamUpdates;
+const leaderboards = new Map([
+    ["global", globalLeaderboard],
+    ["default", defaultLeaderboard],
+    ["players", playerLeaderboard],
+    ["bosses", bossLeaderboard]
+]);
+class DeltaHandler {
+    constructor(socketManager) {
+        this.subscribers = [];
+        this.socketManager = socketManager;
+        setInterval(() => this.updateSubscribers(), 250);
+    }
+    updateSubscribers() {
+        minimap.set();
+        const minimapUpdate = minimapAll.update();
+        const minimapAllTeamsUpdate = minimapAllTeams.update();
+        const leaderboardsNow = new Map();
+        let leaderboardUpdate;
+        let minimapTeamUpdates;
+        for (const socket of this.subscribers) {
+            minimapTeamUpdates = minimapTeams.update(socket.id, socket.player.body ? socket.player.body.team : socket.player.team);
+            if (!socket.status.selectedLeaderboard) {
+                socket.status.selectedLeaderboard = "global";
+            }
+            if (!socket.status.hasSpawned || socket.status.selectedLeaderboard == "stop") {
+                continue;
+            }
+            const sl = socket.status.selectedLeaderboard;
+            const getLeaderboard = leaderboards.get(sl) ?? globalLeaderboard;
+            let leaderboardNow = leaderboardsNow.get(getLeaderboard);
+            if (leaderboardNow === undefined) {
+                leaderboardNow = getLeaderboard.compute(
+                    (Config.groups || (Config.mode == "ffa" && !Config.tag)) && socket.player.body ? socket.player.body.id : null
+                );
+                leaderboardsNow.set(getLeaderboard, leaderboardNow);
+            }
+            leaderboardUpdate = getLeaderboard.updateFrom(socket.id, leaderboardNow);
+            const seesAllTeams = socket.status.seesAllTeams || Boolean(socket.player.body?.settings.canSeeInvisible);
+            if (seesAllTeams !== socket.status.seesAllTeamsOnMinimap) {
+                socket.status.seesAllTeamsOnMinimap = seesAllTeams;
+                socket.status.needsNewBroadcast = true;
+            }
+            const team = seesAllTeams ? minimapAllTeamsUpdate : minimapTeamUpdates;
 
-        if (gameManager.gameHandler.active) {
-            for (const e of leaderboardNow) {
-                this.sendMockup(e.data[1], socket);
+            if (gameManager.gameHandler.active) {
+                for (const e of leaderboardNow) {
+                    this.sendMockup(e.data[1], socket);
+                }
+            }
+
+            if (socket.status.needsNewBroadcast) {
+                socket.talk(PACKETS.RESET_MINIMAP);
+                socket.talk(PACKETS.RESET_LEADERBOARD);
+                socket.talk(
+                    PACKETS.BROADCAST,
+                    ...minimapUpdate.reset,
+                    ...(team ? team.reset : [0, 0]),
+                    ...(socket.anon ? [0, 0] : leaderboardUpdate.reset)
+                );
+                socket.status.needsNewBroadcast = false;
+            } else {
+                socket.talk(
+                    PACKETS.BROADCAST,
+                    ...minimapUpdate.update,
+                    ...(team ? team.update : [0, 0]),
+                    ...(socket.anon ? [0, 0] : leaderboardUpdate.update)
+                );
+            }
+            if (socket.status.forceNewBroadcast) {
+                socket.talk(PACKETS.RESET_MINIMAP);
+                socket.talk(PACKETS.RESET_LEADERBOARD);
+                socket.status.needsNewBroadcast = true;
             }
         }
-
-        if (socket.status.needsNewBroadcast) {
-            socket.talk(PACKETS.RESET_MINIMAP);
-            socket.talk(PACKETS.RESET_LEADERBOARD);
-            socket.talk(
-                PACKETS.BROADCAST,
-                ...minimapUpdate.reset,
-                ...(team ? team.reset : [0, 0]),
-                ...(socket.anon ? [0, 0] : leaderboardUpdate.reset)
-            );
-            socket.status.needsNewBroadcast = false;
-        } else {
-            socket.talk(
-                PACKETS.BROADCAST,
-                ...minimapUpdate.update,
-                ...(team ? team.update : [0, 0]),
-                ...(socket.anon ? [0, 0] : leaderboardUpdate.update)
-            );
-        }
-        if (socket.status.forceNewBroadcast) {
-            socket.talk(PACKETS.RESET_MINIMAP);
-            socket.talk(PACKETS.RESET_LEADERBOARD);
-            socket.status.needsNewBroadcast = true;
+        minimap.mark();
+        const time = performance.now();
+        for (const socket of this.clients) {
+            if (socket.status.deathTime && Config.death_screen_timeout >= 0 && time - socket.status.deathTime > Config.death_screen_timeout) {
+                socket.status.deathTime = 0;
+                socket.kick("Socket closed due to AFK timeout.", "Socket closed due to AFK timeout.");
+            }
+            if (time - socket.status.lastHeartbeat > Config.max_heartbeat_interval) {
+                socket.kick("Lost heartbeat.");
+            }
         }
     }
-    minimap.mark();
-    const time = performance.now();
-    for (const socket of this.clients) {
-        if (socket.status.deathTime && Config.death_screen_timeout >= 0 && time - socket.status.deathTime > Config.death_screen_timeout) {
-            socket.status.deathTime = 0;
-            socket.kick("Socket closed due to AFK timeout.", "Socket closed due to AFK timeout.");
-        }
-        if (time - socket.status.lastHeartbeat > Config.max_heartbeat_interval) {
-            socket.kick("Lost heartbeat.");
-        }
+    subscribe(socket) {
+        this.subscribers.push(socket);
     }
-}, 250);
-const broadcast = {
-    add: (socket) => subscribers.push(socket),
-    remove: (socket) => {
-        const i = subscribers.indexOf(socket);
+    unsubscribe(socket) {
+        const i = this.subscribers.indexOf(socket);
         if (i !== -1) {
-            remove(subscribers, i);
+            remove(this.subscribers, i);
         }
     }
 };
@@ -670,6 +677,7 @@ export class SocketManager {
         this.disconnections = [];
         this.playersReceived = [];
         this.bans = [];
+        this.deltahandler = new DeltaHandler(this);
     };
     broadcast(message) {
         for (let i = 0; i < this.clients.length; i++) {
@@ -697,7 +705,7 @@ export class SocketManager {
                 image ?? false
             );
         }
-    };
+    }
     ban(socket, reason, banId = newBanId("moderator")) {
         const time = Date.now();
         warn(`${reason || "No reason given."} Temporarily banning.`);
@@ -3147,12 +3155,6 @@ export class SocketManager {
         gameManager.views.push(o);
         return o;
     }
-
-    deltaHandler = {
-        subscribe: (socket) => broadcast.add(socket),
-        unsubscribe: (socket) => broadcast.remove(socket)
-    };
-
     sendToServer(socket, server, destNodeId) {
         if (!socket.player?.body || socket.status.transferred) {
             return;
