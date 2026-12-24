@@ -372,7 +372,7 @@ const commands = [
                             socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "This command is only available on sandbox.");
                             return;
                         }
-                        gameManager.room.settings.sandbox.do_not_change_arena_size = false;
+                        gameManager.room.frozenSize = false;
                     } else {
                         if (!args[0] || !args[1]) {
                             socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Invalid arguments.");
@@ -380,7 +380,7 @@ const commands = [
                         }
                         if (args[0] % 2 === 0 && args[1] % 2 === 0) {
                             if (Config.sandbox) {
-                                gameManager.room.settings.sandbox.do_not_change_arena_size = true;
+                                gameManager.room.frozenSize = true;
                             }
                             gameManager.updateBounds(args[0] * 30, args[1] * 30);
                         } else {

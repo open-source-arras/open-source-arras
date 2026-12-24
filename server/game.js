@@ -14,7 +14,6 @@ import { Speedcheckloop } from "#debug/speedLoop.js";
 import { GameHandler } from "#game/index.js";
 import { entities, grid, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES } from "#globals";
 import { log, saveToLog } from "#utils";
-import { irandom, pointInUnitCircle } from "#lib/random.js";
 import { TileEntity } from "#misc/tileEntity.js";
 import { Entity } from "#entities/entity.js";
 import { NodeClient } from "#game/nodeClient.js";
@@ -22,6 +21,7 @@ import { GamemodeManager } from "#gamemodes/manager.js";
 import { ServerTravelHandler } from "#game/addons/serverTravel.js";
 import { initKeyCommands } from "#game/addons/keyCommands.js";
 import { Config } from "#config";
+import { Room } from "#server/room.js";
 
 // Gamemode names
 const getName = (name, data) => {
@@ -171,6 +171,8 @@ export class GameServer {
             };
         }
 
+        gameManager = this;
+
         // Don't forget to bind our manager!
         this.gamemodeManager = new GamemodeManager(this);
 
@@ -187,7 +189,7 @@ export class GameServer {
         this.startServer();
     }
     // Get the game info
-    getInfo(includegameManager = false) {
+    getInfo(includeGameManager = false) {
         return {
             ip: this.host,
             port: this.port,
@@ -200,7 +202,7 @@ export class GameServer {
             region: this.region,
             location: this.location,
             gameMode: this.name,
-            gameManager: includegameManager ? this : false
+            gameManager: includeGameManager ? this : false
         };
     }
     // Create a new web server class to handle incoming requests
@@ -299,90 +301,13 @@ export class GameServer {
         if (this.nodeClient) {
             this.nodeClient.refreshPerms();
         }
-        // Are we starting for the first time?
-        if (!softStart) {
-            let overrideRoom = true;
-            // Get gamemode
-            for (const gamemode of this.gamemode) {
-                const mode = await import(`./game/gamemodes/config/${gamemode}.js`);
-                for (const key in mode) {
-                    if (key === "do_not_override_room") {
-                        overrideRoom = mode[key];
-                    } else if (key !== "room_setup") {
-                        Config[key] = mode[key];
-                    } else if (!overrideRoom) {
-                        Config.room_setup = mode[key];
-                    } else {
-                        Config[key].push(...mode[key]);
-                    }
-                }
-            };
-            // Re-sync the cached speed values, since the gamemode config may have overridden them (issue #54)
-            this.roomSpeed = Config.game_speed;
-            this.runSpeed = Config.run_speed;
 
-            // Update the server gamemode name
-            this.name = this.gamemode.map((x) => getName(x, Config) || (x[0].toUpperCase() + x.slice(1))).join(" ");
-
-            this.showConsoleLoggings = false; // We do not like duplicate messages that uses console.log();
-
-            // Get the definitions before we can initalize the rest.
-            this.definitionsCombiner.loadDefinitions(false);
-
-            // Get the tile definitions
-            await this.loaderGlobal?.loadRooms(false);
-
-            // Also load all mockups if needed.
-            if (Config.load_all_mockups) {
-                loadAllMockups(false);
-            }
-
-            // Now we can show everything whatever it shows.
-            this.showConsoleLoggings = true;
-
-            // Initalize the room
-            this.setRoom();
-
-            setTimeout(() => {
-                // Set the gamemode manager
-                this.gamemodeManager.redefine(this);
-                // Wake it up
-                this.gamemodeManager.request("start");
-            }, 200);
-
-            // Check if we have a server travel properties.
-            if (Config.server_travel) {
-                if (!Config.server_travel_properties) {
-                    console.warn(`${this.name} Config.server_travel_properties is not set up! Please set the properties for the server travel system to work.\nProcess terminated.`);
-                    process.exit(1);
-                }
-                this.serverTravelHandler = [];
-                for (let i = 0; i < Config.server_travel.length; i++) {
-                    const instance = Config.server_travel[i];
-                    this.serverTravelHandler[i] = new ServerTravelHandler(instance, instance.portal_properties.spawn_chance, instance.portal_properties.color);
-                    setInterval(() => {
-                        let y = 1;
-                        if (Config.server_travel_properties.portals) {
-                            y = Config.server_travel_properties.portals;
-                        }
-                        for (let o = 0; o < y; o++) {
-                            this.serverTravelHandler[i].spawnRandom();
-                        }
-                    }, Config.server_travel_properties.loop_interval);
-                }
-            }
-        }
-        // If not, then...
         if (softStart) {
-            // Reset 2 stats so we can respawn.
             this.arenaClosed = false;
             this.cannotRespawn = false;
-            // Redefine the room
             this.defineRoom();
-            // Log that we are running again
             log("New game instance is now running");
 
-            // Init every tile
             for (let y = 0; y < this.room.setup.length; y++) {
                 for (let x = 0; x < this.room.setup[y].length; x++) {
                     const tile = this.room.setup[y][x];
@@ -391,109 +316,86 @@ export class GameServer {
                 }
             };
 
-
-            // Set the gamemode manager again.
             this.gamemodeManager.redefine(this);
-            // Wake up gamemode manager
             this.gamemodeManager.request("start");
+            this.gameHandler.run();
+            return;
         }
 
-        // Run the server
+        let overrideRoom = true;
+        for (const gamemode of this.gamemode) {
+            const mode = await import(`./game/gamemodes/config/${gamemode}.js`);
+            for (const key in mode) {
+                if (key === "do_not_override_room") {
+                    overrideRoom = mode[key];
+                } else if (key !== "room_setup") {
+                    Config[key] = mode[key];
+                } else if (!overrideRoom) {
+                    Config.room_setup = mode[key];
+                } else {
+                    Config[key].push(...mode[key]);
+                }
+            }
+        };
+        // Re-sync the cached speed values, since the gamemode config may have overridden them (issue #54)
+        this.roomSpeed = Config.game_speed;
+        this.runSpeed = Config.run_speed;
+
+        // Update the server gamemode name
+        this.name = this.gamemode.map((x) => getName(x, Config) || (x[0].toUpperCase() + x.slice(1))).join(" ");
+
+        this.showConsoleLoggings = false; // We do not like duplicate messages that uses console.log();
+
+        // Get the definitions before we can initalize the rest.
+        this.definitionsCombiner.loadDefinitions(false);
+
+        // Get the tile definitions
+        await this.loaderGlobal?.loadRooms(false);
+
+        // Also load all mockups if needed.
+        if (Config.load_all_mockups) {
+            loadAllMockups(false);
+        }
+
+        // Now we can show everything whatever it shows.
+        this.showConsoleLoggings = true;
+
+        // Initalize the room
+        await this.setRoom();
+
+        setTimeout(() => {
+            // Set the gamemode manager
+            this.gamemodeManager.redefine(this);
+            // Wake it up
+            this.gamemodeManager.request("start");
+        }, 200);
+
+        // Check if we have a server travel properties.
+        if (Config.server_travel) {
+            if (!Config.server_travel_properties) {
+                console.warn(`${this.name} Config.server_travel_properties is not set up! Please set the properties for the server travel system to work.\nProcess terminated.`);
+                process.exit(1);
+            }
+            this.serverTravelHandler = [];
+            for (let i = 0; i < Config.server_travel.length; i++) {
+                const instance = Config.server_travel[i];
+                this.serverTravelHandler[i] = new ServerTravelHandler(instance, instance.portal_properties.spawn_chance, instance.portal_properties.color);
+                setInterval(() => {
+                    let y = 1;
+                    if (Config.server_travel_properties.portals) {
+                        y = Config.server_travel_properties.portals;
+                    }
+                    for (let o = 0; o < y; o++) {
+                        this.serverTravelHandler[i].spawnRandom();
+                    }
+                }, Config.server_travel_properties.loop_interval);
+            }
+        }
+
         this.gameHandler.run();
     }
-    // Define the room itself
     defineRoom() {
-        this.room = {
-            lastCycle: undefined,
-            cycleSpeed: 1000 / this.roomSpeed / 30,
-            partyHash: Number(((Math.random() * 1000000 | 0) + 1000000).toString().replace("0.", "")),
-            setup: this.importedRoom,
-            roomxgrid: this.importedRoom[0].length,
-            roomygrid: this.importedRoom.length,
-            xgrid: this.importedRoom[0].length,
-            ygrid: this.importedRoom.length,
-            spawnableDefault: [],
-            center: {},
-            spawnable: {},
-            settings: {
-                sandbox: {
-                    do_not_change_arena_size: false
-                }
-            }
-        };
-        if (!this.wallGrid) {
-            this.room.wallGrid = {
-                xgrid: Config.sandbox ? 10 : 15,
-                ygrid: Config.sandbox ? 10 : 15,
-                width: Config.sandbox ? 600 : 900,
-                height: Config.sandbox ? 600 : 900,
-                getGrid: (location) => {
-                    const x = Math.floor((location.x + this.room.wallGrid.width / 2) * this.room.wallGrid.xgrid / this.room.wallGrid.width);
-                    const y = Math.floor((location.y + this.room.wallGrid.height / 2) * this.room.wallGrid.ygrid / this.room.wallGrid.height);
-                    return {
-                        x: (x + .5) / this.room.wallGrid.xgrid * this.room.wallGrid.width - this.room.wallGrid.width / 2,
-                        y: (y + .5) / this.room.wallGrid.ygrid * this.room.wallGrid.height - this.room.wallGrid.height / 2,
-                        id: x * this.room.wallGrid.xgrid + y
-                    };
-                }
-            };
-        }
-
-        // Set properties.
-        // TODO: dont monkey patch this in like a dumbass, USE A CLASS
-        this.setRoomProperties();
-
-        // And a bunch of functions to it
-
-        // Are we in the room?
-        this.room.isInRoom = (location) => {
-            return location.x >= -this.room.width / 2 && location.x <= this.room.width / 2 && location.y >= -this.room.height / 2 && location.y <= this.room.height / 2;
-        };
-
-        // Are we near the circle?
-        this.room.near = (position, radius) => {
-            const point = pointInUnitCircle();
-            return {
-                x: Math.round(position.x + radius * point.x),
-                y: Math.round(position.y + radius * point.y)
-            };
-        };
-
-        // Get a random position in the room
-        this.room.random = () => {
-            return {
-                x: irandom(this.room.width) - this.room.width / 2,
-                y: irandom(this.room.height) - this.room.height / 2
-            };
-        };
-
-        // Get a tile in the room
-        this.room.getAt = (location) => {
-            try {
-                if (!this.room.isInRoom(location)) {
-                    return null;
-                }
-                const a = Math.floor((location.y + this.room.height / 2) / this.room.tileWidth);
-                const b = Math.floor((location.x + this.room.width / 2) / this.room.tileHeight);
-                return this.room.setup[a][b];
-            } catch {
-                return undefined;
-            }
-        };
-
-        // Tile locator
-        this.room.isAt = (location) => {
-            if (!this.room.isInRoom(location)) {
-                return false;
-            }
-            const x = Math.floor((location.x + this.room.width / 2) * this.room.xgrid / this.room.width);
-            const y = Math.floor((location.y + this.room.height / 2) * this.room.ygrid / this.room.height);
-            return {
-                x: (x + .5) / this.room.xgrid * this.room.width - this.room.width / 2,
-                y: (y + .5) / this.room.ygrid * this.room.height - this.room.height / 2,
-                id: x * this.room.xgrid + y
-            };
-        };
+        this.room = new Room(this.importRoom, this.roomSpeed);
     }
     // Set up the room
     async setRoom() {
@@ -646,6 +548,10 @@ export class GameServer {
     }
     // For sandbox mainly
     updateBounds(width, height) {
+        if (gameManager.room.frozenSize) {
+            return;
+        }
+
         // Get room size
         const widthSize = parseInt(width);
         const heightSize = parseInt(height);

@@ -16,7 +16,7 @@ export class Sandbox {
             this.ygrid -= 20;
             changed = true;
         }
-        if (changed && !gameManager.room.settings.sandbox.do_not_change_arena_size) {
+        if (changed) {
             gameManager.updateBounds(this.xgrid * 30, this.ygrid * 30);
         }
     }
