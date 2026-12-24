@@ -752,6 +752,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         config.graphical.curvyTraps = optChecked("optCurvyTraps");
         config.game.autoLevelUp = optChecked("autoLevelUp");
         config.game.centeredMinimap = localStorage.getItem("optSelfCenteredMinimapChecked") === "true";
+        config.game.centeredTree = localStorage.getItem("optSelfCenteredTreeChecked") === "true";
         config.game.dmcaMode = localStorage.getItem("optDmcaModeChecked") === "true";
         config.game.keyboardDisplay = localStorage.getItem("optKeyboardDisplayChecked") === "true";
         config.game.healthPercentages = localStorage.getItem("optHealthPercentChecked") === "true";
@@ -2800,6 +2801,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     global.scrollX = global.scrollY = global.fixedScrollX = global.fixedScrollY = -1;
     global.scrollVelocityY = global.scrollVelocityX = 0;
     let lastGuiType = null;
+    let lastCenteredTree = null;
     let classTreeDrag = {
         isDragging: false,
         startX: 0,
@@ -2909,20 +2911,25 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     global.searchTankByName = searchTankByName;
 
     function drawUpgradeTree(spacing, alcoveSize) {
-        if (lastGuiType != gui.type || global.generateTankTree) {
+        if (lastGuiType != gui.type || lastCenteredTree != config.game.centeredTree || global.generateTankTree) {
             try {
-                let m = util.requestEntityImage(gui.type),
-                    rootName = m.rerootUpgradeTree,
-                    rootIndex = [];
-                for (let name of rootName) {
-                    let mockup = global.mockups.find(i => i && i.className === name);
-                    let ind = name == undefined || !mockup ? -1 : mockup.index;
-                    rootIndex.push(ind);
-                }
-                if (!rootIndex.includes(-1)) {
-                    generateTankTree(rootIndex);
+                if (config.game.centeredTree) {
+                    generateTankTree([gui.type]);
+                } else {
+                    let m = util.requestEntityImage(gui.type),
+                        rootName = m.rerootUpgradeTree,
+                        rootIndex = [];
+                    for (let name of rootName) {
+                        let mockup = global.mockups.find(i => i && i.className === name);
+                        let ind = name == undefined || !mockup ? -1 : mockup.index;
+                        rootIndex.push(ind);
+                    }
+                    if (!rootIndex.includes(-1)) {
+                        generateTankTree(rootIndex);
+                    }
                 }
                 lastGuiType = gui.type;
+                lastCenteredTree = config.game.centeredTree;
                 global.generateTankTree = false;
                 // Clear search when tree regenerates
                 global.searchQuery = ""; // Use global

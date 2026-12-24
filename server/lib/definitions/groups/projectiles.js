@@ -13,7 +13,11 @@ export const casing = {
     LABEL: "Shell",
     TYPE: "swarm"
 };
-export const developerBullet = { PARENT: "bullet", SHAPE: [[-1, -1], [1, -1], [2, 0], [1, 1], [-1, 1]] };
+export const developerBullet = {
+    PARENT: "bullet",
+    LABEL: "Rocket",
+    SHAPE: [[-2, -1], [0, -1], [1, 0], [0, 1], [-2, 1]]
+};
 export const flare = {
     PARENT: "growBullet",
     LABEL: "Flare",
