@@ -1,10 +1,9 @@
 import { readdirSync, statSync } from "fs";
-import path, { join } from "path";
+import { isAbsolute, join } from "path";
 import { addonAuthorInfos, definitionIndexMap, definitionMap, Events, loadedAddons, ensureIsClass } from "#globals";
 import { rounder } from "#utils";
 import { Config } from "#config";
 import { warn } from "console";
-import { url } from "inspector";
 import { pathToFileURL } from "url";
 
 function isGroup(filename) {
@@ -125,7 +124,7 @@ export class DefinitionCombiner {
         const folder = readdirSync(directory);
         for (const filename of folder) {
             const filepath = join(directory, filename);
-            const realpath = path.isAbsolute(filepath) && process.platform === "win32" ? pathToFileURL(filepath).href : filepath;
+            const realpath = isAbsolute(filepath) && process.platform === "win32" ? pathToFileURL(filepath).href : filepath;
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
                 this.loadGroups(filepath, log);
@@ -147,7 +146,7 @@ export class DefinitionCombiner {
         const folder = readdirSync(directory);
         for (const filename of folder) {
             const filepath = join(directory, filename);
-            const realpath = path.isAbsolute(filepath) && process.platform === "win32" ? pathToFileURL(filepath).href : filepath;
+            const realpath = isAbsolute(filepath) && process.platform === "win32" ? pathToFileURL(filepath).href : filepath;
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
                 await this.loadAddons(filepath, logs, overrideLoadTextLog);
