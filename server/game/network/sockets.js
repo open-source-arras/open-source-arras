@@ -1526,9 +1526,9 @@ export class SocketManager {
                         return;
                     }
                     takeControl(player, body, boss, "visitor");
-                }/* else {
+                } else {
                     player.body.sendMessage("There are no special tanks in this mode that you can control.");
-                }*/
+                }
             } break;
             case PACKETS.PLAYER_CHAT: {
                 if (player.body == null) {
