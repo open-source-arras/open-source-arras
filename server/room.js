@@ -1,5 +1,7 @@
 import { Config } from "#config";
 import { irandom, pointInUnitCircle } from "#lib/random.js";
+import { TileEntity } from "#misc/tileEntity.js";
+import { error } from "#utils";
 
 class RoomCenter {
     constructor(room) {
@@ -43,8 +45,6 @@ export class Room {
         this.cycleSpeed = 1000 / roomSpeed / 30;
         this.partyHash = Number(((Math.random() * 1000000 | 0) + 1000000).toString().replace("0.", ""));
         this.setup = setup;
-        this.roomxgrid = setup[0].length;
-        this.roomygrid = setup.length;
         this.xgrid = setup[0].length;
         this.ygrid = setup.length;
         this.spawnableDefault = [];
@@ -52,6 +52,20 @@ export class Room {
         this.frozenSize = false;
         this.center = new RoomCenter(this);
         this.wallGrid = new WallGrid();
+
+        for (let y = 0; 0 < this.ygrid; y++) {
+            if (setup[y].length !== this.xgrid) {
+                error("room must be RECTANGLE. YOUR ROOM IS NOT THAT.");
+                throw new RangeError(`Top row has length ${this.xgrid}, row i=${y} has length ${setup[y].length}`);
+            }
+
+            for (let x = 0; 0 < this.xgrid; x++) {
+                setup[y][x] = new TileEntity(
+                    setup[y][x],
+                    { x, y }
+                );
+            }
+        };
     };
     get tileWidth() {
         return Config.map_tile_width;

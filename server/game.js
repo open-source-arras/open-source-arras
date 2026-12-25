@@ -14,7 +14,6 @@ import { Speedcheckloop } from "#debug/speedLoop.js";
 import { GameHandler } from "#game/index.js";
 import { entities, grid, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES } from "#globals";
 import { log, saveToLog } from "#utils";
-import { TileEntity } from "#misc/tileEntity.js";
 import { Entity } from "#entities/entity.js";
 import { NodeClient } from "#game/nodeClient.js";
 import { GamemodeManager } from "#gamemodes/manager.js";
@@ -144,7 +143,7 @@ export class GameServer {
         this.views = [];
         this.minimap = [];
         this.walls = [];
-        this.room = {};
+        this.room = null;
         this.arenaClosed = false;
         this.importedRoom = [];
         this.importRoom = [];
@@ -156,7 +155,8 @@ export class GameServer {
         this.gameHandler = new GameHandler(this);
         this.gameSpeedCheckHandler = new Speedcheckloop(this);
         this.definitionsCombiner = new DefinitionCombiner({
-            groups: join(import.meta.dirname, "./lib/definitions/groups")
+            groups: join(import.meta.dirname, "./lib/definitions/groups"),
+            addonsFolder: join(import.meta.dirname, "./lib/definitions/entityAddons")
         });
         initKeyCommands(); // TODO: Add config for disabling this
 
@@ -330,40 +330,24 @@ export class GameServer {
                 }
             }
         };
-        // Re-sync the cached speed values, since the gamemode config may have overridden them (issue #54)
         this.roomSpeed = Config.game_speed;
         this.runSpeed = Config.run_speed;
 
-        // Update the server gamemode name
-        this.name = this.gamemode.map((x) => getName(x, Config) || (x[0].toUpperCase() + x.slice(1))).join(" ");
+        this.name = this.gamemode.map((x) => {
+            const uppercased = x[0].toUpperCase() + x.slice(1);
+            return getName(x, Config) || uppercased;
+        }).join(" ");
 
-        this.showConsoleLoggings = false; // We do not like duplicate messages that uses console.log();
-
-        // Get the definitions before we can initalize the rest.
-        this.definitionsCombiner.loadDefinitions(false);
-
-        // Get the tile definitions
-        await this.loaderGlobal?.loadRooms(false);
-
-        // Also load all mockups if needed.
+        await this.definitionsCombiner.loadDefinitions(false);
         if (Config.load_all_mockups) {
             loadAllMockups(false);
         }
 
-        // Now we can show everything whatever it shows.
-        this.showConsoleLoggings = true;
-
-        // Initalize the room
         await this.setRoom();
 
-        setTimeout(() => {
-            // Set the gamemode manager
-            this.gamemodeManager.redefine(this);
-            // Wake it up
-            this.gamemodeManager.request("start");
-        }, 200);
+        this.gamemodeManager.redefine(this);
+        this.gamemodeManager.request("start");
 
-        // Check if we have a server travel properties.
         if (Config.server_travel) {
             if (!Config.server_travel_properties) {
                 console.warn(`${this.name} Config.server_travel_properties is not set up! Please set the properties for the server travel system to work.\nProcess terminated.`);
@@ -389,14 +373,6 @@ export class GameServer {
     }
     defineRoom() {
         this.room = new Room(this.importRoom, this.roomSpeed);
-        for (let y = 0; 0 < this.room.setup.length; y++) {
-            for (let x = 0; 0 < this.room.setup[y].length; x++) {
-                this.room.setup[y][x] = new TileEntity(
-                    this.room.setup[y][x],
-                    { x, y }
-                );
-            }
-        };
     }
     async setRoom() {
         for (const filename of Config.room_setup) {

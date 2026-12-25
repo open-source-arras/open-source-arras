@@ -1,6 +1,5 @@
 import { join } from "path";
 import { readFileSync } from "fs";
-import GLOBAL from "#server/loaders/loader.js";
 import { GameServer } from "#server/game.js";
 import { Config } from "#config";
 import dotenv from "#lib/dotenv.js";
@@ -40,6 +39,5 @@ new GameServer(
     server.private,
     null,
     false,
-    GLOBAL,
     { standalone: true }
 );
