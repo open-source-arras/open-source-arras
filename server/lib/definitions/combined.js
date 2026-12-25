@@ -1,9 +1,11 @@
 import { readdirSync, statSync } from "fs";
-import { join } from "path";
+import path, { join } from "path";
 import { addonAuthorInfos, definitionIndexMap, definitionMap, Events, loadedAddons, ensureIsClass } from "#globals";
 import { rounder } from "#utils";
 import { Config } from "#config";
 import { warn } from "console";
+import { url } from "inspector";
+import { pathToFileURL } from "url";
 
 function isGroup(filename) {
     return filename.endsWith(".js");
@@ -123,6 +125,7 @@ export class DefinitionCombiner {
         const folder = readdirSync(directory);
         for (const filename of folder) {
             const filepath = join(directory, filename);
+            const realpath = path.isAbsolute(filepath) && process.platform === "win32" ? pathToFileURL(filepath).href : filepath;
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
                 this.loadGroups(filepath, log);
@@ -136,7 +139,7 @@ export class DefinitionCombiner {
                 console.log(`Loading group: ${filename}`);
             }
 
-            const groupModule = await import(filepath);
+            const groupModule = await import(realpath);
             this.loadGroupModuleIntoDefinitionMap(groupModule, filename);
         }
     }
@@ -144,13 +147,14 @@ export class DefinitionCombiner {
         const folder = readdirSync(directory);
         for (const filename of folder) {
             const filepath = join(directory, filename);
+            const realpath = path.isAbsolute(filepath) && process.platform === "win32" ? pathToFileURL(filepath).href : filepath;
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
                 await this.loadAddons(filepath, logs, overrideLoadTextLog);
             }
 
             if (filename.startsWith("addon") && filename.endsWith(".json")) {
-                const info = await import(filepath, { with: { type: "json" } });
+                const info = await import(realpath, { with: { type: "json" } });
                 addonAuthorInfos.push(info);
                 continue;
             };
@@ -166,7 +170,7 @@ export class DefinitionCombiner {
             // An entity addon has 2 things:
             // optionally, any number of its own definitions
             // optionally, a default function export
-            const entityAddon = await import(filepath);
+            const entityAddon = await import(realpath);
             this.loadGroupModuleIntoDefinitionMap(entityAddon, filename);
 
             const entityAddonInit = entityAddon.default;
