@@ -596,7 +596,7 @@ class DeltaHandler {
 
             if (gameManager.gameHandler.active) {
                 for (const e of leaderboardNow) {
-                    this.sendMockup(e.data[1], socket);
+                    this.socketManager.sendMockup(e.data[1], socket);
                 }
             }
 
@@ -626,7 +626,7 @@ class DeltaHandler {
         }
         minimap.mark();
         const time = performance.now();
-        for (const socket of this.clients) {
+        for (const socket of this.socketManager.clients) {
             if (socket.status.deathTime && Config.death_screen_timeout >= 0 && time - socket.status.deathTime > Config.death_screen_timeout) {
                 socket.status.deathTime = 0;
                 socket.kick("Socket closed due to AFK timeout.", "Socket closed due to AFK timeout.");
