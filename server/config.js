@@ -24,7 +24,7 @@ export const control = {
 };
 export const servers = [
     {
-        host: "localhost:8080",
+        host: "localhost:3001",
 
         id: "la",
         region: "Local",
@@ -57,7 +57,7 @@ export const servers = [
         }
     },
     {
-        host: "localhost:3001",
+        host: "localhost:3002",
 
         id: "lb",
         region: "Local",
@@ -76,7 +76,7 @@ export const servers = [
         }
     },
     {
-        host: "localhost:3002",
+        host: "localhost:3003",
 
         id: "lc",
         region: "Local",
@@ -98,7 +98,7 @@ export const servers = [
             },
             server_travel: [
                 {
-                    ip: "localhost:3000", // destination server host
+                    ip: "localhost:3001", // destination server host
                     portal_properties: {
                         spawn_chance: 3, // chance for a portal to spawn somewhere in the map each loop iteration (higher = lower chances, lower = higher chance)
                         color: "blue"
@@ -108,7 +108,7 @@ export const servers = [
         }
     },
     {
-        host: "localhost:3003",
+        host: "localhost:3004",
 
         id: "ld",
         region: "Local",
@@ -127,7 +127,7 @@ export const servers = [
         }
     },
     {
-        host: "localhost:3004",
+        host: "localhost:3005",
 
         id: "le",
         region: "Local",
@@ -147,7 +147,7 @@ export const servers = [
         }
     },
     {
-        host: "localhost:3101",
+        host: "localhost:3006",
 
         id: "lpa",
         region: "Local",
