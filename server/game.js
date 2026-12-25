@@ -1,5 +1,4 @@
 import { DefinitionCombiner } from "#definitions/combined.js";
-import { onServerLoaded } from "#server/server.js";
 
 import { workerData } from "worker_threads";
 
@@ -21,6 +20,7 @@ import { ServerTravelHandler } from "#game/addons/serverTravel.js";
 import { initKeyCommands } from "#game/addons/keyCommands.js";
 import { Config } from "#config";
 import { Room } from "#server/room.js";
+import { onServerLoaded } from "#server/onServerLoaded.js";
 
 // Gamemode names
 const getName = (name, data) => {

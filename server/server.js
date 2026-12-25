@@ -1,4 +1,4 @@
-import { log, rounder, saveToLog, warn } from "#utils";
+import { log, warn } from "#utils";
 import { loadAllMockups, gameServers } from "#globals";
 import { DefinitionCombiner } from "#definitions/combined.js";
 import { join } from "path";
@@ -11,6 +11,7 @@ import { GameServer } from "#server/game.js";
 import { WebSocketServer } from "ws";
 import { startControl, resolveKeysFromEnv, resolvePanelKey } from "#control/index.js";
 import { Config } from "#config";
+import { onServerLoaded, webPort } from "#server/onServerLoaded.js";
 
 log("Starting up...");
 
@@ -225,32 +226,6 @@ function loadGameServer(host, gamemode, region, location, webProperties, propert
         }, 10);
     }
 }
-
-// Server Loaded Callback
-let loadedServers = 0;
-const webPort = parseInt(Config.host.split(":")[1]);
-export function onServerLoaded() {
-    loadedServers++;
-    // Once all servers are loaded, log the status and routing table
-    if (loadedServers < gameServers.length) {
-        return;
-    }
-
-    saveToLog("Servers up", "All servers booted up.", 0x37F554);
-    if (Config.verbose_logs) {
-        log("Dumping endpoint -> gamemode/region routing table");
-        for (const game of gameServers) {
-            console.log(`> ${Config.host}/#${game.id} -> ${game.region} | ${game.location} - ${game.gameMode}`);
-        }
-        console.log("\n");
-    }
-    const serverStartEndTime = performance.now();
-    console.log(`Server loaded in ${rounder(serverStartEndTime, 4)} milliseconds.`);
-    console.log(`[WS] Listening on port ${webPort}`);
-    if (Config.default_dev_token) {
-        console.log(`\nDeveloper auth code: $auth ${process.env.DEVELOPER_AUTH_TOKEN}\n`);
-    }
-};
 
 httpServer.listen(webPort, () => {
     if (webOnly) {
