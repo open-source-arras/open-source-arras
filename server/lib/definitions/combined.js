@@ -12,20 +12,12 @@ function isGroup(filename) {
 
 function setDefinitionGuarded(key, definition, moduleId, keyType) {
     const alreadyLoaded = definitionMap.get(key);
-    if (!alreadyLoaded) {
-        definitionMap.set(key, definition);
+    if (alreadyLoaded) {
+        warn(`Skipping duplicate definition: ${key} (${keyType} key) (original: ${alreadyLoaded.ORIGIN_MODULE}, duplicate: ${moduleId})`);
         return;
     }
 
-    warn(`Skipping duplicate definition: ${key} (${keyType} key)`);
-    if (!Config.verbose_logs) {
-        return;
-    }
-
-    console.log(
-        `Already loaded from group: ${alreadyLoaded.ORIGIN_MODULE}`,
-        `\nTried to load from group: ${moduleId}`
-    );
+    definitionMap.set(key, definition);
 }
 
 export class DefinitionCombiner {

@@ -179,8 +179,10 @@ export class GameServer {
         // Link up to control. Game runs fine without it.
         this.nodeClient = null;
         try {
-            this.nodeClient = new NodeClient(this);
-            this.nodeClient.connect();
+            if (Config.remote_control_server) {
+                this.nodeClient = new NodeClient(this);
+                this.nodeClient.connect();
+            }
         } catch (err) {
             console.warn(`Control link failed, continuing standalone: ${err && err.message}`);
         }

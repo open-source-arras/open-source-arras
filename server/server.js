@@ -232,7 +232,9 @@ httpServer.listen(webPort, () => {
         console.warn("The built-in webserver is intended for development and split-setup testing only. For production, serve the static files with nginx or a similar reverse proxy and forward the dynamic routes to control.");
         return;
     }
-    startControlServer();
+    if (Config.remote_control_server) {
+        startControlServer();
+    }
     Config.servers.forEach((server) => {
         loadGameServer(
             server.host,
