@@ -12,7 +12,7 @@ import { handleChatCommand } from "#game/chatCommands.js";
 import {
     entities,
     ensureIsClass,
-    servers,
+    gameServers,
     getTeamColor,
     teamNames,
     chats,
@@ -975,8 +975,8 @@ export class SocketManager {
             this.clients[0].talk(PACKETS.SERVER_MESSAGE, 8_000, `You have inherited the sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
         }
         if (!gameManager.parentPort) {
-            for (let i = 0; i < servers.length; i++) {
-                const server = servers[i];
+            for (let i = 0; i < gameServers.length; i++) {
+                const server = gameServers[i];
                 if (server.gameManager) {
                     server.players--;
                 }
@@ -3369,8 +3369,8 @@ export class SocketManager {
         this.clients.push(socket);
 
         if (!gameManager.parentPort) {
-            for (let i = 0; i < servers.length; i++) {
-                const server = servers[i];
+            for (let i = 0; i < gameServers.length; i++) {
+                const server = gameServers[i];
                 if (server.gameManager) {
                     server.players++;
                 }

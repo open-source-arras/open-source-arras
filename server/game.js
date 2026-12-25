@@ -12,7 +12,7 @@ import { Editor } from "#network/editor.js";
 import { LagLogger } from "#debug/lagLogger.js";
 import { Speedcheckloop } from "#debug/speedLoop.js";
 import { GameHandler } from "#game/index.js";
-import { entities, grid, loadAllMockups, servers, targetableEntities, TEAM_ENEMIES } from "#globals";
+import { entities, grid, loadAllMockups, gameServers, targetableEntities, TEAM_ENEMIES } from "#globals";
 import { log, saveToLog } from "#utils";
 import { Entity } from "#entities/entity.js";
 import { NodeClient } from "#game/nodeClient.js";
@@ -267,13 +267,13 @@ export class GameServer {
             // Start the server
             this.start();
             // Send the info to the main server so the client can get the info. (in a expensive way)
-            for (let i = 0; i < servers.length; i++) {
-                const server = servers[i];
+            for (let i = 0; i < gameServers.length; i++) {
+                const server = gameServers[i];
                 if (server.loadedViaMainServer) {
-                    servers[i] = this.getInfo(true);
+                    gameServers[i] = this.getInfo(true);
                 }
             }
-            console.log(servers.length == 1 ? `Your game server (${this.name}) has successfully started. Listening on port ${this.port}` : `Game server #${this.webProperties.id} (${this.name}) successfully started via main server. Listening on port ${this.port}`);
+            console.log(gameServers.length == 1 ? `Your game server (${this.name}) has successfully started. Listening on port ${this.port}` : `Game server #${this.webProperties.id} (${this.name}) successfully started via main server. Listening on port ${this.port}`);
             onServerLoaded();
             return;
         };

@@ -1,5 +1,5 @@
 import { log, rounder, saveToLog, warn } from "#utils";
-import { loadAllMockups, servers } from "#globals";
+import { loadAllMockups, gameServers } from "#globals";
 import { DefinitionCombiner } from "#definitions/combined.js";
 import { join } from "path";
 import { createReadStream, existsSync, lstatSync, readFileSync } from "fs";
@@ -116,7 +116,7 @@ if (Config.allow_ACAO) {
 let launchedOnMainServer = false;
 
 // Create an HTTP server to handle both API and static file requests
-const server = createServer(async (req, res) => {
+const httpServer = createServer(async (req, res) => {
     let pathname = req.url.split("?")[0];
     // Decode percent-escapes (skin filenames contain spaces / non-ASCII).
     try {
@@ -130,7 +130,7 @@ const server = createServer(async (req, res) => {
     const serversIP = [];
 
     // Set CORS headers if enabled in the configuration or allow only the children servers.
-    for (const server of servers) {
+    for (const server of gameServers) {
         if (server.ip !== Config.host && server.ip) {
             const http = server.ip.startsWith("localhost") ? `http://${server.ip}` : `https://${server.ip}`;
             serversIP.push(http);
@@ -147,8 +147,8 @@ const server = createServer(async (req, res) => {
         case "/portalPermission": {
             const sserver = [];
             if (Config.allow_server_travel && launchedOnMainServer) {
-                for (let i = 0; i < servers.length; i++) {
-                    const server = servers[i];
+                for (let i = 0; i < gameServers.length; i++) {
+                    const server = gameServers[i];
                     if (server.gameManager) {
                         sserver.push(server);
                     }
@@ -176,8 +176,8 @@ const server = createServer(async (req, res) => {
 function loadGameServer(host, gamemode, region, location, webProperties, properties, isFeatured, isHidden, isPrivate) {
     // Determine the new server index and initialize an empty object in the global servers array
     if (host !== Config.host) {
-        const index = servers.length;
-        servers.push({});
+        const index = gameServers.length;
+        gameServers.push({});
 
         // Create a new worker thread to load the game server asynchronously
         const worker = new Worker("./server/serverLoader.js", {
@@ -201,11 +201,11 @@ function loadGameServer(host, gamemode, region, location, webProperties, propert
             switch (flag) {
                 case false:
                     // Initial load: store server details
-                    servers[index] = message.shift();
+                    gameServers[index] = message.shift();
                     break;
                 case true:
                     // Update: change the server's player count
-                    servers[index].players = message.shift();
+                    gameServers[index].players = message.shift();
                     break;
                 case "doneLoading":
                     // Once loading is complete, trigger the server loaded callback
@@ -214,7 +214,7 @@ function loadGameServer(host, gamemode, region, location, webProperties, propert
             }
         });
     } else {
-        servers.push({ loadedViaMainServer: true });
+        gameServers.push({ loadedViaMainServer: true });
         setTimeout(() => { // Space it a little out.
             if (launchedOnMainServer) {
                 console.warn("Only one server can be loaded via through the main server!\nProcess terminated.");
@@ -232,14 +232,14 @@ const webPort = parseInt(Config.host.split(":")[1]);
 export function onServerLoaded() {
     loadedServers++;
     // Once all servers are loaded, log the status and routing table
-    if (loadedServers < servers.length) {
+    if (loadedServers < gameServers.length) {
         return;
     }
 
     saveToLog("Servers up", "All servers booted up.", 0x37F554);
     if (Config.verbose_logs) {
         log("Dumping endpoint -> gamemode/region routing table");
-        for (const game of servers) {
+        for (const game of gameServers) {
             console.log(`> ${Config.host}/#${game.id} -> ${game.region} | ${game.location} - ${game.gameMode}`);
         }
         console.log("\n");
@@ -252,15 +252,13 @@ export function onServerLoaded() {
     }
 };
 
-// Start the HTTP Server & Load Game Servers
-server.listen(webPort, () => {
+httpServer.listen(webPort, () => {
     if (webOnly) {
         console.warn("The built-in webserver is intended for development and split-setup testing only. For production, serve the static files with nginx or a similar reverse proxy and forward the dynamic routes to control.");
         return;
     }
     startControlServer();
     Config.servers.forEach((server) => {
-        // Load all of the servers.
         loadGameServer(
             server.host,
             server.gamemode,
@@ -274,10 +272,11 @@ server.listen(webPort, () => {
         );
     });
 });
+
 // Idle listener does not pin the process, live connections still do.
 // The web-only role has nothing else keeping it alive, so it stays referenced.
 if (!webOnly) {
-    server.unref();
+    httpServer.unref();
 }
 
 async function startControlServer() {
@@ -302,15 +301,15 @@ async function startControlServer() {
 }
 
 // Upgrade HTTP connections to WebSocket connections if applicable
-server.on("upgrade", (req, socket, head) => {
+httpServer.on("upgrade", (req, socket, head) => {
     if (webOnly) {
         socket.destroy();
         return;
     }
     wsServer.handleUpgrade(req, socket, head, (ws) => {
         if (launchedOnMainServer) {
-            for (let i = 0; i < servers.length; i++) {
-                const server = servers[i];
+            for (let i = 0; i < gameServers.length; i++) {
+                const server = gameServers[i];
                 if (server.gameManager) {
                     server.gameManager.socketManager.connect(ws, req);
                 }
