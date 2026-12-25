@@ -1481,54 +1481,60 @@ export class SocketManager {
                         body.sendMessage("There are no motherships available that are on your team or not already controlled by a player.");
                         return;
                     }
+
                     takeControl(player, body, mothership, "mothership");
+
                     if (Config.mothership_time_limit == 0) {
                         return;
                     }
+
                     if (Config.mothership_time_limit <= 10_000) {
                         if (player.body == null) {
                             return;
                         }
                         player.body.sendMessage(`You only have ${Math.floor(Config.mothership_time_limit / 1000)} second${Math.floor(Config.mothership_time_limit / 1000) == 1 ? "" : "s"} in control of the mothership!`);
-                        setTimeout(() => {
-                            if (player.body == null) {
-                                return;
-                            }
-                            player.body.sendMessage("You have lost control of the mothership.");
-                            body.giveUp(player, body.isDominator ? "" : undefined);
-                        }, Config.mothership_time_limit);
                     } else {
                         setTimeout(() => {
                             if (player.body == null) {
                                 return;
                             }
                             player.body.sendMessage("You only have 10 seconds left in control of the mothership!");
-                            setTimeout(() => {
-                                if (player.body == null) {
-                                    return;
-                                }
-                                player.body.sendMessage("You have lost control of the mothership.");
-                                body.giveUp(player, body.isDominator ? "" : undefined);
-                            }, 10_000);
                         }, Config.mothership_time_limit - 10_000);
                     }
-                } else if (Config.domination) {
+
+                    setTimeout(() => {
+                        if (player.body == null) {
+                            return;
+                        }
+                        player.body.sendMessage("You have lost control of the mothership.");
+                        body.giveUp(player, body.isDominator ? "" : undefined);
+                    }, Math.min(Config.mothership_time_limit, 10_000));
+                    return;
+                }
+
+                if (Config.domination) {
                     const dominator = ent.find((entry) => entry.isDominator && entry.team === body.team && !entry.underControl);
                     if (!dominator) {
                         body.sendMessage("There are no dominators available that are on your team or not already controlled by a player.");
                         return;
                     }
+
                     takeControl(player, body, dominator, "dominator", true);
-                } else if (Config.boss_control) {
+                    return;
+                }
+
+                if (Config.boss_control) {
                     const boss = ent.find((entry) => entry.isBoss && !entry.underControl);
                     if (!boss) {
                         body.sendMessage("There are no visitors available that are not already controlled by a player.");
                         return;
                     }
+
                     takeControl(player, body, boss, "visitor");
-                } else {
-                    player.body.sendMessage("There are no special tanks in this mode that you can control.");
+                    return;
                 }
+
+                player.body.sendMessage("There are no special tanks in this mode that you can control.");
             } break;
             case PACKETS.PLAYER_CHAT: {
                 if (player.body == null) {
