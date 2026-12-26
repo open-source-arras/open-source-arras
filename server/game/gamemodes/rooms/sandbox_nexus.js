@@ -1,15 +1,16 @@
-const {
-    normal: ____,
-    nexus_portal_tile: prtl,
-    wall: WALL,
-    greyWall: grey,
-    atmg,
-    base1: base,
-    baseprotected1: prot,
-    nexusKillTile: X__X
-} = tileClass;
+import { normal, wall } from "#tiles/default.js";
+import { greyWall, nexus_portal_tile, nexusKillTile } from "#tiles/nexus.js";
+import { base1, baseprotected1 } from "#tiles/teams.js";
 
-module.exports = [
+const ____ = normal;
+const prtl = nexus_portal_tile;
+const WALL = wall;
+const grey = greyWall;
+const base = base1;
+const prot = baseprotected1;
+const X__X = nexusKillTile;
+
+export default [
     [____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____],
     [____, WALL, WALL, WALL, WALL, WALL, WALL, WALL, ____, ____, ____, ____, ____, WALL, WALL, WALL, WALL, WALL, WALL, WALL, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____],
     [____, WALL, ____, ____, ____, ____, ____, WALL, ____, ____, ____, ____, ____, WALL, ____, ____, ____, ____, ____, WALL, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____, ____],

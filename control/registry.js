@@ -1,22 +1,22 @@
 // Live state: which nodes exist and who plays on them. Hub owns timers
 // and calls sweep().
-let { normalizeName } = require("./protocol.js");
+import { normalizeName } from "./protocol.js";
 
-function createRegistry(options = {}) {
-    let now = options.now || (() => Date.now());
-    let staleMs = options.staleMs || 15_000;
-    let downMs = options.downMs || 60_000;
-    let rowTtlMs = options.rowTtlMs || 90_000;
+function playerKey(nodeId, playerId) {
+    return `${nodeId}:${playerId}`;
+}
 
-    let nodes = new Map();
-    let players = new Map();
-
-    function playerKey(nodeId, playerId) {
-        return nodeId + ":" + playerId;
+export class Registry {
+    constructor(options = {}) {
+        this.now = options.now || (() => Date.now());
+        this.staleMs = options.staleMs || 15_000;
+        this.downMs = options.downMs || 60_000;
+        this.rowTtlMs = options.rowTtlMs || 90_000;
+        this.nodes = new Map();
+        this.players = new Map();
     }
-
-    function hello(nodeId, info = {}, osaVersion = null) {
-        let node = nodes.get(nodeId) || { nodeId };
+    hello(nodeId, info = {}, osaVersion = null) {
+        const node = this.nodes.get(nodeId) || { nodeId };
         node.info = {
             region: info.region || "",
             serverhost: info.serverhost || "",
@@ -28,59 +28,69 @@ function createRegistry(options = {}) {
             host: (info.host || "").toString().slice(0, 128),
             port: typeof info.port === "number" ? info.port : 0,
             displayName: (info.displayName || "Unknown").toString().slice(0, 64),
-            featured: !!info.featured,
-            unlisted: !!info.unlisted,
-            private: !!info.private,
-            hidden: !!info.hidden
+            featured: Boolean(info.featured),
+            unlisted: Boolean(info.unlisted),
+            private: Boolean(info.private),
+            hidden: Boolean(info.hidden)
         };
         node.osaVersion = osaVersion;
-        node.lastSeen = now();
-        nodes.set(nodeId, node);
+        node.lastSeen = this.now();
+        this.nodes.set(nodeId, node);
         return node;
     }
-
-    function heartbeat(nodeId, data = {}) {
-        let node = nodes.get(nodeId);
-        if (!node) return null;
+    heartbeat(nodeId, data = {}) {
+        const node = this.nodes.get(nodeId);
+        if (!node) {
+            return null;
+        }
         node.players = typeof data.players === "number" ? data.players : (node.players || 0);
         node.maxPlayers = typeof data.maxPlayers === "number" ? data.maxPlayers : (node.maxPlayers || 0);
-        if (Array.isArray(data.gameMode)) node.info.gamemode = data.gameMode;
+        if (Array.isArray(data.gameMode)) {
+            node.info.gamemode = data.gameMode;
+        }
         // The display name is only set once the room starts, so it rides
         // the heartbeat instead of going stale from the early hello.
         if (typeof data.displayName === "string" && data.displayName) {
             node.info.displayName = data.displayName.slice(0, 64);
         }
-        if (typeof data.startedAt === "number") node.startedAt = data.startedAt;
-        node.lastSeen = now();
+        if (typeof data.startedAt === "number") {
+            node.startedAt = data.startedAt;
+        }
+        node.lastSeen = this.now();
         return node;
     }
-
-    function touch(nodeId) {
-        let node = nodes.get(nodeId);
-        if (node) node.lastSeen = now();
-    }
-
-    function statusOf(node) {
-        let age = now() - (node.lastSeen || 0);
-        if (age > downMs) return "down";
-        if (age > staleMs) return "stale";
-        return "online";
-    }
-
-    function dropNodePlayers(nodeId) {
-        for (let key of players.keys()) {
-            if (key.startsWith(nodeId + ":")) players.delete(key);
+    touch(nodeId) {
+        const node = this.nodes.get(nodeId);
+        if (node) {
+            node.lastSeen = this.now();
         }
     }
-
-    function removeNode(nodeId) {
-        dropNodePlayers(nodeId);
-        return nodes.delete(nodeId);
+    statusOf(node) {
+        const age = this.now() - (node.lastSeen || 0);
+        if (age > this.downMs) {
+            return "down";
+        }
+        if (age > this.staleMs) {
+            return "stale";
+        }
+        return "online";
     }
-
-    function playerJoin(nodeId, player = {}) {
-        if (!nodes.has(nodeId) || player.playerId === undefined) return null;
-        let row = {
+    dropNodePlayers(nodeId) {
+        for (const key of this.players.keys()) {
+            if (key.startsWith(`${nodeId}:`)) {
+                this.players.delete(key);
+            }
+        }
+    }
+    removeNode(nodeId) {
+        this.dropNodePlayers(nodeId);
+        return this.nodes.delete(nodeId);
+    }
+    playerJoin(nodeId, player = {}) {
+        if (!this.nodes.has(nodeId) || player.playerId === undefined) {
+            return null;
+        }
+        const row = {
             nodeId,
             playerId: player.playerId,
             name: (player.name || "").toString().slice(0, 40),
@@ -91,35 +101,34 @@ function createRegistry(options = {}) {
             score: typeof player.score === "number" ? player.score : 0,
             // For ip bans. Not included in client list output.
             ip: (player.ip || "").toString().slice(0, 64) || null,
-            ts: now()
+            ts: this.now()
         };
-        players.set(playerKey(nodeId, player.playerId), row);
+        this.players.set(playerKey(nodeId, player.playerId), row);
         return row;
     }
-
-    function playerLeave(nodeId, playerId) {
-        return players.delete(playerKey(nodeId, playerId));
+    playerLeave(nodeId, playerId) {
+        return this.players.delete(playerKey(nodeId, playerId));
     }
-
-    function playerBatch(nodeId, list = []) {
-        if (!nodes.has(nodeId)) return 0;
+    playerBatch(nodeId, list = []) {
+        if (!this.nodes.has(nodeId)) {
+            return 0;
+        }
         let count = 0;
-        for (let player of list) {
+        for (const player of list) {
             if (player && player.playerId !== undefined) {
-                playerJoin(nodeId, player);
+                this.playerJoin(nodeId, player);
                 count++;
             }
         }
         return count;
     }
-
     // Mark stale nodes, drop down ones with their players.
-    function sweep() {
-        let changed = { stale: [], down: [] };
-        for (let [nodeId, node] of nodes) {
-            let status = statusOf(node);
+    sweep() {
+        const changed = { stale: [], down: [] };
+        for (const [nodeId, node] of this.nodes) {
+            const status = this.statusOf(node);
             if (status === "down") {
-                removeNode(nodeId);
+                this.removeNode(nodeId);
                 changed.down.push(nodeId);
             } else if (status === "stale" && !node.wasStale) {
                 node.wasStale = true;
@@ -128,26 +137,27 @@ function createRegistry(options = {}) {
                 node.wasStale = false;
             }
         }
-        for (let [key, row] of players) {
-            if (now() - row.ts > rowTtlMs) players.delete(key);
+        for (const [key, row] of this.players) {
+            if (this.now() - row.ts > this.rowTtlMs) {
+                this.players.delete(key);
+            }
         }
         return changed;
     }
-
-    function getNode(nodeId) {
-        return nodes.get(nodeId) || null;
+    getNode(nodeId) {
+        return this.nodes.get(nodeId) || null;
     }
-
-    function nodeIds() {
-        return [...nodes.keys()];
+    nodeIds() {
+        return [...this.nodes.keys()];
     }
-
-    function snapshot() {
-        let ts = now();
-        let nodeRows = [];
-        for (let node of nodes.values()) {
-            let status = statusOf(node);
-            if (status === "down") continue;
+    snapshot() {
+        const ts = this.now();
+        const nodeRows = [];
+        for (const node of this.nodes.values()) {
+            const status = this.statusOf(node);
+            if (status === "down") {
+                continue;
+            }
             nodeRows.push({
                 nodeId: node.nodeId,
                 region: node.info.region,
@@ -169,22 +179,6 @@ function createRegistry(options = {}) {
                 hidden: node.info.hidden
             });
         }
-        return { ts, nodes: nodeRows, players: [...players.values()] };
+        return { ts, nodes: nodeRows, players: [...this.players.values()] };
     }
-
-    return {
-        hello,
-        heartbeat,
-        touch,
-        removeNode,
-        playerJoin,
-        playerLeave,
-        playerBatch,
-        sweep,
-        getNode,
-        nodeIds,
-        snapshot
-    };
 }
-
-module.exports = { createRegistry };

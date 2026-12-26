@@ -1,3 +1,8 @@
+import { gameManager } from "#server/game.js";
+import { PACKETS } from "#lib/fasttalk.js";
+import { definitionMap } from "#globals";
+import { Config } from "#config";
+
 const MIN_SCORE = 750_000;
 
 const NORMAL_MODES = new Set([
@@ -7,17 +12,23 @@ const NORMAL_MODES = new Set([
 
 function formatRemaining(ms) {
     let seconds = Math.max(1, Math.ceil(ms / 1000));
-    let minutes = Math.floor(seconds / 60);
+    const minutes = Math.floor(seconds / 60);
     seconds %= 60;
-    let parts = [];
-    if (minutes > 0) parts.push(minutes + " minute" + (minutes === 1 ? "" : "s"));
-    if (seconds > 0 || minutes === 0) parts.push(seconds + " second" + (seconds === 1 ? "" : "s"));
+    const parts = [];
+    if (minutes > 0) {
+        parts.push(`${minutes} minute${minutes === 1 ? "" : "s"}`);
+    }
+    if (seconds > 0 || minutes === 0) {
+        parts.push(`${seconds} second${seconds === 1 ? "" : "s"}`);
+    }
     return parts.join(" and ");
 }
 
-function saveScore(socket) {
-    let body = socket && socket.player && socket.player.body;
-    if (!body || body.isDead()) return;
+export function saveScore(socket) {
+    const body = socket && socket.player && socket.player.body;
+    if (!body || body.isDead()) {
+        return;
+    }
 
     socket.talk(PACKETS.SERVER_MESSAGE, 15_000, [
         "Announcement:",
@@ -26,14 +37,14 @@ function saveScore(socket) {
         "- Register your codes immediately using the Discord bot to prevent expiry."
     ].join("\n"));
 
-    let game = global.gameManager;
-    let modes = game.gamemode || [];
+    const game = gameManager;
+    const modes = game.gamemode || [];
     if (Config.sandbox || Config.growth || Config.arms_race || modes.length === 0 || !modes.every((mode) => NORMAL_MODES.has(mode))) {
         socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "You cannot save your score in this mode.");
         return;
     }
 
-    let score = Math.floor(body.skill.score);
+    const score = Math.floor(body.skill.score);
     if (!Number.isFinite(score) || score < MIN_SCORE) {
         socket.talk(PACKETS.SERVER_MESSAGE, 8_000, "Your score is not high enough to be saved. The minimum requirement to save your score in this mode is 750k.");
         return;
@@ -44,14 +55,16 @@ function saveScore(socket) {
         return;
     }
 
-    let idleFor = Date.now() - Math.max(body.lastMovementTime || 0, body.lastFiredTime || 0);
+    const idleFor = Date.now() - Math.max(body.lastMovementTime || 0, body.lastFiredTime || 0);
     if (idleFor < Config.save_score_delay) {
         socket.talk(PACKETS.SERVER_MESSAGE, 8_000, `You must stay still for another ${formatRemaining(Config.save_score_delay - idleFor)} to pause your score.`);
         return;
     }
 
-    if (socket.status.savingScore) return;
-    let node = game.nodeClient;
+    if (socket.status.savingScore) {
+        return;
+    }
+    const node = game.nodeClient;
     if (!node || !node.connected) {
         socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Score saving is unavailable right now.");
         return;
@@ -59,10 +72,10 @@ function saveScore(socket) {
 
     socket.status.savingScore = true;
     node.saveScore({
-        serverId: "#" + String(game.webProperties.id).replace(/[^A-Za-z0-9_-]/g, ""),
+        serverId: `#${String(game.webProperties.id).replace(/[^A-Za-z0-9_-]/g, "")}`,
         mode: modes.join(","),
         tankLabel: body.label || "Basic",
-        tankDefs: (body.defs || []).map((def) => Object.keys(Class).find((key) => Class[key] === def) || def),
+        tankDefs: (body.defs || []).map((def) => definitionMap.values().find((definition) => definition === def) || def),
         build: body.skill.raw,
         score
     }).then((result) => {
@@ -71,8 +84,12 @@ function saveScore(socket) {
             socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Score saving is unavailable right now.");
             return;
         }
-        if (socket.player && socket.player.body !== body) return;
-        if (body.isDead()) return;
+        if (socket.player && socket.player.body !== body) {
+            return;
+        }
+        if (body.isDead()) {
+            return;
+        }
         socket.status.saveCode = result.code;
         socket.talk(PACKETS.SERVER_MESSAGE, 8_000, "You have self destructed.");
         body.dontSendDeathMessage = true;
@@ -82,5 +99,3 @@ function saveScore(socket) {
         socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Score saving is unavailable right now.");
     });
 }
-
-module.exports = { saveScore };

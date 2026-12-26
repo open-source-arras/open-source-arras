@@ -1,12 +1,11 @@
-const {makeMenu} = require("../../facilitators.js");
-const {base} = require("../../constants.js");
+import { base } from "#definitions/constants.js";
 
-Class.ramMiniboss = {
+export const ramMiniboss = {
     PARENT: "genericBoss",
     CONTROLLERS: ["nearestDifferentMaster", "canRepel", "mapTargetToGoal"]
 };
 
-Class.bob = {
+export const bob = {
     PARENT: "ramMiniboss",
     LABEL: "Bob",
     SHAPE: 0,
@@ -37,7 +36,7 @@ Class.bob = {
         }
     ]
 };
-Class.nemesis = {
+export const nemesis = {
     PARENT: "bob",
     LABEL: "Nemesis",
     COLOR: "red",

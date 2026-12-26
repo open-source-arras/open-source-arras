@@ -1,8 +1,8 @@
 // Bot configuration. Edit the values below directly, everything non-secret
 // lives here. Only the two secrets come from bot/.env, they fail fast when
 // missing instead of throwing a stack.
-let fs = require("fs");
-let path = require("path");
+import { readFileSync } from "fs";
+import { join } from "path";
 
 const defaults = {
     // Default `npm start` runs control on the standalone port (:4000).
@@ -28,7 +28,7 @@ const defaults = {
 // set CONTROL_BOT_KEY here to the real key instead.
 function devBotKey() {
     try {
-        let saved = JSON.parse(fs.readFileSync(path.join(__dirname, "../control/data/dev-keys.json"), "utf8"));
+        const saved = JSON.parse(readFileSync(join(import.meta.dirname, "../control/data/dev-keys.json"), "utf8"));
         return (saved.bot || "").trim();
     } catch {
         return "";
@@ -37,7 +37,7 @@ function devBotKey() {
 
 // Local names resolve to http, anything else gets https.
 function baseFromHost(host) {
-    let plain = (host || "").replace(/^https?:\/\//, "").split("/")[0];
+    const plain = (host || "").replace(/^https?:\/\//, "").split("/")[0];
     if (!plain || plain === "localhost" || plain.startsWith("localhost:") || plain.startsWith("127.") || plain === "::1") {
         return `http://${plain || "localhost:8080"}`;
     }
@@ -47,7 +47,7 @@ function baseFromHost(host) {
 // A placeholder counts as unset, the generated dev key wins instead,
 // mirroring how game nodes resolve their key.
 function botKey(env) {
-    let key = (env.CONTROL_BOT_KEY || "").trim();
+    const key = (env.CONTROL_BOT_KEY || "").trim();
     if (key && key !== "ChangeControlBotKey!") {
         return key;
     }
@@ -68,7 +68,7 @@ function loadConfig(env = process.env) {
         serversPerPage: defaults.serversPerPage,
         savesPerPage: defaults.savesPerPage,
         linesPerPage: defaults.linesPerPage,
-        replyToCommands: !!defaults.replyToCommands
+        replyToCommands: Boolean(defaults.replyToCommands)
     };
 }
 
@@ -84,4 +84,4 @@ function checkConfig(config) {
     return config;
 }
 
-module.exports = { loadConfig, checkConfig, defaults };
+export default { loadConfig, checkConfig, defaults };

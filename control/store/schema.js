@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS save_codes (
 CREATE INDEX IF NOT EXISTS idx_save_codes_user ON save_codes (discord_id, claimed_at);
 `;
 
-const SCHEMA = `
+export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
     discord_id TEXT PRIMARY KEY,
     type TEXT DEFAULT 'player',
@@ -67,9 +67,9 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 `;
 
-async function migrateStore(store) {
-    let versionRow = store.get("SELECT value FROM kv WHERE key = 'schema_version'");
-    let version = versionRow ? Number(versionRow.value) : 0;
+export async function migrateStore(store) {
+    const versionRow = store.get("SELECT value FROM kv WHERE key = 'schema_version'");
+    let version = versionRow ? parseInt(versionRow.value) : 0;
     if (version < 1) {
         // Display names are no longer stored, drop the column where it exists.
         try {
@@ -142,16 +142,18 @@ async function migrateStore(store) {
     if (version < 9) {
         // Codes keep their fields apart now. Reuse the old signature as the
         // secret so codes already handed out keep working.
-        let hasCodeHash = store.all("PRAGMA table_info(save_codes)").some((column) => column.name === "code_hash");
+        const hasCodeHash = store.all("PRAGMA table_info(save_codes)").some((column) => column.name === "code_hash");
         if (hasCodeHash) {
-            let rows = store.all("SELECT * FROM save_codes WHERE discarded = 0");
+            const rows = store.all("SELECT * FROM save_codes WHERE discarded = 0");
             store.run("DROP TABLE save_codes");
             store.exec(SAVE_CODES);
-            for (let row of rows) {
-                let parts = String(row.code || "").split(":");
-                let secret = parts[parts.length - 1];
-                if (!secret) continue;
-                let build = String(parts[4] || "").split("/").map(Number).filter(Number.isFinite);
+            for (const row of rows) {
+                const parts = String(row.code || "").split(":");
+                const secret = parts[parts.length - 1];
+                if (!secret) {
+                    continue;
+                }
+                const build = String(parts[4] || "").split("/").map(Number).filter(Number.isFinite);
                 store.run(
                     "INSERT INTO save_codes (secret, server, mode, tank_label, tank_defs, build, score, created_at, expires_at, discord_id, claimed_at, used_at, expired) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     [secret, parts[1] || "", parts[2] || "", parts[3] || "", null, JSON.stringify(build), row.score, row.created_at, row.expires_at, row.discord_id, row.claimed_at, row.used_at, row.expired || 0]
@@ -161,5 +163,3 @@ async function migrateStore(store) {
         store.run("INSERT INTO kv (key, value) VALUES ('schema_version', '9') ON CONFLICT(key) DO UPDATE SET value = '9'");
     }
 }
-
-module.exports = { SCHEMA, migrateStore };

@@ -1,20 +1,24 @@
 // IP bans on net.BlockList. Version bumps are one atomic UPDATE.
-let net = require("net");
-let { newId } = require("./protocol.js");
+import { isIP, BlockList } from "net";
+import { newId } from "./protocol.js";
 
-function createBans(store, options = {}) {
-    let now = options.now || (() => Date.now());
+export function createBans(store, options = {}) {
+    const now = options.now || (() => Date.now());
 
     function validIp(ip) {
-        if (typeof ip !== "string") return false;
+        if (typeof ip !== "string") {
+            return false;
+        }
         if (ip.includes("/")) {
-            let [base, mask] = ip.split("/");
-            if (!net.isIP(base)) return false;
-            let bits = Number(mask);
-            let max = base.includes(":") ? 128 : 32;
+            const [base, mask] = ip.split("/");
+            if (!isIP(base)) {
+                return false;
+            }
+            const bits = Number(mask);
+            const max = base.includes(":") ? 128 : 32;
             return Number.isInteger(bits) && bits >= 0 && bits <= max;
         }
-        return net.isIP(ip) !== 0;
+        return isIP(ip) !== 0;
     }
 
     async function bumpVersion() {
@@ -22,18 +26,20 @@ function createBans(store, options = {}) {
             "INSERT INTO kv (key, value) VALUES ('ban_version', '1') " +
             "ON CONFLICT(key) DO UPDATE SET value = CAST(kv.value AS INTEGER) + 1"
         );
-        let row = store.get("SELECT value FROM kv WHERE key = 'ban_version'");
+        const row = store.get("SELECT value FROM kv WHERE key = 'ban_version'");
         return Number(row.value);
     }
 
     async function version() {
-        let row = store.get("SELECT value FROM kv WHERE key = 'ban_version'");
+        const row = store.get("SELECT value FROM kv WHERE key = 'ban_version'");
         return row ? Number(row.value) : 0;
     }
 
     async function addBan({ ip, reason = "", actor = "", expiresAt = null }) {
-        if (!validIp(ip)) return { ok: false, error: "bad_ip" };
-        let entry = {
+        if (!validIp(ip)) {
+            return { ok: false, error: "bad_ip" };
+        }
+        const entry = {
             id: newId(),
             ip,
             reason: reason.toString().slice(0, 300),
@@ -50,8 +56,10 @@ function createBans(store, options = {}) {
     }
 
     async function removeBan(id) {
-        let result = store.run("DELETE FROM bans WHERE id = ?", [id]);
-        if (result.changes === 0) return { ok: false, error: "unknown_ban" };
+        const result = store.run("DELETE FROM bans WHERE id = ?", [id]);
+        if (result.changes === 0) {
+            return { ok: false, error: "unknown_ban" };
+        }
         return { ok: true, version: await bumpVersion() };
     }
 
@@ -66,19 +74,23 @@ function createBans(store, options = {}) {
 
     // Matching ban row, or null. Junk input returns null.
     async function checkIp(ip) {
-        if (typeof ip !== "string" || ip.length === 0) return null;
+        if (typeof ip !== "string" || ip.length === 0) {
+            return null;
+        }
         await prune();
-        let bans = store.all("SELECT * FROM bans");
-        for (let ban of bans) {
+        const bans = store.all("SELECT * FROM bans");
+        for (const ban of bans) {
             try {
-                let rules = new net.BlockList();
+                const rules = new BlockList();
                 if (ban.ip.includes("/")) {
-                    let [base, mask] = ban.ip.split("/");
+                    const [base, mask] = ban.ip.split("/");
                     rules.addSubnet(base, Number(mask));
                 } else {
                     rules.addAddress(ban.ip);
                 }
-                if (rules.check(ip)) return ban;
+                if (rules.check(ip)) {
+                    return ban;
+                }
             } catch {
                 continue;
             }
@@ -88,5 +100,3 @@ function createBans(store, options = {}) {
 
     return { addBan, removeBan, listBans, checkIp, version, validIp };
 }
-
-module.exports = { createBans };

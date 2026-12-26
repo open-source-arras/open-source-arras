@@ -1,7 +1,7 @@
-const { combineStats, makeTurret } = require("../../facilitators.js");
-const g = require("../../gunvals.js");
+import { combineStats, makeTurret } from "#definitions/facilitators.js";
+import * as g from "#definitions/gunvals.js";
 
-Class.gatlingAutoTankGun = makeTurret({
+export const gatlingAutoTankGun = makeTurret({
     GUNS: [
         {
             POSITION: {
@@ -23,4 +23,8 @@ Class.gatlingAutoTankGun = makeTurret({
             }
         }
     ]
-}, {canRepel: true, limitFov: true, fov: 3});
+}, {
+    canRepel: true,
+    limitFov: true,
+    fov: 3
+});

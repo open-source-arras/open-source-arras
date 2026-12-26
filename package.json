@@ -1,15 +1,10 @@
 {
   "name": "open-source-arras",
   "version": "3.0.0",
+  "type": "module",
   "main": "server/server.js",
   "scripts": {
-    "start": "node server/server.js",
-    "webserver": "node server/server.js --webserver",
-    "control": "node control/main.js",
-    "game": "node server/gameNode.js",
-    "bot": "node bot/index.js",
-    "make-skin": "node tools/make-skin.js",
-    "sync-control": "node tools/sync-control.js"
+    "start": "node server/server.js"
   },
   "dependencies": {
     "ws": "latest"
@@ -21,12 +16,30 @@
   "devDependencies": {
     "@eslint/js": "latest",
     "@stylistic/eslint-plugin": "latest",
+    "@types/ws": "^8.18.2",
     "eslint": "latest",
     "globals": "latest",
     "sharp": "latest"
   },
+  "imports": {
+    "#control/*": "./control/*",
+    "#definitions/*": "./server/lib/definitions/*",
+    "#globals": "./server/loaders/global.js",
+    "#config": "./server/loaders/config.js",
+    "#utils": "./server/lib/util.js",
+    "#game/*": "./server/game/*",
+    "#debug/*": "./server/game/debug/*",
+    "#entities/*": "./server/game/entities/*",
+    "#gamemodes/*": "./server/game/gamemodes/*",
+    "#tiles/*": "./server/game/gamemodes/tiles/*",
+    "#network/*": "./server/game/network/*",
+    "#lib/*": "./server/lib/*",
+    "#misc/*": "./server/miscFiles/*",
+    "#server/*": "./server/*"
+  },
   "allowScripts": {
-    "globals": "^17.12.0",
-    "sharp": "^0.35.5"
+    "better-sqlite3@13.0.3": true,
+    "globals": true,
+    "sharp": true
   }
 }

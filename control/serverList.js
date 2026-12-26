@@ -8,7 +8,7 @@ function formatUptime(ms) {
 }
 
 function connectIp(row) {
-    let host = (row.host || "").toString();
+    const host = (row.host || "").toString();
     if (!host) {
         return "";
     }
@@ -18,8 +18,8 @@ function connectIp(row) {
     return host;
 }
 
-function snapshotToList(snapshot) {
-    let nodes = (snapshot && snapshot.nodes) || [];
+export function snapshotToList(snapshot) {
+    const nodes = (snapshot && snapshot.nodes) || [];
     return nodes
         .filter((row) => row)
         .map((row) => ({
@@ -28,10 +28,10 @@ function snapshotToList(snapshot) {
             players: row.players || 0,
             maxPlayers: row.maxPlayers || 0,
             id: row.nodeId,
-            featured: !!row.featured,
-            hidden: !!row.hidden,
-            unlisted: !!row.unlisted,
-            private: !!row.private,
+            featured: Boolean(row.featured),
+            hidden: Boolean(row.hidden),
+            unlisted: Boolean(row.unlisted),
+            private: Boolean(row.private),
             region: row.region || "",
             serverhost: row.serverhost || "",
             location: row.location || "",
@@ -41,9 +41,7 @@ function snapshotToList(snapshot) {
         }));
 }
 
-function totalPlayers(snapshot) {
-    let nodes = (snapshot && snapshot.nodes) || [];
+export function totalPlayers(snapshot) {
+    const nodes = (snapshot && snapshot.nodes) || [];
     return nodes.reduce((sum, row) => sum + ((row && row.players) || 0), 0);
 }
-
-module.exports = { snapshotToList, totalPlayers };

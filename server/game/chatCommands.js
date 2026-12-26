@@ -1,26 +1,45 @@
-const { inspect } = require("util");
+import {
+    setPermissionLevel,
+    mockupData,
+    getTeamColor,
+    entities,
+    permissionLevelValue,
+    loadAllMockups,
+    mockupMap,
+    clearDefinitions
+} from "#globals";
+import { gameManager } from "#server/game.js";
+import { PACKETS } from "#lib/fasttalk.js";
+import { log, time, warn } from "#utils";
+import { inspect } from "util";
+import { Config } from "#config";
 
 const prefix = "$";
 
 function formatCommandArguments(argumentSpec) {
-    if (!argumentSpec?.length) return "";
-    const alternatives = argumentSpec.map(argument => Array.isArray(argument) ? argument.map(parameter => `<${parameter}>`).join(" ") : argument);
+    if (!argumentSpec?.length) {
+        return "";
+    }
+    const alternatives = argumentSpec.map((argument) => Array.isArray(argument) ? argument.map((parameter) => `<${parameter}>`).join(" ") : argument);
     return alternatives.length === 1 ? alternatives[0] : `<${alternatives.join("|")}>`;
 }
 
+let lastDefinitionsReloadTime = 0;
 function hasCommandName(command, name) {
     return Array.isArray(command.command) ? command.command.includes(name) : command.command === name;
 }
 
 function sendHelp(socket, commandList, parent, duration) {
-    let lines = [
+    const lines = [
         "Help menu:",
         ...commandList.filter((c) => !c.hidden).map((c) => {
-            let names = Array.isArray(c.command) ? c.command : [c.command];
-            let usage = c.arguments ? ` ${formatCommandArguments(c.arguments)}` : c.usage ? ` ${c.usage}` : "";
-            let name = parent ? `${parent} ${names[0]}` : `${prefix} ${names.join(` or ${prefix} `)}`;
+            const names = Array.isArray(c.command) ? c.command : [c.command];
+            const usage = c.arguments ? ` ${formatCommandArguments(c.arguments)}` : c.usage ? ` ${c.usage}` : "";
+            const name = parent ? `${parent} ${names[0]}` : `${prefix} ${names.join(` or ${prefix} `)}`;
             let text = `- ${name}${usage}`;
-            if (c.description) text += ` - ${c.description}`;
+            if (c.description) {
+                text += ` - ${c.description}`;
+            }
             return text;
         })
     ];
@@ -47,10 +66,10 @@ const commands = [
                 "bosses",
                 "global"
             ];
-            let sendAvailableLeaderboardMessage = () => {
-                let lines = [
+            const sendAvailableLeaderboardMessage = () => {
+                const lines = [
                     "Available leaderboards:",
-                    ...leaderboards.map(lb => `- ${lb}`)
+                    ...leaderboards.map((lb) => `- ${lb}`)
                 ];
                 socket.talk(PACKETS.SERVER_MESSAGE, 10_000, lines.join("\n"));
             };
@@ -85,10 +104,10 @@ const commands = [
         hidden: true,
         permissionLevel: 0,
         run: ({ socket, args, gameManager }) => {
-            let code = ((args[0] || "").trim() || "");
+            const code = ((args[0] || "").trim() || "");
             if (code.toLowerCase() === "clear") {
                 if (gameManager.nodeClient && gameManager.nodeClient.connected && socket.key) {
-                    gameManager.nodeClient.revokeSecret(socket.key).catch(() => {});
+                    gameManager.nodeClient.revokeSecret(socket.key).catch(() => { });
                 }
                 gameManager.socketManager.applyControlIdentityNow(socket, null);
                 socket.discordId = null;
@@ -109,13 +128,13 @@ const commands = [
                     typeName: "Developer",
                     rank: 7,
                     class: "menu_special",
-                    nameColor: "#FFFFFF",
+                    nameColor: "#FFFFFF"
                     //spawnAs: "developer"
                 });
                 socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Developer access granted.");
                 return;
             }
-            let nodeClient = gameManager.nodeClient;
+            const nodeClient = gameManager.nodeClient;
             if (!nodeClient || !nodeClient.connected) {
                 socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Invalid token.");
                 return;
@@ -127,9 +146,13 @@ const commands = [
                 }
                 return nodeClient.resolveKey(result.secret).then((identity) => ({ result, identity }));
             }).then((linked) => {
-                if (!linked) return;
-                if (global.gameManager.socketManager.clients.indexOf(socket) === -1) return;
-                let identity = linked.identity || {
+                if (!linked) {
+                    return;
+                }
+                if (gameManager.socketManager.clients.indexOf(socket) === -1) {
+                    return;
+                }
+                const identity = linked.identity || {
                     discordId: linked.result.discordId,
                     type: "player",
                     typeName: "Player",
@@ -158,14 +181,14 @@ const commands = [
         description: "Show your linked Discord identity.",
         permissionLevel: 0,
         run: ({ socket }) => {
-            let body = socket.player && socket.player.body;
-            let skill = body && body.skill;
-            let kills = (body && body.killCount) || {};
-            let age = body ? Math.max(0, Date.now() - body.creationTime) : 0;
-            let hours = Math.floor(age / 3_600_000);
-            let minutes = Math.floor((age % 3_600_000) / 60_000);
-            let seconds = Math.floor((age % 60_000) / 1000);
-            let lines = [
+            const body = socket.player && socket.player.body;
+            const skill = body && body.skill;
+            const kills = (body && body.killCount) || {};
+            const age = body ? Math.max(0, Date.now() - body.creationTime) : 0;
+            const hours = Math.floor(age / 3_600_000);
+            const minutes = Math.floor((age % 3_600_000) / 60_000);
+            const seconds = Math.floor((age % 60_000) / 1000);
+            const lines = [
                 `Entity ID #${body ? body.id : 0}:`,
                 `- Score: ${skill ? skill.score : 0}`,
                 `- Age: ${hours}h ${minutes}m ${seconds}s`,
@@ -173,8 +196,10 @@ const commands = [
                 `- Build: ${skill ? skill.raw.join("/") : ""}`,
                 `- Identity: ${socket.discordId ? `${socket.discordUsername || "<unknown>"} - ${socket.discordId}` : "<unknown>"}`
             ];
-            let level = socket.status.permissionLevel || 0;
-            if (level > 3) lines.push(`- Access Level: ${level}`);
+            const level = socket.status.permissionLevel || 0;
+            if (level > 3) {
+                lines.push(`- Access Level: ${level}`);
+            }
             socket.talk(PACKETS.SERVER_MESSAGE, 8_000, lines.join("\n"));
         }
     },
@@ -204,14 +229,16 @@ const commands = [
                 socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "You are no longer AFK!");
                 return;
             }
-            let body = socket.player.body;
+            const body = socket.player.body;
             if (!body.inBase()) {
                 socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "You must be inside your base to use this command!");
                 return;
             }
             socket.status.isAFK = true;
             if (socket.player.command) {
-                for (let key of ["up", "down", "left", "right", "lmb", "mmb", "rmb", "autofire", "autoalt", "override"]) socket.player.command[key] = false;
+                for (const key of ["up", "down", "left", "right", "lmb", "mmb", "rmb", "autofire", "autoalt", "override"]) {
+                    socket.player.command[key] = false;
+                }
             }
             socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "You are now AFK!");
         }
@@ -221,17 +248,25 @@ const commands = [
         description: "Check when exactly the arena will be guaranteed to close",
         permissionLevel: 0,
         run: ({ socket }) => {
-            let uptime = Math.floor(util.time() / 1000);
-            let d = Math.floor(uptime / 86400);
-            let h = Math.floor((uptime % 86400) / 3600);
-            let m = Math.floor((uptime % 3600) / 60);
-            let s = uptime % 60;
-            let parts = [];
-            if (d > 0) parts.push(`${d}d`);
-            if (h > 0) parts.push(`${h}h`);
-            if (m > 0) parts.push(`${m}m`);
-            if (s > 0 || parts.length === 0) parts.push(`${s}s`);
-            let lines = [
+            const uptime = Math.floor(time() / 1000);
+            const d = Math.floor(uptime / 86400);
+            const h = Math.floor((uptime % 86400) / 3600);
+            const m = Math.floor((uptime % 3600) / 60);
+            const s = uptime % 60;
+            const parts = [];
+            if (d > 0) {
+                parts.push(`${d}d`);
+            }
+            if (h > 0) {
+                parts.push(`${h}h`);
+            }
+            if (m > 0) {
+                parts.push(`${m}m`);
+            }
+            if (s > 0 || parts.length === 0) {
+                parts.push(`${s}s`);
+            }
+            const lines = [
                 `The arena has been open for ${parts.join(" ")} and can remain open for at most PLACEHOLDER.`, // TODO: Add a maximum amount of time a server can be open for.
                 "Note that the arena may close sooner if it's inactive or if a minigame is won."
             ];
@@ -259,14 +294,14 @@ const commands = [
                 socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Invalid clan tag.");
                 return;
             }
-            let input = args.join(" ").replace(/[\[\]]/g, "").trim();
+            const input = args.join(" ").replace(/[[\]]/g, "").trim();
             if (!input) {
                 socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Invalid clan tag.");
                 return;
             }
-            let name = socket.player.body.name;
-            let match = name.match(/\[(.+?)\]/);
-            let newName = match
+            const name = socket.player.body.name;
+            const match = name.match(/\[(.+?)\]/);
+            const newName = match
                 ? name.replace(/\[(.+?)\]/, `[${input}]`)
                 : name ? `[${input}] ${name}` : `[${input}]`;
             if (newName.length > 24) {
@@ -274,7 +309,9 @@ const commands = [
                 return;
             }
             socket.player.body.name = newName;
-            if (socket.player.body.originalName !== undefined) socket.player.body.originalName = newName;
+            if (socket.player.body.originalName !== undefined) {
+                socket.player.body.originalName = newName;
+            }
         }
     },
     {
@@ -283,9 +320,9 @@ const commands = [
         permissionLevel: 4,
         hidden: true,
         run: ({ socket, gameManager }) => {
-            let clients = gameManager.socketManager.clients;
+            const clients = gameManager.socketManager.clients;
             let count = 0;
-            for (let client of clients) {
+            for (const client of clients) {
                 if (client.status?.permissionLevel === 0) {
                     setPermissionLevel(client, 1);
                     client.talk(PACKETS.SERVER_MESSAGE, 8_000, "You have been promoted to Arena Conductor!");
@@ -300,14 +337,12 @@ const commands = [
         description: "Demote all Arena Conductors to player.",
         permissionLevel: 4,
         hidden: true,
-        run: ({ socket, gameManager }) => {
-            let clients = gameManager.socketManager.clients;
-            let count = 0;
-            for (let client of clients) {
+        run: ({ gameManager }) => {
+            const clients = gameManager.socketManager.clients;
+            for (const client of clients) {
                 if (client.status?.permissionLevel === 1) {
                     setPermissionLevel(client, 0);
                     client.talk(PACKETS.SERVER_MESSAGE, 8_000, "You have been demoted to player!");
-                    count++;
                 }
             }
         }
@@ -333,12 +368,20 @@ const commands = [
                 description: "Set the size of the arena, or scale it with the number of players",
                 run: ({ socket, args, gameManager }) => {
                     if (args[0] === "dynamic") {
-                        if (!Config.sandbox) return socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "This command is only available on sandbox.");
-                        gameManager.room.settings.sandbox.do_not_change_arena_size = false;
+                        if (!Config.sandbox) {
+                            socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "This command is only available on sandbox.");
+                            return;
+                        }
+                        gameManager.room.frozenSize = false;
                     } else {
-                        if (!args[0] || !args[1]) return socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Invalid arguments.");
+                        if (!args[0] || !args[1]) {
+                            socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Invalid arguments.");
+                            return;
+                        }
                         if (args[0] % 2 === 0 && args[1] % 2 === 0) {
-                            if (Config.sandbox) gameManager.room.settings.sandbox.do_not_change_arena_size = true;
+                            if (Config.sandbox) {
+                                gameManager.room.frozenSize = true;
+                            }
                             gameManager.updateBounds(args[0] * 30, args[1] * 30);
                         } else {
                             socket.talk(PACKETS.SERVER_MESSAGE, 3000, "Arena size must be even.");
@@ -351,7 +394,10 @@ const commands = [
                 arguments: [["team"]],
                 description: "Set the number of teams, from 0 (FFA) to 4 (4TDM)",
                 run: ({ socket, args }) => {
-                    if (!args[0]) return socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Invalid argument.");
+                    if (!args[0]) {
+                        socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Invalid argument.");
+                        return;
+                    }
                     if (args[0] === "0") {
                         Config.mode = "ffa";
                         Config.teams = null;
@@ -370,19 +416,22 @@ const commands = [
                 run: ({ socket, args }) => {
                     switch (args[0]) {
                         case "set":
-                            global.spawnPoint = {
+                            gameManager.spawnPoint = {
                                 x: socket.player.body.x,
                                 y: socket.player.body.y
                             };
                             socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Spawnpoint set.");
                             break;
                         case "clear":
-                            global.spawnPoint = undefined;
+                            gameManager.spawnPoint = undefined;
                             socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Spawnpoint removed.");
                             break;
                         default:
-                            if (!args[1]) return socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Invalid arguments.");
-                            global.spawnPoint = {
+                            if (!args[1]) {
+                                socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Invalid arguments.");
+                                return;
+                            }
+                            gameManager.spawnPoint = {
                                 x: parseInt(args[0] * 30),
                                 y: parseInt(args[1] * 30)
                             };
@@ -395,7 +444,7 @@ const commands = [
                 description: "Close the arena",
                 permissionLevel: 7,
                 run: ({ socket, gameManager }) => {
-                    util.warn(`${socket.player.body.name === "" ? `An unnamed player (ip: ${socket.ip})` : socket.player.body.name} has closed the arena.`);
+                    warn(`${socket.player.body.name === "" ? `An unnamed player (ip: ${socket.ip})` : socket.player.body.name} has closed the arena.`);
                     gameManager.closeArena();
                 }
             },
@@ -404,7 +453,10 @@ const commands = [
                 arguments: ["true", "false"],
                 description: "Choose whether this server can be displayed in the Sandbox Nexus",
                 run: ({ socket, args }) => {
-                    if (args[0] !== "true" && args[0] !== "false") return socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Invalid arguments.");
+                    if (args[0] !== "true" && args[0] !== "false") {
+                        socket.talk(PACKETS.SERVER_MESSAGE, 3_000, "Invalid arguments.");
+                        return;
+                    }
                     socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "This is WIP lol.");
                 }
             }
@@ -446,7 +498,7 @@ const commands = [
     },
     {
         command: ["team"],
-        description: "Change your team.", // player teams are -1 through -8, dreads are -10, room is -100 and enemies is -101
+        description: "Change your team.",
         permissionLevel: 2,
         hidden: true,
         run: ({ args, socket }) => {
@@ -468,14 +520,14 @@ const commands = [
                 socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "No server specified.");
                 return;
             }
-            let server = Config.servers.find(
-                s => s.id === args[0]
+            const server = Config.servers.find(
+                (s) => s.id === args[0]
             );
             if (!server) {
                 socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Server not found.");
                 return;
             }
-            global.gameManager.socketManager.sendToServer(socket, `http://${server.host}`, server.id);
+            gameManager.socketManager.sendToServer(socket, `http://${server.host}`, server.id);
         }
     },
     {
@@ -488,13 +540,13 @@ const commands = [
                 return;
             }
 
-            let nexusServer = Config.servers.find(s => s.gamemode && s.gamemode.includes("sandbox_nexus"));
+            const nexusServer = Config.servers.find((s) => s.gamemode && s.gamemode.includes("sandbox_nexus"));
             if (!nexusServer) {
                 socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Unable to find Sandbox Nexus.");
                 return;
             }
 
-            global.gameManager.socketManager.sendToServer(socket, `http://${nexusServer.host}`, nexusServer.id);
+            gameManager.socketManager.sendToServer(socket, `http://${nexusServer.host}`, nexusServer.id);
         }
     },
     {
@@ -528,64 +580,39 @@ const commands = [
                 command: ["reload", "reloaddefs", "redefs", "r"],
                 description: "Reloads definitions for this server.",
                 run: ({ socket, gameManager }) => {
-                    if (!global.reloadDefinitionsInfo) {
-                        global.reloadDefinitionsInfo = {
-                            lastReloadTime: 1
-                        };
-                    }
                     // Rate limiter for anti-lag
-                    let time = performance.now();
-                    let sinceLastReload = time - global.reloadDefinitionsInfo.lastReloadTime;
+                    const time = performance.now();
+                    const sinceLastReload = time - lastDefinitionsReloadTime;
                     if (sinceLastReload < 5000) {
                         socket.talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, `Wait ${Math.floor((5000 - sinceLastReload) / 100) / 10} seconds and try again.`);
                         return;
                     }
-                    global.reloadDefinitionsInfo.lastReloadTime = time;
+                    lastDefinitionsReloadTime = time;
 
-                    // Remove function so all for(let x in arr) loops work
-                    delete Array.prototype.remove;
-
-                    // Before we purge the class, we are going to stop the game interval first
                     gameManager.gameHandler.stop();
+                    clearDefinitions();
 
-                    // Now we can purge Class
-                    Class = {};
-                    classMap.clear();
-
-                    // Log it.
-                    util.warn("Reloading all definitions");
-
-                    // Purge all cache entries of every file in definitions
-                    for (let file in require.cache) {
-                        if (!file.includes("definitions") || file.includes(__filename)) continue;
-                        delete require.cache[file];
-                    }
-
-                    // Load all definitions
+                    warn("Reloading all definitions");
                     gameManager.reloadDefinitions();
 
-                    // Put the removal function back
-                    Array.prototype.remove = function(index) {
-                        if (index === this.length - 1) return this.pop();
-                        let r = this[index];
-                        this[index] = this.pop();
-                        return r;
-                    };
-
                     // Redefine all tanks and bosses
-                    for (let entity of entities.values()) {
+                    for (const entity of entities.values()) {
                         // If it's a valid type, and it's not a turret
-                        if (!["tank", "miniboss", "food"].includes(entity.type)) continue;
-                        if (entity.bond) continue;
+                        if (!["tank", "miniboss", "food"].includes(entity.type)) {
+                            continue;
+                        }
+                        if (entity.bond) {
+                            continue;
+                        }
 
-                        let entityDefs = JSON.parse(JSON.stringify(entity.defs));
+                        const entityDefs = structuredClone(entity.defs);
                         // Save color to put it back later
-                        let entityColor = entity.color.compiled;
+                        const entityColor = entity.color.compiled;
 
                         // Redefine all properties and update values to match
                         entity.upgrades = [];
                         entity.define(entityDefs);
-                        for (let instance of entities.values()) {
+                        for (const instance of entities.values()) {
                             if (
                                 instance.settings.clearOnMasterUpgrade &&
                                 instance.master.id === entity.id
@@ -603,21 +630,21 @@ const commands = [
                     socket.talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, "Successfully reloaded all definitions.");
 
 
-                    // Erase mockups so it can rebuild.
-                    mockupData = [];
-                    mockupMap = {};
+                    mockupData.clear();
+                    mockupMap.clear();
 
-                    // Load all mockups if enabled in configuration
-                    if (Config.load_all_mockups) global.loadAllMockups(false);
+                    if (Config.load_all_mockups) {
+                        loadAllMockups(false);
+                    }
 
                     setTimeout(() => { // Let it sit for a second.
                         // Erase cached mockups for each connected clients.
-                        gameManager.clients.forEach(socket => {
+                        gameManager.clients.forEach((socket) => {
                             socket.status.mockupData = socket.initMockupList();
                             socket.status.selectedLeaderboard2 = socket.status.selectedLeaderboard;
                             socket.status.selectedLeaderboard = "stop";
                             socket.status.entitySent?.clear();
-                            socket.talk(PACKETS.RESET_ENTITIES); // Also reset the global.entities in the client so it can refresh.
+                            socket.talk(PACKETS.RESET_ENTITIES); // Also reset the entities in the client so it can refresh.
                             if (Config.load_all_mockups) {
                                 for (let i = 0; i < mockupData.length; i++) {
                                     socket.talk(PACKETS.MOCKUP, mockupData[i].index, JSON.stringify(mockupData[i]));
@@ -628,7 +655,7 @@ const commands = [
                             socket.talk(PACKETS.CLEAR_MOCKUP_CACHE); // Clear cache
                         });
                         // Log it again.
-                        util.log("[INFO]: Successfully reloaded all definitions");
+                        log("[INFO]: Successfully reloaded all definitions");
                         gameManager.gameHandler.run();
                     }, 1000);
                 }
@@ -643,15 +670,17 @@ const commands = [
                         socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Developer eval is disabled.");
                         return;
                     }
-                    let code = message.slice(message.indexOf("eval") + "eval".length).trim();
+                    const code = message.slice(message.indexOf("eval") + "eval".length).trim();
                     if (!code) {
                         socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "No code specified.");
                         return;
                     }
                     try {
-                        let result = eval(code);
-                        if (result !== undefined) socket.talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, inspect(result, { depth: 1 }));
-                    } catch(error) {
+                        const result = eval(code);
+                        if (result !== undefined) {
+                            socket.talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, inspect(result, { depth: 1 }));
+                        }
+                    } catch (error) {
                         socket.talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, `Eval failed: ${error?.message ?? error}`);
                     }
                 }
@@ -665,12 +694,16 @@ const commands = [
 
 function resolveCommand(commandList, tokens) {
     let command = commandList.find((c) => hasCommandName(c, tokens[0]));
-    if (!command) return null;
+    if (!command) {
+        return null;
+    }
     let permissionLevel = command.permissionLevel;
     let depth = 1;
     while (command.subcommands && tokens[depth] !== undefined) {
-        let subcommand = command.subcommands.find((c) => hasCommandName(c, tokens[depth]));
-        if (!subcommand) break;
+        const subcommand = command.subcommands.find((c) => hasCommandName(c, tokens[depth]));
+        if (!subcommand) {
+            break;
+        }
         command = subcommand;
         permissionLevel = subcommand.permissionLevel ?? permissionLevel;
         depth++;
@@ -679,32 +712,34 @@ function resolveCommand(commandList, tokens) {
 }
 
 function runCommand(socket, message) {
-    if (!socket?.player?.body) return;
-    let tokens = message.slice(prefix.length).trim().split(/\s+/).filter(Boolean);
-    let name = tokens[0];
-    let resolved = resolveCommand(commands, tokens);
+    if (!socket?.player?.body) {
+        return;
+    }
+    const tokens = message.slice(prefix.length).trim().split(/\s+/).filter(Boolean);
+    const name = tokens[0];
+    const resolved = resolveCommand(commands, tokens);
     if (!resolved) {
         socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Unknown command.");
         return;
     }
-    let { command, permissionLevel, args } = resolved;
+    const { command, permissionLevel, args } = resolved;
     if (socket.status.permissionLevel < permissionLevelValue(permissionLevel)) {
         socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "You do not have access to this command.");
         return;
     }
     try {
-        command.run({ socket, message, args, gameManager: global.gameManager, command });
-    } catch(e) {
-        console.error("Error while running " + name);
+        command.run({ socket, message, args, gameManager, command });
+    } catch (e) {
+        console.error(`Error while running ${name}`);
         console.error(e);
         socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "An error occurred while running this command.");
     }
 }
 
-function handleChatCommand(socket, message) {
-    if ("string" !== typeof message || !message.startsWith(prefix)) return false;
+export function handleChatCommand(socket, message) {
+    if ("string" !== typeof message || !message.startsWith(prefix)) {
+        return false;
+    }
     runCommand(socket, message);
     return true;
 }
-
-module.exports = { handleChatCommand };

@@ -10,18 +10,18 @@ function fmtDuration(ms) {
     if (ms == null || ms < 0) {
         return "unknown";
     }
-    let totalSeconds = ms / 1000;
-    let hours = Math.floor(totalSeconds / 3600);
-    let minutes = Math.floor((totalSeconds % 3600) / 60);
-    let seconds = (totalSeconds % 60).toFixed(1);
-    let parts = [];
+    const totalSeconds = ms / 1000;
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = (totalSeconds % 60).toFixed(1);
+    const parts = [];
     if (hours > 0) {
-        parts.push(hours + "h");
+        parts.push(`${hours}h`);
     }
     if (minutes > 0 || hours > 0) {
-        parts.push(minutes + "m");
+        parts.push(`${minutes}m`);
     }
-    parts.push(seconds + "s");
+    parts.push(`${seconds}s`);
     return parts.join(" ");
 }
 
@@ -29,17 +29,17 @@ const DURATION_UNITS = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000, w: 604
 
 // "1h" -> 3600000, the duration shape $restore-ban takes.
 function parseDuration(raw) {
-    let match = (raw || "").toLowerCase().match(/^(\d+)([smhdw])$/);
+    const match = (raw || "").toLowerCase().match(/^(\d+)([smhdw])$/);
     return match ? Number(match[1]) * DURATION_UNITS[match[2]] : null;
 }
 
 // "21 September 2026 at 09:58", the $all oldest restart shape.
 function formatRestartDate(ts) {
-    let date = new Date(ts);
-    let day = new Intl.DateTimeFormat("en-GB", { day: "numeric" }).format(date);
-    let month = new Intl.DateTimeFormat("en-GB", { month: "long" }).format(date);
-    let year = new Intl.DateTimeFormat("en-GB", { year: "numeric" }).format(date);
-    let time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
+    const date = new Date(ts);
+    const day = new Intl.DateTimeFormat("en-GB", { day: "numeric" }).format(date);
+    const month = new Intl.DateTimeFormat("en-GB", { month: "long" }).format(date);
+    const year = new Intl.DateTimeFormat("en-GB", { year: "numeric" }).format(date);
+    const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
     return `${day} ${month} ${year} at ${time}`;
 }
 
@@ -64,7 +64,7 @@ function validCode(inner) {
     if (typeof inner !== "string" || inner.length > 1024) {
         return false;
     }
-    let segments = inner.split(":");
+    const segments = inner.split(":");
     if (segments.length < 7 || !segments[segments.length - 1]) {
         return false;
     }
@@ -73,8 +73,8 @@ function validCode(inner) {
 
 // 1-based pages for display, clamped so buttons can never fall off.
 function paginate(rows, page, perPage) {
-    let pageCount = Math.max(1, Math.ceil(rows.length / perPage));
-    let current = Math.min(Math.max(1, page || 1), pageCount);
+    const pageCount = Math.max(1, Math.ceil(rows.length / perPage));
+    const current = Math.min(Math.max(1, page || 1), pageCount);
     return {
         rows: rows.slice((current - 1) * perPage, current * perPage),
         page: current,
@@ -84,10 +84,10 @@ function paginate(rows, page, perPage) {
 
 // Split long line lists into description-sized chunks (4096 max, stay low).
 function chunkLines(lines, maxChars = 3500) {
-    let chunks = [];
+    const chunks = [];
     let current = [];
     let length = 0;
-    for (let line of lines) {
+    for (const line of lines) {
         if (length + line.length + 1 > maxChars && current.length > 0) {
             chunks.push(current);
             current = [];
@@ -160,13 +160,13 @@ function controlErrorToReason(error, detail) {
 // every node id ever reported, so servers that dropped out still list as
 // offline instead of vanishing silently.
 function buildAllRollup(rows, seenIds, now) {
-    let live = new Set(rows.map((row) => row.nodeId));
-    let known = new Set([...seenIds, ...live]);
-    let players = rows.reduce((sum, row) => sum + (row.players || 0), 0);
-    let online = rows.filter((row) => row.status !== "stale").length;
-    let offline = [...known].filter((id) => !live.has(id) || rows.some((row) => row.nodeId === id && row.status === "stale"));
+    const live = new Set(rows.map((row) => row.nodeId));
+    const known = new Set([...seenIds, ...live]);
+    const players = rows.reduce((sum, row) => sum + (row.players || 0), 0);
+    const online = rows.filter((row) => row.status !== "stale").length;
+    const offline = [...known].filter((id) => !live.has(id) || rows.some((row) => row.nodeId === id && row.status === "stale"));
     let oldest = null;
-    for (let row of rows) {
+    for (const row of rows) {
         if (row.uptimeMs != null && (!oldest || row.uptimeMs > oldest.uptimeMs)) {
             oldest = row;
         }
@@ -183,7 +183,7 @@ function buildAllRollup(rows, seenIds, now) {
 }
 
 function allRollupText(rollup) {
-    let lines = [];
+    const lines = [];
     lines.push(`${rollup.total} server${rollup.total === 1 ? "" : "s"}`);
     lines.push("Total Player Count");
     lines.push(`${rollup.players}`);
@@ -210,11 +210,11 @@ function fmtDurationDays(ms) {
     if (ms == null || ms < 0) {
         return "unknown";
     }
-    let days = Math.floor(ms / 86_400_000);
+    const days = Math.floor(ms / 86_400_000);
     if (days === 0) {
         return fmtDuration(ms);
     }
-    let rest = fmtDuration(ms - days * 86_400_000);
+    const rest = fmtDuration(ms - days * 86_400_000);
     return `${days}d ${rest}`;
 }
 
@@ -228,23 +228,23 @@ function discordTimestamp(ts) {
 // their own trailing space ("m2 ", "f ").
 function padMode(mode) {
     mode = (mode || "").toString();
-    let fill = 20 - mode.length;
+    const fill = 20 - mode.length;
     if (fill <= 0) {
         return mode;
     }
-    let tabs = Math.floor(fill / 4);
+    const tabs = Math.floor(fill / 4);
     return "\t".repeat(tabs) + " ".repeat(fill - tabs * 4) + mode;
 }
 
 // Link text pads short ids to 4 chars: `#wa `, `#eux`.
 function serverLink(nodeId, base) {
-    let label = (`#${nodeId}`).padEnd(4, " ");
-    return `[${"`" + label + "`"}](${base}/#${nodeId})`;
+    const label = (`#${nodeId}`).padEnd(4, " ");
+    return `[${`\`${label}\``}](${base}/#${nodeId})`;
 }
 
 function pingLine(row, base) {
-    let mode = ((row.gameMode || []).join(",") || "unknown").toLowerCase();
-    let players = (row.players || 0) + ((row.players || 0) === 1 ? " player" : " players");
+    const mode = ((row.gameMode || []).join(",") || "unknown").toLowerCase();
+    const players = (row.players || 0) + ((row.players || 0) === 1 ? " player" : " players");
     return `Server ${serverLink(row.nodeId, base)} - mode \`${padMode(mode)}\` - ${players} - ${fmtDuration(row.uptimeMs)}`;
 }
 
@@ -256,13 +256,13 @@ function offlineLine(nodeId, base) {
 }
 
 function playerLine(row) {
-    let name = row.name || "";
-    let tank = row.tank || "-";
+    const name = row.name || "";
+    const tank = row.tank || "-";
     return `\`#${row.playerId}\`  - ${name}  - Level ${row.level || 0} ${tank}, ${row.score || 0} points`;
 }
 function parseRestoreTarget(tokens) {
     for (let i = tokens.length - 1; i >= 0; i--) {
-        let mention = tokens[i].match(/^<@!?(\d+)>$/);
+        const mention = tokens[i].match(/^<@!?(\d+)>$/);
         if (mention) {
             return { id: mention[1], index: i };
         }
@@ -273,7 +273,7 @@ function parseRestoreTarget(tokens) {
     return { id: null, index: -1 };
 }
 
-module.exports = {
+export default {
     GREEN,
     RED,
     fmtDuration,

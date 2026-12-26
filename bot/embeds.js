@@ -1,15 +1,15 @@
 // Embed builders. Every reply carries the green bar and a Requested by
 // footer, errors included. Field order and inline flags match the live bot.
-let { EmbedBuilder } = require("discord.js");
-let text = require("./text.js");
+import { EmbedBuilder } from "discord.js";
+import { GREEN, RED, errorText } from "./text.js";
 
 function base(requestedBy) {
-    return new EmbedBuilder().setColor(text.GREEN).setFooter({ text: `Requested by ${requestedBy}` });
+    return new EmbedBuilder().setColor(GREEN).setFooter({ text: `Requested by ${requestedBy}` });
 }
 
 function errorEmbed(requestedBy, reason, command) {
-    return new EmbedBuilder().setColor(text.RED).setFooter({ text: `Requested by ${requestedBy}` })
-        .setDescription(text.errorText(reason, command));
+    return new EmbedBuilder().setColor(RED).setFooter({ text: `Requested by ${requestedBy}` })
+        .setDescription(errorText(reason, command));
 }
 
 function helpEmbed(requestedBy, inviteUrl, guildUrl) {
@@ -92,7 +92,7 @@ function modesEmbed(requestedBy) {
 }
 
 function loginEmbed(requestedBy, code, origin) {
-    let host = origin.replace(/^https?:\/\//, "");
+    const host = origin.replace(/^https?:\/\//, "");
     return base(requestedBy)
         .setTitle("Login Command")
         .addFields(
@@ -109,4 +109,4 @@ function loginEmbed(requestedBy, code, origin) {
         );
 }
 
-module.exports = { base, errorEmbed, helpEmbed, modesEmbed, loginEmbed };
+export default { base, errorEmbed, helpEmbed, modesEmbed, loginEmbed };

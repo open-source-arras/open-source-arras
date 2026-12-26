@@ -1,6 +1,8 @@
-const { combineStats, makeFlank, makeGuard, makeGunner, weaponArray, weaponMirror, weaponStack } = require("../../facilitators.js");
-const { base } = require("../../constants.js");
-const g = require("../../gunvals.js");
+import { combineStats, makeFlank, makeGuard, makeGunner, weaponArray, weaponMirror, weaponStack } from "#definitions/facilitators.js";
+import { base } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
+import { Config } from "#config";
+import * as tanks from "#definitions/groups/tanks/main.js";
 
 // Set the below variable to true to enable OSA-specific fixes and adjustments for Retrograde and certain tank designs.
 // This also enables the Arms Race Retrograde addon if it is present.
@@ -11,7 +13,7 @@ const better_retrograde = false;
 const label_correction = false;
 
 // Tier 2 (Level 30)
-Class.blaster = {
+export const blaster = {
     PARENT: "genericTank",
     LABEL: "Blaster",
     DANGER: 6,
@@ -31,11 +33,11 @@ Class.blaster = {
     ],
     UPGRADES_TIER_3: ["triBlaster", "splasher"]
 };
-Class.gatlingGun = {
+export const gatlingGun = {
     PARENT: "genericTank",
     LABEL: "Gatling Gun",
     DANGER: 6,
-    BODY: Class.sniper.BODY,
+    BODY: tanks.sniper.BODY,
     GUNS: [
         {
             POSITION: {
@@ -51,13 +53,13 @@ Class.gatlingGun = {
     ],
     UPGRADES_TIER_3: ["sprayer_RG", "accurator", "halfNHalf"]
 };
-Class.machineFlank = makeFlank("machineGun", 2, "Machine Flank", { extraStats: [g.doubleTwin] });
-Class.machineFlank.UPGRADES_TIER_3 = ["machineTriple", "halfNHalf"];
-Class.rifle_old = {
+export const machineFlank = makeFlank(tanks.machineGun, 2, "Machine Flank", { extraStats: [g.doubleTwin] });
+machineFlank.UPGRADES_TIER_3 = ["machineTriple", "halfNHalf"];
+export const rifle_old = {
     PARENT: "genericTank",
     LABEL: "Rifle",
     DANGER: 6,
-    BODY: Class.rifle.BODY,
+    BODY: tanks.rifle.BODY,
     GUNS: [
         {
             POSITION: {
@@ -80,11 +82,11 @@ Class.rifle_old = {
 };
 
 // Tier 3 (Level 45)
-Class.accurator = {
+export const accurator = {
     PARENT: "genericTank",
     LABEL: "Accurator",
     DANGER: 7,
-    BODY: Class.gatlingGun.BODY,
+    BODY: gatlingGun.BODY,
     GUNS: [
         {
             POSITION: {
@@ -107,7 +109,7 @@ Class.accurator = {
         }
     ]
 };
-Class.battery = {
+export const battery = {
     PARENT: "genericTank",
     LABEL: "Battery",
     DANGER: 7,
@@ -135,7 +137,7 @@ Class.battery = {
                 SHOOT_SETTINGS: combineStats([g.basic, g.twin, g.gunner, { speed: 1.2 }]),
                 TYPE: "bullet"
             }
-        }], {delayIncrement: 0.2}),
+        }], { delayIncrement: 0.2 }),
         {
             POSITION: {
                 LENGTH: 20,
@@ -148,8 +150,8 @@ Class.battery = {
         }
     ]
 };
-Class.blower = makeGunner("destroyer", "Blower");
-Class.bonker = {
+export const blower = makeGunner(tanks.destroyer, "Blower");
+export const bonker = {
     PARENT: "genericSmasher",
     LABEL: "Bonker",
     SIZE: 10,
@@ -158,10 +160,10 @@ Class.bonker = {
         HEALTH: 0.95 * base.HEALTH,
         SPEED: 1.1 * base.SPEED
     },
-    TURRETS: Class.smasher.TURRETS
+    TURRETS: tanks.smasher.TURRETS
 };
-Class.buttbuttin = makeGunner("assassin", "Buttbuttin");
-Class.deathStar = {
+export const buttbuttin = makeGunner(tanks.assassin, "Buttbuttin");
+export const deathStar = {
     PARENT: "genericTank",
     LABEL: "Death Star",
     DANGER: 7,
@@ -190,7 +192,7 @@ Class.deathStar = {
         }
     ], 3)
 };
-Class.doubleTrapGuard = {
+export const doubleTrapGuard = {
     PARENT: "genericTank",
     LABEL: "Double Trap Guard",
     DANGER: 7,
@@ -229,14 +231,14 @@ Class.doubleTrapGuard = {
                 STAT_CALCULATOR: "trap"
             }
         }
-    ], {delayIncrement: 0.5})
+    ], { delayIncrement: 0.5 })
 };
-Class.halfNHalf = {
+export const halfNHalf = {
     PARENT: "genericTank",
     LABEL: "Half 'n Half",
     DANGER: 7,
     HAS_NO_RECOIL: true,
-    BODY: Class.gatlingGun.BODY,
+    BODY: gatlingGun.BODY,
     GUNS: [
         {
             POSITION: {
@@ -264,13 +266,13 @@ Class.halfNHalf = {
         }
     ]
 };
-Class.machineTriple = makeFlank("machineGun", 3, "Machine Triple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 7 });
-Class.rifleGuard = makeGuard("rifle_old");
-Class.sniperRifle = {
+export const machineTriple = makeFlank(tanks.machineGun, 3, "Machine Triple", { extraStats: [g.doubleTwin, g.tripleTwin], danger: 7 });
+export const rifleGuard = makeGuard(rifle_old);
+export const sniperRifle = {
     PARENT: "genericTank",
     LABEL: "Sniper Rifle",
     DANGER: 7,
-    BODY: Class.assassin.BODY,
+    BODY: tanks.assassin.BODY,
     GUNS: [
         {
             POSITION: {
@@ -290,7 +292,7 @@ Class.sniperRifle = {
         }
     ]
 };
-Class.splasher = {
+export const splasher = {
     PARENT: "genericTank",
     LABEL: "Splasher",
     DANGER: 7,
@@ -319,11 +321,11 @@ Class.splasher = {
         }
     ]
 };
-Class.sprayer_RG = {
+export const sprayer_RG = {
     PARENT: "genericTank",
     LABEL: "Sprayer",
     DANGER: 7,
-    BODY: Class.gatlingGun.BODY,
+    BODY: gatlingGun.BODY,
     GUNS: [
         {
             POSITION: {
@@ -351,11 +353,11 @@ Class.sprayer_RG = {
         }
     ]
 };
-Class.spreadRifle = {
+export const spreadRifle = {
     PARENT: "genericTank",
     LABEL: "Spread Rifle",
     DANGER: 7,
-    BODY: Class.rifle_old.BODY,
+    BODY: rifle_old.BODY,
     GUNS: [
         ...weaponMirror([{
             POSITION: {
@@ -412,11 +414,11 @@ Class.spreadRifle = {
         }
     ]
 };
-Class.subverter = {
+export const subverter = {
     PARENT: "genericTank",
     LABEL: "Subverter",
     DANGER: 7,
-    BODY: Class.minigun.BODY,
+    BODY: tanks.minigun.BODY,
     GUNS: weaponStack({
         POSITION: {
             LENGTH: 21,
@@ -426,9 +428,9 @@ Class.subverter = {
             SHOOT_SETTINGS: combineStats([g.basic, g.pounder, g.minigun]),
             TYPE: "bullet"
         }
-    }, 3, {lengthOffset: 2, delayIncrement: 1 / 3})
+    }, 3, { lengthOffset: 2, delayIncrement: 1 / 3 })
 };
-Class.triBlaster = {
+export const triBlaster = {
     PARENT: "genericTank",
     LABEL: "Tri-Blaster",
     DANGER: 7,
@@ -464,131 +466,133 @@ Class.triBlaster = {
 
 // Class Tree Modification
 if (Config.retrograde) {
-    Class.machineGun.UPGRADES_TIER_2.push("blaster", "gatlingGun", "machineFlank");
-    Class.sniper.UPGRADES_TIER_2.push("gatlingGun");
+    tanks.machineGun.UPGRADES_TIER_2.push("blaster", "gatlingGun", "machineFlank");
+    tanks.sniper.UPGRADES_TIER_2.push("gatlingGun");
 
-    if (!better_retrograde && !Config.arms_race) Class.hexaTank.UPGRADES_TIER_3.push("tornado_AR");
-    Class.tripleShot.UPGRADES_TIER_3.push("triBlaster");
+    if (!better_retrograde && !Config.arms_race) {
+        tanks.hexaTank.UPGRADES_TIER_3.push("tornado_AR");
+    }
+    tanks.tripleShot.UPGRADES_TIER_3.push("triBlaster");
 };
 
 if (Config.arms_race || Config.retrograde) {
-    Class.assassin.UPGRADES_TIER_3.push("buttbuttin");
-    Class.destroyer.UPGRADES_TIER_3.push("blower");
-    Class.gunner.UPGRADES_TIER_3.push("battery");
-    Class.hexaTank.UPGRADES_TIER_3.push("deathStar");
-    Class.minigun.UPGRADES_TIER_3.push("subverter");
-    Class.smasher.UPGRADES_TIER_3.push("bonker");
+    tanks.assassin.UPGRADES_TIER_3.push("buttbuttin");
+    tanks.destroyer.UPGRADES_TIER_3.push("blower");
+    tanks.gunner.UPGRADES_TIER_3.push("battery");
+    tanks.hexaTank.UPGRADES_TIER_3.push("deathStar");
+    tanks.minigun.UPGRADES_TIER_3.push("subverter");
+    tanks.smasher.UPGRADES_TIER_3.push("bonker");
 };
 
 // OSA Retrograde Fixes
-module.exports = { better_retrograde, label_correction };
 if (label_correction) {
-    Class.machineFlank.LABEL = "Double Machine";
-    Class.machineTriple.LABEL = "Triple Machine";
-    Class.triBlaster.LABEL = "Bent Blaster";
+    machineFlank.LABEL = "Double Machine";
+    machineTriple.LABEL = "Triple Machine";
+    triBlaster.LABEL = "Bent Blaster";
+};
+const flamethrowerRG = {
+    reload: 1.75,
+    recoil: 4 / 3,
+    shudder: 2,
+    size: 0.3125,
+    health: 10,
+    damage: 0.2,
+    pen: 4,
+    speed: 2,
+    maxSpeed: 0,
+    range: 3,
+    density: 0.25
+};
+// this used to be in `if (better_retrograde)`
+export const flamethrower_RG = {
+    PARENT: "genericTank",
+    LABEL: "Flamethrower",
+    DANGER: 7,
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 3,
+                WIDTH: 20,
+                ASPECT: 0.95,
+                X: 13
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.blaster, flamethrowerRG]),
+                TYPE: "growBullet"
+            }
+        },
+        {
+            POSITION: {
+                LENGTH: 9,
+                WIDTH: 12,
+                ASPECT: 2,
+                X: 4
+            }
+        }
+    ]
 };
 if (better_retrograde) {
-    g.blasterFix = { size: 1.25 };
-    g.flamethrowerRG = {
-        reload: 1.75,
-        recoil: 4 / 3,
-        shudder: 2,
-        size: 0.25,
-        health: 10,
-        damage: 0.2,
-        pen: 4,
-        speed: 2,
-        maxSpeed: 0,
-        range: 3,
-        density: 0.25
-    };
-    Class.accurator.GUNS[0].POSITION = {
+    const blasterFix = { size: 1.25 };
+    accurator.GUNS[0].POSITION = {
         LENGTH: 8,
         WIDTH: 8,
         ASPECT: 0.1,
         X: 18
     };
-    Class.accurator.GUNS[1].POSITION = {
+    accurator.GUNS[1].POSITION = {
         LENGTH: 14,
         WIDTH: 9.5,
         ASPECT: 1.25,
         X: 8
     };
-    Class.blaster.GUNS[0].POSITION = {
+    blaster.GUNS[0].POSITION = {
         LENGTH: 13,
         WIDTH: 8,
         ASPECT: 1.9,
         X: 4
     };
-    Class.blaster.GUNS[0].PROPERTIES.SHOOT_SETTINGS = combineStats([g.basic, g.machineGun, g.blaster, g.blasterFix]);
-    Class.flamethrower_RG = {
-        PARENT: "genericTank",
-        LABEL: "Flamethrower",
-        DANGER: 7,
-        GUNS: [
-            {
-                POSITION: {
-                    LENGTH: 3,
-                    WIDTH: 20,
-                    ASPECT: 0.95,
-                    X: 13
-                },
-                PROPERTIES: {
-                    SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.blaster, g.blasterFix, g.flamethrowerRG]),
-                    TYPE: "growBullet"
-                }
-            },
-            {
-                POSITION: {
-                    LENGTH: 9,
-                    WIDTH: 12,
-                    ASPECT: 2,
-                    X: 4
-                }
-            }
-        ]
-    };
-    Class.gatlingGun.GUNS[0].POSITION = {
+    blaster.GUNS[0].PROPERTIES.SHOOT_SETTINGS = combineStats([g.basic, g.machineGun, g.blaster, blasterFix]);
+    gatlingGun.GUNS[0].POSITION = {
         LENGTH: 14,
         WIDTH: 9.5,
         ASPECT: 1.25,
         X: 8
     };
-    Class.halfNHalf.GUNS[0].POSITION = {
+    halfNHalf.GUNS[0].POSITION = {
         LENGTH: 14,
         WIDTH: 9.5,
         ASPECT: 1.25,
         X: 8
     };
-    Class.halfNHalf.GUNS[1].POSITION = {
+    halfNHalf.GUNS[1].POSITION = {
         LENGTH: 13,
         WIDTH: 8,
         ASPECT: 1.9,
         X: 4,
         ANGLE: 180
     };
-    Class.halfNHalf.GUNS[1].PROPERTIES.SHOOT_SETTINGS = combineStats([g.basic, g.machineGun, g.blaster, g.blasterFix, g.doubleTwin]);
-    Class.rifle_old.GUNS[0].POSITION = {
+    halfNHalf.GUNS[1].PROPERTIES.SHOOT_SETTINGS = combineStats([g.basic, g.machineGun, g.blaster, blasterFix, g.doubleTwin]);
+    rifle_old.GUNS[0].POSITION = {
         LENGTH: 25,
         WIDTH: 7
     };
-    Class.rifle_old.GUNS[1].POSITION = {
+    rifle_old.GUNS[1].POSITION = {
         LENGTH: 14,
         WIDTH: 9.5
     };
-    Class.sniperRifle.GUNS[0].POSITION = {
+    sniperRifle.GUNS[0].POSITION = {
         LENGTH: 28,
         WIDTH: 7
     };
-    Class.sniperRifle.GUNS[1].POSITION = {
+    sniperRifle.GUNS[1].POSITION = {
         LENGTH: 14,
         WIDTH: 9.5
     };
-    Class.splasher.GUNS[0].POSITION = {
+    splasher.GUNS[0].POSITION = {
         LENGTH: 20,
         WIDTH: 7
     };
-    Class.spreadRifle.GUNS = [
+    spreadRifle.GUNS = [
         ...weaponMirror([{
             POSITION: {
                 LENGTH: 16,
@@ -644,8 +648,8 @@ if (better_retrograde) {
             }
         }
     ];
-    Class.splasher.GUNS[1] = Class.blaster.GUNS[0];
-    Class.triBlaster.GUNS = [
+    splasher.GUNS[1] = blaster.GUNS[0];
+    triBlaster.GUNS = [
         ...weaponMirror({
             POSITION: {
                 LENGTH: 13,
@@ -657,7 +661,7 @@ if (better_retrograde) {
                 DELAY: 0.5
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.blaster, g.blasterFix, { recoil: 0.5 }, g.lowPower]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.blaster, blasterFix, { recoil: 0.5 }, g.lowPower]),
                 TYPE: "bullet"
             }
         }),
@@ -669,27 +673,22 @@ if (better_retrograde) {
                 X: 6
             },
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.blaster, g.blasterFix, { recoil: 0.5 }]),
+                SHOOT_SETTINGS: combineStats([g.basic, g.machineGun, g.blaster, blasterFix, { recoil: 0.5 }]),
                 TYPE: "bullet"
             }
         }
     ];
 
-    Class.blaster.UPGRADES_TIER_3.push("flamethrower_RG", "halfNHalf", "subverter");
-    Class.gatlingGun.UPGRADES_TIER_3.splice(0, 1, "focal");
-    Class.gatlingGun.UPGRADES_TIER_3.push("nailgun");
+    blaster.UPGRADES_TIER_3.push("flamethrower_RG", "halfNHalf", "subverter");
+    gatlingGun.UPGRADES_TIER_3.splice(0, 1, "focal");
+    gatlingGun.UPGRADES_TIER_3.push("nailgun");
 
     if (Config.retrograde) {
-        Class.flankGuard.UPGRADES_TIER_3.push("machineTriple");
-        Class.focal.BODY = Class.gatlingGun.BODY;
-        Class.focal.CONTROLLERS = ["zoom"];
-        Class.hunter.UPGRADES_TIER_3.push("focal");
-        Class.sprayer.UPGRADES_TIER_3.push("splasher");
-
-        if (Config.arms_race) {
-            require("./armsRace.js");
-        } else {
-            Class.pounder.UPGRADES_TIER_3.push("subverter", "deathStar");
-        };
+        tanks.flankGuard.UPGRADES_TIER_3.push("machineTriple");
+        tanks.focal.BODY = gatlingGun.BODY;
+        tanks.focal.CONTROLLERS = ["zoom"];
+        tanks.hunter.UPGRADES_TIER_3.push("focal");
+        tanks.sprayer.UPGRADES_TIER_3.push("splasher");
+        tanks.pounder.UPGRADES_TIER_3.push("subverter", "deathStar");
     };
 };

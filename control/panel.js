@@ -1,8 +1,8 @@
 // Local operator panel: static files plus the permission api. Caller
 // binds this to loopback only.
-let fs = require("fs");
-let path = require("path");
-let { keyOk } = require("./protocol.js");
+import { readFile } from "fs";
+import { join, sep } from "path";
+import { keyOk } from "./protocol.js";
 
 const MAX_BODY_BYTES = 1024 * 1024;
 const MIME = {
@@ -24,9 +24,9 @@ function safeDecode(text) {
     }
 }
 
-function createPanel(deps) {
-    let { registry, perms, auth, hub, staticDir, panelKey } = deps;
-    let strikes = new Map();
+export function createPanel(deps) {
+    const { registry, perms, auth, hub, staticDir, panelKey } = deps;
+    const strikes = new Map();
     function json(res, code, body, extraHeaders = {}) {
         res.writeHead(code, { "Content-Type": "application/json", ...extraHeaders });
         res.end(JSON.stringify(body));
@@ -35,15 +35,23 @@ function createPanel(deps) {
     function readBody(req) {
         return new Promise((resolve) => {
             let bytes = 0;
-            let chunks = [];
+            const chunks = [];
             req.on("data", (chunk) => {
                 bytes += chunk.length;
-                if (bytes <= MAX_BODY_BYTES) chunks.push(chunk);
+                if (bytes <= MAX_BODY_BYTES) {
+                    chunks.push(chunk);
+                }
             });
             req.on("end", () => {
-                if (bytes > MAX_BODY_BYTES) return resolve({ ok: false, error: "body_too_large" });
-                let text = Buffer.concat(chunks).toString();
-                if (!text) return resolve({ ok: true, body: {} });
+                if (bytes > MAX_BODY_BYTES) {
+                    resolve({ ok: false, error: "body_too_large" });
+                    return;
+                }
+                const text = Buffer.concat(chunks).toString();
+                if (!text) {
+                    resolve({ ok: true, body: {} });
+                    return;
+                }
                 try {
                     resolve({ ok: true, body: JSON.parse(text) });
                 } catch {
@@ -55,33 +63,35 @@ function createPanel(deps) {
     }
 
     function serveStatic(req, res, pathname) {
-        let file = pathname === "/" ? "index.html" : pathname.slice(1);
-        let filePath = path.join(staticDir, file);
-        if (!filePath.startsWith(staticDir + path.sep)) {
+        const file = pathname === "/" ? "index.html" : pathname.slice(1);
+        const filePath = join(staticDir, file);
+        if (!filePath.startsWith(staticDir + sep)) {
             res.writeHead(403);
             res.end("Forbidden");
             return;
         }
-        fs.readFile(filePath, (err, data) => {
+        readFile(filePath, (err, data) => {
             if (err) {
                 res.writeHead(404);
                 res.end("Not found");
                 return;
             }
-            let extension = file.split(".").pop();
+            const extension = file.split(".").pop();
             res.writeHead(200, { "Content-Type": MIME[extension] || "application/octet-stream" });
             res.end(data);
         });
     }
 
     function bearer(req) {
-        let header = req.headers.authorization || "";
+        const header = req.headers.authorization || "";
         return header.startsWith("Bearer ") ? header.slice(7) : "";
     }
 
     function isBlocked(req) {
-        let entry = strikes.get(clientIp(req));
-        if (!entry) return false;
+        const entry = strikes.get(clientIp(req));
+        if (!entry) {
+            return false;
+        }
         if (Date.now() > entry.until) {
             strikes.delete(clientIp(req));
             return false;
@@ -90,8 +100,8 @@ function createPanel(deps) {
     }
 
     function strike(req) {
-        let ip = clientIp(req);
-        let entry = strikes.get(ip) || { count: 0, until: 0 };
+        const ip = clientIp(req);
+        const entry = strikes.get(ip) || { count: 0, until: 0 };
         entry.count++;
         if (entry.count >= 5) {
             entry.until = Date.now() + 60_000;
@@ -120,7 +130,7 @@ function createPanel(deps) {
             res.end("Forbidden");
             return;
         }
-        let pathname = (req.url || "").split("?")[0];
+        const pathname = (req.url || "").split("?")[0];
         if (pathname.startsWith("/panel/")) {
             // No key configured means open on loopback. A unique key, once
             // set, gates everything behind it.
@@ -130,12 +140,12 @@ function createPanel(deps) {
                 return;
             }
         }
-        let query = {};
+        const query = {};
         if (req.url.includes("?")) {
-            for (let part of req.url.split("?")[1].split("&")) {
-                let [key, value] = part.split("=");
-                let decodedKey = safeDecode(key);
-                let decodedValue = safeDecode(value || "");
+            for (const part of req.url.split("?")[1].split("&")) {
+                const [key, value] = part.split("=");
+                const decodedKey = safeDecode(key);
+                const decodedValue = safeDecode(value || "");
                 if (!decodedKey.ok || !decodedValue.ok) {
                     json(res, 400, { ok: false, error: "bad_query" });
                     return;
@@ -155,12 +165,12 @@ function createPanel(deps) {
 
         let body = {};
         if (req.method === "POST" || req.method === "PUT") {
-            let contentType = req.headers["content-type"] || "";
+            const contentType = req.headers["content-type"] || "";
             if (contentType && !contentType.includes("application/json")) {
                 json(res, 415, { ok: false, error: "json_only" });
                 return;
             }
-            let parsed = await readBody(req);
+            const parsed = await readBody(req);
             if (!parsed.ok) {
                 json(res, 400, parsed);
                 return;
@@ -172,7 +182,7 @@ function createPanel(deps) {
             if (req.method === "GET" && pathname === "/panel/users") {
                 json(res, 200, { ok: true, users: await perms.listUsers() });
             } else if (req.method === "POST" && pathname === "/panel/users") {
-                let outcome = await perms.upsertUser(body);
+                const outcome = await perms.upsertUser(body);
                 if (!outcome.ok) {
                     json(res, 400, outcome);
                     return;
@@ -181,7 +191,7 @@ function createPanel(deps) {
             } else if (req.method === "GET" && pathname === "/panel/types") {
                 json(res, 200, { ok: true, types: await perms.listTypes() });
             } else if (req.method === "GET" && pathname === "/panel/secrets") {
-                let rows = query.discordId ? await auth.secretsFor(query.discordId) : await auth.allSecrets();
+                const rows = query.discordId ? await auth.secretsFor(query.discordId) : await auth.allSecrets();
                 json(res, 200, { ok: true, secrets: camelSecrets(rows) });
             } else if (req.method === "POST" && pathname === "/panel/auth/code") {
                 if (!body.discordId) {
@@ -194,12 +204,14 @@ function createPanel(deps) {
                     json(res, 400, { ok: false, error: "bad_args", detail: "hash required" });
                     return;
                 }
-                let revoked = await auth.revokeHash(body.hash);
-                if (revoked) await hub.pushRevocation(body.hash);
+                const revoked = await auth.revokeHash(body.hash);
+                if (revoked) {
+                    await hub.pushRevocation(body.hash);
+                }
                 json(res, 200, { ok: revoked });
             } else if (req.method === "GET" && pathname === "/panel/nodes") {
                 // Node list for the panel: counts and uptime only.
-                let nodes = registry.snapshot().nodes.map((node) => ({
+                const nodes = registry.snapshot().nodes.map((node) => ({
                     nodeId: node.nodeId,
                     mode: (node.gameMode || []).join(",").toLowerCase() || "unknown",
                     players: node.players,
@@ -221,9 +233,7 @@ function createPanel(deps) {
 
 // Loopback only: 127/8, ::1, and their mapped forms. Anything else,
 // including any proxy header, is not local.
-function isLoopbackIp(ip) {
+export function isLoopbackIp(ip) {
     return ip === "::1" || ip === "127.0.0.1" ||
         ip.startsWith("127.") || ip.startsWith("::ffff:127.");
 }
-
-module.exports = { createPanel, isLoopbackIp };

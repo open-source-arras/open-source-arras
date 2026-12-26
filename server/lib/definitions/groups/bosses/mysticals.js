@@ -1,6 +1,7 @@
-const { combineStats, weaponArray, weaponMirror } = require("../../facilitators.js");
-const { base } = require("../../constants.js");
-const g = require("../../gunvals.js");
+import { combineStats, weaponArray } from "#definitions/facilitators.js";
+import { base } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
+import { Config } from "#config";
 
 const mystical_gun_position = {
     LENGTH: 3.5,
@@ -9,7 +10,7 @@ const mystical_gun_position = {
     X: 8
 };
 
-Class.sorcerer = {
+export const sorcerer = {
     PARENT: "miniboss",
     LABEL: "Sorcerer",
     DANGER: 7,
@@ -37,7 +38,7 @@ Class.sorcerer = {
         }
     }, 2)
 };
-Class.summoner = {
+export const summoner = {
     PARENT: "miniboss",
     LABEL: "Summoner",
     DANGER: 8,
@@ -65,7 +66,7 @@ Class.summoner = {
         }
     }, 4)
 };
-Class.enchantress = {
+export const enchantress = {
     PARENT: "miniboss",
     LABEL: "Enchantress",
     DANGER: 8,
@@ -93,7 +94,7 @@ Class.enchantress = {
         }
     }, 3)
 };
-Class.exorcistor = {
+export const exorcistor = {
     PARENT: "miniboss",
     LABEL: "Exorcistor",
     DANGER: 8,
@@ -119,9 +120,9 @@ Class.exorcistor = {
             STAT_CALCULATOR: "drone",
             WAIT_TO_CYCLE: true
         }
-    }, 5, {delayIncrement: 1 / 5})
+    }, 5, { delayIncrement: 1 / 5 })
 };
-Class.shaman = {
+export const shaman = {
     PARENT: "miniboss",
     LABEL: "Shaman",
     DANGER: 8,
@@ -140,17 +141,17 @@ Class.shaman = {
     GUNS: weaponArray({
         POSITION: mystical_gun_position,
         PROPERTIES: {
-            SHOOT_SETTINGS: combineStats([g.drone, g.summoner, g.destroyer, { size: 1.25, maxSpeed: 1.2, damage: 1.1, reload: 3, damage: 4 }]),
+            SHOOT_SETTINGS: combineStats([g.drone, g.summoner, g.destroyer, { size: 1.25, maxSpeed: 1.2, reload: 3, damage: 4 }]),
             TYPE: "shamanDrone",
             AUTOFIRE: true,
             SYNCS_SKILLS: true,
             STAT_CALCULATOR: "drone",
             WAIT_TO_CYCLE: true
         }
-    }, 6, {delayIncrement: 1 / 6})
+    }, 6, { delayIncrement: 1 / 6 })
 };
 
 if (Config.classic_food) {
-    Class.shaman.COLOR = "magenta";
-    Class.shaman.UPGRADE_COLOR = "magenta";
+    shaman.COLOR = "magenta";
+    shaman.UPGRADE_COLOR = "magenta";
 };

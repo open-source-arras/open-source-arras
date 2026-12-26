@@ -1,13 +1,13 @@
-const {
-    normal: ____,
-    sbase1: sanc,
-    wall: WALL,
-    outBorder: X__X,
-    atmg: atmg,
-    bossSpawn: boss
-} = tileClass;  
+import { atmg, normal, wall } from "#tiles/default.js";
+import { bossSpawn, outBorder, sbase1 } from "#tiles/siege.js";
 
-module.exports = [
+const ____ = normal;
+const sanc = sbase1;
+const WALL = wall;
+const X__X = outBorder;
+const boss = bossSpawn;
+
+export default [
     [X__X, X__X, X__X, X__X, X__X, X__X, X__X, WALL, WALL, WALL, WALL, WALL, X__X, X__X, X__X, X__X, X__X, X__X, X__X],
     [X__X, atmg, X__X, X__X, X__X, X__X, X__X, WALL, X__X, X__X, X__X, WALL, X__X, X__X, X__X, X__X, X__X, atmg, X__X],
     [X__X, X__X, X__X, X__X, X__X, X__X, X__X, WALL, boss, boss, boss, WALL, X__X, X__X, X__X, X__X, X__X, X__X, X__X],

@@ -1,117 +1,212 @@
-let fs = require("fs"),
-    path = require("path");
+import { readdirSync, statSync } from "fs";
+import { isAbsolute, join } from "path";
+import { addonAuthorInfos, definitionIndexMap, definitionMap, Events, loadedAddons, ensureIsClass } from "#globals";
+import { rounder } from "#utils";
+import { Config } from "#config";
+import { warn } from "console";
+import { pathToFileURL } from "url";
 
+function isGroup(filename) {
+    return filename.endsWith(".js");
+}
 
-class definitionCombiner {
+function setDefinitionGuarded(key, definition, moduleId, keyType) {
+    const alreadyLoaded = definitionMap.get(key);
+    if (alreadyLoaded) {
+        warn(`Skipping duplicate definition: ${key} (${keyType} key) (original: ${alreadyLoaded.ORIGIN_MODULE}, duplicate: ${moduleId})`);
+        return;
+    }
+
+    definitionMap.set(key, definition);
+}
+
+export class DefinitionCombiner {
     constructor(data) {
         this.groupLoc = data.groups;
         this.tankAddonLoc = data.addonsFolder;
     }
-
-    loadDefinitions(log = true, includeGameAddons = true, definitionCount = 0, convertedExportsCount = 0, definitionGroupsLoadStart = performance.now()) {
-        if (Config.verbose_logs && log) console.log(`Loading ${this.calculateGroupsLength(this.groupLoc)} groups...`);
-
-        // Load all the groups
-        this.loadGroups(this.groupLoc, log);
-
-        let definitionGroupsLoadEnd = performance.now();
-        if (Config.verbose_logs && log) console.log("Loaded definitions in " + util.rounder(definitionGroupsLoadEnd - definitionGroupsLoadStart, 3) + " milliseconds. \n");
-
-        // Now we can load the tank addons
-        if (Config.verbose_logs && log) console.log("Loading group addons...");
-        this.loadAddons(this.tankAddonLoc, log);
-
-        // Calculate the length.
-        definitionCount = Object.keys(Class).length;
-        convertedExportsCount = Object.keys(Class).filter(o => Class[o].Converted == true).length;
-
-        let addonsLoadEnd = performance.now();
-        if (Config.verbose_logs && log) console.log("Loaded group addons in " + util.rounder(addonsLoadEnd - definitionGroupsLoadEnd, 3) + " milliseconds. \n");
-
-        // Also include the other addons if needed!
-        if (Config.verbose_logs && log) console.log("Loading game addons...");
-        if (includeGameAddons) this.loadAddons(path.join(__dirname, "../../game/addons"), log, "game addon");
-
-        let gameaddonsLoadEnd = performance.now();
-        if (Config.verbose_logs && log) console.log("Loaded game addons in " + util.rounder(gameaddonsLoadEnd - addonsLoadEnd, 3) + " milliseconds. \n");
-
-        if (Config.verbose_logs && log && convertedExportsCount !== 0) console.log(`Converted ${convertedExportsCount} "exports" definitio${convertedExportsCount == 1 ? "n" : "ns"} into "Class" definitio${convertedExportsCount == 1 ? "n" : "ns"}! \n`);
-
-        if (Config.verbose_logs && log) console.log(`Combined ${this.calculateGroupsLength(this.groupLoc)} definition groups and ${loadedAddons.length} addons into ${definitionCount} definitions!\n`);
-
-        // Get each class a unique index
-        let i = 0;
-        for (let key in Class) {
-            if (!Class.hasOwnProperty(key)) continue;
-            Class[key].index = i;
-            classMap.set(i++, key);
+    async loadDefinitions(log = true, includeGameAddons = true) {
+        if (Config.verbose_logs && log) {
+            const groupCount = this.countGroups(this.groupLoc);
+            console.log(`Loading ${groupCount} groups...`);
         }
-    }
 
-    calculateGroupsLength(directory) {
-        let total = 0;
-        let folder = fs.readdirSync(directory);
-        for (let filename of folder) {
-            // Create this file it's own filepath
-            let filepath = directory + `/${filename}`;
-            let isDirectory = fs.statSync(filepath).isDirectory();
-            // If we are fooled and it's a folder, restart it's court
-            if (isDirectory) {
-                let Etotal = this.calculateGroupsLength(filepath);
-                if (Etotal !== 0) total += Etotal;
+        const definitionGroupsLoadStart = performance.now();
+        await this.loadGroups(this.groupLoc, log);
+        const definitionGroupsLoadEnd = performance.now();
+
+        if (Config.verbose_logs && log) {
+            const rounded = rounder(definitionGroupsLoadEnd - definitionGroupsLoadStart, 3);
+            console.log(`Loaded definitions in ${rounded} milliseconds. \n`);
+            console.log("Loading group addons...");
+        }
+
+        await this.loadAddons(this.tankAddonLoc, log);
+        const addonsLoadEnd = performance.now();
+
+        if (Config.verbose_logs && log) {
+            const rounded = rounder(addonsLoadEnd - definitionGroupsLoadEnd, 3);
+            console.log(`Loaded group addons in ${rounded} milliseconds. \n`);
+        }
+
+        if (includeGameAddons) {
+            if (Config.verbose_logs && log) {
+                console.log("Loading game addons...");
             }
-            // Now we don't want any html files in!
-            if (!filename.endsWith(".js")) continue;
-            total++;
+
+            const gameAddonLoc = join(import.meta.dirname, "../../game/addons");
+            await this.loadAddons(gameAddonLoc, log, "game addon");
+            const gameAddonsLoadEnd = performance.now();
+
+            if (Config.verbose_logs && log) {
+                const rounded = rounder(gameAddonsLoadEnd - addonsLoadEnd, 3);
+                console.log(`Loaded game addons in ${rounded} milliseconds. \n`);
+            }
+        }
+
+        if (Config.verbose_logs && log) {
+            console.log(`Combined ${this.countGroups(this.groupLoc)} definition groups and ${loadedAddons.length} addons into ${definitionMap.size} definitions!\n`);
+        }
+
+        let i = 0;
+        for (const [key, value] of definitionMap.entries()) {
+            value.index = i;
+            definitionIndexMap.set(i++, key);
+        }
+        console.log(i, "definitions loaded");
+        console.log("abomination present:", definitionMap.has("abomination"));
+    }
+    countGroups(directory) {
+        let total = 0;
+        const folder = readdirSync(directory);
+        for (const filename of folder) {
+            const filepath = join(directory, filename);
+            const isDirectory = statSync(filepath).isDirectory();
+            if (isDirectory) {
+                total += this.countGroups(filepath);
+            } else if (isGroup(filename)) {
+                total++;
+            }
         }
         return total;
     }
+    loadGroupModuleIntoDefinitionMap(groupModule, moduleId) {
+        // TODO: this is required or else some imports
+        // (specifically shinySentryTrap) have no value??????
+        // ok listen i am not happy about this either,
+        // but structuredClone does not like es6 modules! -tau
+        // THIS BRICKS `ON: []` EVENT LISTENERS TOO.
+        const exports = JSON.parse(JSON.stringify(groupModule));
 
-    loadGroups(directory, log) {
-    // Take the folder
-        let folder = fs.readdirSync(directory);
-        for (let filename of folder) {
-            // Create this file it's own filepath
-            let filepath = directory + `/${filename}`;
-            let isDirectory = fs.statSync(filepath).isDirectory();
-            // If we are fooled and it's a folder, restart it's court
+        for (const exportKey in exports) {
+            const definition = exports[exportKey];
+            definition.ORIGIN_MODULE = moduleId;
+
+            setDefinitionGuarded(exportKey, definition, moduleId, "export");
+
+            const referenceKey = definition.REFERENCE_KEY;
+            if (referenceKey === undefined || exportKey === referenceKey) {
+                continue;
+            }
+
+            setDefinitionGuarded(referenceKey, definition, moduleId, "reference");
+        }
+    }
+    async loadGroups(directory, log) {
+        const folder = readdirSync(directory);
+        for (const filename of folder) {
+            const filepath = join(directory, filename);
+            const realpath = isAbsolute(filepath) && process.platform === "win32" ? pathToFileURL(filepath).href : filepath;
+            const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
                 this.loadGroups(filepath, log);
             }
-            // Now we don't want any html files in!
-            if (!filename.endsWith(".js")) continue;
-            if (Config.verbose_logs && log) console.log(`Loading group: ${filename}`);
-            require(filepath);
+
+            if (!isGroup(filename)) {
+                continue;
+            }
+
+            if (Config.verbose_logs && log) {
+                console.log(`Loading group: ${filename}`);
+            }
+
+            const groupModule = await import(realpath);
+            this.loadGroupModuleIntoDefinitionMap(groupModule, filename);
         }
     }
-
-    loadAddons(directory, logs = true, overrideLoadTextLog = false) {
-    // Take the folder
-        let folder = fs.readdirSync(directory);
-        // And check every file in it
-        for (let filename of folder) {
-            // Create this file it's own filepath
-            let filepath = directory + `/${filename}`;
-            let isDirectory = fs.statSync(filepath).isDirectory();
-            // If we are fooled and it's a folder, restart it's court
+    async loadAddons(directory, logs = true, overrideLoadTextLog = false) {
+        const folder = readdirSync(directory);
+        for (const filename of folder) {
+            const filepath = join(directory, filename);
+            const realpath = isAbsolute(filepath) && process.platform === "win32" ? pathToFileURL(filepath).href : filepath;
+            const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
-                this.loadAddons(filepath, logs, overrideLoadTextLog);
+                await this.loadAddons(filepath, logs, overrideLoadTextLog);
             }
-            // If we found a addon folder with an info, push it. (Can be better descripted)
+
             if (filename.startsWith("addon") && filename.endsWith(".json")) {
-                global.addonAuthorInfos.push(require(filepath));
+                const info = await import(realpath, { with: { type: "json" } });
+                addonAuthorInfos.push(info);
+                continue;
             };
-            // Now we don't want any html files in!
-            if (!filename.endsWith(".js")) continue;
-            if (Config.verbose_logs && logs) console.log(`Loading ${overrideLoadTextLog ? overrideLoadTextLog : "group addon"}: ${filename}`);
-            // Compile the addons
-            let result = require(filepath);
-            if ("function" === typeof result) {
-                result({ Class, Config, Events });
+
+            if (!isGroup(filename)) {
+                continue;
             }
-            global.loadedAddons.push(filename.slice(0, -3));
+
+            if (Config.verbose_logs && logs) {
+                console.log(`Loading ${overrideLoadTextLog ? overrideLoadTextLog : "group addon"}: ${filename}`);
+            }
+
+            // An entity addon has 2 things:
+            // optionally, any number of its own definitions
+            // optionally, a default function export
+            const entityAddon = await import(realpath);
+            this.loadGroupModuleIntoDefinitionMap(entityAddon, filename);
+
+            const entityAddonInit = entityAddon.default;
+            if ("function" === typeof entityAddonInit) {
+                entityAddonInit({ definitionMap, Config, Events });
+            }
+
+            loadedAddons.push(filename.slice(0, -3));
         }
     }
-};
 
-module.exports = { definitionCombiner };
+    // Performance savings for define()
+    static flattenDefinition = (output, definition) => {
+        definition = ensureIsClass(definition);
+
+        if (definition.PARENT) {
+            if (!Array.isArray(definition.PARENT)) {
+                DefinitionCombiner.flattenDefinition(output, definition.PARENT);
+            } else {
+                for (const parent of definition.PARENT) {
+                    DefinitionCombiner.flattenDefinition(output, parent);
+                }
+            }
+        }
+
+        for (const key in definition) {
+            if (key === "PARENT") {
+                continue;
+            }
+
+            if (key !== "BODY") {
+                output[key] = definition[key];
+                continue;
+            }
+
+            const body = definition.BODY;
+            if (!output.BODY) {
+                output.BODY = {};
+            }
+            for (const stat in body) {
+                output.BODY[stat] = body[stat];
+            }
+        }
+
+        return output;
+    };
+
+};
