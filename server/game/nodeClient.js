@@ -125,36 +125,46 @@ export class NodeClient {
             this.later(5000, () => this.connect());
             return;
         }
-        this.log((this.attempt > 0 ? "Reconnecting to " : "Connecting to ") + this.controlUrl());
-        const ws = new WebSocket(this.controlUrl());
+        const controlUrl = this.controlUrl();
+        this.log(`${this.attempt > 0 ? "Rec" : "C"}onnecting to ${controlUrl}`);
+        const ws = new WebSocket(controlUrl);
         this.ws = ws;
         ws.on("open", () => {
-            this.attempt = 0;
-            ws.send(JSON.stringify({
-                v: 1,
-                type: "hello",
-                id: randomUUID(),
-                ts: Date.now(),
-                data: {
-                    key,
-                    kind: "node",
-                    nodeId: this.nodeId,
-                    info: {
-                        region: this.gameManager.region,
-                        serverhost: this.gameManager.serverhost,
-                        location: this.gameManager.location,
-                        gamemode: this.gameManager.gamemode,
-                        player_cap: this.gameManager.webProperties.maxPlayers,
-                        caps: this.capabilities(),
-                        ...this.listInfo()
-                    },
-                    osaVersion: this.osaVersion()
-                }
-            }));
+            this.onOpen(key);
         });
-        ws.on("message", (raw) => this.onFrame(raw));
-        ws.on("close", (code) => this.onClose(code));
-        ws.on("error", () => { /* close follows on its own */ });
+        ws.on("message", (raw) => {
+            this.onFrame(raw);
+        });
+        ws.on("close", (code) => {
+            this.onClose(code);
+        });
+        ws.on("error", () => {
+            /* close follows on its own */
+        });
+    }
+    onOpen(key) {
+        this.attempt = 0;
+        this.ws.send(JSON.stringify({
+            v: 1,
+            type: "hello",
+            id: randomUUID(),
+            ts: Date.now(),
+            data: {
+                key,
+                kind: "node",
+                nodeId: this.nodeId,
+                info: {
+                    region: this.gameManager.region,
+                    serverhost: this.gameManager.serverhost,
+                    location: this.gameManager.location,
+                    gamemode: this.gameManager.gamemode,
+                    player_cap: this.gameManager.webProperties.maxPlayers,
+                    caps: this.capabilities(),
+                    ...this.listInfo()
+                },
+                osaVersion: this.osaVersion()
+            }
+        }));
     }
     onClose(code) {
         if (this.closed) {
