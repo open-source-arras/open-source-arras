@@ -27,7 +27,7 @@ class Mothership {
     }
 
     spawn() {
-        let locs = [{
+        let locs = ran.shuffle([{
             x: global.gameManager.room.width * 0.1 - global.gameManager.room.width / 2,
             y: global.gameManager.room.height * 0.1 - global.gameManager.room.height / 2
         }, {
@@ -51,7 +51,7 @@ class Mothership {
         }, {
             x: global.gameManager.room.width * 0.5 - global.gameManager.room.width / 2,
             y: global.gameManager.room.height * 0.1 - global.gameManager.room.height / 2
-        }].sort(() => 0.5 - Math.random());
+        }]);
         for (let i = 0; i < Config.teams; i++) {
             let o = new Entity(locs[i]),
                 team = -i - 1;

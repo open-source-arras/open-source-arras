@@ -417,6 +417,7 @@ class gameHandler {
             global.gameManager.socketManager.broadcast(amount > 1 ? "Visitors are coming." : "A visitor is coming.");
             setSyncedTimeout(() => {
                 let names = ran.chooseBossName(selection.nameType, amount);
+                let bosses = ran.shuffle(selection.bosses);
 
                 for (let i = 0; i < amount; i++) {
                     let spot, attempts = 30, name = names[i];
@@ -425,7 +426,7 @@ class gameHandler {
                     } while (attempts-- && dirtyCheck(spot, 500));
 
                     let boss = new Entity(spot);
-                    boss.define(selection.bosses.sort(() => 0.5 - Math.random())[i % selection.bosses.length]);
+                    boss.define(bosses[i % bosses.length]);
                     boss.team = TEAM_ENEMIES;
                     boss.isBoss = true;
                     if (name) {
