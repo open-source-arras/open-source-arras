@@ -77,10 +77,10 @@ function getMockup(e, positionInfo) {
     };
 }
 
-export function buildMockup(className, Manager) {
+export function buildMockup(className) {
     try {
         const type = definitionMap.get(className);
-        const mockup = new MockupEntity(Manager);
+        const mockup = new MockupEntity();
         mockup.set(className);
         mockup.className = className;
         mockup.name = type.LABEL; // Rename it (for the upgrades menu).

@@ -42,6 +42,7 @@ import { Speedcheckloop } from "#debug/speedLoop.js";
 import { Config } from "#config";
 import { Eyes } from "#network/eyes.js";
 import { Gui } from "#network/gui.js";
+import { Traffic } from "#network/traffic.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
@@ -1693,32 +1694,6 @@ export class SocketManager {
         } while (entity === socket.spectateEntity && entries.length > 1);
         socket.spectateEntity = entity;
     }
-    traffic(socket) {
-        let strikes = 0;
-
-        return () => {
-            if (
-                time() - socket.status.lastHeartbeat >
-                Config.max_heartbeat_interval
-            ) {
-                socket.kick("Heartbeat lost.");
-                return;
-            }
-
-            if (socket.status.requests > 50) {
-                strikes++;
-            } else {
-                strikes = 0;
-            }
-
-            if (strikes > 3) {
-                socket.kick("Socket traffic volume violation!");
-                return;
-            }
-
-            socket.status.requests = 0;
-        };
-    }
     getstuff(s) {
         let val = "";
         //these have to be in reverse order
@@ -2673,41 +2648,31 @@ export class SocketManager {
         if (!find) {
             return null;
         }
-        // This function generates the mockup.
         buildMockup(find, gameManager);
-        // Okay now we are able to find it without any problems.
         return mockupData.get(mockupMap.get(index));
     }
     sendMockup(index, socket) {
         for (const splittedIndex of index.toString().split("-")) {
             if (socket.status.mockupData.receivedIndexes.includes(splittedIndex)) {
                 continue;
-            } // Do NOT continue if we have the mockup already.
+            }
 
-            const index = parseInt(splittedIndex); // Parse it, without this wont work for some reason.
-            // Now we need to find the mockup.
+            const index = parseInt(splittedIndex);
             let mockup = mockupData.get(mockupMap.get(index));
             if (!mockup) {
-                // If not, then make one.
                 mockup = this.generateMockup(index);
             }
-            // Send the mockup to the client.
+
             socket.talk(PACKETS.MOCKUP, index, encodeMockup(mockup));
-            // Also push it to the socket's status so we know it.
             socket.status.mockupData.receivedMockups.push(mockup);
-            // Push the index so the function doesnt run a thousens of times.
             socket.status.mockupData.receivedIndexes.push(splittedIndex);
-            // Now we need the turret mockups.
             for (const turrets of mockup.turrets) {
-                // Run the same function but it targets the turret mockups.
                 this.sendMockup(turrets.index, socket);
             }
+
             if (mockup.sendAllMockups) {
-                // Send all of its upgrades if needed to prevent bugs.
-                // Target the upgrades
                 for (const upgrades of mockup.upgrades) {
                     for (const i of upgrades.index.split("-")) {
-                        // Split the indexes.
                         this.sendMockupUpgrades(i, socket);
                     }
                 }
@@ -2722,7 +2687,8 @@ export class SocketManager {
                 )
             ) {
                 continue;
-            } // Do NOT continue if we have the mockup already.
+            }
+
             this.sendMockup(index, socket);
             const parsedindex = parseInt(splittedIndex);
             let mockup = mockupData.values().find((o) => o.index === `${parsedindex}`);
@@ -2838,7 +2804,6 @@ export class SocketManager {
         };
         socket.messageManager = socket.on("message", (message) => this.incoming(message, socket));
         socket.connectedTo = gameManager.name;
-        // Set up the status container
         socket.status = {
             verified: false,
             receiving: 0,
@@ -2864,10 +2829,10 @@ export class SocketManager {
             mockupData: socket.initMockupList(),
             lastHeartbeat: time()
         };
-        // Set up loops
-        let nextUpdateCall = null; // has to be started manually
+        let nextUpdateCall = null;
+        const traffic = new Traffic(socket);
         const trafficMonitoring = setInterval(() => {
-            this.traffic(socket);
+            traffic.update();;
         }, 1500);
         this.deltaHandler.subscribe(socket);
         socket.loops = {
@@ -2883,7 +2848,6 @@ export class SocketManager {
                 this.deltaHandler.unsubscribe(socket);
             }
         };
-        // Set up the camera
         socket.camera = {
             x: 0,
             y: 0,
