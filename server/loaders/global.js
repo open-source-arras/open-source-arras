@@ -861,45 +861,6 @@ export function makeHitbox(wall) {
     wall.hitboxRadius = distance;
 };
 
-export function becomeBulletChildren(socket, player, exit, newgui) {
-    const a = player.body.bulletchildren[player.body.bulletchildren.length - 1];
-    if (a !== undefined && a !== null) {
-        a.parent = a;
-        a.source = a;
-        a.bulletparent = a;
-        a.settings.connectChildrenOnCamera = true;
-        a.settings.persistsAfterDeath = true;
-
-        let newchildren = player.body.bulletchildren;
-
-        newchildren = newchildren.filter(
-            (e) => e.id !== a.id && e !== null && e.master === a.master
-        );
-        const removedchildren = newchildren.filter((e) => e.master !== a.master);
-        a.bulletchildren = newchildren;
-        removedchildren.forEach((e) => {
-            e.master = e;
-            e.destroy();
-        });
-        a.bulletchildren.forEach((e) => {
-            e.source = a;
-            e.bulletparent = a;
-            e.parent = a;
-        });
-
-        const become = a;
-        become.controllers = [];
-        player.body = become;
-        player.body.become(socket.player);
-        player.body.isPlayer = true;
-        player.body.socket = socket;
-        player.gui = newgui(player);
-        player.body.refreshBodyAttributes();
-    } else {
-        exit();
-    }
-};
-
 export function loadAllMockups(logText = true) {
     const mockupsLoadStartTime = performance.now();
     if (logText) {

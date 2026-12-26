@@ -41,8 +41,7 @@ import {
 import { Speedcheckloop } from "#debug/speedLoop.js";
 import { Config } from "#config";
 import { Eyes } from "#network/eyes.js";
-import { Floppy } from "#network/floppy.js";
-import { SkillContainer } from "#network/container.js";
+import { Gui } from "#network/gui.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
@@ -1737,20 +1736,17 @@ export class SocketManager {
     }
     update(gui) {
         const b = gui.master.body;
-        // We can't run if we don't have a body to look at
         if (!b) {
             return;
         }
+
         gui.bodyid = b.id;
-        let dailyTank = null;
-        // Update most things
-        gui.fps.update(Math.min(1, (Speedcheckloop.fps / gameManager.roomSpeed / 1000) * 30));
+        gui.fps.update(Math.min(1, 30 * Speedcheckloop.fps / gameManager.roomSpeed / 1000));
         const color = Config.groups || (Config.mode == "ffa" || Config.mode == "clan" && !Config.tag) ? gui.master.teamColor : b.color.compiled;
         const colorChanged = gui.color.update(color);
         gui.label.update(b.index, colorChanged);
         gui.score.update(JSON.stringify([b.skill.score, b.killCount.solo, b.killCount.assists, b.killCount.bosses]));
         gui.points.update(b.skill.points);
-        // Update the upgrades
         if (!b.upgradePending) {
             const upgrades = [];
             const skippedUpgrades = [0];
@@ -1773,8 +1769,8 @@ export class SocketManager {
         } else {
             gui.upgrades.update([]);
         }
-        // Update daily tank
         if (Config.daily_tank) {
+            let dailyTank = null;
             if (
                 b.skill.level >= Config.tier_multiplier * Config.daily_tank.tier &&
                 b.defs.includes(Config.spawn_class)
@@ -1792,13 +1788,10 @@ export class SocketManager {
         } else {
             gui.dailyTank.update(JSON.stringify([false]));
         }
-        // Update the stats and skills
         gui.stats.update();
         gui.skills.update(this.getstuff(b.skill));
-        // Update physics
         gui.accel.update(b.acceleration);
         gui.topspeed.update(b.topSpeed);
-        // Update other
         gui.root.update(b.rerootUpgradeTree);
         gui.class.update(b.label);
         gui.visibleName.update(b.settings.canSeeInvisible ? 1 : 0);
@@ -1879,34 +1872,6 @@ export class SocketManager {
         // Output it
         return oo;
     }
-
-    newgui = (player) => {
-        // This is the protected gui data
-        const gui = {
-            master: player,
-            fps: new Floppy(),
-            label: new Floppy(),
-            score: new Floppy(),
-            points: new Floppy(),
-            upgrades: new Floppy(),
-            color: new Floppy(),
-            skills: new Floppy(),
-            topspeed: new Floppy(),
-            accel: new Floppy(),
-            stats: new SkillContainer(player),
-            bodyid: -1,
-            root: new Floppy(),
-            class: new Floppy(),
-            visibleName: new Floppy(),
-            dailyTank: new Floppy()
-        };
-        // This is the gui itself
-        return {
-            update: () => this.update(gui),
-            publish: () => this.publish(gui)
-        };
-    };
-
     initalizePlayer(epackage, socket) {
         const name = epackage.name;
         const autoLVLup = epackage.autoLVLup;
@@ -2187,7 +2152,7 @@ export class SocketManager {
             };
         }
         // Set up the player's gui
-        player.gui = this.newgui(player);
+        player.gui = new Gui(player, this);
         // Save the the player
         player.socket = socket;
         this.players.push(player);

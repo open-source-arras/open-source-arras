@@ -1,9 +1,10 @@
 import { Config } from "#config";
 import { network } from "#game/debug/logs.js";
-import { becomeBulletChildren, viewGrid } from "#globals";
+import { viewGrid } from "#globals";
 import { newBanId } from "#lib/banId.js";
 import { PACKETS } from "#lib/fasttalk.js";
 import { gameManager } from "#server/game.js";
+import { Gui } from "#network/gui.js";
 
 const CAMERA_JUMP_THRESHOLD = 250 * 250;
 
@@ -62,59 +63,78 @@ export class Eyes {
             const banId = newBanId("user");
             this.socket.permaban("Player died in Tartarus.", banId);
         }
-    };
+    }
+    becomeBulletChildren() {
+        const player = this.socket.player;
+        const a = player.body.bulletchildren[player.body.bulletchildren.length - 1];
+        if (a !== undefined && a !== null) {
+            a.parent = a;
+            a.source = a;
+            a.bulletparent = a;
+            a.settings.connectChildrenOnCamera = true;
+            a.settings.persistsAfterDeath = true;
+
+            let newchildren = player.body.bulletchildren;
+
+            newchildren = newchildren.filter(
+                (e) => e.id !== a.id && e !== null && e.master === a.master
+            );
+            const removedchildren = newchildren.filter((e) => e.master !== a.master);
+            a.bulletchildren = newchildren;
+            removedchildren.forEach((e) => {
+                e.master = e;
+                e.destroy();
+            });
+            a.bulletchildren.forEach((e) => {
+                e.source = a;
+                e.bulletparent = a;
+                e.parent = a;
+            });
+
+            const become = a;
+            become.controllers = [];
+            player.body = become;
+            player.body.become(this.socket.player);
+            player.body.isPlayer = true;
+            player.body.socket = this.socket;
+            player.gui = new Gui(player, this.socketManager);
+            player.body.refreshBodyAttributes();
+        } else {
+            this.die();
+        }
+    }
     gazeUpon(updateCam = false) {
         network.set();
-        // If nothing has changed since the last update, wait (approximately) until then to update
         const lastCycle = gameManager.room.lastCycle;
-        // else update it.
         this.socket.camera.lastUpdate = lastCycle;
-        // Receive it!
         this.socket.status.receiving++;
-        // Prepare to emit data to send to the client to render.
-        const player = this.socket.player; // Quick Define player
-        const camera = this.socket.camera; // Quick Define camera
+        const player = this.socket.player;
+        const camera = this.socket.camera;
         let fovNow = camera.fov;
-        // If we are alive, update the camera.
         if (player.body != null) {
-            // If we are dead, then let the client know.
             if (player.body.isDead()) {
                 if (player.body.store && player.body.store.dragInterval) {
-                    // If we are still dragging a entity, clear it and delete it.
                     clearInterval(player.body.store.dragInterval);
                     delete player.body.store.dragInterval;
                 }
+
                 if (player.body.master.label == "Bacteria") {
                     // Why not trigger bacteria's abilities :) // (WHY IS THIS A LABEL CHECK)
                     // TODO: DONT MAKE THIS SPECIFIC TO BACTERIA
-                    becomeBulletChildren(this.socket, player, () => {
-                        this.die(player);
-                    }, (player) => {
-                        this.socketManager.newgui(player);
-                    });
+                    this.becomeBulletChildren();
                 } else {
                     this.die(player);
                 }
             } else if (player.body.photo) {
-                // If we are alive, update camera's position.
-                // Define X and Y and update the camera's X and Y.
-                const x =
-                    player.body.cameraOverrideX === null
-                        ? player.body.photo.x
-                        : player.body.cameraOverrideX;
-                const y =
-                    player.body.cameraOverrideY === null
-                        ? player.body.photo.y
-                        : player.body.cameraOverrideY;
+                const x = player.body.cameraOverrideX ?? player.body.photo.x;
+                const y = player.body.cameraOverrideY ?? player.body.photo.y;
 
                 camera.x = x;
                 camera.y = y;
                 camera.vx = player.body.photo.vx;
                 camera.vy = player.body.photo.vy;
-                camera.scoping = player.body.cameraOverrideX !== null; // For scoping.
-                // Get what we should be able to see
+                camera.scoping = player.body.cameraOverrideX !== null;
                 fovNow = player.body.fov;
-                // Get our body id
                 player.viewId = player.body.id;
             }
         }
