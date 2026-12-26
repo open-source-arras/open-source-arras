@@ -1,9 +1,8 @@
-// npm run control: load control/.env, then boot the hub on its own port
-// plus the loopback panel.
 import { readFileSync } from "fs";
 import { join } from "path";
-
+import { startControl, resolveKeysFromEnv, resolvePanelKey } from "./index.js";
 import dotenv from "./lib/dotenv.js";
+
 try {
     const parsed = dotenv(readFileSync(join(import.meta.dirname, ".env")).toString());
     for (const key in parsed) {
@@ -14,8 +13,6 @@ try {
 } catch {
     console.log("No control/.env found, using process environment only.");
 }
-
-import { startControl, resolveKeysFromEnv, resolvePanelKey } from "./index.js";
 
 function argValue(name) {
     const index = process.argv.indexOf(name);

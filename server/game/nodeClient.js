@@ -8,6 +8,7 @@ import WebSocket from "ws";
 import { Config } from "#config";
 import packageJson from "../../package.json" with { type: "json" };
 import { join } from "path";
+import { capabilities } from "#game/commands/index.js";
 
 const KEY_TIMEOUT_MS = 4000;
 const HEARTBEAT_MS = 5000;
@@ -98,20 +99,6 @@ export class NodeClient {
         this.timers.push(timer);
         return timer;
     }
-    // Everything the public server list needs, so control can serve
-    // getServers.json for local and remote nodes alike.
-    listInfo() {
-        const game = this.gameManager;
-        return {
-            host: game.host || "",
-            port: typeof game.port === "number" ? game.port : 0,
-            displayName: game.name || "Unknown",
-            featured: Boolean(game.featured),
-            unlisted: Boolean(game.unlisted),
-            private: Boolean(game.private),
-            hidden: Boolean((game.serverProperties || {}).hidden)
-        };
-    }
     connect() {
         if (this.closed) {
             return;
@@ -127,18 +114,17 @@ export class NodeClient {
         }
         const controlUrl = this.controlUrl();
         this.log(`${this.attempt > 0 ? "Rec" : "C"}onnecting to ${controlUrl}`);
-        const ws = new WebSocket(controlUrl);
-        this.ws = ws;
-        ws.on("open", () => {
+        this.ws = new WebSocket(controlUrl);
+        this.ws.on("open", () => {
             this.onOpen(key);
         });
-        ws.on("message", (raw) => {
+        this.ws.on("message", (raw) => {
             this.onFrame(raw);
         });
-        ws.on("close", (code) => {
+        this.ws.on("close", (code) => {
             this.onClose(code);
         });
-        ws.on("error", () => {
+        this.ws.on("error", () => {
             /* close follows on its own */
         });
     }
@@ -159,10 +145,16 @@ export class NodeClient {
                     location: this.gameManager.location,
                     gamemode: this.gameManager.gamemode,
                     player_cap: this.gameManager.webProperties.maxPlayers,
-                    caps: this.capabilities(),
-                    ...this.listInfo()
+                    caps: capabilities,
+                    host: this.gameManager.host,
+                    port: typeof this.gameManager.port,
+                    displayName: this.gameManager.name,
+                    featured: Boolean(this.gameManager.featured),
+                    unlisted: Boolean(this.gameManager.unlisted),
+                    private: Boolean(this.gameManager.private),
+                    hidden: Boolean(this.gameManager.serverProperties.hidden)
                 },
-                osaVersion: this.osaVersion()
+                osaVersion: packageJson.version
             }
         }));
     }
@@ -207,20 +199,6 @@ export class NodeClient {
                 // Already gone, nothing to do.
             }
             this.ws = null;
-        }
-    }
-    async capabilities() {
-        try {
-            return await import("./commands/index.js").capabilities;
-        } catch {
-            return [];
-        }
-    }
-    async osaVersion() {
-        try {
-            return packageJson.version;
-        } catch {
-            return "unknown";
         }
     }
     send(type, data, id = null) {

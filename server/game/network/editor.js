@@ -183,7 +183,6 @@ export class Editor {
                         response.ok = false;
                     }
 
-
                     mockupData.clear();
                     mockupMap.clear();
 
@@ -191,6 +190,7 @@ export class Editor {
                         loadAllMockups(false);
                     }
 
+                    // TODO: Investigation, why wait a second?
                     await new Promise((resolve) => setTimeout(resolve, 1000));
 
                     try {

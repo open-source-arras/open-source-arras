@@ -161,12 +161,17 @@ const handlers = {
     })
 };
 
-function dispatch(gameManager, command) {
+export function dispatch(gameManager, command) {
     const handler = handlers[command && command.type];
     if (!handler) {
         return Promise.resolve({ ok: false, error: "unsupported" });
     }
-    return handler({ gameManager, target: command.target || {}, args: command.args || {}, actor: command.actor || {} });
+    return handler({
+        gameManager,
+        target: command.target || {},
+        args: command.args || {},
+        actor: command.actor || {}
+    });
 }
 
-export default { dispatch, capabilities: Object.keys(handlers) };
+export const capabilities = Object.keys(handlers);

@@ -106,15 +106,12 @@ const getName = (name, data) => {
     return nameMap[name];
 };
 
-// Here is our actual game server
 export class GameServer {
     constructor(host, gamemode, region, location, webProperties, serverProperties, isfeatured, isHidden, isPrivate, parentPort, launchedOnMainServer, options = {}) {
-        // Override the default settings in Config.js.
         for (const [key, value] of Object.entries(serverProperties)) {
             Config[key] = value;
         }
 
-        // Define host, port, gamemode, region, and publicly define webProperties, and serverProperties.
         this.host = host;
         this.port = parseInt(this.host.split(":")[1]);
         this.gamemode = gamemode;
@@ -131,9 +128,8 @@ export class GameServer {
         this.startedAt = Date.now();
         if (!Number.isInteger(this.port)) {
             throw Error(`One of your servers (#${this.webProperties.id} at ${this.host}) does not have a valid port set!`);
-        };
+        }
 
-        // Initalize.
         this.sendTileColorsToClient = false;
         this.spawnPoint = undefined;
         this.cannotRespawn = false;
@@ -172,11 +168,7 @@ export class GameServer {
         }
 
         gameManager = this;
-
-        // Don't forget to bind our manager!
         this.gamemodeManager = new GamemodeManager(this);
-
-        // Link up to control. Game runs fine without it.
         this.nodeClient = null;
         try {
             this.nodeClient = new NodeClient(this);
@@ -185,10 +177,8 @@ export class GameServer {
             console.warn(`Control link failed, continuing standalone: ${err && err.message}`);
         }
 
-        // Start the party
         this.startServer();
     }
-    // Get the game info
     getInfo(includeGameManager = false) {
         return {
             ip: this.host,
@@ -205,11 +195,8 @@ export class GameServer {
             gameManager: includeGameManager ? this : false
         };
     }
-    // Create a new web server class to handle incoming requests
     startWebServer(socketManager) {
-        // Create the socket
         this.wsServer = new WebSocketServer({ noServer: true, perMessageDeflate: Config.per_message_deflate });
-        // Create the http server
         this.httpServer = http.createServer((req, res) => {
             res.setHeader("Access-Control-Allow-Origin", "*");
             res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -235,13 +222,12 @@ export class GameServer {
                     res.end("True");
                 } break;
                 default: {
-                    // Return the file
                     res.writeHead(200);
                     res.end("Not found");
                 } break;
             }
         }).listen(this.port);
-        // Reroute all the upgrade messages to our socket
+
         this.httpServer.on("upgrade", (req, socket, head) => {
             this.wsServer.handleUpgrade(req, socket, head, (ws) => {
                 if (req.url.startsWith("/api/editor")) {
@@ -252,9 +238,7 @@ export class GameServer {
             });
         });
     }
-    // Start our server
     startServer() {
-        // Standalone game node: it owns its own HTTP/WS listener.
         if (this.standalone) {
             this.startWebServer(this.socketManager);
             this.start();
@@ -262,11 +246,8 @@ export class GameServer {
             return;
         }
 
-        // This code is for loading through the main server only!
         if (!this.parentPort) {
-            // Start the server
             this.start();
-            // Send the info to the main server so the client can get the info. (in a expensive way)
             for (let i = 0; i < gameServers.length; i++) {
                 const server = gameServers[i];
                 if (server.loadedViaMainServer) {
@@ -278,26 +259,15 @@ export class GameServer {
             return;
         };
 
-        // Start the WS Server
         this.startWebServer(this.socketManager);
-
-        // Start the server and send data!
         this.start();
-
-        // If no errors has accoured then annouce that the game server has succssfully booted up.
         console.log(`Game server #${this.webProperties.id} (${this.name}) successfully started. Listening on port ${this.port}`);
 
-        // Send the info to the main server so the client can get the info.
         this.parentPort.postMessage([false, this.getInfo()]);
-
-        // let the main server know that it successfully booted.
         this.parentPort.postMessage(["doneLoading"]);
     }
-    // Start our game
     async start(softStart = false) {
-        // Uptime counts from the last (re)start, arena closes reset it too.
         this.startedAt = Date.now();
-        // Fresh arena, fresh identities: drop whatever the last one cached.
         if (this.nodeClient) {
             this.nodeClient.refreshPerms();
         }
@@ -394,7 +364,6 @@ export class GameServer {
 
         this.defineRoom();
     }
-    // Room living loop
     roomLoop() {
         for (const entity of entities.values()) {
             const tile = this.room.getAt(entity);
@@ -416,39 +385,32 @@ export class GameServer {
             this.socketManager.broadcastRoom();
         }
     }
-    // Arena closers here we come
     closeArena() {
         if (this.arenaClosed) {
             return;
         }
-        // Log this
+
         saveToLog("Game Instance Ending", `Game running ${this.gamemode} at \`${this.gamemode}\` is now closing.`, 0xEE4132);
         log("Arena Closing initiated");
-        // And broadcast it
         this.socketManager.broadcast("Arena closed: No players may join!");
         this.arenaClosed = true;
-        // Closing arena drops temp bans and cached permissions with it.
+
         if (this.nodeClient) {
             this.nodeClient.clearTempBans();
             this.nodeClient.refreshPerms();
         }
-        // Nobody online, nothing to clear.
         if (this.socketManager.clients.length === 0) {
             this.close();
             return;
         }
-        // Wait half a second, then spawn arena closers
         const spawnTimeout = setTimeout(() => {
             for (let i = 0; i < 15; i++) {
-                // Decide where we are facing
                 const angle = ((Math.PI * 2) / 15) * i;
-                // Spawn the entity
                 const o = new Entity({
                     x: (this.room.width / 2 * this.room.xgrid / this.room.width) + (this.room.width / 0.7) * Math.cos(angle),
                     y: (this.room.width / 2 * this.room.xgrid / this.room.width) + (this.room.width / 0.7) * Math.sin(angle)
                 });
 
-                // Define it as arena closer
                 o.define("arenaCloser");
                 o.define({
                     COLOR: "yellow",
@@ -465,23 +427,20 @@ export class GameServer {
                     CONTROLLERS: [["nearestDifferentMaster", { lockThroughWalls: true }], "mapTargetToGoal"],
                     SKILL: Array(10).fill(9)
                 });
-                // Set it's team, name and minimap color
                 o.team = TEAM_ENEMIES;
                 o.name = "Arena Closer";
                 o.minimapColor = "yellow";
                 o.alwaysActive = true;
             }
         }, 500);
-        // Every second we check how well arena closers are doing
+
         let ticks = 0;
         const loop = setInterval(() => {
             ticks++;
-            // If they fail, we close anyway
             if (ticks >= 50) {
                 clearInterval(loop), this.close(spawnTimeout);
                 return;
             }
-            // Last client left, closers have nobody left to clear
             if (this.socketManager.clients.length === 0) {
                 clearInterval(loop), this.close(spawnTimeout);
                 return;
@@ -499,49 +458,39 @@ export class GameServer {
                 }
             }
 
-            // Can we close?
             if (!alive) {
                 clearInterval(loop);
                 this.close(spawnTimeout);
             }
         }, 1000);
     }
-    // For sandbox mainly
     updateBounds(width, height) {
         if (gameManager.room.frozenSize) {
             return;
         }
 
-        // Get room size
         const widthSize = parseInt(width);
         const heightSize = parseInt(height);
-        // Update the value
         this.room.width = widthSize;
         this.room.height = heightSize;
-        // Rebroadcast the room
         this.socketManager.broadcastRoom();
     }
     close(spawnTimeout) {
-        // Log that we are closing
         log("Ending Game instance");
-        // Clear the timeout if the arena closers did not spawn yet
         if (spawnTimeout) {
             clearTimeout(spawnTimeout);
         }
-        // Now broadcast it
         this.socketManager.broadcast("Closing!");
         this.arenaClosed = true;
         for (const entity of entities.values()) {
             if (entity.isPlayer || entity.isBot) {
                 entity.kill();
             }
-        } // Kill all players and bots.
+        }
         setTimeout(() => {
-            // Wipe everyone
             for (const client of this.clients) {
                 client.close();
             };
-            // Kill the gamemode and the game looper
             this.gamemodeManager.terminate();
             this.gameHandler.stop();
 
@@ -562,9 +511,7 @@ export class GameServer {
         }, 1000);
     }
     onEnd() {
-        // Log that we are restarting
         log("Game instance is now over. Soft restarting the server.");
-        // Set this to true to run the softstart code
         this.start(true);
     }
     reloadDefinitions() {
