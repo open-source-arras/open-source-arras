@@ -1,7 +1,7 @@
 import * as crypto from "crypto";
 import * as net from "net";
 import * as fs from "fs";
-import { minimap, network } from "#game/debug/logs.js";
+import { minimap } from "#game/debug/logs.js";
 import { choose, randomAngle } from "#lib/random.js";
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
@@ -23,11 +23,7 @@ import {
     getRandomTeam,
     TEAM_RED,
     definitionIndexMap,
-    mockupMap,
-    becomeBulletChildren,
-    mockupData,
-    viewGrid,
-    definitionMap
+    mockupMap, mockupData, definitionMap
 } from "#globals";
 import { defeatedTeams } from "#gamemodes/scripts/mothership.js";
 import { gameManager } from "#server/game.js";
@@ -46,6 +42,7 @@ import {
 } from "#utils";
 import { Speedcheckloop } from "#debug/speedLoop.js";
 import { Config } from "#config";
+import { Eyes } from "#network/eyes.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
@@ -1407,11 +1404,7 @@ export class SocketManager {
                     let limit = 256;
                     do {
                         player.body.skillUp(stat);
-                    } while (limit-- &&
-                        max &&
-                        player.body.skill.points &&
-                        player.body.skill.amount(stat) < player.body.skill.cap(stat)
-                    );
+                    } while (limit-- && max && player.body.skill.points && player.body.skill.amount(stat) < player.body.skill.cap(stat));
                 }
 
             } break;
@@ -1642,7 +1635,7 @@ export class SocketManager {
                     const imageWaitSecs = chosenAd.image_wait_time ?? 3;
                     setTimeout(() => {
                         socket.status.daily_tank_watched_ad_client = true;
-                    // make the counter accurate sycned as possible with the client.
+                        // make the counter accurate sycned as possible with the client.
                     }, imageWaitSecs * 1_000 + socket.camera.ping);
                 }
             } break;
@@ -2911,256 +2904,6 @@ export class SocketManager {
             }
         }
     }
-    eyes(socket) {
-        const check = (camera, obj) => {
-            const fov =
-                Math.min(camera.fov, Config.max_fov) * (gameManager.arenaClosed ? 1.6 : 1);
-            return (
-                Math.abs(obj.x - camera.x) < fov / 2 + Config.view_extra_margin + 1.5 * obj.size &&
-                Math.abs(obj.y - camera.y) < (fov * 9) / 32 + Config.view_extra_margin + 1.5 * obj.size
-            );
-        };
-        let lastVisibleUpdate = 0;
-        let lastNearX = socket.camera.x;
-        let lastNearY = socket.camera.y;
-        const nearby = new Map();
-        const visible = [];
-        const msg = [];
-        const sent =
-            socket.status.entitySent || (socket.status.entitySent = new Map());
-        const o = {
-            socket,
-            getNearby: () => nearby,
-            add: (e) => {
-                if (check(socket.camera, e)) {
-                    nearby.set(e.id, e);
-                }
-            },
-            remove: (e) => {
-                nearby.delete(e.id);
-            },
-            check: (e) => {
-                return check(socket.camera, e);
-            },
-            gazeUpon: (updateCam = false) => {
-                network.set();
-                // If nothing has changed since the last update, wait (approximately) until then to update
-                const lastCycle = gameManager.room.lastCycle;
-                // else update it.
-                socket.camera.lastUpdate = lastCycle;
-                // Receive it!
-                socket.status.receiving++;
-                // Prepare to emit data to send to the client to render.
-                const player = socket.player; // Quick Define player
-                const camera = socket.camera; // Quick Define camera
-                let fovNow = camera.fov;
-                // If we are alive, update the camera.
-                if (player.body != null) {
-                    // If we are dead, then let the client know.
-                    if (player.body.isDead()) {
-                        const purge = () => (player.body = null); // Remove our bonded body.
-                        if (player.body.store && player.body.store.dragInterval) {
-                            // If we are still dragging a entity, clear it and delete it.
-                            clearInterval(player.body.store.dragInterval);
-                            delete player.body.store.dragInterval;
-                        }
-                        const die = () => {
-                            // The only reason this exist is because of bacteria's abilities.
-                            socket.status.deceased = true;
-                            socket.status.isAFK = false;
-                            const delay = (Config.instant_respawn ? 0 : 3000) + (Config.force_adblock_message && Config.respawn_delay < 5 ? 5 : Config.respawn_delay) * 1000;
-                            if (delay > 0) {
-                                socket.status.readyToSpawn = false;
-                                setTimeout(() => (socket.status.readyToSpawn = true), delay);
-                            }
-                            // Leave the clan party if clan wars is active
-                            if (Config.clan_wars) {
-                                Config.clan_wars_ft.remove(player.body);
-                            }
-                            // Let the client know it died
-                            socket.talk(PACKETS.DEATH_INFO, ...player.records());
-                            socket.status.saveCode = null;
-                            purge(); // Call the function so it can remove the body.
-                            // Start the timeout
-                            socket.status.deathTime = performance.now();
-                            if (Config.tartarus) {
-                                const banId = newBanId("user");
-                                socket.permaban("Player died in Tartarus.", banId);
-                            }
-                        };
-                        if (player.body.master.label == "Bacteria") {
-                            // Why not trigger bacteria's abilities :) // (WHY IS THIS A LABEL CHECK)
-                            const exit = () => die();
-                            const newgui = (player) => this.newgui(player);
-                            becomeBulletChildren(socket, player, exit, newgui);
-                        } else {
-                            die();
-                        }
-                    } else if (player.body.photo) {
-                        // If we are alive, update camera's position.
-                        // Define X and Y and update the camera's X and Y.
-                        const x =
-                            player.body.cameraOverrideX === null
-                                ? player.body.photo.x
-                                : player.body.cameraOverrideX;
-                        const y =
-                            player.body.cameraOverrideY === null
-                                ? player.body.photo.y
-                                : player.body.cameraOverrideY;
-
-                        camera.x = x;
-                        camera.y = y;
-                        camera.vx = player.body.photo.vx;
-                        camera.vy = player.body.photo.vy;
-                        camera.scoping = player.body.cameraOverrideX !== null; // For scoping.
-                        // Get what we should be able to see
-                        fovNow = player.body.fov;
-                        // Get our body id
-                        player.viewId = player.body.id;
-                    }
-                }
-                if (player.body == null) {
-                    // if we have no body, then u dead bro.
-                    fovNow = 2000;
-                    camera.scoping = false; // No scoping bugs!
-                    if (socket.spectateEntity != null) {
-                        // If we want to spectate someone, we spectate it.
-                        if (socket.spectateEntity) {
-                            camera.x = socket.spectateEntity.x;
-                            camera.y = socket.spectateEntity.y;
-                        }
-                    }
-                }
-                if (fovNow > Config.max_fov) {
-                    fovNow = Config.max_fov;
-                }
-                // The only reason this exists is because the client is smoothing to its updated fov, and so server does it the same.
-                camera.fov += Math.max((fovNow - camera.fov) / 30, fovNow - camera.fov);
-                if (camera.fov > Config.max_fov) {
-                    camera.fov = Config.max_fov;
-                }
-
-                // Grab entities that we can see
-                // Re-query when due or the camera jumped.
-                const dx = camera.x - lastNearX;
-                const dy = camera.y - lastNearY;
-                if (
-                    camera.lastUpdate - lastVisibleUpdate >
-                    Config.visible_list_interval ||
-                    dx * dx + dy * dy > 250 * 250
-                ) {
-                    lastVisibleUpdate = camera.lastUpdate;
-                    lastNearX = camera.x;
-                    lastNearY = camera.y;
-                    nearby.clear();
-                    const camFovBroad =
-                        Math.min(camera.fov, Config.max_fov) *
-                        (gameManager.arenaClosed ? 1.6 : 1);
-                    const camXBound = camFovBroad / 2 + Config.view_extra_margin + 250;
-                    const camYBound =
-                        (camFovBroad * 9) / 32 + Config.view_extra_margin + 250;
-                    for (const entity of viewGrid.query(
-                        camera.x - camXBound,
-                        camera.y - camYBound,
-                        camera.x + camXBound,
-                        camera.y + camYBound
-                    )) {
-                        nearby.set(entity.id, entity);
-                    }
-                }
-
-                visible.length = 0;
-
-                const camX = camera.x;
-                const camY = camera.y;
-                const camFov = Math.min(camera.fov, Config.max_fov);
-                const fovDiv = camFov / 2 + Config.view_extra_margin;
-                const fovDivY = (camFov * 9) / 32 + Config.view_extra_margin;
-                const mockupsToSend = new Set();
-
-                for (const entity of nearby.values()) {
-                    // Never broadcast the dead: a destroyed body can linger in the
-                    // per-socket nearby cache until its refresh, and re-sending it
-                    // as created resurrects it client-side as a ghost.
-                    // Removals still flow, so the death fade still plays once.
-                    if (
-                        entity.isGhost ||
-                        (typeof entity.isDead === "function" && entity.isDead())
-                    ) {
-                        continue;
-                    }
-                    if (
-                        entity.settings.fullyInvisible &&
-                        entity.alpha <= 0 &&
-                        !(player.body && player.body.settings.canSeeInvisible)
-                    ) {
-                        continue;
-                    }
-                    if (
-                        entity.photo &&
-                        Math.abs(entity.x - camX) < fovDiv + 1.5 * entity.size &&
-                        Math.abs(entity.y - camY) < fovDivY + 1.5 * entity.size
-                    ) {
-                        if (!Config.load_all_mockups && entity.index) {
-                            mockupsToSend.add(entity.index);
-                        }
-                        if (!entity.flattenedPhoto || entity.photo.guns === null) {
-                            if (entity.photo.guns === null) {
-                                entity.camera();
-                            }
-                            entity.flattenedPhoto = this.flatten(entity.photo, entity.flattenBuffer || (entity.flattenBuffer = []));
-                        }
-                        visible.push(this.perspective(entity, player, entity.flattenedPhoto));
-                    }
-                }
-                if (!Config.load_all_mockups && mockupsToSend.size > 0) {
-                    for (const index of mockupsToSend) {
-                        this.sendMockup(index, socket);
-                    }
-                }
-                if (!Config.load_all_mockups) {
-                    for (const upgrade of player.body?.upgrades || []) {
-                        if (player.body.skill.level >= upgrade.level) {
-                            this.sendMockup(upgrade.index, socket);
-                        }
-                    }
-                }
-                if (updateCam) {
-                    socket.talk(
-                        PACKETS.UPLINK,
-                        true,
-                        camera.x,
-                        camera.y
-                    );
-                } else {
-                    // Update the gui
-                    player.gui.update();
-                    msg.length = 0;
-                    msg.push(
-                        PACKETS.UPLINK,
-                        lastCycle,
-                        camera.x,
-                        camera.y,
-                        fovNow,
-                        camera.vx,
-                        camera.vy,
-                        camera.scoping
-                    );
-                    const gui = player.gui.publish();
-                    if (gui) {
-                        for (let i = 0; i < gui.length; i++) {
-                            msg.push(gui[i]);
-                        }
-                    }
-                    this.buildEntityDelta(msg, visible, sent);
-                    socket.talkArr(msg);
-                }
-                network.mark();
-            }
-        };
-        gameManager.views.push(o);
-        return o;
-    }
     sendToServer(socket, server, destNodeId) {
         if (!socket.player?.body || socket.status.transferred) {
             return;
@@ -3317,7 +3060,7 @@ export class SocketManager {
             fov: 2000
         };
         socket.makeView = () => {
-            socket.view = this.eyes(socket);
+            socket.view = new Eyes(socket, this);
         };
         socket.makeView();
 
