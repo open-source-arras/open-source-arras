@@ -31,9 +31,7 @@ import { encode, decode, PACKETS } from "#lib/fasttalk.js";
 import { banMessage, newBanId } from "#lib/banId.js";
 import { saveScore } from "#game/saveScore.js";
 import {
-    clamp,
-    error,
-    key,
+    clamp, key,
     log,
     remove,
     serverStartTime,
@@ -43,6 +41,7 @@ import {
 import { Speedcheckloop } from "#debug/speedLoop.js";
 import { Config } from "#config";
 import { Eyes } from "#network/eyes.js";
+import { Floppy } from "#network/floppy.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
@@ -1720,63 +1719,6 @@ export class SocketManager {
             socket.status.requests = 0;
         };
     }
-    floppy(value = null) {
-        let flagged = true;
-
-        return {
-            update: (newValue, force = false) => {
-                let shouldUpdate = force;
-                if (value == null) {
-                    shouldUpdate = true;
-                } else {
-                    if (typeof newValue != typeof value) {
-                        shouldUpdate = true;
-                    }
-
-                    switch (typeof newValue) {
-                        case "number":
-                        case "string":
-                            if (newValue !== value) {
-                                shouldUpdate = true;
-                            }
-                            break;
-                        case "object":
-                            if (!Array.isArray(newValue)) {
-                                error(newValue);
-                                throw new Error("Unsupported type for a floppyvar!");
-                            }
-                            if (newValue.length !== value.length) {
-                                shouldUpdate = true;
-                            } else {
-                                for (let i = 0, len = newValue.length; i < len; i++) {
-                                    if (newValue[i] !== value[i]) {
-                                        shouldUpdate = true;
-                                    }
-                                }
-                            }
-                            break;
-                        default:
-                            error(newValue);
-                            throw new Error("Unsupported type for a floppyvar!");
-                    }
-                }
-
-                if (shouldUpdate) {
-                    flagged = true;
-                    value = newValue;
-                }
-                return shouldUpdate;
-            },
-            publish: () => {
-                if (flagged && value != null) {
-                    flagged = false;
-                    return value;
-                }
-
-                return null;
-            }
-        };
-    }
     container(player) {
         let out = [];
         const vars = [];
@@ -1795,9 +1737,9 @@ export class SocketManager {
         ];
         // Load everything (b/c I'm too lazy to do it manually)
         for (let i = 0; i < statnames.length; i++) {
-            vars.push(this.floppy());
-            vars.push(this.floppy());
-            vars.push(this.floppy());
+            vars.push(new Floppy());
+            vars.push(new Floppy());
+            vars.push(new Floppy());
         }
         return {
             update: () => {
@@ -2014,21 +1956,21 @@ export class SocketManager {
         // This is the protected gui data
         const gui = {
             master: player,
-            fps: this.floppy(),
-            label: this.floppy(),
-            score: this.floppy(),
-            points: this.floppy(),
-            upgrades: this.floppy(),
-            color: this.floppy(),
-            skills: this.floppy(),
-            topspeed: this.floppy(),
-            accel: this.floppy(),
+            fps: new Floppy(),
+            label: new Floppy(),
+            score: new Floppy(),
+            points: new Floppy(),
+            upgrades: new Floppy(),
+            color: new Floppy(),
+            skills: new Floppy(),
+            topspeed: new Floppy(),
+            accel: new Floppy(),
             stats: this.container(player),
             bodyid: -1,
-            root: this.floppy(),
-            class: this.floppy(),
-            visibleName: this.floppy(),
-            dailyTank: this.floppy()
+            root: new Floppy(),
+            class: new Floppy(),
+            visibleName: new Floppy(),
+            dailyTank: new Floppy()
         };
         // This is the gui itself
         return {
