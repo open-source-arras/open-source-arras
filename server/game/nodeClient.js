@@ -77,7 +77,7 @@ export class NodeClient {
     }
     nodeKey() {
         const key = process.env.CONTROL_NODE_KEY || (Config.control || {}).nodeKey;
-        if (key && key !== "ChangeControlNodeKey!") {
+        if (key && key !== "insert_control_node_key_here") {
             return key;
         }
         try {
@@ -378,22 +378,28 @@ export class NodeClient {
         });
         this.send("event", { name: "playerBatch", players: this.roster() });
     }
+    playerInfo(socket) {
+        const body = socket.player && socket.player.body;
+        if (!body) {
+            return null;
+        }
+        return {
+            playerId: socket.id,
+            name: (body.name || "").toString().slice(0, 40),
+            team: body.team ?? null,
+            tank: body.label ?? null,
+            level: typeof body.skill.level === "number" ? body.skill.level : 0,
+            score: typeof body.skill.score === "number" ? body.skill.score : 0,
+            ip: socket.ip || null
+        };
+    }
     roster() {
         const rows = [];
         for (const socket of this.gameManager.socketManager.clients) {
-            const body = socket.player && socket.player.body;
-            if (!body) {
-                continue;
+            const row = this.playerInfo(socket);
+            if (row) {
+                rows.push(row);
             }
-            rows.push({
-                playerId: socket.id,
-                name: (body.name || "").toString().slice(0, 40),
-                team: body.team ?? null,
-                tank: body.label ?? null,
-                level: typeof body.skill.level === "number" ? body.skill.level : 0,
-                score: typeof body.skill.score === "number" ? body.skill.score : 0,
-                ip: socket.ip || null
-            });
         }
         return rows;
     }
@@ -401,22 +407,10 @@ export class NodeClient {
         if (!this.connected) {
             return;
         }
-        const body = socket.player && socket.player.body;
-        if (!body) {
-            return;
+        const player = this.playerInfo(socket);
+        if (player) {
+            this.send("event", { name: "playerJoin", player });
         }
-        this.send("event", {
-            name: "playerJoin",
-            player: {
-                playerId: socket.id,
-                name: (body.name || "").toString().slice(0, 40),
-                team: body.team ?? null,
-                tank: body.label ?? null,
-                level: typeof body.skill.level === "number" ? body.skill.level : 0,
-                score: typeof body.skill.score === "number" ? body.skill.score : 0,
-                ip: socket.ip || null
-            }
-        });
     }
     playerLeave(playerId) {
         if (!this.connected) {

@@ -1,5 +1,5 @@
 import { gameManager } from "#server/game.js";
-import { choose } from "#lib/random.js";
+import { choose, shuffle } from "#lib/random.js";
 import { getTeamColor, getTeamName, getWeakestTeam, entities } from "#globals";
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
@@ -34,7 +34,7 @@ export class Mothership {
         this.spawn();
     }
     spawn() {
-        const locs = [{
+        const locs = shuffle([{
             x: gameManager.room.width * 0.1 - gameManager.room.width / 2,
             y: gameManager.room.height * 0.1 - gameManager.room.height / 2
         }, {
@@ -58,7 +58,7 @@ export class Mothership {
         }, {
             x: gameManager.room.width * 0.5 - gameManager.room.width / 2,
             y: gameManager.room.height * 0.1 - gameManager.room.height / 2
-        }].sort(() => 0.5 - Math.random());
+        }]);
         for (let i = 0; i < Config.teams; i++) {
             const o = new Entity(locs[i]);
             const team = -i - 1;

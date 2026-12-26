@@ -90,7 +90,7 @@ export function chooseN(arr, num) {
 export function shuffle(arr) {
     arr = arr.slice(); //avoid changing the original array
     for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * i);
+        const j = Math.round(Math.random() * i);
         [arr[j], arr[i]] = [arr[i], arr[j]];
     }
     return arr;

@@ -508,18 +508,12 @@ export class GameHandler {
     }
     maintainloop() {
         for (const bot of this.bots) {
-            if (bot.skill.level < Config.level_cap &&
-                bot.skill.level >= Config.bot_start_level
-            ) {
+            if (bot.skill.level < Config.level_cap && bot.skill.level >= Config.bot_start_level) {
                 bot.skill.score += Config.bot_xp_gain;
             }
         }
 
-        if (!this.checkUsers() ||
-            !Config.enable_bosses ||
-            this.naturallySpawnedBosses.length ||
-            this.bossTimer++ <= Config.boss_spawn_cooldown
-        ) {
+        if (!this.checkUsers() || !Config.enable_bosses | this.naturallySpawnedBosses.length || this.bossTimer++ <= Config.boss_spawn_cooldown) {
             return;
         }
 
@@ -530,7 +524,6 @@ export class GameHandler {
             gameManager.socketManager.broadcast(selection.message);
         }
         gameManager.socketManager.broadcast(amount > 1 ? "Visitors are coming." : "A visitor is coming.");
-
         setSyncedTimeout(() => {
             const names = chooseBossName(selection.nameType, amount);
 
@@ -551,9 +544,7 @@ export class GameHandler {
                 }
 
                 this.naturallySpawnedBosses.push(boss);
-                boss.on("dead", () => {
-                    remove(this.naturallySpawnedBosses, this.naturallySpawnedBosses.indexOf(boss));
-                });
+                boss.on("dead", () => remove(this.naturallySpawnedBosses, this.naturallySpawnedBosses.indexOf(boss)));
             }
 
             gameManager.socketManager.broadcast(`${listify(names)} ha${names.length == 1 ? "s" : "ve"} arrived!`);

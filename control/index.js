@@ -142,10 +142,10 @@ function loadKeys(dataDir, provided) {
 export function resolveKeysFromEnv(env = process.env) {
     let node = env.CONTROL_NODE_KEY;
     let bot = env.CONTROL_BOT_KEY;
-    if (node === "ChangeControlNodeKey!") {
+    if (node === "insert_control_node_key_here") {
         node = null;
     }
-    if (bot === "ChangeControlBotKey!") {
+    if (bot === "insert_control_bot_key_here") {
         bot = null;
     }
     if ((node && !bot) || (!node && bot)) {
@@ -295,7 +295,7 @@ export async function startControl(options = {}) {
 // that works: set a unique value or the panel api stays offline.
 export function resolvePanelKey(env = process.env) {
     const key = env.CONTROL_PANEL_KEY;
-    if (!key || key === "ChangeControlPanelKey!") {
+    if (!key || key === "insert_control_panel_key_here") {
         return null;
     }
     return key;
