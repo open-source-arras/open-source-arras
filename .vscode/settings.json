@@ -10,4 +10,6 @@
     "files.trimTrailingWhitespace": false,
     "js/ts.validate.enabled": true,
     "js/ts.tsserver.experimental.enableProjectDiagnostics": true,
+    "js/ts.preferences.importModuleSpecifier": "non-relative",
+    "js/ts.preferences.importModuleSpecifierEnding": "auto"
 }

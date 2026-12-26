@@ -1,5 +1,3 @@
-import * as crypto from "crypto";
-import * as net from "net";
 import * as fs from "fs";
 import { minimap } from "#game/debug/logs.js";
 import { choose, randomAngle } from "#lib/random.js";
@@ -27,7 +25,7 @@ import {
 } from "#globals";
 import { defeatedTeams } from "#gamemodes/scripts/mothership.js";
 import { gameManager } from "#server/game.js";
-import { encode, decode, PACKETS } from "#lib/fasttalk.js";
+import { decode, PACKETS } from "#lib/fasttalk.js";
 import { banMessage, newBanId } from "#lib/banId.js";
 import { saveScore } from "#game/saveScore.js";
 import {
@@ -40,9 +38,8 @@ import {
 } from "#utils";
 import { Speedcheckloop } from "#debug/speedLoop.js";
 import { Config } from "#config";
-import { Eyes } from "#network/eyes.js";
 import { Gui } from "#network/gui.js";
-import { Traffic } from "#network/traffic.js";
+import { Socket, U_COLOR_ID } from "#network/socket.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
@@ -51,77 +48,10 @@ const numIndex = (index) =>
     typeof index === "string" && /^\d+$/.test(index) && index.length < 10
         ? parseInt(index, 10)
         : index;
-const U_COLOR_TABLE = [
-    "grey 0 1 0 false",
-    "16 0 1 0 false",
-    "black 0 1 0 false",
-    "blue 0 1 0 false",
-    "red 0 1 0 false",
-    "green 0 1 0 false",
-    "gold 0 1 0 false",
-    "orange 0 1 0 false",
-    "purple 0 1 0 false",
-    "aqua 0 1 0 false",
-    "pink 0 1 0 false",
-    "white 0 1 0 false",
-    "veryLightGrey 0 1 0 false",
-    "lightGrey 0 1 0 false",
-    "darkGrey 0 1 0 false",
-    "lavender 0 1 0 false",
-    "yellow 0 1 0 false",
-    "teal 0 1 0 false",
-    "pureBlack 0 1 0 false",
-    "magenta 0 1 0 false",
-    "mirror 0 1 0 false",
-    "-1 0 1 0 false",
-    "10 0 1 0 false",
-    "11 0 1 0 false",
-    "12 0 1 0 false",
-    "0 0 1 0 false",
-    "13 0 1 0 false",
-    "rainbow 0 1 0 false",
-    "mustard 0 1 0 false",
-    "tangerine 0 1 0 false",
-    "brown 0 1 0 false",
-    "cyan 0 1 0 false",
-    "dgrey 0 1 0 false",
-    "vlgrey 0 1 0 false",
-    "lgrey 0 1 0 false",
-    "lgreen 0 1 0 false",
-    "lime 0 1 0 false",
-    "pureWhite 0 1 0 false",
-    "trans 0 1 0 false",
-    "1 0 1 0 false",
-    "2 0 1 0 false",
-    "3 0 1 0 false",
-    "4 0 1 0 false",
-    "5 0 1 0 false",
-    "6 0 1 0 false",
-    "7 0 1 0 false",
-    "8 0 1 0 false",
-    "9 0 1 0 false",
-    "14 0 1 0 false",
-    "15 0 1 0 false",
-    "18 0 1 0 false",
-    "19 0 1 0 false",
-    "#000000 0 1 0 false",
-    "#96794E 0 1 0 false",
-    "#226ef6 0 1 0 false",
-    "#1c3766 0 1 0 false",
-    "#ff1000 0 1 0 false",
-    "#FFFFFF 0 1 0 false",
-    "#5C533F 0 1 0 false",
-    "#ff9000 0 1 0 false",
-    "#f6c6a2 0 1 0 false",
-    "#F49EFF 0 1 0 false",
-    "#fff 0 1 0 false",
-    "#FF0000 0 1 0 false"
-];
-const U_COLOR_ID = new Map(U_COLOR_TABLE.map((color, id) => [color, id]));
-// Quantize floats to small ints for the wire; the client divides them back.
 const qnum = (v, k) => (Number.isFinite(v) ? Math.round(v * k) : 0);
 const qfrac = (v) => qnum(v || 0, 255);
 // Key table; must match the client.
+// TODO: If it must match the client, then put it in the shared folder, dumbass!
 const MOCKUP_KEYS = [
     "index",
     "name",
@@ -2734,166 +2664,9 @@ export class SocketManager {
             socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Unable to arrange server travel right now.");
         });
     };
-    connect(socket, req) {
+    connect(ws, req) {
         log("[INFO]: A client wants to connect...");
-        socket.player = { camera: {} };
-        socket.nearby = [];
-        socket.spectateEntity = null;
-        socket.id = crypto.randomUUID();
-        socket.traveling = false;
-        socket.travelRecord = null;
-        socket.binaryType = "arraybuffer";
-        socket.onerror = () => { };
-        socket.spawn = (name) => this.spawn(socket, name);
-        socket.onerror = () => { };
-        socket.kick = (reason, message) => {
-            warn(`${reason} Kicking.`);
-            if (message) {
-                log(message);
-                socket.talk(PACKETS.KICK, message);
-            }
-            socket.close();
-        };
-        socket.talk = (...message) => {
-            if (socket.readyState === socket.OPEN) {
-                for (let i = 0; i < message.length; i++) {
-                    if (typeof message[i] === "string") {
-                        const id = U_COLOR_ID.get(message[i]);
-                        if (id !== undefined) {
-                            message[i] = id;
-                        }
-                    }
-                }
-                socket.send(encode(message), { binary: true });
-            }
-        };
-        // Same as talk(), but takes an array. Only used for UPLINK packets.
-        socket.talkArr = (message) => {
-            if (socket.readyState === socket.OPEN) {
-                for (let i = 0; i < message.length; i++) {
-                    if (typeof message[i] === "string") {
-                        const id = U_COLOR_ID.get(message[i]);
-                        if (id !== undefined) {
-                            message[i] = id;
-                        }
-                    }
-                }
-                socket.send(encode(message), { binary: true });
-            }
-        };
-        socket.ban = (reason, banId) => this.ban(socket, reason, banId);
-        socket.permaban = (reason, banId) => this.permaban(socket, reason, banId);
-        socket.lastWords = (...message) => {
-            if (socket.readyState === socket.OPEN) {
-                socket.send(encode(message), { binary: true });
-                socket.terminate();
-            }
-        };
-        socket.on("close", () => {
-            socket.loops.terminate();
-            this.close(socket);
-        });
-        socket.initMockupList = () => {
-            return {
-                receivedIndexes: [], // The only reason why this exist is because to prevent lags from the socket gazeUpon, You can find it out by removing this.
-                receivedMockups: [],
-                receivedUpgradePackIndexes: [],
-                receivedUpgradePackMockups: [],
-                requestMockups: []
-            };
-        };
-        socket.messageManager = socket.on("message", (message) => this.incoming(message, socket));
-        socket.connectedTo = gameManager.name;
-        socket.status = {
-            verified: false,
-            receiving: 0,
-            spawning: false,
-            deceased: true,
-            deathTime: 0,
-            requests: 0,
-            hasSpawned: false,
-            needsFullMap: true,
-            needsNewBroadcast: true,
-            forceNewBroadcast: false,
-            selectedLeaderboard: false,
-            selectedChannel: "global",
-            seesAllTeams: false,
-            seesAllTeamsOnMinimap: false,
-            daily_tank_watched_ad: false,
-            readyToSpawn: true,
-            hasOperator: false,
-            permissionLevel: 0,
-            readyToBroadcast: false,
-            saveCode: null,
-            savingScore: false,
-            mockupData: socket.initMockupList(),
-            lastHeartbeat: time()
-        };
-        let nextUpdateCall = null;
-        const traffic = new Traffic(socket);
-        const trafficMonitoring = setInterval(() => {
-            traffic.update();;
-        }, 1500);
-        this.deltaHandler.subscribe(socket);
-        socket.loops = {
-            setUpdate: (timeout) => {
-                nextUpdateCall = timeout;
-            },
-            cancelUpdate: () => {
-                clearTimeout(nextUpdateCall);
-            },
-            terminate: () => {
-                clearTimeout(nextUpdateCall);
-                clearTimeout(trafficMonitoring);
-                this.deltaHandler.unsubscribe(socket);
-            }
-        };
-        socket.camera = {
-            x: 0,
-            y: 0,
-            vx: 0,
-            vy: 0,
-            lastUpdate: performance.now(),
-            lastDowndate: undefined,
-            scoping: false,
-            fov: 2000
-        };
-        socket.makeView = () => {
-            socket.view = new Eyes(socket, this);
-        };
-        socket.makeView();
-
-        // Account for proxies
-        // Very simplified reimplementation of what the forwarded-for npm package does
-        const store =
-            req.headers["fastly-client-ip"] ||
-            req.headers["cf-connecting-ip"] ||
-            req.headers["x-forwarded-for"] ||
-            req.headers["z-forwarded-for"] ||
-            req.headers["forwarded"] ||
-            req.headers["x-real-ip"] ||
-            req.connection.remoteAddress;
-        const ips = store.split(",");
-
-        if (!ips) {
-            socket.kick(`Missing IP: ${store}`);
-            return;
-        }
-
-        for (let i = 0; i < ips.length; i++) {
-            if (net.isIPv6(ips[i])) {
-                ips[i] = ips[i].trim();
-            } else {
-                ips[i] = ips[i].split(":")[0].trim();
-            }
-            if (!net.isIP(ips[i])) {
-                socket.kick(`Invalid IP(s): ${store}`);
-                return;
-            }
-        }
-
-        socket.ip = ips[0];
-
+        const socket = new Socket(ws, req, this);
         try {
             if (fs.existsSync(PERMABAN_FILE)) {
                 permBans = JSON.parse(fs.readFileSync(PERMABAN_FILE));
