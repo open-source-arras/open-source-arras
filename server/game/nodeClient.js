@@ -373,40 +373,33 @@ class NodeClient {
         this.send("event", { name: "playerBatch", players: this.roster() });
     }
 
+    playerInfo(socket) {
+        let body = socket.player && socket.player.body;
+        if (!body) return null;
+        return {
+            playerId: socket.id,
+            name: (body.name || "").toString().slice(0, 40),
+            team: body.team ?? null,
+            tank: body.label ?? null,
+            level: typeof body.skill.level === "number" ? body.skill.level : 0,
+            score: typeof body.skill.score === "number" ? body.skill.score : 0,
+            ip: socket.ip || null
+        };
+    }
+
     roster() {
         let rows = [];
         for (let socket of this.gameManager.socketManager.clients) {
-            let body = socket.player && socket.player.body;
-            if (!body) continue;
-            rows.push({
-                playerId: socket.id,
-                name: (body.name || "").toString().slice(0, 40),
-                team: body.team ?? null,
-                tank: body.label ?? null,
-                level: typeof body.skill.level === "number" ? body.skill.level : 0,
-                score: typeof body.skill.score === "number" ? body.skill.score : 0,
-                ip: socket.ip || null
-            });
+            let row = this.playerInfo(socket);
+            if (row) rows.push(row);
         }
         return rows;
     }
 
     playerJoin(socket) {
         if (!this.connected) return;
-        let body = socket.player && socket.player.body;
-        if (!body) return;
-        this.send("event", {
-            name: "playerJoin",
-            player: {
-                playerId: socket.id,
-                name: (body.name || "").toString().slice(0, 40),
-                team: body.team ?? null,
-                tank: body.label ?? null,
-                level: typeof body.skill.level === "number" ? body.skill.level : 0,
-                score: typeof body.skill.score === "number" ? body.skill.score : 0,
-                ip: socket.ip || null
-            }
-        });
+        let player = this.playerInfo(socket);
+        if (player) this.send("event", { name: "playerJoin", player });
     }
 
     playerLeave(playerId) {
