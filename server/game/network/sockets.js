@@ -42,6 +42,7 @@ import { Speedcheckloop } from "#debug/speedLoop.js";
 import { Config } from "#config";
 import { Eyes } from "#network/eyes.js";
 import { Floppy } from "#network/floppy.js";
+import { SkillContainer } from "#network/container.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
@@ -1719,79 +1720,6 @@ export class SocketManager {
             socket.status.requests = 0;
         };
     }
-    container(player) {
-        let out = [];
-        const vars = [];
-        const skills = player.body.skill;
-        const statnames = [
-            "atk",
-            "hlt",
-            "spd",
-            "str",
-            "pen",
-            "dam",
-            "rld",
-            "mob",
-            "rgn",
-            "shi"
-        ];
-        // Load everything (b/c I'm too lazy to do it manually)
-        for (let i = 0; i < statnames.length; i++) {
-            vars.push(new Floppy());
-            vars.push(new Floppy());
-            vars.push(new Floppy());
-        }
-        return {
-            update: () => {
-                let needsupdate = false;
-                let i = 0;
-                // Update the things
-                for (let j = 0; j < statnames.length; j++) {
-                    const a = statnames[j];
-                    vars[i++].update(skills.title(a));
-                    vars[i++].update(skills.cap(a));
-                    vars[i++].update(skills.cap(a, true));
-                }
-                /* This is a for and not a find because we need
-                * each floppy cyles or if there's multiple changes
-                * (there will be), we'll end up pushing a bunch of
-                * excessive updates long after the first and only
-                * needed one as it slowly hits each updated value
-                */
-                for (let j = 0; j < vars.length; j++) {
-                    if (vars[j].publish() != null) {
-                        needsupdate = true;
-                    }
-                }
-                if (needsupdate) {
-                    // Update everything
-                    for (let j = 0; j < statnames.length; j++) {
-                        const a = statnames[j];
-                        out.push(skills.title(a));
-                        out.push(skills.cap(a));
-                        out.push(skills.cap(a, true));
-                    }
-                }
-            },
-            /* The reason these are separate is that if we
-             * can only update when the body exists, we might have
-             * a situation where we update, and it's non-trivial
-             * so we need to publish but then the body dies and so
-             * we're forever sending repeated data when we don't
-             * need to. This way we can flag it as already sent
-             * regardless of if we had an update cycle.
-             */
-            publish: () => {
-                if (out.length) {
-                    const o = out;
-                    out = [];
-                    return o;
-                }
-
-                return null;
-            }
-        };
-    }
     getstuff(s) {
         let val = "";
         //these have to be in reverse order
@@ -1965,7 +1893,7 @@ export class SocketManager {
             skills: new Floppy(),
             topspeed: new Floppy(),
             accel: new Floppy(),
-            stats: this.container(player),
+            stats: new SkillContainer(player),
             bodyid: -1,
             root: new Floppy(),
             class: new Floppy(),
