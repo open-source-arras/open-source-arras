@@ -48,7 +48,7 @@ function baseFromHost(host) {
 // mirroring how game nodes resolve their key.
 function botKey(env) {
     let key = (env.CONTROL_BOT_KEY || "").trim();
-    if (key && key !== "ChangeControlBotKey!") {
+    if (key && key !== "insert_control_bot_key_here") {
         return key;
     }
     return devBotKey();

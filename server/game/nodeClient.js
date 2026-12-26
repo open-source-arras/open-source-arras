@@ -75,7 +75,7 @@ class NodeClient {
 
     nodeKey() {
         let key = process.env.CONTROL_NODE_KEY || (Config.control || {}).nodeKey;
-        if (key && key !== "ChangeControlNodeKey!") return key;
+        if (key && key !== "insert_control_node_key_here") return key;
         try {
             let saved = JSON.parse(fs.readFileSync(devKeysFile(), "utf8"));
             if (saved.node) return saved.node;

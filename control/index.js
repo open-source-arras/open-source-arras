@@ -129,8 +129,8 @@ function loadKeys(dataDir, provided) {
 function resolveKeysFromEnv(env = process.env) {
     let node = env.CONTROL_NODE_KEY;
     let bot = env.CONTROL_BOT_KEY;
-    if (node === "ChangeControlNodeKey!") node = null;
-    if (bot === "ChangeControlBotKey!") bot = null;
+    if (node === "insert_control_node_key_here") node = null;
+    if (bot === "insert_control_bot_key_here") bot = null;
     if ((node && !bot) || (!node && bot)) {
         throw new Error("set both CONTROL_NODE_KEY and CONTROL_BOT_KEY, or neither for generated dev keys");
     }
@@ -266,7 +266,7 @@ async function startControl(options = {}) {
 // that works: set a unique value or the panel api stays offline.
 function resolvePanelKey(env = process.env) {
     let key = env.CONTROL_PANEL_KEY;
-    if (!key || key === "ChangeControlPanelKey!") return null;
+    if (!key || key === "insert_control_panel_key_here") return null;
     return key;
 }
 
