@@ -450,6 +450,7 @@ handleOperatorKeyDown: function (key) {
         lastuplink: 0,
         lastPacketTime: 0,
         mspt: 0,
+        fpsCalcTime: 0,
     },
     advanced: {
         arenaShape: "rect",
@@ -528,7 +529,7 @@ handleOperatorKeyDown: function (key) {
     treeScale: 1,
     chats: {},
     initPlayer: () => {
-        global.optionsMenu_Anim = {
+        if (!global.optionsMenu_Anim) global.optionsMenu_Anim = {
             switchMenu_button: util.Smoothbar(0, 2, 3, 0.08, 0.025, true),
             optionsButtonProgress: util.Smoothbar(0, 2, 0.1, 0.08, 0.025, true),
             mainMenu: util.Smoothbar(-500, 2, 3, 0.08, 0.025, true),
@@ -612,7 +613,6 @@ handleOperatorKeyDown: function (key) {
         }
     },
     exit: () => { // When exiting and going back to the menu, reset things.
-        document.getElementById("gameAreaWrapper").style.display = "none";
         document.getElementById("startMenuWrapper").style.display = "block";
         clearInterval(global.socket.commandCycle);
         clearInterval(global.socketMotionCycle);
@@ -630,8 +630,6 @@ handleOperatorKeyDown: function (key) {
         global.messages = [];
         global.metrics.latency = [];
         global.chats = {};
-        global.metrics.rendertime = 0;
-        global.metrics.rendertimes = 1;
         global.metrics.lastPacketTime = 0;
         global.time = 0;
         global.metrics.lag = 0;
@@ -667,8 +665,6 @@ handleOperatorKeyDown: function (key) {
         global.messages = [];
         global.metrics.latency = [];
         global.chats = {};
-        global.metrics.rendertime = 0;
-        global.metrics.rendertimes = 1;
         global.metrics.lastPacketTime = 0;
         global.time = 0;
         global.metrics.lag = 0;

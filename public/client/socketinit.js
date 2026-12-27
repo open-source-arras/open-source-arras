@@ -1155,7 +1155,6 @@ let incoming = async function(message, socket) {
                         global.pullUpgradeMenu = false;
                         socket.talk(PACKETS.NEW_BROADCAST_REQUEST); // Ask for new broadcast.
                     }
-                    global.metrics.rendertimes = 1;
                     util.pullTotalPlayers();
                     global.gameUpdate = true;
                     // Now we can ask for spawn.

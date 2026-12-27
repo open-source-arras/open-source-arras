@@ -204,6 +204,10 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         window.addEventListener("resize", resizeEvent);
         // Resizing stuff
         resizeEvent();
+        // Start client if it didnt start yet
+        document.getElementById("gameAreaWrapper").style.display = "block";
+        if (!global.canvas.initalized) global.canvas.init();
+        !global.clientStarted && startClient();
     };
 
     function snowAndFireworkEffects() {
@@ -887,12 +891,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         global.canvas.socket = global.socket;
         global.socketMotionCycle = setInterval(() => moveCompensation.iterate(global.socket.cmd.getMotion()), 1e3 / 40);
         if (!global.playerTotalInterval) global.playerTotalInterval = setInterval(() => util.pullTotalPlayers(), 20000);
-        if (!global.canvas.initalized) global.canvas.init();
-        document.getElementById("gameAreaWrapper").style.display = "block";
         document.getElementById("gameCanvas").focus();
         window.onbeforeunload = () => (global.gameStart && !global.died && !global.disconnected ? true : null);
-        // Start client if it didnt start yet
-        !global.clientStarted && startClient();
     }
     global.startGame = () => startGame();
     function startClient() {
@@ -1004,12 +1004,23 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         gapGraph = graph();
 
     // The skill bar dividers
+    let levels = 256;  // if you want to have more skill levels than 255, then update this
     let skas = [];
-    for (let i = 1; i <= 256; i++) { //if you want to have more skill levels than 255, then update this
+    for (let i = 1; i <= levels; i++) {
         skas.push((i - 2) * 0.01 + Math.log(4 * (i / 9) + 1) / 1.513);
     }
-    const ska = (x) => skas[x];
-    const skaLevel = (fraction) => Math.max(0, skas.findIndex((value) => value > fraction));
+    let skas_old = [];
+    for (let i = 0; i < levels; i++) {
+        skas_old.push(Math.log(4 * (i / 9) + 1) / Math.log(5));
+    }
+    const ska = (x) => {
+        if (config.graphical.oldUIStyle) return skas_old[x];
+        return skas[x];
+    };
+    const skaLevel = (fraction) => {
+        if (config.graphical.oldUIStyle) return Math.max(0, skas_old.findIndex((value) => value > fraction));
+        return Math.max(0, skas.findIndex((value) => value > fraction));
+    };
 
     function truncateKeybind(key) {
         if (key.startsWith("Alt")) return "⎇";
@@ -1379,6 +1390,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     global.clickables[clickType].place(index, (x - width / 2) * clickableRatio, y * clickableRatio, width * clickableRatio, height * clickableRatio);
                     break;
             }
+        }
+        if (type == "old") {
+            drawBar(x - width / 2, x + width / 2, y + height / 2, height + config.graphical.barChunk, color1 ? color1 : color.black);
+            drawBar(x - width / 2, x + width / 2, y + height / 2, height, color2 ? color2 : color.white);
+            drawText(text, x, y + height / 2, textSize, color.guiwhite, "center", true);
+            return;
         }
         let hover = false;
         if (clickable) hover = global.clickables[clickType].check({ x: global.mouse.x, y: global.mouse.y });
@@ -3070,6 +3087,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const buttonSize = 40;
         const buttonSpacing = 10;
 
+        // Draw text for a tip
+        drawText("Arrow keys or mouse to navigate the class tree. Shift to navigate faster. Scroll wheel, (+/- keys) or zoom buttons to zoom in/out.", global.screenWidth / 2, spacing + 10, 17, color.guiwhite, "center");
+
         // Draw search bar (centered)
         const searchBarWidth = 300;
         const searchBarHeight = 35;
@@ -3392,6 +3412,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     function drawSkillBars(spacing, alcoveSize) {
         // Draw skill bars
         if (global.mobile) return drawMobileSkillUpgrades(spacing, alcoveSize);
+        if (config.graphical.oldUIStyle) return drawOldSkillBars(spacing, alcoveSize);
         statMenu.set(0 + (global.died || global.statHover || (global.canSkill && !gui.skills.every(skill => skill.cap === skill.amount))));
         const hovered = global.clickables.stat.check(global.mouse);
         global.skillClickLevel = 0;
@@ -3415,7 +3436,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
         for (let i = 0; i < gui.skills.length; i++) {
             ticker--;
-            //information about the bar
+            // Information about the bar
             let skill = gui.skills[i],
                 name = namedata[ticker - 1],
                 level = skill.amount,
@@ -3439,7 +3460,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 : 0;
             if (preview > level) global.skillClickLevel = preview - level;
 
-            //bar fills
+            // Bar fills
             drawBar(x + height / 2, x - height / 2 + len * ska(cap) - 14, y + height / 2, height - 2.8 + config.graphical.barChunk, color.black);
             drawBar(x + height / 2, x + height / 2 + len * ska(cap) - gap, y + height / 2, height - 3, color.grey);
             drawBar(x + height / 2, x + height / 2 + len * ska(level) - gap, y + height / 2, height - 5.5 + config.graphical.barChunk, color.black);
@@ -3480,7 +3501,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             // Skill value
             if (preview || level) {
-                drawText("+" + (preview || level), Math.round(x + len + 4) - 5.5, y + height / 2, height - 5, preview ? color.guiwhite : col, "left", true);
+                drawText("+" + (preview || level), Math.round(x + len) - 9, y + height / 2, height - 4, preview ? color.guiwhite : col, "left", true);
             }
 
             // Move on
@@ -3491,6 +3512,101 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         if (gui.points !== 0) {
             // Draw skillpoints to spend
             drawText("x" + gui.points, Math.round(x + len - 2) - 13, Math.round(y + height - 4) + 2, 18.5, color.guiwhite, "right");
+        }
+    }
+
+    function drawOldSkillBars(spacing, alcoveSize) { // This is an older version of aps++ (will be only activated if old ui style is enabled)
+        // Draw old skill bars
+        statMenu.set(0 + (global.died || global.statHover || (global.canSkill && !gui.skills.every(skill => skill.cap === skill.amount))));
+        const hovered = global.clickables.stat.check(global.mouse);
+        global.skillClickLevel = 0;
+        global.clickables.stat.hide();
+        let vspacing = 4;
+        let height = 15;
+        let gap = 35;
+        let len = alcoveSize; // * global.screenWidth; // The 30 is for the value modifiers
+        let save = len;
+        let x = spacing + (statMenu.get() - 1) * (height + 50 + len * ska(gui.skills.reduce((largest, skill) => Math.max(largest, skill.cap), 0)));
+        let y = global.screenHeight - spacing - height;
+        let ticker = 11;
+        let namedata;
+        try {
+            namedata = gui.getStatNames(global.mockups[parseInt(gui.type.split("-")[0])].statnames);
+        } catch (e) {
+            namedata = gui.getStatNames(global.missingno[0].statnames);
+        }
+        let clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        for (let i = 0; i < gui.skills.length; i++) {
+            ticker--;
+            // Information about the bar
+            let skill = gui.skills[i],
+                name = namedata[ticker - 1],
+                level = skill.amount,
+                col = color[skill.color],
+                cap = skill.softcap,
+                maxLevel = skill.cap;
+            if (!cap) continue;
+            len = save;
+            let max = 0,
+                extension = cap > max,
+                blocking = cap < maxLevel;
+            if (extension) {
+                max = cap;
+            }
+            const hoverX = (global.mouse.x / (clickableRatio * global.ratio) - x - height / 2 + gap) / save;
+            const preview = hovered === ticker - 1 && global.canSkill && !global.upgradingClass && gui.points && level < cap
+                ? Math.max(level + 1, Math.min(skaLevel(hoverX), cap, level + gui.points))
+                : 0;
+            if (preview > level) global.skillClickLevel = preview - level;
+
+            // Bar fills
+            drawBar(x + height / 2, x - height / 2 + len * ska(cap), y + height / 2, height - 3 + config.graphical.barChunk, color.black);
+            drawBar(x + height / 2, x + height / 2 + (len - gap) * ska(cap), y + height / 2, height - 3, color.grey);
+            drawBar(x + height / 2, x + height / 2 + (len - gap) * ska(level), y + height / 2, height - 3.5, col);
+            if (preview > level) {
+                ctx[2].globalAlpha = 0.5;
+                drawBar(x + height / 2, x + height / 2 + (len - gap) * ska(preview), y + height / 2, height - 3.5, col);
+                ctx[2].globalAlpha = 1;
+            }
+
+            // Blocked-off area
+            if (blocking) {
+                ctx[2].lineWidth = 1;
+                ctx[2].strokeStyle = color.grey;
+                for (let j = cap + 1; j < max; j++) {
+                    drawGuiLine(x + (len - gap) * ska(j), y + 1.5, x + (len - gap) * ska(j), y - 3 + height);
+                }
+            }
+
+            // Vertical dividers
+            ctx[2].strokeStyle = color.black;
+            ctx[2].lineWidth = 1;
+            for (let j = 1; j < Math.max(level, preview) + 1; j++) {
+                drawGuiLine(x + (len - gap) * ska(j), y + 1.5, x + (len - gap) * ska(j), y - 3 + height);
+            }
+
+            // Skill name
+            len = save * ska(max);
+            let textcolor = level == maxLevel ? col : !gui.points || (cap !== maxLevel && level == cap) ? color.grey : color.guiwhite;
+            drawText(name, Math.round(x + len / 2) + 0.5, y + height / 2, height - 5, textcolor, "center", true);
+
+            // Skill key
+            drawText(`[${getKeybind(`KEY_UPGRADE_${ticker}`)}]`, Math.round(x + len - height * 0.25) - 1.5, y + height / 2, height - 5, textcolor, "right", true);
+            if (textcolor === color.guiwhite) {
+                // If it's active
+                global.clickables.stat.place(ticker - 1, x * clickableRatio, y * clickableRatio, len * clickableRatio, height * clickableRatio);
+            }
+            // Skill value
+            if (preview || level) {
+                drawText(textcolor === col ? "MAX" : "+" + (preview || level), Math.round(x + len + 4) + 0.5, y + height / 2, height - 5, preview ? color.guiwhite : col, "left", true);
+            }
+            // Move on
+            y -= height + vspacing;
+        }
+        global.clickables.hover.place(0, 0, y * clickableRatio, 0.8 * len * clickableRatio, (global.screenHeight - y) * clickableRatio);
+        if (gui.points !== 0) {
+            // Draw skillpoints to spend
+            drawText("x" + gui.points, Math.round(x + len - 2) + 0.5, Math.round(y + height - 4) + 0.5, 20, color.guiwhite, "right");
         }
     }
 
@@ -3939,6 +4055,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             let x = glide * 2 * spacing + spacing + 5;
             let y = spacing - height - 2.8 * internalSpacing + 5;
+            if (config.graphical.oldUIStyle) {
+                x -= 5;
+                y -= 3.2;
+                internalSpacing -= 1;
+            }
             let xStart = x;
             let initialX = x;
             let rowWidth = 0;
@@ -3985,14 +4106,14 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
 
             // Draw dont upgrade button
-            let h = 20,
-                textScale = (h - 0.9) - 6,
+            let h = 19.4,
+                textScale = h - 6.3,
                 msg = "Don't Upgrade",
                 m = measureText(msg, textScale),
                 buttonX = initialX + (rowWidth + len - initialX) / 2,
                 buttonY = initialY + height + internalSpacing - 5;
 
-            drawButton(buttonX, buttonY, m, h, 1, config.graphical.oldUIStyle ? "bar" : "rect", msg, textScale - 3.3, color.vlgrey, false, false, true, "skipUpgrades", clickableRatio, {
+            drawButton(buttonX, buttonY, config.graphical.oldUIStyle ? m - 16 : m, config.graphical.oldUIStyle ? h - 3.2 : h, 1, config.graphical.oldUIStyle ? "old" : "rect", msg, textScale - 3.3, config.graphical.oldUIStyle ? false : color.vlgrey, false, false, true, "skipUpgrades", clickableRatio, {
                 index: 0
             });
 
@@ -4604,7 +4725,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
     const drawGameplay = (tick, ratio) => {
         // Prep stuff
-        global.metrics.rendertimes++;
         global.GRAPHDATA = 0;
         let tickMotion = lasttick ? tick - lasttick : null;
         lasttick = tick;
@@ -6117,7 +6237,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         let hover = global.clickables && global.clickables.optionsMenu.switchButton ? global.clickables.optionsMenu.switchButton.check(mpos) === 0 : false;
 
         // Change value to activate animation
-        if (hover) {
+        if (hover || (!global.optionsMenu_Anim.isOpened && (!global.gameConnecting && !global.gameLoading))) {
             global.optionsMenu_Anim.optionsButtonProgress.set(1);
         } else {
             global.optionsMenu_Anim.optionsButtonProgress.set(0);
@@ -6405,6 +6525,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         if (isUncappedFrameRateEnabled()) setTimeout(() => animloop(performance.now()), 0);
         else animationFrame(animloop);
+        global.metrics.rendertimes++;
         if (global.gameStart) {
             // Update fov
             let fovtickMotion = fovlasttick ? tick - fovlasttick : null;
@@ -6431,6 +6552,13 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             global.player.rendery = global.player.cy.y;
         }
         // Draw the game
+        if (1e3 < tick - global.metrics.fpsCalcTime) {
+            global.metrics.fpsCalcTime = tick;
+            // Do rendering speed.
+            global.metrics.rendertime = global.metrics.rendertimes - 1;
+            global.metrics.rendertimes = 0;
+            global.fps = global.metrics.rendertime;
+        }
         if (global.gameUpdate && !global.disconnected) {
             global.time = getNow();
             if (isNaN(global.time)) { // If something isnt right, do a resync and pause the rendering.
@@ -6443,10 +6571,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             if (global.time - lastPing > 1000) {
                 // Get last ping.
                 lastPing = global.time;
-                // Do rendering speed.
-                global.metrics.rendertime = global.metrics.rendertimes - 1;
-                global.metrics.rendertimes = 0;
-                global.fps = global.metrics.rendertime;
                 // Do update rate.
                 global.metrics.updatetime = global.updateTimes;
                 global.updateTimes = 0;
@@ -6487,6 +6611,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         var ratio = config.graphical.screenshotMode ? 2 : util.getRatio();
         let p = performance.now();
         try {
+            if (!global.gameConnecting && !global.gameLoading) { // Only draw the options menu and NOTHING ELSE if we are on the main menu.
+                scaleScreenRatio(util.getScreenRatio(), true);
+                drawOptionsMenu();
+                return;
+            }
             try {
                 drawGameplay(tick, ratio);
             } finally {
@@ -6508,7 +6637,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 drawDisconnectedScreen();
             }
             if (global.dailyTankAd.renderUI) drawAdScreen();
-            drawOptionsMenu(tick, 20, util.getScreenRatio());
+            drawOptionsMenu();
             if (global.GUIStatus.fullHDMode) ctx[2].translate(-0.5, -0.5);
             if (global.canvas.screenshotPending) {
                 global.canvas.screenshotPending = false;
