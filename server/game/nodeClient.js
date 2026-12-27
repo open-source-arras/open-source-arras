@@ -12,6 +12,7 @@ import { capabilities } from "#game/commands/index.js";
 
 const KEY_TIMEOUT_MS = 4000;
 const HEARTBEAT_MS = 5000;
+const CONTROL_RECONNECTION_ATTEMPT_THRESHOLD = 3;
 
 function devKeysFile() {
     if (process.env.CONTROL_DATA_DIR) {
@@ -119,7 +120,7 @@ export class NodeClient {
             return;
         }
         const controlUrl = this.controlUrl();
-        this.log(`${this.attempt > 0 ? "Rec" : "C"}onnecting to ${controlUrl}`);
+        this.log(`${this.attempt > 0 ? "Rec" : "C"}onnecting to ${controlUrl}${this.attempt > 0 ? ` (attempt ${this.attempt})` : ""}`);
         this.ws = new WebSocket(controlUrl);
         this.ws.on("open", () => {
             this.onOpen(key);
@@ -136,7 +137,6 @@ export class NodeClient {
     }
 
     onOpen(key) {
-        this.attempt = 0;
         this.ws.send(JSON.stringify({
             v: 1,
             type: "hello",
@@ -177,6 +177,11 @@ export class NodeClient {
             entry.reject(new Error("control link lost"));
             this.pending.delete(id);
         }
+        if (this.attempt >= CONTROL_RECONNECTION_ATTEMPT_THRESHOLD) {
+            this.warn("Too many attempts, giving up.");
+            return;
+        }
+
         const wait = backoff(this.attempt);
         if (code === 4401) {
             if (this.lastCloseCode !== 4401) {

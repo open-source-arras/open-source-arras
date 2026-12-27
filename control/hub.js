@@ -117,7 +117,9 @@ export class Hub {
                 socket.destroy();
                 return;
             }
-            this.wss.handleUpgrade(req, socket, head, (ws) => this.onConnection(ws, req));
+            this.wss.handleUpgrade(req, socket, head, (ws) => {
+                this.onConnection(ws, req);
+            });
         });
     }
 
