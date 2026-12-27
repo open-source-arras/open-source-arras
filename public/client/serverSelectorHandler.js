@@ -1,12 +1,15 @@
 import { global } from "./global.js";
-import { mainMenu } from "./mainMenu.js";
+
+let svFilterRegionDoc = document.getElementById("serverFilterRegion"),
+svFilterModeDoc = document.getElementById("serverFilterMode");
 
 let servers;
-let serverMap = {},
-currentRows = [],
-currentFilters = [],
-selectedId = null;
 
+let serverMap = {},
+tbody,
+serversDocs;
+
+let availableServers = [];
 const serverFetchedAt = new WeakMap();
 const formatUptime = (ms) => {
     let seconds = Math.max(0, Math.floor(ms / 1000));
@@ -26,85 +29,144 @@ const liveUptime = (server) => {
     return formatUptime(server.uptimeMs + Date.now() - fetchedAt);
 };
 
-const updateVisibility = () => {
-    let showHidden = localStorage.getItem("optListAllServersChecked") === "true";
-    for (let row of currentRows) {
-        row.selected = row.server.id === selectedId;
-        row.visible = !(row.server.hidden && !showHidden);
-        for (let group of currentFilters) {
-            row.visible = row.visible && group.options[group.activeIndex].filter(row.server);
-        }
-    }
+const serverTooltip = document.createElement("canvas");
+serverTooltip.className = "serverTooltip";
+document.body.appendChild(serverTooltip);
+const tooltipCtx = serverTooltip.getContext("2d");
+const resizeTooltip = () => {
+    serverTooltip.width = window.innerWidth * window.devicePixelRatio;
+    serverTooltip.height = window.innerHeight * window.devicePixelRatio;
+    tooltipCtx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
 };
+resizeTooltip();
+window.addEventListener("resize", resizeTooltip);
 
-let selectServer = (server) => {
-    selectedId = server.id;
-    updateVisibility();
-    location.hash = "#" + server.id;
-    global.locationHash = location.hash;
-    localStorage.setItem("lastServer", server.id);
-    global.serverAdd = server.ip;
-    if (server.ip == "localhost") global.serverAdd = global.serverAdd + ":" + server.port;
+const tooltips = [];
+const drawTooltips = () => {
+    tooltipCtx.clearRect(0, 0, serverTooltip.width, serverTooltip.height);
+    for (const cb of tooltips) global.drawToolip(cb, tooltipCtx, 1);
+    requestAnimationFrame(drawTooltips);
 };
+requestAnimationFrame(drawTooltips);
 
 global.loadServerSelector = (serverData, text) => {
+    tooltips.length = 0;
     servers = serverData || [];
-    currentRows = [];
-    selectedId = null;
-    serverMap = {};
-    global.serverMap = {};
-    initializeFilter();
+    let restoreFilters = initializeFilter();
     if (!servers.length) {
-        loadEmptyServerSelector(text || "");
+        loadEmptyServerSelector(text || "")
         return;
     }
+    document.getElementById("startButton").disabled = false;
+    serverMap = {};
+    availableServers = [];
     let id = location.hash.slice(1);
     if (!servers.some(server => server.id === id)) id = localStorage.getItem("lastServer");
     if (!servers.some(server => server.id === id)) id = servers[0].id;
+    let serverSelector = document.getElementById("serverSelector");
+      tbody = document.createElement("tbody");
+      serversDocs = document.createElement("center");
+    serverSelector.innerHTML = "";
+    serverSelector.appendChild(tbody);
+    serversDocs.id = "serverList";
+    tbody.appendChild(serversDocs);
+    let myServer = {
+      classList: {
+        contains: () => true,
+      },
+    };
 
-    servers.forEach(server => {
+    // Initial server load
+    servers.forEach(async (server) => {
         if (typeof server.uptimeMs === "number" && !serverFetchedAt.has(server)) {
             serverFetchedAt.set(server, Date.now());
         }
-        let row = {
-            server,
-            regionText: `${server.region}`,
-            modeText: server.private ? "Private" : `${server.gameMode}`,
-            playersText: server.players + (server.maxPlayers < 1 ? "/∞" : server.private ? "/?" : `/${server.maxPlayers}`),
-            featured: !!server.featured,
-            visible: true,
-            selected: false,
-            tooltip: () => {
-                let uptime = liveUptime(server);
-                return `${server.location} - #${server.id}`
-                    + (uptime ? ` - open for ${uptime}` : "");
-            },
-            onclick: () => selectServer(server)
-        };
-        serverMap[server.id] = row;
-        global.serverMap[server.ip] = row;
-        currentRows.push(row);
+        try {
+            const tr = document.createElement("tr");
+            const td1 = document.createElement("td");
+            td1.textContent = `${server.region}`;
+            const td2 = document.createElement("td");
+            td2.classList.add("tdCenter");
+            td2.textContent = server.private ? "Private" : `${server.gameMode}`;
+            const td3 = document.createElement("td");
+            td3.textContent = server.players + (server.maxPlayers < 1 ? `/∞` : server.private ? `/?` : td3.textContent = `/${server.maxPlayers}`);
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            tr.appendChild(td3);
+            const tooltip = {
+                tooltipService: {
+                    get text() {
+                        let uptime = liveUptime(server);
+                        return `${server.location} - #${server.id}`
+                            + (uptime ? ` - open for ${uptime}` : "");
+                    },
+                    x: 0, y: 0, targetAlpha: 0,
+                    alpha: global.Smoothbar(0, 2, 3, 0.06, 0.025, true),
+                },
+            };
+            tooltips.push(tooltip);
+            const service = tooltip.tooltipService;
+            tr.addEventListener("mouseenter", () => {
+                const rect = tr.getBoundingClientRect();
+                service.x = rect.left;
+                service.y = rect.bottom + 10;
+                service.targetAlpha = 1;
+            });
+            tr.addEventListener("mouseleave", () => service.targetAlpha = 0);
+            server.featured && tr.classList.add("featured");
+            if (server.hidden && localStorage.getItem("optListAllServersChecked") !== "true") tr.style.display = "none";
+            tr.onclick = () => {
+                if (myServer.classList.contains("selected")) {
+                    myServer.classList.remove("selected");
+                }
+                myServer = tr;
+                location.hash = "#" + server.id;
+                global.locationHash = location.hash;
+                localStorage.setItem("lastServer", server.id);
+                tr.classList.add("selected"), (global.serverAdd = server.ip);
+                if (server.ip == "localhost") global.serverAdd = global.serverAdd + ":" + server.port;
+            };
+            serversDocs.appendChild(tr);
+            serverMap[server.id] = tr;
+            global.serverMap[server.ip] = tr;
+            if (id === server.id) myServer = tr;
+            availableServers.push({ element: tr, region: server.region, gameMode: server.gameMode, id: server.id });
+        } catch (e) {
+            console.log(e);
+        }
+        if (myServer.onclick) myServer.onclick();
     });
-
-    mainMenu.setServerState({
-        filters: currentFilters,
-        rows: currentRows,
-        emptyText: "",
-        startEnabled: true
+    for (let restoreFilter of restoreFilters) restoreFilter();
+    window.addEventListener("hashchange", () => {
+        let id = location.hash.slice(1);
+        if (!serverMap[id]) return;
+        serverMap[id].onclick();
     });
-    selectServer(servers.find(server => server.id === id) || servers[0]);
-};
+}
 
 let loadEmptyServerSelector = (text) => {
-    mainMenu.setServerState({
-        filters: currentFilters,
-        rows: [],
-        emptyText: text,
-        startEnabled: false
-    });
-};
+    let serverSelector = document.getElementById("serverSelector"),
+    tbody = document.createElement("tbody");
+    serverSelector.innerHTML = "";
+    serverSelector.appendChild(tbody);
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td");
+    td1.textContent = ``;
+    const td2 = document.createElement("td");
+    td2.className = "tdCenter";
+    td2.textContent = `${text}`;
+    const td3 = document.createElement("td");
+    td3.textContent = ``;
+    tr.appendChild(td1);
+    tr.appendChild(td2);
+    tr.appendChild(td3);
+    tbody.appendChild(tr);
+    document.getElementById("startButton").disabled = true;
+}
 
 let initializeFilter = () => {
+    svFilterRegionDoc.innerHTML = "";
+    svFilterModeDoc.innerHTML = "";
     global.filters = {
         regions: {
             all: [],
@@ -120,7 +182,7 @@ let initializeFilter = () => {
             other: [],
             sandbox: []
         }
-    };
+    }
 
     for (let s of servers) {
 
@@ -167,42 +229,55 @@ let initializeFilter = () => {
             !global.filters.gamemodes.sandbox.includes(s)
         ) global.filters.gamemodes.other.push(s);
     };
-
+    let l = [];
+    let restoreFilters = [];
+    let createFilter = (type, data, storageKey) => {
+        let r = l.length;
+        l.push(data[0].filter);
+        let e = document.getElementsByClassName("serverSelector");
+        global.fixedServerSelectorHeight = global.mobile ? "85px" : "132px";
+        if (!global.uncappedMenu) e[0].style.height = global.fixedServerSelectorHeight;
+        let v = null;
+        let spans = [];
+        for (let { name: textContent, filter: y } of data) {
+            let Q = document.createElement("span");
+            spans.push(Q);
+            null == v && ((v = Q), v.classList.add("active"));
+            Q.textContent = textContent;
+            type.appendChild(Q);
+            type.style.display = "";
+            Q.addEventListener("click", () => {
+                Q !== v &&
+                  (v.classList.remove("active"),
+                  (v = Q),
+                  v.classList.add("active"));
+                  l[r] = y;
+                  let X = true;
+                  for (let C of availableServers) {
+                    let F = true;
+                    for (let N of l) F = F && N(C);
+                    C.element.style.display = F ? "" : "none";
+                    X = X && !F;
+                  }
+                  if (storageKey) localStorage.setItem(storageKey, textContent);
+            });
+        }
+        let saved = storageKey ? data.findIndex(option => option.name === localStorage.getItem(storageKey)) : -1;
+        restoreFilters.push(() => spans[saved >= 0 ? saved : 0].click());
+    };
     let checkRegionFilter = (server, array) => {
         return array.some(data => data.region === server.region);
-    };
+    }
     let checkGamemodeFilter = (server, array) => {
         return array.some(data => data.gameMode === server.gameMode);
-    };
-    let createFilter = (data, storageKey) => {
-        let saved = data.findIndex(option => option.name === localStorage.getItem(storageKey));
-        let activeIndex = saved >= 0 ? saved : 0;
-        let group = {
-            activeIndex,
-            options: data.map((option, index) => ({
-                name: option.name,
-                filter: option.filter,
-                active: index === activeIndex
-            })),
-            onSelect: (index) => {
-                if (index === group.activeIndex) return;
-                group.activeIndex = index;
-                for (let i = 0; i < group.options.length; i++) group.options[i].active = i === index;
-                localStorage.setItem(storageKey, group.options[index].name);
-                updateVisibility();
-            }
-        };
-        currentFilters.push(group);
-    };
-    currentFilters = [];
-    global.fixedServerSelectorHeight = global.mobile ? "85px" : "132px";
-    createFilter([
+    }
+    createFilter(svFilterRegionDoc, [
         { name: "All", filter: (h) => checkRegionFilter(h, global.filters.regions.all) },
         { name: "USA", filter: (h) => checkRegionFilter(h, global.filters.regions.usa) },
         { name: "Europe", filter: (h) => checkRegionFilter(h, global.filters.regions.europe) },
         { name: "Asia", filter: (h) => checkRegionFilter(h, global.filters.regions.asia) }
     ], "serverFilterRegion");
-    createFilter([
+    createFilter(svFilterModeDoc, [
         { name: "All", filter: (h) => checkGamemodeFilter(h, global.filters.gamemodes.all) },
         { name: "Normal", filter: (h) => checkGamemodeFilter(h, global.filters.gamemodes.normal) },
         { name: "Arms Race", filter: (h) => checkGamemodeFilter(h, global.filters.gamemodes.armsRace) },
@@ -210,10 +285,5 @@ let initializeFilter = () => {
         { name: "Other", filter: (h) => checkGamemodeFilter(h, global.filters.gamemodes.other) },
         { name: "Sandbox", filter: (h) => checkGamemodeFilter(h, global.filters.gamemodes.sandbox) }
     ], "serverFilterMode");
-};
-
-window.addEventListener("hashchange", () => {
-    let id = location.hash.slice(1);
-    if (!serverMap[id]) return;
-    serverMap[id].onclick();
-});
+    return restoreFilters;
+}

@@ -61,6 +61,29 @@ class Canvas {
             enabled: false,
         }
         this.screenshotPending = false;
+        global.canvas = this;
+    }
+    init() {
+        const mobileOption = localStorage.getItem("optMobileValue") || "mobile";
+        global.mobile && mobileOption == "mobile" || mobileOption == "mobileWithBigJoysticks" ? ( // Mobile
+            this.mobilecv = this.cv,
+            this.controlTouch = null,
+            this.movementTouch = null,
+            this.movementTouchPos = { x: 0, y: 0 },
+            this.controlTouchPos = { x: 0, y: 0 },
+            this.mobilecv.addEventListener("touchstart", (event) => {if (global.gameStart || global.disconnected) this.touchStart(event)}),
+            this.mobilecv.addEventListener("touchmove", (event) => {if (global.gameStart) this.touchMove(event)}),
+            this.mobilecv.addEventListener("touchend", (event) => {if (global.gameStart) this.touchEnd(event)}),
+            this.mobilecv.addEventListener("touchcancel", (event) => {if (global.gameStart) this.touchEnd(event)})
+        ) : ( // PC
+            this.cv.addEventListener("mousemove", (event) => {if (global.gameStart || global.disconnected) this.mouseMove(event)}),
+            this.cv.addEventListener("mousedown", (event) => {if (global.gameStart || global.disconnected) this.mouseDown(event)}),
+            this.cv.addEventListener("mouseup", (event) => {if (global.gameStart || global.disconnected) this.mouseUp(event)}),
+            this.cv.addEventListener("keypress", (event) => {if (global.gameStart) this.keyPress(event)}),
+            this.cv.addEventListener("wheel", (event) => {if (global.gameStart) this.wheel(event)})
+        );
+        this.cv.addEventListener("keydown", (event) => {if (global.gameStart) this.keyDown(event)});
+        this.cv.addEventListener("keyup", (event) => {if (global.gameStart) this.keyUp(event)});
         window.addEventListener("keydown", (event) => {
             const el = global.ingameRebind;
             if (!el) {
@@ -85,29 +108,6 @@ class Canvas {
             }
             global.ingameRebind = null;
         }, true);
-        global.canvas = this;
-    }
-    init() {
-        const mobileOption = localStorage.getItem("optMobileValue") || "mobile";
-        global.mobile && mobileOption == "mobile" || mobileOption == "mobileWithBigJoysticks" ? ( // Mobile
-            this.mobilecv = this.cv,
-            this.controlTouch = null,
-            this.movementTouch = null,
-            this.movementTouchPos = { x: 0, y: 0 },
-            this.controlTouchPos = { x: 0, y: 0 },
-            this.mobilecv.addEventListener("touchstart", (event) => {if (global.gameStart || global.disconnected) this.touchStart(event)}),
-            this.mobilecv.addEventListener("touchmove", (event) => {if (global.gameStart) this.touchMove(event)}),
-            this.mobilecv.addEventListener("touchend", (event) => {if (global.gameStart) this.touchEnd(event)}),
-            this.mobilecv.addEventListener("touchcancel", (event) => {if (global.gameStart) this.touchEnd(event)})
-        ) : ( // PC
-            this.cv.addEventListener("mousemove", (event) => {if (global.gameStart || global.disconnected) this.mouseMove(event)}),
-            this.cv.addEventListener("mousedown", (event) => {if (global.gameStart || global.disconnected) this.mouseDown(event)}),
-            this.cv.addEventListener("mouseup", (event) => {if (global.gameStart || global.disconnected) this.mouseUp(event)}),
-            this.cv.addEventListener("keypress", (event) => {if (global.gameStart) this.keyPress(event)}),
-            this.cv.addEventListener("wheel", (event) => {if (global.gameStart) this.wheel(event)})
-        );
-        this.cv.addEventListener("keydown", (event) => {if (global.gameStart) this.keyDown(event)});
-        this.cv.addEventListener("keyup", (event) => {if (global.gameStart) this.keyUp(event)});
         window.addEventListener("gamepadconnected", (e) => {
             global.createMessage("Controller detected! Initalizing Gamepad mode...");
             this.runGamepad();
@@ -616,7 +616,6 @@ class Canvas {
                         }
                     }
                 }
-                if (!global.gameStart) return;
                 if (statIndex !== -1) {
                     for (let i = 0; i < global.skillClickLevel; i++) this.socket.talk(PACKETS.SKILL, statIndex, -1);
                 } else if (
@@ -732,7 +731,6 @@ class Canvas {
                     global.optionsMenu_Anim.currentOptionMenu.trigger?.(global.optionsMenu_Anim.currentOptionMenu, global.optionsMenu_Anim.currentOptionMenu.optionData[optionsMenu_clickOption]);
                     break;
                 }
-                if (!global.gameStart) return;
                 // Stop dragging class tree
                 if (global.classTreeDrag.isDragging) {
                     global.classTreeDrag.isDragging = false;
