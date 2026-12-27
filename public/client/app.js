@@ -6237,7 +6237,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         let hover = global.clickables && global.clickables.optionsMenu.switchButton ? global.clickables.optionsMenu.switchButton.check(mpos) === 0 : false;
 
         // Change value to activate animation
-        if (hover || (!global.optionsMenu_Anim.isOpened && (!global.gameConnecting && !global.gameLoading))) {
+        if (hover || (!global.optionsMenu_Anim.isOpened && (!global.gameConnecting && !global.gameLoading && !global.gameStart))) {
             global.optionsMenu_Anim.optionsButtonProgress.set(1);
         } else {
             global.optionsMenu_Anim.optionsButtonProgress.set(0);
@@ -6611,7 +6611,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         var ratio = config.graphical.screenshotMode ? 2 : util.getRatio();
         let p = performance.now();
         try {
-            if (!global.gameConnecting && !global.gameLoading) { // Only draw the options menu and NOTHING ELSE if we are on the main menu.
+            if (!global.gameConnecting && !global.gameLoading && !global.gameStart) { // Only draw the options menu and NOTHING ELSE if we are on the main menu.
                 scaleScreenRatio(util.getScreenRatio(), true);
                 drawOptionsMenu();
                 return;
