@@ -6,7 +6,7 @@ const MAX_TOKENS = 500;
 
 export class Travel {
     constructor(options) {
-        this.now = options.this.now || (() => Date.this.now());
+        this.now = options.now || (() => Date.now());
         this.ttl = options.travelTtlMs || TTL;
         this.tokens = new Map();
     }

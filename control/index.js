@@ -10,7 +10,6 @@ import { createPanel } from "./panel.js";
 import { snapshotToList, totalPlayers } from "./serverList.js";
 import { Registry } from "./registry.js";
 import * as pkg from "./package.json" with { type: "json" };
-import { CommandBus } from "#control/commands.js";
 import { Travel } from "#control/travel.js";
 import { Saves } from "#control/saves.js";
 import { Auth } from "#control/auth.js";
@@ -193,7 +192,6 @@ export async function startControl(options = {}) {
     });
     const hub = new Hub(
         registry,
-        bus,
         bans,
         perms,
         auth,
@@ -204,24 +202,15 @@ export async function startControl(options = {}) {
             now,
             controlStartedAt,
             logFile: join(dataDir, "control.log"),
+            commandTimeoutMs: options.commandTimeoutMs,
+            commandRetries: options.commandRetries,
+            dedupeMs: options.dedupeMs,
             ...options.hub
         }
     );
-    const bus = new CommandBus(
-        hub,
-        {
-            now,
-            timeoutMs: options.commandTimeoutMs,
-            retries: options.commandRetries,
-            dedupeMs: options.dedupeMs
-        }
-    );
 
-    let server = options.server || null;
-    if (server) {
-        // Embedded in the game webserver, it owns every path but /control.
-        hub.attach(server);
-    } else {
+    let server = options.server;
+    if (!server) {
         server = createServer((req, res) => {
             if (publicHandler(registry, req, res)) {
                 return;
@@ -229,13 +218,13 @@ export async function startControl(options = {}) {
             res.writeHead(404);
             res.end("Not found");
         });
-        hub.attach(server);
         server.on("upgrade", (req, socket) => {
             if ((req.url || "").split("?")[0] !== WS_PATH) {
                 socket.destroy();
             }
         });
     }
+    hub.attach(server);
 
     // The standalone panel is a separate listener that only ever binds
     // loopback. No keys, reaching it means sitting at the machine or an ssh
@@ -305,21 +294,8 @@ export async function startControl(options = {}) {
 
     return {
         close,
-        port: address ? address.port : null,
-        bind,
-        devKeys,
-        controlStartedAt,
         url: address ? `http://${bind}:${address.port}` : null,
-        panelPort: panelAddress ? panelAddress.port : null,
-        panelUrl: panelAddress ? `http://127.0.0.1:${panelAddress.port}` : null,
-        panelHandler: (req, res) => panel.handler(req, res),
-        registry,
-        bans,
-        perms,
-        auth,
-        saves,
-        bus,
-        hub
+        panelUrl: panelAddress ? `http://127.0.0.1:${panelAddress.port}` : null
     };
 }
 

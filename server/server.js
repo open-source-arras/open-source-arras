@@ -257,21 +257,23 @@ if (!webOnly) {
 async function startControlServer() {
     try {
         process.env.CONTROL_DEV_BUILD ??= Config.dev_build ? "1" : "0";
+        const panelKey = resolvePanelKey();
         const control = await startControl({
             port: Number(process.env.CONTROL_PORT || 4000),
             bind: process.env.CONTROL_BIND || "127.0.0.1",
             panelPort: Number(process.env.CONTROL_PANEL_PORT || 4001),
             dataDir: process.env.CONTROL_DATA_DIR || join(import.meta.dirname, "../../control/data"),
             keys: resolveKeysFromEnv(),
-            panelKey: resolvePanelKey()
+            panelKey
         });
         if (Config.startup_logs) {
-            const panel = resolvePanelKey() ? ", key gate on" : ", open";
+            const panel = panelKey ? ", key gate on" : ", open";
             log(`Control ready on ${control.url}. Panel: ${control.panelUrl}/ (loopback${panel})`);
             log("Mint an $auth code from the panel (Code button), then type $auth CODE in game. Discord bot is optional.");
         }
     } catch (err) {
-        warn(`Control failed to start, continuing without it: ${err && err.message}`);
+        warn("Control failed to start, continuing without it:");
+        console.error(err);
     }
 }
 

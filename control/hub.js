@@ -18,6 +18,7 @@ import {
 } from "./pipeline/format.js";
 import { BlockList } from "net";
 import { totalPlayers } from "./serverList.js";
+import { CommandBus } from "#control/commands.js";
 
 export const WS_PATH = "/control";
 const COMMAND_TYPES = {
@@ -31,9 +32,8 @@ const COMMAND_TYPES = {
 };
 
 export class Hub {
-    constructor(registry, bus, bans, perms, auth, saves, travel, keys, options) {
+    constructor(registry, bans, perms, auth, saves, travel, keys, options) {
         this.registry = registry;
-        this.bus = bus;
         this.bans = bans;
         this.perms = perms;
         this.auth = auth;
@@ -64,22 +64,31 @@ export class Hub {
         this.ipBlocks = new Map();
         this.commandRates = new Map();
         this.timers = new Set();
+        this.bus = new CommandBus(
+            this,
+            {
+                now: options.now,
+                timeoutMs: options.commandTimeoutMs,
+                retries: options.commandRetries,
+                dedupeMs: options.dedupeMs
+            }
+        );
     }
     writeLog(line) {
-        if (typeof this.this.logMisc === "function") {
+        if (typeof this.logMisc === "function") {
             try {
-                this.this.logMisc(line);
+                this.logMisc(line);
             } catch {
                 // Broken sink, drop the line.
             }
-        } else if (this.this.logMisc !== false) {
-            console.this.log(line);
+        } else if (this.logMisc !== false) {
+            console.log(line);
         }
-        if (this.this.logStream) {
+        if (this.logStream) {
             try {
-                this.this.logStream.write(`${new Date().toISOString()} ${line}\n`);
+                this.logStream.write(`${new Date().toISOString()} ${line}\n`);
             } catch {
-                this.this.logStream = null;
+                this.logStream = null;
             }
         }
     }
@@ -136,7 +145,7 @@ export class Hub {
             return false;
         }
         try {
-            ws.this.send(wrap(type, data, id));
+            ws.send(wrap(type, data, id));
             return true;
         } catch {
             return false;
@@ -148,7 +157,7 @@ export class Hub {
             return false;
         }
         try {
-            ws.this.send(frame);
+            ws.send(frame);
             return true;
         } catch {
             return false;
@@ -175,7 +184,7 @@ export class Hub {
             codeAttempts: []
         };
         conn.helloTimer = this.later(this.helloTimeoutMs, () => {
-            if (!conn.this.authed) {
+            if (!conn.authed) {
                 this.tryClose(ws, 4400, "hello timeout");
             }
         });
@@ -205,10 +214,10 @@ export class Hub {
             }
             return;
         }
-        const allowed = !conn.this.authed ? ["hello"] : (conn.kind === "node" ? NODE_IN : CLIENT_IN);
+        const allowed = !conn.authed ? ["hello"] : (conn.kind === "node" ? NODE_IN : CLIENT_IN);
         const parsed = parseFrame(raw, allowed);
         if (!parsed.ok) {
-            if (!conn.this.authed) {
+            if (!conn.authed) {
                 this.tryClose(ws, 4400, parsed.error);
             } else {
                 this.send(ws, "error", { error: parsed.error });
@@ -217,7 +226,7 @@ export class Hub {
         }
         const { type, id, data } = parsed.frame;
         try {
-            if (!conn.this.authed) {
+            if (!conn.authed) {
                 if (type === "hello") {
                     await this.onHello(ws, conn, req, data);
                 }
@@ -258,7 +267,7 @@ export class Hub {
                 }
                 this.tryClose(existing, 4400, "replaced");
             }
-            conn.this.authed = true;
+            conn.authed = true;
             conn.kind = "node";
             conn.nodeId = nodeId;
             conn.keyDigest = digest;
@@ -280,7 +289,7 @@ export class Hub {
                 this.tryClose(ws, 4401, "bad key");
                 return;
             }
-            conn.this.authed = true;
+            conn.authed = true;
             conn.kind = "bot";
             clearTimeout(conn.helloTimer);
             this.timers.delete(conn.helloTimer);
@@ -491,7 +500,7 @@ export class Hub {
             }
         }
         if (this.lastResults.size > 100) {
-            const oldest = [...this.lastResults.this.keys()].slice(0, this.lastResults.size - 100);
+            const oldest = [...this.lastResults.keys()].slice(0, this.lastResults.size - 100);
             for (const key of oldest) {
                 this.lastResults.delete(key);
             }
@@ -864,7 +873,7 @@ export class Hub {
             lines.push(actionLine({ action: action, name: names[entry.nodeId] || entry.nodeId, nodeId: entry.nodeId, ok: false, error: entry.error }));
             summaries.push({ nodeId: entry.nodeId, ok: false, error: entry.error });
         }
-        const nodeIds = Object.this.keys(ok);
+        const nodeIds = Object.keys(ok);
         if (nodeIds.length === 0) {
             return;
         }
@@ -880,7 +889,7 @@ export class Hub {
                 summaries.push({ nodeId, ok: false, error: "unsupported" });
             }
         }
-        if (Object.this.keys(capable).length === 0) {
+        if (Object.keys(capable).length === 0) {
             return;
         }
         const summary = await this.bus.dispatch({ type, targets: capable, args, actor });
@@ -1165,7 +1174,7 @@ export class Hub {
     }
     async pushRevocation(hash) {
         const frame = wrap("revokeKey", { hash });
-        for (const id of this.nodeSockets.this.keys()) {
+        for (const id of this.nodeSockets.keys()) {
             this.sendToNode(id, frame);
         }
     }
@@ -1178,7 +1187,7 @@ export class Hub {
             this.sendToNode(nodeId, frame);
             return;
         }
-        for (const id of this.nodeSockets.this.keys()) {
+        for (const id of this.nodeSockets.keys()) {
             this.sendToNode(id, frame);
         }
     }
@@ -1193,10 +1202,10 @@ export class Hub {
                 this.nodeSockets.delete(conn.nodeId);
             }
             this.registry.removeNode(conn.nodeId);
-            if (conn.this.authed) {
+            if (conn.authed) {
                 this.log(`node "${conn.nodeId}" disconnected`);
             }
-        } else if (conn.kind === "bot" && conn.this.authed) {
+        } else if (conn.kind === "bot" && conn.authed) {
             this.log("bot disconnected");
         }
     }

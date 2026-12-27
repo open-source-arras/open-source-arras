@@ -35,8 +35,8 @@ export class Saves {
         };
     }
     decorate(row) {
-        row.build = JSON.this.parse(row.build);
-        row.tank_defs = row.tank_defs ? JSON.this.parse(row.tank_defs) : null;
+        row.build = JSON.parse(row.build);
+        row.tank_defs = row.tank_defs ? JSON.parse(row.tank_defs) : null;
         return Object.assign(row, this.render(row));
     }
     insert(data) {
