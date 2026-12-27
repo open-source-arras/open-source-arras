@@ -1,0 +1,159 @@
+[
+  {
+    "host": "localhost:3000",
+    "server": {
+      "id": "la",
+      "region": "Local",
+      "location": "Localhost"
+    },
+    "game": {
+      "gamemode": ["ffa"],
+      "player_cap": 80,
+      "enforce_player_cap": false
+    },
+    "visibility": {
+      "featured": false,
+      "hidden": false,
+      "private": false
+    },
+    "properties": {}
+  },
+  {
+    "host": "localhost:3001",
+    "server": {
+      "id": "lb",
+      "region": "Local",
+      "location": "Localhost"
+    },
+    "game": {
+      "gamemode": ["tdm"],
+      "player_cap": 80,
+      "enforce_player_cap": false
+    },
+    "visibility": {
+      "featured": false,
+      "hidden": false,
+      "private": false
+    },
+    "properties": {
+      "allow_server_travel": true,
+      "teams": 2,
+      "bot_cap": 20,
+      "daily_tank": {
+        "tank": "desmos",
+        "tier": 3,
+        "ads": true,
+        "ad_sources": [
+          {
+            "file": "example_video_ad.mp4",
+            "use_regular_ad_size": true
+          },
+          {
+            "file": "example_image_ad.png",
+            "use_regular_ad_size": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "host": "localhost:3002",
+    "server": {
+      "id": "lc",
+      "region": "Local",
+      "location": "Localhost"
+    },
+    "game": {
+      "gamemode": ["space", "open_tdm"],
+      "player_cap": 80,
+      "enforce_player_cap": false
+    },
+    "visibility": {
+      "featured": false,
+      "hidden": false,
+      "private": false
+    },
+
+    "properties": {
+      "round_arena": true,
+      "teams": 3,
+      "server_travel_properties": {
+        "loop_interval": 10000,
+        "portals": 1
+      },
+      "server_travel": [
+        {
+          "ip": "localhost:3001",
+          "portal_properties": {
+            "spawn_chance": 3,
+            "color": "red"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "host": "localhost:3003",
+    "server": {
+      "id": "ld",
+      "region": "Local",
+      "location": "Localhost"
+    },
+    "game": {
+      "gamemode": ["domination"],
+      "player_cap": 80,
+      "enforce_player_cap": false
+    },
+    "visibility": {
+      "featured": false,
+      "hidden": false,
+      "private": false
+    },
+    "properties": {
+      "teams": 4,
+      "bot_cap": 20
+    }
+  },
+  {
+    "host": "localhost:3004",
+    "server": {
+      "id": "le",
+      "region": "Local",
+      "location": "Localhost"
+    },
+    "game": {
+      "gamemode": ["mothership"],
+      "player_cap": 80,
+      "enforce_player_cap": false
+    },
+    "visibility": {
+      "featured": false,
+      "hidden": false,
+      "private": false
+    },
+    "properties": {
+      "mothership_time_limit": 30000,
+      "teams": 2,
+      "bot_cap": 30
+    }
+  },
+  {
+    "host": "localhost:3101",
+    "server": {
+      "id": "lpa",
+      "region": "Local",
+      "location": "Localhost"
+    },
+    "game": {
+      "gamemode": ["sandbox"],
+      "player_cap": 80,
+      "enforce_player_cap": false
+    },
+    "visibility": {
+      "featured": false,
+      "hidden": false,
+      "private": false
+    },
+    "properties": {}
+  }
+]
