@@ -596,6 +596,7 @@ function findHit(hits, x, y) {
 
 function cursorForHit(hit) {
     if (!hit) return "default";
+    if (hit.type === "logo") return "default";
     if (hit.type === "play") return serverState.startEnabled ? "pointer" : "default";
     if (hit.type === "server") return hit.row.selected ? "default" : "pointer";
     if (hit.type === "filter") {
