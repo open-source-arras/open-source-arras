@@ -12,6 +12,8 @@ for (const name of ["discord", "stoat", "youtube", "source"]) {
     image.src = "/img/" + name + ".svg";
     images[name] = image;
 }
+const logoImage = new Image();
+logoImage.src = "/favicon/base.svg";
 
 const COLORS = {
     panel: "#dde6eb",
@@ -571,31 +573,9 @@ function drawImageOrFallback(name, x, y, width, height, fallback) {
 }
 
 function drawLogo(cx, cy) {
-    ctx.fillStyle = COLORS.green;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 30, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.save();
-    ctx.strokeStyle = COLORS.white;
-    ctx.lineWidth = 3;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(cx + 10.125, cy - 19.875);
-    ctx.lineTo(cx + 1.125, cy - 10.875);
-    ctx.lineTo(cx + 10.875, cy - 1.125);
-    ctx.lineTo(cx + 19.875, cy - 10.125);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.restore();
-    ctx.fillStyle = COLORS.white;
-    ctx.beginPath();
-    ctx.arc(cx - 3.75, cy + 3.75, 16.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = COLORS.green;
-    ctx.beginPath();
-    ctx.arc(cx - 3.75, cy + 3.75, 13.5, 0, Math.PI * 2);
-    ctx.fill();
+    if (logoImage.complete && logoImage.naturalWidth) {
+        ctx.drawImage(logoImage, cx - 30, cy - 30, 60, 60);
+    }
 }
 
 function drawIconFallback(x, y, width, height) {
