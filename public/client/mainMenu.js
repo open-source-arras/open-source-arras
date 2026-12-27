@@ -71,8 +71,9 @@ let changelogScroll = 0;
 let changelogCache = {};
 let started = false;
 let pressedKey = null;
-let pointer = { x: -100000, y: -100000, inside: false };
+let pointer = { x: -100000, y: -100000, mx: -100000, my: -100000, inside: false };
 let drag = null;
+let optionsPointerDown = false;
 let lastInputStyle = "";
 let currentHits = [];
 const PANEL_HEIGHT = 390;
@@ -859,7 +860,9 @@ function render() {
     }
     currentHits = hits;
 
-    const hoverHit = pointer.inside ? findHit(hits, pointer.x, pointer.y) : null;
+    const pointerMpos = { x: pointer.x * scale, y: pointer.y * scale };
+    const overOptions = pointer.inside && global.optionsMenuContainsPoint ? global.optionsMenuContainsPoint(pointerMpos) : false;
+    const hoverHit = pointer.inside && !overOptions ? findHit(hits, pointer.x, pointer.y) : null;
 
     fillRoundedRect(panel.x, panel.y, panel.w, panel.h, 5, COLORS.panel);
 
@@ -989,6 +992,8 @@ function render() {
     }
     drawTooltip(text);
 
+    if (!global.gameConnecting && global.renderMainMenuOptions) global.renderMainMenuOptions(ctx);
+
     const cssScale = scale * (canvas.clientWidth || window.innerWidth) / canvas.width;
     const inputStyleKey = [inputRect.x, inputRect.y, inputRect.w, inputRect.h, cssScale].join(":");
     if (inputStyleKey !== lastInputStyle) {
@@ -1024,12 +1029,21 @@ function updatePointer(event) {
     const point = getPointer(event);
     pointer.x = point.x / scale;
     pointer.y = point.y / scale;
+    pointer.mx = point.x;
+    pointer.my = point.y;
     pointer.inside = true;
+    if (global.mouse) {
+        global.mouse.x = point.x;
+        global.mouse.y = point.y;
+    }
     return point;
 }
 
 function onPointerMove(event) {
     const point = updatePointer(event);
+    if (global.canvas && global.canvas.mouseMove) {
+        global.canvas.mouseMove({ clientX: event.clientX, clientY: event.clientY });
+    }
     if (drag) {
         const deltaY = point.y - drag.startY;
         if (Math.abs(deltaY) > 3) drag.moved = true;
@@ -1044,6 +1058,17 @@ function onPointerDown(event) {
     if (event.button !== 0) return;
     render();
     const point = updatePointer(event);
+    const mpos = { x: point.x, y: point.y };
+    if (global.optionsMenuContainsPoint && global.optionsMenuContainsPoint(mpos)) {
+        optionsPointerDown = true;
+        pressedKey = null;
+        drag = null;
+        if (global.canvas && global.canvas.mouseDown) {
+            global.canvas.mouseDown({ clientX: event.clientX, clientY: event.clientY, button: event.button });
+        }
+        canvas.setPointerCapture?.(event.pointerId);
+        return;
+    }
     const hit = findHit(currentHits, pointer.x, pointer.y);
     if (hit && (hit.type === "server" || hit.type === "changelogLink")) {
         drag = {
@@ -1059,7 +1084,16 @@ function onPointerDown(event) {
 }
 
 function onPointerUp(event) {
-    updatePointer(event);
+    const point = updatePointer(event);
+    if (optionsPointerDown) {
+        optionsPointerDown = false;
+        if (global.canvas && global.canvas.mouseUp) {
+            global.canvas.mouseUp({ clientX: event.clientX, clientY: event.clientY, button: event.button });
+        }
+        pressedKey = null;
+        return;
+    }
+    if (global.clickables) global.clickables.clicked = false;
     if (drag) {
         const wasMoved = drag.moved;
         drag = null;
@@ -1080,12 +1114,24 @@ function onPointerLeave() {
     pointer.inside = false;
     pointer.x = -100000;
     pointer.y = -100000;
-    if (!drag) pressedKey = null;
+    pointer.mx = -100000;
+    pointer.my = -100000;
+    if (!drag && !optionsPointerDown) pressedKey = null;
+    if (!optionsPointerDown && global.mouse) {
+        global.mouse.x = -100000;
+        global.mouse.y = -100000;
+    }
 }
 
 function onWheelCapture(event) {
     if (!pointer.inside) return;
-    const { serverClip, patchRect } = createLayout();
+    const layout = createLayout();
+    const { serverClip, patchRect } = layout;
+    const mpos = { x: pointer.mx, y: pointer.my };
+    if (global.optionsMenuContainsPoint && global.optionsMenuContainsPoint(mpos)) {
+        event.preventDefault();
+        return;
+    }
     const inRect = (rect) => pointer.x >= rect.x && pointer.x <= rect.x + rect.w && pointer.y >= rect.y && pointer.y <= rect.y + rect.h;
     if (inRect(serverClip)) {
         event.preventDefault();

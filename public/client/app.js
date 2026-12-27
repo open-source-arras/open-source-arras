@@ -6074,9 +6074,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
         const mainMenuAnim = global.optionsMenu_Anim.mainMenu.get();
         if (mainMenuAnim < -470 || !optionsMenu) {
+            global.optionsMenu_Anim._panelVisible = false;
             hideMenuDomControls();
             return;
         }
+        global.optionsMenu_Anim._panelVisible = true;
         ensureVisibleActiveTab();
         const extraLeftX = config.graphical.oldUIStyle ? 5 : 0;
         const extraTopY = config.graphical.oldUIStyle ? 6 : 0;
@@ -6205,6 +6207,56 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         drawGuiCloseButton(closeX, closeY, CLOSE_SIZE, CLOSE_SIZE, 1, global.clickables.optionsMenu.switchButton.check(mpos) === 1);
         ctx[2].restore();
     }
+
+    global.openOptionsMenu = () => {
+        global.optionsMenu_Anim.switchMenu_button.set(-40);
+        global.optionsMenu_Anim.mainMenu.set(25);
+        global.optionsMenu_Anim.isOpened = true;
+    };
+
+    global.optionsMenuContainsPoint = (mpos) => {
+        const anim = global.optionsMenu_Anim;
+        const menu = global.clickables && global.clickables.optionsMenu;
+        if (!anim || !menu) return false;
+        if (menu.switchButton.check(mpos) !== -1) return true;
+        if (anim.isOpened && anim.tabClickables && anim.tabClickables.check(mpos) !== -1) return true;
+        if (menu.toggleBoxes.check(mpos) !== -1) return true;
+        if (menu.optionBoxes.check(mpos) !== -1) return true;
+        if (global.ingameKeybindRects) {
+            for (const r of global.ingameKeybindRects) {
+                if (mpos.x >= r.x && mpos.x <= r.x + r.w && mpos.y >= r.y && mpos.y <= r.y + r.h) return true;
+            }
+        }
+        if (anim._panelVisible) {
+            const x = anim._PANEL_X, y = anim._panelY, w = anim._panelW, h = anim._panelH;
+            if (x !== undefined && mpos.x >= x && mpos.x <= x + w && mpos.y >= y && mpos.y <= y + h) return true;
+        }
+        return false;
+    };
+
+    global.renderMainMenuOptions = (target) => {
+        if (!optionsMenu || !target) return;
+        const gameCtx = ctx[2];
+        const screenWidth = global.screenWidth;
+        const screenHeight = global.screenHeight;
+        const scaleRatio = util.getScreenRatio();
+        ctx[2] = target;
+        global.screenWidth = target.canvas.width / scaleRatio;
+        global.screenHeight = target.canvas.height / scaleRatio;
+        target.save();
+        target.setTransform(scaleRatio, 0, 0, scaleRatio, 0, 0);
+        target.globalAlpha = 1;
+        target.lineCap = "round";
+        target.lineJoin = "round";
+        try {
+            drawOptionsMenu();
+        } finally {
+            target.restore();
+            ctx[2] = gameCtx;
+            global.screenWidth = screenWidth;
+            global.screenHeight = screenHeight;
+        }
+    };
 
     function runSecondary() {
         let pingAttempt = setInterval(() => {
