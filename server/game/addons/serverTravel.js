@@ -30,7 +30,6 @@ async function getServer(server) {
     }
 }
 
-// Portal spawner class
 class Portal {
     constructor(name, players, destination, ip, id = null) {
         this.name = name;
