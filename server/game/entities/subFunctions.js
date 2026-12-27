@@ -8,6 +8,7 @@ export class Activation {
         this.active = true;
         this.timer = 15;
     }
+
     update() {
         if (this.body.skipLife) {
             this.active = false;
@@ -35,6 +36,7 @@ export class Activation {
             this.active = true;
         }
     }
+
     check() {
         return this.active;
     };

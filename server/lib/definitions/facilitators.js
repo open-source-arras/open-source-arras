@@ -2076,6 +2076,7 @@ export class LayeredBoss {
         this.shape = SHAPE;
         this.layerSize = 20;
     }
+
     addLayer({ gun, turret }, decreaseSides = true, layerScale, MAX_CHILDREN) {
         this.layerID++;
         this.shape -= decreaseSides ? 2 : 0;
@@ -2120,6 +2121,7 @@ export class LayeredBoss {
             }
         });
     }
+
     finish() {
         return this.definitions;
     }

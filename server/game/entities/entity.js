@@ -182,9 +182,11 @@ export class Entity extends EventEmitter {
         }
         Events.emit("spawn", this);
     }
+
     life() {
         bringToLife(this);
     }
+
     canSleep() {
         if (this.bond != null || this.guns.size > 0 || this.controllers.length > 0) {
             return false;
@@ -202,14 +204,17 @@ export class Entity extends EventEmitter {
         }
         return this.collisionArray.length === 0 && this.velocity.length < 0.01 && this.accel.length < 0.01;
     }
+
     wake() {
         this.sleeping = false;
     }
+
     reset(keepPlayerController = true) {
         this.controllers = keepPlayerController
             ? [this.controllers.filter((con) => con instanceof ioTypes.listenToPlayer)[0]]
             : [];
     }
+
     addController(newIO) {
         if (!Array.isArray(newIO)) {
             newIO = [newIO];
@@ -226,12 +231,14 @@ export class Entity extends EventEmitter {
         }
         this.controllers = this.controllers.concat(newIO);
     }
+
     become(player, dom = false) {
         this.addController(new ioTypes.listenToPlayer(this, { player, static: dom })); // Make it listen.
         this.sendMessage = (content, displayTime = Config.popup_message_duration) =>
             player.socket.talk(PACKETS.SERVER_MESSAGE, displayTime, content); // make sure that it sends messages.
         this.kick = (reason) => player.socket.kick(reason);
     }
+
     giveUp(player) {
         if (!player.body.isMothership) {
             player.body.controllers = [
@@ -252,6 +259,7 @@ export class Entity extends EventEmitter {
         player.body = fakeBody;
         player.body.kill();
     }
+
     define(defs, emitEvent = true, overwriteindex = true, overrideDefs = true) {
         if (!Array.isArray(defs)) {
             defs = [defs];
@@ -536,7 +544,8 @@ export class Entity extends EventEmitter {
             this.skill.setCaps(Array(10).fill(0));
         }
         if (set.ARENA_CLOSER != null) {
-            this.isArenaCloser = set.ARENA_CLOSER, this.ac = set.ARENA_CLOSER;
+            this.isArenaCloser = set.ARENA_CLOSER;
+            this.ac = set.ARENA_CLOSER;
         }
         if (set.BRANCH_LABEL != null) {
             this.branchLabel = set.BRANCH_LABEL;
@@ -893,6 +902,7 @@ export class Entity extends EventEmitter {
             targetableEntities.delete(this.id);
         }
     }
+
     refreshBodyAttributes() {
         const level = Math.min(Config.growth ? 120 : 45, this.level);
         const speedReduce = Math.min(
@@ -936,9 +946,11 @@ export class Entity extends EventEmitter {
         this.sizeMultiplier = 1;
         this.recoilMultiplier = this.RECOIL_MULTIPLIER;
     }
+
     updateBodyInfo() {
         this.fov = this.FOV * 275 * Math.sqrt(this.size);
     }
+
     bindToMaster(position, bond, isInvulnerable) {
         this.bond = bond;
         this.source = bond;
@@ -973,12 +985,14 @@ export class Entity extends EventEmitter {
         // Initalize.
         this.facing = this.bond.facing + this.bound.angle;
         if (this.facingType.includes("Target") || this.facingType.includes("Speed")) {
-            this.facingType = "bound", this.facingTypeArgs = {};
+            this.facingType = "bound";
+            this.facingTypeArgs = {};
         }
         this.motionType = "bound";
         this.motionTypeArgs = {};
         this.move();
     }
+
     unbindFromMaster(bond) {
         this.bond.turrets.delete(bond.id);
         this.master.turrets.delete(this.id);
@@ -992,14 +1006,17 @@ export class Entity extends EventEmitter {
         this.bound = undefined;
         this.collidingBond = undefined;
         // Initalize.
-        this.facingType = "toTarget", this.facingTypeArgs = {};
+        this.facingType = "toTarget";
+        this.facingTypeArgs = {};
         this.motionType = "motor";
         this.motionTypeArgs = {};
         this.move();
     }
+
     get level() {
         return Math.min(this.levelCap ?? Config.level_cap, this.skill.level);
     }
+
     // How this works: in 2025 growth a 3.00m player has the same size as a wall (tile)
     get size() { // todo: make this dynamic compared to the level cap and not fixed at 45
         let level = this.level;
@@ -1019,18 +1036,23 @@ export class Entity extends EventEmitter {
         }
         return (this.coreSize || this.SIZE) * this.sizeMultiplier * levelMultiplier;
     }
+
     get mass() {
         return this.density * (this.size ** 2 + 1);
     }
+
     get realSize() {
         return this.size * getRealSizeLazy(Math.floor(Math.abs(this.shape)));
     }
+
     get xMotion() {
         return (this.velocity.x + this.accel.x) / gameManager.roomSpeed;
     }
+
     get yMotion() {
         return (this.velocity.y + this.accel.y) / gameManager.roomSpeed;
     }
+
     set gunStatScale(gunStatScale) {
         if (!Array.isArray(gunStatScale)) {
             gunStatScale = [gunStatScale];
@@ -1044,6 +1066,7 @@ export class Entity extends EventEmitter {
             gun.interpret();
         }
     }
+
     camera() {
         // Get bound data
         if (!this.turretsAndProps) {
@@ -1152,6 +1175,7 @@ export class Entity extends EventEmitter {
 
         return cameraInfo;
     }
+
     inBase() {
         const room = gameManager.room;
         if (!room.spawnable) {
@@ -1167,6 +1191,7 @@ export class Entity extends EventEmitter {
         }
         return teamTiles.includes(tile);
     }
+
     syncTurrets() {
         for (const gun of this.guns.values()) {
             gun.syncChildren();
@@ -1177,6 +1202,7 @@ export class Entity extends EventEmitter {
             turret.syncTurrets();
         }
     }
+
     skillUp(stat) {
         const suc = this.skill.upgrade(stat);
         if (suc) {
@@ -1186,6 +1212,7 @@ export class Entity extends EventEmitter {
         }
         return suc;
     }
+
     syncSkillsToGuns() {
         for (const gun of this.guns.values()) {
             gun.syncChildren();
@@ -1194,10 +1221,12 @@ export class Entity extends EventEmitter {
             turret.syncTurrets();
         }
     }
+
     refreshSkills() {
         this.skill.update();
         this.syncSkillsToGuns();
     }
+
     upgrade(number, branchId, skipDelay = false, dailyTankRequest = false) {
         // Account for upgrades that are too high level for the player to access
         if (!skipDelay && this.isPlayer && this.socket && !this.socket.permissions && !this.socket.sandboxOwner && Config.upgrade_delay !== 0) {
@@ -1308,6 +1337,7 @@ export class Entity extends EventEmitter {
         this.syncTurrets();
         this.refreshBodyAttributes();
     }
+
     importBody(info) {
         this.upgrades = [];
         this.color.base = this.socket.player.teamColor;
@@ -1336,18 +1366,22 @@ export class Entity extends EventEmitter {
         this.refreshBodyAttributes();
         this.sendMessage("You have traveled through a portal!");
     }
+
     damageMultiplier() {
         switch (this.type) {
             case "swarm": return 0.25 + 1.5 * clamp(this.range / (this.RANGE + 1), 0, 1);
             default: return 1;
         }
     }
+
     move(now) {
         runMove(this, now ?? null);
     };
+
     face() {
         runFace(this);
     };
+
     takeSelfie() {
         if (this.settings.drawShape) {
             // Only compute camera data and reset flattenedPhoto when necessary
@@ -1358,6 +1392,7 @@ export class Entity extends EventEmitter {
             this.photo = undefined;
         }
     }
+
     physics() {
         if (this.accel.x == null || this.velocity.x == null) {
             error("Void Error!");
@@ -1377,6 +1412,7 @@ export class Entity extends EventEmitter {
         this.x += this.stepRemaining * this.velocity.x / gameManager.roomSpeed;
         this.y += this.stepRemaining * this.velocity.y / gameManager.roomSpeed;
     }
+
     friction() {
         const motion = this.velocity.length;
         const excess = motion - this.maxSpeed;
@@ -1388,6 +1424,7 @@ export class Entity extends EventEmitter {
             this.velocity.y = finalvelocity * this.velocity.y / motion;
         }
     }
+
     confinementToTheseEarthlyShackles() {
         if (this.x == null || this.x == null) {
             error("Void Error!");
@@ -1419,6 +1456,7 @@ export class Entity extends EventEmitter {
         }
         this.pushAfkIntoBase();
     }
+
     pushAfkIntoBase() {
         if (this.type !== "tank" || (!this.isPlayer && !this.isBot) || this.bond != null || this.immuneToTiles) {
             return;
@@ -1500,6 +1538,7 @@ export class Entity extends EventEmitter {
         this.accel.x += (cx - this.x) / len * this.acceleration / gameManager.roomSpeed;
         this.accel.y += (cy - this.y) / len * this.acceleration / gameManager.roomSpeed;
     }
+
     contemplationOfMortality() {
         if (this.invuln || this.godmode) {
             this.damageReceived = 0;
@@ -1716,10 +1755,12 @@ export class Entity extends EventEmitter {
         }
         return 0;
     }
+
     protect() {
         entitiesToAvoid.push(this);
         this.isProtected = true;
     }
+
     say(message, duration = Config.CHAT_MESSAGE_DURATION) {
         if (!chats[this.id]) {
             chats[this.id] = {};
@@ -1727,8 +1768,11 @@ export class Entity extends EventEmitter {
         }
         chats[this.id].messages.unshift({ message, expires: Date.now() + duration, id: Entity.chatId++ });
     }
+
     sendMessage(_) { } // Dummy
+
     setKillers(_) { } // Dummy
+
     kill() {
         if (this.sleeping) {
             this.wake();
@@ -1737,6 +1781,7 @@ export class Entity extends EventEmitter {
         this.godmode = false;
         this.health.amount = -100;
     }
+
     destroy() {
         // Remove from the protected entities list
         if (this.isProtected) {
@@ -1792,6 +1837,7 @@ export class Entity extends EventEmitter {
         entities.delete(this.id);
         targetableEntities.delete(this.id);
     }
+
     isDead() {
         return this.health.amount <= 0;
     }

@@ -6,7 +6,7 @@ import { Entity } from "#entities/entity.js";
 import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { Config } from "#config";
 
-const spawnPermanentAntiTankMachineGun = (loc) => {
+function spawnPermanentAntiTankMachineGun(loc) {
     const o = new Entity(loc);
     o.define("antiTankMachineGun");
     o.define({
@@ -56,7 +56,7 @@ export const wall = new Tile({
             const eyeSize = 12 * (Math.random() + 0.75);
             const spookyEye = new Entity({ x: o.x + (o.size - eyeSize * 2) * Math.random() - o.size / 2, y: o.y + (o.size - eyeSize * 2) * Math.random() - o.size / 2 });
             spookyEye.define("hwEye");
-            spookyEye.define({FACING_TYPE: ["manual", {angle: randomAngle()}]});
+            spookyEye.define({ FACING_TYPE: ["manual", { angle: randomAngle() }] });
             spookyEye.SIZE = eyeSize;
             spookyEye.minimapColor = "white";
         }

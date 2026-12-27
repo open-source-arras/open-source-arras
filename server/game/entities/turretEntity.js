@@ -99,16 +99,20 @@ export class TurretEntity extends EventEmitter {
             this.bond.cameraInfo.guns = null;
         }
     }
+
     fixFacing() {
         this.facing = this.bond.facing + this.bound.angle;
         if (this.facingType.includes("Target") || this.facingType.includes("Speed")) {
-            this.facingType = "bound", this.facingTypeArgs = {},
-            this.facingTypeArgs = {smoothness: this.settings.smoothness ?? 4};
+            this.facingType = "bound";
+            this.facingTypeArgs = {};
+            this.facingTypeArgs = { smoothness: this.settings.smoothness ?? 4 };
         }
     }
+
     life() {
         bringToLife(this);
     }
+
     addController(newIO) {
         if (!Array.isArray(newIO)) {
             newIO = [newIO];
@@ -125,6 +129,7 @@ export class TurretEntity extends EventEmitter {
         }
         this.controllers = this.controllers.concat(newIO);
     }
+
     define(defs) {
         if (!Array.isArray(defs)) {
             defs = [defs];
@@ -200,7 +205,7 @@ export class TurretEntity extends EventEmitter {
                 this.addController(toAdd);
             } catch (err) {
                 const errorMessage = addedSuccess ? `Controller ${set.CONTROLLERS} ran into an error!` : `Controller "${set.CONTROLLERS}" was attempted to be gotten but does not exist!`;
-                throw new Error(errorMessage, {cause: err});
+                throw new Error(errorMessage, { cause: err });
             }
         }
         if (set.FACING_TYPE != null) {
@@ -330,15 +335,19 @@ export class TurretEntity extends EventEmitter {
             this.cameraInfo.guns = null;
         }
     };
+
     get size() {
         return this.bond.size * this.bound.size;
     };
+
     get realSize() {
         return this.size * getRealSizeLazy(Math.floor(Math.abs(this.shape)));
     };
+
     updateBodyInfo() {
         this.fov = this.FOV * 275 * Math.sqrt(this.size);
     }
+
     refreshBodyAttributes() {
         this.damage = this.DAMAGE * this.skill.atk;
         this.penetration = (this.PENETRATION + 1.5 * (this.skill.brst + 0.8 * (this.skill.atk - 1)));
@@ -349,6 +358,7 @@ export class TurretEntity extends EventEmitter {
         this.sizeMultiplier = 1;
         this.recoilMultiplier = this.RECOIL_MULTIPLIER;
     };
+
     move() {
         const bound = this.bound;
         const ref = this.bond;
@@ -361,9 +371,11 @@ export class TurretEntity extends EventEmitter {
         this.accel.null();
         this.blend = ref.blend;
     };
+
     face() {
         runFace(this);
     };
+
     syncTurrets() {
         for (const gun of this.guns.values()) {
             gun.syncChildren();
@@ -374,6 +386,7 @@ export class TurretEntity extends EventEmitter {
             turret.syncTurrets();
         }
     };
+
     camera() {
         if (!this.cameraInfo) {
             this.cameraInfo = { guns: null, turrets: null };
@@ -409,8 +422,9 @@ export class TurretEntity extends EventEmitter {
         }
         return info;
     };
+
     destroy() {
-    // Remove from bullet lists if needed
+        // Remove from bullet lists if needed
         if (this.bulletparent != null) {
             remove(this.bulletparent.bulletchildren, this.bulletparent.bulletchildren.indexOf(this)); // the only reason this exists is for bacteria.
             for (const gun of this.bulletparent.guns.values()) {

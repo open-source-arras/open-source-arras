@@ -13,6 +13,7 @@ export class Outbreak {
             }
         };
     }
+
     zombify(liveEntity) {
         if (!liveEntity.defs) {
             liveEntity.destroy();
@@ -48,6 +49,7 @@ export class Outbreak {
             zombieEntity.define({ FACING_TYPE: definition.FACING_TYPE != null ? definition.FACING_TYPE : "looseToTarget" });
         }, 1000);
     }
+
     start() {
         this.gameActive = true;
     };

@@ -86,12 +86,15 @@ class SocketLoops {
         this.socketManager = socketManager;
         this.socketManager.deltaHandler.subscribe(this);
     }
+
     setUpdate(timeout) {
         this.nextUpdateCall = timeout;
     }
+
     cancelUpdate() {
         clearTimeout(this.nextUpdateCall);
     }
+
     terminate() {
         clearTimeout(this.nextUpdateCall);
         clearTimeout(this.trafficMonitoring);
@@ -193,9 +196,11 @@ export class Socket extends EventEmitter {
 
         this.makeView();
     }
+
     spawn(name) {
         this.socketManager.spawn(this, name);
     }
+
     kick(reason, message) {
         warn(`${reason} Kicking.`);
         if (message) {
@@ -204,6 +209,7 @@ export class Socket extends EventEmitter {
         }
         this.ws.close();
     }
+
     talk(...message) {
         if (this.ws.readyState === this.ws.OPEN) {
             for (let i = 0; i < message.length; i++) {
@@ -217,6 +223,7 @@ export class Socket extends EventEmitter {
             this.ws.send(encode(message), { binary: true });
         }
     }
+
     talkArr(message) {
         if (this.ws.readyState === this.ws.OPEN) {
             for (let i = 0; i < message.length; i++) {
@@ -230,18 +237,22 @@ export class Socket extends EventEmitter {
             this.ws.send(encode(message), { binary: true });
         }
     }
+
     ban(reason, banId) {
         this.socketManager.ban(this, reason, banId);
     }
+
     permaban(reason, banId) {
         this.socketManager.permaban(this, reason, banId);
     }
+
     lastWords(...message) {
         if (this.ws.readyState === this.ws.OPEN) {
             this.ws.send(encode(message), { binary: true });
             this.ws.terminate();
         }
     }
+
     initMockupList() {
         return {
             receivedIndexes: [],
@@ -251,6 +262,7 @@ export class Socket extends EventEmitter {
             requestMockups: []
         };
     }
+
     makeView() {
         this.view = new Eyes(this, this.socketManager);
     }

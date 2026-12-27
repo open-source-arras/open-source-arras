@@ -11,12 +11,15 @@ class Delta {
         this.finder = finder;
         this.data = [];
     }
+
     compute(...args) {
         return this.finder(args);
     }
+
     update(id = 0, ...args) {
         return this.updateFrom(id, this.finder(args));
     }
+
     updateFrom(id = 0, now) {
         if (!this.data[id]) {
             this.data[id] = [];
@@ -77,7 +80,7 @@ class Delta {
     }
 };
 
-const makeLeaderboardList = (list, _) => {
+function makeLeaderboardList(list) {
     const topTen = [];
     for (let i = 0; i < 10 && list.length; i++) {
         let top;
@@ -115,7 +118,7 @@ const makeLeaderboardList = (list, _) => {
     return topTen.sort((a, b) => a.id - b.id);
 };
 
-const makeLeaderboardHPList = (list) => {
+function makeLeaderboardHPList(list) {
     const topTen = [];
     const hpDefinition = definitionMap.get("hp");
     for (let i = 0; i < 10 && list.length; i++) {
@@ -211,7 +214,7 @@ const minimapAllTeams = new Delta(3, (_) => {
     return all;
 });
 
-const globalLeaderboard = new Delta(7, (args) => {
+const globalLeaderboard = new Delta(7, (_) => {
     const list = [];
     if (Config.tag) {
         const teams = Config.tag_data.getData();
@@ -268,10 +271,10 @@ const globalLeaderboard = new Delta(7, (args) => {
             list.push(instance);
         }
     }
-    return makeLeaderboardList(list, args);
+    return makeLeaderboardList(list);
 });
 
-const defaultLeaderboard = new Delta(7, (args) => {
+const defaultLeaderboard = new Delta(7, (_) => {
     const list = [];
     for (const instance of entities.values()) {
         if (instance.settings.leaderboardable &&
@@ -286,10 +289,10 @@ const defaultLeaderboard = new Delta(7, (args) => {
             list.push(instance);
         }
     }
-    return makeLeaderboardList(list, args);
+    return makeLeaderboardList(list);
 });
 
-const playerLeaderboard = new Delta(7, (args) => {
+const playerLeaderboard = new Delta(7, (_) => {
     const list = [];
     for (const instance of entities.values()) {
         if (
@@ -301,7 +304,7 @@ const playerLeaderboard = new Delta(7, (args) => {
             list.push(instance);
         }
     }
-    return makeLeaderboardList(list, args);
+    return makeLeaderboardList(list);
 });
 
 const bossLeaderboard = new Delta(7, (_) => {
@@ -333,6 +336,7 @@ export class DeltaHandler {
         this.socketManager = socketManager;
         setInterval(() => this.updateSubscribers(), 250);
     }
+
     updateSubscribers() {
         minimap.set();
         const minimapUpdate = minimapAll.update();
@@ -407,9 +411,11 @@ export class DeltaHandler {
             }
         }
     }
+
     subscribe(socket) {
         this.subscribers.push(socket);
     }
+
     unsubscribe(socket) {
         const i = this.subscribers.indexOf(socket);
         if (i !== -1) {

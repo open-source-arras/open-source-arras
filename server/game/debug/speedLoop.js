@@ -12,6 +12,7 @@ export class Speedcheckloop {
         this.fails = 0;
         this.isRestarting = false;
     }
+
     update() {
         const activationtime = activation.sum();
         const collidetime = collide.sum();
@@ -63,6 +64,7 @@ export class Speedcheckloop {
             this.fails = 0;
         }
     }
+
     onError(error) {
         if (this.isRestarting) {
             return;

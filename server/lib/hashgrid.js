@@ -8,6 +8,7 @@ export default class HashGrid {
         this.output = new Set();
         this.clearCount = 0;
     }
+
     insert(entity, minX, minY, maxX, maxY) {
         const endX = maxX >> this.cellSize;
         const endY = maxY >> this.cellSize;
@@ -23,6 +24,7 @@ export default class HashGrid {
             }
         }
     }
+
     query(minX, minY, maxX, maxY) {
         const cells = this.cells;
         const cellSize = this.cellSize;
@@ -50,6 +52,7 @@ export default class HashGrid {
         }
         return this.output;
     }
+
     clear() {
         if ((++this.clearCount & 1023) === 0) {
             for (const [key, cell] of this.cells) {

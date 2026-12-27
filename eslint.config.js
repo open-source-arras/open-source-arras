@@ -20,6 +20,10 @@ export default defineConfig([{
     rules: {
         "no-restricted-syntax": [
             "error",
+            {
+                selector: "SequenceExpression",
+                message: "Do not use commas to separate statements, this is bad practice."
+            },
             ...BANNED_IDENTIFIERS.map(([name, message]) => ({
                 selector: `Identifier[name='${name}']`, // https://astexplorer.net/
                 message
@@ -78,7 +82,7 @@ export default defineConfig([{
         "@stylistic/linebreak-style": ["error", "unix"],
         "@stylistic/lines-between-class-members": ["error", {
             enforce: [{
-                blankLine: "never",
+                blankLine: "always",
                 prev: "method",
                 next: "method"
             }]

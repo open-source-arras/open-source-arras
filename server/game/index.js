@@ -184,9 +184,11 @@ export class GameHandler {
         this.bossTimer = 0;
         this.active = false;
     }
+
     checkUsers() {
         return gameManager.clients.length >= 1;
     }
+
     collide(instance, other) {
         if (instance.noclip || other.noclip) {
             return;
@@ -312,6 +314,7 @@ export class GameHandler {
                 break;
         }
     }
+
     gameloopEntityTick(instance) {
         if (instance.sleeping) {
             return;
@@ -397,6 +400,7 @@ export class GameHandler {
             instance.sleeping = true;
         }
     }
+
     gameloop() {
         loops.tally();
         master.set();
@@ -433,6 +437,7 @@ export class GameHandler {
             }
         }
     }
+
     spawnFood(foodList, foodCap, foodTypes, totalFoods) {
         if (foodList.length >= foodCap) {
             return;
@@ -446,6 +451,7 @@ export class GameHandler {
             setupCleanup(foodList, o);
         }
     }
+
     foodloop() {
         if (gameManager.arenaClosed) {
             return;
@@ -496,6 +502,7 @@ export class GameHandler {
             totalFoods
         );
     }
+
     regenHealthAndShield() {
         for (const instance of entities.values()) {
             if (instance.shield.max) {
@@ -506,6 +513,7 @@ export class GameHandler {
             }
         }
     }
+
     maintainloop() {
         for (const bot of this.bots) {
             if (bot.skill.level < Config.level_cap && bot.skill.level >= Config.bot_start_level) {
@@ -550,6 +558,7 @@ export class GameHandler {
             gameManager.socketManager.broadcast(`${listify(names)} ha${names.length == 1 ? "s" : "ve"} arrived!`);
         }, Config.boss_spawn_delay * 30);
     }
+
     quickMaintainLoop() {
         for (const bot of this.bots.length) {
             bot.skill.maintain();
@@ -590,6 +599,7 @@ export class GameHandler {
 
         this.spawnBots(loc, team);
     }
+
     spawnBots(loc, team) {
         const botName = Config.bot_name_prefix + chooseBotName();
         const o = new Entity(loc);
@@ -668,6 +678,7 @@ export class GameHandler {
             remove(this.bots, this.bots.indexOf(o));
         });
     }
+
     run() {
         this.active = true;
 
@@ -722,6 +733,7 @@ export class GameHandler {
             this.regenHealthAndShield();
         }, Config.regenerate_tick);
     }
+
     stop() {
         this.active = false;
     }

@@ -11,6 +11,7 @@ export class Maze {
         this.gameManager = gameManager;
         this.type = type;
     }
+
     generate() {
         // Spawn maze
         for (const o of entities.values()) {
@@ -51,6 +52,7 @@ export class Maze {
             }
         });
     }
+
     redefine(type) {
         this.type = type;
     }

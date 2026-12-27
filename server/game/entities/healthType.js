@@ -7,14 +7,17 @@ export class HealthType {
         this.isDynamic = isDynamic;
         this.regen = 0;
     }
+
     set(health, regen = 0) {
         this.amount = this.max ? (this.amount / this.max) * health : health;
         this.max = health;
         this.regen = regen;
     }
+
     display() {
         return this.max ? this.amount / this.max : 0;
     }
+
     getDamage(amount, capped = true) {
         const damageToMax = this.amount - this.max;
         if (!this.isDynamic) {
@@ -28,6 +31,7 @@ export class HealthType {
             : amount * this.permeability,
         damageToMax);
     }
+
     regenerate(boost = false) {
         boost /= 2;
         const cons = 5;
@@ -49,12 +53,14 @@ export class HealthType {
         }
         this.amount = clamp(this.amount, 0, this.max);
     }
+
     get permeability() {
         if (!this.isDynamic) {
             return 1;
         }
         return this.max ? clamp(this.amount / this.max, 0, 1) : 0;
     }
+
     get ratio() {
         return this.max ? clamp(1 - Math.pow(this.amount / this.max - 1, 4), 0, 1) : 0;
     }

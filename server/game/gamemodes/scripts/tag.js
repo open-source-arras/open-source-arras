@@ -52,6 +52,7 @@ export class Tag {
             }
         };
     }
+
     checkWin() {
         if (this.won || !this.canStart || !gameManager.clients.length) {
             return;
@@ -77,6 +78,7 @@ export class Tag {
             gameManager.closeArena();
         }, 3e3);
     }
+
     redefine() {
         Config.tag_data.redefineTeams();
     }

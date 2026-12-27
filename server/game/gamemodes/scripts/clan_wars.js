@@ -73,12 +73,15 @@ export class ClanWars {
             }
         };
     }
+
     checkName(name) {
         return name.match(/\[(.*?)\]/);
     };
+
     redefine(theshit) {
         this.gameManager = theshit;
     }
+
     reset() {
         this.clans = [];
         this.index = -1;

@@ -60,7 +60,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         this.children = [];
         this.bulletchildren = [];
         this.glow = { radius: null, color: new Color("mirror").compiled, alpha: 1, recursion: 1 };
-        this.necro = () => {};
+        this.necro = () => { };
         this.color = new Color("grey");
         this.define("genericEntity");
         this.maxSpeed = 0;
@@ -106,9 +106,11 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
             v.add(this);
         }
     }
+
     life() {
         bringToLife(this);
     };
+
     addController(newIO) {
         if (!Array.isArray(newIO)) {
             newIO = [newIO];
@@ -126,6 +128,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         }
         this.controllers = this.controllers.concat(newIO);
     }
+
     define(defs, _, overwriteindex = true) {
         if (!Array.isArray(defs)) {
             defs = [defs];
@@ -203,7 +206,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
                 this.addController(toAdd);
             } catch (err) {
                 const errorMessage = addedSuccess ? `Controller ${set.CONTROLLERS} ran into an error!` : `Controller "${set.CONTROLLERS}" was attempted to be gotten but does not exist!`;
-                throw new Error(errorMessage, {cause: err});
+                throw new Error(errorMessage, { cause: err });
             }
         }
         if (set.IGNORED_BY_AI != null) {
@@ -329,7 +332,8 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
             this.squiggle = this.settings.variesInSize ? randomRange(0.8, 1.2) : 1;
         }
         if (set.ARENA_CLOSER != null) {
-            this.isArenaCloser = set.ARENA_CLOSER, this.ac = set.ARENA_CLOSER;
+            this.isArenaCloser = set.ARENA_CLOSER;
+            this.ac = set.ARENA_CLOSER;
         }
         if (set.SIZE != null) {
             this.SIZE = set.SIZE * this.squiggle;
@@ -471,24 +475,31 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
             this.cameraInfo.guns = null;
         }
     }
+
     get level() {
         return Math.min(this.levelCap ?? Config.level_cap, this.skill.level);
     }
+
     get size() {
         return this.bond == null ? (this.coreSize || this.SIZE) * this.sizeMultiplier * (1 + this.level / 45) : this.bond.size * this.bound.size;
     }
+
     get mass() {
         return this.density * (this.size ** 2 + 1);
     }
+
     get realSize() {
         return this.size * getRealSizeLazy(Math.floor(Math.abs(this.shape)));
     }
+
     get xMotion() {
         return (this.velocity.x + this.accel.x) / gameManager.roomSpeed;
     }
+
     get yMotion() {
         return (this.velocity.y + this.accel.y) / gameManager.roomSpeed;
     }
+
     refreshBodyAttributes() {
         const speedReduce = Math.pow(this.size / (this.coreSize || this.SIZE), 1);
         this.acceleration = (gameManager.runSpeed * this.ACCELERATION) / speedReduce;
@@ -514,19 +525,24 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         this.sizeMultiplier = 1;
         this.recoilMultiplier = this.RECOIL_MULTIPLIER;
     };
-    updateBodyInfo() {};
+
+    updateBodyInfo() { };
+
     move() {
         runMove(this);
     };
+
     face() {
         runFace(this);
     };
+
     damageMultiplier() {
         switch (this.type) {
             case "swarm": return 0.25 + 1.5 * clamp(this.range / (this.RANGE + 1), 0, 1);
             default: return 1;
         }
     }
+
     camera() {
         if (!this.cameraInfo) {
             this.cameraInfo = { guns: null, turrets: [] };
@@ -560,10 +576,12 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         }
         return info;
     };
+
     takeSelfie() {
         this.flattenedPhoto = null;
         this.photo = (this.settings.drawShape) ? this.camera() : this.photo = undefined;
     };
+
     physics() {
         if (this.accel.x == null || this.velocity.x == null) {
             error("Void Error!");
@@ -583,6 +601,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         this.x += this.stepRemaining * this.velocity.x / gameManager.roomSpeed;
         this.y += this.stepRemaining * this.velocity.y / gameManager.roomSpeed;
     };
+
     friction() {
         const motion = this.velocity.length;
         const excess = motion - this.maxSpeed;
@@ -594,6 +613,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
             this.velocity.y = finalvelocity * this.velocity.y / motion;
         }
     };
+
     confinementToTheseEarthlyShackles() {
         if (this.x == null || this.x == null) {
             error("Void Error!");
@@ -624,6 +644,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
             }
         }
     };
+
     contemplationOfMortality() {
         if (this.invuln || this.godmode) {
             this.damageReceived = 0;
@@ -667,11 +688,14 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         }
         return 0;
     };
+
     sendMessage(_) { } // Dummy
+
     kill() {
         this.invuln = false;
         this.health.amount = -100;
     };
+
     destroy() {
         // Remove this from views
         gameManager.views.forEach((v) => v.remove(this));
@@ -719,8 +743,10 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         entities.delete(this.id);
         targetableEntities.delete(this.id);
     }
+
     isDead() {
         return this.health.amount <= 0;
     };
-    emit() {} // Placeholder
+
+    emit() { } // Placeholder
 }

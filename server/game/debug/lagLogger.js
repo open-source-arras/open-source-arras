@@ -5,9 +5,11 @@ export class LagLogger {
         this.totalTime = 0;
         this.history = [];
     }
+
     set() {
         this.startTime = new Date().getTime();
     }
+
     mark() {
         this.endTime = new Date().getTime();
         this.totalTime = this.endTime - this.startTime;
@@ -19,6 +21,7 @@ export class LagLogger {
             this.history.shift();
         }
     }
+
     get sum() {
         return this.history;
     }

@@ -6,30 +6,34 @@ import { entities, targetableEntities, TEAM_ROOM, walls } from "#globals";
 import { Config } from "#config";
 
 const compressMovementOffsets = [
-    { x: 1, y: 0},
-    { x: 1, y: 1},
-    { x: 0, y: 1},
-    { x:-1, y: 1},
-    { x:-1, y: 0},
-    { x:-1, y:-1},
-    { x: 0, y:-1},
-    { x: 1, y:-1}
+    { x: 1, y: 0 },
+    { x: 1, y: 1 },
+    { x: 0, y: 1 },
+    { x: -1, y: 1 },
+    { x: -1, y: 0 },
+    { x: -1, y: -1 },
+    { x: 0, y: -1 },
+    { x: 1, y: -1 }
 ];
-const compressMovement = (current, goal) => {
+
+function compressMovement(current, goal) {
     const offset = compressMovementOffsets[Math.round((Math.atan2(current.y - goal.y, current.x - goal.x) / (Math.PI * 2)) * 8 + 4) % 8];
     return {
         x: current.x + offset.x,
         y: current.y + offset.y
     };
 };
-const CLLonSegment = (p0, p1, q0, q1, r0, r1) => {
+
+function CLLonSegment(p0, p1, q0, q1, r0, r1) {
     return q0 <= Math.max(p0, r0) && q0 >= Math.min(p0, r0) && q1 <= Math.max(p1, r1) && q1 >= Math.min(p1, r1);
 };
-const CLLorientation = (p0, p1, q0, q1, r0, r1) => {
+
+function CLLorientation(p0, p1, q0, q1, r0, r1) {
     const v = (q1 - p1) * (r0 - q0) - (q0 - p0) * (r1 - q1);
     return !v ? 0 : v > 0 ? 1 : 2; // clock or counterclock wise
 };
-const collisionLineLine = (p10, p11, q10, q11, p20, p21, q20, q21) => {
+
+function collisionLineLine(p10, p11, q10, q11, p20, p21, q20, q21) {
     // Find the four orientations needed for general and special cases
     const o1 = CLLorientation(p10, p11, q10, q11, p20, p21);
     const o2 = CLLorientation(p10, p11, q10, q11, q20, q21);
@@ -44,10 +48,11 @@ const collisionLineLine = (p10, p11, q10, q11, p20, p21, q20, q21) => {
         (o1 != o2 && o3 != o4)
     );
 };
-    // me: { ...Vector }
-    // enemy: data to calculte where it is gonna be soon
-    // walls: Array<{ ...Vector, hitboxRadius, hitbox: Array<[Vector, Vector]> }>
-const wouldHitWall = (me, enemy, directWallCheck = false) => {
+
+// me: { ...Vector }
+// enemy: data to calculte where it is gonna be soon
+// walls: Array<{ ...Vector, hitboxRadius, hitbox: Array<[Vector, Vector]> }>
+function wouldHitWall(me, enemy, directWallCheck = false) {
     if (directWallCheck) {
         if (!me.justHittedAWallTimeout) {
             me.justHittedAWallTimeout = "ready";
@@ -100,6 +105,7 @@ export class IO {
         this.body = body;
         this.acceptsFromTop = true;
     }
+
     think() {
         return {
             target: null,
@@ -117,6 +123,7 @@ class io_siegeAI extends IO {
         this.enabled = true;
         this.goalDefault = gameManager.room.center;
     }
+
     think(_) {
         const tile = gameManager.room.getAt(this.body);
         if (tile && tile.name == "stopAI") {
@@ -136,6 +143,7 @@ class io_doNothing extends IO {
         super(body);
         this.acceptsFromTop = false;
     }
+
     think() {
         return {
             goal: {
@@ -159,6 +167,7 @@ class io_moveInCircles extends IO {
             y: this.body.y + 10 * Math.sin(this.pathAngle)
         };
     }
+
     think() {
         if (!this.timer--) {
             this.timer = 5;
@@ -185,6 +194,7 @@ class io_listenToPlayer extends IO {
         this.static = opts.static;
         this.acceptsFromTop = false;
     }
+
     // THE PLAYER MUST HAVE A VALID COMMAND AND TARGET OBJECT
     think() {
         const fire = this.player.command.autofire || this.player.command.lmb || (this.body.settings.middleFire && this.player.command.mmb);
@@ -237,6 +247,7 @@ class io_mapTargetToGoal extends IO {
     constructor(b) {
         super(b);
     }
+
     think(input) {
         if (input.main || input.alt) {
             return {
@@ -263,6 +274,7 @@ class io_boomerang extends IO {
             y: 3 * b.master.control.target.y + b.master.y
         };
     }
+
     think(_) {
         if (this.b.range > this.r) {
             this.r = this.b.range;
@@ -315,6 +327,7 @@ class io_goToMasterTarget extends IO {
         };
         this.countdown = 5;
     }
+
     think() {
         if (this.countdown) {
             if (getDistance(this.body, this.myGoal) < 5) {
@@ -335,6 +348,7 @@ class io_canRepel extends IO {
     constructor(b) {
         super(b);
     }
+
     think(input) {
         if (input.alt && input.target) {
             // const x = this.body.master.master.x - this.body.x;
@@ -356,6 +370,7 @@ class io_alwaysFire extends IO {
     constructor(body) {
         super(body);
     }
+
     think() {
         return {
             fire: true
@@ -366,6 +381,7 @@ class io_targetSelf extends IO {
     constructor(body) {
         super(body);
     }
+
     think() {
         return {
             main: true,
@@ -380,6 +396,7 @@ class io_mapAltToFire extends IO {
     constructor(body) {
         super(body);
     }
+
     think(input) {
         if (input.alt) {
             return {
@@ -395,6 +412,7 @@ class io_mapFireToAlt extends IO {
         super(body);
         this.onlyIfHasAltFireGun = opts.onlyIfHasAltFireGun;
     }
+
     think(input) {
         if (!input.fire || !this.body.gunsArrayed) {
             return null;
@@ -413,6 +431,7 @@ class io_onlyAcceptInArc extends IO {
     constructor(body) {
         super(body);
     }
+
     think(input) {
         if (input.target && this.body.firingArc != null
             && Math.abs(angleDifference(Math.atan2(input.target.y, input.target.x), this.body.firingArc[0])) >= this.body.firingArc[1]
@@ -432,6 +451,7 @@ class io_stackGuns extends IO {
         super(body);
         this.timeUntilFire = opts.timeUntilFire || 0;
     }
+
     think({ target }) {
 
         //why even bother?
@@ -483,6 +503,7 @@ class io_nearestDifferentMaster extends IO {
         this.mapGoal = opts.mapGoal;
         this.validTargets = [];
     }
+
     validate(e, m, mm, sqrRange, sqrRangeMaster) {
         const myMaster = this.body.master.master;
         const aiSettings = this.body.aiSettings;
@@ -531,6 +552,7 @@ class io_nearestDifferentMaster extends IO {
         }
         return true;
     }
+
     wouldHitWall(entity) {
         if (!this.lockThroughWalls) {
             return wouldHitWall(this.body, entity);
@@ -538,6 +560,7 @@ class io_nearestDifferentMaster extends IO {
             return false;
         }
     }
+
     buildList(range) {
         const sqrRange = range * range;
         const sqrRangeMaster = sqrRange * 4 / 3;
@@ -576,6 +599,7 @@ class io_nearestDifferentMaster extends IO {
         }
         return finalTargets;
     }
+
     think(input) {
         if (input.main || input.alt || this.body.master.autoOverride) {
             this.targetLock = undefined;
@@ -667,6 +691,7 @@ class io_healTeamMasters extends IO {
         this.lead = 0;
         this.validTargets = [];
     }
+
     validate(e) {
         const myMaster = this.body.master.master;
         const theirMaster = e.master.master;
@@ -700,6 +725,7 @@ class io_healTeamMasters extends IO {
         }
         return true;
     }
+
     wouldHitWall(entity) {
         if (!this.lockThroughWalls) {
             return wouldHitWall(this.body, entity);
@@ -707,6 +733,7 @@ class io_healTeamMasters extends IO {
             return false;
         }
     }
+
     buildList(range) {
         const sqrRange = range * range;
         const sqrRangeMaster = sqrRange * 4 / 3;
@@ -745,6 +772,7 @@ class io_healTeamMasters extends IO {
         }
         return finalTargets;
     }
+
     think(input) {
         if (input.main || input.alt || this.body.master.autoOverride) {
             this.targetLock = undefined;
@@ -825,13 +853,14 @@ class io_avoid extends IO {
     constructor(body) {
         super(body);
     }
+
     think(input) {
         const masterId = this.body.master.id;
         const range = this.body.size * this.body.size * 100;
         this.avoid = nearest(entities, {
             x: this.body.x,
             y: this.body.y
-        }, function(test, sqrdst) {
+        }, (test, sqrdst) => {
             return (test.master.id !== masterId && (test.type === "bullet" || test.type === "drone" || test.type === "swarm" || test.type === "trap" || test.type === "block") && sqrdst < range);
         });
         if (this.avoid != null) {
@@ -863,6 +892,7 @@ class io_minion extends IO {
         this.turnwise = 1;
         this.opts = opts;
     }
+
     think(input) {
         if (this.body.aiSettings.reverseDirection) {
             this.turnwise = -1 * this.turnwise;
@@ -928,6 +958,7 @@ class io_hangOutNearMaster extends IO {
         };
         this.timer = 0;
     }
+
     think(_) {
         if (this.body.invisible[1]) {
             return null;
@@ -974,6 +1005,7 @@ class io_spin extends IO {
         this.onlyWhenIdle = opts.onlyWhenIdle;
         this.independent = opts.independent;
     }
+
     think(input) {
         if (this.onlyWhenIdle && input.target) {
             this.a = Math.atan2(input.target.y, input.target.x);
@@ -1002,8 +1034,9 @@ class io_spin2 extends IO {
         const alt = this.body.master.control.alt;
         const reverse = (this.reverseOnAlt && alt) ? -1 : 1;
         this.body.facingType = "spin";
-        this.body.facingTypeArgs = {speed: this.speed * reverse};
+        this.body.facingTypeArgs = { speed: this.speed * reverse };
     }
+
     think(_) {
         if (!this.reverseOnTheFly || !this.reverseOnAlt) {
             return;
@@ -1014,7 +1047,7 @@ class io_spin2 extends IO {
         if (this.lastAlt != alt) {
             const reverse = alt ? -1 : 1;
             this.body.facingType = "spin";
-            this.body.facingTypeArgs = {speed: this.speed * reverse};
+            this.body.facingTypeArgs = { speed: this.speed * reverse };
             this.lastAlt = alt;
         }
     }
@@ -1025,6 +1058,7 @@ class io_fleeAtLowHealth extends IO {
         this.fear = clamp(gauss(0.7, 0.15), 0.1, 0.9);
         b.fear = this.fear;
     }
+
     think(input) {
         if (input.fire && input.target != null && this.body.health.amount < this.body.health.max * this.fear) {
             return {
@@ -1046,6 +1080,7 @@ class io_zoom extends IO {
         this.dynamic = opts.dynamic;
         this.permanent = opts.permanent;
     }
+
     think(input) {
         if (this.permanent || (input.alt && input.target)) {
             if (this.dynamic || this.body.cameraOverrideX === null) {
@@ -1069,24 +1104,28 @@ class io_wanderAroundMap extends IO {
         this.bossWander = opts.diepBossWander;
         this.howFarAwayFromEdgeOfMap = 15;
         this.tick = 0;
-        this.currentGoal = {x:0, y:0};
+        this.currentGoal = { x: 0, y: 0 };
         this.i = 0;
         this.enabled = true;
         this.botMoveEnabled = true;
     }
+
     think(input) {
         if (Config.BOT_MOVE && this.botMoveEnabled) {
             this.enabled = false;
             for (const e of Config.BOT_MOVE) {
                 if ((e.TEAM === "any" || this.body.team == e.TEAM) && e.MOVEMENT && !input.fire) {
                     if (!this.moveArray) {
-                        this.botMove_active = true, this.moveArray = 0, this.arrayLength = e.MOVEMENT.length - 1;
+                        this.botMove_active = true;
+                        this.moveArray = 0;
+                        this.arrayLength = e.MOVEMENT.length - 1;
                     } // Set flags
                     const i = e.MOVEMENT[this.moveArray];
                     const [locX, locY] = i;
                     if (new Vector(this.body.x - locX * 30, this.body.y - locY * 30).isShorterThan(e.RANGE ?? 50)) {
                         if (this.moveArray == this.arrayLength) {
-                            this.botMoveEnabled = false, this.enabled = true;
+                            this.botMoveEnabled = false;
+                            this.enabled = true;
                         }
                         this.moveArray++;
                     }
@@ -1103,7 +1142,8 @@ class io_wanderAroundMap extends IO {
                 }
             }
             if (!this.botMove_active) {
-                this.botMoveEnabled = false, this.enabled = true;
+                this.botMoveEnabled = false;
+                this.enabled = true;
             }
         }
         if (this.enabled) {
@@ -1165,8 +1205,11 @@ class io_wanderAroundMap extends IO {
         return null;
     }
 }
+
 // returns deviation from origin angle in radians
-const io_formulaTarget_sineDefault = (frame, _) => Math.sin(frame / 30);
+function io_formulaTarget_sineDefault(frame, _) {
+    return Math.sin(frame / 30);
+}
 class io_formulaTarget extends IO {
     /**
      *
@@ -1181,6 +1224,7 @@ class io_formulaTarget extends IO {
         this.originAngle = this.masterAngle ? b.master.facing : b.facing;
         this.frame = 0;
     }
+
     think() {
         // if (this.updateOriginAngle) {
         //     this.originAngle = this.masterAngle ? b.master.facing : getTheGunThatSpawnedMe("how do i do that????").angle;
@@ -1206,17 +1250,18 @@ class io_whirlwind extends IO {
         this.body.inverseDist = this.maxDistance * this.body.size - this.body.dist + this.minDistance * this.body.size;
         this.radiusScalingSpeed = opts.radiusScalingSpeed || 10;
     }
+
     think(input) {
         this.body.angle += (this.body.skill.spd * 2 + this.body.aiSettings.SPEED) * Math.PI / 180;
         const trueMaxDistance = this.maxDistance * this.body.size;
         const trueMinDistance = this.minDistance * this.body.size;
-        if(input.fire) {
-            if(this.body.dist <= trueMaxDistance) {
+        if (input.fire) {
+            if (this.body.dist <= trueMaxDistance) {
                 this.body.dist += this.radiusScalingSpeed;
                 this.body.inverseDist -= this.radiusScalingSpeed;
             }
-        } else if(input.alt) {
-            if(this.body.dist >= trueMinDistance) {
+        } else if (input.alt) {
+            if (this.body.dist >= trueMinDistance) {
                 this.body.dist -= this.radiusScalingSpeed;
                 this.body.inverseDist += this.radiusScalingSpeed;
             }
@@ -1231,15 +1276,16 @@ class io_orbit extends IO {
         this.realDist = 0;
         this.invert = opts.invert ?? false;
     }
+
     think(_) {
         const invertFactor = this.invert ? -1 : 1;
         const master = this.body.master.useOwnMaster ? this.body.master : this.body.master.master;
         const dist = this.invert ? master.inverseDist : master.dist;
         const angle = (this.body.angle * Math.PI / 180 + master.angle) * invertFactor;
 
-        if(this.realDist > dist) {
+        if (this.realDist > dist) {
             this.realDist -= Math.min(10, Math.abs(this.realDist - dist));
-        } else if(this.realDist < dist) {
+        } else if (this.realDist < dist) {
             this.realDist += Math.min(10, Math.abs(dist - this.realDist));
         }
         this.body.x = master.x + Math.cos(angle) * this.realDist * Math.sqrt(2);
@@ -1271,6 +1317,7 @@ class io_advancedOrbit extends IO {
         this.mirrorMasterAcceleration = opts.mirrorAcceleration ?? false; // adds the bodies acceleration to the satellites
         this.accountForVelocity = opts.accountForVelocity ?? false; // fixes satellites that trail
     }
+
     think(_) {
         const invertRotationFactor = this.invertRotation ? -1 : 1;
         // invertDistance = this.invertDistance ? -1 : 1,
@@ -1331,8 +1378,9 @@ class io_snake extends IO {
         this.body.y += Math.sin(this.body.velocity.direction) * this.body.size * Config.bullet_spawn_offset + 0;
         // Clamp scale to [45, 75]
         // Attempts to get the bullets to intersect with the cursor
-        this.waveHorizontalScale = clamp(getDistance(this.body.master.master.control.target, {x: 0, y: 0}) / Math.PI, 45, 75);
+        this.waveHorizontalScale = clamp(getDistance(this.body.master.master.control.target, { x: 0, y: 0 }) / Math.PI, 45, 75);
     }
+
     think(_) {
         // Define a sin wave for the bullet to follow
         const waveX = this.waveHorizontalScale * (this.body.RANGE - this.body.range) / this.wavePeriod;
@@ -1355,6 +1403,7 @@ class io_disableOnOverride extends IO {
         this.lastPacify = false;
         this.savedDamage = 0;
     }
+
     think(_) {
         if (!this.initialAlpha) {
             this.initialAlpha = this.body.alpha;
@@ -1389,6 +1438,7 @@ class io_scaleWithMaster extends IO {
         this.storedSize = 0;
         this.ratio = this.body.SIZE * 4.1;
     }
+
     think(_) {
         const masterSize = this.body.master.size;
         if (masterSize != this.storedSize) {
@@ -1416,9 +1466,10 @@ class io_snakeTillNot extends IO {
         this.body.y += Math.sin(this.body.velocity.direction) * this.body.size * Config.bullet_spawn_offset + 0;
         // Clamp scale to [45, 75]
         // Attempts to get the bullets to intersect with the cursor
-        this.waveHorizontalScale = clamp(getDistance(this.body.master.master.control.target, {x: 0, y: 0}) / Math.PI, 45, 75);
+        this.waveHorizontalScale = clamp(getDistance(this.body.master.master.control.target, { x: 0, y: 0 }) / Math.PI, 45, 75);
         this.body.dontEverDareToDoThatSnakeShitEverAgainYouPieceOfShit ??= false;
     }
+
     think(_) {
         if (!this.body.dontEverDareToDoThatSnakeShitEverAgainYouPieceOfShit) {
             // Define a sin wave for the bullet to follow
@@ -1455,9 +1506,10 @@ class io_oroboros extends IO {
         this.lerpTimer = 0;
         body.dontEverDareToDoThatSnakeShitEverAgainYouPieceOfShit = false;
     };
+
     think(_) {
         this.x += this.speed;
-        if (getDistance({x: this.masterBodyX, y: this.masterBodyY}, {x: this.body.x, y: this.body.y}) > getDistance({x: 0, y: 0}, {x: this.masterX, y: this.masterY}) || this.gonnaGoInFUCKINGCircles) {
+        if (getDistance({ x: this.masterBodyX, y: this.masterBodyY }, { x: this.body.x, y: this.body.y }) > getDistance({ x: 0, y: 0 }, { x: this.masterX, y: this.masterY }) || this.gonnaGoInFUCKINGCircles) {
             this.lerpTimer = Math.min(1, this.lerpTimer + 0.02);
             this.gonnaGoInFUCKINGCircles = true;
             this.body.dontEverDareToDoThatSnakeShitEverAgainYouPieceOfShit = true;
@@ -1489,10 +1541,11 @@ class io_rcs extends IO {
         super(body);
         this.body = body;
     }
+
     think(_) {
         const master = this.body.master;
-        const {x: vx, y: vy} = master.velocity;
-        const goal = {x: master.control.goal.x - master.x, y: master.control.goal.y - master.y};
+        const { x: vx, y: vy } = master.velocity;
+        const goal = { x: master.control.goal.x - master.x, y: master.control.goal.y - master.y };
         const target = {
             x: goal.x > 0 ? -goal.x : Math.abs(goal.x),
             y: goal.y > 0 ? -goal.y : Math.abs(goal.y)
@@ -1508,7 +1561,7 @@ class io_rcs extends IO {
         } else if (Math.hypot(vx, vy) > 1.5 && !master.autoOverride) {
             output = {
                 fire: true,
-                target: {x: vx, y: vy},
+                target: { x: vx, y: vy },
                 main: true
             };
         }

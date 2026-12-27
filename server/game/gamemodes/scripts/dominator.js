@@ -11,12 +11,14 @@ export class Domination {
         this.dominatorTypes = ["destroyerDominator", "gunnerDominator", "trapperDominator"];
         this.defineProperties();
     }
+
     defineProperties() {
         this.teamcounts = {};
         this.won = false;
         this.gameActive = false;
         this.neededToWin = 4;
     }
+
     spawnDominators(tile, team, color, type = false, colorAsString = false) {
         type = type ? type : choose(this.dominatorTypes);
         const o = new Entity(tile.loc);
@@ -90,12 +92,14 @@ export class Domination {
             gameManager.socketManager.broadcastRoomUpdate(tile.gridLoc.x, tile.gridLoc.y, tile.color);
         });
     }
+
     start() {
         this.gameActive = true;
         for (const tile of gameManager.room.spawnable["Dominators"]) {
             this.spawnDominators(tile, TEAM_ENEMIES, tile.bluePrint.COLOR);
         }
     }
+
     reset() {
         this.gameActive = false;
         this.defineProperties();

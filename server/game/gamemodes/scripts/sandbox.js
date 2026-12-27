@@ -3,6 +3,7 @@ export class Sandbox {
     constructor() {
         this.clients = gameManager.clients;
     }
+
     update() {
         let changed = false;
         if (this.length < this.clients.length) {
@@ -20,6 +21,7 @@ export class Sandbox {
             gameManager.updateBounds(this.xgrid * 30, this.ygrid * 30);
         }
     }
+
     redefine(theshit) {
         this.clients = theshit.clients;
         this.xgrid = theshit.room.xgrid;

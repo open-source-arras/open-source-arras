@@ -10,6 +10,7 @@ export class Assault {
         this.choices = ["destroyerDominator", "gunnerDominator", "trapperDominator"];
         this.defineProperties();
     }
+
     spawnDominator(tile, team, type, originalType, saveCurrentType = false) {
         const o = new Entity(tile.loc);
         o.define(type);
@@ -57,6 +58,7 @@ export class Assault {
             gameManager.socketManager.broadcastRoomUpdate(tile.gridLoc.x, tile.gridLoc.y, tile.color);
         });
     }
+
     defineProperties() {
         this.gameActive = false;
         this.minuteTimer = 12;
@@ -65,6 +67,7 @@ export class Assault {
         this.timerPaused = false;
         this.leftDominators = 0;
     }
+
     win(team) {
         gameManager.socketManager.broadcast(`${getTeamName(team)} HAS WON THE GAME!`);
         this.gameActive = false;
@@ -72,6 +75,7 @@ export class Assault {
             gameManager.closeArena();
         }, 3000);
     }
+
     start() {
         this.gameActive = true;
         for (const tile of this.room.spawnable["assaultDominators"]) {
@@ -140,11 +144,13 @@ export class Assault {
             }
         }, 1000);
     }
+
     reset() {
         clearInterval(this.timerInterval);
         clearInterval(this.secondaryTimeInterval);
         this.defineProperties();
     }
+
     redefine(theshit) {
         this.room = theshit.room;
         this.defineProperties();

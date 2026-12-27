@@ -28,6 +28,7 @@ export class GamemodeManager {
         this.gameClanwars = new ClanWars(gameManager);
         this.gameGroups = new GroupHandler(gameManager);
     }
+
     request(type) {
         if (type == "start") {
             if (Config.siege) {
@@ -80,6 +81,7 @@ export class GamemodeManager {
             }
         }
     }
+
     terminate() {
         if (Config.siege) {
             this.gameSiege.reset();
@@ -100,6 +102,7 @@ export class GamemodeManager {
             this.gameClanwars.reset();
         }
     }
+
     redefine(theshit) {
         this.gameSiege.redefine(theshit);
         this.gameAssault.redefine(theshit);

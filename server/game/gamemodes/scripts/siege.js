@@ -8,12 +8,14 @@ import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { MazeGenerator } from "#misc/mazeGenerator.js";
 import { Config } from "#config";
 
-const calculatePoints = (wave) => 5 + wave * 3;
 // Each wave has a certain amount of "points" that it can spend on bosses, calculated above.
 // Each boss costs an amount of points.
 // It will always buy as many bosses until it has no points or else can't spend them.
 // It picks a boss to buy by filtering the list of boss choices by if they are affordable.
 // Then it picks a boss at random, with all choices being equally likely.
+function calculatePoints(wave) {
+    return 5 + wave * 3;
+}
 
 const oldGroups = {
     elites: ["eliteDestroyer", "eliteGunner", "eliteSprayer", "eliteBattleship", "eliteSpawner", "sprayerLegion"],
@@ -144,6 +146,7 @@ export class Siege {
         this.sentinelChoices = ["sentinelMinigun", "sentinelLauncher", "sentinelCrossbow"];
         this.defineProperties();
     }
+
     defineProperties() {
         this.length = Config.use_limited_waves ? this.waveCodes.length : Config.wave_cap;
         this.waves = this.generateWaves();
@@ -155,7 +158,12 @@ export class Siege {
         this.sanctuaries = [];
         this.leftSanctuaries = 0;
     }
+
     generateWaves() {
+        if (Config.use_limited_waves) {
+            return this.waveCodes;
+        }
+
         const waves = [];
         for (let i = 0; i < this.length; i++) {
             const wave = [];
@@ -169,10 +177,11 @@ export class Siege {
                 wave.push(boss);
             }
 
-            waves.push(Config.use_limited_waves ? this.waveCodes[i] : wave);
+            waves.push(wave);
         }
         return waves;
     }
+
     spawnSanctuary(tile, team, type = false, addToSanctuaryList = true) {
         type = type ? type : "sanctuaryTier3";
         const o = new Entity(tile.loc);
@@ -209,7 +218,8 @@ export class Siege {
                     gameManager.socketManager.broadcast("All of the sanctuaries are destroyed. You cannot respawn.");
                     const loop = setInterval(() => {
                         if (this.leftSanctuaries !== 0) {
-                            gameManager.cannotRespawn = false, clearInterval(loop);
+                            gameManager.cannotRespawn = false;
+                            clearInterval(loop);
                         }
                         timeRemaining--;
                         if (timeRemaining == 0) {
@@ -232,6 +242,7 @@ export class Siege {
             gameManager.socketManager.broadcastRoomUpdate(tile.gridLoc.x, tile.gridLoc.y, tile.color);
         });
     }
+
     defineSanctuary(entity, type, customName = false) {
         entity.define(type);
         entity.color.base = customName && customName === "DESTROYED" ? "grey" : getTeamColor(entity.team);
@@ -243,6 +254,7 @@ export class Siege {
         entity.nameColor = "#FFFFFF";
         entity.define({ DANGER: 11 });
     }
+
     playerWin() {
         if (this.gameActive) {
             this.gameActive = false;
@@ -252,12 +264,14 @@ export class Siege {
             }, 1500);
         }
     }
+
     bossWin() {
         gameManager.socketManager.broadcast("Team boss has won the game!");
         setTimeout(() => {
             gameManager.closeArena();
         }, 1500);
     }
+
     playerLose() {
         if (this.gameActive) {
             this.gameActive = false;
@@ -267,6 +281,7 @@ export class Siege {
             }, 3000);
         }
     }
+
     spawnEnemyWrapper(loc, type) {
         const enemy = new Entity(loc);
         enemy.define(type);
@@ -292,8 +307,9 @@ export class Siege {
         });
         return enemy;
     }
+
     spawnWave(waveId) {
-    //yell at everyone
+        //yell at everyone
         gameManager.socketManager.broadcast(`Wave ${waveId + 1} has started!`);
         log(`Wave ${waveId + 1} has started!`);
 
@@ -325,6 +341,7 @@ export class Siege {
             this.sanctuaryTier = newSancTier;
         }
     }
+
     // runs once when the server starts
     start(mazeType) {
         this.gameActive = true;
@@ -352,20 +369,23 @@ export class Siege {
                     const eyeSize = 12 * (Math.random() + 0.45);
                     const spookyEye = new Entity({ x: wall.x + (wall.size - eyeSize * 2) * Math.random() - wall.size / 2, y: wall.y + (wall.size - eyeSize * 2) * Math.random() - wall.size / 2 });
                     spookyEye.define("hwEye");
-                    spookyEye.define({FACING_TYPE: ["manual", {angle: randomAngle()}]});
+                    spookyEye.define({ FACING_TYPE: ["manual", { angle: randomAngle() }] });
                     spookyEye.SIZE = eyeSize;
                     spookyEye.minimapColor = "white";
                 }
             });
         }
     }
+
     reset() {
         this.defineProperties();
     }
+
     redefine(theshit) {
         this.room = theshit.room;
         this.defineProperties();
     }
+
     spawnRogue(loc) {
         this.successfulRogueChoices = [];
         if (this.waveId % 12 == 0 && this.waveId > 0) {
@@ -385,6 +405,7 @@ export class Siege {
             }
         }
     }
+
     hatchRogues() {
         for (const entity of entities.values()) {
             if (entity.isUnhatchedRogueEgg && !entity.isDead()) {
@@ -394,9 +415,10 @@ export class Siege {
             }
         }
     }
+
     // runs every second
     loop() {
-    // If the game isnt active, then dont run the rest of the code.
+        // If the game isnt active, then dont run the rest of the code.
         if (gameManager.arenaClosed) {
             this.gameActive = false;
         }

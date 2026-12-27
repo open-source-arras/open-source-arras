@@ -25,6 +25,7 @@ export class DefinitionCombiner {
         this.groupLoc = data.groups;
         this.tankAddonLoc = data.addonsFolder;
     }
+
     async loadDefinitions(log = true, includeGameAddons = true) {
         if (Config.verbose_logs && log) {
             const groupCount = this.countGroups(this.groupLoc);
@@ -76,6 +77,7 @@ export class DefinitionCombiner {
         console.log(i, "definitions loaded");
         console.log("abomination present:", definitionMap.has("abomination"));
     }
+
     countGroups(directory) {
         let total = 0;
         const folder = readdirSync(directory);
@@ -90,6 +92,7 @@ export class DefinitionCombiner {
         }
         return total;
     }
+
     loadGroupModuleIntoDefinitionMap(groupModule, moduleId) {
         // TODO: this is required or else some imports
         // (specifically shinySentryTrap) have no value??????
@@ -112,6 +115,7 @@ export class DefinitionCombiner {
             setDefinitionGuarded(referenceKey, definition, moduleId, "reference");
         }
     }
+
     async loadGroups(directory, log) {
         const folder = readdirSync(directory);
         for (const filename of folder) {
@@ -134,6 +138,7 @@ export class DefinitionCombiner {
             this.loadGroupModuleIntoDefinitionMap(groupModule, filename);
         }
     }
+
     async loadAddons(directory, logs = true, overrideLoadTextLog = false) {
         const folder = readdirSync(directory);
         for (const filename of folder) {

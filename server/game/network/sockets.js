@@ -43,12 +43,21 @@ const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
 const GUN_PHOTO_FIELDS = 15;
-const numIndex = (index) =>
-    typeof index === "string" && /^\d+$/.test(index) && index.length < 10
+
+function numIndex(index) {
+    return typeof index === "string" && /^\d+$/.test(index) && index.length < 10
         ? parseInt(index, 10)
         : index;
-const qnum = (v, k) => (Number.isFinite(v) ? Math.round(v * k) : 0);
-const qfrac = (v) => qnum(v || 0, 255);
+}
+
+function qnum(v, k) {
+    return (Number.isFinite(v) ? Math.round(v * k) : 0);
+}
+
+function qfrac(v) {
+    return qnum(v || 0, 255);
+}
+
 // Key table; must match the client.
 // TODO: If it must match the client, then put it in the shared folder, dumbass!
 const MOCKUP_KEYS = [
@@ -108,7 +117,7 @@ const MOCKUP_KEYS = [
 
 const MOCKUP_KEY_ID = new Map(MOCKUP_KEYS.map((k, i) => [k, i]));
 
-const encodeMockupVal = (v, colorOk) => {
+function encodeMockupVal(v, colorOk) {
     if (Array.isArray(v)) {
         return ["l", ...v.map((x) => encodeMockupVal(x, false))];
     }
@@ -211,11 +220,13 @@ export class SocketManager {
         this.bans = [];
         this.deltahandler = new DeltaHandler(this);
     };
+
     broadcast(message) {
         for (let i = 0; i < this.clients.length; i++) {
             this.clients[i].talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, message);
         }
     }
+
     broadcastRoom() {
         const data = encodeRoom(gameManager.room.setup, false);
         for (let i = 0; i < this.clients.length; i++) {
@@ -227,6 +238,7 @@ export class SocketManager {
             );
         }
     }
+
     broadcastRoomUpdate(gridX, gridY, color, image) {
         for (let i = 0; i < this.clients.length; i++) {
             this.clients[i].talk(
@@ -238,6 +250,7 @@ export class SocketManager {
             );
         }
     }
+
     ban(socket, reason, banId = newBanId("moderator")) {
         const time = Date.now();
         warn(`${reason || "No reason given."} Temporarily banning.`);
@@ -268,6 +281,7 @@ export class SocketManager {
             reason: reason
         });
     }
+
     permaban(socket, reason, banId = newBanId("user")) {
         const time = Date.now();
         warn(`${reason || "No reason given."} Permanently banning.`);
@@ -300,6 +314,7 @@ export class SocketManager {
 
         fs.writeFileSync(PERMABAN_FILE, JSON.stringify(permBans, null, 2));
     }
+
     // Start the handshake control requests. False when there is no link,
     // caller falls back to level 0 right away.
     beginHandshake(socket, key, travelToken) {
@@ -319,6 +334,7 @@ export class SocketManager {
         Promise.all(requests).then(done, done);
         return true;
     }
+
     // Resolve the identity key and apply it as soon as control answers.
     resolveKeyWithControl(socket, key) {
         return gameManager.nodeClient.resolveKey(key).then((identity) => {
@@ -328,6 +344,7 @@ export class SocketManager {
             this.applyControlIdentityNow(socket, identity);
         });
     }
+
     // Redeem the travel token and apply it as soon as control answers.
     redeemTravelWithControl(socket, token) {
         return gameManager.nodeClient.redeemTravel(token).then((travel) => {
@@ -338,6 +355,7 @@ export class SocketManager {
             socket.travelRecord = travel.record;
         }, () => { });
     }
+
     // Mark the handshake verified once both requests settle, then replay what
     // the socket sent while waiting so spawn order stays correct.
     finishHandshake(socket) {
@@ -356,6 +374,7 @@ export class SocketManager {
             this.incoming(raw, socket);
         }
     }
+
     // Same permissions without the queue, for $auth linking mid-game.
     applyControlIdentityNow(socket, identity) {
         if (this.clients.indexOf(socket) === -1) {
@@ -378,6 +397,7 @@ export class SocketManager {
             setPermissionLevel(socket, 0);
         }
     }
+
     chatLoop() {
         const now = Date.now();
         for (const i in chats) {
@@ -431,6 +451,7 @@ export class SocketManager {
             }
         }
     }
+
     close(socket) {
         socket.closed = true;
         const player = socket.player;
@@ -520,6 +541,7 @@ export class SocketManager {
             `[INFO]: The connection has closed. Views: ${gameManager.views.length}. Clients: ${this.clients.length}.`
         );
     }
+
     incoming(message, socket) {
         socket.status.requests++;
         const m = decode(message);
@@ -1207,6 +1229,7 @@ export class SocketManager {
             } break;
         }
     };
+
     spectateEntity(possible, socket) {
         const entries = [];
         for (const entry of entities.values()) {
@@ -1229,6 +1252,7 @@ export class SocketManager {
         } while (entity === socket.spectateEntity && entries.length > 1);
         socket.spectateEntity = entity;
     }
+
     getstuff(s) {
         let val = "";
         //these have to be in reverse order
@@ -1244,6 +1268,7 @@ export class SocketManager {
         val += s.amount("atk").toString(16).padStart(2, "0");
         return val;
     }
+
     update(gui) {
         const b = gui.master.body;
         if (!b) {
@@ -1306,6 +1331,7 @@ export class SocketManager {
         gui.class.update(b.label);
         gui.visibleName.update(b.settings.canSeeInvisible ? 1 : 0);
     }
+
     publish(gui) {
         const o = {
             fps: gui.fps.publish(),
@@ -1382,6 +1408,7 @@ export class SocketManager {
         // Output it
         return oo;
     }
+
     initalizePlayer(epackage, socket) {
         const name = epackage.name;
         const autoLVLup = epackage.autoLVLup;
@@ -1473,6 +1500,7 @@ export class SocketManager {
         // Stop the timeout
         socket.status.deathTime = 0;
     }
+
     newPlayer(socket) {
         const { player, loc } = this.getSpawnLocation(socket.rememberedTeam);
         // Save the the player (temporaily as we are still connecting.)
@@ -1485,6 +1513,7 @@ export class SocketManager {
         socket.rememberedTeam = player.team; // Save team
         socket.player.loc = loc;
     }
+
     getSpawnLocation(rememberedTeam, name) {
         const player = {};
         let loc = gameManager.spawnPoint;
@@ -1704,11 +1733,13 @@ export class SocketManager {
         // Mark it so the server gives broadcast.
         socket.status.readyToBroadcast = true;
     }
+
     flatten(data, output = []) {
         output.length = 0;
         this.flattenInto(data, output);
         return output;
     }
+
     flattenInto(data, output) {
         for (const k of ["x", "y", "vx", "vy", "size", "realSize", "facing", "vfacing"]) {
             if (typeof data[k] === "number") {
@@ -1787,6 +1818,7 @@ export class SocketManager {
             this.flattenInto(data.turrets[i], output);
         }
     }
+
     // Builds the created/changed/removed sections of a UPLINK packet for a view.
     // `sent` holds the last flattened record sent for each entity id.
     buildEntityDelta(msg, visible, sent) {
@@ -1845,6 +1877,7 @@ export class SocketManager {
             msg.push(removed[i]);
         }
     }
+
     // Compares two flattened records and appends `id, mask, values` to `out`
     // when anything tracked changed. Returns whether a record was appended.
     diffEntity(prev, now, out) {
@@ -2060,6 +2093,7 @@ export class SocketManager {
         }
         return true;
     }
+
     // True when every value in `[from, to)` is identical between the two records.
     sameRange(a, b, from, to) {
         for (let i = from; i < to; i++) {
@@ -2069,6 +2103,7 @@ export class SocketManager {
         }
         return true;
     }
+
     // End offset (exclusive) of one flattened record starting at `from`:
     // type + fields + guns + nested turrets, mirroring flatten().
     recordEnd(a, from) {
@@ -2082,6 +2117,7 @@ export class SocketManager {
         }
         return i;
     }
+
     // True when prev[p..p+len) and now[q..q+len) hold identical values.
     spansEqual(prev, p, now, q, len) {
         for (let j = 0; j < len; j++) {
@@ -2091,6 +2127,7 @@ export class SocketManager {
         }
         return true;
     }
+
     getInvisEntityAlpha(player, other, canSeeInvisible = false) {
         let alpha;
         if (player.body.id === other.master.id) {
@@ -2117,6 +2154,7 @@ export class SocketManager {
         }
         return alpha;
     }
+
     perspective(e, player, data) {
         if (player.body != null) {
             if (e.alpha < 1 && !e.limited && !player.body.settings.canSeeInvisible) {
@@ -2177,6 +2215,7 @@ export class SocketManager {
         }
         return data;
     }
+
     generateMockup(index) {
         index = parseInt(index);
         const find = definitionIndexMap.get(index);
@@ -2186,6 +2225,7 @@ export class SocketManager {
         buildMockup(find, gameManager);
         return mockupData.get(mockupMap.get(index));
     }
+
     sendMockup(index, socket) {
         for (const splittedIndex of index.toString().split("-")) {
             if (socket.status.mockupData.receivedIndexes.includes(splittedIndex)) {
@@ -2214,6 +2254,7 @@ export class SocketManager {
             }
         }
     }
+
     sendMockupUpgrades(index, socket) {
         for (const splittedIndex of index.toString().split("-")) {
             if (
@@ -2240,6 +2281,7 @@ export class SocketManager {
             }
         }
     }
+
     sendToServer(socket, server, destNodeId) {
         if (!socket.player?.body || socket.status.transferred) {
             return;
@@ -2269,6 +2311,7 @@ export class SocketManager {
             socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Unable to arrange server travel right now.");
         });
     };
+
     connect(ws, req) {
         log("[INFO]: A client wants to connect...");
         const socket = new Socket(ws, req, this);
@@ -2318,6 +2361,7 @@ export class SocketManager {
 
         socket.talk(PACKETS.KEY_REQUEST, true);
     };
+
     disconnect(socket) {
         const check = this.clients.find((o) => o.id === socket.id);
         if (check) {

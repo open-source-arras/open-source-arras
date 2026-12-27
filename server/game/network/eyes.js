@@ -21,17 +21,21 @@ export class Eyes {
         this.sent = socket.status.entitySent || (socket.status.entitySent = new Map());
         gameManager.views.push(this);
     }
+
     getNearby() {
         return this.nearby;
     }
+
     add(e) {
         if (this.check(this.socket.camera, e)) {
             this.nearby.set(e.id, e);
         }
     }
+
     remove(e) {
         this.nearby.delete(e.id);
     }
+
     check(e) {
         const fov =
             Math.min(this.socket.camera.fov, Config.max_fov) * (gameManager.arenaClosed ? 1.6 : 1);
@@ -40,6 +44,7 @@ export class Eyes {
             Math.abs(e.y - this.socket.camera.y) < (fov * 9) / 32 + Config.view_extra_margin + 1.5 * e.size
         );
     }
+
     die(player) {
         // The only reason this exist is because of bacteria's abilities.
         // TODO: maybe fix bacteria instead of having TO MODIFY NETCODE FOR ONE SPECIFIC TANK.
@@ -64,6 +69,7 @@ export class Eyes {
             this.socket.permaban("Player died in Tartarus.", banId);
         }
     }
+
     becomeBulletChildren() {
         const player = this.socket.player;
         const a = player.body.bulletchildren[player.body.bulletchildren.length - 1];
@@ -103,6 +109,7 @@ export class Eyes {
             this.die();
         }
     }
+
     gazeUpon(updateCam = false) {
         network.set();
         const lastCycle = gameManager.room.lastCycle;

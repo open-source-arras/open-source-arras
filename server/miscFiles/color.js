@@ -11,6 +11,7 @@ export class Color {
         this.isTile = isTile;
         this.interpret(color);
     }
+
     reset() {
         this.#base = "mirror";
         this.#hueShift = 0;
@@ -19,41 +20,52 @@ export class Color {
         this.#allowBrightnessInvert = false;
         this.recompile();
     }
+
     get base() {
         return this.#base;
     }
+
     get hueShift() {
         return this.#hueShift;
     }
+
     get saturationShift() {
         return this.#saturationShift;
     }
+
     get brightnessShift() {
         return this.#brightnessShift;
     }
+
     get allowBrightnessInvert() {
         return this.#allowBrightnessInvert;
     }
+
     set base(value) {
         this.#base = value;
         this.recompile();
     }
+
     set hueShift(value) {
         this.#hueShift = value;
         this.recompile();
     }
+
     set saturationShift(value) {
         this.#saturationShift = value;
         this.recompile();
     }
+
     set brightnessShift(value) {
         this.#brightnessShift = value;
         this.recompile();
     }
+
     set allowBrightnessInvert(value) {
         this.#allowBrightnessInvert = value;
         this.recompile();
     }
+
     /**
      * lets just say we have to deal with some kind of color value and we dont know what it is
      * @param {number | string | { BASE?: number | string, HUE_SHIFT?: number, SATURATION_SHIFT?: number, BRIGHTNESS_SHIFT?: number, ALLOW_BRIGHTNESS_INVERT?: number, base?: number, hueShift?: number, saturationShift?: number, brightnessShift?: number, allowBrightnessInvert?: number }} color
@@ -85,6 +97,7 @@ export class Color {
         }
         this.recompile();
     }
+
     recompile() {
         const oldColor = this.compiled;
         this.compiled = `${this.#base} ${this.#hueShift} ${this.#saturationShift} ${this.#brightnessShift} ${this.#allowBrightnessInvert}`;

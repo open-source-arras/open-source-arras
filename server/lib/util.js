@@ -1,19 +1,29 @@
-const addArticle = (string) => {
+export function addArticle(string) {
     const article = /^[aeiou]/i.test(string) ? "an" : "a";
     return `${article} ${string}`;
 };
 
-const getDistance = (p1, p2) => Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+export function getDistance(p1, p2) {
+    Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+}
 
-const getDistanceSquared = (p1, p2) => Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2);
+export function getDistanceSquared(p1, p2) {
+    Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2);
+}
 
-const getDirection = (p1, p2) => Math.atan2(p2.y - p1.y, p2.x - p1.x);
+export function getDirection(p1, p2) {
+    Math.atan2(p2.y - p1.y, p2.x - p1.x);
+}
 
-const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+export function clamp(value, min, max) {
+    Math.min(Math.max(value, min), max);
+}
 
-const lerp = (value, target, scale) => value + scale * (target - value);
+export function lerp(value, target, scale) {
+    value + scale * (target - value);
+}
 
-const listify = (list) => {
+export function listify(list) {
     if (list.length === 0) {
         return "";
     }
@@ -34,11 +44,15 @@ const listify = (list) => {
     return output;
 };
 
-const angleDifference = (a1, a2) => ((a2 - a1) % (2 * Math.PI) + Math.PI * 3) % (2 * Math.PI) - Math.PI;
+export function angleDifference(a1, a2) {
+    return ((a2 - a1) % (2 * Math.PI) + Math.PI * 3) % (2 * Math.PI) - Math.PI;
+}
 
-const interpolateAngle = (angle, desired, step) => angle + angleDifference(angle, desired) * step;
+export function interpolateAngle(angle, desired, step) {
+    return angle + angleDifference(angle, desired) * step;
+}
 
-const averageArray = (arr) => {
+export function averageArray(arr) {
     if (!arr.length) {
         return 0;
     }
@@ -48,7 +62,7 @@ const averageArray = (arr) => {
     return sum / arr.length;
 };
 
-const sumArray = (arr) => {
+export function sumArray(arr) {
     if (!arr.length) {
         return 0;
     }
@@ -56,45 +70,31 @@ const sumArray = (arr) => {
     return sum;
 };
 
-const signedSqrt = (x) => Math.sign(x) * Math.sqrt(Math.abs(x));
+export function signedSqrt(x) {
+    return Math.sign(x) * Math.sqrt(Math.abs(x));
+}
 
 // TODO: what the hell is this?
-const getJackpot = (x) => x > 39450 ? Math.pow(x - 26300, 0.85) + 26300 : x / 1.5;
+export function getJackpot(x) {
+    return x > 39450 ? Math.pow(x - 26300, 0.85) + 26300 : x / 1.5;
+}
 
-const rounder = (val, precision = 6) => {
+export function rounder(val, precision = 6) {
     if (Math.abs(val) < 0.00001) {
         val = 0;
     }
     return parseFloat(val.toPrecision(precision));
 };
 
-export const key = (name) => `\x01${name}\x01`;
+export function key(name) {
+    return `\x01${name}\x01`;
+};
 
-/*let angleDifference = function(a1, a2) {
-    let diff1 = a2 - a1;
-    while (diff1 >= 2*Math.PI) {
-        diff1 -= 2*Math.PI;
-    }
-    while (diff1 < 0) {
-        diff1 += 2*Math.PI;
-    }
-    let diff2 = a1 - a2;
-    while (diff2 >= 2*Math.PI) {
-        diff2 -= 2*Math.PI;
-    }
-    while (diff2 < 0) {
-        diff2 += 2*Math.PI;
-    }
-
-    if (Math.abs(diff1) <= Math.abs(diff2)) { return diff1; }
-    if (Math.abs(diff2) <= Math.abs(diff1)) { return diff2; }
-};*/
-
-const loopSmooth = (angle, desired, slowness) => {
+export function loopSmooth(angle, desired, slowness) {
     return angleDifference(angle, desired) / slowness;
 };
 
-/*let loopClamp = function(angle, min, max) {
+/*export function loopClamp(angle, min, max) {
     angle = angle % (Math.PI * 2);
     min = min % (Math.PI * 2); if (min < 0) min += Math.PI * 2;
     max = max % (Math.PI * 2); if (max < 0) max += Math.PI * 2;
@@ -105,7 +105,7 @@ const loopSmooth = (angle, desired, slowness) => {
 };*/
 
 
-/*let pointInArc = function(point, givenAngle, allowedDifference) {
+/*export function pointInArc(point, givenAngle, allowedDifference) {
     let len = Math.sqrt(point.x * point.x + point.y * point.y);
     let norm = { x: point.x / len, y: point.y / len, };
     let vect = { x: Math.cos(givenAngle), y: Math.sin(givenAngle), };
@@ -115,11 +115,11 @@ const loopSmooth = (angle, desired, slowness) => {
     let diff = angleDifference(a1, a2);
 };*/
 
-/*let isInArc = function(angle, arc) {
+/*export function isInArc(angle, arc) {
     return loopClamp(angle, arc[0], arc[1]) == angle;
 };*/
 
-const deepClone = (obj, hash = new WeakMap()) => {
+export function deepClone(obj, hash = new WeakMap()) {
     let result;
     // Do not try to clone primitives or functions
     if (Object(obj) !== obj || obj instanceof Function) {
@@ -146,10 +146,11 @@ const deepClone = (obj, hash = new WeakMap()) => {
         (key) => ({ [key]: deepClone(obj[key], hash) })));
 };
 
-const serverStartTime = Date.now();
+export const serverStartTime = Date.now();
 // Get a better logging function
+// TODO: What does this do even???
 let lastStamp;
-const time = () => {
+export function time() {
     let t = Date.now() - serverStartTime;
     if (lastStamp === undefined) {
         lastStamp = t;
@@ -161,19 +162,23 @@ const time = () => {
 };
 
 // create a custom timestamp format for log statements
-const log = (text) => {
+export function log(text) {
     console.log(`[${(time() / 1000).toFixed(3)}]: ${text}`);
 };
-const saveToLog = (title, description, color) => {
+
+export function saveToLog(title, description, color) {
     console.log(`[!]: ${title} (#${color.toString(16).padStart(6, "0")})\n :: ${description}`);
 };
-const warn = (text) => {
+
+export function warn(text) {
     console.log(`[${(time() / 1000).toFixed(3)}]: [WARNING]: ${text}`);
 };
-const error = (text) => {
+
+export function error(text) {
     console.log(text);
 };
-const remove = (array, index) => {
+
+export function remove(array, index) {
     if (index === array.length - 1) {
         return array.pop();
     }
@@ -182,8 +187,8 @@ const remove = (array, index) => {
     array[index] = array.pop();
     return o;
 };
-// convenience
-const forcePush = (object, property, ...items) => {
+
+export function forcePush(object, property, ...items) {
     if (Array.isArray(object[property])) {
         object[property].push(...items);
     } else {
@@ -191,41 +196,10 @@ const forcePush = (object, property, ...items) => {
     }
 };
 
-const isStringified = (str) => {
+export function isStringified(str) {
     try {
         return JSON.parse(str);
     } catch {
         return str;
     }
-};
-
-export {
-    addArticle,
-    getDistance,
-    getDistanceSquared,
-    getDirection,
-    clamp,
-    lerp,
-    listify,
-    angleDifference,
-    interpolateAngle,
-    averageArray,
-    sumArray,
-    signedSqrt,
-    getJackpot,
-    rounder,
-    loopSmooth,
-    // loopClamp,
-    // pointInArc,
-    // isInArc,
-    deepClone,
-    serverStartTime,
-    time,
-    log,
-    saveToLog,
-    warn,
-    error,
-    remove,
-    forcePush,
-    isStringified
 };

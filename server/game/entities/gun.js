@@ -12,6 +12,28 @@ import { PACKETS } from "#lib/fasttalk.js";
 import { DefinitionCombiner } from "#definitions/combined.js";
 import { Config } from "#config";
 
+function explode(e, gun, save) {
+    e.on("dead", () => {
+        const o = new Entity(e, gun.body);
+        o.accel = {
+            x: 3 * Math.cos(save.angle),
+            y: 3 * Math.sin(save.angle)
+        };
+        o.color = gun.body.master.master.color;
+        o.define("hitScanExplosion");
+        // Pass the gun attributes
+        o.define({
+            BODY: gun.interpret(gun.settings3),
+            SKILL: gun.getSkillRaw(),
+            SIZE: (gun.body.size * gun.width * gun.settings3.size) / 2,
+            LABEL: gun.master.label + (gun.label ? ` ${gun.label} ` : " ") + o.label
+        });
+        o.refreshBodyAttributes();
+        o.life();
+        o.source = gun.body;
+    });
+}
+
 export class Gun extends EventEmitter {
     constructor(body, info) {
         super();
@@ -139,6 +161,7 @@ export class Gun extends EventEmitter {
             this.recoilDir = 0;
         }
     }
+
     recoil() {
         if (this.motion || this.position) {
             // Simulate recoil
@@ -162,6 +185,7 @@ export class Gun extends EventEmitter {
             }
         }
     }
+
     setBulletType(type, clearChildren = false) {
         // Pre-flatten bullet types to save on doing the same define() sequence a million times
         this.bulletType = Array.isArray(type) ? type : [type];
@@ -193,6 +217,7 @@ export class Gun extends EventEmitter {
             child.kill();
         }
     }
+
     getSkillRaw() {
         if (this.bulletStats === "master") {
             return [
@@ -206,9 +231,11 @@ export class Gun extends EventEmitter {
         }
         return this.bulletStats.raw;
     }
+
     getLastShot() {
         return this.lastShot;
     }
+
     shoot() {
         // Find gun's current angle position and length
         const angle1 = this.direction + this.angle + this.body.facing;
@@ -228,6 +255,7 @@ export class Gun extends EventEmitter {
 
         this.fire(offsetFinalX, offsetFinalY, skill);
     }
+
     live() {
         this.recoil();
 
@@ -282,6 +310,7 @@ export class Gun extends EventEmitter {
             this.cycleTimer = this.maxCycleTimer;
         }
     }
+
     checkShootPermission() {
         const skill = this.bulletStats === "master" ? this.body.skill : this.bulletStats;
         const necroReload = this.calculator === "necro" ? skill.rld : 1;
@@ -300,6 +329,7 @@ export class Gun extends EventEmitter {
 
         return shootPermission;
     };
+
     destroyOldest() {
         let oldestChild;
         let oldestTime = Infinity;
@@ -314,6 +344,7 @@ export class Gun extends EventEmitter {
             oldestChild.kill();
         }
     }
+
     syncChildren() {
         if (this.syncsSkills) {
             const self = this;
@@ -326,6 +357,7 @@ export class Gun extends EventEmitter {
             });
         }
     }
+
     fire(gx, gy, sk) {
         // Recoil
         sk = this.bulletStats === "master" ? this.body.skill : this.bulletStats;
@@ -449,6 +481,7 @@ export class Gun extends EventEmitter {
             });
         }
     }
+
     bulletInitIndependent(o) {
         o.define(this.bulletType);
         o.define({
@@ -468,6 +501,7 @@ export class Gun extends EventEmitter {
         o.coreSize = o.SIZE;
         o.team = this.master.team;
     }
+
     bulletInit(o) {
         // Define it by its natural properties
         o.color.base = undefined;
@@ -512,6 +546,47 @@ export class Gun extends EventEmitter {
         this.onShootFunction();
         this.recoilDir = this.body.facing + this.angle;
     }
+
+    branch(branchInfo, s, save, target, amount, e, a, b = false, g = 0, z = amount) {
+        if (!b) {
+            branchInfo.branchAlt++;
+        }
+        const total = (z / 5) | 0 || 2;
+        const dir = (a ? Math.PI / 2 : -Math.PI / 2) + g;
+        for (let i = 0; i < total; i++) {
+            setTimeout(() => {
+                const ss = s * 1.5;
+                const x = e.x + ss * Math.cos(save.angle + dir) * i;
+                const y = e.y + ss * Math.sin(save.angle + dir) * i;
+                const o = new Entity({ x, y }, this.body);
+                o.facing = Math.atan2(target.y - y, target.x - x) + dir;
+                o.color = this.body.master.master.color;
+                o.define("hitScanBullet");
+                // Pass the gun attributes
+                o.define({
+                    BODY: this.interpret(this.settings3),
+                    SKILL: this.getSkillRaw(),
+                    SIZE: (this.body.size * this.width * this.settings2.size) / 2,
+                    LABEL:
+                        `${this.master.label +
+                        (this.label ? ` ${this.label}` : "")
+                        } ${o.label}`
+                });
+                o.refreshBodyAttributes();
+                o.life();
+                o.source = this.body;
+                if (i === total - 1) {
+                    if (branchInfo.branchLength < 3) {
+                        branchInfo.branchLength++;
+                        this.branch(branchInfo, s, save, target, amount, o, a, true, dir + g, total);
+                    } else {
+                        branchInfo.branchLength = 0;
+                    }
+                }
+            }, (500 / amount) * i);
+        }
+    }
+
     onShootHitscan() {
         if (this.body.master.health.amount < 0) {
             return;
@@ -527,74 +602,9 @@ export class Gun extends EventEmitter {
             y: save.y + this.body.master.control.target.y
         };
         const amount = (getDistance(target, save) / s) | 0;
-        const gun = this;
-        const explode = (e) => {
-            e.on("dead", () => {
-                const o = new Entity(e, gun.body);
-                o.accel = {
-                    x: 3 * Math.cos(save.angle),
-                    y: 3 * Math.sin(save.angle)
-                };
-                o.color = gun.body.master.master.color;
-                o.define("hitScanExplosion");
-                // Pass the gun attributes
-                o.define({
-                    BODY: gun.interpret(gun.settings3),
-                    SKILL: gun.getSkillRaw(),
-                    SIZE: (gun.body.size * gun.width * gun.settings3.size) / 2,
-                    LABEL: gun.master.label + (gun.label ? ` ${gun.label} ` : " ") + o.label
-                });
-                o.refreshBodyAttributes();
-                o.life();
-                o.source = gun.body;
-            });
-        };
-        let branchAlt = 0;
-        let branchLength = 0;
-        const branch = (e, a, b = false, g = 0, z = amount) => {
-            if (!b) {
-                branchAlt++;
-            }
-            const total = (z / 5) | 0 || 2;
-            const dir = (a ? Math.PI / 2 : -Math.PI / 2) + g;
-            for (let i = 0; i < total; i++) {
-                setTimeout(() => {
-                    const ss = s * 1.5;
-                    const x = e.x + ss * Math.cos(save.angle + dir) * i;
-                    const y = e.y + ss * Math.sin(save.angle + dir) * i;
-                    const o = new Entity(
-                        {
-                            x,
-                            y
-                        },
-                        this.body
-                    );
-                    o.facing = Math.atan2(target.y - y, target.x - x) + dir;
-                    o.color = this.body.master.master.color;
-                    o.define("hitScanBullet");
-                    // Pass the gun attributes
-                    o.define({
-                        BODY: this.interpret(this.settings3),
-                        SKILL: this.getSkillRaw(),
-                        SIZE: (this.body.size * this.width * this.settings2.size) / 2,
-                        LABEL:
-                            `${this.master.label +
-                            (this.label ? ` ${this.label}` : "")
-                            } ${o.label}`
-                    });
-                    o.refreshBodyAttributes();
-                    o.life();
-                    o.source = this.body;
-                    if (i === total - 1) {
-                        if (branchLength < 3) {
-                            branchLength++;
-                            branch(o, a, true, dir + g, total);
-                        } else {
-                            branchLength = 0;
-                        }
-                    }
-                }, (500 / amount) * i);
-            }
+        const branchInfo = {
+            branchAlt: 0,
+            branchLength: 0
         };
         const hitScanLevel = parseInt(this.onShoot.split("hitScan").pop());
         for (let i = 0; i < amount; i++) {
@@ -624,23 +634,24 @@ export class Gun extends EventEmitter {
                 switch (hitScanLevel) {
                     case 1:
                         if (i % 5 === 0) {
-                            branch(e, branchAlt % 2 === 0);
+                            this.branch(branchInfo, s, save, target, amount, e, branchInfo.branchAlt % 2 === 0);
                         }
                         break;
-                    case 2:// Superlaser
+                    case 2: // Superlaser
                         if (i === amount - 1) {
-                            explode(e);
+                            explode(e, this, save);
                         }
                         break;
-                    case 3:// Death Star
+                    case 3: // Death Star
                         if (i % 3 === 0) {
-                            explode(e);
+                            explode(e, this, save);
                         }
                         break;
                 }
             }, 10 * i);
         }
     }
+
     onShootFunction() {
         switch (this.onShoot) {
             case "hitScan":
@@ -651,6 +662,7 @@ export class Gun extends EventEmitter {
                 break;
         }
     }
+
     getTracking() {
         return {
             speed: gameManager.runSpeed * ((this.bulletStats == "master") ? this.body.skill.spd : this.bulletStats.spd) *
@@ -661,6 +673,7 @@ export class Gun extends EventEmitter {
                 this.bulletBodyStats.RANGE
         };
     }
+
     getPhotoInfo() {
         if (!this.photoInfo) {
             this.photoInfo = {};
@@ -683,6 +696,7 @@ export class Gun extends EventEmitter {
         p.layer = this.layer;
         return p;
     }
+
     interpret() {
         // Skip if unable to shoot or if we shouldn't care about body stats
         if (!this.canShoot) {

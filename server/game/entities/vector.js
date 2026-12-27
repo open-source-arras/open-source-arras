@@ -3,37 +3,46 @@ export class Vector {
         this.X = x;
         this.Y = y;
     }
+
     get x() {
         if (isNaN(this.X)) {
             this.X = 0;
         }
         return this.X;
     }
+
     get y() {
         if (isNaN(this.Y)) {
             this.Y = 0;
         }
         return this.Y;
     }
+
     set x(value) {
         this.X = value;
     }
+
     set y(value) {
         this.Y = value;
     }
+
     null() {
         this.X = 0;
         this.Y = 0;
     }
+
     isShorterThan(d) {
         return this.x * this.x + this.y * this.y <= d * d;
     }
+
     get lengthSquared() {
         return Math.pow(this.x, 2) + Math.pow(this.y, 2);
     }
+
     get length() {
         return Math.sqrt(Math.pow(this.x, 2) + Math.pow(this.y, 2));
     }
+
     get direction() {
         return Math.atan2(this.y, this.x);
     }

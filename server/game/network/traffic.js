@@ -6,6 +6,7 @@ export class Traffic {
         this.socket = socket;
         this.strikes = 0;
     }
+
     update() {
         if (
             time() - this.socket.status.lastHeartbeat >

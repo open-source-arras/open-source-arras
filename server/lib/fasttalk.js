@@ -92,7 +92,7 @@ export const PACKETS = {
     DAILY_TANK_AD_START: 0x30
 };
 
-export const encode = (message) => {
+export function encode(message) {
     const headers = [];
     const headerCodes = [];
     let contentSize = 0;

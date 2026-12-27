@@ -54,6 +54,7 @@ export class Prop {
         this.turrets = [];
         this.props = [];
     }
+
     define(def) {
         const set = ensureIsClass(def);
 
@@ -97,6 +98,7 @@ export class Prop {
             }
         }
     }
+
     camera() {
         if (!this.cameraInfo) {
             this.cameraInfo = { guns: null };

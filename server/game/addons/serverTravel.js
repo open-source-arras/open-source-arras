@@ -31,7 +31,7 @@ async function getServer(server) {
 }
 
 // Portal spawner class
-const Portal = class {
+class Portal {
     constructor(name, players, destination, ip, id = null) {
         this.name = name;
         this.players = players;
@@ -40,6 +40,7 @@ const Portal = class {
         this.id = id;
         this.body = null;
     }
+
     spawn(loc, color = "#FFFFFF", duration) {
         if (loc.data) {
             loc.data.has_portal = true;
@@ -58,6 +59,7 @@ const Portal = class {
         this.body.allowedOnMinimap = true;
         this.body.alwaysShowOnMinimap = true;
         this.body.minimapColor = "pureBlack";
+
         const updateInterval = setInterval(async () => {
             const data = await getServer({ ip: this.ip, id: this.id });
             if (data) {
@@ -68,6 +70,7 @@ const Portal = class {
                 this.body.name = data.name;
             }
         }, 5000);
+
         setTimeout(() => {
             clearInterval(updateInterval);
             this.body.destroy();
@@ -83,6 +86,7 @@ export class ServerTravelHandler {
         this.spawnChance = spawnChance;
         this.color = color;
     }
+
     async spawnRandom() {
         const spawnChance = Math.random() < 1 / this.spawnChance;
         if (spawnChance) {

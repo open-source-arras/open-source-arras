@@ -4,12 +4,15 @@ class MazeZone {
         this.offset = offset;
         this.length = length;
     }
+
     get width() {
         return this.array.length;
     }
+
     get height() {
         return this.array.length === 0 ? 0 : this.array[0].length;
     }
+
     normalize() {
         while (this.array.length > 0 && this.array[0].every((r) => !r)) {
             this.offset.x++;
@@ -37,6 +40,7 @@ class MazeZone {
         }
         return this;
     }
+
     blocks() {
         const blocks = [];
         for (let x = 0; x < this.width; x++) {
@@ -48,6 +52,7 @@ class MazeZone {
         }
         return blocks;
     }
+
     shaveSingles() {
         const { width, height } = this;
         if (this.length <= 3) {
@@ -88,6 +93,7 @@ class MazeZone {
         }
         return null;
     }
+
     takeBiggestSquare() {
         const { width, height } = this;
         let best = null;
@@ -129,6 +135,7 @@ class MazeZone {
         }
         return square;
     }
+
     shave() {
         this.normalize();
         const shave = this.shaveSingles();
@@ -138,6 +145,7 @@ class MazeZone {
         const biggestSquare = this.takeBiggestSquare();
         return [this.width && this.height ? this : null, [biggestSquare]];
     }
+
     intoSquares() {
         let current = this;
         const squares = [];
@@ -148,6 +156,7 @@ class MazeZone {
         }
         return squares;
     }
+
     toString(filled = "[]", unfilled = "--") {
         const map = Array(this.height).fill().map((_, i) => this.array.map((row) => row[i]));
         return [
@@ -164,6 +173,7 @@ export class MazeGenerator {
         this.staticRand = Math.random();
         this.clear();
     }
+
     clear(mapString) {
         if (mapString) {
             const map = mapString.trim().split("\n").map((r) => r.trim().split("").map((r) => r === "#" ? 1 : r === "@"));
@@ -176,6 +186,7 @@ export class MazeGenerator {
             this.height = 32;
         }
     }
+
     isClosed() {
         const cells = [].concat(
             ...this.maze.map((r, x) =>
@@ -200,6 +211,7 @@ export class MazeGenerator {
         }
         return cells.some((r) => !r[2]);
     }
+
     randomErosion(side = null, corner = null) { // null = no requirement, 0 = neither, 1 = only one, 2 = both, true = one or two
         for (let i = 0; i < 10000; i++) {
             const x = Math.floor(Math.random() * this.width);
@@ -247,15 +259,18 @@ export class MazeGenerator {
         }
         throw new Error(`Unable to find suitable erosion site; side = ${side}, corner = ${corner}`);
     }
+
     erode(side, corner) {
         const [x, y] = this.randomErosion(side, corner);
         this.maze[x][y] = false;
     }
+
     erodeSym2(side, corner) {
         const [x, y] = this.randomErosion(side, corner);
         this.maze[x][y] = false;
         this.maze[this.width - 1 - x][this.height - 1 - y] = false;
     }
+
     erodeSym4(side, corner) {
         if (this.width !== this.height) {
             throw new Error("Maze must be a square!");
@@ -274,6 +289,7 @@ export class MazeGenerator {
             this.maze[size - y][x] = false;
         }
     }
+
     erodeSym8(side, corner) {
         if (this.width !== this.height) {
             throw new Error("Maze must be a square!");
@@ -289,6 +305,7 @@ export class MazeGenerator {
         this.maze[size - x][size - y] = false;
         this.maze[size - y][size - x] = false;
     }
+
     runNormal() {
         this.clear(`
         --------------------------------
@@ -332,6 +349,7 @@ export class MazeGenerator {
             this.erode(2, 2);
         }
     }
+
     runNormal2() {
         this.clear(`
         --------------------------------
@@ -378,6 +396,7 @@ export class MazeGenerator {
             this.erode(2, 2);
         }
     }
+
     run2Teams() {
         this.clear(`
         --------------------------------
@@ -442,6 +461,7 @@ export class MazeGenerator {
             this.erodeSym2(0, 0);
         }
     }
+
     run4Teams() {
         this.clear(`
         --------------------------------
@@ -506,6 +526,7 @@ export class MazeGenerator {
             this.erodeSym4(0, 0);
         }
     }
+
     run8Teams() {
         this.clear(`
         --------------------------------
@@ -570,6 +591,7 @@ export class MazeGenerator {
             this.erodeSym4(0, 0);
         }
     }
+
     run8TeamsLabyrinth() {
         this.clear(`
         --------------------------------------------------------------------------------------------------------------------------------
@@ -730,6 +752,7 @@ export class MazeGenerator {
             this.erodeSym4(0, 0);
         }
     }
+
     runBunker() {
         this.clear(`
         --------------------------------
@@ -786,6 +809,7 @@ export class MazeGenerator {
             this.erode(0, 0);
         }
     }
+
     runBooster() {
         this.clear(`
           ---------------------------------------------------
@@ -854,6 +878,7 @@ export class MazeGenerator {
             this.erode(0, 0);
         }
     }
+
     runTrenches() {
         this.clear(`
         ------------------------------
@@ -883,6 +908,7 @@ export class MazeGenerator {
             this.erode(null, null);
         }
     }
+
     runLine() {
         this.clear(`
         ----------------------
@@ -917,6 +943,7 @@ export class MazeGenerator {
         -------#######--------
       `);
     }
+
     runEye() {
         this.clear(`
           ------------------------------
@@ -948,6 +975,7 @@ export class MazeGenerator {
             this.erode(null, null);
         }
     }
+
     runAcropolis() {
         this.clear(`
           -----------------------------------
@@ -997,6 +1025,7 @@ export class MazeGenerator {
             this.erode(2, 2);
         }
     }
+
     runYinYang() {
         this.clear(`
           --------------------------------
@@ -1043,6 +1072,7 @@ export class MazeGenerator {
             this.erodeSym2(1, 2);
         }
     }
+
     runBlitz() {
         this.clear(`
           --------------------------------
@@ -1082,6 +1112,7 @@ export class MazeGenerator {
             this.erode(null, null);
         }
     }
+
     runCitadel() {
         this.clear(`
           --------------------------
@@ -1115,6 +1146,7 @@ export class MazeGenerator {
             this.erode(null, null);
         }
     }
+
     runSiegeOld() {
         this.clear(`
         --------------------------------
@@ -1154,6 +1186,7 @@ export class MazeGenerator {
             this.erode(null, null);
         }
     }
+
     runFortress() {
         this.clear(`
         ----------------------------
@@ -1189,6 +1222,7 @@ export class MazeGenerator {
             this.erode(null, null);
         }
     }
+
     runMothership() {
         this.clear(`
         ----------------------------------
@@ -1230,6 +1264,7 @@ export class MazeGenerator {
             this.erode(null, null);
         }
     }
+
     runTrial() {
         try {
             switch (this.type) {
@@ -1304,6 +1339,7 @@ export class MazeGenerator {
         }
         return new MazeZone(this.maze);
     }
+
     placeMinimal() {
         let bestSquares = null;
 

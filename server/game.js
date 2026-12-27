@@ -23,7 +23,7 @@ import { Room } from "#server/room.js";
 import { onServerLoaded } from "#server/onServerLoaded.js";
 
 // Gamemode names
-const getName = (name, data) => {
+function getName(name, data) {
     const nameMap = { // commented-out gamemodes haven't been implemented yet
         // FFA
         ffa: "FFA",
@@ -179,6 +179,7 @@ export class GameServer {
 
         this.startServer();
     }
+
     getInfo(includeGameManager = false) {
         return {
             ip: this.host,
@@ -195,6 +196,7 @@ export class GameServer {
             gameManager: includeGameManager ? this : false
         };
     }
+
     startWebServer(socketManager) {
         this.wsServer = new WebSocketServer({ noServer: true, perMessageDeflate: Config.per_message_deflate });
         this.httpServer = http.createServer((req, res) => {
@@ -238,6 +240,7 @@ export class GameServer {
             });
         });
     }
+
     startServer() {
         if (this.standalone) {
             this.startWebServer(this.socketManager);
@@ -266,6 +269,7 @@ export class GameServer {
         this.parentPort.postMessage([false, this.getInfo()]);
         this.parentPort.postMessage(["doneLoading"]);
     }
+
     async start(softStart = false) {
         this.startedAt = Date.now();
         if (this.nodeClient) {
@@ -341,9 +345,11 @@ export class GameServer {
 
         this.gameHandler.run();
     }
+
     defineRoom() {
         this.room = new Room(this.importRoom, this.roomSpeed);
     }
+
     async setRoom() {
         for (const filename of Config.room_setup) {
             const { default: roomData } = await import(`./game/gamemodes/rooms/${filename}.js`);
@@ -364,6 +370,7 @@ export class GameServer {
 
         this.defineRoom();
     }
+
     roomLoop() {
         for (const entity of entities.values()) {
             const tile = this.room.getAt(entity);
@@ -385,6 +392,7 @@ export class GameServer {
             this.socketManager.broadcastRoom();
         }
     }
+
     closeArena() {
         if (this.arenaClosed) {
             return;
@@ -438,11 +446,13 @@ export class GameServer {
         const loop = setInterval(() => {
             ticks++;
             if (ticks >= 50) {
-                clearInterval(loop), this.close(spawnTimeout);
+                clearInterval(loop);
+                this.close(spawnTimeout);
                 return;
             }
             if (this.socketManager.clients.length === 0) {
-                clearInterval(loop), this.close(spawnTimeout);
+                clearInterval(loop);
+                this.close(spawnTimeout);
                 return;
             }
 
@@ -464,6 +474,7 @@ export class GameServer {
             }
         }, 1000);
     }
+
     updateBounds(width, height) {
         if (gameManager.room.frozenSize) {
             return;
@@ -475,6 +486,7 @@ export class GameServer {
         this.room.height = heightSize;
         this.socketManager.broadcastRoom();
     }
+
     close(spawnTimeout) {
         log("Ending Game instance");
         if (spawnTimeout) {
@@ -510,10 +522,12 @@ export class GameServer {
             }, 1000);
         }, 1000);
     }
+
     onEnd() {
         log("Game instance is now over. Soft restarting the server.");
         this.start(true);
     }
+
     reloadDefinitions() {
         this.definitionsCombiner.loadDefinitions(false, false);
     }

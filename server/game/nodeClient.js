@@ -55,12 +55,15 @@ export class NodeClient {
         this.lastCloseCode = null;
         this.banCount = -1;
     }
+
     log(message) {
         console.log(`[control] ${message}`);
     }
+
     warn(message) {
         console.warn(`[control] ${message}`);
     }
+
     controlUrl() {
         // Exported env wins, then server/config.js, then loopback default.
         const url = process.env.CONTROL_URL || (Config.control || {}).url || "ws://127.0.0.1:4000/control";
@@ -76,6 +79,7 @@ export class NodeClient {
         } catch { /* keep the url as is, connect will fail loudly */ }
         return url;
     }
+
     nodeKey() {
         const key = process.env.CONTROL_NODE_KEY || (Config.control || {}).nodeKey;
         if (key && key !== "insert_control_node_key_here") {
@@ -89,6 +93,7 @@ export class NodeClient {
         } catch { /* control has not generated keys yet, retry on reconnect */ }
         return null;
     }
+
     later(ms, fn) {
         const timer = setTimeout(() => {
             this.timers = this.timers.filter((t) => t !== timer);
@@ -99,6 +104,7 @@ export class NodeClient {
         this.timers.push(timer);
         return timer;
     }
+
     connect() {
         if (this.closed) {
             return;
@@ -128,6 +134,7 @@ export class NodeClient {
             /* close follows on its own */
         });
     }
+
     onOpen(key) {
         this.attempt = 0;
         this.ws.send(JSON.stringify({
@@ -158,6 +165,7 @@ export class NodeClient {
             }
         }));
     }
+
     onClose(code) {
         if (this.closed) {
             return;
@@ -181,6 +189,7 @@ export class NodeClient {
         this.attempt++;
         this.later(wait, () => this.connect());
     }
+
     close() {
         this.closed = true;
         for (const timer of this.timers) {
@@ -201,6 +210,7 @@ export class NodeClient {
             this.ws = null;
         }
     }
+
     send(type, data, id = null) {
         if (!this.ws || this.ws.readyState !== 1) {
             return false;
@@ -218,6 +228,7 @@ export class NodeClient {
             return false;
         }
     }
+
     // Request a correlated reply (resolveKeyResult, authCodeResult).
     request(type, data, timeoutMs = KEY_TIMEOUT_MS) {
         return new Promise((resolve, reject) => {
@@ -234,6 +245,7 @@ export class NodeClient {
             }
         });
     }
+
     resolveKey(secret) {
         const cached = this.resolveCache.get(secret);
         if (cached && Date.now() - cached.ts < (cached.identity ? 300_000 : 30_000)) {
@@ -254,36 +266,42 @@ export class NodeClient {
             () => null
         );
     }
+
     // Player identities are cached per server for the arena's lifetime.
     // Server start and arena close drop them so the next join re-reads
     // control, which is how a panel edit lands after $restart.
     refreshPerms() {
         this.resolveCache.clear();
     }
+
     authCode(code) {
         return this.request("authCode", { code }, 10_000).then(
             (data) => data || { ok: false, error: "bad_response" },
             () => ({ ok: false, error: "offline" })
         );
     }
+
     saveScore(data) {
         return this.request("saveScore", data, 10_000).then(
             (result) => result || { ok: false, error: "bad_response" },
             () => ({ ok: false, error: "offline" })
         );
     }
+
     createTravel(destNodeId, record) {
         return this.request("createTravel", { destNodeId, record }).then(
             (result) => result || { ok: false, error: "bad_response" },
             () => ({ ok: false, error: "offline" })
         );
     }
+
     redeemTravel(token) {
         return this.request("redeemTravel", { token }).then(
             (result) => result || { ok: false, error: "bad_response" },
             () => ({ ok: false, error: "offline" })
         );
     }
+
     revokeSecret(secret) {
         this.resolveCache.delete(secret);
         return this.request("revokeSecret", { secret }).then(
@@ -291,6 +309,7 @@ export class NodeClient {
             () => ({ ok: false, error: "offline" })
         );
     }
+
     onFrame(raw) {
         let frame;
         try {
@@ -352,6 +371,7 @@ export class NodeClient {
             case "error": break;
         }
     }
+
     heartbeat() {
         if (!this.connected) {
             return;
@@ -366,6 +386,7 @@ export class NodeClient {
         });
         this.send("event", { name: "playerBatch", players: this.roster() });
     }
+
     playerInfo(socket) {
         const body = socket.player && socket.player.body;
         if (!body) {
@@ -381,6 +402,7 @@ export class NodeClient {
             ip: socket.ip || null
         };
     }
+
     roster() {
         const rows = [];
         for (const socket of this.gameManager.socketManager.clients) {
@@ -391,6 +413,7 @@ export class NodeClient {
         }
         return rows;
     }
+
     playerJoin(socket) {
         if (!this.connected) {
             return;
@@ -400,12 +423,14 @@ export class NodeClient {
             this.send("event", { name: "playerJoin", player });
         }
     }
+
     playerLeave(playerId) {
         if (!this.connected) {
             return;
         }
         this.send("event", { name: "playerLeave", playerId });
     }
+
     setBanlist(entries) {
         const now = Date.now();
         this.bans = (entries || [])
@@ -428,6 +453,7 @@ export class NodeClient {
             } catch { /* skip malformed entries */ }
         }
     }
+
     // Temporary bans live only on this node: set by player.tempBan, never
     // synced, never pushed. The shared banlist owns permanent bans and must
     // never wipe these, so they ride a separate list.
@@ -442,9 +468,11 @@ export class NodeClient {
         this.tempBans = this.tempBans.filter((ban) => ban.expiresAt > Date.now() && ban.ip !== ip);
         this.tempBans.push({ ip, reason: reason || "", expiresAt, banId: banId || null });
     }
+
     clearTempBans() {
         this.tempBans = [];
     }
+
     removeTempBan(banId) {
         if (!this.tempBans) {
             return 0;
@@ -453,6 +481,7 @@ export class NodeClient {
         this.tempBans = this.tempBans.filter((ban) => ban.banId !== banId);
         return before - this.tempBans.length;
     }
+
     checkBan(ip) {
         ip = normalizeIp(ip);
         if (!ip) {
@@ -488,6 +517,7 @@ export class NodeClient {
             }
         }) || null;
     }
+
     async onCommand(frame) {
         const data = frame.data || {};
         // Record-first: a retried id is never executed twice.

@@ -6,26 +6,32 @@ class Logger {
         this.trackingStart = performance.now();
         this.tallyCount = 0;
     }
+
     set() {
         this.trackingStart = performance.now();
     }
+
     mark() {
         this.logTimes.push(performance.now() - this.trackingStart);
     }
+
     record() {
         const average = averageArray(this.logTimes);
         const sum = sumArray(this.logTimes);
         this.logTimes = [];
         return { sum: sum, average: average };
     }
+
     sum() {
         const sum = sumArray(this.logTimes);
         this.logTimes = [];
         return sum;
     }
+
     tally() {
         this.tallyCount++;
     }
+
     getTallyCount() {
         const tally = this.tallyCount;
         this.tallyCount = 0;

@@ -3,7 +3,7 @@ import { Config } from "#config";
 
 const playableTanks = [];
 
-const findUpgrades = (type) => {
+function findUpgrades(type) {
     if (playableTanks.includes(type) || Array.isArray(type)) {
         return;
     }
@@ -15,15 +15,13 @@ const findUpgrades = (type) => {
 
     playableTanks.push(definition);
     for (let i = 0; i <= (Config.level_cap / Config.tier_multiplier); i++) {
-        if (definition[`UPGRADES_TIER_${i}`]) {
-            definition[`UPGRADES_TIER_${i}`].forEach((type) => findUpgrades(type));
-        }
+        definition[`UPGRADES_TIER_${i}`]?.forEach(findUpgrades);
     }
 };
 
 findUpgrades(Config.spawn_class);
 
-const findTurrets = (type) => {
+function findTurrets(type) {
     const def = ensureIsClass(type);
 
     if (def.TURRETS) {

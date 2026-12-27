@@ -146,6 +146,7 @@ class MockupEntityProp {
         this.turrets = [];
         this.props = [];
     }
+
     define(def) {
         const set = ensureIsClass(def);
 
@@ -225,6 +226,7 @@ export class MockupEntity {
         // Call the set function to make everything set up.
         this.set("genericEntity");
     }
+
     set(vclass) {
         if (!Array.isArray(vclass)) {
             vclass = [vclass];
@@ -491,6 +493,7 @@ export class MockupEntity {
             }
         }
     }
+
     bindToMaster(position, bond) {
         this.bond = bond;
         this.source = bond;

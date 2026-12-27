@@ -339,6 +339,7 @@ class io_turretWithMotion extends IO {
     constructor(b) {
         super(b);
     }
+
     think() {
         return {
             target: this.body.master.velocity,

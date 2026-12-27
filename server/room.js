@@ -7,15 +7,19 @@ class RoomCenter {
     constructor(room) {
         this.room = room;
     }
+
     get x() {
         return this.room.xgrid * Config.map_tile_width / 2 - this.room.width / 2;
     }
+
     set x(v) {
         Config.map_tile_width = v * 2 / this.room.xgrid - this.room.width / 2;
     }
+
     get y() {
         return this.room.ygrid * Config.map_tile_height / 2 - this.room.height / 2;
     }
+
     set y(v) {
         Config.map_tile_height = v * 2 / this.room.ygrid - this.room.height / 2;
     }
@@ -28,6 +32,7 @@ class WallGrid {
         this.width = Config.sandbox ? 600 : 900;
         this.height = Config.sandbox ? 600 : 900;
     }
+
     getGrid(location) {
         const x = Math.floor((location.x + this.width / 2) * this.xgrid / this.width);
         const y = Math.floor((location.y + this.height / 2) * this.ygrid / this.height);
@@ -67,36 +72,46 @@ export class Room {
             }
         };
     };
+
     get tileWidth() {
         return Config.map_tile_width;
     }
+
     set tileWidth(value) {
         Config.map_tile_width = value;
     }
+
     get tileHeight() {
         return Config.map_tile_height;
     }
+
     set tileHeight(value) {
         Config.map_tile_height = value;
     }
+
     get width() {
         return this.xgrid * Config.map_tile_width;
     }
+
     set width(value) {
         Config.map_tile_width = value / this.xgrid;
     }
+
     get height() {
         return this.ygrid * Config.map_tile_height;
     }
+
     set height(value) {
         Config.map_tile_height = value / this.ygrid;
     }
+
     isInRoom(location) {
         return location.x >= -this.width / 2 &&
             location.x <= this.width / 2 &&
             location.y >= -this.height / 2 &&
             location.y <= this.height / 2;
     };
+
     near(position, radius) {
         const point = pointInUnitCircle();
         return {
@@ -104,12 +119,14 @@ export class Room {
             y: Math.round(position.y + radius * point.y)
         };
     };
+
     random() {
         return {
             x: irandom(this.width) - this.width / 2,
             y: irandom(this.height) - this.height / 2
         };
     };
+
     getAt(location) {
         try {
             if (!this.isInRoom(location)) {
@@ -122,6 +139,7 @@ export class Room {
             return undefined;
         }
     };
+
     isAt(location) {
         if (!this.isInRoom(location)) {
             return false;

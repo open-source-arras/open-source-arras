@@ -31,6 +31,7 @@ export class TileEntity {
         this.data = structuredClone(tile.data);
         tile.init(this, gameManager.room);
     }
+
     randomInside() {
         return {
             x: gameManager.room.tileWidth * (this.gridLoc.x + Math.random()) - gameManager.room.width / 2,

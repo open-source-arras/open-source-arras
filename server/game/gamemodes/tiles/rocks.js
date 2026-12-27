@@ -4,7 +4,7 @@ import { Entity } from "#entities/entity.js";
 import { dirtyCheck } from "#entities/subFunctions.js";
 import { Config } from "#config";
 
-const placeRoids = (defs, tile) => {
+function placeRoids(defs, tile) {
     for (let [def, amount] of defs) {
         def = ensureIsClass(def);
         const checkRadius = 10 + def.SIZE;

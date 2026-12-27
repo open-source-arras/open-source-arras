@@ -60,6 +60,7 @@ export class Editor {
     constructor(gameServer) {
         this.gameServer = gameServer;
     }
+
     connect(ws, req) {
         const queryIndex = req.url.indexOf("?");
         const token = queryIndex >= 0 ? req.url.slice(queryIndex + 1) : "";
@@ -97,6 +98,7 @@ export class Editor {
             }
         }, () => ws.close());
     }
+
     async incoming(ws, message) {
         let request;
         try {

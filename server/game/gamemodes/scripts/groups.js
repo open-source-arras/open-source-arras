@@ -20,6 +20,7 @@ class Group {
         this.teamID = getID();
         activeGroups.push(this);
     }
+
     setPrivate() {
         if (this.private) {
             this.private = false;
@@ -27,6 +28,7 @@ class Group {
             this.private = Math.random().toString().replace("0.", "");
         }
     }
+
     addMember(socket) {
         if (this.members.length === this.size) {
             return false;
@@ -36,18 +38,21 @@ class Group {
         socket.group = this;
         return true;
     }
+
     removeMember(socket) {
         this.members = this.members.filter((entry) => entry !== socket);
         if (this.members.length === 0) {
             this.delete();
         }
     }
+
     delete() {
         for (let i = 0; i < this.members.length; i++) {
             this.removeMember(this.members[i]);
         }
         activeGroups = activeGroups.filter((entry) => entry !== this);
     }
+
     getSpawn() {
         const validMembers = this.members.map((entry) => entry).filter((a) => Boolean(a.player)).filter((b) => Boolean(b.player.body));
         if (!validMembers.length) {

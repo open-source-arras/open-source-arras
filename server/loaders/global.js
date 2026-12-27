@@ -72,6 +72,7 @@ export const TEAM_CYAN = -8;
 export const TEAM_DREADNOUGHTS = -10;
 export const TEAM_ROOM = -100;
 export const TEAM_ENEMIES = -101;
+
 export function getSpawnableArea(team, gameManager) {
     if ("undefined" == typeof gameManager) {
         console.error("No game manager detected! Please check your code.");
@@ -90,6 +91,7 @@ export function getSpawnableArea(team, gameManager) {
     } while (attempts-- && dirtyCheck(loc, 0));
     return loc;
 };
+
 export const teamNames = new Map([
     [TEAM_BLUE, "BLUE"],
     [TEAM_GREEN, "GREEN"],
@@ -101,6 +103,7 @@ export const teamNames = new Map([
     [TEAM_CYAN, "CYAN"],
     [TEAM_DREADNOUGHTS, "DREADNOUGHT"]
 ]);
+
 export const teamColors = new Map([
     [TEAM_BLUE, "blue"],
     [TEAM_GREEN, "green"],
@@ -112,7 +115,11 @@ export const teamColors = new Map([
     [TEAM_CYAN, "cyan"],
     [TEAM_DREADNOUGHTS, "aqua"]
 ]);
-export const getTeamName = (team) => teamNames.get(team) ?? "NEUTRAL";
+
+export function getTeamName(team) {
+    return teamNames.get(team) ?? "NEUTRAL";
+}
+
 export function getTeamColor(team, fixMode = false) {
     let color = teamColors.get(team) ?? "yellow";
     if (fixMode) {
@@ -121,7 +128,10 @@ export function getTeamColor(team, fixMode = false) {
     return color;
 };
 
-export const isPlayerTeam = (team) => team < 0 || team > -11;
+export function isPlayerTeam(team) {
+    return team < 0 || team > -11;
+}
+
 export function setPermissionLevel(socket, level) {
     if (!socket || !socket.status) {
         return;
@@ -142,15 +152,14 @@ export function permissionLevelValue(level) {
 };
 
 export function getWeakestTeam() {
-    let teamCounts = {};
+    let teamCounts = new Map();
     for (let i = -Config.teams; i < 0; i++) {
         if (defeatedTeams.includes(i)) {
             continue;
         }
-        teamCounts[i] = 0;
+        teamCounts.set(i, 0);
     }
 
-    // Tell us how many players and bots there are.
     for (const o of entities.values()) {
         if (
             (o.isBot || o.isPlayer) &&
@@ -159,51 +168,54 @@ export function getWeakestTeam() {
             isPlayerTeam(o.team)
         ) {
             if (!(o.team in teamCounts)) {
-                teamCounts[o.team] = 0;
+                teamCounts.set(o.team, 0);
             }
-            teamCounts[o.team]++;
+
+            teamCounts.set(o.team, teamCounts.get(o.team) + 1);
         }
     }
 
-    // Convert the `teamCounts` into an array and at the same time calculate with the team_weights.
-    teamCounts = Object.entries(teamCounts).map(([teamId, amount]) => {
-        const weight =
-            teamId in Config.team_weights ? Config.team_weights[teamId] : 1;
+    teamCounts = teamCounts.entries().map(([teamId, amount]) => {
+        let weight = 1;
+        if (teamId in Config.team_weights) {
+            weight = Config.team_weights[teamId];
+        }
         return [teamId, amount / weight];
     });
 
-    // Filter the strongest team out and leave the weakest team or teams that has the same player/bots amount in the array.
     const lowestTeamCount = Math.min(...teamCounts.map((x) => x[1]));
-    let entries = teamCounts.filter((a) => a[1] == lowestTeamCount);
+    teamCounts = teamCounts.filter((a) => a[1] == lowestTeamCount);
 
     // If there are no entites that are in teams list, spawn on the blue team first.
     let checkIfEmpty = 0;
-    for (const team of entries) {
+    for (const team of teamCounts) {
         if (team[1] === 0) {
             checkIfEmpty++;
         }
         if (checkIfEmpty === teamCounts.length) {
-            for (const team of entries) {
+            for (const team of teamCounts) {
                 if (team[0] == "-1") {
-                    entries = [team];
+                    teamCounts = [team];
                 }
             }
         }
     }
-    return parseInt(
-        !entries.length
-            ? -Math.ceil(Math.random() * Config.teams)
-            : choose(entries)[0]
-    );
+
+    return choose(teamCounts)[0];
 };
 
-export const getRandomTeam = () => -Math.floor(Math.random() * 3000) + 1;
+export function getRandomTeam() {
+    return -Math.floor(Math.random() * 3000) + 1;
+}
+
 export const definitionIndexMap = new Map();
 export const definitionMap = new Map();
+
 export function clearDefinitions() {
     definitionMap.clear();
     definitionIndexMap.clear();
 }
+
 export function ensureIsClass(str) {
     if ("object" == typeof str) {
         return str;
@@ -230,7 +242,11 @@ export function ensureIsClass(str) {
 
 let tickIndex = 0;
 const tickEvents = new EventEmitter();
-export const syncedDelaysLoop = () => tickEvents.emit(tickIndex++);
+
+export function syncedDelaysLoop() {
+    tickEvents.emit(tickIndex++);
+}
+
 export function setSyncedTimeout(callback, ticks = 0, ...args) {
     const fireWhen = tickIndex + Math.round(ticks);
     tickEvents.once(fireWhen, () => {
@@ -265,6 +281,7 @@ export function bringToLife(my) {
         my.settings.independent || my.source == null || my.source === my
             ? {}
             : my.source.control;
+
     const b = {
         target: remapTarget(faucet, my.source, my),
         goal: undefined,
@@ -781,7 +798,8 @@ export function checkIfInView(boolean, addToNearby, clients, my) {
 
         if (boolean) {
             if (!socket.nearby.includes(my) && addToNearby) {
-                ((my.onRender = true), socket.nearby.push(my));
+                my.onRender = true;
+                socket.nearby.push(my);
             }
         } else {
             my.onRender = false;

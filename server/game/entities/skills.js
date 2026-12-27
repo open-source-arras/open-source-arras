@@ -15,20 +15,21 @@ const skcnv = {
 
 const curvePoints = [];
 
-const curve = (x) => {
+function curve(x) {
     const index = x * Config.skill_cap;
     if (!curvePoints[index]) {
         curvePoints[index] = Math.log(4 * (index / Config.skill_cap) + 1) / 1.6;
     }
     return curvePoints[index];
-};
+}
+
 function apply(f, x) {
     return x < 0 ? 1 / (1 - x * f) : f * x + 1;
 }
 
 export class Skill {
     constructor(initial = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) {
-    // Just skill stuff.
+        // Just skill stuff.
         this.raw = initial;
         this.caps = [];
         this.setCaps(Array(10).fill(Config.skill_cap));
@@ -62,6 +63,7 @@ export class Skill {
         this.reset();
         this.set(skill);
     }
+
     reset(resetLSPF = true) {
         this.points = 0;
         this.score = 0;
@@ -74,6 +76,7 @@ export class Skill {
         this.set([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
         this.maintain();
     }
+
     update() {
         for (let i = 0; i < 10; i++) {
             if (this.raw[i] > this.caps[i]) {
@@ -100,6 +103,7 @@ export class Skill {
         this.rgn = apply(25, attrib[skcnv.rgn]);
         this.brst = 0.3 * (0.5 * attrib[skcnv.atk] + 0.5 * attrib[skcnv.hlt] + attrib[skcnv.rgn]);
     }
+
     set(thing) {
         this.raw[0] = thing[0];
         this.raw[1] = thing[1];
@@ -113,6 +117,7 @@ export class Skill {
         this.raw[9] = thing[9];
         this.update();
     }
+
     setCaps(thing) {
         this.caps[0] = thing[0];
         this.caps[1] = thing[1];
@@ -126,6 +131,7 @@ export class Skill {
         this.caps[9] = thing[9];
         this.update();
     }
+
     maintain() {
         if (this.score - this.deduction < this.levelScore) {
             return false;
@@ -138,24 +144,30 @@ export class Skill {
         this.update();
         return true;
     }
+
     get scoreForLevel() {
         return Math.ceil(Math.pow(this.level, 3) * 0.3083);
     }
+
     get levelScore() {
         return this.levelUpScore - this.deduction;
     }
+
     get progress() {
         return this.levelScore ? (this.score - this.deduction) / this.levelScore : 0;
     }
+
     get levelPoints() {
         return this.LSPF ? this.LSPF(this.level) : Config.defineLevelSkillPoints(this.level);
     }
+
     cap(skill, real = false) {
         if (!real && this.level < Config.skill_cap_soft) {
             return Math.round(this.caps[skcnv[skill]] * Config.soft_max_skill);
         }
         return this.caps[skcnv[skill]];
     }
+
     upgrade(stat) {
         if (this.points && this.amount(stat) < this.cap(stat)) {
             this.change(stat, 1);
@@ -164,12 +176,15 @@ export class Skill {
         }
         return false;
     }
+
     title(stat) {
         return this.name[skcnv[stat]];
     }
+
     amount(skill) {
         return this.raw[skcnv[skill]];
     }
+
     change(skill, levels) {
         this.raw[skcnv[skill]] += levels;
         this.update();

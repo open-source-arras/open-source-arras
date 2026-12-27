@@ -19,13 +19,14 @@ export const outBorder = new Tile({
     }
 });
 
-const addTileToBossSpawnTile = (tile, room) => {
+function addTileToBossSpawnTile(tile, room) {
     if (!room.spawnable["bossSpawnTile"]) {
         room.spawnable["bossSpawnTile"] = [];
     }
     room.spawnable["bossSpawnTile"].push(tile);
 };
-const bossTick = (tile, pushTo, allow) => {
+
+function bossTick(tile, pushTo, allow) {
     for (let i = 0; i < tile.entities.length; i++) {
         const entity = tile.entities[i];
         if (!entity.isBoss &&
@@ -58,6 +59,7 @@ export const bossSpawn = new Tile({
     },
     TICK: (tile) => bossTick(tile, "right", "blitz")
 });
+
 export const bossSpawnVoid = new Tile({
     COLOR: "white",
     NAME: "Boss Spawn",

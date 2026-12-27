@@ -23,6 +23,7 @@ export class SkillContainer {
             this.vars.push(new Floppy(), new Floppy(), new Floppy());
         }
     }
+
     update() {
         let needsupdate = false;
         let i = 0;
@@ -53,6 +54,7 @@ export class SkillContainer {
             }
         }
     }
+
     /* The reason these are separate is that if we
      * can only update when the body exists, we might have
      * a situation where we update, and it's non-trivial

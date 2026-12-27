@@ -21,9 +21,11 @@ export class Gui {
         this.visibleName = new Floppy();
         this.dailyTank = new Floppy();
     }
+
     update() {
         this.socketManager.update(this);
     }
+
     publish() {
         this.socketManager.publish(this);
     }

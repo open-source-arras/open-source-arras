@@ -5,6 +5,7 @@ export class Floppy {
         this.flagged = true;
         this.value = value;
     }
+
     update(newValue, force = false) {
         let shouldUpdate = force;
         if (this.value == null) {
@@ -48,6 +49,7 @@ export class Floppy {
         }
         return shouldUpdate;
     }
+
     publish() {
         if (this.flagged && this.value != null) {
             this.flagged = false;
