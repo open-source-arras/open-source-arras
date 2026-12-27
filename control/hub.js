@@ -464,7 +464,7 @@ function createHub(deps) {
 
     function pruneLastResults() {
         for (let [key, entry] of lastResults) {
-            if (now() - entry.ts > 5 * 60_000) lastResults.delete(key);
+            if (now() - entry.ts > 300_000) lastResults.delete(key);
         }
         if (lastResults.size > 100) {
             let oldest = [...lastResults.keys()].slice(0, lastResults.size - 100);

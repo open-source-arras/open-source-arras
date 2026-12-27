@@ -242,7 +242,7 @@ class NodeClient {
 
     resolveKey(secret) {
         let cached = this.resolveCache.get(secret);
-        if (cached && Date.now() - cached.ts < (cached.identity ? 5 * 60_000 : 30_000)) {
+        if (cached && Date.now() - cached.ts < (cached.identity ? 300_000 : 30_000)) {
             return Promise.resolve(cached.identity);
         }
         return this.request("resolveKey", { secret }).then(

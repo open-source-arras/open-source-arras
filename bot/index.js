@@ -13,7 +13,7 @@ let { ControlClient } = require("./control.js");
 let { openSaves, openSeen } = require("./store.js");
 let { handleCommand } = require("./commands.js");
 
-const PAGER_TTL = 5 * 60_000;
+const PAGER_TTL = 300_000;
 
 let config = checkConfig(loadConfig());
 let bootTime = Date.now();
