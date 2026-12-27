@@ -22,8 +22,8 @@ function devKeysFile() {
 }
 
 function backoff(attempt) {
-    const wait = Math.min(1000 * 2 ** attempt, 30_000);
-    return wait / 2 + Math.random() * (wait / 2);
+    const wait = Math.min(500 * 2 ** attempt, 15_000);
+    return wait + Math.random() * wait;
 }
 
 // Node's BlockList rejects IPv4-mapped IPv6 outright, and localhost players
