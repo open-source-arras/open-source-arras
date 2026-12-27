@@ -122,6 +122,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             global.servers = json;
             global.loadServerSelector(json); // The code is at ./serverSelectorHandler.js
         }).catch(error => {
+            document.getElementById("serverSelector").innerHTML = "";
+            document.getElementById("serverSelectorError").style.display = "block";
             console.error(error);
         })
 

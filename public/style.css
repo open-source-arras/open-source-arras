@@ -145,7 +145,7 @@ body.mobile .serverSelector {
 .serverSelector tr td:first-child, .serverSelector tr td:last-child {
   white-space: nowrap;
 }
-.serverSelectorError {
+#serverSelectorError {
   color: #f00;
   line-height: 16px;
 }
