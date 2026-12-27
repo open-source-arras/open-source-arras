@@ -6362,7 +6362,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const TAB_Y = PANEL_Y - TAB_HEIGHT;
         const TAB_WIDTH = Math.max(1, (PANEL_WIDTH - TAB_LEFT - (visibleTabs.length - 1) * TAB_GAP) / Math.max(1, visibleTabs.length));
 
-        drawText("ingame options is not finished, expect missing features and bugs lol", PANEL_X + PANEL_WIDTH / 2, PANEL_Y - 57, 9.5, color.guiwhite, "center");
+        drawText("ingame options is still not finished but we're getting there", PANEL_X + PANEL_WIDTH / 2, PANEL_Y - 57, 9.5, color.guiwhite, "center");
         global.optionsMenu_Anim.tabClickables.hide();
         global.clickables.optionsMenu.toggleBoxes.hide();
         global.clickables.optionsMenu.HoverBoxes.hide();
