@@ -2,10 +2,12 @@
 import { isIP, BlockList } from "net";
 import { newId } from "./protocol.js";
 
-export function createBans(store, options = {}) {
-    const now = options.now || (() => Date.now());
-
-    function validIp(ip) {
+export class Bans {
+    constructor(store, now) {
+        this.store = store;
+        this.now = now ?? (() => Date.now());
+    }
+    validIp(ip) {
         if (typeof ip !== "string") {
             return false;
         }
@@ -20,23 +22,20 @@ export function createBans(store, options = {}) {
         }
         return isIP(ip) !== 0;
     }
-
-    async function bumpVersion() {
-        store.run(
+    async bumpVersion() {
+        this.store.run(
             "INSERT INTO kv (key, value) VALUES ('ban_version', '1') " +
             "ON CONFLICT(key) DO UPDATE SET value = CAST(kv.value AS INTEGER) + 1"
         );
-        const row = store.get("SELECT value FROM kv WHERE key = 'ban_version'");
+        const row = this.store.get("SELECT value FROM kv WHERE key = 'ban_version'");
         return Number(row.value);
     }
-
-    async function version() {
-        const row = store.get("SELECT value FROM kv WHERE key = 'ban_version'");
+    async version() {
+        const row = this.store.get("SELECT value FROM kv WHERE key = 'ban_version'");
         return row ? Number(row.value) : 0;
     }
-
-    async function addBan({ ip, reason = "", actor = "", expiresAt = null }) {
-        if (!validIp(ip)) {
+    async addBan({ ip, reason = "", actor = "", expiresAt = null }) {
+        if (!this.validIp(ip)) {
             return { ok: false, error: "bad_ip" };
         }
         const entry = {
@@ -44,41 +43,36 @@ export function createBans(store, options = {}) {
             ip,
             reason: reason.toString().slice(0, 300),
             actor: actor.toString().slice(0, 100),
-            createdAt: now(),
+            createdAt: this.now(),
             expiresAt
         };
-        store.run(
+        this.store.run(
             "INSERT INTO bans (id, ip, reason, actor, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
             [entry.id, entry.ip, entry.reason, entry.actor, entry.createdAt, entry.expiresAt]
         );
-        entry.version = await bumpVersion();
+        entry.version = await this.bumpVersion();
         return { ok: true, ban: entry };
     }
-
-    async function removeBan(id) {
-        const result = store.run("DELETE FROM bans WHERE id = ?", [id]);
+    async removeBan(id) {
+        const result = this.store.run("DELETE FROM bans WHERE id = ?", [id]);
         if (result.changes === 0) {
             return { ok: false, error: "unknown_ban" };
         }
-        return { ok: true, version: await bumpVersion() };
+        return { ok: true, version: await this.bumpVersion() };
     }
-
-    async function prune() {
-        store.run("DELETE FROM bans WHERE expires_at IS NOT NULL AND expires_at <= ?", [now()]);
+    async prune() {
+        this.store.run("DELETE FROM bans WHERE expires_at IS NOT NULL AND expires_at <= ?", [this.now()]);
     }
-
-    async function listBans() {
-        await prune();
-        return store.all("SELECT * FROM bans ORDER BY created_at DESC");
+    async listBans() {
+        await this.prune();
+        return this.store.all("SELECT * FROM bans ORDER BY created_at DESC");
     }
-
-    // Matching ban row, or null. Junk input returns null.
-    async function checkIp(ip) {
+    async checkIp(ip) {
         if (typeof ip !== "string" || ip.length === 0) {
             return null;
         }
-        await prune();
-        const bans = store.all("SELECT * FROM bans");
+        await this.prune();
+        const bans = this.store.all("SELECT * FROM bans");
         for (const ban of bans) {
             try {
                 const rules = new BlockList();
@@ -97,6 +91,4 @@ export function createBans(store, options = {}) {
         }
         return null;
     }
-
-    return { addBan, removeBan, listBans, checkIp, version, validIp };
 }

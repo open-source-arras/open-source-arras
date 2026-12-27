@@ -1,4 +1,3 @@
-// SQLite driver over better-sqlite3, synchronous.
 import { SCHEMA } from "./schema.js";
 import { DatabaseSync } from "node:sqlite";
 

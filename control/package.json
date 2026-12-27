@@ -9,6 +9,9 @@
     "dependencies": {
         "ws": "latest"
     },
+  "imports": {
+    "#control/*": "./*"
+  },
     "engines": {
         "node": ">=24.0.0"
     }

@@ -48,49 +48,47 @@ function parseFlags(flags) {
     return [];
 }
 
-export function createPermissions(store, options = {}) {
-    const now = options.now || (() => Date.now());
-    const types = loadTypes(options);
-    const typesById = new Map(types.map((type) => [type.id, type]));
-
-    function shape(row) {
-        if (!row) {
-            return null;
-        }
-        return {
-            discordId: row.discord_id,
-            type: row.type || DEFAULT_TYPE,
-            flags: parseFlags(row.flags),
-            class: row.class,
-            nameColor: row.name_color,
-            spawnAs: row.spawn_as,
-            allowEditor: Boolean(row.allow_editor),
-            revoked: Boolean(row.revoked),
-            username: row.username || null,
-            createdAt: row.created_at,
-            updatedAt: row.updated_at
-        };
+function shape(row) {
+    if (!row) {
+        return null;
     }
-
-    async function getType(id) {
-        return typesById.get(id) || null;
+    return {
+        discordId: row.discord_id,
+        type: row.type || DEFAULT_TYPE,
+        flags: parseFlags(row.flags),
+        class: row.class,
+        nameColor: row.name_color,
+        spawnAs: row.spawn_as,
+        allowEditor: Boolean(row.allow_editor),
+        revoked: Boolean(row.revoked),
+        username: row.username || null,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at
+    };
+}
+export class Permissions {
+    constructor(store, options) {
+        this.store = store;
+        this.now = options.now || (() => Date.now());
+        this.types = loadTypes(options);
+        this.typesById = new Map(this.types.map((type) => [type.id, type]));
     }
-
-    async function listTypes() {
-        return [...types];
+    async getType(id) {
+        return this.typesById.get(id) || null;
     }
-
-    async function getUser(discordId) {
-        return shape(store.get("SELECT * FROM users WHERE discord_id = ?", [discordId]));
+    async listTypes() {
+        return [...this.types];
     }
-
-    async function upsertUser({ discordId, type = DEFAULT_TYPE, flags = [], class: cls = null, nameColor = null, spawnAs = null, allowEditor = false }) {
+    async getUser(discordId) {
+        return shape(this.store.get("SELECT * FROM users WHERE discord_id = ?", [discordId]));
+    }
+    async upsertUser({ discordId, type = DEFAULT_TYPE, flags = [], class: cls = null, nameColor = null, spawnAs = null, allowEditor = false }) {
         discordId = (discordId || "").toString();
         if (!discordId) {
             return { ok: false, error: "bad_args", detail: "discordId required" };
         }
         type = (type || DEFAULT_TYPE).toString().toLowerCase();
-        if (!await getType(type)) {
+        if (!await this.getType(type)) {
             return { ok: false, error: "bad_args", detail: `unknown type: ${type}` };
         }
         if (!Array.isArray(flags) && typeof flags !== "string") {
@@ -117,53 +115,49 @@ export function createPermissions(store, options = {}) {
             name_color: nameColor,
             spawn_as: spawnAs,
             allow_editor: allowEditor ? 1 : 0,
-            updated_at: now()
+            updated_at: this.now()
         };
-        const existing = store.get("SELECT discord_id FROM users WHERE discord_id = ?", [discordId]);
+        const existing = this.store.get("SELECT discord_id FROM users WHERE discord_id = ?", [discordId]);
         if (existing) {
-            store.run(
+            this.store.run(
                 "UPDATE users SET type = ?, flags = ?, class = ?, name_color = ?, spawn_as = ?, allow_editor = ?, updated_at = ? WHERE discord_id = ?",
                 [row.type, row.flags, row.class, row.name_color, row.spawn_as, row.allow_editor, row.updated_at, discordId]
             );
         } else {
-            store.run(
+            this.store.run(
                 "INSERT INTO users (discord_id, type, flags, class, name_color, spawn_as, allow_editor, revoked, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
-                [discordId, row.type, row.flags, row.class, row.name_color, row.spawn_as, row.allow_editor, now(), row.updated_at]
+                [discordId, row.type, row.flags, row.class, row.name_color, row.spawn_as, row.allow_editor, this.now(), row.updated_at]
             );
         }
-        return { ok: true, user: await getUser(discordId) };
+        return { ok: true, user: await this.getUser(discordId) };
     }
-
     // $login records the Discord username so the in-game $identity card can
     // show it. Plain update: accounts are provisioned by the panel, so a
     // linked player always has a row. Users who never ran $login keep null.
-    async function setUsername(discordId, username) {
+    async setUsername(discordId, username) {
         discordId = (discordId || "").toString();
         username = (username || "").toString().trim().slice(0, 64);
         if (!discordId || !username) {
             return false;
         }
-        return store.run("UPDATE users SET username = ? WHERE discord_id = ?", [username, discordId]).changes > 0;
+        return this.store.run("UPDATE users SET username = ? WHERE discord_id = ?", [username, discordId]).changes > 0;
     }
-
-    async function setRevoked(discordId, revoked) {
-        const result = store.run("UPDATE users SET revoked = ?, updated_at = ? WHERE discord_id = ?", [revoked ? 1 : 0, now(), discordId]);
+    async setRevoked(discordId, revoked) {
+        const result = this.store.run("UPDATE users SET revoked = ?, updated_at = ? WHERE discord_id = ?", [revoked ? 1 : 0, this.now(), discordId]);
         return result.changes > 0;
     }
-
-    async function listUsers() {
-        const rows = store.all("SELECT * FROM users ORDER BY updated_at DESC");
+    async listUsers() {
+        const rows = this.store.all("SELECT * FROM users ORDER BY updated_at DESC");
         return rows.map(shape);
     }
-
     // Full identity for a discord id, rank resolved from the type list.
     // Unknown types fall back to rank 0 instead of locking the user out.
-    async function identityFor(discordId) {
-        const user = await getUser(discordId);
+    async identityFor(discordId) {
+        const user = await this.getUser(discordId);
         if (!user || user.revoked) {
             return null;
         }
-        const type = await getType(user.type);
+        const type = await this.getType(user.type);
         return {
             discordId: user.discordId,
             type: user.type,
@@ -177,18 +171,16 @@ export function createPermissions(store, options = {}) {
             username: user.username || null
         };
     }
-
-    function hasFlag(identity, flag) {
+    hasFlag(identity, flag) {
         const flags = identity.flags || [];
         return flags.includes("*") || flags.includes(flag);
     }
-
     // Flags only. Rank is for in-game, not here. Unknown actions deny.
-    function canRun(identity, action) {
+    canRun(identity, action) {
         if (!identity || identity.revoked) {
             return { ok: false, reason: "revoked" };
         }
-        if (hasFlag(identity, "*") || hasFlag(identity, `action.${action}`)) {
+        if (this.hasFlag(identity, "*") || this.hasFlag(identity, `action.${action}`)) {
             return { ok: true };
         }
         if (!BOT_ACTIONS.includes(action)) {
@@ -196,28 +188,13 @@ export function createPermissions(store, options = {}) {
         }
         return { ok: false, reason: "forbidden" };
     }
-
-    function canList(identity) {
+    canList(identity) {
         if (!identity || identity.revoked) {
             return { ok: false, reason: "revoked" };
         }
-        if (hasFlag(identity, "*") || hasFlag(identity, "list.players")) {
+        if (this.hasFlag(identity, "*") || this.hasFlag(identity, "list.players")) {
             return { ok: true };
         }
         return { ok: false, reason: "forbidden" };
     }
-
-    return {
-        getUser,
-        getType,
-        listTypes,
-        upsertUser,
-        setUsername,
-        setRevoked,
-        listUsers,
-        identityFor,
-        canRun,
-        canList,
-        hasFlag
-    };
 }

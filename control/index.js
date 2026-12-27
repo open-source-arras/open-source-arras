@@ -3,19 +3,19 @@ import { randomBytes } from "crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { createServer } from "http";
 import { join } from "path";
-import { openStore } from "./store/index.js";
+import { createStore } from "./store/index.js";
 import { migrateStore } from "./store/schema.js";
-import { createBans } from "./bans.js";
-import { createPermissions } from "./permissions.js";
-import { createAuth } from "./auth.js";
-import { createCommandBus } from "./commands.js";
-import { createHub, WS_PATH } from "./hub.js";
+import { Hub, WS_PATH } from "./hub.js";
 import { createPanel } from "./panel.js";
 import { snapshotToList, totalPlayers } from "./serverList.js";
-import { createSaves } from "./saves.js";
-import { createTravel } from "./travel.js";
 import { Registry } from "./registry.js";
 import * as pkg from "./package.json" with { type: "json" };
+import { CommandBus } from "#control/commands.js";
+import { Travel } from "#control/travel.js";
+import { Saves } from "#control/saves.js";
+import { Auth } from "#control/auth.js";
+import { Permissions } from "#control/permissions.js";
+import { Bans } from "#control/bans.js";
 
 export const PUBLIC_PATHS = new Set([
     "/getServers.json",
@@ -26,56 +26,54 @@ export const PUBLIC_PATHS = new Set([
     "/api/getAddonAuthors"
 ]);
 
-function createPublicHandler(registry) {
+function json(res, body) {
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    res.end(JSON.stringify(body));
+}
+
+function dataFile(name) {
+    try {
+        return JSON.parse(readFileSync(join(import.meta.dirname, name), "utf8"));
+    } catch {
+        return [];
+    }
+}
+
+function publicHandler(registry, req, res) {
     const version = pkg.version + (process.env.CONTROL_DEV_BUILD === "1" ? "-dev" : "");
 
-    function json(res, body) {
-        res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-        res.end(JSON.stringify(body));
-    }
-
-    function dataFile(name) {
-        try {
-            return JSON.parse(readFileSync(join(import.meta.dirname, name), "utf8"));
-        } catch {
-            return [];
-        }
-    }
-
-    return (req, res) => {
-        const url = req.url || "";
-        if (req.method !== "GET") {
-            return false;
-        }
-        if (process.env.CONTROL_ALLOW_ACAO !== "0") {
-            res.setHeader("Access-Control-Allow-Origin", "*");
-            res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-            res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-        }
-        switch (url.split("?")[0]) {
-            case "/getServers.json":
-                json(res, snapshotToList(registry.snapshot()));
-                return true;
-            case "/getTotalPlayers":
-                json(res, totalPlayers(registry.snapshot()));
-                return true;
-            case "/getSkins.json":
-                json(res, dataFile("skins.json"));
-                return true;
-            case "/version":
-                json(res, { ver: version });
-                return true;
-            case "/isOnline":
-                res.writeHead(200, { "Content-Type": "text/plain" });
-                res.end("true");
-                return true;
-            case "/api/getAddonAuthors": {
-                json(res, dataFile("addons.json"));
-                return true;
-            }
-        }
+    const url = req.url || "";
+    if (req.method !== "GET") {
         return false;
-    };
+    }
+    if (process.env.CONTROL_ALLOW_ACAO !== "0") {
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    }
+    switch (url.split("?")[0]) {
+        case "/getServers.json":
+            json(res, snapshotToList(registry.snapshot()));
+            return true;
+        case "/getTotalPlayers":
+            json(res, totalPlayers(registry.snapshot()));
+            return true;
+        case "/getSkins.json":
+            json(res, dataFile("skins.json"));
+            return true;
+        case "/version":
+            json(res, { ver: version });
+            return true;
+        case "/isOnline":
+            res.writeHead(200, { "Content-Type": "text/plain" });
+            res.end("true");
+            return true;
+        case "/api/getAddonAuthors": {
+            json(res, dataFile("addons.json"));
+            return true;
+        }
+    }
+    return false;
 }
 
 function isLoopback(bind) {
@@ -168,30 +166,56 @@ export async function startControl(options = {}) {
     }
     const pepper = loadPepper(dataDir, options.pepper);
     const now = options.now || (() => Date.now());
-    const controlStartedAt = Date.now();
+    const controlStartedAt = now();
 
-    const store = openStore({ filename: join(dataDir, "osa.db") });
+    const store = createStore({ filename: join(dataDir, "osa.db") });
     await migrateStore(store);
-    const registry = new Registry({ now, staleMs: options.staleMs, downMs: options.downMs, rowTtlMs: options.rowTtlMs });
-    const bans = createBans(store, { now });
-    const perms = createPermissions(store, { now });
-    const auth = createAuth(store, pepper, { now, codeTtlMs: options.codeTtlMs, perms });
-    const saves = createSaves(store, { now, codeTtlMs: options.saveCodeTtlMs });
-    const travel = createTravel({ now, travelTtlMs: options.travelTtlMs });
-    const publicHandler = createPublicHandler(registry);
-
-    let hub = null;
-    const bus = createCommandBus({
-        send: (nodeId, frame) => (hub ? hub.sendToNode(nodeId, frame) : false),
+    const bans = new Bans(store, { now });
+    const registry = new Registry({
         now,
-        commandTimeoutMs: options.commandTimeoutMs,
-        commandRetries: options.commandRetries,
-        dedupeMs: options.dedupeMs
+        staleMs: options.staleMs,
+        downMs: options.downMs,
+        rowTtlMs: options.rowTtlMs
     });
-    hub = createHub({
-        registry, bus, bans, perms, auth, saves, travel, keys,
-        options: { now, controlStartedAt, logFile: join(dataDir, "control.log"), ...options.hub }
+    const perms = new Permissions(store, { now });
+    const auth = new Auth(store, pepper, {
+        now,
+        codeTtlMs: options.codeTtlMs,
+        perms
     });
+    const saves = new Saves(store, {
+        now,
+        codeTtlMs: options.saveCodeTtlMs
+    });
+    const travel = new Travel({
+        now,
+        travelTtlMs: options.travelTtlMs
+    });
+    const hub = new Hub(
+        registry,
+        bus,
+        bans,
+        perms,
+        auth,
+        saves,
+        travel,
+        keys,
+        {
+            now,
+            controlStartedAt,
+            logFile: join(dataDir, "control.log"),
+            ...options.hub
+        }
+    );
+    const bus = new CommandBus(
+        hub,
+        {
+            now,
+            timeoutMs: options.commandTimeoutMs,
+            retries: options.commandRetries,
+            dedupeMs: options.dedupeMs
+        }
+    );
 
     let server = options.server || null;
     if (server) {
@@ -199,7 +223,7 @@ export async function startControl(options = {}) {
         hub.attach(server);
     } else {
         server = createServer((req, res) => {
-            if (publicHandler(req, res)) {
+            if (publicHandler(registry, req, res)) {
                 return;
             }
             res.writeHead(404);
@@ -219,11 +243,20 @@ export async function startControl(options = {}) {
     // instead, where panel.js enforces loopback per request.
     const panelPort = options.panelPort ?? 4001;
     const staticDir = options.staticDir || join(import.meta.dirname, "panel");
-    const panel = createPanel({ registry, perms, auth, hub, staticDir, panelKey: options.panelKey || null });
+    const panel = createPanel({
+        registry,
+        perms,
+        auth,
+        hub,
+        staticDir,
+        panelKey: options.panelKey || null
+    });
     let panelServer = null;
     let panelAddress = null;
     if (options.panel !== false) {
-        panelServer = createServer((req, res) => panel.handler(req, res));
+        panelServer = createServer((req, res) => {
+            panel.handler(req, res);
+        });
     }
 
     const sweepTimer = setInterval(() => hub.sweep(), options.sweepMs || 5000);
@@ -280,7 +313,6 @@ export async function startControl(options = {}) {
         panelPort: panelAddress ? panelAddress.port : null,
         panelUrl: panelAddress ? `http://127.0.0.1:${panelAddress.port}` : null,
         panelHandler: (req, res) => panel.handler(req, res),
-        publicHandler,
         registry,
         bans,
         perms,
