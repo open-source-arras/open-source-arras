@@ -3087,9 +3087,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const buttonSize = 40;
         const buttonSpacing = 10;
 
-        // Draw text for a tip
-        drawText("Arrow keys or mouse to navigate the class tree. Shift to navigate faster. Scroll wheel, (+/- keys) or zoom buttons to zoom in/out.", global.screenWidth / 2, spacing + 10, 17, color.guiwhite, "center");
-
         // Draw search bar (centered)
         const searchBarWidth = 300;
         const searchBarHeight = 35;
