@@ -9,6 +9,7 @@ import { missingTextureSrc } from "./missingTexture.js";
 import { censorChat } from "./chatFilter.js";
 import { censorText } from "./dmca.js";
 import * as socketStuff from "./socketinit.js";
+import { mainMenu } from "./mainMenu.js";
 
 const THEME_PALETTE_KEYS = [
     "teal", "lgreen", "orange", "yellow", "aqua", "pink", "vlgrey", "lgrey",
@@ -24,36 +25,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 (async function (util, global, config, Canvas, color, gameDraw, socketStuff) {
     let { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
     // Get the changelog
-    fetch("CHANGELOG.md", { cache: "no-cache" }).then(response => response.text()).then(response => {
-        let b = [];
-        var c = [];
-        for (let d of response.split("\n"))
-            0 !== d.length &&
-            ((response = d.charAt(0)),
-            "#" === response
-            ? (b.push(c), (c = [d.slice(1).trim()]))
-            : "-" === response
-            ? c.push(d.slice(1).trim())
-            : (c[c.length - 1] += " " + d.trim()))
-        b.push(c);
-        for (c = 0; c < b.length; ) {
-            if (addChangelog(b[c], 157248e5)) {
-                c++;
-                continue;
-            }
-            b = b.slice(c);
-            let d = addChangelog([
-                "Older Changelogs",
-                '<a class="view-older-changelogs" href="javascript:;">Click here to load changelogs more than 6 months old.</a>',
-            ]);
-            [c] = d.getElementsByClassName("view-older-changelogs");
-            c.addEventListener("click", () => {
-                d.remove();
-                for (let g of b) addChangelog(g);
-            });
-            break;
-        }
-    });
+    mainMenu.loadChangelog();
 
     global.clearUpgrades = (clearNow = false) => {
         if (clearNow) gui.upgrades = [];
@@ -192,7 +164,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         } catch { };
 
         // Game start stuff
-        document.getElementById("startButton").onclick = () => startGame();
         document.onkeydown = (e) => {
             if (!(global.gameStart || e.shiftKey || e.ctrlKey || e.altKey)) {
                 let key = e.code;
@@ -204,6 +175,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         window.addEventListener("resize", resizeEvent);
         // Resizing stuff
         resizeEvent();
+        mainMenu.init();
     };
 
     function snowAndFireworkEffects() {
@@ -375,6 +347,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         c.resize(global.screenWidth, global.screenHeight);
         global.ratio = scale;
         global.screenSize = Math.min(1920, Math.max(window.innerWidth, 1280));
+        mainMenu.resize();
     }
 
     window.resizeEvent = resizeEvent;
@@ -650,99 +623,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             content: null,
         };
     }
-    function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
-        let triggerChangelog = ( () => {
-            let a = document.getElementById("changelogTabs");
-            if (!a) return {};
-            let b = a.firstElementChild
-            , d = document.getElementById("patchNotes")
-            , e = {};
-            for (let g = 0; g < a.children.length; g++) {
-                let k = a.children[g]
-                , l = k.dataset.type;
-                e[l] = () => {
-                    if (k !== b) {
-                        var u = b.dataset.type;
-                        b.classList.remove("active");
-                        k.classList.add("active");
-                        d.classList.remove(u);
-                        d.classList.add(l);
-                        b = k
-                    }
-                }
-                ;
-                k.addEventListener("click", e[l])
-            }
-            return e
-        }
-        )()
-        var sa = document.getElementById("patchNotes");
-        var c = b[0];
-        if (c) {
-            let s = 0;
-            c = c.match(/^([A-Za-z ]+[A-Za-z])\s*\[([0-9\-]+)\]\s*(.+)?$/) || [
-                c,
-                c,
-                null,
-            ];
-            var h = c[1] ? {
-                    "Announcement": "announcement",
-                    "Balance": "balance",
-                    "Balance Update": "balance-update",
-                    "Balance Update Details": "balance",
-                    "Event": "event",
-                    "Event Poll": "poll",
-                    "Gamemode": "event",
-                    "Gamemode Poll": "poll",
-                    "Patch": "patch",
-                    "Poll": "poll",
-                    "Update": "update",
-                } [c[1]] : null,
-                d = document.createElement("div");
-            h && d.classList.add(h);
-            var y = document.createElement("b"),
-                f = [c[1]];
-            if (c[2]) {
-                var e = +new Date(c[2] + "T00:00:00Z") + 252e5;
-                if (null != a && e + a < Date.now()) return !1;
-                f.push(new Date(e).toLocaleDateString("default", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                    timeZone: "UTC"
-                }))
-            }
-            if (c[1]) s = 1;
-            c[3] && f.push(c[3]);
-            y.innerHTML = f.join(" - ");
-            d.appendChild(y);
-            let g = document.createElement("ul");
-            let l;
-            for (let n of b.slice(s)) l = document.createElement("li"), l.innerHTML = n, g.appendChild(l);
-            l = g.getElementsByTagName("a");
-            for (a = 0; a < l.length; a++) {
-                let u = l[a];
-                if (!u.href) continue;
-                let p = u.href.lastIndexOf("#");
-                -1 !== p && (p = u.href.slice(p + 1),
-                "options-menu" === p ? h[a].addEventListener("click", r => {
-                    r.preventDefault();
-                    tc()
-                }
-                ) : triggerChangelog[p] && h[a].addEventListener("click", r => {
-                    r.preventDefault();
-                    triggerChangelog[p]()
-                }
-                ))
-            }
-            d.appendChild(g)
-            a && d.appendChild(document.createElement("hr"));
-            sa.appendChild(d)
-
-            return d;
-        } else return true
-    }
-
     function loadSettings() {
         config.graphical.fancyAnimations = optChecked("optFancy");
         config.graphical.interpolation = optChecked("optInterpolation");

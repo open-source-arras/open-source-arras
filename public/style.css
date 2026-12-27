@@ -668,3 +668,39 @@ i.flag::before {
 i.flag.down::before {
   margin-bottom: 2px;
 }
+
+#startMenuWrapper {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+}
+body.mobile #startMenuWrapper { max-width: none; }
+
+#mainMenuCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  touch-action: none;
+  image-rendering: auto;
+}
+
+#optName {
+  position: absolute;
+  z-index: 6;
+  display: block;
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: none;
+  caret-color: #000000;
+}
+#optName::placeholder {
+  opacity: 1;
+}
