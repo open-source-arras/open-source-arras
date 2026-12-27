@@ -217,10 +217,14 @@ export function ensureIsClass(str) {
     throw Error(
         `Definition "${str}" was attempted to be gotten but does not exist!
         This could be for one of the following reasons:
-        * You spelt it wrong
-        * You mixed up reference keys and definition keys
-        * You forgot to re-export it from your facilitator
-        * Any of the above but someone else is at fault`
+        * You spelt it or procedurally generated it wrong.
+        * You mixed up reference keys and definition keys.
+        * You forgot to re-export it from your facilitator.
+        * You are using 'ensureIsClass' inside an a facilitator,
+          definition group, or entity addon, instead of importing
+          (and passing) the definition object and using it directly.
+          If inside entityAddonInit, use definitionMap.get()
+        * Any of the above, but it is someone else's fault.`
     );
 };
 
