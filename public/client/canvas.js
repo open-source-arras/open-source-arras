@@ -76,14 +76,14 @@ class Canvas {
             this.mobilecv.addEventListener("touchend", (event) => {if (global.gameStart) this.touchEnd(event)}),
             this.mobilecv.addEventListener("touchcancel", (event) => {if (global.gameStart) this.touchEnd(event)})
         ) : ( // PC
-            this.cv.addEventListener("mousemove", (event) => {if (global.gameStart || global.disconnected) this.mouseMove(event)}),
-            this.cv.addEventListener("mousedown", (event) => {if (global.gameStart || global.disconnected) this.mouseDown(event)}),
-            this.cv.addEventListener("mouseup", (event) => {if (global.gameStart || global.disconnected) this.mouseUp(event)}),
-            this.cv.addEventListener("keypress", (event) => {if (global.gameStart) this.keyPress(event)}),
-            this.cv.addEventListener("wheel", (event) => {if (global.gameStart) this.wheel(event)})
+            this.cv.addEventListener("mousemove", (event) => this.mouseMove(event)),
+            this.cv.addEventListener("mousedown", (event) =>  this.mouseDown(event)),
+            this.cv.addEventListener("mouseup", (event) => this.mouseUp(event)),
+            this.cv.addEventListener("keypress", (event) => this.keyPress(event)),
+            this.cv.addEventListener("wheel", (event) => this.wheel(event))
         );
-        this.cv.addEventListener("keydown", (event) => {if (global.gameStart) this.keyDown(event)});
-        this.cv.addEventListener("keyup", (event) => {if (global.gameStart) this.keyUp(event)});
+        this.cv.addEventListener("keydown", (event) => this.keyDown(event));
+        this.cv.addEventListener("keyup", (event) => this.keyUp(event));
         window.addEventListener("keydown", (event) => {
             const el = global.ingameRebind;
             if (!el) {
@@ -676,6 +676,8 @@ class Canvas {
                     global.optionsMenu_Anim.switchMenu_button.set(-40);
                     global.optionsMenu_Anim.mainMenu.set(25);
                     global.optionsMenu_Anim.isOpened = true;
+                    if (config.graphical.oldUIStyle) document.getElementById("startMenuWrapper").style.left = "350px";
+                    else document.getElementById("startMenuWrapper").style.left = "354px";
                     break;
                 }
                 if (optionsMenu_Switch === 1) {
@@ -683,6 +685,7 @@ class Canvas {
                     global.optionsMenu_Anim.switchMenu_button.set(0);
                     global.optionsMenu_Anim.mainMenu.set(-500);
                     global.optionsMenu_Anim.isOpened = false;
+                    document.getElementById("startMenuWrapper").style.left = "0px";
                     if (global.optionsMenu_Anim.scrollTarget) global.optionsMenu_Anim.scrollTarget = 0;
                     if (global.optionsMenu_Anim._wheelHandler) {
                         window.removeEventListener("wheel", global.optionsMenu_Anim._wheelHandler);
@@ -725,6 +728,8 @@ class Canvas {
                         localStorage.setItem(box.id + "Checked", box.value ? "true" : "false");
                         if (box.trigger) box.trigger(box);
                     }
+                    if (config.graphical.oldUIStyle) document.getElementById("startMenuWrapper").style.left = "350px";
+                    else document.getElementById("startMenuWrapper").style.left = "354px";
                     break;
                 }
                 if (optionsMenu_clickOption !== -1 && global.optionsMenu_Anim.currentOptionMenu) {

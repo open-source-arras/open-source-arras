@@ -486,7 +486,7 @@ export class Hub {
     }
     pruneLastResults() {
         for (const [key, entry] of this.lastResults) {
-            if (this.now() - entry.ts > 5 * 60_000) {
+            if (this.now() - entry.ts > 300_000) {
                 this.lastResults.delete(key);
             }
         }

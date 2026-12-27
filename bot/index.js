@@ -8,7 +8,7 @@ import { ControlClient } from "./control.js";
 import { openSaves, openSeen } from "./store.js";
 import { handleCommand } from "./commands.js";
 
-const PAGER_TTL = 5 * 60_000;
+const PAGER_TTL = 300_000;
 
 const config = checkConfig(loadConfig());
 const bootTime = Date.now();
