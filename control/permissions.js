@@ -73,15 +73,19 @@ export class Permissions {
         this.types = loadTypes(options);
         this.typesById = new Map(this.types.map((type) => [type.id, type]));
     }
+
     async getType(id) {
         return this.typesById.get(id) || null;
     }
+
     async listTypes() {
         return [...this.types];
     }
+
     async getUser(discordId) {
         return shape(this.store.get("SELECT * FROM users WHERE discord_id = ?", [discordId]));
     }
+
     async upsertUser({ discordId, type = DEFAULT_TYPE, flags = [], class: cls = null, nameColor = null, spawnAs = null, allowEditor = false }) {
         discordId = (discordId || "").toString();
         if (!discordId) {
@@ -131,6 +135,7 @@ export class Permissions {
         }
         return { ok: true, user: await this.getUser(discordId) };
     }
+
     // $login records the Discord username so the in-game $identity card can
     // show it. Plain update: accounts are provisioned by the panel, so a
     // linked player always has a row. Users who never ran $login keep null.
@@ -142,14 +147,17 @@ export class Permissions {
         }
         return this.store.run("UPDATE users SET username = ? WHERE discord_id = ?", [username, discordId]).changes > 0;
     }
+
     async setRevoked(discordId, revoked) {
         const result = this.store.run("UPDATE users SET revoked = ?, updated_at = ? WHERE discord_id = ?", [revoked ? 1 : 0, this.now(), discordId]);
         return result.changes > 0;
     }
+
     async listUsers() {
         const rows = this.store.all("SELECT * FROM users ORDER BY updated_at DESC");
         return rows.map(shape);
     }
+
     // Full identity for a discord id, rank resolved from the type list.
     // Unknown types fall back to rank 0 instead of locking the user out.
     async identityFor(discordId) {
@@ -171,10 +179,12 @@ export class Permissions {
             username: user.username || null
         };
     }
+
     hasFlag(identity, flag) {
         const flags = identity.flags || [];
         return flags.includes("*") || flags.includes(flag);
     }
+
     // Flags only. Rank is for in-game, not here. Unknown actions deny.
     canRun(identity, action) {
         if (!identity || identity.revoked) {
@@ -188,6 +198,7 @@ export class Permissions {
         }
         return { ok: false, reason: "forbidden" };
     }
+
     canList(identity) {
         if (!identity || identity.revoked) {
             return { ok: false, reason: "revoked" };

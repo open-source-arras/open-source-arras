@@ -10,6 +10,7 @@ export class Travel {
         this.ttl = options.travelTtlMs || TTL;
         this.tokens = new Map();
     }
+
     mint(destNodeId, record) {
         if (!record || typeof record !== "object") {
             return { ok: false, error: "bad_record" };
@@ -25,6 +26,7 @@ export class Travel {
         }
         return { ok: true, token };
     }
+
     redeem(destNodeId, token) {
         const entry = this.tokens.get(token);
         if (!entry) {
@@ -39,6 +41,7 @@ export class Travel {
         }
         return { ok: true, record: JSON.parse(entry.record) };
     }
+
     expireDue() {
         for (const [token, entry] of this.tokens) {
             if (entry.expiresAt <= this.now()) {

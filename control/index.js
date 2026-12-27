@@ -257,6 +257,7 @@ export class Control {
             this.hub.sweep();
         }, options.sweepMs || 5000);
     }
+
     async start() {
         let address = null;
         let panelAddress = null;
@@ -303,6 +304,7 @@ export class Control {
             this.panelUrl = `http://${this.bind}:${panelAddress.port}`;
         }
     }
+
     async close() {
         clearInterval(this.sweepTimer);
         await this.hub.close();

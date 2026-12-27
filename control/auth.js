@@ -25,9 +25,11 @@ export class Auth {
         this.lastUsed = new Map();
         this.lastUsedThrottleMs = options.lastUsedThrottleMs || 10 * 60_000;
     }
+
     hmacSecret(secret) {
         return createHmac("sha256", this.pepper).update(secret).digest("hex");
     }
+
     randomCode() {
         let out = "";
         for (let i = 0; i < CODE_LENGTH; i++) {
@@ -35,6 +37,7 @@ export class Auth {
         }
         return out;
     }
+
     async pruneCodes(discordId = null) {
         if (discordId) {
             this.store.run("DELETE FROM auth_codes WHERE discord_id = ? AND expires_at <= ?", [discordId, this.now()]);
@@ -42,6 +45,7 @@ export class Auth {
             this.store.run("DELETE FROM auth_codes WHERE expires_at <= ?", [this.now()]);
         }
     }
+
     async mintCode(discordId) {
         discordId = discordId.toString();
         await this.pruneCodes(discordId);
@@ -50,6 +54,7 @@ export class Auth {
         this.store.run("INSERT INTO auth_codes (code_hash, discord_id, expires_at, attempts) VALUES (?, ?, ?, 0)", [this.hmacSecret(code), discordId, expiresAt]);
         return { ok: true, code, expiresAt };
     }
+
     async redeem(code) {
         if (typeof code !== "string") {
             return { ok: false, error: "bad_code" };
@@ -69,6 +74,7 @@ export class Auth {
         this.store.run("INSERT INTO secrets (hash, discord_id, created_at, last_used_at) VALUES (?, ?, ?, ?)", [this.hmacSecret(secret), row.discord_id, this.now(), this.now()]);
         return { ok: true, secret, discordId: row.discord_id };
     }
+
     // Hash the raw secret from the node link. We store only the hash.
     async resolveSecret(secret) {
         if (typeof secret !== "string" || secret.length === 0) {
@@ -97,6 +103,7 @@ export class Auth {
         }
         return identity;
     }
+
     // Revoking forgets the secret outright, the row is deleted.
     async revokeSecret(secret) {
         if (typeof secret !== "string") {
@@ -104,13 +111,16 @@ export class Auth {
         }
         return this.revokeHash(this.hmacSecret(secret));
     }
+
     async revokeHash(hash) {
         const result = this.store.run("DELETE FROM secrets WHERE hash = ?", [hash]);
         return result.changes > 0;
     }
+
     async secretsFor(discordId) {
         return this.store.all("SELECT hash, discord_id, created_at, last_used_at FROM secrets WHERE discord_id = ? ORDER BY created_at DESC", [discordId]);
     }
+
     async allSecrets() {
         return this.store.all("SELECT hash, discord_id, created_at, last_used_at FROM secrets ORDER BY created_at DESC LIMIT 500");
     }

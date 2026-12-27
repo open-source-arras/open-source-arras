@@ -74,6 +74,7 @@ export class Hub {
             }
         );
     }
+
     writeLog(line) {
         if (typeof this.logMisc === "function") {
             try {
@@ -92,9 +93,11 @@ export class Hub {
             }
         }
     }
+
     log(...args) {
         this.writeLog(`[control] ${args.join(" ")}`);
     }
+
     later(ms, fn) {
         const timer = setTimeout(() => {
             this.timers.delete(timer);
@@ -103,6 +106,7 @@ export class Hub {
         this.timers.add(timer);
         return timer;
     }
+
     attach(server, path = WS_PATH) {
         server.on("upgrade", (req, socket, head) => {
             const pathname = (req.url || "").split("?")[0];
@@ -116,9 +120,11 @@ export class Hub {
             this.wss.handleUpgrade(req, socket, head, (ws) => this.onConnection(ws, req));
         });
     }
+
     remoteIp(req) {
         return (req.socket && req.socket.remoteAddress) || "unknown";
     }
+
     isBlocked(req) {
         const entry = this.ipBlocks.get(this.remoteIp(req));
         if (!entry) {
@@ -130,6 +136,7 @@ export class Hub {
         }
         return true;
     }
+
     strike(req) {
         const ip = this.remoteIp(req);
         const entry = this.ipBlocks.get(ip) || { strikes: 0, until: 0 };
@@ -140,6 +147,7 @@ export class Hub {
         }
         this.ipBlocks.set(ip, entry);
     }
+
     send(ws, type, data, id = null) {
         if (ws.readyState !== 1) {
             return false;
@@ -151,6 +159,7 @@ export class Hub {
             return false;
         }
     }
+
     sendToNode(nodeId, frame) {
         const ws = this.nodeSockets.get(nodeId);
         if (!ws || ws.readyState !== 1) {
@@ -163,6 +172,7 @@ export class Hub {
             return false;
         }
     }
+
     // Half-dead sockets throw on close; callers do not care.
     tryClose(ws, code, reason) {
         try {
@@ -171,6 +181,7 @@ export class Hub {
             // Already gone, nothing to do.
         }
     }
+
     onConnection(ws, req) {
         const conn = {
             authed: false,
@@ -195,6 +206,7 @@ export class Hub {
             // A close event follows on its own.
         });
     }
+
     takeToken(conn) {
         const t = this.now();
         conn.bucket.tokens = Math.min(100, conn.bucket.tokens + (t - conn.bucket.last) / 1000 * 20);
@@ -205,6 +217,7 @@ export class Hub {
         conn.bucket.tokens -= 1;
         return true;
     }
+
     async onMessage(ws, conn, req, raw) {
         if (!this.takeToken(conn)) {
             conn.drops++;
@@ -242,6 +255,7 @@ export class Hub {
             this.send(ws, "error", { error: "internal" }, id);
         }
     }
+
     async onHello(ws, conn, req, data) {
         if (data.kind === "node") {
             const nodeId = (data.nodeId || "").toString();
@@ -304,12 +318,14 @@ export class Hub {
         this.log(`rejected connection: bad kind "${(data.kind || "").toString().slice(0, 32)}"`);
         this.tryClose(ws, 4401, "bad kind");
     }
+
     async resolveIdentity(discordId) {
         if (!discordId) {
             return { rank: 0, flags: [], discordId: null };
         }
         return (await this.perms.identityFor(discordId)) || { rank: 0, flags: [], discordId };
     }
+
     validHeartbeat(data) {
         return data && typeof data === "object" &&
             (data.players === undefined || (typeof data.players === "number" && data.players >= 0)) &&
@@ -317,6 +333,7 @@ export class Hub {
             (data.startedAt === undefined || typeof data.startedAt === "number") &&
             (data.gameMode === undefined || Array.isArray(data.gameMode));
     }
+
     async onNodeFrame(ws, conn, type, id, data) {
         switch (type) {
             case "heartbeat": {
@@ -393,10 +410,12 @@ export class Hub {
                 this.send(ws, "error", { error: "unexpected_frame" }, id);
         }
     }
+
     validPlayer(player) {
         return player && typeof player === "object" &&
             (typeof player.playerId === "string" || typeof player.playerId === "number");
     }
+
     onNodeEvent(nodeId, data) {
         if (!data || typeof data !== "object") {
             return;
@@ -409,15 +428,18 @@ export class Hub {
             this.registry.playerBatch(nodeId, data.players.filter(this.validPlayer).slice(0, 500));
         }
     }
+
     actorKey(kind, discordId) {
         return `${kind}:${discordId || "owner"}`;
     }
+
     // One line per client request: who asked what, what came back.
     // Query text capped; no codes or secrets in the this.log line.
     shortText(text) {
         text = (text || "").toString().replace(/\s+/g, " ").trim();
         return text.length > 120 ? `${text.slice(0, 120)}...` : text;
     }
+
     async onClientFrame(ws, conn, type, id, data) {
         if (type === "totalPlayers") {
             this.send(ws, "totalPlayersResult", {
@@ -493,6 +515,7 @@ export class Hub {
         }
         this.send(ws, "error", { error: "unexpected_frame" }, id);
     }
+
     pruneLastResults() {
         for (const [key, entry] of this.lastResults) {
             if (this.now() - entry.ts > 300_000) {
@@ -506,6 +529,7 @@ export class Hub {
             }
         }
     }
+
     // Per-actor command throttle, separate from the per-connection frame
     // bucket. Ten destructive commands a minute.
     checkCommandRate(key) {
@@ -527,6 +551,7 @@ export class Hub {
         }
         return true;
     }
+
     async saveOperation(conn, data, discordId) {
         const op = data.op;
         if (op === "get") {
@@ -567,6 +592,7 @@ export class Hub {
             error: "bad_op"
         };
     }
+
     async restoreBanOperation(conn, data, discordId) {
         if (!discordId) {
             return {
@@ -598,6 +624,7 @@ export class Hub {
         }
         return this.saves.toggleRestoreBan(target, discordId, String(data.reason || "").slice(0, 256), data.durationMs);
     }
+
     async restoreSave(conn, data, discordId) {
         if (!discordId) {
             return {
@@ -671,6 +698,7 @@ export class Hub {
             score: row.score
         };
     }
+
     needsPlayers(ast) {
         if (ast.input === "players") {
             return true;
@@ -689,6 +717,7 @@ export class Hub {
         }
         return false;
     }
+
     // Shared by WS queries and the REST api. Returns outcomes, no throws.
     async queryPipeline({ text, identity, source, label }) {
         if (typeof text !== "string" || text.length === 0 || text.length > this.maxQueryLength) {
@@ -751,6 +780,7 @@ export class Hub {
         }
         return this.runAction(text, evaluated, { source, label });
     }
+
     stripIp(rows) {
         return rows.map((row) => {
             const copy = { ...row };
@@ -758,6 +788,7 @@ export class Hub {
             return copy;
         });
     }
+
     renderView(evaluated) {
         switch (evaluated.kind) {
             case "servers": return {
@@ -810,6 +841,7 @@ export class Hub {
             };
         }
     }
+
     groupTargets(targets) {
         const grouped = {};
         for (const target of targets) {
@@ -820,6 +852,7 @@ export class Hub {
         }
         return grouped;
     }
+
     // Who is online from a ban pattern right now. CIDR and single addresses
     // both work; mapped forms are normalized the same way the node does.
     playersOnIp(serverIds, pattern) {
@@ -854,6 +887,7 @@ export class Hub {
         }
         return hits;
     }
+
     supportedTargets(grouped) {
         const ok = {};
         const unsupported = [];
@@ -867,6 +901,7 @@ export class Hub {
         }
         return { ok, unsupported };
     }
+
     async dispatchTo(type, lines, actor, action, summaries, grouped, args, names, lineTargets) {
         const { ok, unsupported } = this.supportedTargets(grouped);
         for (const entry of unsupported) {
@@ -904,6 +939,7 @@ export class Hub {
             }
         }
     }
+
     async runAction(text, evaluated, { source, label }) {
         if (!this.checkCommandRate(`${source}:${label}`)) {
             return {
@@ -1156,6 +1192,7 @@ export class Hub {
             }
         };
     }
+
     namesByNode(targets) {
         const names = {};
         for (const target of targets) {
@@ -1169,15 +1206,18 @@ export class Hub {
         }
         return names;
     }
+
     async banEntries() {
         return (await this.bans.listBans()).map((ban) => ({ ip: ban.ip, reason: ban.reason, expiresAt: ban.expires_at }));
     }
+
     async pushRevocation(hash) {
         const frame = wrap("revokeKey", { hash });
         for (const id of this.nodeSockets.keys()) {
             this.sendToNode(id, frame);
         }
     }
+
     async pushBanlist(nodeId = null) {
         const frame = wrap("banlist", {
             version: await this.bans.version(),
@@ -1191,6 +1231,7 @@ export class Hub {
             this.sendToNode(id, frame);
         }
     }
+
     onClose(ws, conn) {
         if (conn.helloTimer) {
             clearTimeout(conn.helloTimer);
@@ -1209,6 +1250,7 @@ export class Hub {
             this.log("bot disconnected");
         }
     }
+
     sweep() {
         const changed = this.registry.sweep();
         for (const nodeId of changed.down) {
@@ -1225,6 +1267,7 @@ export class Hub {
         this.saves.expireDue();
         this.travel.expireDue();
     }
+
     close() {
         for (const timer of this.timers) {
             clearTimeout(timer);

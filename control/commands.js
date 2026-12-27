@@ -17,6 +17,7 @@ export class CommandBus {
         this.results = new Map();
         this.timers = new Set();
     }
+
     later(ms, fn) {
         const timer = setTimeout(() => {
             this.timers.delete(timer);
@@ -25,6 +26,7 @@ export class CommandBus {
         this.timers.add(timer);
         return timer;
     }
+
     pruneResults() {
         for (const [id, entry] of this.results) {
             if (this.now() - entry.ts > this.dedupeMs) {
@@ -38,6 +40,7 @@ export class CommandBus {
             }
         }
     }
+
     // targets: { nodeId: [playerIds] }. Nodes with no live socket fail fast.
     dispatch({ id = null, type, targets = {}, args = {}, actor = {} }) {
         this.pruneResults();
@@ -59,6 +62,7 @@ export class CommandBus {
             this.armTimer(entry);
         });
     }
+
     frameFor(entry, nodeId) {
         return {
             type: entry.type,
@@ -69,6 +73,7 @@ export class CommandBus {
             expiresAt: this.now() + this.timeoutMs * (this.retries + 1) + 1000
         };
     }
+
     sendOne(entry, index, nodeId) {
         let sent;
         try {
@@ -82,9 +87,11 @@ export class CommandBus {
             this.checkDone(entry);
         }
     }
+
     armTimer(entry) {
         entry.timer = this.later(this.timeoutMs, () => this.onTimeout(entry));
     }
+
     onTimeout(entry) {
         if (!this.pending.has(entry.id)) {
             return;
@@ -111,6 +118,7 @@ export class CommandBus {
         });
         this.finish(entry);
     }
+
     onAck(commandId, nodeId, ack) {
         const entry = this.pending.get(commandId);
         if (!entry) {
@@ -129,11 +137,13 @@ export class CommandBus {
         this.checkDone(entry);
         return true;
     }
+
     checkDone(entry) {
         if (entry.collected.every((result) => result !== null)) {
             this.finish(entry);
         }
     }
+
     finish(entry) {
         if (!this.pending.has(entry.id)) {
             return;
@@ -147,6 +157,7 @@ export class CommandBus {
         this.results.set(entry.id, { ts: this.now(), summary });
         entry.resolve(summary);
     }
+
     close() {
         for (const timer of this.timers) {
             clearTimeout(timer);

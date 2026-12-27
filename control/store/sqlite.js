@@ -9,18 +9,23 @@ export class SqliteStore {
         this.db.exec(SCHEMA);
         this.kind = "sqlite";
     }
+
     get(sql, params = []) {
         return this.db.prepare(sql).get(...params) || null;
     }
+
     all(sql, params = []) {
         return this.db.prepare(sql).all(...params);
     }
+
     run(sql, params = []) {
         return { changes: this.db.prepare(sql).run(...params).changes };
     }
+
     exec(sql) {
         this.db.exec(sql);
     }
+
     close() {
         this.db.close();
     }

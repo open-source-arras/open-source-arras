@@ -15,6 +15,7 @@ export class Registry {
         this.nodes = new Map();
         this.players = new Map();
     }
+
     hello(nodeId, info = {}, osaVersion = null) {
         const node = this.nodes.get(nodeId) || { nodeId };
         node.info = {
@@ -38,6 +39,7 @@ export class Registry {
         this.nodes.set(nodeId, node);
         return node;
     }
+
     heartbeat(nodeId, data = {}) {
         const node = this.nodes.get(nodeId);
         if (!node) {
@@ -59,12 +61,14 @@ export class Registry {
         node.lastSeen = this.now();
         return node;
     }
+
     touch(nodeId) {
         const node = this.nodes.get(nodeId);
         if (node) {
             node.lastSeen = this.now();
         }
     }
+
     statusOf(node) {
         const age = this.now() - (node.lastSeen || 0);
         if (age > this.downMs) {
@@ -75,6 +79,7 @@ export class Registry {
         }
         return "online";
     }
+
     dropNodePlayers(nodeId) {
         for (const key of this.players.keys()) {
             if (key.startsWith(`${nodeId}:`)) {
@@ -82,10 +87,12 @@ export class Registry {
             }
         }
     }
+
     removeNode(nodeId) {
         this.dropNodePlayers(nodeId);
         return this.nodes.delete(nodeId);
     }
+
     playerJoin(nodeId, player = {}) {
         if (!this.nodes.has(nodeId) || player.playerId === undefined) {
             return null;
@@ -106,9 +113,11 @@ export class Registry {
         this.players.set(playerKey(nodeId, player.playerId), row);
         return row;
     }
+
     playerLeave(nodeId, playerId) {
         return this.players.delete(playerKey(nodeId, playerId));
     }
+
     playerBatch(nodeId, list = []) {
         if (!this.nodes.has(nodeId)) {
             return 0;
@@ -122,6 +131,7 @@ export class Registry {
         }
         return count;
     }
+
     // Mark stale nodes, drop down ones with their players.
     sweep() {
         const changed = { stale: [], down: [] };
@@ -144,12 +154,15 @@ export class Registry {
         }
         return changed;
     }
+
     getNode(nodeId) {
         return this.nodes.get(nodeId) || null;
     }
+
     nodeIds() {
         return [...this.nodes.keys()];
     }
+
     snapshot() {
         const ts = this.now();
         const nodeRows = [];

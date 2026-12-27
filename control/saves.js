@@ -8,6 +8,7 @@ export class Saves {
         this.now = options.now || (() => Date.now());
         this.ttl = options.codeTtlMs || TTL;
     }
+
     // Only the last field is looked up; the rest is display text.
     parse(value) {
         if (typeof value !== "string") {
@@ -27,6 +28,7 @@ export class Saves {
         const secret = parts.pop();
         return secret ? { secret } : null;
     }
+
     render(row) {
         const text = [row.server, row.mode, row.tank_label, row.build.join("/"), row.score, Math.floor(row.created_at / 1000)].join(":");
         return {
@@ -34,11 +36,13 @@ export class Saves {
             publicCode: `(\`${text}:\`||\`[REDACTED]\`||\`)`
         };
     }
+
     decorate(row) {
         row.build = JSON.parse(row.build);
         row.tank_defs = row.tank_defs ? JSON.parse(row.tank_defs) : null;
         return Object.assign(row, this.render(row));
     }
+
     insert(data) {
         const score = Math.floor(Number(data.score));
         const server = String(data.serverId || "").replace(/:/g, "").slice(0, 32);
@@ -73,6 +77,7 @@ export class Saves {
         );
         return { ok: true, ...this.render(row), expiresAt: createdAt + this.ttl };
     }
+
     read(value) {
         const parsed = this.parse(value);
         if (!parsed) {
@@ -89,6 +94,7 @@ export class Saves {
         }
         return { ok: true, save: this.decorate(row) };
     }
+
     claim(value, discordId) {
         if (!discordId) {
             return { ok: false, error: "bad_args" };
@@ -112,6 +118,7 @@ export class Saves {
         }
         return { ok: true };
     }
+
     list(discordId) {
         if (!discordId) {
             return { ok: true, saves: [] };
@@ -119,6 +126,7 @@ export class Saves {
         const rows = this.store.all("SELECT * FROM save_codes WHERE discord_id = ? AND used_at IS NULL ORDER BY claimed_at ASC", [discordId]);
         return { ok: true, saves: rows.map(this.decorate) };
     }
+
     discard(value, discordId) {
         const found = this.read(value);
         if (!found.ok) {
@@ -134,6 +142,7 @@ export class Saves {
         this.store.run("DELETE FROM save_codes WHERE secret = ?", [row.secret]);
         return { ok: true };
     }
+
     reinstate(value, discordId) {
         const found = this.read(value);
         if (!found.ok) {
@@ -152,15 +161,19 @@ export class Saves {
         this.store.run("UPDATE save_codes SET used_at = NULL WHERE secret = ?", [row.secret]);
         return { ok: true };
     }
+
     markUsed(secret) {
         this.store.run("UPDATE save_codes SET used_at = ? WHERE secret = ?", [this.now(), secret]);
     }
+
     getRestoreBan(discordId) {
         return this.store.get("SELECT * FROM rethis.store_bans WHERE discord_id = ? AND expires_at > ?", [discordId, this.now()]) || null;
     }
+
     isRestoreBanned(discordId) {
         return Boolean(this.getRestoreBan(discordId));
     }
+
     toggleRestoreBan(target, actor, reason, durationMs) {
         if (this.isRestoreBanned(target)) {
             this.store.run("DELETE FROM rethis.store_bans WHERE discord_id = ?", [target]);
@@ -178,6 +191,7 @@ export class Saves {
         );
         return { ok: true, expiresAt };
     }
+
     expireDue() {
         this.store.run("UPDATE save_codes SET expired = 1 WHERE expired = 0 AND discord_id IS NULL AND expires_at <= ?", [this.now()]);
     }

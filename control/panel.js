@@ -106,6 +106,7 @@ export class Panel {
         this.panelKey = panelKey;
         this.strikes = new Map();
     }
+
     isBlocked(req) {
         const entry = this.strikes.get(clientIp(req));
         if (!entry) {
@@ -117,6 +118,7 @@ export class Panel {
         }
         return true;
     }
+
     strike(req) {
         const ip = clientIp(req);
         const entry = this.strikes.get(ip) || { count: 0, until: 0 };
@@ -127,6 +129,7 @@ export class Panel {
         }
         this.strikes.set(ip, entry);
     }
+
     async handler(req, res) {
         // Loopback only: remoteAddress, not proxy headers.
         if (!isLoopbackIp((req.socket && req.socket.remoteAddress) || "")) {
