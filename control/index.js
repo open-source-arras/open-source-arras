@@ -6,7 +6,7 @@ import { join } from "path";
 import { createStore } from "./store/index.js";
 import { migrateStore } from "./store/schema.js";
 import { Hub, WS_PATH } from "./hub.js";
-import { createPanel } from "./panel.js";
+import { Panel } from "./panel.js";
 import { snapshotToList, totalPlayers } from "./serverList.js";
 import { Registry } from "./registry.js";
 import * as pkg from "./package.json" with { type: "json" };
@@ -151,152 +151,169 @@ export function resolveKeysFromEnv(env = process.env) {
     return node && bot ? { node, bot } : null;
 }
 
-export async function startControl(options = {}) {
-    const port = options.port ?? 4000;
-    const bind = options.bind || "127.0.0.1";
-    const dataDir = options.dataDir || join(import.meta.dirname, "data");
-    mkdirSync(dataDir, { recursive: true });
+export class Control {
+    constructor(options = {}) {
+        this.url = null;
+        this.panelUrl = null;
+        this.port = options.port ?? 4000;
+        this.panelPort = options.panelPort ?? 4001;
+        this.bind = options.bind ?? "127.0.0.1";
+        const dataDir = options.dataDir ?? join(import.meta.dirname, "data");
+        mkdirSync(dataDir, { recursive: true });
 
-    const { keys, devKeys } = loadKeys(dataDir, options.keys);
-    // Permission management stays loopback-only no matter what, so generated
-    // keys on a public bind only deserve a warning, not a refusal.
-    if (devKeys && options.server == null && !isLoopback(bind)) {
-        console.warn("Control is using generated dev keys on a non-loopback bind. Set real CONTROL_NODE_KEY and CONTROL_BOT_KEY values.");
-    }
-    const pepper = loadPepper(dataDir, options.pepper);
-    const now = options.now || (() => Date.now());
-    const controlStartedAt = now();
+        const { keys, devKeys } = loadKeys(dataDir, options.keys);
+        // Permission management stays loopback-only no matter what, so generated
+        // keys on a public bind only deserve a warning, not a refusal.
+        if (devKeys && options.server == null && !isLoopback(this.bind)) {
+            console.warn("Control is using generated dev keys on a non-loopback bind. Set real CONTROL_NODE_KEY and CONTROL_BOT_KEY values.");
+        }
+        const pepper = loadPepper(dataDir, options.pepper);
+        const now = options.now || (() => Date.now());
+        const controlStartedAt = now();
 
-    const store = createStore({ filename: join(dataDir, "osa.db") });
-    await migrateStore(store);
-    const bans = new Bans(store, { now });
-    const registry = new Registry({
-        now,
-        staleMs: options.staleMs,
-        downMs: options.downMs,
-        rowTtlMs: options.rowTtlMs
-    });
-    const perms = new Permissions(store, { now });
-    const auth = new Auth(store, pepper, {
-        now,
-        codeTtlMs: options.codeTtlMs,
-        perms
-    });
-    const saves = new Saves(store, {
-        now,
-        codeTtlMs: options.saveCodeTtlMs
-    });
-    const travel = new Travel({
-        now,
-        travelTtlMs: options.travelTtlMs
-    });
-    const hub = new Hub(
-        registry,
-        bans,
-        perms,
-        auth,
-        saves,
-        travel,
-        keys,
-        {
+        this.store = createStore({
+            filename: join(dataDir, "osa.db")
+        });
+        migrateStore(this.store);
+        const bans = new Bans(this.store, { now });
+        const registry = new Registry({
             now,
-            controlStartedAt,
-            logFile: join(dataDir, "control.log"),
-            commandTimeoutMs: options.commandTimeoutMs,
-            commandRetries: options.commandRetries,
-            dedupeMs: options.dedupeMs,
-            ...options.hub
-        }
-    );
-
-    let server = options.server;
-    if (!server) {
-        server = createServer((req, res) => {
-            if (publicHandler(registry, req, res)) {
-                return;
+            staleMs: options.staleMs,
+            downMs: options.downMs,
+            rowTtlMs: options.rowTtlMs
+        });
+        const perms = new Permissions(this.store, { now });
+        const auth = new Auth(this.store, pepper, {
+            now,
+            codeTtlMs: options.codeTtlMs,
+            perms
+        });
+        const saves = new Saves(this.store, {
+            now,
+            codeTtlMs: options.saveCodeTtlMs
+        });
+        const travel = new Travel({
+            now,
+            travelTtlMs: options.travelTtlMs
+        });
+        this.hub = new Hub(
+            registry,
+            bans,
+            perms,
+            auth,
+            saves,
+            travel,
+            keys,
+            {
+                now,
+                controlStartedAt,
+                logFile: join(dataDir, "control.log"),
+                commandTimeoutMs: options.commandTimeoutMs,
+                commandRetries: options.commandRetries,
+                dedupeMs: options.dedupeMs,
+                ...options.hub
             }
-            res.writeHead(404);
-            res.end("Not found");
+        );
+
+        this.ownServer = !options.server;
+        this.server = options.server;
+        if (this.ownServer) {
+            this.server = createServer((req, res) => {
+                if (publicHandler(registry, req, res)) {
+                    return;
+                }
+                res.writeHead(404);
+                res.end("Not found");
+            });
+            this.server.on("upgrade", (req, socket) => {
+                if ((req.url || "").split("?")[0] !== WS_PATH) {
+                    socket.destroy();
+                }
+            });
+        }
+        this.hub.attach(this.server);
+
+        // The standalone panel is a separate listener that only ever binds
+        // loopback. No keys, reaching it means sitting at the machine or an ssh
+        // tunnel. Embedded setups serve the panel from the game webserver
+        // instead, where panel.js enforces loopback per request.
+        const staticDir = options.staticDir || join(import.meta.dirname, "panel");
+        const panel = new Panel({
+            registry,
+            perms,
+            auth,
+            hub: this.hub,
+            staticDir,
+            panelKey: options.panelKey || null
         });
-        server.on("upgrade", (req, socket) => {
-            if ((req.url || "").split("?")[0] !== WS_PATH) {
-                socket.destroy();
+        this.panelServer = null;
+        if (options.panel !== false) {
+            this.panelServer = createServer((req, res) => {
+                panel.handler(req, res);
+            });
+        }
+
+        this.sweepTimer = setInterval(() => {
+            this.hub.sweep();
+        }, options.sweepMs || 5000);
+    }
+    async start() {
+        let address = null;
+        let panelAddress = null;
+        try {
+            if (this.ownServer) {
+                await new Promise((resolve, reject) => {
+                    this.server.on("error", reject);
+                    this.server.listen(this.port, this.bind, resolve);
+                });
+
+                address = this.server.address();
             }
-        });
-    }
-    hub.attach(server);
 
-    // The standalone panel is a separate listener that only ever binds
-    // loopback. No keys, reaching it means sitting at the machine or an ssh
-    // tunnel. Embedded setups serve the panel from the game webserver
-    // instead, where panel.js enforces loopback per request.
-    const panelPort = options.panelPort ?? 4001;
-    const staticDir = options.staticDir || join(import.meta.dirname, "panel");
-    const panel = createPanel({
-        registry,
-        perms,
-        auth,
-        hub,
-        staticDir,
-        panelKey: options.panelKey || null
-    });
-    let panelServer = null;
-    let panelAddress = null;
-    if (options.panel !== false) {
-        panelServer = createServer((req, res) => {
-            panel.handler(req, res);
-        });
-    }
+            if (this.panelServer) {
+                await new Promise((resolve, reject) => {
+                    this.panelServer.on("error", reject);
+                    this.panelServer.listen(this.panelPort, this.bind, resolve);
+                });
 
-    const sweepTimer = setInterval(() => hub.sweep(), options.sweepMs || 5000);
+                panelAddress = this.panelServer.address();
+            }
 
-    let address = null;
-    try {
-        if (!options.server) {
-            await new Promise((resolve, reject) => {
-                server.on("error", reject);
-                server.listen(port, bind, () => resolve());
-            });
-            address = server.address();
+        } catch (err) {
+            clearInterval(this.sweepTimer);
+            await this.hub.close().catch(() => { });
+
+            if (address) {
+                await new Promise(this.server.close);
+            }
+
+            if (panelAddress) {
+                await new Promise(this.panelServer.close);
+            }
+
+            this.store.close();
+            throw err;
         }
-        if (panelServer) {
-            await new Promise((resolve, reject) => {
-                panelServer.on("error", reject);
-                panelServer.listen(panelPort, "127.0.0.1", () => resolve());
-            });
-            panelAddress = panelServer.address();
-        }
-    } catch (err) {
-        // Close a half-booted listener so it does not squat the port.
-        clearInterval(sweepTimer);
-        await hub.close().catch(() => { });
+
         if (address) {
-            await new Promise((resolve) => server.close(() => resolve()));
+            this.url = `http://${this.bind}:${address.port}`;
         }
+
         if (panelAddress) {
-            await new Promise((resolve) => panelServer.close(() => resolve()));
+            this.panelUrl = `http://${this.bind}:${panelAddress.port}`;
         }
-        store.close();
-        throw err;
     }
-
-    async function close() {
-        clearInterval(sweepTimer);
-        await hub.close();
-        if (!options.server) {
-            await new Promise((resolve) => server.close(() => resolve()));
+    async close() {
+        clearInterval(this.sweepTimer);
+        await this.hub.close();
+        if (this.ownServer) {
+            await new Promise((resolve) => this.server.close(() => resolve()));
         }
-        if (panelServer) {
-            await new Promise((resolve) => panelServer.close(() => resolve()));
+        if (this.panelServer) {
+            await new Promise((resolve) => this.panelServer.close(() => resolve()));
         }
-        store.close();
+        this.store.close();
     }
-
-    return {
-        close,
-        url: address ? `http://${bind}:${address.port}` : null,
-        panelUrl: panelAddress ? `http://127.0.0.1:${panelAddress.port}` : null
-    };
 }
 
 // The panel password. Placeholder counts as unset, there is no default

@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS kv (
 );
 `;
 
-export async function migrateStore(store) {
+export function migrateStore(store) {
     const versionRow = store.get("SELECT value FROM kv WHERE key = 'schema_version'");
     let version = versionRow ? parseInt(versionRow.value) : 0;
     if (version < 1) {

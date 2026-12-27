@@ -9,7 +9,7 @@ import dotenv from "#lib/dotenv.js";
 import { creationDate, creationTime } from "#server/loaders/loader.js";
 import { GameServer } from "#server/game.js";
 import { WebSocketServer } from "ws";
-import { startControl, resolveKeysFromEnv, resolvePanelKey } from "#control/index.js";
+import { Control, resolveKeysFromEnv, resolvePanelKey } from "#control/index.js";
 import { Config } from "#config";
 import { onServerLoaded, webPort } from "#server/onServerLoaded.js";
 
@@ -258,7 +258,7 @@ async function startControlServer() {
     try {
         process.env.CONTROL_DEV_BUILD ??= Config.dev_build ? "1" : "0";
         const panelKey = resolvePanelKey();
-        const control = await startControl({
+        const control = new Control({
             port: Number(process.env.CONTROL_PORT || 4000),
             bind: process.env.CONTROL_BIND || "127.0.0.1",
             panelPort: Number(process.env.CONTROL_PANEL_PORT || 4001),
@@ -266,6 +266,7 @@ async function startControlServer() {
             keys: resolveKeysFromEnv(),
             panelKey
         });
+        await control.start();
         if (Config.startup_logs) {
             const panel = panelKey ? ", key gate on" : ", open";
             log(`Control ready on ${control.url}. Panel: ${control.panelUrl}/ (loopback${panel})`);
@@ -287,9 +288,7 @@ httpServer.on("upgrade", (req, socket, head) => {
         if (launchedOnMainServer) {
             for (let i = 0; i < gameServers.length; i++) {
                 const server = gameServers[i];
-                if (server.gameManager) {
-                    server.gameManager.socketManager.connect(ws, req);
-                }
+                server.gameManager?.socketManager.connect(ws, req);
             }
         } else {
             ws.close();

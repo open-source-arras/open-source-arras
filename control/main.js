@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 import { join } from "path";
-import { startControl, resolveKeysFromEnv, resolvePanelKey } from "./index.js";
+import { Control, resolveKeysFromEnv, resolvePanelKey } from "./index.js";
 import dotenv from "./lib/dotenv.js";
 
 try {
@@ -30,7 +30,7 @@ async function main() {
             console.warn("Ignoring malformed CONTROL_NODE_KEYS_JSON.");
         }
     }
-    const control = await startControl({
+    const control = new Control({
         port: Number(argValue("--port") || process.env.CONTROL_PORT || 4000),
         bind: argValue("--bind") || process.env.CONTROL_BIND || "127.0.0.1",
         panelPort: Number(argValue("--panel-port") || process.env.CONTROL_PANEL_PORT || 4001),
@@ -39,6 +39,7 @@ async function main() {
         panelKey: resolvePanelKey(),
         keys
     });
+    await control.start();
     console.log(`Control server listening on ${control.bind}:${control.port}${control.devKeys ? " (generated dev keys, loopback only)" : ""}`);
     console.log(`Control log at ${join(argValue("--data") || process.env.CONTROL_DATA_DIR || join(import.meta.dirname, "data"), "control.log")}`);
     console.log(`Permission panel on ${control.panelUrl} (loopback only, reach it over ssh -L on split setups)`);
