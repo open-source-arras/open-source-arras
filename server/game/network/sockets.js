@@ -117,19 +117,19 @@ const MOCKUP_KEYS = [
 
 const MOCKUP_KEY_ID = new Map(MOCKUP_KEYS.map((k, i) => [k, i]));
 
-function encodeMockupVal(v, colorOk) {
-    if (Array.isArray(v)) {
-        return ["l", ...v.map((x) => encodeMockupVal(x, false))];
+function encodeMockupVal(mockup, colorOk) {
+    if (Array.isArray(mockup)) {
+        return ["l", ...mockup.map((x) => encodeMockupVal(x, false))];
     }
 
-    if (v && typeof v === "object") {
+    if (mockup && typeof mockup === "object") {
         const o = ["o"];
-        for (const k in v) {
+        for (const k in mockup) {
             // Drop what JSON.stringify drops.
             if (
-                typeof v[k] === "function" ||
-                typeof v[k] === "undefined" ||
-                typeof v[k] === "symbol"
+                typeof mockup[k] === "function" ||
+                typeof mockup[k] === "undefined" ||
+                typeof mockup[k] === "symbol"
             ) {
                 continue;
             }
@@ -138,21 +138,21 @@ function encodeMockupVal(v, colorOk) {
             if (id === undefined) {
                 o.push(k);
             }
-            o.push(encodeMockupVal(v[k], k === "color"));
+            o.push(encodeMockupVal(mockup[k], k === "color"));
         }
         return o;
     }
 
-    if (colorOk && typeof v === "string") {
-        const id = U_COLOR_ID.get(v);
+    if (colorOk && typeof mockup === "string") {
+        const id = U_COLOR_ID.get(mockup);
         if (id !== undefined) {
             return id;
         }
     }
 
-    return typeof v === "number" && !Number.isInteger(v)
-        ? Math.round(v * 1e4) / 1e4
-        : v;
+    return typeof mockup === "number" && !Number.isInteger(mockup)
+        ? Math.round(mockup * 1e4) / 1e4
+        : mockup;
 };
 
 function encodeMockup(o) {

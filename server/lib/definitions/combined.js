@@ -78,16 +78,15 @@ export class DefinitionCombiner {
             }
         }
 
-        if (Config.verbose_logs && log) {
-            console.log(`Combined ${this.countGroups(this.groupLoc)} definition groups and ${loadedAddons.length} addons into ${definitionMap.size} definitions!\n`);
-        }
-
         let i = 0;
         for (const [key, value] of definitionMap.entries()) {
             value.index = i;
             definitionIndexMap.set(i++, key);
         }
-        console.log(i, "definitions loaded");
+
+        if (Config.verbose_logs && log) {
+            console.log(`Combined ${this.countGroups(this.groupLoc)} definition groups and ${loadedAddons.length} addons into ${definitionMap.size} definitions!\n`);
+        }
     }
 
     countGroups(directory) {
