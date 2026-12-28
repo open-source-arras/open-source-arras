@@ -124,6 +124,7 @@ export class DefinitionCombiner {
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
                 await this.loadGroups(filepath, log);
+                continue;
             }
 
             if (!isGroup(filename)) {
@@ -147,6 +148,7 @@ export class DefinitionCombiner {
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
                 await this.loadAddons(filepath, logs, overrideLoadTextLog);
+                continue;
             }
 
             if (filename.startsWith("addon") && filename.endsWith(".json")) {
