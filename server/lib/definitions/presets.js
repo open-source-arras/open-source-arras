@@ -131,7 +131,7 @@ export const makeAuto = {
     swarmdrive: {
         type: turrets.swarmdriveAutoTurret, clearTurrets: true, size: 8
     }
-}
+};
 export const makeFore = {
     hybrid: {
         count: 1, heightOffset: -1, independent: true, extraStats: [{ size: 0.9 }]
