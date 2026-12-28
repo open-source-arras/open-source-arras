@@ -23,7 +23,7 @@ export default function entityAddonInit({ definitionMap, Config }) {
         const current = next;
         next = [];
         for (const definitionKey of current) {
-            const definition = definitionMap.get(definitionKey);
+            let definition = definitionMap.get(definitionKey);
 
             if (alreadySeen.has(definitionKey)) {
                 continue;
@@ -31,8 +31,14 @@ export default function entityAddonInit({ definitionMap, Config }) {
             alreadySeen.add(definitionKey);
 
             if (!definition) {
-                warn(`[ExampleAddon] Missing definition: ${definitionKey}`);
-                continue;
+                if ("object" === typeof definitionKey) {
+                    definition = definitionKey;
+                }
+
+                if ("object" !== typeof definitionKey) {
+                    warn(`[ExampleAddon] Missing definition: ${definitionKey}`);
+                    continue;
+                }
             }
 
             if (definition.MAX_CHILDREN) {

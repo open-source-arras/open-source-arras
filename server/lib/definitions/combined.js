@@ -75,7 +75,6 @@ export class DefinitionCombiner {
             definitionIndexMap.set(i++, key);
         }
         console.log(i, "definitions loaded");
-        console.log("abomination present:", definitionMap.has("abomination"));
     }
 
     countGroups(directory) {

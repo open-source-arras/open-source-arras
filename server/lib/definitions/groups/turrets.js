@@ -1237,7 +1237,7 @@ export const tracker3gun = makeTurret({
             POSITION: [12, 10, -2, 20, 0, 0, 0]
         }
     ]
-}, { canRepel: true, limitFov: true, fov: 3, independent: true, color: "#1AFF00" });
+}, { referenceKey: "tracker3gun", canRepel: true, limitFov: true, fov: 3, independent: true, color: "#1AFF00" });
 
 // FLAIL!!!
 export const flailBallSpike = {
@@ -1248,6 +1248,7 @@ export const flailBallSpike = {
 };
 export const flailBall = {
     PARENT: "genericTank",
+    REFERENCE_KEY: "flailBall",
     COLOR: "grey",
     HITS_OWN_TYPE: "hard",
     INDEPENDENT: true,
