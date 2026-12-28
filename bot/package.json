@@ -17,5 +17,8 @@
   "engines": {
     "node": ">=22.0.0"
   },
+  "imports": {
+    "#control/*": "./*"
+  },
   "license": "MIT License"
 }

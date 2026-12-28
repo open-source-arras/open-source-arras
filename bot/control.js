@@ -2,7 +2,7 @@
 // query and mint asserts the acting Discord id, control resolves perms.
 // Reconnects with backoff and jitter, pending calls fail fast on drop.
 import WebSocket from "ws";
-import { wrap, PROTOCOL_VERSION, newId } from "../server/control/protocol.js";
+import { wrap, PROTOCOL_VERSION, newId } from "#control/protocol.js";
 
 const BACKOFF_MIN = 1000;
 const BACKOFF_MAX = 30000;
