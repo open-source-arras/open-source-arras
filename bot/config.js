@@ -4,7 +4,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 
-const defaults = {
+export const defaults = {
     // Default `npm start` runs control on the standalone port (:4000).
     controlUrl: "ws://127.0.0.1:4000/control",
     prefix: "$",
@@ -54,7 +54,7 @@ function botKey(env) {
     return devBotKey();
 }
 
-function loadConfig(env = process.env) {
+export function loadConfig(env = process.env) {
     return {
         token: (env.DISCORD_TOKEN || "").trim(),
         controlKey: botKey(env),
@@ -72,7 +72,7 @@ function loadConfig(env = process.env) {
     };
 }
 
-function checkConfig(config) {
+export function checkConfig(config) {
     if (!config.token) {
         console.error("Missing DISCORD_TOKEN. Copy bot/.env.example to bot/.env and fill it in.");
         process.exit(1);
@@ -83,5 +83,3 @@ function checkConfig(config) {
     }
     return config;
 }
-
-export default { loadConfig, checkConfig, defaults };

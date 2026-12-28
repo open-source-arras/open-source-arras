@@ -3,16 +3,16 @@
 import { EmbedBuilder } from "discord.js";
 import { GREEN, RED, errorText } from "./text.js";
 
-function base(requestedBy) {
+export function base(requestedBy) {
     return new EmbedBuilder().setColor(GREEN).setFooter({ text: `Requested by ${requestedBy}` });
 }
 
-function errorEmbed(requestedBy, reason, command) {
+export function errorEmbed(requestedBy, reason, command) {
     return new EmbedBuilder().setColor(RED).setFooter({ text: `Requested by ${requestedBy}` })
         .setDescription(errorText(reason, command));
 }
 
-function helpEmbed(requestedBy, inviteUrl, guildUrl) {
+export function helpEmbed(requestedBy, inviteUrl, guildUrl) {
     return base(requestedBy)
         .setTitle("Help")
         .addFields(
@@ -59,7 +59,7 @@ function helpEmbed(requestedBy, inviteUrl, guildUrl) {
         );
 }
 
-function modesEmbed(requestedBy) {
+export function modesEmbed(requestedBy) {
     return base(requestedBy)
         .setTitle("Mode ID Information")
         .addFields(
@@ -91,7 +91,7 @@ function modesEmbed(requestedBy) {
         );
 }
 
-function loginEmbed(requestedBy, code, origin) {
+export function loginEmbed(requestedBy, code, origin) {
     const host = origin.replace(/^https?:\/\//, "");
     return base(requestedBy)
         .setTitle("Login Command")
@@ -108,5 +108,3 @@ function loginEmbed(requestedBy, code, origin) {
             }
         );
 }
-
-export default { base, errorEmbed, helpEmbed, modesEmbed, loginEmbed };

@@ -5,15 +5,15 @@ import { randomBytes } from "crypto";
 import { Client, GatewayIntentBits, Partials, ActionRowBuilder, ButtonBuilder, ButtonStyle, ActivityType } from "discord.js";
 import { loadConfig, checkConfig } from "./config.js";
 import { ControlClient } from "./control.js";
-import { openSaves, openSeen } from "./store.js";
 import { handleCommand } from "./commands.js";
+import { Saves, Seen } from "./store.js";
 
 const PAGER_TTL = 300_000;
 
 const config = checkConfig(loadConfig());
 const bootTime = Date.now();
-const saves = openSaves(config.dataDir);
-const seen = openSeen(config.dataDir);
+const saves = new Saves(config.dataDir);
+const seen = new Seen(config.dataDir);
 const pagers = new Map();
 
 const control = new ControlClient(config.controlUrl, config.controlKey, (connected, code) => {

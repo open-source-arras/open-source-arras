@@ -26,7 +26,7 @@ function unreachable(requestedBy, command) {
 }
 
 // The word for the for command "x" footer: the terminal the user ran.
-function commandName(tokens) {
+export function commandName(tokens) {
     for (let i = tokens.length - 1; i >= 0; i--) {
         const lower = tokens[i].toLowerCase();
         if (KNOWN.includes(lower)) {
@@ -96,7 +96,7 @@ function serverLineRows(rows) {
     });
 }
 
-async function handleCommand(input) {
+export async function handleCommand(input) {
     const { raw, authorId, authorName, isDM, control, seen, config, bootTime } = input;
     const lexed = lex(raw);
     if (!lexed.ok) {
@@ -306,7 +306,7 @@ async function handleCommand(input) {
                 return single(embeds.errorEmbed(authorName, `Code is not claimed by <@${targetId}>`, "restore"));
             }
             if (result.error === "restore_banned") {
-                return single(embeds.errorEmbed(authorName, `<@${targetId}> is restore-banned for ${text.fmtDurationDays(result.remainingMs)} with the following reason: ${result.reason}`, "restore"));
+                return single(embeds.errorEmbed(authorName, `<@${targetId}> is restore-banned for ${fmtDurationDays(result.remainingMs)} with the following reason: ${result.reason}`, "restore"));
             }
             return saveFailed(authorName, "restore", result);
         }
@@ -603,5 +603,3 @@ async function handleAction(input, tokens, terminal, name) {
     }
     return single(base(authorName).setDescription(lines.join("\n") || "Done."));
 }
-
-export default { handleCommand, commandName };

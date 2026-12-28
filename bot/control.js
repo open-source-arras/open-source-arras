@@ -20,6 +20,7 @@ export class ControlClient {
         this.closed = false;
         this.connecting = null;
     }
+
     status(connected) {
         if (this.onStatus) {
             try {
@@ -29,6 +30,7 @@ export class ControlClient {
             }
         }
     }
+
     connect() {
         if (this.closed || this.connecting) {
             return this.connecting || Promise.resolve();
@@ -86,6 +88,7 @@ export class ControlClient {
         });
         return this.connecting;
     }
+
     scheduleReconnect() {
         if (this.closed) {
             return;
@@ -94,6 +97,7 @@ export class ControlClient {
         this.backoff = Math.min(this.backoff * 2, BACKOFF_MAX);
         setTimeout(() => this.connect(), delay);
     }
+
     onMessage(raw) {
         let frame;
         try {
@@ -125,6 +129,7 @@ export class ControlClient {
             }
         }
     }
+
     failPending(reason) {
         for (const entry of this.pending.values()) {
             clearTimeout(entry.timer);
@@ -132,6 +137,7 @@ export class ControlClient {
         }
         this.pending.clear();
     }
+
     call(type, data) {
         if (!this.ws || !this.ready) {
             return Promise.reject(new Error("control unreachable"));
@@ -152,6 +158,7 @@ export class ControlClient {
             }
         });
     }
+
     // Resolves to the control result object (queryResult/commandResult data).
     // Rejects with Error("control unreachable"), Error("control timeout"),
     // or the control error enum with .data { error, detail }.
@@ -159,6 +166,7 @@ export class ControlClient {
         const frame = await this.call("query", { text, discordId });
         return frame.data;
     }
+
     async mintCode(discordId, username = null) {
         const data = { discordId };
         if (username) {
@@ -167,14 +175,17 @@ export class ControlClient {
         const frame = await this.call("mintCode", data);
         return frame.data;
     }
+
     async saveOp(op, data = {}) {
         const frame = await this.call("saveOp", { op, ...data });
         return frame.data;
     }
+
     async totalPlayers() {
         const frame = await this.call("totalPlayers", {});
         return frame.data;
     }
+
     async close() {
         this.closed = true;
         this.failPending("closing");
