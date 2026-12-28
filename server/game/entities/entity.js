@@ -618,7 +618,7 @@ export class Entity extends EventEmitter {
             );
 
             if (skillCapsToSet.length !== 10) {
-                throw "Inappropriate skill cap amount.";
+                throw new Error("Inappropriate skill cap amount.");
             }
             this.skill.setCaps(skillCapsToSet);
         }
@@ -629,7 +629,7 @@ export class Entity extends EventEmitter {
             );
 
             if (skillsToSet.length !== 10) {
-                throw "Inappropriate skill raws.";
+                throw new Error("Inappropriate skill raws.");
             }
             this.skill.set(skillsToSet);
         }

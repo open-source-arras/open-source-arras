@@ -161,7 +161,7 @@ export function encode(message) {
                 console.error("For that, check socket.js flatten() for invalid values. These are because the corresponding values in entity.js Entity.prototype.camera() are also invalid.");
                 console.error("It's advised to count forwards or backwards from the easily discernable values of 65536 for health/shield fraction and #FFFFFF (or another color hexcode) for names.\n");
             }
-            throw "Unencodable data type";
+            throw new TypeError("Unencodable data type");
         }
         headers.push(typeCode);
         if (typeCode === lastTypeCode) {

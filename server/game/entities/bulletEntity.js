@@ -351,13 +351,13 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         }
         if (set.SKILL_CAP != null && set.SKILL_CAP != []) {
             if (set.SKILL_CAP.length != 10) {
-                throw "Inappropiate skill cap amount.";
+                throw new Error("Inappropiate skill cap amount.");
             }
             this.skill.setCaps(set.SKILL_CAP);
         }
         if (set.SKILL != null && set.SKILL != []) {
             if (set.SKILL.length != 10) {
-                throw "Inappropiate skill raws.";
+                throw new Error("Inappropiate skill raws.");
             }
             this.skill.set(set.SKILL);
         }

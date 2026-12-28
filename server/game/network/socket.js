@@ -77,14 +77,15 @@ const U_COLOR_TABLE = [
 export const U_COLOR_ID = new Map(Object.entries(U_COLOR_TABLE));
 
 class SocketLoops {
-    constructor(socketManager) {
+    constructor(socket, socketManager) {
         this.nextUpdateCall = null;
+        this.socket = socket;
         this.traffic = new Traffic(this);
         this.trafficMonitoring = setInterval(() => {
             this.traffic.update();;
         }, 1500);
         this.socketManager = socketManager;
-        this.socketManager.deltaHandler.subscribe(this);
+        this.socketManager.deltaHandler.subscribe(socket);
     }
 
     setUpdate(timeout) {
@@ -98,7 +99,7 @@ class SocketLoops {
     terminate() {
         clearTimeout(this.nextUpdateCall);
         clearTimeout(this.trafficMonitoring);
-        this.socketManager.deltaHandler.unsubscribe(this);
+        this.socketManager.deltaHandler.unsubscribe(this.socket);
     }
 }
 
@@ -180,7 +181,7 @@ export class Socket extends EventEmitter {
             mockupData: this.initMockupList(),
             lastHeartbeat: time()
         };
-        this.loops = new SocketLoops(this.socketManager);
+        this.loops = new SocketLoops(this, this.socketManager);
 
         // TODO: Investigation, why is this separate from Eyes?
         this.camera = {
