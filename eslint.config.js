@@ -54,6 +54,7 @@ export default defineConfig([{
         }],
         "no-implicit-coercion": "error",
         "no-return-assign": "error",
+        "no-throw-literal": "error",
         "no-unreachable": "error",
         "no-unused-vars": ["error", {
             argsIgnorePattern: IDENTIFIER_IGNORE_PATTERN,
