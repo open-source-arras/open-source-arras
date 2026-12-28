@@ -8,6 +8,7 @@ import * as generics from "#definitions/groups/generics.js";
 /** structuredClone wrapper that removes upgrade tiers and fixes some references to other types */
 export function dereference(type) {
     const output = structuredClone(type);
+    delete output.REFERENCE_KEY;
     if (type.GUNS) {
         for (let i = 0; i < type.GUNS.length; i++) {
             if (output.GUNS[i].PROPERTIES) {

@@ -2,13 +2,14 @@ import { combineStats, skillSet, makeAuto, makeRadialAuto, weaponArray, weaponMi
 import { base, dfltskl, statnames } from "#definitions/constants.js";
 import * as g from "#definitions/gunvals.js";
 import * as preset from "#definitions/presets.js";
-import { key, entities } from "#globals";
+import { entities } from "#globals";
 import { gameManager } from "#server/game.js";
 import * as food from "#definitions/groups/food.js";
 import * as tanks from "#definitions/groups/tanks/main.js";
 import * as generics from "#definitions/groups/generics.js";
 import * as turrets from "#definitions/groups/turrets.js";
 import { PACKETS } from "#lib/fasttalk.js";
+import { key } from "#utils";
 
 // Admin Tanks
 export const aeolus = {

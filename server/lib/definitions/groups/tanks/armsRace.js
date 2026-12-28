@@ -1,6 +1,5 @@
 import { combineStats, removeUpgrades, makeAuto, makeBattle, makeBird, makeCap, makeDrive, makeFlank, makeFore, makeGuard, makeGunner, makeOver, makeRadialAuto, makeStorm, makeVortex, weaponArray, weaponMirror, weaponStack } from "#definitions/facilitators.js";
 import { base, statnames } from "#definitions/constants.js";
-import { Config } from "#config";
 import { makeBomber, makeDope } from "#definitions/facilitators.js";
 import * as g from "#definitions/gunvals.js";
 import * as preset from "#definitions/presets.js";
@@ -10,7 +9,6 @@ import * as generics from "#definitions/groups/generics.js";
 import * as projectiles from "#definitions/groups/projectiles.js";
 import * as turrets from "#definitions/groups/turrets.js";
 import { key } from "#utils";
-
 
 export const makeAutoPresets = {
     mega: {
@@ -64,7 +62,6 @@ export const makeAutoPresets = {
 };
 
 // Set the below variable to true to enable tanks that would otherwise be inaccessible in Arms Race.
-// This will also enable the Better Arms Race addon if it is present.
 const enable_missing_tanks = true;
 
 // Set the below variable to true to fix naming errors.
@@ -6952,17 +6949,6 @@ tanks.tripleTwin.UPGRADES_TIER_4 = ["quadTwin", "autoTriple", "bentTriple", "hew
 tanks.twin.UPGRADES_TIER_4 = ["duo"];
 tanks.underseer.UPGRADES_TIER_4 = ["conductor", "conjurer"];
 
-if (Config.retrograde) {
-    try {
-        await import("../../entityAddons/armsRaceRetrograde/tanks.js");
-    } catch (error) {
-        if (error.code !== "MODULE_NOT_FOUND") {
-            throw error;
-        }
-    }
-};
-
-export default enable_missing_tanks;
 if (!enable_missing_tanks) {
     removeUpgrades(tanks.basic, 1, ["whirlwind"]);
 
@@ -6981,14 +6967,6 @@ if (!enable_missing_tanks) {
     removeUpgrades(tanks.twin, 3, ["bulwark"]);
 
     removeUpgrades(tanks.single, 4, ["custodian"]);
-
-    try {
-        await import("../../entityAddons/betterArmsRace/tanks.js");
-    } catch (error) {
-        if (error.code !== "MODULE_NOT_FOUND") {
-            throw error;
-        }
-    }
 };
 
 if (fix_upgrades) {

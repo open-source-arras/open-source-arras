@@ -103,8 +103,12 @@ export class DefinitionCombiner {
 
         for (const exportKey in exports) {
             const definition = exports[exportKey];
-            definition.ORIGIN_MODULE = moduleId;
-
+            try {
+                definition.ORIGIN_MODULE = moduleId;
+            } catch (err) {
+                console.log({ exportKey, moduleId });
+                throw err;
+            }
             setDefinitionGuarded(exportKey, definition, moduleId, "export");
 
             const referenceKey = definition.REFERENCE_KEY;
