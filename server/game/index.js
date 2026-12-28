@@ -1,9 +1,9 @@
 import { gameManager } from "#server/game.js";
 import { choose, chooseBossName, chooseBotName, chooseChance, irandomRange, randomAngle } from "#lib/random.js";
 import { listify, remove, time } from "#utils";
-import { definitionMap, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "#globals";
+import { definitionMap, entities, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "#globals";
 import { advancedcollide, firmcollide, firmcollidehard, mazewallcollide, mazewallcustomcollide, mooncollide, simplecollide } from "#misc/collisionFunctions.js";
-import { activation, collide, entities, life, loops, master, physics, selfie } from "#game/debug/logs.js";
+import { activation, collide, entities as entitiesLog, life, loops, master, physics, selfie } from "#game/debug/logs.js";
 import { Entity } from "#entities/entity.js";
 import { dirtyCheck } from "#entities/subFunctions.js";
 import { Vector } from "#entities/vector.js";
@@ -342,7 +342,7 @@ export class GameHandler {
         }
 
         if (instance.activation.active || instance.isPlayer) {
-            entities.tally();
+            entitiesLog.tally();
 
             life.set();
             instance.life();
@@ -404,7 +404,7 @@ export class GameHandler {
     gameloop() {
         loops.tally();
         master.set();
-        entities.set();
+        entitiesLog.set();
         grid.clear();
 
         for (const instance of entities.values()) {
@@ -417,7 +417,7 @@ export class GameHandler {
             this.gameloopEntityTick(instance);
         }
 
-        entities.mark();
+        entitiesLog.mark();
         master.mark();
 
         gameManager.room.lastCycle = time();
