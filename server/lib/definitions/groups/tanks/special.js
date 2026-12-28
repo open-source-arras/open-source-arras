@@ -2,7 +2,7 @@ import { combineStats, skillSet, makeAuto, makeRadialAuto, weaponArray, weaponMi
 import { base, dfltskl, statnames } from "#definitions/constants.js";
 import * as g from "#definitions/gunvals.js";
 import * as preset from "#definitions/presets.js";
-import { entities } from "#globals";
+import { entityMap } from "#globals";
 import { gameManager } from "#server/game.js";
 import * as food from "#definitions/groups/food.js";
 import * as tanks from "#definitions/groups/tanks/main.js";
@@ -1734,7 +1734,7 @@ function spectatorSelect(body, playersOnly, canSelectSelf) {
     };
     let lowest = Infinity;
     let closest;
-    for (const instance of entities.values()) {
+    for (const instance of entityMap.values()) {
         if (instance.source === body && (instance !== body || !canSelectSelf)) {
             continue;
         }

@@ -1205,7 +1205,7 @@ export function makeVortex(type, name = -1, projectile = generics.drone) {
         }
     }));
 
-    const vortexProjectile = `makeStorm_${projectile.REFERENCE_KEY}`;
+    const vortexProjectile = `makeVortex_${projectile.REFERENCE_KEY}`;
     const makeVortexProjectile = makeAuto(projectile, `Storm-${projectile.LABEL}`, { type: "vortexTurret", size: 9 });;
     makeVortexProjectile.REFERENCE_KEY = vortexProjectile;
 

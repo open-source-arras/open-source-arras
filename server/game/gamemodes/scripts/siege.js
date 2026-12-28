@@ -1,7 +1,7 @@
 import { gameManager } from "#server/game.js";
 import { randomAngle, chooseN, choose } from "#lib/random.js";
 import { remove, log } from "#utils";
-import { makeHitbox, walls, TEAM_BLUE, TEAM_ENEMIES, getTeamColor, getTeamName, entities } from "#globals";
+import { makeHitbox, walls, TEAM_BLUE, TEAM_ENEMIES, getTeamColor, getTeamName, entityMap } from "#globals";
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
 import { getRealSizeLazy } from "#entities/subFunctions.js";
@@ -407,7 +407,7 @@ export class Siege {
     }
 
     hatchRogues() {
-        for (const entity of entities.values()) {
+        for (const entity of entityMap.values()) {
             if (entity.isUnhatchedRogueEgg && !entity.isDead()) {
                 entity.define(entity.whatItGrowsUpToBe);
                 gameManager.socketManager.broadcast(`A ${entity.label} has hatched!`);

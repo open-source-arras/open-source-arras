@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from "fs";
 import { isAbsolute, join } from "path";
 import { addonAuthorInfos, definitionIndexMap, definitionMap, Events, loadedAddons, ensureIsClass } from "#globals";
-import { rounder } from "#utils";
+import { error, rounder } from "#utils";
 import { Config } from "#config";
 import { warn } from "console";
 import { pathToFileURL } from "url";
@@ -10,14 +10,27 @@ function isGroup(filename) {
     return filename.endsWith(".js");
 }
 
-function setDefinitionGuarded(key, definition, moduleId, keyType) {
+function formatOrigin(definition) {
+    return JSON.stringify(definition.ORIGIN, undefined, 4);
+}
+
+function setDefinitionGuarded(key, definition, keyType) {
     const alreadyLoaded = definitionMap.get(key);
-    if (alreadyLoaded) {
-        warn(`Skipping duplicate definition: ${key} (${keyType} key) (original: ${alreadyLoaded.ORIGIN_MODULE}, duplicate: ${moduleId})`);
+    if (!alreadyLoaded) {
+        definitionMap.set(key, definition);
         return;
     }
 
-    definitionMap.set(key, definition);
+    if (!Config.verbose_logs) {
+        const alreadyLoadedModule = alreadyLoaded.ORIGIN.moduleId;
+        const dublicateModule = definition.ORIGIN.moduleId;
+        warn(`Skipping duplicate definition: ${key} (${keyType} key) (original: ${alreadyLoadedModule}, duplicate: ${dublicateModule})`);
+        return;
+    }
+
+    warn(`Skipping duplicate definition: ${key} (${keyType} key)
+original: ${formatOrigin(alreadyLoaded)}
+duplicate: ${formatOrigin(definition)}`);
 }
 
 export class DefinitionCombiner {
@@ -102,20 +115,21 @@ export class DefinitionCombiner {
 
         for (const exportKey in exports) {
             const definition = exports[exportKey];
+
             try {
-                definition.ORIGIN_MODULE = moduleId;
-            } catch (err) {
-                console.log({ exportKey, moduleId });
-                throw err;
-            }
-            setDefinitionGuarded(exportKey, definition, moduleId, "export");
+                const referenceKey = definition.REFERENCE_KEY;
+                definition.ORIGIN = { moduleId, exportKey, referenceKey };
 
-            const referenceKey = definition.REFERENCE_KEY;
-            if (referenceKey === undefined || exportKey === referenceKey) {
-                continue;
-            }
+                setDefinitionGuarded(exportKey, definition, "export");
 
-            setDefinitionGuarded(referenceKey, definition, moduleId, "reference");
+                if (referenceKey === undefined || exportKey === referenceKey) {
+                    continue;
+                }
+
+                setDefinitionGuarded(referenceKey, definition, "reference");
+            } catch (_) {
+                error(`Export ${exportKey} from definition group ${moduleId} is not an object!`);
+            }
         }
     }
 

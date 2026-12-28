@@ -1,6 +1,6 @@
 import { randomAngle } from "#lib/random.js";
 import { remove } from "#utils";
-import { entities, makeHitbox, walls } from "#globals";
+import { entityMap, makeHitbox, walls } from "#globals";
 import { Entity } from "#entities/entity.js";
 import { getRealSizeLazy } from "#entities/subFunctions.js";
 import { MazeGenerator } from "#misc/mazeGenerator.js";
@@ -14,14 +14,14 @@ export class Maze {
 
     generate() {
         // Spawn maze
-        for (const o of entities.values()) {
+        for (const o of entityMap.values()) {
             if (o.type === "wall") {
                 o.destroy();
             }
         }
         const mazeGenerator = new MazeGenerator(this.type);
         const { squares, width, height } = mazeGenerator.placeMinimal();
-        for (const instance of entities) {
+        for (const instance of entityMap) {
             if (instance.type == "wall") {
                 instance.kill();
             }
@@ -45,7 +45,7 @@ export class Maze {
                 const spookyEye = new Entity({ x: wall.x + (wall.size - eyeSize * 2) * Math.random() - wall.size / 2, y: wall.y + (wall.size - eyeSize * 2) * Math.random() - wall.size / 2 });
                 spookyEye.define("hwEye");
                 setTimeout(() => {
-                    spookyEye.define({FACING_TYPE: ["manual", {angle: randomAngle()}]});
+                    spookyEye.define({ FACING_TYPE: ["manual", { angle: randomAngle() }] });
                 }, 1000);
                 spookyEye.SIZE = eyeSize;
                 spookyEye.minimapColor = "white";

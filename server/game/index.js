@@ -1,9 +1,9 @@
 import { gameManager } from "#server/game.js";
 import { choose, chooseBossName, chooseBotName, chooseChance, irandomRange, randomAngle } from "#lib/random.js";
 import { listify, remove, time } from "#utils";
-import { definitionMap, entities, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "#globals";
+import { definitionMap, entityMap, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "#globals";
 import { advancedcollide, firmcollide, firmcollidehard, mazewallcollide, mazewallcustomcollide, mooncollide, simplecollide } from "#misc/collisionFunctions.js";
-import { activation, collide, entities as entitiesLog, life, loops, master, physics, selfie } from "#game/debug/logs.js";
+import { activation, collide, entities, life, loops, master, physics, selfie } from "#game/debug/logs.js";
 import { Entity } from "#entities/entity.js";
 import { dirtyCheck } from "#entities/subFunctions.js";
 import { Vector } from "#entities/vector.js";
@@ -342,7 +342,7 @@ export class GameHandler {
         }
 
         if (instance.activation.active || instance.isPlayer) {
-            entitiesLog.tally();
+            entities.tally();
 
             life.set();
             instance.life();
@@ -404,25 +404,25 @@ export class GameHandler {
     gameloop() {
         loops.tally();
         master.set();
-        entitiesLog.set();
+        entities.set();
         grid.clear();
 
-        for (const instance of entities.values()) {
+        for (const instance of entityMap.values()) {
             if (instance.sleeping) {
                 grid.insert(instance, instance.minX, instance.minY, instance.maxX, instance.maxY);
             }
         }
 
-        for (const instance of entities.values()) {
+        for (const instance of entityMap.values()) {
             this.gameloopEntityTick(instance);
         }
 
-        entitiesLog.mark();
+        entities.mark();
         master.mark();
 
         gameManager.room.lastCycle = time();
         viewGrid.clear();
-        for (const instance of entities.values()) {
+        for (const instance of entityMap.values()) {
             const half = 1.5 * instance.size;
             viewGrid.insert(instance, instance.x - half, instance.y - half, instance.x + half, instance.y + half);
         }
@@ -504,7 +504,7 @@ export class GameHandler {
     }
 
     regenHealthAndShield() {
-        for (const instance of entities.values()) {
+        for (const instance of entityMap.values()) {
             if (instance.shield.max) {
                 instance.shield.regenerate();
             }
@@ -560,7 +560,7 @@ export class GameHandler {
     }
 
     quickMaintainLoop() {
-        for (const bot of this.bots.length) {
+        for (const bot of this.bots) {
             bot.skill.maintain();
             bot.skillUp([
                 "atk",

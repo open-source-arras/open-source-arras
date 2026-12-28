@@ -2,7 +2,7 @@ import { combineStats, skillSet, makePolyhedron, makeRogueEgg } from "#definitio
 import { base, dfltskl, smshskl, statnames } from "#definitions/constants.js";
 import * as g from "#definitions/gunvals.js";
 import { clamp } from "#utils";
-import { entities } from "#globals";
+import { entityMap } from "#globals";
 import { Config } from "#config";
 
 // Set the below variable to true to enable the flat ball from arras.io.
@@ -678,7 +678,7 @@ export const serverPortal = {
         {
             event: "tick",
             handler: ({ body }) => {
-                for (const instance of entities.values()) {
+                for (const instance of entityMap.values()) {
                     if (instance.immuneToPortals) {
                         continue;
                     }

@@ -51,7 +51,7 @@ export const viewGrid = new HashGrid(10, false);
 export const cannotRespawn = false;
 export const mockupData = new Map();
 export const mockupMap = new Map();
-export const entities = new Map();
+export const entityMap = new Map();
 export const targetableEntities = new Map();
 export const unspawnableTeam = [];
 export const walls = [];
@@ -160,7 +160,7 @@ export function getWeakestTeam() {
         teamCounts.set(i, 0);
     }
 
-    for (const o of entities.values()) {
+    for (const o of entityMap.values()) {
         if (
             (o.isBot || o.isPlayer) &&
             o.team in teamCounts &&
@@ -175,7 +175,7 @@ export function getWeakestTeam() {
         }
     }
 
-    teamCounts = teamCounts.entries().map(([teamId, amount]) => {
+    teamCounts = teamCounts.entries().toArray().map(([teamId, amount]) => {
         let weight = 1;
         if (teamId in Config.team_weights) {
             weight = Config.team_weights[teamId];
@@ -185,21 +185,6 @@ export function getWeakestTeam() {
 
     const lowestTeamCount = Math.min(...teamCounts.map((x) => x[1]));
     teamCounts = teamCounts.filter((a) => a[1] == lowestTeamCount);
-
-    // If there are no entites that are in teams list, spawn on the blue team first.
-    let checkIfEmpty = 0;
-    for (const team of teamCounts) {
-        if (team[1] === 0) {
-            checkIfEmpty++;
-        }
-        if (checkIfEmpty === teamCounts.length) {
-            for (const team of teamCounts) {
-                if (team[0] == "-1") {
-                    teamCounts = [team];
-                }
-            }
-        }
-    }
 
     return choose(teamCounts)[0];
 };

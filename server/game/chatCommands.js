@@ -2,7 +2,7 @@ import {
     setPermissionLevel,
     mockupData,
     getTeamColor,
-    entities,
+    entityMap,
     permissionLevelValue,
     loadAllMockups,
     mockupMap,
@@ -596,7 +596,7 @@ const commands = [
                     gameManager.reloadDefinitions();
 
                     // Redefine all tanks and bosses
-                    for (const entity of entities.values()) {
+                    for (const entity of entityMap.values()) {
                         // If it's a valid type, and it's not a turret
                         if (!["tank", "miniboss", "food"].includes(entity.type)) {
                             continue;
@@ -612,7 +612,7 @@ const commands = [
                         // Redefine all properties and update values to match
                         entity.upgrades = [];
                         entity.define(entityDefs);
-                        for (const instance of entities.values()) {
+                        for (const instance of entityMap.values()) {
                             if (
                                 instance.settings.clearOnMasterUpgrade &&
                                 instance.master.id === entity.id

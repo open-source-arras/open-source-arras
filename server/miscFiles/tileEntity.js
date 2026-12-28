@@ -1,23 +1,19 @@
-import { gameManager } from "#server/game.js";
 import { Tile } from "#globals";
 
 export class TileEntity {
-    constructor(room, tile, loc) {
+    constructor(room, tile, gridLoc) {
         if (!(tile instanceof Tile)) {
-            console.error(`Tile class definition ${loc.x},${loc.y} was attempted to be gotten but does not exist!`);
+            console.error(`Tile class definition ${gridLoc.x},${gridLoc.y} was attempted to be gotten but does not exist!`);
             throw new Error("Undefined tile class detected!");
         }
 
-        this.gridLoc = {
-            x: parseFloat(loc.x),
-            y: parseFloat(loc.y)
-        };
+        this.gridLoc = gridLoc;
         this.loc = {
             get x() {
-                return room.tileWidth * (this.gridLoc.x + 0.5) - gameManager.room.width / 2;
+                return room.tileWidth * (gridLoc.x + 0.5) - room.width / 2;
             },
             get y() {
-                return room.tileHeight * (this.gridLoc.y + 0.5) - gameManager.room.height / 2;
+                return room.tileHeight * (gridLoc.y + 0.5) - room.height / 2;
             }
         };
 

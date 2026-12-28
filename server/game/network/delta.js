@@ -1,6 +1,6 @@
 import { Config } from "#config";
 import { minimap } from "#game/debug/logs.js";
-import { definitionMap, entities, getTeamColor, teamNames } from "#globals";
+import { definitionMap, entityMap, getTeamColor, teamNames } from "#globals";
 import { PACKETS } from "#lib/fasttalk.js";
 import { gameManager } from "#server/game.js";
 import { clamp, remove } from "#utils";
@@ -156,7 +156,7 @@ function makeLeaderboardHPList(list) {
 
 const minimapAll = new Delta(5, (_) => {
     const all = [];
-    for (const my of entities.values()) {
+    for (const my of entityMap.values()) {
         if (my.allowedOnMinimap && (
             my.alwaysShowOnMinimap ||
             (my.type === "wall" && my.alpha > 0.2) ||
@@ -182,7 +182,7 @@ const minimapAll = new Delta(5, (_) => {
 
 const minimapTeams = new Delta(3, (args) => {
     const all = [];
-    for (const my of entities.values()) {
+    for (const my of entityMap.values()) {
         if (my.type === "tank" && my.team === args[0] && my.master === my && my.allowedOnMinimap && !my.settings.fullyInvisible) {
             all.push({
                 id: my.id,
@@ -199,7 +199,7 @@ const minimapTeams = new Delta(3, (args) => {
 
 const minimapAllTeams = new Delta(3, (_) => {
     const all = [];
-    for (const my of entities.values()) {
+    for (const my of entityMap.values()) {
         if (my.type === "tank" && my.master === my && my.allowedOnMinimap && !my.lifetime && !my.settings.fullyInvisible) {
             all.push({
                 id: my.id,
@@ -259,7 +259,7 @@ const globalLeaderboard = new Delta(7, (_) => {
         }
         return list;
     }
-    for (const instance of entities.values()) {
+    for (const instance of entityMap.values()) {
         if (instance.settings.leaderboardable &&
             instance.settings.drawShape &&
             !instance.incognito &&
@@ -276,7 +276,7 @@ const globalLeaderboard = new Delta(7, (_) => {
 
 const defaultLeaderboard = new Delta(7, (_) => {
     const list = [];
-    for (const instance of entities.values()) {
+    for (const instance of entityMap.values()) {
         if (instance.settings.leaderboardable &&
             instance.settings.drawShape &&
             !instance.incognito &&
@@ -294,7 +294,7 @@ const defaultLeaderboard = new Delta(7, (_) => {
 
 const playerLeaderboard = new Delta(7, (_) => {
     const list = [];
-    for (const instance of entities.values()) {
+    for (const instance of entityMap.values()) {
         if (
             instance.isPlayer &&
             !instance.incognito &&
@@ -309,7 +309,7 @@ const playerLeaderboard = new Delta(7, (_) => {
 
 const bossLeaderboard = new Delta(7, (_) => {
     const list = [];
-    for (const instance of entities.values()) {
+    for (const instance of entityMap.values()) {
         if (
             (instance.isBoss ||
                 instance.type == "miniboss"

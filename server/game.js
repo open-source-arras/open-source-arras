@@ -11,7 +11,7 @@ import { Editor } from "#network/editor.js";
 import { LagLogger } from "#debug/lagLogger.js";
 import { Speedcheckloop } from "#debug/speedLoop.js";
 import { GameHandler } from "#game/index.js";
-import { entities, grid, loadAllMockups, gameServers, targetableEntities, TEAM_ENEMIES } from "#globals";
+import { entityMap, grid, loadAllMockups, gameServers, targetableEntities, TEAM_ENEMIES } from "#globals";
 import { log, saveToLog } from "#utils";
 import { Entity } from "#entities/entity.js";
 import { NodeClient } from "#game/nodeClient.js";
@@ -287,21 +287,12 @@ export class GameServer {
             return;
         }
 
-        let overrideRoom = true;
         for (const gamemode of this.gamemode) {
             const mode = await import(`./game/gamemodes/config/${gamemode}.js`);
             for (const key in mode) {
-                if (key === "do_not_override_room") {
-                    overrideRoom = mode[key];
-                } else if (key !== "room_setup") {
-                    Config[key] = mode[key];
-                } else if (!overrideRoom) {
-                    Config.room_setup = mode[key];
-                } else {
-                    Config[key].push(...mode[key]);
-                }
+                Config[key] = mode[key];
             }
-        };
+        }
         this.roomSpeed = Config.game_speed;
         this.runSpeed = Config.run_speed;
 
@@ -349,18 +340,13 @@ export class GameServer {
     }
 
     async setRoom() {
-        for (const filename of Config.room_setup) {
-            const { default: roomData } = await import(`./game/gamemodes/rooms/${filename}.js`);
-            this.currentRoom = roomData;
-            Config.roomHeight = this.currentRoom.length;
-            Config.roomWidth = this.currentRoom[0].length;
-        };
-
+        const roomExport = await import(`./game/gamemodes/rooms/${Config.room_setup}.js`);
+        this.currentRoom = roomExport.default;
         this.defineRoom();
     }
 
     roomLoop() {
-        for (const entity of entities.values()) {
+        for (const entity of entityMap.values()) {
             const tile = this.room.getAt(entity);
             if (tile && !entity.godmode && !entity.bond && !entity.immuneToTiles) {
                 tile.entities.push(entity);
@@ -445,7 +431,7 @@ export class GameServer {
             }
 
             let alive = false;
-            for (const instance of entities.values()) {
+            for (const instance of entityMap.values()) {
                 if (
                     (instance.isPlayer && !instance.invuln && !instance.godmode) ||
                     instance.isMothership ||
@@ -482,7 +468,7 @@ export class GameServer {
         }
         this.socketManager.broadcast("Closing!");
         this.arenaClosed = true;
-        for (const entity of entities.values()) {
+        for (const entity of entityMap.values()) {
             if (entity.isPlayer || entity.isBot) {
                 entity.kill();
             }
@@ -496,7 +482,7 @@ export class GameServer {
 
             setTimeout(() => {
                 // Wipe everything
-                entities.clear();
+                entityMap.clear();
                 targetableEntities.clear();
                 this.views = [];
                 this.minimap = [];

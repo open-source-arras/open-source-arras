@@ -1,6 +1,6 @@
 import { inspect } from "util";
 import { runInNewContext } from "vm";
-import { entities, definitionIndexMap, mockupData, mockupMap, loadAllMockups, definitionMap, clearDefinitions } from "#globals";
+import { entityMap, definitionIndexMap, mockupData, mockupMap, loadAllMockups, definitionMap, clearDefinitions } from "#globals";
 import { gameManager } from "#server/game.js";
 import { Config } from "#config";
 
@@ -154,7 +154,7 @@ export class Editor {
                     }
 
                     try {
-                        for (const entity of entities.values()) {
+                        for (const entity of entityMap.values()) {
                             if (!["tank", "miniboss", "food"].includes(entity.type)) {
                                 continue;
                             }
@@ -167,7 +167,7 @@ export class Editor {
 
                             entity.upgrades = [];
                             entity.define(entityDefs);
-                            for (const instance of entities.values()) {
+                            for (const instance of entityMap.values()) {
                                 if (
                                     instance.settings.clearOnMasterUpgrade &&
                                     instance.master.id === entity.id

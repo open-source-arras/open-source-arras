@@ -1,4 +1,4 @@
-import { combineStats, makeAuto, makeBird, makeFlank, makeGuard, makeGunner, makeRadialAuto, makeTurret, makeWhirlwind, weaponArray, weaponMirror } from "#definitions/facilitators.js";
+import { combineStats, makeAuto, makeFlank, makeGuard, makeGunner, makeRadialAuto, makeTurret, makeWhirlwind, weaponArray, weaponMirror } from "#definitions/facilitators.js";
 import { base, smshskl, statnames } from "#definitions/constants.js";
 import * as g from "#definitions/gunvals.js";
 import * as preset from "#definitions/presets.js";
@@ -1107,46 +1107,4 @@ export const oldRattler = {
         }
     ]
 };
-export const shikra = makeBird({
-    PARENT: "genericTank",
-    DANGER: 7,
-    BODY: tanks.minigun.BODY,
-    GUNS: [
-        {
-            POSITION: {
-                LENGTH: 22,
-                WIDTH: 7,
-                ASPECT: -1.5
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun]),
-                TYPE: "bullet"
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 20,
-                WIDTH: 7.5,
-                ASPECT: -1.5,
-                DELAY: 1 / 3
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 7.5 }]),
-                TYPE: "bullet"
-            }
-        },
-        {
-            POSITION: {
-                LENGTH: 18,
-                WIDTH: 8,
-                ASPECT: -1.5,
-                DELAY: 2 / 3
-            },
-            PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.basic, g.minigun, { size: 7 / 8 }]),
-                TYPE: "bullet"
-            }
-        }
-    ]
-}, "Shikra", { surfer: true });
 export const virago = makeGunner(tanks.eagle, "Virago", { gunLength: 20, renderBehind: true });

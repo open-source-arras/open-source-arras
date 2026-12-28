@@ -4,7 +4,7 @@ import * as g from "#definitions/gunvals.js";
 import * as preset from "#definitions/presets.js";
 import { Entity } from "#entities/entity.js";
 import { clamp } from "#utils";
-import { entities } from "#globals";
+import { entityMap } from "#globals";
 import * as generics from "#definitions/groups/generics.js";
 
 // Bullets
@@ -206,7 +206,7 @@ export const undertowBullet = {
         {
             event: "tick",
             handler: ({ body }) => {
-                for (const instance of entities.values()) {
+                for (const instance of entityMap.values()) {
                     const diffX = instance.x - body.x;
                     const diffY = instance.y - body.y;
                     const dist2 = diffX ** 2 + diffY ** 2;

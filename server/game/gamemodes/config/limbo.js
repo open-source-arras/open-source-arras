@@ -5,4 +5,4 @@ export const map_tile_height = 200;
 export const enable_food = false;
 export const enable_bosses = false;
 export const allow_server_travel = true;
-export const room_setup = ["limbo"];
+export const room_setup = "limbo";

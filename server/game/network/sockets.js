@@ -7,7 +7,7 @@ import { buildMockup } from "#misc/mockups.js";
 import { runKeyCommand } from "#game/addons/keyCommands.js";
 import { handleChatCommand } from "#game/chatCommands.js";
 import {
-    entities,
+    entityMap,
     ensureIsClass,
     gameServers,
     getTeamColor,
@@ -988,7 +988,7 @@ export class SocketManager {
                     return;
                 }
 
-                for (const instance of entities.values()) {
+                for (const instance of entityMap.values()) {
                     if (instance.settings.clearOnMasterUpgrade &&
                         instance.master.id === player.body.id
                     ) {
@@ -1008,7 +1008,7 @@ export class SocketManager {
                 }
                 const ent = [];
                 const body = player.body;
-                for (const e of entities.values()) {
+                for (const e of entityMap.values()) {
                     if (e.isDominator || e.isMothership || e.isBoss) {
                         ent.push(e);
                     }
@@ -1232,7 +1232,7 @@ export class SocketManager {
 
     spectateEntity(possible, socket) {
         const entries = [];
-        for (const entry of entities.values()) {
+        for (const entry of entityMap.values()) {
             if (possible.includes("arenaCloser") && entry.isArenaCloser) {
                 entries.push(entry);
             }
@@ -1630,7 +1630,7 @@ export class SocketManager {
                     body.team = team;
                     body.color.base = Config.random_body_colors ? choose([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) : getTeamColor(TEAM_RED);
                     const loop = setInterval(() => {
-                        for (const e of entities.values()) {
+                        for (const e of entityMap.values()) {
                             if (body.team !== e.team || body.team !== -101 || body.team !== -1 || body.team !== -2 || body.team !== -3 || body.team !== -4) {
                                 clearInterval(loop);
                             } else {

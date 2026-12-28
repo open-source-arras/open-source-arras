@@ -1,9 +1,9 @@
 import { gameManager } from "#server/game.js";
 import { PACKETS } from "#lib/fasttalk.js";
 import { warn, error } from "#utils";
-import { entities } from "#globals";
 import { Config } from "#config";
-import { loops, activation, collide, minimap, physics, life, though, selfie, network, master } from "#game/debug/logs.js";
+import { loops, activation, collide, minimap, physics, life, though, selfie, network, master, entities as entitiesLog } from "#game/debug/logs.js";
+import { entityMap } from "#globals";
 
 // This is the checking loop. Runs at 1Hz.
 export class Speedcheckloop {
@@ -16,7 +16,7 @@ export class Speedcheckloop {
     update() {
         const activationtime = activation.sum();
         const collidetime = collide.sum();
-        const movetime = entities.sum();
+        const movetime = entitiesLog.sum();
         const maptime = minimap.sum();
         const physicstime = physics.sum();
         const lifetime = life.sum();
@@ -28,7 +28,7 @@ export class Speedcheckloop {
         const loopCount = loops.getTallyCount();
 
         Speedcheckloop.fps = (1000 / sum).toFixed(2);
-        for (const e of entities.values()) {
+        for (const e of entityMap.values()) {
             if (e.isPlayer && e.socket) {
                 e.socket.talk(PACKETS.SERVER_INFO, gameManager.name, (sum).toFixed(1));
             }
@@ -36,7 +36,7 @@ export class Speedcheckloop {
         if (sum > 1000 / gameManager.roomSpeed / 30) {
             this.fails++;
             if (Config.verbose_logs) {
-                warn(`Last server tick took too long to calculate! Info: [Loops: ${loopCount}, Total Entities: ${entities.size}, Clients: ${gameManager.clients.length} Backlogged: ${(sum * gameManager.roomSpeed * 3).toFixed(3)}%]`);
+                warn(`Last server tick took too long to calculate! Info: [Loops: ${loopCount}, Total Entities: ${entitiesLog.size}, Clients: ${gameManager.clients.length} Backlogged: ${(sum * gameManager.roomSpeed * 3).toFixed(3)}%]`);
                 warn(`Total activation time: ${activationtime}`);
                 warn(`Total collision time: ${collidetime}`);
                 warn(`Total cycle time: ${movetime}`);

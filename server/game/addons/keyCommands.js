@@ -1,7 +1,7 @@
 import { gameManager } from "#server/game.js";
 import { PACKETS } from "#lib/fasttalk.js";
 import { getDistance, key } from "#utils";
-import { definitionIndexMap, definitionMap, entities, getTeamColor, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "#globals";
+import { definitionIndexMap, definitionMap, entityMap, getTeamColor, permissionLevelValue, setPermissionLevel, TEAM_BLUE, TEAM_BROWN, TEAM_CYAN, TEAM_ENEMIES, TEAM_GREEN, TEAM_ORANGE, TEAM_PURPLE, TEAM_RED, TEAM_YELLOW } from "#globals";
 import { Entity } from "#entities/entity.js";
 import { createRadialSelector, getRealSizeLazy } from "#entities/subFunctions.js";
 import { Config } from "#config";
@@ -25,7 +25,7 @@ function runKeyCommandInternal(socket, codes) {
     ];
 
     function selectedEntities(player, run) {
-        for (const o of entities.values()) {
+        for (const o of entityMap.values()) {
             if (o !== player.body && getDistance(o, {
                 x: player.target.x + player.body.x,
                 y: player.target.y + player.body.y
@@ -37,7 +37,7 @@ function runKeyCommandInternal(socket, codes) {
 
     function targetEntities(player, test = () => true) {
         const array = [];
-        for (const o of entities.values()) {
+        for (const o of entityMap.values()) {
             if (o !== player.body && test(o) &&
                 getDistance(o, {
                     x: player.target.x + player.body.x,
@@ -94,7 +94,7 @@ function runKeyCommandInternal(socket, codes) {
             choices: COLOR_CHOICES,
             startAngle: -Math.PI / 2,
             currentChoice: selection.color,
-            target: ({ pivot }) => nearest(entities, pivot, (o) => o === body || o.master !== body.master),
+            target: ({ pivot }) => nearest(entityMap, pivot, (o) => o === body || o.master !== body.master),
             onChoose: (color) => {
                 selection.color = color;
                 if (!handle.target || applied === color) {
@@ -141,7 +141,7 @@ function runKeyCommandInternal(socket, codes) {
             choices: WALL_CHOICES,
             startAngle: -Math.PI / 2,
             currentChoice: WALL_CHOICES.find((choice) => choice.class === selection.wallType),
-            target: ({ pivot }) => nearest(entities, pivot, (o) => o !== body && o.master !== body.master),
+            target: ({ pivot }) => nearest(entityMap, pivot, (o) => o !== body && o.master !== body.master),
             onChoose: (choice) => {
                 selection.wallType = choice.class;
                 if (!handle.target || applied === choice) {
@@ -236,7 +236,7 @@ function runKeyCommandInternal(socket, codes) {
 
     function startTypeSelector(player, socket) {
         const body = player.body;
-        const target = nearest(entities, { x: body.x + player.target.x, y: body.y + player.target.y }, (o) => o !== body && o.master !== body.master);
+        const target = nearest(entityMap, { x: body.x + player.target.x, y: body.y + player.target.y }, (o) => o !== body && o.master !== body.master);
         if (target?.type === "food") {
             startFoodSelector(player, socket, target);
         } else {
@@ -428,7 +428,7 @@ function runKeyCommandInternal(socket, codes) {
                 let e = player.body.store.selectedWhirlpool;
                 const t = target(player);
                 if (!e) {
-                    e = player.body.store.selectedWhirlpool = nearest(entities, t);
+                    e = player.body.store.selectedWhirlpool = nearest(entityMap, t);
                 }
                 if (!e) {
                     return;
@@ -460,7 +460,7 @@ function runKeyCommandInternal(socket, codes) {
                     const dragged = [];
                     const tx = player.body.x + player.target.x;
                     const ty = player.body.y + player.target.y;
-                    for (const e of entities.values()) {
+                    for (const e of entityMap.values()) {
                         if (e.bond) {
                             continue;
                         }
@@ -872,7 +872,7 @@ function runKeyCommandInternal(socket, codes) {
             permissionLevel: 1,
             run: ({ socket, player }) => {
                 const t = target(player);
-                const e = nearest(entities, t);
+                const e = nearest(entityMap, t);
                 if (e.bond) {
                     return;
                 }
@@ -902,7 +902,7 @@ function runKeyCommandInternal(socket, codes) {
                 const range = 255; // 10 ** 2 was 100, but should be radius, not squared
                 const force = 45;
                 const t = target(player);
-                for (const entity of entities.values()) {
+                for (const entity of entityMap.values()) {
                     if (entity.type == "wall" || entity.bond) {
                         continue;
                     }
@@ -1033,7 +1033,7 @@ function runKeyCommandInternal(socket, codes) {
                 const typeNames = [["permanent", "permanently"], ["temporary", "temporarily"]];
                 function selectPlayer(player) {
                     let found = null;
-                    for (const o of entities.values()) {
+                    for (const o of entityMap.values()) {
                         if (
                             o !== player.body &&
                             o.isPlayer &&

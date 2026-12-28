@@ -1,7 +1,7 @@
 import EventEmitter from "events";
 import { combineStats } from "#definitions/facilitators.js";
 import { Gun } from "#entities/gun.js";
-import { bringToLife, chats, definitionIndexMap, defineSplit, definitionMap, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities } from "#globals";
+import { bringToLife, chats, definitionIndexMap, defineSplit, definitionMap, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities, entityMap } from "#globals";
 import { Vector } from "#entities/vector.js";
 import { buildMockup } from "#misc/mockups.js";
 import { Activation, getRealSizeLazy } from "#entities/subFunctions.js";
@@ -9,7 +9,6 @@ import { Color } from "#misc/color.js";
 import { HealthType } from "#entities/healthType.js";
 import { Skill } from "#entities/skills.js";
 import { AntiNaN } from "#entities/antiNaN.js";
-import { entities } from "#game/debug/logs.js";
 import { randomRange } from "#lib/random.js";
 import { ioTypes } from "#misc/controllers.js";
 import { TurretEntity } from "#entities/turretEntity.js";
@@ -176,7 +175,7 @@ export class Entity extends EventEmitter {
                 this.maxY = this.y + this.size;
             }
         };
-        entities.set(this.id, this);
+        entityMap.set(this.id, this);
         for (const v of gameManager.views) {
             v.add(this);
         }
@@ -525,7 +524,7 @@ export class Entity extends EventEmitter {
             this.squiggle = this.settings.variesInSize ? randomRange(0.8, 1.2) : 1;
         }
         if (set.RESET_UPGRADES) {
-            for (const instance of entities.values()) {
+            for (const instance of entityMap.values()) {
                 if (instance.settings.clearOnMasterUpgrade && instance.master.id === this.id) {
                     instance.kill();
                 }
@@ -1328,7 +1327,7 @@ export class Entity extends EventEmitter {
             });
         }
         this.sendMessage(`You have upgraded to ${this.label}.`);
-        for (const instance of entities.values()) {
+        for (const instance of entityMap.values()) {
             if (instance.settings.clearOnMasterUpgrade && instance.master.id === this.id) {
                 instance.kill();
             }
@@ -1808,7 +1807,7 @@ export class Entity extends EventEmitter {
             remove(this.parent.children, this.parent.children.indexOf(this));
         }
         // Kill all of its children
-        for (const instance of entities.values()) {
+        for (const instance of entityMap.values()) {
             if (instance.source.id === this.id || instance.parentID == this.id) {
                 if (instance.settings.persistsAfterDeath) {
                     instance.source = instance;
@@ -1834,7 +1833,7 @@ export class Entity extends EventEmitter {
         }
         this.removeFromGrid();
         this.isGhost = true;
-        entities.delete(this.id);
+        entityMap.delete(this.id);
         targetableEntities.delete(this.id);
     }
 

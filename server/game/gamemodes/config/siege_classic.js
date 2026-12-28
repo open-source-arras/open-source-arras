@@ -7,6 +7,6 @@ export const map_tile_height = 300;
 export const wave_cap = 100;
 export const food_cap = 30;
 export const food_cap_nest = 5;
-export const room_setup = ["siege_classic"];
+export const room_setup = "siege_classic";
 export const sanctuary_size = 15;
 export const bot_xp_gain = 500;

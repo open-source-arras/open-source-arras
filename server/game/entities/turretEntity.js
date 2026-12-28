@@ -6,7 +6,7 @@ import { Color } from "#misc/color.js";
 import { Skill } from "#entities/skills.js";
 import { Entity } from "#entities/entity.js";
 import { remove } from "#utils";
-import { bringToLife, ensureIsClass, entities, runFace, targetableEntities } from "#globals";
+import { bringToLife, ensureIsClass, entityMap, runFace, targetableEntities } from "#globals";
 import { ioTypes } from "#misc/controllers.js";
 import { gameManager } from "#server/game.js";
 
@@ -436,7 +436,7 @@ export class TurretEntity extends EventEmitter {
             remove(this.parent.children, this.parent.children.indexOf(this));
         }
         // Kill all of its children
-        for (const instance of entities.values()) {
+        for (const instance of entityMap.values()) {
             if (instance.source.id === this.id) {
                 if (instance.settings.persistsAfterDeath) {
                     instance.source = instance;

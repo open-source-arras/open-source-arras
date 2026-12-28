@@ -2,12 +2,12 @@
 // https://discord.com/channels/366661839620407297/508125275675164673/1114907447195349074
 
 import { clamp } from "#utils";
-import { entities } from "#globals";
+import { entityMap } from "#globals";
 
 export class Train {
     loop() {
         const train_able = [];
-        for (const instance of entities.values()) {
+        for (const instance of entityMap.values()) {
             if (instance.isPlayer || instance.isBot) {
                 train_able.push(instance);
             }

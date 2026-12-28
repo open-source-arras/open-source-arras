@@ -1,6 +1,6 @@
 import { gameManager } from "#server/game.js";
 import { choose, shuffle } from "#lib/random.js";
-import { getTeamColor, getTeamName, getWeakestTeam, entities } from "#globals";
+import { getTeamColor, getTeamName, getWeakestTeam, entityMap } from "#globals";
 import { ioTypes } from "#misc/controllers.js";
 import { Entity } from "#entities/entity.js";
 import { Config } from "#config";
@@ -94,7 +94,7 @@ export class Mothership {
         }
         defeatedTeams.push(team);
         const newTeam = getWeakestTeam(gameManager);
-        for (const e of entities.values()) {
+        for (const e of entityMap.values()) {
             if (e.team == team && e.isPlayer) {
                 e.sendMessage("Your team has been eliminated.");
                 e.socket.rememberedTeam = newTeam;
@@ -118,7 +118,7 @@ export class Mothership {
             return;
         }
         let aliveNow = this.motherships.map(([id, data]) => {
-            const entity = entities.get(id);
+            const entity = entityMap.get(id);
             return [id, data, entity];
         });
         aliveNow = aliveNow.filter((entry) => {

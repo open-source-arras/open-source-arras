@@ -2,7 +2,7 @@ import { gameManager } from "#server/game.js";
 import { nearest, timeOfImpact, Vector } from "#entities/vector.js";
 import { chance, choose, gauss, irandom, random, randomRange } from "#lib/random.js";
 import { angleDifference, clamp, getDirection, getDistance, getDistanceSquared, lerp } from "#utils";
-import { entities, targetableEntities, TEAM_ROOM, walls } from "#globals";
+import { entityMap, targetableEntities, TEAM_ROOM, walls } from "#globals";
 import { Config } from "#config";
 
 const compressMovementOffsets = [
@@ -857,7 +857,7 @@ class io_avoid extends IO {
     think(input) {
         const masterId = this.body.master.id;
         const range = this.body.size * this.body.size * 100;
-        this.avoid = nearest(entities, {
+        this.avoid = nearest(entityMap, {
             x: this.body.x,
             y: this.body.y
         }, (test, sqrdst) => {
