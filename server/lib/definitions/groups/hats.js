@@ -2,59 +2,6 @@ import { makeHat, makePolygon, weaponArray, weaponMirror } from "#definitions/fa
 import * as turrets from "#definitions/groups/turrets.js";
 
 const makeHatPresets = {
-    makeAuto: {
-        hybrid: {
-            type: turrets.droneHybridTurret, size: 14
-        },
-        mega: {
-            type: turrets.megaAutoTurret, size: 12
-        },
-        ultra: {
-            type: turrets.ultraAutoTurret, size: 14
-        },
-        triple: {
-            size: 6.5, x: 5.2, angle: 0, total: 3
-        },
-        tripleMega: {
-            type: turrets.megaAutoTurret, size: 7.5, x: 5.5, angle: 0, total: 3
-        },
-        tripleUltra: {
-            type: turrets.ultraAutoTurret, size: 8.5, x: 5.8, angle: 0, total: 3
-        },
-        penta: {
-            size: 5.2, x: 6.5, angle: 0, total: 5
-        },
-        pentaMega: {
-            type: turrets.megaAutoTurret, size: 5.7, x: 6.9, angle: 0, total: 5
-        },
-        pentaUltra: {
-            type: turrets.ultraAutoTurret, size: 6.2, x: 7.3, angle: 0, total: 5
-        },
-        hepta: {
-            size: 4, x: 6.5, angle: 0, total: 7
-        },
-        heptaMega: {
-            type: turrets.megaAutoTurret, size: 4.25, x: 7, angle: 0, total: 7
-        },
-        heptaUltra: {
-            type: turrets.ultraAutoTurret, size: 4.5, x: 7.5, angle: 0, total: 7
-        },
-        drive: {
-            type: turrets.driveAutoTurret, clearTurrets: true, size: 9
-        },
-        driveMega: {
-            type: turrets.driveMegaAutoTurret, clearTurrets: true, size: 11
-        },
-        driveTriple: {
-            type: turrets.driveAutoTurret, clearTurrets: true, size: 6.5, x: 5.2, angle: 0, total: 3
-        },
-        storm: {
-            type: turrets.stormAutoTurret, clearTurrets: true, size: 9
-        },
-        swarmdrive: {
-            type: turrets.swarmdriveAutoTurret, clearTurrets: true, size: 8
-        }
-    },
     spinSlow: {
         rotationSpeed: 0.08
     },
@@ -71,6 +18,7 @@ const makeHatPresets = {
         rotationSpeed: -0.16
     }
 };
+
 // Circle Hats
 export const circleHat = makeHat();
 
