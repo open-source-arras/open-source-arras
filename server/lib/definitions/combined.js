@@ -38,8 +38,8 @@ export class DefinitionCombiner {
 
         if (Config.verbose_logs && log) {
             const rounded = rounder(definitionGroupsLoadEnd - definitionGroupsLoadStart, 3);
-            console.log(`Loaded definitions in ${rounded} milliseconds. \n`);
-            console.log("Loading group addons...");
+            console.log(`Loaded groups in ${rounded} milliseconds. \n`);
+            console.log("Loading entity addons...");
         }
 
         await this.loadAddons(this.tankAddonLoc, log);
@@ -47,7 +47,7 @@ export class DefinitionCombiner {
 
         if (Config.verbose_logs && log) {
             const rounded = rounder(addonsLoadEnd - definitionGroupsLoadEnd, 3);
-            console.log(`Loaded group addons in ${rounded} milliseconds. \n`);
+            console.log(`Loaded entity addons in ${rounded} milliseconds. \n`);
         }
 
         if (includeGameAddons) {
@@ -160,7 +160,7 @@ export class DefinitionCombiner {
             }
 
             if (Config.verbose_logs && logs) {
-                console.log(`Loading ${overrideLoadTextLog ? overrideLoadTextLog : "group addon"}: ${filename}`);
+                console.log(`Loading ${overrideLoadTextLog ? overrideLoadTextLog : "entity addon"}: ${filename}`);
             }
 
             // An entity addon has 2 things:

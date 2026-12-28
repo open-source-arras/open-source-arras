@@ -3,9 +3,9 @@ import { isIP, BlockList } from "net";
 import { newId } from "./protocol.js";
 
 export class Bans {
-    constructor(store, now) {
+    constructor(store, options) {
         this.store = store;
-        this.now = now ?? (() => Date.now());
+        this.now = options.now ?? (() => Date.now());
     }
 
     validIp(ip) {

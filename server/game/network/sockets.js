@@ -218,7 +218,7 @@ export class SocketManager {
         this.disconnections = [];
         this.playersReceived = [];
         this.bans = [];
-        this.deltahandler = new DeltaHandler(this);
+        this.deltaHandler = new DeltaHandler(this);
     };
 
     broadcast(message) {

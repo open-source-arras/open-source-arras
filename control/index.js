@@ -309,10 +309,10 @@ export class Control {
         clearInterval(this.sweepTimer);
         await this.hub.close();
         if (this.ownServer) {
-            await new Promise((resolve) => this.server.close(() => resolve()));
+            await new Promise(this.server.close);
         }
         if (this.panelServer) {
-            await new Promise((resolve) => this.panelServer.close(() => resolve()));
+            await new Promise(this.panelServer.close);
         }
         this.store.close();
     }

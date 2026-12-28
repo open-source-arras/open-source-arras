@@ -5,7 +5,8 @@ export const enable_dev_eval = false;
 export const broadcast_divisor = 1;
 export const entity_sleep = true;
 export const load_all_mockups = false;
-export const verbose_logs = false;
+export const startup_logs = true;
+export const verbose_logs = true;
 export const visible_list_interval = 250;
 export const per_message_deflate = {
     threshold: 1024, // Don't bother compressing messages smaller than this.

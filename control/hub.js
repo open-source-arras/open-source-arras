@@ -253,7 +253,7 @@ export class Hub {
                 await this.onClientFrame(ws, conn, type, id, data);
             }
         } catch (err) {
-            console.error(`control hub error: ${err && err.message}`);
+            console.error("control hub error:", err);
             this.send(ws, "error", { error: "internal" }, id);
         }
     }

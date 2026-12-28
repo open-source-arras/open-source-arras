@@ -52,10 +52,10 @@ if (!webOnly) {
             if (Config.load_all_mockups) {
                 loadAllMockups();
             }
+            log("Successfully loaded all definitions.");
         });
 }
 
-log("Successfully loaded all definitions.");
 log(`Created on date ${creationDate} at timestamp ${creationTime}`);
 
 // Define the public directory for static files
@@ -262,7 +262,7 @@ async function startControlServer() {
             port: Number(process.env.CONTROL_PORT || 4000),
             bind: process.env.CONTROL_BIND || "127.0.0.1",
             panelPort: Number(process.env.CONTROL_PANEL_PORT || 4001),
-            dataDir: process.env.CONTROL_DATA_DIR || join(import.meta.dirname, "../../control/data"),
+            dataDir: process.env.CONTROL_DATA_DIR || join(import.meta.dirname, "../control/data"),
             keys: resolveKeysFromEnv(),
             panelKey
         });
