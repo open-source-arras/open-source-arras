@@ -141,8 +141,6 @@ export class GameServer {
         this.walls = [];
         this.room = null;
         this.arenaClosed = false;
-        this.importedRoom = [];
-        this.importRoom = [];
         this.currentRoom = null;
         this.showConsoleLoggings = true;
         this.lagLogger = new LagLogger();
@@ -241,16 +239,16 @@ export class GameServer {
         });
     }
 
-    startServer() {
+    async startServer() {
         if (this.standalone) {
             this.startWebServer(this.socketManager);
-            this.start();
+            await this.start();
             console.log(`Game server #${this.webProperties.id} (${this.name}) successfully started. Listening on port ${this.port}`);
             return;
         }
 
         if (!this.parentPort) {
-            this.start();
+            await this.start();
             for (let i = 0; i < gameServers.length; i++) {
                 const server = gameServers[i];
                 if (server.loadedViaMainServer) {
@@ -263,7 +261,7 @@ export class GameServer {
         };
 
         this.startWebServer(this.socketManager);
-        this.start();
+        await this.start();
         console.log(`Game server #${this.webProperties.id} (${this.name}) successfully started. Listening on port ${this.port}`);
 
         this.parentPort.postMessage([false, this.getInfo()]);
@@ -347,7 +345,7 @@ export class GameServer {
     }
 
     defineRoom() {
-        this.room = new Room(this.importRoom, this.roomSpeed);
+        this.room = new Room(this.currentRoom, this.roomSpeed);
     }
 
     async setRoom() {
@@ -356,16 +354,6 @@ export class GameServer {
             this.currentRoom = roomData;
             Config.roomHeight = this.currentRoom.length;
             Config.roomWidth = this.currentRoom[0].length;
-
-            for (let y = 0; y < Config.roomHeight; y++) {
-                for (let x = 0; x < Config.roomWidth; x++) {
-                    if (this.importedRoom[y] == null) {
-                        this.importedRoom[y] = this.currentRoom[y];
-                    } else if (this.currentRoom[y][x]) {
-                        this.importedRoom[y][x] = this.currentRoom[y][x];
-                    }
-                }
-            }
         };
 
         this.defineRoom();

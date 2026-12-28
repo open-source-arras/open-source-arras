@@ -2,11 +2,11 @@ import { gameManager } from "#server/game.js";
 import { Tile } from "#globals";
 
 export class TileEntity {
-    constructor(tile, loc) {
+    constructor(room, tile, loc) {
         if (!(tile instanceof Tile)) {
             console.error(`Tile class definition ${loc.x},${loc.y} was attempted to be gotten but does not exist!`);
             throw new Error("Undefined tile class detected!");
-        };
+        }
 
         this.gridLoc = {
             x: parseFloat(loc.x),
@@ -14,10 +14,10 @@ export class TileEntity {
         };
         this.loc = {
             get x() {
-                return gameManager.room.tileWidth * (this.gridLoc.x + 0.5) - gameManager.room.width / 2;
+                return room.tileWidth * (this.gridLoc.x + 0.5) - gameManager.room.width / 2;
             },
             get y() {
-                return gameManager.room.tileHeight * (this.gridLoc.y + 0.5) - gameManager.room.height / 2;
+                return room.tileHeight * (this.gridLoc.y + 0.5) - gameManager.room.height / 2;
             }
         };
 
@@ -29,13 +29,14 @@ export class TileEntity {
         this.tick = tile.tick;
         this.entities = [];
         this.data = structuredClone(tile.data);
-        tile.init(this, gameManager.room);
+        this.room = room;
+        tile.init(this, room);
     }
 
     randomInside() {
         return {
-            x: gameManager.room.tileWidth * (this.gridLoc.x + Math.random()) - gameManager.room.width / 2,
-            y: gameManager.room.tileHeight * (this.gridLoc.y + Math.random()) - gameManager.room.height / 2
+            x: this.room.tileWidth * (this.gridLoc.x + Math.random()) - this.room.width / 2,
+            y: this.room.tileHeight * (this.gridLoc.y + Math.random()) - this.room.height / 2
         };
     }
 };

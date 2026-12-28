@@ -58,14 +58,15 @@ export class Room {
         this.center = new RoomCenter(this);
         this.wallGrid = new WallGrid();
 
-        for (let y = 0; 0 < this.ygrid; y++) {
+        for (let y = 0; y < this.ygrid; y++) {
             if (setup[y].length !== this.xgrid) {
                 error("room must be RECTANGLE. YOUR ROOM IS NOT THAT.");
                 throw new RangeError(`Top row has length ${this.xgrid}, row i=${y} has length ${setup[y].length}`);
             }
 
-            for (let x = 0; 0 < this.xgrid; x++) {
+            for (let x = 0; x < this.xgrid; x++) {
                 setup[y][x] = new TileEntity(
+                    this,
                     setup[y][x],
                     { x, y }
                 );
