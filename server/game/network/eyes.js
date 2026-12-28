@@ -231,7 +231,7 @@ export class Eyes {
                     if (entity.photo.guns === null) {
                         entity.camera();
                     }
-                    entity.flattenedPhoto = this.flatten(entity.photo, entity.flattenBuffer || (entity.flattenBuffer = []));
+                    entity.flattenedPhoto = this.socketManager.flatten(entity.photo, entity.flattenBuffer || (entity.flattenBuffer = []));
                 }
                 this.visible.push(this.socketManager.perspective(entity, player, entity.flattenedPhoto));
             }
