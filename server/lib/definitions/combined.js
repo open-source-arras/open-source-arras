@@ -123,7 +123,7 @@ export class DefinitionCombiner {
             const realpath = isAbsolute(filepath) && process.platform === "win32" ? pathToFileURL(filepath).href : filepath;
             const isDirectory = statSync(filepath).isDirectory();
             if (isDirectory) {
-                this.loadGroups(filepath, log);
+                await this.loadGroups(filepath, log);
             }
 
             if (!isGroup(filename)) {
