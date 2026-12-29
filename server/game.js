@@ -6,7 +6,7 @@ import http from "http";
 import { WebSocketServer } from "ws";
 import { join } from "path";
 
-import { SocketManager } from "#network/sockets.js";
+import { SocketManager } from "#game/network/socketManager.js";
 import { Editor } from "#network/editor.js";
 import { LagLogger } from "#debug/lagLogger.js";
 import { Speedcheckloop } from "#debug/speedLoop.js";
