@@ -711,7 +711,7 @@ export class SocketManager {
                     ) {
                         clearInterval(loop);
                         const includesBrainDamage = name.toLowerCase().includes("brain damage");
-                        this.initalizePlayer({
+                        this.initializePlayer({
                             name,
                             autoLVLup,
                             braindamagemode: Config.brain_damage && includesBrainDamage
@@ -755,14 +755,14 @@ export class SocketManager {
                     return;
                 }
 
-                const time = m[0];
-                if (typeof time !== "number") {
+                const timePrev = m[0];
+                if (typeof timePrev !== "number") {
                     socket.kick("Bad downlink.");
                     return;
                 }
 
                 socket.status.receiving = 0;
-                socket.camera.ping = time() - time;
+                socket.camera.ping = time() - timePrev;
                 socket.camera.lastDowndate = time();
             } break;
             case PACKETS.COMMAND: {
@@ -1409,7 +1409,7 @@ export class SocketManager {
         return oo;
     }
 
-    initalizePlayer(epackage, socket) {
+    initializePlayer(epackage, socket) {
         const name = epackage.name;
         const autoLVLup = epackage.autoLVLup;
         const eastereggs = {
@@ -1453,7 +1453,7 @@ export class SocketManager {
             socket.player.body.importBody(record);
         }
         if (spawn) {
-            socket.player = socket.spawn(name);
+            socket.player = this.spawn(socket, name);
             setTimeout(() => {
                 // Give the entity a small time to prepare.
                 // Trigger easter eggs if needed.
@@ -1540,7 +1540,8 @@ export class SocketManager {
         }
         return { player, loc };
     }
-    spawn = (socket, name) => {
+
+    spawn(socket, name) {
         const spawnLocation = this.getSpawnLocation(socket.rememberedTeam, name);
         const player = spawnLocation.player;
         let loc = spawnLocation.loc;
@@ -2217,12 +2218,11 @@ export class SocketManager {
     }
 
     generateMockup(index) {
-        index = parseInt(index);
         const find = definitionIndexMap.get(index);
         if (!find) {
             return null;
         }
-        buildMockup(find, gameManager);
+        buildMockup(find);
         return mockupData.get(mockupMap.get(index));
     }
 
@@ -2245,11 +2245,13 @@ export class SocketManager {
                 this.sendMockup(turrets.index, socket);
             }
 
-            if (mockup.sendAllMockups) {
-                for (const upgrades of mockup.upgrades) {
-                    for (const i of upgrades.index.split("-")) {
-                        this.sendMockupUpgrades(i, socket);
-                    }
+            if (!mockup.sendAllMockups) {
+                return;
+            }
+
+            for (const upgrades of mockup.upgrades) {
+                for (const i of upgrades.index.split("-")) {
+                    this.sendMockupUpgrades(parseInt(i), socket);
                 }
             }
         }
@@ -2276,7 +2278,7 @@ export class SocketManager {
             socket.status.mockupData.receivedUpgradePackIndexes.push(splittedIndex);
             for (const { index } of mockup.upgrades) {
                 for (const i of index.toString().split("-")) {
-                    this.sendMockupUpgrades(i, socket);
+                    this.sendMockupUpgrades(parseInt(i), socket);
                 }
             }
         }

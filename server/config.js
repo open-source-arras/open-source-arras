@@ -318,5 +318,6 @@ export const team_weights = {};
 export const brain_damage = false;
 export const random_body_colors = false;
 export const room_setup = "default";
+export const round_arena = false;
 export const mode = "ffa";
 export const dev_build = true;

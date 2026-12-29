@@ -155,7 +155,7 @@ export function encode(message) {
             console.error(`Unencodable data type: ${block}`);
             const packetType = message[0];
             console.error(`Packet type: ${packetType}`);
-            console.error(`Unencoded packet: \n${message.join(" ")}`);
+            console.error("Unencoded packet: \n", message);
             if (packetType === PACKETS.UPLINK) {
                 console.error("\nThis is a UPLINK packet. Typically, the error comes from an invalid value in the socket's view data, meaning it's related to entities.");
                 console.error("For that, check socket.js flatten() for invalid values. These are because the corresponding values in entity.js Entity.prototype.camera() are also invalid.");

@@ -4,23 +4,23 @@ export function addArticle(string) {
 };
 
 export function getDistance(p1, p2) {
-    Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+    return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
 }
 
 export function getDistanceSquared(p1, p2) {
-    Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2);
+    return Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2);
 }
 
 export function getDirection(p1, p2) {
-    Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    return Math.atan2(p2.y - p1.y, p2.x - p1.x);
 }
 
 export function clamp(value, min, max) {
-    Math.min(Math.max(value, min), max);
+    return Math.min(Math.max(value, min), max);
 }
 
 export function lerp(value, target, scale) {
-    value + scale * (target - value);
+    return value + scale * (target - value);
 }
 
 export function listify(list) {

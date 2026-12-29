@@ -128,7 +128,7 @@ export class Editor {
                 break;
             case "setDefinitions":
                 try {
-                    // TODO: REWORK THIS ENTIRE THING.
+                    // TODO: Rework this entire thing to conform to the new standard
                     const context = {
                         console,
                         Config,

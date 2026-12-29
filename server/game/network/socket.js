@@ -198,10 +198,6 @@ export class Socket extends EventEmitter {
         this.makeView();
     }
 
-    spawn(name) {
-        this.socketManager.spawn(this, name);
-    }
-
     kick(reason, message) {
         warn(`${reason} Kicking.`);
         if (message) {
