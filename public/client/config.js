@@ -42,13 +42,13 @@ const config = {
                 shakeStartTime: -1,
                 shakeDuration: -1,
                 shakeAmount: -1,
-                keepShake: false,
+                keepShake: false
             },
             UIShake: {
                 shakeStartTime: -1,
                 shakeDuration: -1,
                 shakeAmount: -1,
-                keepShake: false,
+                keepShake: false
             }
         }
     },
@@ -56,7 +56,7 @@ const config = {
     lag: {
         unresponsive: false,
         memory: 500,
-        offset: +location.hash.match(/^(?:#debug_lag_offset=(\d+))?/)[1] || -50,
+        offset: +location.hash.match(/^(?:#debug_lag_offset=(\d+))?/)[1] || -50
     },
     game: {
         autoLevelUp: false,
@@ -68,32 +68,34 @@ const config = {
         dmcaMode: false,
         keyboardDisplay: false,
         healthPercentages: false,
-        displayOverview: false,
+        displayOverview: false
     }
 };
 function controlUrl(path) {
     return config.controlUrl + path;
 }
-export { config, controlUrl }
+export { config, controlUrl };
 
 // globals.
 function createMessage(con, dur = 10_000) {
-    let lines = ("" + con).split(/\r\n|\r|\n/);
-    if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+    const lines = (`${con}`).split(/\r\n|\r|\n/);
+    if (lines.length > 1 && lines[lines.length - 1] === "") {
+        lines.pop();
+    }
     if (lines.length > 1) {
         global.messages.push({
             text: "Nah that aint the text",
             faded: 0,
-            textJSON: lines.map(line => translateServerMessage(line)),
+            textJSON: lines.map((line) => translateServerMessage(line)),
             time: Date.now(),
-            duration: dur,
+            duration: dur
         });
     } else {
         global.messages.push({
             text: translateServerMessage(con),
             faded: 0,
             time: Date.now(),
-            duration: dur,
+            duration: dur
         });
     }
 };
