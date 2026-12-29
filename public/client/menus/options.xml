@@ -247,7 +247,7 @@
             </keybindGroup>
         </section>
     </tab>
-    <tab name="Secrets" hidden="true" resetable="true">
+    <tab name="Secrets" hidden="true" showIf="secret_options" resetable="true">
         <section name="Beta Options">
             <option id="player_list" desc="[WIP] Display a list of players you have recently interacted with." placeholder="true">Player Menu</option>
             <option id="anonymous_mode" desc="[WIP] Prevent other players from seeing which account you logged in as.&#10;Note: This option is enabled by default to protect the privacy of users without access to the secret options menu." default="true" placeholder="true">Anonymous Mode</option>
@@ -275,10 +275,10 @@
             <option id="show_background_image" desc="Display the configured custom background image.&#10;Note: The site hosting the image must allow cross-origin embedding, such as Discord or Imgur.">Background Image</option>
             <option id="recording_parameters" desc="[WIP] Use the configured custom video recording parameters." placeholder="true">Recording Parameters</option>
         </section>
-        <section name="Background Image" width="1" hidden="true">
+        <section name="Background Image" width="1" hidden="true" showIf="show_background_image">
             <textinput id="background_image">Image URL (site must allow cross-origin embedding)</textinput>
         </section>
-        <section name="Recording Parameters" hidden="true">
+        <section name="Recording Parameters" hidden="true" showIf="recording_parameters">
             <dropdown id="recording_preset" desc="[WIP] Select a recording preset or edit the parameters to use custom settings." default="medium" placeholder="true">
                 <entry id="low">Low Quality</entry>
                 <entry id="medium">Medium Quality</entry>
