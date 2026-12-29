@@ -7252,11 +7252,11 @@ ${error.stack}`;
         }
         errorDialogShown = true;
         const renderedError = renderError(error);
-        prompt(`The game may have crashed, refresh the page to recover from error.
+        prompt(`The game may have crashed, refresh the page to recover from the error.
 
 ${renderedError}
 
-Copy paste for bug reports:`, JSON.stringify(renderedError));
+Copy paste-able text for bug reports:`, JSON.stringify(renderedError));
     };
 
     const animationFrame =
