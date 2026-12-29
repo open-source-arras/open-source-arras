@@ -78,7 +78,6 @@ export const U_COLOR_ID = new Map(Object.entries(U_COLOR_TABLE));
 
 class SocketLoops {
     constructor(socket) {
-        this.nextUpdateCall = null;
         this.socket = socket;
         this.traffic = new Traffic(this.socket);
         this.trafficMonitoring = setInterval(() => {
@@ -87,16 +86,7 @@ class SocketLoops {
         this.socket.socketManager.deltaHandler.subscribe(socket);
     }
 
-    setUpdate(timeout) {
-        this.nextUpdateCall = timeout;
-    }
-
-    cancelUpdate() {
-        clearTimeout(this.nextUpdateCall);
-    }
-
     terminate() {
-        clearTimeout(this.nextUpdateCall);
         clearTimeout(this.trafficMonitoring);
         this.socket.socketManager.deltaHandler.unsubscribe(this.socket);
     }
@@ -109,7 +99,7 @@ export class Socket extends EventEmitter {
         this.ws = ws;
         this.ws.binaryType = "arraybuffer";
         this.ws.on("message", (message) => {
-            socketManager.incoming(message, this);
+            this.socketManager.incoming(message, this);
         });
         this.ws.on("error", () => {
             this.emit("error");

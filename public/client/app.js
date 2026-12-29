@@ -21,7 +21,7 @@ const BODY_SCALE = 1.015;
 const SIDE_BORDER = 0.5;
 const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.className) : m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
 
-(async function(util, global, config, Canvas, color, gameDraw, socketStuff) {
+(async function (util, global, config, Canvas, color, gameDraw, socketStuff) {
     const { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
     // Get the changelog
     fetch("CHANGELOG.md", { cache: "no-cache" }).then((response) => response.text()).then((response) => {
@@ -29,12 +29,12 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         var c = [];
         for (const d of response.split("\n")) {
             0 !== d.length &&
-            ((response = d.charAt(0)),
-            "#" === response
-                ? (b.push(c), (c = [d.slice(1).trim()]))
-                : "-" === response
-                    ? c.push(d.slice(1).trim())
-                    : (c[c.length - 1] += ` ${d.trim()}`));
+                ((response = d.charAt(0)),
+                    "#" === response
+                        ? (b.push(c), (c = [d.slice(1).trim()]))
+                        : "-" === response
+                            ? c.push(d.slice(1).trim())
+                            : (c[c.length - 1] += ` ${d.trim()}`));
         }
         b.push(c);
         for (c = 0; c < b.length;) {
@@ -274,17 +274,17 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     const fade = 2 * Math.min(0.4, 1 - snow.y / snowCanvas.height);
                     0 < fade
                         ? ((b.globalAlpha = fade),
-                        b.beginPath(),
-                        b.arc(snow.x, snow.y, snow.speed, 0, 2 * Math.PI),
-                        b.fill())
+                            b.beginPath(),
+                            b.arc(snow.x, snow.y, snow.speed, 0, 2 * Math.PI),
+                            b.fill())
                         : (snow.vanished = true);
                 }
                 0.001 * snowCanvas.width * snowAmount > Math.random() &&
-                snows.push({
-                    x: snowCanvas.width * (1.5 * Math.random() - 0.5),
-                    y: -50 - 100 * Math.random(),
-                    speed: 2 + Math.random() * Math.random() * 7
-                });
+                    snows.push({
+                        x: snowCanvas.width * (1.5 * Math.random() - 0.5),
+                        y: -50 - 100 * Math.random(),
+                        speed: 2 + Math.random() * Math.random() * 7
+                    });
                 if (global.gameStart) {
                     snowCanvas.remove();
                 } else {
@@ -319,13 +319,13 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             const updateFireworks = () => {
                 if (fireworkCanvas.width !== window.innerWidth || fireworkCanvas.height !== window.innerHeight) {
                     (fireworkCanvas.width = window.innerWidth),
-                    (fireworkCanvas.height = window.innerHeight),
-                    (fireworks = []),
-                    b.clearRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
-                    (b.fillStyle = "rgba(255,255,255,0.01)"),
-                    b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
-                    (b.lineWidth = 2.5),
-                    (b.lineCap = "round");
+                        (fireworkCanvas.height = window.innerHeight),
+                        (fireworks = []),
+                        b.clearRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
+                        (b.fillStyle = "rgba(255,255,255,0.01)"),
+                        b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
+                        (b.lineWidth = 2.5),
+                        (b.lineCap = "round");
                 }
                 b.globalCompositeOperation = "destination-out";
                 b.fillStyle = "rgba(0,0,0,0.15)";
@@ -374,21 +374,21 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     }
                 }
                 3e-5 * fireworkCanvas.width > Math.random() &&
-                ((firework = fireworkCanvas.width * Math.random()),
-                (l = fireworkCanvas.height - 10),
-                (t = 4 * Math.random() - 2),
-                (f = 5 * Math.random() - 15),
-                (h = 30 + 10 * Math.random()),
-                fireworks.push({
-                    color: d(),
-                    x: firework,
-                    y: l,
-                    M: t,
-                    H: f,
-                    time: h,
-                    Oa: true,
-                    vanished: false
-                }));
+                    ((firework = fireworkCanvas.width * Math.random()),
+                        (l = fireworkCanvas.height - 10),
+                        (t = 4 * Math.random() - 2),
+                        (f = 5 * Math.random() - 15),
+                        (h = 30 + 10 * Math.random()),
+                        fireworks.push({
+                            color: d(),
+                            x: firework,
+                            y: l,
+                            M: t,
+                            H: f,
+                            time: h,
+                            Oa: true,
+                            vanished: false
+                        }));
                 if (global.gameStart) {
                     a.remove();
                 } else {
@@ -472,7 +472,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         let S = display = a;
         const set = (a) => {
             value !== a &&
-            ((S = get()), (value = a), (time = Date.now()));
+                ((S = get()), (value = a), (time = Date.now()));
         };
         const get = () => {
             const a = (Date.now() - time) / 1e3;
@@ -513,7 +513,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         switch (fade) {
             case true:
                 GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
-                (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
+                    (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
                 (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
                 break;
             case false:
@@ -752,7 +752,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                         b = k;
                     }
                 }
-                ;
+                    ;
                 k.addEventListener("click", e[l]);
             }
             return e;
@@ -779,7 +779,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 "Patch": "patch",
                 "Poll": "poll",
                 "Update": "update"
-            } [c[1]] : null;
+            }[c[1]] : null;
             var d = document.createElement("div");
             h && d.classList.add(h);
             var y = document.createElement("b");
@@ -815,15 +815,15 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 }
                 let p = u.href.lastIndexOf("#");
                 -1 !== p && (p = u.href.slice(p + 1),
-                "options-menu" === p ? h[a].addEventListener("click", (r) => {
-                    r.preventDefault();
-                    tc();
-                }
-                ) : triggerChangelog[p] && h[a].addEventListener("click", (r) => {
-                    r.preventDefault();
-                    triggerChangelog[p]();
-                }
-                ));
+                    "options-menu" === p ? h[a].addEventListener("click", (r) => {
+                        r.preventDefault();
+                        tc();
+                    }
+                    ) : triggerChangelog[p] && h[a].addEventListener("click", (r) => {
+                        r.preventDefault();
+                        triggerChangelog[p]();
+                    }
+                    ));
             }
             d.appendChild(g);
             a && d.appendChild(document.createElement("hr"));
@@ -1049,7 +1049,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     }
 
     // Useful thing
-    const modulo = function(a, n) {
+    const modulo = function (a, n) {
         return ((a % n) + n) % n;
     };
     function angleDifference(sourceA, targetA) {
@@ -1832,7 +1832,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                                         clientRootDirectory || onlineDirectory ?
                                             `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
                                             missingTextureSrc;
-                                img.onerror = function() {
+                                img.onerror = function () {
                                     this.src = missingTextureSrc;
                                 };
                             }
@@ -2726,14 +2726,13 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         color1 = parseInt(color1.slice(1, 7), 16);
         color2 = parseInt(color2.slice(1, 7), 16);
         return (
-            `#${
-                (
-                    (((color1 & 16711680) * e + (color2 & 16711680) * d) & 16711680) |
-                    (((color1 & 65280) * e + (color2 & 65280) * d) & 65280) |
-                    (((color1 & 255) * e + (color2 & 255) * d) & 255)
-                )
-                    .toString(16)
-                    .padStart(6, "0")}`
+            `#${(
+                (((color1 & 16711680) * e + (color2 & 16711680) * d) & 16711680) |
+                (((color1 & 65280) * e + (color2 & 65280) * d) & 65280) |
+                (((color1 & 255) * e + (color2 & 255) * d) & 255)
+            )
+                .toString(16)
+                .padStart(6, "0")}`
         );
     }
     function getOldIconColor(index) {
@@ -2793,7 +2792,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         drawGuiRect(x, y, len, height, true); // Border
     }
 
-    const HEXAGON = (function() {
+    const HEXAGON = (function () {
         const SQRT3 = Math.sqrt(3);
         const output = [];
         for (let i = 0; i < Math.PI * 2; i += Math.PI / 3) {
@@ -3012,10 +3011,10 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 instance.render.faceAnim.get(tick, 1 !== rst);
 
             instance.id === gui.playerid &&
-            !global.autoSpin &&
-            !global.syncingWithTank &&
-            !instance.twiggle &&
-            !global.died ?
+                !global.autoSpin &&
+                !global.syncingWithTank &&
+                !instance.twiggle &&
+                !global.died ?
                 instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank) : 0;
 
             let x = ratio * instance.render.x - px;
@@ -3569,7 +3568,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 // Draw the text
                 msg.textobjs = [];
                 msg.textJSON.forEach((txt) => {
-                    msg.textobjs[msg.textobjs.length] = function() { }; // For some reason this fixes the text's location i guess.
+                    msg.textobjs[msg.textobjs.length] = function () { }; // For some reason this fixes the text's location i guess.
                     drawText(txt, x - len / 2 + 2, y + 16 + 17.5 * (msg.textobjs.length - 1), height - 4.3, color.guiwhite, "left", false, 1, 5.5);
                 });
                 y += 23 * K + 17.5 * (3 - 2 * K) * (msg.textJSON.length - 1) * K * K;
@@ -4261,7 +4260,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         const versionLength = (measureText(global.version ?? "v?", 32)) / 2;
         const length = Math.max(measureText(watermarkText, 32)) / 16;
         const watermarkTextPos1 = Math.round(x + len / 2) + 0.5;
-        const watermarkColor = gameDraw.getColor({gradient: true, asset: [{color: `${color.blue}`}, {color: `${color.green}`}]}, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
+        const watermarkColor = gameDraw.getColor({ gradient: true, asset: [{ color: `${color.blue}` }, { color: `${color.green}` }] }, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
         if (global.showDebug) {
             const getRenderingInfo = (data, isTurret) => {
                 isTurret ? global.renderingInfo.turretEntities += data.length : global.renderingInfo.entities += data.length;
@@ -4918,7 +4917,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             global.canvas.chatBox.style.width = `${(boxLengthHalf * 2 + 0.75 * g) / global.screenWidth * 100}%`;
             global.canvas.chatBox.style.height = `${0.95 * g}px`;
             global.canvas.chatBox.style.left = `${(x - boxLengthHalf - 0.75 * g / 2) / global.screenWidth * 100}%`;
-            global.canvas.chatBox.style.top =  `${(y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth}px`;
+            global.canvas.chatBox.style.top = `${(y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth}px`;
             // Input
             global.canvas.chatInput.style.opacity = global.showChatGlide;
             global.canvas.chatInput.style["font-size"] = `${0.5 * g}px`;
@@ -4926,7 +4925,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             global.canvas.chatInput.style.width = `${(boxLengthHalf * 2 + 0.35 * g) / global.screenWidth * 100}%`;
             global.canvas.chatInput.style.height = `${0.95 * g}px`;
             global.canvas.chatInput.style.left = `${(x - boxLengthHalf - 0.35 * g / 2) / global.screenWidth * 100}%`;
-            global.canvas.chatInput.style.top =  `${(y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth}px`;
+            global.canvas.chatInput.style.top = `${(y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth}px`;
             if (global.canvas.chatBox && global.showChatGlide < 0.005 && !global.showChat) {
                 chatInput.force(0), global.canvas.chatInput.remove(), global.canvas.chatBox.remove(), global.canvas.chatBox = false;
             }
@@ -5120,7 +5119,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     : global.gamepadMode ?
                         "(Press RT or R2 button to respawn)"
                         : "",
-            x, y + 189, 16, color.guiwhite, "center");
+                x, y + 189, 16, color.guiwhite, "center");
         }
         if (!global.disconnected && !global.cannotRespawn) {
             if (!global.mobile && !global.gamepadMode) {
@@ -5202,7 +5201,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             global.player.rendery = global.player.rendery * n + playery * (1 - n);
         } else if (!config.graphical.interpolation) {
             global.player.renderx = motion.predict(global.player.lastx, global.player.cx.x, global.player.lastvx, global.player.vx),
-            global.player.rendery = motion.predict(global.player.lasty, global.player.cy.y, global.player.lastvy, global.player.vy);
+                global.player.rendery = motion.predict(global.player.lasty, global.player.cy.y, global.player.lastvy, global.player.vy);
         } else {
             global.player.renderx = playerx;
             global.player.rendery = playery;
@@ -6190,9 +6189,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     const OV_STROKE = "color:#fff;-webkit-text-stroke:3px #484848;paint-order:stroke fill";
     const OV_INPUT = `${OV_BASE};background:#fff;color:#000;text-align:left;font:14px Ubuntu,sans-serif;padding:0 7px`;
     const OV_ARROW = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M0 0l6 7 6-7z' fill='%23484848'/%3E%3C/svg%3E\")";
-    const OV_SELECT = `${OV_BASE};appearance:none;-webkit-appearance:none;background-color:#fff;background-image:${
-        OV_ARROW};background-repeat:no-repeat;background-position:calc(100% - 9px) center;background-size:12px 7px;${
-        OV_STROKE};text-align:left;font:bold 14px Ubuntu,sans-serif;padding:0 24px 0 7px;cursor:pointer`;
+    const OV_SELECT = `${OV_BASE};appearance:none;-webkit-appearance:none;background-color:#fff;background-image:${OV_ARROW};background-repeat:no-repeat;background-position:calc(100% - 9px) center;background-size:12px 7px;${OV_STROKE};text-align:left;font:bold 14px Ubuntu,sans-serif;padding:0 24px 0 7px;cursor:pointer`;
     const OV_BTN = `${OV_BASE};background:#8f8f8f;${OV_STROKE};font:bold 14px Ubuntu,sans-serif;cursor:pointer`;
     const OV_COLOR = `${OV_BASE};width:27px;height:27px;padding:0;background:none;cursor:pointer`;
 
@@ -7239,25 +7236,33 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         drawText("The rendering has paused to prevent interuptions.", global.screenWidth / 2, global.screenHeight / 2 + 90, 15, color.guiwhite, "center");
     };
 
+    function renderError(error) {
+        return `${error.name}: ${error.message}
+
+${error.fileName}
+Line: ${error.lineNumber} Col: ${error.columnNumber}
+
+${error.stack}`;
+    }
+
     let errorDialogShown = false;
     const showErrorDialog = (error) => {
         if (errorDialogShown) {
             return;
         }
         errorDialogShown = true;
-        prompt("The game may have crashed, refresh the page to recover from error.\n\nError information:", JSON.stringify({
-            message: error.message,
-            filename: error.fileName,
-            lineno: error.lineNumber,
-            colno: error.columnNumber,
-            error: String(error)
-        }));
+        const renderedError = renderError(error);
+        prompt(`The game may have crashed, refresh the page to recover from error.
+
+${renderedError}
+
+Copy paste for bug reports:`, JSON.stringify(renderedError));
     };
 
     const animationFrame =
         (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&
             window.requestAnimationFrame) ||
-            ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
+        ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
     function isUncappedFrameRateEnabled() {
         const cb = global.optionsCheckboxes?.find((cb) => cb.id === "optUncappedFrameRate");
         if (cb) {
