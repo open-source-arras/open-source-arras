@@ -9,9 +9,8 @@ import { Gui } from "#network/gui.js";
 const CAMERA_JUMP_THRESHOLD = 250 * 250;
 
 export class Eyes {
-    constructor(socket, socketManager) {
+    constructor(socket) {
         this.socket = socket;
-        this.socketManager = socketManager;
         this.lastVisibleUpdate = 0;
         this.lastNearX = socket.camera.x;
         this.lastNearY = socket.camera.y;
@@ -103,7 +102,7 @@ export class Eyes {
             player.body.become(this.socket.player);
             player.body.isPlayer = true;
             player.body.socket = this.socket;
-            player.gui = new Gui(player, this.socketManager);
+            player.gui = new Gui(player, this.socket.socketManager);
             player.body.refreshBodyAttributes();
         } else {
             this.die();
@@ -231,20 +230,20 @@ export class Eyes {
                     if (entity.photo.guns === null) {
                         entity.camera();
                     }
-                    entity.flattenedPhoto = this.socketManager.flatten(entity.photo, entity.flattenBuffer || (entity.flattenBuffer = []));
+                    entity.flattenedPhoto = this.socket.socketManager.flatten(entity.photo, entity.flattenBuffer || (entity.flattenBuffer = []));
                 }
-                this.visible.push(this.socketManager.perspective(entity, player, entity.flattenedPhoto));
+                this.visible.push(this.socket.socketManager.perspective(entity, player, entity.flattenedPhoto));
             }
         }
         if (!Config.load_all_mockups && mockupsToSend.size > 0) {
             for (const index of mockupsToSend) {
-                this.socketManager.sendMockup(index, this.socket);
+                this.socket.socketManager.sendMockup(index, this.socket);
             }
         }
         if (!Config.load_all_mockups) {
             for (const upgrade of player.body?.upgrades || []) {
                 if (player.body.skill.level >= upgrade.level) {
-                    this.socketManager.sendMockup(upgrade.index, this.socket);
+                    this.socket.socketManager.sendMockup(upgrade.index, this.socket);
                 }
             }
         }
@@ -274,7 +273,7 @@ export class Eyes {
                     this.msg.push(gui[i]);
                 }
             }
-            this.socketManager.buildEntityDelta(this.msg, this.visible, this.sent);
+            this.socket.socketManager.buildEntityDelta(this.msg, this.visible, this.sent);
             this.socket.talkArr(this.msg);
         }
         network.mark();

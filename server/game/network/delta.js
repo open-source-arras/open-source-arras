@@ -241,21 +241,23 @@ const globalLeaderboard = new Delta(7, (_) => {
         const hpEntity = definitionMap.get("hp");
         for (let i = 0; i < teams.length; i++) {
             const m = teams[i];
-            if (!m.isDead()) {
-                list.push({
-                    id: m.id,
-                    data: [
-                        Math.round((m.health.amount / m.health.max) * 100),
-                        m.index.toString(),
-                        teamNames[i],
-                        getTeamColor(-i - 1, true),
-                        getTeamColor(-i - 1, true),
-                        "#FFFFFF",
-                        hpEntity.LABEL,
-                        false
-                    ]
-                });
+            if (m.isDead()) {
+                continue;
             }
+
+            list.push({
+                id: m.id,
+                data: [
+                    Math.round((m.health.amount / m.health.max) * 100),
+                    m.index.toString(),
+                    teamNames[i],
+                    getTeamColor(-i - 1, true),
+                    getTeamColor(-i - 1, true),
+                    "#FFFFFF",
+                    hpEntity.LABEL,
+                    false
+                ]
+            });
         }
         return list;
     }

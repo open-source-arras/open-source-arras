@@ -92,6 +92,28 @@ export function getSpawnableArea(team, gameManager) {
     return loc;
 };
 
+export const randomBodyColors = [
+    "teal",
+    "lime",
+    "orange",
+    "yellow",
+    "lavender",
+    "aqua",
+    "pink",
+    "veryLightGrey",
+    "lightGrey",
+    "pureWhite",
+    "black",
+    "blue",
+    "green",
+    "red",
+    "gold",
+    "purple",
+    "magenta",
+    "grey",
+    "darkGrey"
+];
+
 export const teamNames = new Map([
     [TEAM_BLUE, "BLUE"],
     [TEAM_GREEN, "GREEN"],

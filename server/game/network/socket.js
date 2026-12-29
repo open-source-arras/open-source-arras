@@ -77,15 +77,14 @@ const U_COLOR_TABLE = [
 export const U_COLOR_ID = new Map(Object.entries(U_COLOR_TABLE));
 
 class SocketLoops {
-    constructor(socket, socketManager) {
+    constructor(socket) {
         this.nextUpdateCall = null;
         this.socket = socket;
-        this.traffic = new Traffic(this);
+        this.traffic = new Traffic(this.socket);
         this.trafficMonitoring = setInterval(() => {
             this.traffic.update();;
         }, 1500);
-        this.socketManager = socketManager;
-        this.socketManager.deltaHandler.subscribe(socket);
+        this.socket.socketManager.deltaHandler.subscribe(socket);
     }
 
     setUpdate(timeout) {
@@ -99,25 +98,26 @@ class SocketLoops {
     terminate() {
         clearTimeout(this.nextUpdateCall);
         clearTimeout(this.trafficMonitoring);
-        this.socketManager.deltaHandler.unsubscribe(this.socket);
+        this.socket.socketManager.deltaHandler.unsubscribe(this.socket);
     }
 }
 
 export class Socket extends EventEmitter {
     constructor(ws, req, socketManager) {
         super();
-        ws.binaryType = "arraybuffer";
-        ws.on("message", (message) => {
+        this.socketManager = socketManager;
+        this.ws = ws;
+        this.ws.binaryType = "arraybuffer";
+        this.ws.on("message", (message) => {
             socketManager.incoming(message, this);
         });
-        ws.on("error", () => {
+        this.ws.on("error", () => {
             this.emit("error");
         });
-        ws.on("close", () => {
+        this.ws.on("close", () => {
             this.loops.terminate();
-            this.close(ws);
+            this.socketManager.close(this);
         });
-        this.ws = ws;
 
         // Based on the forwarded-for npm package
         const store =
@@ -148,7 +148,6 @@ export class Socket extends EventEmitter {
         }
 
         this.ip = ips[0];
-        this.socketManager = socketManager;
         this.player = { camera: {} };
         this.nearby = [];
         this.spectateEntity = null;
@@ -181,7 +180,7 @@ export class Socket extends EventEmitter {
             mockupData: this.initMockupList(),
             lastHeartbeat: time()
         };
-        this.loops = new SocketLoops(this, this.socketManager);
+        this.loops = new SocketLoops(this);
 
         // TODO: Investigation, why is this separate from Eyes?
         this.camera = {
@@ -261,6 +260,6 @@ export class Socket extends EventEmitter {
     }
 
     makeView() {
-        this.view = new Eyes(this, this.socketManager);
+        this.view = new Eyes(this);
     }
 }

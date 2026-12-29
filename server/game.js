@@ -2,7 +2,7 @@ import { DefinitionCombiner } from "#definitions/combined.js";
 
 import { workerData } from "worker_threads";
 
-import http from "http";
+import { createServer } from "http";
 import { WebSocketServer } from "ws";
 import { join } from "path";
 
@@ -197,7 +197,7 @@ export class GameServer {
 
     startWebServer(socketManager) {
         this.wsServer = new WebSocketServer({ noServer: true, perMessageDeflate: Config.per_message_deflate });
-        this.httpServer = http.createServer((req, res) => {
+        this.httpServer = createServer((req, res) => {
             res.setHeader("Access-Control-Allow-Origin", "*");
             res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
             res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");

@@ -19,7 +19,8 @@ import {
     getRandomTeam,
     TEAM_RED,
     definitionIndexMap,
-    mockupMap, mockupData, definitionMap
+    mockupMap, mockupData, definitionMap,
+    randomBodyColors
 } from "#globals";
 import { defeatedTeams } from "#gamemodes/scripts/mothership.js";
 import { gameManager } from "#server/game.js";
@@ -1550,11 +1551,10 @@ export class SocketManager {
         }
         // Create and bind a body for the player host
         let body;
-        const filter = this.disconnections.filter(
+        const recover = this.disconnections.find(
             (r) => r.ip === socket.ip && r.body && !r.body.isDead()
         );
-        if (filter.length) {
-            const recover = filter[0];
+        if (recover) {
             remove(this.disconnections, this.disconnections.indexOf(recover));
             clearTimeout(recover.timeout);
             body = recover.body;
@@ -1593,8 +1593,7 @@ export class SocketManager {
         socket.status.daily_tank_watched_ad = false;
         socket.status.daily_tank_watched_ad_client = false;
         // Decide how to color and team the body
-        if (!filter.length) {
-
+        if (!recover) {
             switch (Config.mode) {
                 case "tdm": {
                     body.team = player.team;
@@ -1627,9 +1626,12 @@ export class SocketManager {
                     }
                 } break;
                 default: {
-                    const team = filter.length ? player.team : getRandomTeam();
+                    const team = getRandomTeam();
                     body.team = team;
-                    body.color.base = Config.random_body_colors ? choose([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) : getTeamColor(TEAM_RED);
+                    body.color.base = getTeamColor(TEAM_RED);
+                    if (Config.random_body_colors) {
+                        body.color.base = choose(randomBodyColors);
+                    }
                     const loop = setInterval(() => {
                         for (const e of entityMap.values()) {
                             if (body.team !== e.team || body.team !== -101 || body.team !== -1 || body.team !== -2 || body.team !== -3 || body.team !== -4) {
