@@ -3300,19 +3300,20 @@ function makeHexnoughtBodyV2(body) {
     if (body.TURRETS) {
         const turretRingLoopLength = Math.floor(body.TURRETS.length / 5);
 
-        // Turret adding
         for (let t = 0; t < body.TURRETS.length; t++) {
-            let turret = body.TURRETS[t];
+            const turret = body.TURRETS[t];
             if (!turret.POSITION[1]) { // Centered turrets
                 TURRETS.push({
                     POSITION: [turret.POSITION[0] * hexnoughtScaleFactor ** 0.5, 0, 0, turret.POSITION[3], turret.POSITION[4], turret.POSITION[5]],
                     TYPE: turret.TYPE
                 });
+
+                continue;
             }
 
             for (let i = 0; i < turretRingLoopLength; i++) {
                 for (let j = 0; j < 6; j++) {
-                    turret = body.TURRETS[t + i * 5 + 1];
+                    const turret = body.TURRETS[t + i * 5 + 1];
                     TURRETS.push({
                         POSITION: [turret.POSITION[0] * hexnoughtScaleFactor, turret.POSITION[1] * hexnoughtScaleFactor ** 0.5, turret.POSITION[2], turret.POSITION[3] / 6 * 5 + 60 * j, turret.POSITION[4], turret.POSITION[5]],
                         TYPE: turret.TYPE
