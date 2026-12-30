@@ -1,10 +1,11 @@
-import { definitionMap } from "#globals";
-import { Config } from "#config";
+export default function entityAddonInit({ definitionMap, Config }) {
+    if (!Config.march_madness) {
+        return;
+    }
 
-if (Config.march_madness) {
-    const s = Math.floor(Math.random() * 5) + 1;
+    const gunShuffleOffset = Math.floor(Math.random() * 5) + 1;
     const r = 1;
-    const t = [
+    const projectiles = [
         "bullet",
         ["bullet", { CONTROLLERS: ["snake"] }],
         "casing",
@@ -27,47 +28,47 @@ if (Config.march_madness) {
         "assemblent"
     ];
 
-    for (const e of definitionMap.values()) {
-        if (e.NECRO) {
+    for (const definition of definitionMap.values()) {
+        if (definition.NECRO) {
             continue;
         }
 
-        const g = e?.GUNS;
+        const guns = definition?.GUNS;
 
-        if (!g?.length) {
+        if (!guns?.length) {
             continue;
         }
 
         for (let i = 0; i < r; i++) {
-            const tg = g.slice();
-            for (let j = 0; j < g.length; j++) {
-                const si = (j + s) % g.length;
-                g[j] = { ...tg[si] };
+            const gunsClone = guns.slice();
+            for (let j = 0; j < guns.length; j++) {
+                const si = (j + gunShuffleOffset) % guns.length;
+                guns[j] = { ...gunsClone[si] };
             }
 
-            for (const y of g) {
-                const ct = y?.PROPERTIES?.TYPE;
+            for (const gun of guns) {
+                const ct = gun?.PROPERTIES?.TYPE;
 
-                if (t.some((type) => JSON.stringify(type) === JSON.stringify(ct))) {
-                    const ft = t.filter(
+                if (projectiles.some((type) => JSON.stringify(type) === JSON.stringify(ct))) {
+                    const ft = projectiles.filter(
                         (type) => JSON.stringify(type) !== JSON.stringify(ct)
                     );
 
-                    y.PROPERTIES.TYPE = ft[Math.floor(Math.random() * ft.length)];
+                    gun.PROPERTIES.TYPE = ft[Math.floor(Math.random() * ft.length)];
                 }
 
-                if (typeof y?.PROPERTIES?.TYPE !== "string") {
+                if (typeof gun?.PROPERTIES?.TYPE !== "string") {
                     continue;
                 }
 
-                if (["drone", "minion"].includes(y.PROPERTIES.TYPE)) {
-                    y.PROPERTIES.MAX_CHILDREN = 6;
-                } else if (["missile", "launcherMissile", "spinmissile", "hypermissile", "swarm"].includes(y.PROPERTIES.TYPE)) {
-                    y.PROPERTIES.MAX_CHILDREN = 8;
-                    y.PROPERTIES.DESTROY_OLDEST_CHILD = true;
-                } else if (["setTrap", "unsetTrap", "pillbox"].includes(y.PROPERTIES.TYPE)) {
-                    y.PROPERTIES.MAX_CHILDREN = 4;
-                    y.PROPERTIES.DESTROY_OLDEST_CHILD = true;
+                if (["drone", "minion"].includes(gun.PROPERTIES.TYPE)) {
+                    gun.PROPERTIES.MAX_CHILDREN = 6;
+                } else if (["missile", "launcherMissile", "spinmissile", "hypermissile", "swarm"].includes(gun.PROPERTIES.TYPE)) {
+                    gun.PROPERTIES.MAX_CHILDREN = 8;
+                    gun.PROPERTIES.DESTROY_OLDEST_CHILD = true;
+                } else if (["setTrap", "unsetTrap", "pillbox"].includes(gun.PROPERTIES.TYPE)) {
+                    gun.PROPERTIES.MAX_CHILDREN = 4;
+                    gun.PROPERTIES.DESTROY_OLDEST_CHILD = true;
                 }
             }
         }
