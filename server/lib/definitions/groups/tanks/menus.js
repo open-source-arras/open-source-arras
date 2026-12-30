@@ -300,19 +300,19 @@ export const menu_devBosses = makeMenu("Dev Menu", {
         "taureonBoss",
         "tgsBoss",
         "toothlessBoss",
+        "zyrafaqBoss",
         "menu_retiredDevBosses"
     ]
 });
-export const menu_retiredDevBosses = makeMenu("Former Dev Menu", {
-    boxLabel: "Former Devs",
+export const menu_retiredDevBosses = makeMenu("Retired Dev Menu", {
+    boxLabel: "Retired",
     boxColor: "pureBlack",
     color: "pureBlack",
     shape: 4,
     upgrades: [
         "frostBoss",
         "helenaBoss",
-        "trplnrBoss",
-        "zyrafaqBoss"
+        "trplnrBoss"
     ]
 });
 
