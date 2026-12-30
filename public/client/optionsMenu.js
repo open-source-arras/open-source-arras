@@ -135,7 +135,7 @@ const KEYBIND_KEYS = new Map([
     ["movement_right_other_alt", "KEY_RIGHT_ARROW_ALT"]
 ]);
 
-const THEME_LIST = Object.entries(colors).map(([key, theme]) => ({
+const THEMES = new Map(Object.entries(colors).map(([key, theme]) => [key, {
     key,
     name: theme.name,
     author: theme.author,
@@ -143,9 +143,8 @@ const THEME_LIST = Object.entries(colors).map(([key, theme]) => ({
     paletteSize: theme.paletteSize,
     border: theme.border,
     neon: theme.neon,
-    legacy: !!theme.legacy
-}));
-const THEMES_BY_KEY = Object.fromEntries(THEME_LIST.map((theme) => [theme.key, theme]));
+    legacy: theme.legacy
+}]));
 
 class OptionsMenu {
     constructor(panel, {
@@ -181,7 +180,7 @@ class OptionsMenu {
         this.postChangeHandlers = new Map([
             ["crosshair", () => this.applyCrosshairCursor()],
             ["rainbow_player_teams", (item) => {
-                config.game.rainbowTeamColors = Boolean(this.getValue(item));
+                config.game.rainbowTeamColors = this.getValue(item);
             }],
             ["resolution", () => this.resizeEvent()],
             ["old_ui_style", () => {
@@ -242,7 +241,7 @@ class OptionsMenu {
 
     checked(id) {
         const item = this.menuWidget(id);
-        return !!(item && item.type === "option" && this.getValue(item));
+        return item && item.type === "option" ? this.getValue(item) : false;
     }
 
     entryValue(item, entry) {
@@ -256,70 +255,78 @@ class OptionsMenu {
     }
 
     getValue(item) {
-        if (item.type === "option") {
-            if (item.id === "neon") return !!config.graphical.neon;
-            return this.optChecked(item.key, item.default === "true");
-        }
-        if (item.type === "slider") {
-            if (item.id === "blend") return this.themeBlend();
-            const value = parseFloat(this.optValue("strokeThickness", item.defaultValue));
-            return Math.max(item.min, Math.min(item.max, isNaN(value) ? item.defaultValue : value));
-        }
-        if (item.type === "dropdown") return this.optValue(item.key, item.defaultValue);
-        if (item.type === "textinput") {
-            if (item.key === "backgroundImageUrl") return localStorage.getItem("backgroundImageUrl") || "";
-            return this.optValue(item.key, "");
-        }
-        if (item.type === "color") {
-            if (item.id === "blendColor") return gameDraw.color ? gameDraw.color.borderColor || gameDraw.color.black : colors.normal.black;
-            return gameDraw.color && gameDraw.color[item.id] !== undefined ? gameDraw.color[item.id] : colors.normal[item.id];
+        switch (item.type) {
+            case "option":
+                if (item.id === "neon") return config.graphical.neon;
+                return this.optChecked(item.key, item.default === "true");
+            case "slider": {
+                if (item.id === "blend") return this.themeBlend();
+                const value = parseFloat(this.optValue("strokeThickness", item.defaultValue));
+                return Math.max(item.min, Math.min(item.max, isNaN(value) ? item.defaultValue : value));
+            }
+            case "dropdown":
+                return this.optValue(item.key, item.defaultValue);
+            case "textinput":
+                if (item.key === "backgroundImageUrl") return localStorage.getItem("backgroundImageUrl") || "";
+                return this.optValue(item.key, "");
+            case "color":
+                if (item.id === "blendColor") return gameDraw.color ? gameDraw.color.borderColor || gameDraw.color.black : colors.normal.black;
+                return gameDraw.color && gameDraw.color[item.id] !== undefined ? gameDraw.color[item.id] : colors.normal[item.id];
+            default:
+                return undefined;
         }
     }
 
     setValue(item, value) {
-        if (item.type === "option") {
-            if (item.id === "neon") {
-                config.graphical.neon = !!value;
-                if (gameDraw.color) {
-                    gameDraw.color.neon = config.graphical.neon;
-                    gameDraw.colorCache = {};
+        switch (item.type) {
+            case "option":
+                if (item.id === "neon") {
+                    config.graphical.neon = value;
+                    if (gameDraw.color) {
+                        gameDraw.color.neon = config.graphical.neon;
+                        gameDraw.colorCache = {};
+                    }
+                    const border = config.graphical.neon ? (config.graphical.darkBorders ? "neon" : "glass") : (config.graphical.darkBorders ? "dark" : "normal");
+                    this.setOptValue("optBorders", border);
+                    item.control?.setValue(value);
+                    this.themeUi?.border?.setValue(border);
+                    this.refreshThemeCode();
+                    return;
                 }
-                const border = config.graphical.neon ? (config.graphical.darkBorders ? "neon" : "glass") : (config.graphical.darkBorders ? "dark" : "normal");
-                this.setOptValue("optBorders", border);
-                item.control?.setValue(!!value);
-                this.themeUi?.border?.setValue(border);
+                this.setOptChecked(item.key, value);
+                item.control?.setValue(value);
+                break;
+            case "slider":
+                if (item.id === "blend") {
+                    this.setThemeBlend(value);
+                    item.control?.setValue(this.getValue(item));
+                    return;
+                }
+                value = Math.max(item.min, Math.min(item.max, parseFloat(value) || 0));
+                this.setOptValue("strokeThickness", value);
+                config.graphical.borderChunk = value;
+                item.control?.setValue(value);
+                break;
+            case "dropdown":
+                this.setOptValue(item.key, value);
+                item.control?.setValue(value);
+                break;
+            case "textinput":
+                if (item.key === "backgroundImageUrl") {
+                    localStorage.setItem("backgroundImageUrl", value);
+                    config.graphical.backgroundImageUrl = value;
+                } else this.setOptValue(item.key, value);
+                item.control?.setValue(value);
+                break;
+            case "color":
+                if (!gameDraw.color) return;
+                if (item.id === "blendColor") gameDraw.color.borderColor = value;
+                else gameDraw.color[item.id] = value;
+                gameDraw.colorCache = {};
+                this.markThemeCustom();
                 this.refreshThemeCode();
-                return;
-            }
-            this.setOptChecked(item.key, !!value);
-            item.control?.setValue(!!value);
-        } else if (item.type === "slider") {
-            if (item.id === "blend") {
-                this.setThemeBlend(value);
-                item.control?.setValue(this.getValue(item));
-                return;
-            }
-            value = Math.max(item.min, Math.min(item.max, Number(value) || 0));
-            this.setOptValue("strokeThickness", value);
-            config.graphical.borderChunk = value;
-            item.control?.setValue(value);
-        } else if (item.type === "dropdown") {
-            this.setOptValue(item.key, value);
-            item.control?.setValue(value);
-        } else if (item.type === "textinput") {
-            if (item.key === "backgroundImageUrl") {
-                localStorage.setItem("backgroundImageUrl", value);
-                config.graphical.backgroundImageUrl = value;
-            } else this.setOptValue(item.key, value);
-            item.control?.setValue(value);
-        } else if (item.type === "color") {
-            if (!gameDraw.color) return;
-            if (item.id === "blendColor") gameDraw.color.borderColor = value;
-            else gameDraw.color[item.id] = value;
-            gameDraw.colorCache = {};
-            this.markThemeCustom();
-            this.refreshThemeCode();
-            item.control?.setValue(value);
+                item.control?.setValue(value);
+                break;
         }
     }
 
@@ -338,7 +345,7 @@ class OptionsMenu {
         const value = this.themeUi.theme.getValue();
         const mine = /^p(\d+)$/.exec(value);
         if (mine) return this.themeUi.personal[parseInt(mine[1], 10)] || null;
-        return THEMES_BY_KEY[value] || null;
+        return THEMES.get(value) || null;
     }
 
     selectTheme(key) {
@@ -385,18 +392,18 @@ class OptionsMenu {
 
     addCustomTheme() {
         if (!this.themeUi || !gameDraw.color) return;
-        const c = gameDraw.color;
+        const currentColor = gameDraw.color;
         const content = {};
         for (const key of this.themePaletteKeys) {
-            content[key] = typeof c[key] === "string" && /^#[0-9a-fA-F]{6}$/.test(c[key]) ? c[key] : "#000000";
+            content[key] = typeof currentColor[key] === "string" && /^#[0-9a-fA-F]{6}$/.test(currentColor[key]) ? currentColor[key] : "#000000";
         }
         this.themeUi.personal.push({
             name: this.themeUi.name?.getValue().trim() || "Custom",
             author: this.themeUi.author?.getValue().trim() || "",
             content,
             paletteSize: this.themePaletteKeys.length,
-            border: typeof c.border === "number" ? c.border : 0.6,
-            neon: !!c.neon
+            border: typeof currentColor.border === "number" ? currentColor.border : 0.6,
+            neon: currentColor.neon
         });
         this.savePersonalThemes(this.themeUi.personal);
         this.rebuildThemeSelect();
@@ -419,14 +426,14 @@ class OptionsMenu {
             this.syncThemeOverlay();
             return;
         }
-        const c = Object.assign({}, colors.normal, parsed.content);
-        c.border = parsed.content.border;
-        c.neon = !!parsed.content.neon;
-        gameDraw.color = c;
+        const themeColor = { ...colors.normal, ...parsed.content };
+        themeColor.border = parsed.content.border;
+        themeColor.neon = parsed.content.neon;
+        gameDraw.color = themeColor;
         gameDraw.colorCache = {};
-        global.currentColors = c;
+        global.currentColors = themeColor;
         this.setOptValue("optColors", "custom");
-        const border = c.neon ? "neon" : "normal";
+        const border = themeColor.neon ? "neon" : "normal";
         this.setOptValue("optBorders", border);
         this.applyBorderSelection(border);
         this.themeUi?.theme?.setValue("custom");
@@ -436,13 +443,13 @@ class OptionsMenu {
 
     applyTheme(theme) {
         if (!theme || !theme.content) return;
-        const c = Object.assign({}, colors.normal, theme.content);
-        c.paletteSize = theme.paletteSize || this.themePaletteKeys.length;
-        c.border = typeof theme.border === "number" ? theme.border : 0.6;
-        c.neon = !!theme.neon;
-        gameDraw.color = c;
+        const themeColor = { ...colors.normal, ...theme.content };
+        themeColor.paletteSize = theme.paletteSize || this.themePaletteKeys.length;
+        themeColor.border = typeof theme.border === "number" ? theme.border : 0.6;
+        themeColor.neon = theme.neon;
+        gameDraw.color = themeColor;
         gameDraw.colorCache = {};
-        global.currentColors = c;
+        global.currentColors = themeColor;
         if (theme.key) this.setOptValue("optColors", theme.key);
         const border = theme.neon ? "neon" : "normal";
         this.setOptValue("optBorders", border);
@@ -468,9 +475,9 @@ class OptionsMenu {
 
     syncThemeOverlay(name, author) {
         if (!this.themeUi || !gameDraw.color) return;
-        const c = gameDraw.color;
+        const currentColor = gameDraw.color;
         for (const [key, control] of this.themeUi.colors) {
-            const value = key === "blendColor" ? c.borderColor || c.black : c[key];
+            const value = key === "blendColor" ? currentColor.borderColor || currentColor.black : currentColor[key];
             if (typeof value === "string" && /^#/.test(value)) control.setValue(value);
         }
         if (name === undefined) {
@@ -522,13 +529,13 @@ class OptionsMenu {
         if (!parsed || !parsed.content) return;
         this.setOptValue("optCustom", value);
         this.setOptValue("optColors", "custom");
-        const c = Object.assign({}, colors.normal, parsed.content);
-        c.border = parsed.content.border;
-        c.neon = !!parsed.content.neon;
-        gameDraw.color = c;
+        const themeColor = { ...colors.normal, ...parsed.content };
+        themeColor.border = parsed.content.border;
+        themeColor.neon = parsed.content.neon;
+        gameDraw.color = themeColor;
         gameDraw.colorCache = {};
-        global.currentColors = c;
-        const border = c.neon ? "neon" : "normal";
+        global.currentColors = themeColor;
+        const border = themeColor.neon ? "neon" : "normal";
         this.setOptValue("optBorders", border);
         this.applyBorderSelection(border);
         this.themeUi?.border?.setValue(border);
@@ -568,15 +575,15 @@ class OptionsMenu {
         push(name || "");
         push(author || "");
         bytes.push(this.themePaletteKeys.length);
-        for (const k of this.themePaletteKeys) {
-            const v = parseInt((palette[k] || "#000000").slice(1), 16);
-            bytes.push((v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff);
+        for (const key of this.themePaletteKeys) {
+            const colorValue = parseInt((palette[key] || "#000000").slice(1), 16);
+            bytes.push((colorValue >> 16) & 0xff, (colorValue >> 8) & 0xff, colorValue & 0xff);
         }
         const special = [palette.borderColor || palette.black || "#484848"];
         bytes.push(special.length);
         for (const hex of special) {
-            const v = parseInt(hex.slice(1), 16);
-            bytes.push((v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff);
+            const colorValue = parseInt(hex.slice(1), 16);
+            bytes.push((colorValue >> 16) & 0xff, (colorValue >> 8) & 0xff, colorValue & 0xff);
         }
         const blend = typeof palette.border === "number" ? palette.border : 0.65;
         bytes.push(blend >= 1 ? 255 : blend <= 0 ? 0 : Math.floor(blend * 0x100));
@@ -587,10 +594,10 @@ class OptionsMenu {
     }
 
     themeBlend() {
-        const c = gameDraw.color;
-        if (!c) return 0.65;
-        if (typeof c.border !== "number") c.border = 0.65;
-        return Math.max(0, Math.min(1, c.border));
+        const color = gameDraw.color;
+        if (!color) return 0.65;
+        if (typeof color.border !== "number") color.border = 0.65;
+        return Math.max(0, Math.min(1, color.border));
     }
 
     setThemeBlend(t) {
@@ -642,7 +649,7 @@ class OptionsMenu {
             label: item.label,
             description: item.desc,
             value: this.getValue(item),
-            placeholder: item.placeholder,
+            disabled: item.placeholder,
             onChange: (value) => {
                 this.setValue(item, value);
                 this.applyVisibility(item.id);
@@ -805,65 +812,71 @@ class OptionsMenu {
     }
 
     prepareItems() {
-        for (const tab of this.menuData.tabs) {
-            if (tab.resetable) {
-                tab.sections.push({
-                    name: "Reset",
-                    hidden: false,
-                    width: 1,
-                    items: [{
-                        type: "reset",
-                        label: "Reset Tab to Default",
-                        desc: this.resetDescriptions[tab.name] || "Reset all options on this tab to their defaults."
-                    }]
-                });
-            }
-        }
         this.keybindTargets = [];
         for (let tabIndex = 0; tabIndex < this.menuData.tabs.length; tabIndex++) {
             const tab = this.menuData.tabs[tabIndex];
             tab.index = tabIndex;
-            for (const section of tab.sections) {
-                for (const item of section.items) {
-                    item.tab = tab;
-                    this.items.push(item);
-                    switch (item.type) {
-                        case "option":
-                            item.key = OPTION_KEYS.get(item.id) || item.id;
-                            break;
-                        case "dropdown": {
-                            const configEntry = DROPDOWN_KEYS.get(item.id);
-                            item.key = configEntry ? configEntry[0] : item.id;
-                            item.map = configEntry && configEntry[1] ? configEntry[1] : {};
-                            const fallback = item.entries.find((entry) => entry.id === item.default) || item.entries.find((entry) => !entry.hidden) || item.entries[0];
-                            item.defaultValue = fallback ? this.entryValue(item, fallback) : "";
-                            break;
-                        }
-                        case "slider":
-                            item.min = item.id === "blend" ? 0 : 0.7;
-                            item.max = item.id === "blend" ? 1 : 6;
-                            item.defaultValue = parseFloat(item.default) || (item.id === "blend" ? 0.6 : 1);
-                            break;
-                        case "textinput":
-                            item.key = item.id === "background_image" ? "backgroundImageUrl" : item.id;
-                            item.fullWidth = item.id === "themeCode";
-                            break;
-                    }
-                    if (item.id) this.widgets.set(item.id, item);
-                    switch (item.type) {
-                        case "keybindGroup":
-                            for (const child of item.keybinds) {
-                                const keyId = KEYBIND_KEYS.get(child.id);
-                                if (keyId) this.keybindTargets.push({ item: child, group: item, keyId });
-                            }
-                            break;
-                        case "keybind": {
-                            const keyId = KEYBIND_KEYS.get(item.id);
-                            if (keyId) this.keybindTargets.push({ item, keyId });
-                            break;
-                        }
-                    }
+            this.addResetSection(tab);
+            for (const section of tab.sections) this.prepareSection(section, tab);
+        }
+    }
+
+    addResetSection(tab) {
+        if (!tab.resetable) return;
+        const resetItem = {
+            type: "reset",
+            label: "Reset Tab to Default",
+            desc: this.resetDescriptions[tab.name] || "Reset all options on this tab to their defaults."
+        };
+        tab.sections.push({
+            name: "Reset",
+            hidden: false,
+            width: 1,
+            items: [resetItem]
+        });
+    }
+
+    prepareSection(section, tab) {
+        for (const item of section.items) this.prepareItem(item, tab);
+    }
+
+    prepareItem(item, tab) {
+        item.tab = tab;
+        this.items.push(item);
+        switch (item.type) {
+            case "option":
+                item.key = OPTION_KEYS.get(item.id) || item.id;
+                break;
+            case "dropdown": {
+                const configEntry = DROPDOWN_KEYS.get(item.id);
+                item.key = configEntry ? configEntry[0] : item.id;
+                item.map = configEntry && configEntry[1] ? configEntry[1] : {};
+                const fallback = item.entries.find((entry) => entry.id === item.default) || item.entries.find((entry) => !entry.hidden) || item.entries[0];
+                item.defaultValue = fallback ? this.entryValue(item, fallback) : "";
+                break;
+            }
+            case "slider":
+                item.min = item.id === "blend" ? 0 : 0.7;
+                item.max = item.id === "blend" ? 1 : 6;
+                item.defaultValue = parseFloat(item.default) || (item.id === "blend" ? 0.6 : 1);
+                break;
+            case "textinput":
+                item.key = item.id === "background_image" ? "backgroundImageUrl" : item.id;
+                item.fullWidth = item.id === "themeCode";
+                break;
+        }
+        if (item.id) this.widgets.set(item.id, item);
+        switch (item.type) {
+            case "keybindGroup":
+                for (const child of item.keybinds) {
+                    const keyId = KEYBIND_KEYS.get(child.id);
+                    if (keyId) this.keybindTargets.push({ item: child, group: item, keyId });
                 }
+                break;
+            case "keybind": {
+                const keyId = KEYBIND_KEYS.get(item.id);
+                if (keyId) this.keybindTargets.push({ item, keyId });
+                break;
             }
         }
     }
@@ -950,14 +963,14 @@ class OptionsMenu {
             if (tab.showIf) {
                 const source = this.menuWidget(tab.showIf);
                 this.bindVisibility(tab.showIf, () => {
-                    if (source && source.control) tab.uiTab.setVisible(!tab.hidden || Boolean(source.control.getValue()));
+                    if (source && source.control) tab.uiTab.setVisible(!tab.hidden || source.control.getValue());
                 });
             }
             for (const section of tab.sections) {
                 if (section.showIf) {
                     const source = this.menuWidget(section.showIf);
                     this.bindVisibility(section.showIf, () => {
-                        if (source && source.control) section.uiSection.setVisible(!section.hidden || Boolean(source.control.getValue()));
+                        if (source && source.control) section.uiSection.setVisible(!section.hidden || source.control.getValue());
                     });
                 }
                 for (const item of section.items) {
@@ -965,7 +978,7 @@ class OptionsMenu {
                     if (item.showIf) {
                         const source = this.menuWidget(item.showIf);
                         this.bindVisibility(item.showIf, () => {
-                            if (source && source.control) item.control.setVisible(!item.hidden && Boolean(source.control.getValue()));
+                            if (source && source.control) item.control.setVisible(!item.hidden && source.control.getValue());
                         });
                     } else if (item.hidden) {
                         item.control.setVisible(false);
@@ -1063,10 +1076,23 @@ class OptionsMenu {
             if (item.tab !== tab) continue;
             this.applyVisibility(item.id);
             if (!item.control) continue;
-            if (item.type === "keybindGroup" || item.type === "keybind" || item.type === "reset") continue;
-            if (item.type === "textinput" && (item.id === "name" || item.id === "author" || item.id === "themeCode")) continue;
-            if (item.type === "dropdown" && (item.id === "theme" || item.id === "themeBorder")) continue;
-            item.control.setValue(this.getValue(item));
+            switch (item.type) {
+                case "keybindGroup":
+                case "keybind":
+                case "reset":
+                    break;
+                case "textinput":
+                    if (item.id === "name" || item.id === "author" || item.id === "themeCode") break;
+                    item.control.setValue(this.getValue(item));
+                    break;
+                case "dropdown":
+                    if (item.id === "theme" || item.id === "themeBorder") break;
+                    item.control.setValue(this.getValue(item));
+                    break;
+                default:
+                    item.control.setValue(this.getValue(item));
+                    break;
+            }
         }
         if (this.themeUi) this.rebuildThemeSelect();
         this.loadSettings();

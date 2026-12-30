@@ -83,25 +83,28 @@ function parseMenuControl(element) {
     };
     const def = element.getAttribute("default");
     if (def !== null) item.default = def;
-    if (type === "keybindGroup") {
-        item.label = element.getAttribute("name") || "";
-        item.keybinds = Array.from(element.children).filter((child) => child.tagName === "keybind").map((child) => {
-            const key = {
-                type: "keybind",
+    switch (type) {
+        case "keybindGroup":
+            item.label = element.getAttribute("name") || "";
+            item.keybinds = Array.from(element.children).filter((child) => child.tagName === "keybind").map((child) => {
+                const key = {
+                    type: "keybind",
+                    id: child.getAttribute("id"),
+                    desc: child.getAttribute("desc") || "",
+                    hidden: readFlag(child, "hidden")
+                };
+                const value = child.getAttribute("default");
+                if (value !== null) key.default = value;
+                return key;
+            });
+            break;
+        case "dropdown":
+            item.entries = Array.from(element.children).filter((child) => child.tagName === "entry").map((child) => ({
                 id: child.getAttribute("id"),
-                desc: child.getAttribute("desc") || "",
+                label: (child.textContent || "").trim(),
                 hidden: readFlag(child, "hidden")
-            };
-            const value = child.getAttribute("default");
-            if (value !== null) key.default = value;
-            return key;
-        });
-    } else if (type === "dropdown") {
-        item.entries = Array.from(element.children).filter((child) => child.tagName === "entry").map((child) => ({
-            id: child.getAttribute("id"),
-            label: (child.textContent || "").trim(),
-            hidden: readFlag(child, "hidden")
-        }));
+            }));
+            break;
     }
     return item;
 }
@@ -199,8 +202,40 @@ class ScrollArea {
 }
 
 class MenuView {
-    constructor(props) {
-        Object.assign(this, props);
+    constructor({
+        menu,
+        panel,
+        panelX,
+        panelY,
+        panelWidth,
+        panelHeight,
+        contentX,
+        contentY,
+        contentWidth,
+        clickableRatio,
+        mpos,
+        interactive,
+        activeTab,
+        visibleTabs,
+        scrollY,
+        ratio
+    }) {
+        this.menu = menu;
+        this.panel = panel;
+        this.panelX = panelX;
+        this.panelY = panelY;
+        this.panelWidth = panelWidth;
+        this.panelHeight = panelHeight;
+        this.contentX = contentX;
+        this.contentY = contentY;
+        this.contentWidth = contentWidth;
+        this.clickableRatio = clickableRatio;
+        this.mpos = mpos;
+        this.interactive = interactive;
+        this.activeTab = activeTab;
+        this.visibleTabs = visibleTabs;
+        this.scrollY = scrollY;
+        this.ratio = ratio;
     }
 }
 
@@ -218,58 +253,11 @@ class MenuElement {
 }
 
 class Control extends MenuElement {
-    #input = null;
-    #colorInput = null;
-    #sliderBounds = null;
-
-    constructor(menu, kind, props = {}) {
+    constructor(menu, props = {}) {
         super(menu, props);
-        this.kind = kind;
         this.label = props.label || "";
         this.description = props.description || "";
-        this.placeholder = props.placeholder === true;
-        this.disabled = !!props.disabled;
-        this.value = props.value;
-        this.onChange = props.onChange || null;
-        switch (kind) {
-            case "slider":
-                this.min = props.min ?? 0;
-                this.max = props.max ?? 1;
-                break;
-            case "select":
-                this.options = props.options || [];
-                this.optionService = null;
-                break;
-            case "textInput":
-                this.placeholderText = typeof props.placeholder === "string" ? props.placeholder : (props.placeholderText || "");
-                this.changeOnly = !!props.changeOnly;
-                break;
-            case "button":
-                this.onClick = props.onClick || null;
-                break;
-            case "keybind":
-                this.entries = props.entries || [];
-                break;
-        }
-    }
-
-    getValue() {
-        return this.value;
-    }
-
-    setValue(value) {
-        if (this.kind === "slider") value = Math.max(this.min, Math.min(this.max, parseFloat(value) || 0));
-        this.value = value;
-        if (this.kind === "textInput" && this.#input && document.activeElement !== this.#input) {
-            this.#input.value = value ?? "";
-        } else if (this.kind === "color" && this.#colorInput && typeof value === "string") {
-            if (this.#colorInput.value.toLowerCase() !== value.toLowerCase()) this.#colorInput.value = value;
-        }
-        return this;
-    }
-
-    emitChange(value) {
-        this.onChange?.(value, this);
+        this.disabled = props.disabled ?? false;
     }
 
     setLabel(label) {
@@ -283,9 +271,84 @@ class Control extends MenuElement {
         this.description = description;
         return this;
     }
+}
+
+class ValueControl extends Control {
+    constructor(menu, kind, props = {}) {
+        super(menu, props);
+        this.kind = kind;
+        this.value = props.value;
+        this.onChange = props.onChange || null;
+    }
+
+    getValue() {
+        return this.value;
+    }
+
+    setValue(value) {
+        this.value = value;
+        return this;
+    }
+
+    emitChange(value) {
+        this.onChange?.(value, this);
+    }
+}
+
+class CheckboxControl extends ValueControl {
+    constructor(menu, props = {}) {
+        super(menu, "checkbox", props);
+    }
+}
+
+class SliderControl extends ValueControl {
+    #sliderBounds = null;
+
+    constructor(menu, props = {}) {
+        super(menu, "slider", props);
+        this.min = props.min ?? 0;
+        this.max = props.max ?? 1;
+    }
+
+    setValue(value) {
+        super.setValue(Math.max(this.min, Math.min(this.max, parseFloat(value) || 0)));
+        return this;
+    }
+
+    getSliderBounds() {
+        return this.#sliderBounds;
+    }
+
+    setSliderBounds(bounds) {
+        this.#sliderBounds = bounds;
+    }
+}
+
+class SelectControl extends ValueControl {
+    constructor(menu, props = {}) {
+        super(menu, "select", props);
+        this.options = props.options || [];
+        this.optionService = null;
+    }
 
     setOptions(options) {
         this.options = options || [];
+        return this;
+    }
+}
+
+class TextInputControl extends ValueControl {
+    #input = null;
+
+    constructor(menu, props = {}) {
+        super(menu, "textInput", props);
+        this.placeholder = props.placeholder || "";
+        this.changeOnly = props.changeOnly ?? false;
+    }
+
+    setValue(value) {
+        super.setValue(value);
+        if (this.#input && document.activeElement !== this.#input) this.#input.value = value ?? "";
         return this;
     }
 
@@ -297,6 +360,26 @@ class Control extends MenuElement {
         this.#input = input;
     }
 
+    isInputFocused() {
+        return this.#input !== null && document.activeElement === this.#input;
+    }
+}
+
+class ColorControl extends ValueControl {
+    #colorInput = null;
+
+    constructor(menu, props = {}) {
+        super(menu, "color", props);
+    }
+
+    setValue(value) {
+        super.setValue(value);
+        if (this.#colorInput && typeof value === "string" && this.#colorInput.value.toLowerCase() !== value.toLowerCase()) {
+            this.#colorInput.value = value;
+        }
+        return this;
+    }
+
     getColorInput() {
         return this.#colorInput;
     }
@@ -304,17 +387,21 @@ class Control extends MenuElement {
     setColorInput(input) {
         this.#colorInput = input;
     }
+}
 
-    getSliderBounds() {
-        return this.#sliderBounds;
+class ButtonControl extends Control {
+    constructor(menu, props = {}) {
+        super(menu, props);
+        this.kind = "button";
+        this.onClick = props.onClick || null;
     }
+}
 
-    setSliderBounds(bounds) {
-        this.#sliderBounds = bounds;
-    }
-
-    isInputFocused() {
-        return this.#input !== null && document.activeElement === this.#input;
+class KeybindControl extends Control {
+    constructor(menu, props = {}) {
+        super(menu, props);
+        this.kind = "keybind";
+        this.entries = props.entries || [];
     }
 }
 
@@ -336,31 +423,31 @@ class Section extends MenuElement {
     }
 
     addCheckbox(props) {
-        return this.add(new Control(this.menu, "checkbox", props));
+        return this.add(new CheckboxControl(this.menu, props));
     }
 
     addSlider(props) {
-        return this.add(new Control(this.menu, "slider", props));
+        return this.add(new SliderControl(this.menu, props));
     }
 
     addSelect(props) {
-        return this.add(new Control(this.menu, "select", props));
+        return this.add(new SelectControl(this.menu, props));
     }
 
     addTextInput(props) {
-        return this.add(new Control(this.menu, "textInput", props));
+        return this.add(new TextInputControl(this.menu, props));
     }
 
     addColor(props) {
-        return this.add(new Control(this.menu, "color", props));
+        return this.add(new ColorControl(this.menu, props));
     }
 
     addKeybind(props) {
-        return this.add(new Control(this.menu, "keybind", props));
+        return this.add(new KeybindControl(this.menu, props));
     }
 
     addButton(props) {
-        return this.add(new Control(this.menu, "button", props));
+        return this.add(new ButtonControl(this.menu, props));
     }
 }
 
@@ -1033,7 +1120,7 @@ class Menu {
         if (existingInput) return existingInput;
         const input = document.createElement("input");
         input.type = "text";
-        input.placeholder = control.placeholderText || "";
+        input.placeholder = control.placeholder;
         input.style.cssText = INPUT_STYLE;
         input.value = control.getValue() ?? "";
         const eventName = control.changeOnly ? "change" : "input";
@@ -1118,17 +1205,20 @@ class Menu {
             const control = this.getActiveControls()[toggleIndex];
             if (this.currentOptionMenu && this.currentOptionMenu !== control) this.closeOpenDropdown();
             if (!control) return true;
-            if (control.kind === "slider") {
-                this.sliderChanged(control, target);
-                this.sliderMoving = control;
-            } else if (control.kind === "select") {
-                control.optionService.opened = !control.optionService.opened;
-                if (control.optionService.opened) {
-                    this.currentOptionMenu = control;
-                    control.optionService.canClick = false;
-                } else if (this.currentOptionMenu === control) {
-                    this.currentOptionMenu = false;
-                }
+            switch (control.kind) {
+                case "slider":
+                    this.sliderChanged(control, target);
+                    this.sliderMoving = control;
+                    break;
+                case "select":
+                    control.optionService.opened = !control.optionService.opened;
+                    if (control.optionService.opened) {
+                        this.currentOptionMenu = control;
+                        control.optionService.canClick = false;
+                    } else if (this.currentOptionMenu === control) {
+                        this.currentOptionMenu = false;
+                    }
+                    break;
             }
             return true;
         }
@@ -1179,16 +1269,16 @@ class Menu {
         if (toggleIndex !== -1) {
             const control = this.getActiveControls()[toggleIndex];
             if (!control) return true;
-            if (control.kind === "button") {
-                if (!control.disabled) control.onClick?.(control);
-                return true;
-            }
-            if (control.kind === "checkbox") {
-                if (control.placeholder || control.disabled) return true;
-                const value = !control.getValue();
-                control.setValue(value);
-                control.emitChange(value);
-                return true;
+            switch (control.kind) {
+                case "button":
+                    if (!control.disabled) control.onClick?.(control);
+                    break;
+                case "checkbox":
+                    if (control.disabled) break;
+                    const value = !control.getValue();
+                    control.setValue(value);
+                    control.emitChange(value);
+                    break;
             }
             return true;
         }
@@ -1234,8 +1324,8 @@ function drawCheckboxControl(menu, control, geometry) {
     const context = getContext();
     const layout = menu.layout;
     const size = layout.checkbox;
-    const value = Boolean(control.getValue());
-    const disabled = control.placeholder || control.disabled;
+    const value = control.getValue();
+    const disabled = control.disabled;
     const on = !disabled && value;
     if (interactive && !disabled) {
         menu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, size * clickableRatio, size * clickableRatio);
@@ -1327,7 +1417,7 @@ function drawSelectControl(menu, control, geometry) {
 
 function drawTextInputControl(menu, control, geometry) {
     const { x, y, width, interactive, clickableRatio } = geometry;
-    if (!interactive || control.disabled || control.placeholder) return;
+    if (!interactive || control.disabled) return;
     const input = menu.menuInput(control);
     menu.placeDom(input, x, y, width, menu.layout.controlHeight, clickableRatio);
     const value = control.getValue() ?? "";
