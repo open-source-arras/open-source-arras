@@ -209,7 +209,7 @@ class Canvas {
             if (global.mobile) {
                 this.chatInput.setAttribute("enterkeyhint", "send");
                 this.chatInput.setAttribute("autocomplete", "off");
-            };
+            }
             this.chatInput.addEventListener("keydown", (event) => this.chatListener("chatInput", event));
             if (global.mobile) {
                 this.chatInput.addEventListener("beforeinput", (event) => {
@@ -219,7 +219,7 @@ class Canvas {
                         } });
                     }
                 }); // i changed
-            };
+            }
             document.getElementById("gameAreaWrapper").appendChild(this.chatInput);
         }
         this.chatInput.focus();
@@ -748,7 +748,7 @@ class Canvas {
                 }
                 if (global.optionsMenu_Anim.currentOptionMenu) {
                     global.optionsMenu_Anim.currentOptionMenu.optionService.canClickSwitch = true;
-                };
+                }
                 const mpos = {
                     x: mouse.clientX * global.ratio,
                     y: mouse.clientY * global.ratio
@@ -961,7 +961,7 @@ class Canvas {
         if (global.optionsMenu_Anim.currentOptionMenu && global.optionsMenu_Anim.currentOptionMenu.optionService.canClickSwitch) {
             global.optionsMenu_Anim.currentOptionMenu.optionService.canClick = true;
             global.optionsMenu_Anim.currentOptionMenu.optionService.canClickSwitch = false;
-        };
+        }
         if (global.gameStart) {
             this.mouseMoved = true;
             global.socket.cmd.reactNow();

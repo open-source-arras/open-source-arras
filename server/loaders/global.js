@@ -90,7 +90,7 @@ export function getSpawnableArea(team, gameManager) {
         loc = choose(spawnables).randomInside();
     } while (attempts-- && dirtyCheck(loc, 0));
     return loc;
-};
+}
 
 export const randomBodyColors = [
     "teal",
@@ -148,7 +148,7 @@ export function getTeamColor(team, fixMode = false) {
         color = `${color} 0 1 0 false`;
     }
     return color;
-};
+}
 
 export function isPlayerTeam(team) {
     return team < 0 || team > -11;
@@ -164,14 +164,14 @@ export function setPermissionLevel(socket, level) {
     if (socket.player && socket.player.body) {
         socket.player.body.hasOperator = hasOperator;
     }
-};
+}
 
 export function permissionLevelValue(level) {
     if (typeof level === "number") {
         return level;
     }
     return { player: 0, AC: 1, AS: 2, AO: 3 }[level];
-};
+}
 
 export function getWeakestTeam() {
     let teamCounts = new Map();
@@ -209,7 +209,7 @@ export function getWeakestTeam() {
     teamCounts = teamCounts.filter((a) => a[1] == lowestTeamCount);
 
     return choose(teamCounts)[0];
-};
+}
 
 export function getRandomTeam() {
     return -Math.floor(Math.random() * 3000) + 1;
@@ -245,7 +245,7 @@ export function ensureIsClass(str) {
           If inside entityAddonInit, use definitionMap.get()
         * Any of the above, but it is someone else's fault.`
     );
-};
+}
 
 let tickIndex = 0;
 const tickEvents = new EventEmitter();
@@ -259,7 +259,7 @@ export function setSyncedTimeout(callback, ticks = 0, ...args) {
     tickEvents.once(fireWhen, () => {
         return callback(...args);
     });
-};
+}
 
 export function bringToLife(my) {
     const now = Date.now();
@@ -388,7 +388,7 @@ export function bringToLife(my) {
     if (my.skill.maintain()) {
         my.refreshBodyAttributes();
     }
-};
+}
 
 export function runMove(my, now = Date.now()) {
     let engine = { x: 0, y: 0 };
@@ -490,7 +490,7 @@ export function runMove(my, now = Date.now()) {
     }
     my.accel.x += engine.x * my.control.power;
     my.accel.y += engine.y * my.control.power;
-};
+}
 
 export function runFace(my) {
     const t = my.control.target;
@@ -523,7 +523,7 @@ export function runFace(my) {
             givenangle,
             (my.facingTypeArgs.smoothness ?? 4) / gameManager.runSpeed
         );
-    };
+    }
     switch (my.facingType) {
         case "spin":
             my.facing +=
@@ -609,7 +609,7 @@ export function runFace(my) {
     const TAU = 2 * Math.PI;
     my.facing = ((my.facing % TAU) + TAU) % TAU;
     my.vfacing = angleDifference(oldFacing, my.facing) * gameManager.roomSpeed;
-};
+}
 
 export function defineSplit(defs, branch, set, my) {
     set = ensureIsClass(defs[branch]);
@@ -781,7 +781,7 @@ export function defineSplit(defs, branch, set, my) {
         }
         my.rerootUpgradeTree += finalRoot.substring(0, finalRoot.length - 2);
     }
-};
+}
 
 export function handleBatchUpgradeSplit(my) {
     my.tempUpgrades = [];
@@ -797,7 +797,7 @@ export function handleBatchUpgradeSplit(my) {
     my.upgrades = [];
     my.selection = structuredClone(my.defs);
     chooseUpgradeFromBranch(numBranches, my);
-};
+}
 
 export function checkIfInView(boolean, addToNearby, clients, my) {
     for (const socket of clients) {
@@ -813,7 +813,7 @@ export function checkIfInView(boolean, addToNearby, clients, my) {
         }
     }
     return boolean;
-};
+}
 
 export class Tile {
     constructor(args) {
@@ -838,7 +838,7 @@ export class Tile {
             throw new TypeError("'tick' property must be a function!");
         }
     }
-};
+}
 
 export function flatten(output, definition) {
     definition = ensureIsClass(definition);
@@ -860,7 +860,7 @@ export function flatten(output, definition) {
     }
 
     return output;
-};
+}
 
 export function makeHitbox(wall) {
     const z = wall.size - 4;
@@ -888,7 +888,7 @@ export function makeHitbox(wall) {
         [relativeCorners[3], relativeCorners[0]]
     ];
     wall.hitboxRadius = distance;
-};
+}
 
 export function loadAllMockups(logText = true) {
     const mockupsLoadStartTime = performance.now();
@@ -907,4 +907,4 @@ export function loadAllMockups(logText = true) {
             `Mockups generated in ${rounder(mockupsLoadEndTime - mockupsLoadStartTime, 3)} milliseconds.\n`
         );
     }
-};
+}

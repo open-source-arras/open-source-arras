@@ -55,7 +55,7 @@ Events.on("chatMessage", ({ message, socket, preventDefault, setMessage }) => {
         realMessage = realMessage.replaceAll(badWord, () => {
             return goodWords[Math.floor(Math.random() * goodWords.length)];
         });
-    };
+    }
     setMessage(realMessage);
 
     // They are allowed to spam ANYTHING they want INFINITELY.

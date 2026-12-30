@@ -281,7 +281,7 @@ function findProperties(definition, returnTo, ...properties) {
             returnTo[k] = generics.genericTank[k];
         }
     }
-};
+}
 
 function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, variesInSize = true, spawnOffset = 0.75) {
     const found = { entity: {}, displayEntity: {} };
@@ -340,7 +340,7 @@ function makeGenerator(entity, displayEntity, launchSpeed = 1, extraSize = 0, va
             }
         ]
     };
-};
+}
 // GENERATOR UPGRADES
 function generatorMatrix(matrix/*, previous, next*/) {
     const height = matrix.length;

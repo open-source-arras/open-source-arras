@@ -52,5 +52,5 @@ export class Outbreak {
 
     start() {
         this.gameActive = true;
-    };
+    }
 }

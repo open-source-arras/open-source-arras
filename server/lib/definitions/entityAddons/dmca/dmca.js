@@ -104,7 +104,7 @@ export default function entityAddonInit({ definitionMap }) {
         } else {
             warn(`couldnt dmca censor name for: ${type}`);
         }
-    };
+    }
 
     for (const type of dmca_censor_design) {
         const definition = definitionMap.get(type);
@@ -113,5 +113,5 @@ export default function entityAddonInit({ definitionMap }) {
         } else {
             warn(`couldnt dmca censor design for: ${type}`);
         }
-    };
+    }
 }

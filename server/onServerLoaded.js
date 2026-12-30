@@ -24,4 +24,4 @@ export function onServerLoaded() {
     if (Config.default_dev_token) {
         console.log(`\nDeveloper auth code: $auth ${process.env.DEVELOPER_AUTH_TOKEN}\n`);
     }
-};
+}

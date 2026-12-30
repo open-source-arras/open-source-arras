@@ -45,7 +45,7 @@ function runKeyCommandInternal(socket, codes) {
                 }) < o.size) {
                 array.push(o);
             }
-        };
+        }
         return array;
     }
 
@@ -469,7 +469,7 @@ function runKeyCommandInternal(socket, codes) {
                         if (!isSquareWall && isHovering) {
                             dragged.push({ e, dx: e.x - tx, dy: e.y - ty });
                         }
-                    };
+                    }
                     if (dragged.length === 0) {
                         socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "No entity picked up!");
                         return;
@@ -1044,7 +1044,7 @@ function runKeyCommandInternal(socket, codes) {
                         ) {
                             found = o;
                         }
-                    };
+                    }
                     return found;
                 }
                 const selected = selectPlayer(player);
@@ -1216,7 +1216,7 @@ function runKeyCommandInternal(socket, codes) {
             console.error(`${command.name.toLowerCase()} key command error`, e);
         }
     }
-};
+}
 
 // TODO: get a solution that is less shit??
 

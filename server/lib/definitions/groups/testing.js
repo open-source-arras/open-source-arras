@@ -177,7 +177,7 @@ export const roaringLancer = {
                 if (gun.identifier === "charge") {
                     const interval = setInterval(afterImage, 100);
                     setTimeout(() => clearInterval(interval), 1_000);
-                };
+                }
             }
         }
     ],

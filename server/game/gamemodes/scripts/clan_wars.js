@@ -76,7 +76,7 @@ export class ClanWars {
 
     checkName(name) {
         return name.match(/\[(.*?)\]/);
-    };
+    }
 
     redefine(theshit) {
         this.gameManager = theshit;

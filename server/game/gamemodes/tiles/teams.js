@@ -8,7 +8,7 @@ function spawnPermanentBaseProtector(loc, team) {
     o.team = team;
     o.color.base = getTeamColor(team);
     o.on("dead", () => spawnPermanentBaseProtector(loc, team));
-};
+}
 
 function teamCheck(tile, team) {
     for (let i = 0; i < tile.entities.length; i++) {
@@ -22,16 +22,16 @@ function teamCheck(tile, team) {
             !Config.disable_base_check
         ) {
             entity.kill();
-        };
+        }
     }
-};
+}
 
 function teamRoomCheck(tile, team, room) {
     if (!room.spawnable[team]) {
         room.spawnable[team] = [];
     }
     room.spawnable[team].push(tile);
-};
+}
 
 // Team -1 (blue)
 export const base1 = new Tile({

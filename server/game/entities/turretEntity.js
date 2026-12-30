@@ -216,7 +216,7 @@ export class TurretEntity extends EventEmitter {
             } else {
                 this.facingTypeArgs = {};
             }
-        };
+        }
         if ("function" === typeof set.defineLevelSkillPoints) {
             this.skill.LSPF = set.defineLevelSkillPoints;
         }
@@ -334,15 +334,15 @@ export class TurretEntity extends EventEmitter {
         if (this.cameraInfo) {
             this.cameraInfo.guns = null;
         }
-    };
+    }
 
     get size() {
         return this.bond.size * this.bound.size;
-    };
+    }
 
     get realSize() {
         return this.size * getRealSizeLazy(Math.floor(Math.abs(this.shape)));
-    };
+    }
 
     updateBodyInfo() {
         this.fov = this.FOV * 275 * Math.sqrt(this.size);
@@ -357,7 +357,7 @@ export class TurretEntity extends EventEmitter {
         this.knockback = this.KNOCKBACK ?? false;
         this.sizeMultiplier = 1;
         this.recoilMultiplier = this.RECOIL_MULTIPLIER;
-    };
+    }
 
     move() {
         const bound = this.bound;
@@ -370,11 +370,11 @@ export class TurretEntity extends EventEmitter {
         this.firingArc = [ref.facing + bound.angle, bound.arc / 2];
         this.accel.null();
         this.blend = ref.blend;
-    };
+    }
 
     face() {
         runFace(this);
-    };
+    }
 
     syncTurrets() {
         for (const gun of this.guns.values()) {
@@ -385,7 +385,7 @@ export class TurretEntity extends EventEmitter {
             turret.refreshBodyAttributes();
             turret.syncTurrets();
         }
-    };
+    }
 
     camera() {
         if (!this.cameraInfo) {
@@ -421,7 +421,7 @@ export class TurretEntity extends EventEmitter {
             turret.camera();
         }
         return info;
-    };
+    }
 
     destroy() {
         // Remove from bullet lists if needed
@@ -455,7 +455,7 @@ export class TurretEntity extends EventEmitter {
                     targetableEntities.delete(instance.id);
                 }
             }
-        };
+        }
         // Remove everything bound to it
         for (const turret of this.turrets.values()) {
             turret.destroy();

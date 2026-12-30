@@ -3261,7 +3261,7 @@ function mergeHexnoughtWeaponV2(definitionMap, weapon1, weapon2) {
             turret.POSITION.ANGLE += 120 * i;
             TURRETS.push(turret);
         }
-    };
+    }
 
     // Gladiator
     if (weapon1.LABEL == "Gladiator" || weapon2.LABEL == "Gladiator") {

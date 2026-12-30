@@ -512,7 +512,7 @@ export const menu_miscRetrograde = makeMenu("Misc Retrograde", {
 if (Config.retrograde && enable_retrograde_menu) {
     tanks.basic.UPGRADES_TIER_3 ??= [];
     tanks.basic.UPGRADES_TIER_3.push("menu_retrograde");
-};
+}
 
 // Dynamic Addon Menu + OSA fixes
 export const menu_addons = makeMenu("Addons Menu", {
@@ -562,4 +562,4 @@ export const menu_removedArmsRace = makeMenu("Removed AR Tanks",
 if (!unremove) {
     removeUpgrades(menu_misc2, 0, ["meOnMyWayToDoYourMom", "meDoingYourMom", "bigBalls", "machineShot"]);
     removeUpgrades(menu_specialTanks, 0, ["bacteria", "manager_special"]);
-};
+}

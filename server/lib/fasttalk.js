@@ -271,7 +271,7 @@ export function encode(message) {
     }
 
     return output;
-};
+}
 
 export function decode(packet) {
     const data = new Uint8Array(packet);
@@ -410,4 +410,4 @@ export function decode(packet) {
     }
 
     return output;
-};
+}

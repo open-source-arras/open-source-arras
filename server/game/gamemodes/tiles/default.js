@@ -20,7 +20,7 @@ function spawnPermanentAntiTankMachineGun(loc) {
     o.on("dead", () => {
         spawnPermanentAntiTankMachineGun(loc);
     });
-};
+}
 
 export const normal = new Tile({
     COLOR: "white",

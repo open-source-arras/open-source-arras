@@ -154,7 +154,7 @@ function encodeMockupVal(mockup, colorOk) {
     return typeof mockup === "number" && !Number.isInteger(mockup)
         ? Math.round(mockup * 1e4) / 1e4
         : mockup;
-};
+}
 
 function encodeMockup(o) {
     return JSON.stringify(encodeMockupVal(o, false));
@@ -187,7 +187,7 @@ function encodeRoom(grid, blackout) {
         }
     }
     return JSON.stringify([cols, forms, runs]);
-};
+}
 
 const BRANCH_DAILY_TANKS = -1;
 
@@ -209,7 +209,7 @@ function takeControl(player, body, target, label, dominated = false) {
     target.name = body.name;
     target.sendMessage(`You are now controlling the ${label}.`);
     target.sendMessage(`Press ${key("ability")} to relinquish control of the ${label}.`);
-};
+}
 
 export class SocketManager {
     constructor(parent) {
@@ -220,7 +220,7 @@ export class SocketManager {
         this.playersReceived = [];
         this.bans = [];
         this.deltaHandler = new DeltaHandler(this);
-    };
+    }
 
     broadcast(message) {
         for (let i = 0; i < this.clients.length; i++) {
@@ -524,7 +524,7 @@ export class SocketManager {
         if (Config.sandbox && this.clients.length && !this.clients.some((c) => c.status.permissionLevel >= 3)) {
             if (this.clients[0].status.permissionLevel < 3) {
                 setPermissionLevel(this.clients[0], 3);
-            };
+            }
             this.clients[0].sandboxOwner = true;
             this.clients[0].talk(PACKETS.SERVER_MESSAGE, 8_000, `You have inherited the sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
         }
@@ -657,7 +657,7 @@ export class SocketManager {
                         socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Arena Closed.");
                     }
                     return;
-                };
+                }
                 if (typeof name != "string" || !name.isWellFormed()) {
                     socket.kick("Bad spawn request. (name)");
                     return;
@@ -1227,7 +1227,7 @@ export class SocketManager {
                 socket.kick(`Unknown packet type: ${packetType}`);
             } break;
         }
-    };
+    }
 
     spectateEntity(possible, socket) {
         const entries = [];
@@ -1422,7 +1422,7 @@ export class SocketManager {
             if (!this.players.length) {
                 if (socket.status.permissionLevel < 3) {
                     setPermissionLevel(socket, 3);
-                };
+                }
                 socket.sandboxOwner = true;
                 socket.talk(PACKETS.SERVER_MESSAGE, 8_000, `You have created a new sandbox. Press ${key("sandbox")}+F1 or ${key("sandbox")}+${key("help")} for help.`);
             } else {
@@ -1644,7 +1644,7 @@ export class SocketManager {
         }
         this.preparePlayer(socket, player, body);
         return player;
-    };
+    }
 
     preparePlayer(socket, player, body, doNotTakeAction = {}) {
         // Decide what to do about colors when sending updates and stuff
@@ -2312,7 +2312,7 @@ export class SocketManager {
             }
             socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Unable to arrange server travel right now.");
         });
-    };
+    }
 
     connect(ws, req) {
         log("[INFO]: A client wants to connect...");
@@ -2362,7 +2362,7 @@ export class SocketManager {
         }
 
         socket.talk(PACKETS.KEY_REQUEST, true);
-    };
+    }
 
     disconnect(socket) {
         const check = this.clients.find((o) => o.id === socket.id);

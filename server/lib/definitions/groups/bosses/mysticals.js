@@ -154,4 +154,4 @@ export const shaman = {
 if (Config.classic_food) {
     shaman.COLOR = "magenta";
     shaman.UPGRADE_COLOR = "magenta";
-};
+}

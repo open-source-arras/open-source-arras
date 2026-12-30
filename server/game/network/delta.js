@@ -78,7 +78,7 @@ class Delta {
         }
         return { update, reset };
     }
-};
+}
 
 function makeLeaderboardList(list) {
     const topTen = [];
@@ -116,7 +116,7 @@ function makeLeaderboardList(list) {
     }
     gameManager.room.topPlayerID = topTen.length ? topTen[0].id : -1;
     return topTen.sort((a, b) => a.id - b.id);
-};
+}
 
 function makeLeaderboardHPList(list) {
     const topTen = [];
@@ -152,7 +152,7 @@ function makeLeaderboardHPList(list) {
     }
     gameManager.room.topPlayerID = topTen.length ? topTen[0].id : -1;
     return topTen.sort((a, b) => a.id - b.id);
-};
+}
 
 const minimapAll = new Delta(5, (_) => {
     const all = [];
@@ -424,4 +424,4 @@ export class DeltaHandler {
             remove(this.subscribers, i);
         }
     }
-};
+}

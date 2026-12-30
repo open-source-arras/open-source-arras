@@ -104,7 +104,7 @@ function getName(name, data) {
         //vampirism: "Vampirism"
     };
     return nameMap[name];
-};
+}
 
 export class GameServer {
     constructor(host, gamemode, region, location, webProperties, serverProperties, isfeatured, isHidden, isPrivate, parentPort, launchedOnMainServer, options = {}) {
@@ -258,7 +258,7 @@ export class GameServer {
             console.log(gameServers.length == 1 ? `Your game server (${this.name}) has successfully started. Listening on port ${this.port}` : `Game server #${this.webProperties.id} (${this.name}) successfully started via main server. Listening on port ${this.port}`);
             onServerLoaded();
             return;
-        };
+        }
 
         this.startWebServer(this.socketManager);
         await this.start();
@@ -476,7 +476,7 @@ export class GameServer {
         setTimeout(() => {
             for (const client of this.clients) {
                 client.close();
-            };
+            }
             this.gamemodeManager.terminate();
             this.gameHandler.stop();
 

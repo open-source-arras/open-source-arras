@@ -22,7 +22,7 @@ function placeRoids(defs, tile) {
             o.life();
         }
     }
-};
+}
 
 const spookyMonth = Config.force_spooky_theme ? true : Config.seasonal_events && new Date().getMonth() === 9 ? true : false;
 

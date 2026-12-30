@@ -363,7 +363,7 @@ export class Entity extends EventEmitter {
             } else {
                 this.facingTypeArgs = {};
             }
-        };
+        }
         if (set.NO_COLLISIONS) {
             this.settings.no_collisions = set.NO_COLLISIONS;
         }
@@ -528,7 +528,7 @@ export class Entity extends EventEmitter {
                 if (instance.settings.clearOnMasterUpgrade && instance.master.id === this.id) {
                     instance.kill();
                 }
-            };
+            }
             this.skill.setCaps(this.skill.caps.map((x) => x));
             this.upgrades = [];
             this.isArenaCloser = false;
@@ -1232,30 +1232,27 @@ export class Entity extends EventEmitter {
             const now = Date.now();
             const lastAction = Math.max(this.lastMovementTime, this.lastFiredTime);
             if (!this.inBase() && now - lastAction < Config.upgrade_delay) {
-                let tankLabel = "Unknown";
-
-                let upgrade;
-                let list;
-                if (dailyTankRequest) {
-                    if (Config.daily_tank) {
-                        list = false;
-                        if (this.socket.status.daily_tank_watched_ad || !Config.daily_tank.ads) {
-                            list = [Config.daily_tank.tank];
-                        }
-                    }
-                } else {
-                    upgrade = this.upgrades[number];
+                let list = [];
+                if (!dailyTankRequest) {
+                    const upgrade = this.upgrades[number];
                     list = Array.isArray(upgrade.class) ? upgrade.class : [upgrade.class];
-                }
-                if (list) {
-                    for (const entry of list) {
-                        const tank = Array.isArray(entry) ? ensureIsClass(...entry) : ensureIsClass(entry);
-                        const label = tank.LABEL;
-                        if (label) {
-                            tankLabel = label;
-                            break;
-                        }
+                } else if (Config.daily_tank) {
+                    if (this.socket.status.daily_tank_watched_ad || !Config.daily_tank.ads) {
+                        list = [Config.daily_tank.tank];
                     }
+                }
+
+                let tankLabel = "Unknown";
+                for (const entry of list) {
+                    const tank = Array.isArray(entry) ? ensureIsClass(...entry) : ensureIsClass(entry);
+                    const label = tank.LABEL;
+                    if (label) {
+                        tankLabel = label;
+                        break;
+                    }
+                }
+
+                if (list.length) {
                     this.upgradePending = {
                         number,
                         branchId,
@@ -1264,11 +1261,13 @@ export class Entity extends EventEmitter {
                         lastIndex: this.index,
                         dailyTankRequest
                     };
-                    this.sendMessage(`Upgrading to ${tankLabel}... Stay still for ${Math.ceil(Config.upgrade_delay / 1000)} seconds without firing to upgrade.`);
+                    const delay = Math.ceil(Config.upgrade_delay / 1000);
+                    this.sendMessage(`Upgrading to ${tankLabel}... Stay still for ${delay} seconds without firing to upgrade.`);
                     return;
                 }
             }
         }
+
         let upgraded = false;
         const oldRaw = [...this.skill.raw];
         if (dailyTankRequest && Config.daily_tank && Config.daily_tank.tank) {
@@ -1288,7 +1287,7 @@ export class Entity extends EventEmitter {
         } else {
             for (let i = 0; i < branchId && i < this.skippedUpgrades.length; i++) {
                 number += this.skippedUpgrades[i] ?? 0;
-            };
+            }
             if (number < this.upgrades.length && this.skill.level >= this.upgrades[number].level) {
                 upgraded = true;
                 const upgrade = this.upgrades[number];
@@ -1375,11 +1374,11 @@ export class Entity extends EventEmitter {
 
     move(now) {
         runMove(this, now ?? null);
-    };
+    }
 
     face() {
         runFace(this);
-    };
+    }
 
     takeSelfie() {
         if (this.settings.drawShape) {
@@ -1666,7 +1665,7 @@ export class Entity extends EventEmitter {
                 }
 
                 this.killCount.killers.push(instance.index);
-            };
+            }
             // Add the killers to our death message, also send them a message
             if (notJustFood) {
                 for (let i = 0; i < killers.length; i++) {
@@ -1826,7 +1825,7 @@ export class Entity extends EventEmitter {
                     targetableEntities.delete(instance.id);
                 }
             }
-        };
+        }
         // Remove everything bound to it
         for (const turret of this.turrets.values()) {
             turret.destroy();

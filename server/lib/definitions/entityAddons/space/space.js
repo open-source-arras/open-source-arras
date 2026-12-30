@@ -20,7 +20,7 @@ export default function entityAddonInit({ definitionMap, Config }) {
         for (let i = 0; i <= (Config.level_cap / Config.tier_multiplier); i++) {
             definition[`UPGRADES_TIER_${i}`]?.forEach(findUpgrades);
         }
-    };
+    }
 
     findUpgrades(Config.spawn_class);
 
@@ -48,7 +48,7 @@ export default function entityAddonInit({ definitionMap, Config }) {
         }
 
         return parentTurrets;
-    };
+    }
 
     playableTanks.forEach((definition) => {
         definition.TURRETS = findTurrets(definition);

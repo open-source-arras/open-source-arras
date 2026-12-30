@@ -23,14 +23,14 @@ export class Mothership {
         Config.mothership_data = {
             getData: () => this.globalMotherships
         };
-    };
+    }
 
     defineProperties() {
         this.motherships = [];
         this.globalMotherships = [];
         this.teamWon = false;
         defeatedTeams = [];
-    };
+    }
 
     start() {
         this.spawn();
@@ -85,7 +85,7 @@ export class Mothership {
                 this.death(o, team);
             });
         }
-    };
+    }
 
     death(entity, team) {
         gameManager.socketManager.broadcast(`${getTeamName(team)}'s mothership has been killed!`);
@@ -104,14 +104,14 @@ export class Mothership {
                 e.kill();
             }
         }
-    };
+    }
 
     winner(teamId) {
         gameManager.socketManager.broadcast(`${getTeamName(teamId)} has won the game!`);
         setTimeout(() => {
             gameManager.closeArena();
         }, 3000);
-    };
+    }
 
     loop() {
         if (this.teamWon) {
@@ -134,9 +134,9 @@ export class Mothership {
             }, 2500);
         }
         this.motherships = aliveNow;
-    };
+    }
 
     reset() {
         this.defineProperties();
-    };
+    }
 }

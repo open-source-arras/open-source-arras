@@ -473,7 +473,7 @@ if (Config.retrograde) {
         tanks.hexaTank.UPGRADES_TIER_3.push("tornado_AR");
     }
     tanks.tripleShot.UPGRADES_TIER_3.push("triBlaster");
-};
+}
 
 if (Config.arms_race || Config.retrograde) {
     tanks.assassin.UPGRADES_TIER_3.push("buttbuttin");
@@ -482,14 +482,14 @@ if (Config.arms_race || Config.retrograde) {
     tanks.hexaTank.UPGRADES_TIER_3.push("deathStar");
     tanks.minigun.UPGRADES_TIER_3.push("subverter");
     tanks.smasher.UPGRADES_TIER_3.push("bonker");
-};
+}
 
 // OSA Retrograde Fixes
 if (label_correction) {
     machineFlank.LABEL = "Double Machine";
     machineTriple.LABEL = "Triple Machine";
     triBlaster.LABEL = "Bent Blaster";
-};
+}
 const flamethrowerRG = {
     reload: 1.75,
     recoil: 4 / 3,
@@ -690,5 +690,5 @@ if (better_retrograde) {
         tanks.hunter.UPGRADES_TIER_3.push("focal");
         tanks.sprayer.UPGRADES_TIER_3.push("splasher");
         tanks.pounder.UPGRADES_TIER_3.push("subverter", "deathStar");
-    };
-};
+    }
+}

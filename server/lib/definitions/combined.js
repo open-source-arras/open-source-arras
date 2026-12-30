@@ -171,7 +171,7 @@ export class DefinitionCombiner {
                 const info = await import(realpath, { with: { type: "json" } });
                 addonAuthorInfos.push(info);
                 continue;
-            };
+            }
 
             if (!isGroup(filename)) {
                 continue;
@@ -232,4 +232,4 @@ export class DefinitionCombiner {
         return output;
     };
 
-};
+}

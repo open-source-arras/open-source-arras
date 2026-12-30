@@ -98,7 +98,7 @@ function createMessage(con, dur = 10_000) {
             duration: dur
         });
     }
-};
+}
 function resetTarget() {
     global.player.target.x = 0;
     global.player.target.y = 0;

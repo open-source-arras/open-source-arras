@@ -24,7 +24,7 @@ function addTileToBossSpawnTile(tile, room) {
         room.spawnable["bossSpawnTile"] = [];
     }
     room.spawnable["bossSpawnTile"].push(tile);
-};
+}
 
 function bossTick(tile, pushTo, allow) {
     for (let i = 0; i < tile.entities.length; i++) {
@@ -47,7 +47,7 @@ function bossTick(tile, pushTo, allow) {
             entity.x += 2 / 0.9;
         }
     }
-};
+}
 
 export const bossSpawn = new Tile({
     COLOR: "red",

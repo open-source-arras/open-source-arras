@@ -92,6 +92,7 @@ export default defineConfig([{
         "@stylistic/max-statements-per-line": ["error", {
             max: 1
         }],
+        "@stylistic/no-extra-semi": "error",
         "@stylistic/no-mixed-spaces-and-tabs": "error",
         "@stylistic/no-trailing-spaces": "error",
         "@stylistic/one-var-declaration-per-line": "error",

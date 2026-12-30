@@ -35,4 +35,4 @@ export class TileEntity {
             y: this.room.tileHeight * (this.gridLoc.y + Math.random()) - this.room.height / 2
         };
     }
-};
+}

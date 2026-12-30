@@ -22,16 +22,16 @@ function compressMovement(current, goal) {
         x: current.x + offset.x,
         y: current.y + offset.y
     };
-};
+}
 
 function CLLonSegment(p0, p1, q0, q1, r0, r1) {
     return q0 <= Math.max(p0, r0) && q0 >= Math.min(p0, r0) && q1 <= Math.max(p1, r1) && q1 >= Math.min(p1, r1);
-};
+}
 
 function CLLorientation(p0, p1, q0, q1, r0, r1) {
     const v = (q1 - p1) * (r0 - q0) - (q0 - p0) * (r1 - q1);
     return !v ? 0 : v > 0 ? 1 : 2; // clock or counterclock wise
-};
+}
 
 function collisionLineLine(p10, p11, q10, q11, p20, p21, q20, q21) {
     // Find the four orientations needed for general and special cases
@@ -47,7 +47,7 @@ function collisionLineLine(p10, p11, q10, q11, p20, p21, q20, q21) {
         (o4 == 0 && CLLonSegment(p20, p21, q10, q11, q20, q21)) ||
         (o1 != o2 && o3 != o4)
     );
-};
+}
 
 // me: { ...Vector }
 // enemy: data to calculte where it is gonna be soon
@@ -98,7 +98,7 @@ function wouldHitWall(me, enemy, directWallCheck = false) {
         }
     }
     return false;
-};
+}
 
 export class IO {
     constructor(body) {
@@ -1513,7 +1513,7 @@ class io_oroboros extends IO {
         this.speed *= (body.skill.raw[4] / 9) + 1;
         this.lerpTimer = 0;
         body.dontEverDareToDoThatSnakeShitEverAgainYouPieceOfShit = false;
-    };
+    }
 
     think(_) {
         this.x += this.speed;

@@ -71,8 +71,8 @@ export class Room {
                     { x, y }
                 );
             }
-        };
-    };
+        }
+    }
 
     get tileWidth() {
         return Config.map_tile_width;
@@ -111,7 +111,7 @@ export class Room {
             location.x <= this.width / 2 &&
             location.y >= -this.height / 2 &&
             location.y <= this.height / 2;
-    };
+    }
 
     near(position, radius) {
         const point = pointInUnitCircle();
@@ -119,14 +119,14 @@ export class Room {
             x: Math.round(position.x + radius * point.x),
             y: Math.round(position.y + radius * point.y)
         };
-    };
+    }
 
     random() {
         return {
             x: irandom(this.width) - this.width / 2,
             y: irandom(this.height) - this.height / 2
         };
-    };
+    }
 
     getAt(location) {
         try {
@@ -139,7 +139,7 @@ export class Room {
         } catch {
             return undefined;
         }
-    };
+    }
 
     isAt(location) {
         if (!this.isInRoom(location)) {

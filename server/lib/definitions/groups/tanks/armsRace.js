@@ -6953,7 +6953,7 @@ if (!enable_missing_tanks) {
     removeUpgrades(tanks.twin, 3, ["bulwark"]);
 
     removeUpgrades(tanks.single, 4, ["custodian"]);
-};
+}
 
 if (fix_upgrades) {
     deviation.UPGRADES_TIER_4 = ["overmach", "anomaly", "sire", "deviationdrive", "contradictor", "autoDeviation"];
@@ -6963,4 +6963,4 @@ if (!fix_names) {
     tripleHexaTrapper.LABEL = "Triple Hexa-Trapper";
     megaHexaTrapper.LABEL = "Mega Hexa-Trapper";
     cobblerdrive.LABEL = "cobblerdrive";
-};
+}

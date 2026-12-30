@@ -1,7 +1,7 @@
 export function addArticle(string) {
     const article = /^[aeiou]/i.test(string) ? "an" : "a";
     return `${article} ${string}`;
-};
+}
 
 export function getDistance(p1, p2) {
     return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
@@ -42,7 +42,7 @@ export function listify(list) {
         output += i !== list.length - 1 ? `${item}, ` : `and ${item}`;
     }
     return output;
-};
+}
 
 export function angleDifference(a1, a2) {
     return ((a2 - a1) % (2 * Math.PI) + Math.PI * 3) % (2 * Math.PI) - Math.PI;
@@ -60,7 +60,7 @@ export function averageArray(arr) {
         return a + b;
     });
     return sum / arr.length;
-};
+}
 
 export function sumArray(arr) {
     if (!arr.length) {
@@ -68,7 +68,7 @@ export function sumArray(arr) {
     }
     const sum = arr.reduce((a, b) => a + b);
     return sum;
-};
+}
 
 export function signedSqrt(x) {
     return Math.sign(x) * Math.sqrt(Math.abs(x));
@@ -84,15 +84,15 @@ export function rounder(val, precision = 6) {
         val = 0;
     }
     return parseFloat(val.toPrecision(precision));
-};
+}
 
 export function key(name) {
     return `\x01${name}\x01`;
-};
+}
 
 export function loopSmooth(angle, desired, slowness) {
     return angleDifference(angle, desired) / slowness;
-};
+}
 
 /*export function loopClamp(angle, min, max) {
     angle = angle % (Math.PI * 2);
@@ -144,7 +144,7 @@ export function deepClone(obj, hash = new WeakMap()) {
     // Clone and assign enumerable own properties recursively
     return Object.assign(result, ...Object.keys(obj).map(
         (key) => ({ [key]: deepClone(obj[key], hash) })));
-};
+}
 
 export const serverStartTime = Date.now();
 // Get a better logging function
@@ -159,24 +159,24 @@ export function time() {
     }
     lastStamp = t;
     return t;
-};
+}
 
 // create a custom timestamp format for log statements
 export function log(text) {
     console.log(`[${(time() / 1000).toFixed(3)}]: ${text}`);
-};
+}
 
 export function saveToLog(title, description, color) {
     console.log(`[!]: ${title} (#${color.toString(16).padStart(6, "0")})\n :: ${description}`);
-};
+}
 
 export function warn(text) {
     console.log(`[${(time() / 1000).toFixed(3)}]: [WARNING]: ${text}`);
-};
+}
 
 export function error(text) {
     console.log(text);
-};
+}
 
 export function remove(array, index) {
     if (index === array.length - 1) {
@@ -186,7 +186,7 @@ export function remove(array, index) {
     const o = array[index];
     array[index] = array.pop();
     return o;
-};
+}
 
 export function forcePush(object, property, ...items) {
     if (Array.isArray(object[property])) {
@@ -194,7 +194,7 @@ export function forcePush(object, property, ...items) {
     } else {
         object[property] = [...items];
     }
-};
+}
 
 export function isStringified(str) {
     try {
@@ -202,4 +202,4 @@ export function isStringified(str) {
     } catch {
         return str;
     }
-};
+}

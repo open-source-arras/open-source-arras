@@ -747,9 +747,9 @@ const killEntity = (e, output) => {
         if (global.chats[e.id]) {
             for (const o of global.chats[e.id]) {
                 util.remove(global.chats[e.id], global.chats[e.id].indexOf(o));
-            };
+            }
             delete global.chats[e.id];
-        };
+        }
         if (e.render.textobjs != null) {
             for (const o of e.render.textobjs) {
                 o.remove();
@@ -1150,18 +1150,18 @@ const incoming = async function(message, socket) {
                     }
                 });
             }
-        }; break;
+        } break;
 
 
         case PACKETS.WELCOME: { // welcome to the game
             if (m[0]) { // Ask to get the room data first
                 socket.talk(PACKETS.SPAWN_REQUEST, "", 1, 0, 0);
             }
-        }; break;
+        } break;
         case PACKETS.ACCOUNT_KEY: { // keep the linked account secret for next login
             const secret = (m[0] || "").toString().substring(0, 64);
             localStorage.setItem("playerKeyInputValue", secret);
-        }; break;
+        } break;
         case PACKETS.ROOM_SETUP: { // room setup
             global.gameWidth = m[0];
             global.gameHeight = m[1];
@@ -1307,7 +1307,7 @@ const incoming = async function(message, socket) {
                 // Start the game
                 global.gameStart = true;
                 global.gameConnecting = false;
-            };
+            }
             // Process the data
             if (camtime > global.player.lastUpdate) { // Don't accept out-of-date information.
                 if (startSettings.neededtoresync) {
@@ -1369,7 +1369,7 @@ const incoming = async function(message, socket) {
             setTimeout(() => {
                 try {
                     global.socket.ping(Date.now() - clockDiff - serverStart);
-                } catch (e) { };
+                } catch (e) { }
             }, 50);
             16 <= global.metrics.latency.length && global.metrics.latency.shift();
             const c = Date.now() - clockDiff - serverStart - m[0];
@@ -1630,11 +1630,11 @@ const incoming = async function(message, socket) {
                     if (!existing && !e.erased) {
                         e.erased = true;
                         e.alpha.set(0);
-                    };
+                    }
                 }
             }
         } break;
-    };
+    }
 };
 const socketInit = () => {
     window.resizeEvent();

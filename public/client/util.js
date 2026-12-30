@@ -519,7 +519,7 @@ const util = (function() {
                     const int = typeof data === "string" || data instanceof String ? data.toString() : index;
                     image = global.cached.imageEntities.find((o) => o.index == int);
                     continue;
-                };
+                }
                 image = util.getEntityImageFromMockup(typeof data === "string" || data instanceof String ? data.toString() : data.index, color);
                 global.cached.imageEntities.push(image);
                 global.cached.indexes.push(index);

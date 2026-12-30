@@ -426,7 +426,7 @@ const global = {
         exit: () => {
             try {
                 global.dailyTankAd.render.pause();
-            } catch { };
+            } catch { }
             global.dailyTankAd.renderUI = false;
             global.dailyTankAd.readyToRender = false;
             global.dailyTankAd.closeable = false;

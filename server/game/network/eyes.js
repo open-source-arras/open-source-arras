@@ -278,4 +278,4 @@ export class Eyes {
         }
         network.mark();
     }
-};
+}

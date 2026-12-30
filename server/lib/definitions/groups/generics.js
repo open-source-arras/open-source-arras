@@ -399,7 +399,7 @@ if (classic_ball) {
             }
         }
     ];
-};
+}
 
 // Projectiles
 export const bullet = {
@@ -760,7 +760,7 @@ for (let i = 0; i < 60; i++) {
             ]
         }
     });
-};
+}
 for (let i = 0; i < 2; i++) {
     if (i & 1) {
         i++;
@@ -781,7 +781,7 @@ for (let i = 0; i < 2; i++) {
             MAX_CHILDREN: 1
         }
     });
-};
+}
 
 export const rogueEgg6 = makeRogueEgg(6);
 export const rogueEgg7 = makeRogueEgg(7);

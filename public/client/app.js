@@ -21,7 +21,7 @@ const BODY_SCALE = 1.015;
 const SIDE_BORDER = 0.5;
 const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.className) : m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
 
-(async function (util, global, config, Canvas, color, gameDraw, socketStuff) {
+(async function(util, global, config, Canvas, color, gameDraw, socketStuff) {
     const { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
     // Get the changelog
     fetch("CHANGELOG.md", { cache: "no-cache" }).then((response) => response.text()).then((response) => {
@@ -29,12 +29,12 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         var c = [];
         for (const d of response.split("\n")) {
             0 !== d.length &&
-                ((response = d.charAt(0)),
-                    "#" === response
-                        ? (b.push(c), (c = [d.slice(1).trim()]))
-                        : "-" === response
-                            ? c.push(d.slice(1).trim())
-                            : (c[c.length - 1] += ` ${d.trim()}`));
+            ((response = d.charAt(0)),
+            "#" === response
+                ? (b.push(c), (c = [d.slice(1).trim()]))
+                : "-" === response
+                    ? c.push(d.slice(1).trim())
+                    : (c[c.length - 1] += ` ${d.trim()}`));
         }
         b.push(c);
         for (c = 0; c < b.length;) {
@@ -221,7 +221,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             fetch(controlUrl("/version")).then((json) => json.json()).then((ve) => {
                 global.version = ve.ver;
             });
-        } catch { };
+        } catch { }
 
         // Game start stuff
         document.getElementById("startButton").onclick = () => startGame();
@@ -274,17 +274,17 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     const fade = 2 * Math.min(0.4, 1 - snow.y / snowCanvas.height);
                     0 < fade
                         ? ((b.globalAlpha = fade),
-                            b.beginPath(),
-                            b.arc(snow.x, snow.y, snow.speed, 0, 2 * Math.PI),
-                            b.fill())
+                        b.beginPath(),
+                        b.arc(snow.x, snow.y, snow.speed, 0, 2 * Math.PI),
+                        b.fill())
                         : (snow.vanished = true);
                 }
                 0.001 * snowCanvas.width * snowAmount > Math.random() &&
-                    snows.push({
-                        x: snowCanvas.width * (1.5 * Math.random() - 0.5),
-                        y: -50 - 100 * Math.random(),
-                        speed: 2 + Math.random() * Math.random() * 7
-                    });
+                snows.push({
+                    x: snowCanvas.width * (1.5 * Math.random() - 0.5),
+                    y: -50 - 100 * Math.random(),
+                    speed: 2 + Math.random() * Math.random() * 7
+                });
                 if (global.gameStart) {
                     snowCanvas.remove();
                 } else {
@@ -319,13 +319,13 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             const updateFireworks = () => {
                 if (fireworkCanvas.width !== window.innerWidth || fireworkCanvas.height !== window.innerHeight) {
                     (fireworkCanvas.width = window.innerWidth),
-                        (fireworkCanvas.height = window.innerHeight),
-                        (fireworks = []),
-                        b.clearRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
-                        (b.fillStyle = "rgba(255,255,255,0.01)"),
-                        b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
-                        (b.lineWidth = 2.5),
-                        (b.lineCap = "round");
+                    (fireworkCanvas.height = window.innerHeight),
+                    (fireworks = []),
+                    b.clearRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
+                    (b.fillStyle = "rgba(255,255,255,0.01)"),
+                    b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
+                    (b.lineWidth = 2.5),
+                    (b.lineCap = "round");
                 }
                 b.globalCompositeOperation = "destination-out";
                 b.fillStyle = "rgba(0,0,0,0.15)";
@@ -374,21 +374,21 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     }
                 }
                 3e-5 * fireworkCanvas.width > Math.random() &&
-                    ((firework = fireworkCanvas.width * Math.random()),
-                        (l = fireworkCanvas.height - 10),
-                        (t = 4 * Math.random() - 2),
-                        (f = 5 * Math.random() - 15),
-                        (h = 30 + 10 * Math.random()),
-                        fireworks.push({
-                            color: d(),
-                            x: firework,
-                            y: l,
-                            M: t,
-                            H: f,
-                            time: h,
-                            Oa: true,
-                            vanished: false
-                        }));
+                ((firework = fireworkCanvas.width * Math.random()),
+                (l = fireworkCanvas.height - 10),
+                (t = 4 * Math.random() - 2),
+                (f = 5 * Math.random() - 15),
+                (h = 30 + 10 * Math.random()),
+                fireworks.push({
+                    color: d(),
+                    x: firework,
+                    y: l,
+                    M: t,
+                    H: f,
+                    time: h,
+                    Oa: true,
+                    vanished: false
+                }));
                 if (global.gameStart) {
                     a.remove();
                 } else {
@@ -460,7 +460,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 display = value = val;
             }
         };
-    };
+    }
     global.Smoothbar = Smoothbar;
 
     function AdvancedSmoothBar(a, b, d = 3) {
@@ -472,7 +472,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         let S = display = a;
         const set = (a) => {
             value !== a &&
-                ((S = get()), (value = a), (time = Date.now()));
+            ((S = get()), (value = a), (time = Date.now()));
         };
         const get = () => {
             const a = (Date.now() - time) / 1e3;
@@ -486,7 +486,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 display = value = val;
             }
         };
-    };
+    }
 
     // Prepare the player
     global.player = global.initPlayer();
@@ -504,7 +504,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         global.target.x *= global.screenWidth / global.canvas.width;
         global.target.y *= global.screenHeight / global.canvas.height;
         return global.target;
-    };
+    }
 
     const CalcScreenSize = () => Math.max(global.vscreenSize, (16 / 9) * global.vscreenSizey) / global.player.renderv;
     const handleScreenDistance = (alpha, instance, fade = true) => {
@@ -513,7 +513,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         switch (fade) {
             case true:
                 GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
-                    (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
+                (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
                 (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
                 break;
             case false:
@@ -713,7 +713,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                             content: null
                         };
                     }
-                };
+                }
             }
             return {
                 name: (typeof name === "string" && name) || "Unnamed Theme",
@@ -752,7 +752,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                         b = k;
                     }
                 }
-                    ;
+                ;
                 k.addEventListener("click", e[l]);
             }
             return e;
@@ -815,15 +815,15 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 }
                 let p = u.href.lastIndexOf("#");
                 -1 !== p && (p = u.href.slice(p + 1),
-                    "options-menu" === p ? h[a].addEventListener("click", (r) => {
-                        r.preventDefault();
-                        tc();
-                    }
-                    ) : triggerChangelog[p] && h[a].addEventListener("click", (r) => {
-                        r.preventDefault();
-                        triggerChangelog[p]();
-                    }
-                    ));
+                "options-menu" === p ? h[a].addEventListener("click", (r) => {
+                    r.preventDefault();
+                    tc();
+                }
+                ) : triggerChangelog[p] && h[a].addEventListener("click", (r) => {
+                    r.preventDefault();
+                    triggerChangelog[p]();
+                }
+                ));
             }
             d.appendChild(g);
             a && d.appendChild(document.createElement("hr"));
@@ -1049,7 +1049,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     }
 
     // Useful thing
-    const modulo = function (a, n) {
+    const modulo = function(a, n) {
         return ((a % n) + n) % n;
     };
     function angleDifference(sourceA, targetA) {
@@ -1184,7 +1184,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             FMB: "FMB"
         };
         return map[key];
-    };
+    }
     function getKeybind(keybind) {
         const key = global[keybind];
 
@@ -1209,7 +1209,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
 
         // Return the raw keycode if it doesn't need to be truncated
         return truncateKeybind(key);
-    };
+    }
 
     let tiles;
     let branches;
@@ -1286,7 +1286,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             tankTree.width = Math.max(tankTree.width, x);
             tankTree.height = Math.max(tankTree.height, y);
         }
-    };
+    }
 
     // Background clearing
     function clearScreen(clearColor, alpha, context) {
@@ -1426,7 +1426,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         if (!unset) {
             ratio *= by;
         }
-    };
+    }
 
     function drawGuiRect(x, y, length, height, stroke = false) {
         switch (stroke) {
@@ -1832,7 +1832,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                                         clientRootDirectory || onlineDirectory ?
                                             `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
                                             missingTextureSrc;
-                                img.onerror = function () {
+                                img.onerror = function() {
                                     this.src = missingTextureSrc;
                                 };
                             }
@@ -2792,7 +2792,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         drawGuiRect(x, y, len, height, true); // Border
     }
 
-    const HEXAGON = (function () {
+    const HEXAGON = (function() {
         const SQRT3 = Math.sqrt(3);
         const output = [];
         for (let i = 0; i < Math.PI * 2; i += Math.PI / 3) {
@@ -2890,7 +2890,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                                 console.warn(`Failed to get ${tile.image}, using fallback texture.`);
                                 tile.renderImage.src = missingTextureSrc;
                             };
-                        };
+                        }
                         ctx[0].drawImage(tile.renderImage, top, bottom, left - top, right - bottom);
                     }
 
@@ -3011,10 +3011,10 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 instance.render.faceAnim.get(tick, 1 !== rst);
 
             instance.id === gui.playerid &&
-                !global.autoSpin &&
-                !global.syncingWithTank &&
-                !instance.twiggle &&
-                !global.died ?
+            !global.autoSpin &&
+            !global.syncingWithTank &&
+            !instance.twiggle &&
+            !global.died ?
                 instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank) : 0;
 
             let x = ratio * instance.render.x - px;
@@ -3568,7 +3568,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 // Draw the text
                 msg.textobjs = [];
                 msg.textJSON.forEach((txt) => {
-                    msg.textobjs[msg.textobjs.length] = function () { }; // For some reason this fixes the text's location i guess.
+                    msg.textobjs[msg.textobjs.length] = function() { }; // For some reason this fixes the text's location i guess.
                     drawText(txt, x - len / 2 + 2, y + 16 + 17.5 * (msg.textobjs.length - 1), height - 4.3, color.guiwhite, "left", false, 1, 5.5);
                 });
                 y += 23 * K + 17.5 * (3 - 2 * K) * (msg.textJSON.length - 1) * K * K;
@@ -4178,7 +4178,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                             if (gameDraw.getColor(color) !== gameDraw.color.white) {
                                 drawGuiRect(minimapX, minimapY, cellWidth, cellHeight);
                             }
-                        };
+                        }
                         j++;
                     }
                     i++;
@@ -4271,7 +4271,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     if (instance.turrets.length) {
                         getRenderingInfo(instance.turrets, true);
                     }
-                };
+                }
             };
             getRenderingInfo(global.entities, false);
             if (!global.tankSpeedHistory) {
@@ -4380,7 +4380,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 if (entry.x === 0) {
                     entry.visible = false;
                     delete leaderboardEntries[id];
-                };
+                }
             }
             if (entry.animY.get() > 0.999) {
                 entry.animY.force(0);
@@ -4623,7 +4623,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
 
         // crosshair
         drawCrosshair();
-    };
+    }
 
     function drawCrosshair() {
         if (global.mobileStatus.showCrosshair && (global.mobileStatus.enableCrosshair || global.gamepadMode)) {
@@ -4870,7 +4870,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 drawText(`x${gui.points}`, x, spacing + 20, 20, color.guiwhite, "left");
             }
         }
-    }; // END OF MOBILE FUNCTIONS
+    } // END OF MOBILE FUNCTIONS
 
     let ichatInput = 0;
     function drawChatInput(x, y, instance, ratio, isize) {
@@ -5119,7 +5119,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     : global.gamepadMode ?
                         "(Press RT or R2 button to respawn)"
                         : "",
-                x, y + 189, 16, color.guiwhite, "center");
+            x, y + 189, 16, color.guiwhite, "center");
         }
         if (!global.disconnected && !global.cannotRespawn) {
             if (!global.mobile && !global.gamepadMode) {
@@ -5201,7 +5201,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             global.player.rendery = global.player.rendery * n + playery * (1 - n);
         } else if (!config.graphical.interpolation) {
             global.player.renderx = motion.predict(global.player.lastx, global.player.cx.x, global.player.lastvx, global.player.vx),
-                global.player.rendery = motion.predict(global.player.lasty, global.player.cy.y, global.player.lastvy, global.player.vy);
+            global.player.rendery = motion.predict(global.player.lasty, global.player.cy.y, global.player.lastvy, global.player.vy);
         } else {
             global.player.renderx = playerx;
             global.player.rendery = playery;
@@ -7190,7 +7190,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 clearInterval(pingAttempt);
                 resizeEvent();
                 global.socket.ping(Date.now(), socketStuff.clockDiff - socketStuff.serverStart);
-            };
+            }
         }, 500);
     }
 
@@ -7262,7 +7262,7 @@ Copy paste-able text for bug reports:`, JSON.stringify(renderedError));
     const animationFrame =
         (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&
             window.requestAnimationFrame) ||
-        ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
+            ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
     function isUncappedFrameRateEnabled() {
         const cb = global.optionsCheckboxes?.find((cb) => cb.id === "optUncappedFrameRate");
         if (cb) {
@@ -7391,7 +7391,7 @@ Copy paste-able text for bug reports:`, JSON.stringify(renderedError));
             drawGUI(tick, util.getScreenRatio());
             if (global.gameConnecting && !global.disconnected) {
                 drawConnectingScreen();
-            };
+            }
             if (global.died) {
                 gameDrawDead();
             }

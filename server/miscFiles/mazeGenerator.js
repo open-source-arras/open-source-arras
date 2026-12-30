@@ -175,7 +175,7 @@ class MazeZone {
             `+(${this.offset.x}, ${this.offset.y})`
         ].join("\n");
     }
-};
+}
 
 export class MazeGenerator {
     constructor(type) { // TODO new config format
@@ -1381,4 +1381,4 @@ export class MazeGenerator {
             height: this.height
         };
     }
-};
+}

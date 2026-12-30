@@ -78,7 +78,7 @@ class Portal {
             }
         }, duration);
     }
-};
+}
 export class ServerTravelHandler {
     constructor(self, spawnChance, color) {
         this.self = self;

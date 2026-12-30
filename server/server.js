@@ -136,7 +136,7 @@ const httpServer = createServer(async (req, res) => {
             const http = server.ip.startsWith("localhost") ? `http://${server.ip}` : `https://${server.ip}`;
             serversIP.push(http);
         }
-    };
+    }
     if (Config.allow_ACAO || serversIP.includes(req.headers.origin)) {
         res.setHeader("Access-Control-Allow-Origin", "*");
         res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -179,7 +179,7 @@ const httpServer = createServer(async (req, res) => {
                 gameMode: server.gameMode,
                 private: server.private,
                 startedAt: server.startedAt,
-                uptime: server.startedAt ? Math.max(0, Date.now() - server.startedAt) : null,
+                uptime: server.startedAt ? Math.max(0, Date.now() - server.startedAt) : null
             }))));
         } break;
         default: {

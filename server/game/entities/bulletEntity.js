@@ -109,7 +109,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
 
     life() {
         bringToLife(this);
-    };
+    }
 
     addController(newIO) {
         if (!Array.isArray(newIO)) {
@@ -229,7 +229,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
             } else {
                 this.facingTypeArgs = {};
             }
-        };
+        }
         if (set.NO_COLLISIONS) {
             this.settings.no_collisions = set.NO_COLLISIONS;
         }
@@ -524,17 +524,17 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         this.knockback = this.KNOCKBACK ?? false;
         this.sizeMultiplier = 1;
         this.recoilMultiplier = this.RECOIL_MULTIPLIER;
-    };
+    }
 
-    updateBodyInfo() { };
+    updateBodyInfo() { }
 
     move() {
         runMove(this);
-    };
+    }
 
     face() {
         runFace(this);
-    };
+    }
 
     damageMultiplier() {
         switch (this.type) {
@@ -575,12 +575,12 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
             gun.getPhotoInfo();
         }
         return info;
-    };
+    }
 
     takeSelfie() {
         this.flattenedPhoto = null;
         this.photo = (this.settings.drawShape) ? this.camera() : this.photo = undefined;
-    };
+    }
 
     physics() {
         if (this.accel.x == null || this.velocity.x == null) {
@@ -600,7 +600,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
         this.stepRemaining = 1;
         this.x += this.stepRemaining * this.velocity.x / gameManager.roomSpeed;
         this.y += this.stepRemaining * this.velocity.y / gameManager.roomSpeed;
-    };
+    }
 
     friction() {
         const motion = this.velocity.length;
@@ -612,7 +612,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
             this.velocity.x = finalvelocity * this.velocity.x / motion;
             this.velocity.y = finalvelocity * this.velocity.y / motion;
         }
-    };
+    }
 
     confinementToTheseEarthlyShackles() {
         if (this.x == null || this.x == null) {
@@ -643,7 +643,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
                 this.accel.y -= Math.max(this.y + this.realSize - gameManager.room.height / 2 - 50, 0) * Config.room_bound_force / gameManager.roomSpeed;
             }
         }
-    };
+    }
 
     contemplationOfMortality() {
         if (this.invuln || this.godmode) {
@@ -687,14 +687,14 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
             return 1;
         }
         return 0;
-    };
+    }
 
     sendMessage(_) { } // Dummy
 
     kill() {
         this.invuln = false;
         this.health.amount = -100;
-    };
+    }
 
     destroy() {
         // Remove this from views
@@ -746,7 +746,7 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
 
     isDead() {
         return this.health.amount <= 0;
-    };
+    }
 
     emit() { } // Placeholder
 }

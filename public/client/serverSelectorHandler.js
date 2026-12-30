@@ -262,7 +262,7 @@ const initializeFilter = () => {
                     }
                 }
             }
-        };
+        }
         if (
             !global.filters.gamemodes.normal.includes(s) &&
             !global.filters.gamemodes.growth.includes(s) &&
@@ -271,7 +271,7 @@ const initializeFilter = () => {
         ) {
             global.filters.gamemodes.other.push(s);
         }
-    };
+    }
     const l = [];
     const restoreFilters = [];
     const createFilter = (type, data, storageKey) => {

@@ -131,7 +131,7 @@ function handleHitsOwnTypeCollision(instance, other) {
                         break;
                 }
 
-            };
+            }
             break;
         case "hardOnlyBosses":
             if (instance.type === other.type && instance.type === "miniboss") {
@@ -703,7 +703,7 @@ export class GameHandler {
             } catch (e) {
                 gameManager.gameSpeedCheckHandler.onError(e);
                 this.stop();
-            };
+            }
         }, gameManager.room.cycleSpeed);
 
         const maintainloop = setInterval(() => {

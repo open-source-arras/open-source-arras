@@ -39,7 +39,7 @@ export class Activation {
 
     check() {
         return this.active;
-    };
+    }
 }
 
 export function dirtyCheck(p, r) {
@@ -50,7 +50,7 @@ export function dirtyCheck(p, r) {
         }
     }
     return false;
-};
+}
 
 export function remapTarget(i, ref, self) {
     if (i.target == null || !(i.main || i.alt)) {
@@ -60,7 +60,7 @@ export function remapTarget(i, ref, self) {
         x: i.target.x + ref.x - self.x,
         y: i.target.y + ref.y - self.y
     };
-};
+}
 
 export function createRadialSelector(caster, { choices, marker = "selectionOrb", timeout = 3600, startAngle = 0, currentChoice, target, onChoose, onRelease } = {}) {
     if (!caster?.body || !choices?.length) {

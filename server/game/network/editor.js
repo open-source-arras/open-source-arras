@@ -3,6 +3,7 @@ import { runInNewContext } from "vm";
 import { entityMap, definitionIndexMap, mockupData, mockupMap, loadAllMockups, definitionMap, clearDefinitions } from "#globals";
 import { gameManager } from "#server/game.js";
 import { Config } from "#config";
+import { PACKETS } from "#lib/fasttalk.js";
 
 function isLegalName(str) {
     return str.match(/^[$_\p{ID_Start}][$\p{ID_Continue}]*$/u);
@@ -99,6 +100,95 @@ export class Editor {
         }, () => ws.close());
     }
 
+    async setDefinitions(request, response) {
+        // TODO: Rework this entire thing to conform to the new standard
+        const context = {
+            console,
+            Config,
+            ...(await import("../../lib/definitions/constants.js")),
+            ...(await import("../../lib/definitions/facilitators.js")),
+            g: (await import("../../lib/definitions/gunvals.js")),
+            preset: (await import("../../lib/definitions/presets.js"))
+        };
+        const code = `${request.data.replaceAll("export default Class", "")}\nClass;`;
+        const definitions = runInNewContext(code, context);
+
+        gameManager.gameHandler.stop();
+        clearDefinitions();
+
+        for (const [key, value] of Object.entries(definitions)) {
+            definitionMap.set(key, value);
+        }
+
+        let i = 0;
+        for (const [key, definition] of definitionMap.entries()) {
+            definition.index = i;
+            definitionIndexMap.set(i++, key);
+        }
+
+        try {
+            for (const entity of entityMap.values()) {
+                if (!["tank", "miniboss", "food"].includes(entity.type)) {
+                    continue;
+                }
+                if (entity.bond) {
+                    continue;
+                }
+
+                const entityDefs = structuredClone(entity.defs);
+                const entityColor = entity.color.compiled;
+
+                entity.upgrades = [];
+                entity.define(entityDefs);
+                for (const instance of entityMap.values()) {
+                    if (
+                        instance.settings.clearOnMasterUpgrade &&
+                        instance.master.id === entity.id
+                    ) {
+                        instance.kill();
+                    }
+                }
+                entity.skill.update();
+                entity.syncTurrets();
+                entity.refreshBodyAttributes();
+                entity.color.interpret(entityColor);
+            }
+        } catch (e) {
+            console.error("Failed to update definitions:", e);
+            response.ok = false;
+        }
+
+        mockupData.clear();
+        mockupMap.clear();
+
+        if (Config.load_all_mockups) {
+            loadAllMockups(false);
+        }
+
+        // TODO: Investigation, why wait a second?
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        try {
+            gameManager.clients.forEach((socket) => {
+                socket.status.mockupData = socket.initMockupList();
+                const leaderboard = socket.status.selectedLeaderboard;
+                socket.status.selectedLeaderboard = "stop";
+                socket.status.entitySent?.clear();
+                socket.talk(PACKETS.RESET_ENTITIES);
+                if (Config.load_all_mockups) {
+                    for (const mockup of mockupData.values()) {
+                        socket.talk(PACKETS.MOCKUP, mockup.index, JSON.stringify(mockup));
+                    }
+                }
+                socket.status.selectedLeaderboard = leaderboard;
+                socket.talk(PACKETS.CLEAR_MOCKUP_CACHE);
+            });
+        } catch (e) {
+            console.error("Failed to update definitions:", e);
+            response.ok = false;
+        }
+    }
+
     async incoming(ws, message) {
         let request;
         try {
@@ -128,93 +218,7 @@ export class Editor {
                 break;
             case "setDefinitions":
                 try {
-                    // TODO: Rework this entire thing to conform to the new standard
-                    const context = {
-                        console,
-                        Config,
-                        ...(await import("../../lib/definitions/constants.js")),
-                        ...(await import("../../lib/definitions/facilitators.js")),
-                        g: (await import("../../lib/definitions/gunvals.js")),
-                        preset: (await import("../../lib/definitions/presets.js"))
-                    };
-                    const code = `${request.data.replaceAll("export default Class", "")}\nClass;`;
-                    const definitions = runInNewContext(code, context);
-
-                    gameManager.gameHandler.stop();
-                    clearDefinitions();
-
-                    for (const [key, value] of Object.entries(definitions)) {
-                        definitionMap.set(key, value);
-                    }
-
-                    let i = 0;
-                    for (const [key, definition] of definitionMap.entries()) {
-                        definition.index = i;
-                        definitionIndexMap.set(i++, key);
-                    }
-
-                    try {
-                        for (const entity of entityMap.values()) {
-                            if (!["tank", "miniboss", "food"].includes(entity.type)) {
-                                continue;
-                            }
-                            if (entity.bond) {
-                                continue;
-                            }
-
-                            const entityDefs = structuredClone(entity.defs);
-                            const entityColor = entity.color.compiled;
-
-                            entity.upgrades = [];
-                            entity.define(entityDefs);
-                            for (const instance of entityMap.values()) {
-                                if (
-                                    instance.settings.clearOnMasterUpgrade &&
-                                    instance.master.id === entity.id
-                                ) {
-                                    instance.kill();
-                                }
-                            }
-                            entity.skill.update();
-                            entity.syncTurrets();
-                            entity.refreshBodyAttributes();
-                            entity.color.interpret(entityColor);
-                        }
-                    } catch (e) {
-                        console.error("Failed to update definitions:", e);
-                        response.ok = false;
-                    }
-
-                    mockupData.clear();
-                    mockupMap.clear();
-
-                    if (Config.load_all_mockups) {
-                        loadAllMockups(false);
-                    }
-
-                    // TODO: Investigation, why wait a second?
-                    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-                    try {
-                        gameManager.clients.forEach((socket) => {
-                            socket.status.mockupData = socket.initMockupList();
-                            socket.status.selectedLeaderboard2 = socket.status.selectedLeaderboard;
-                            socket.status.selectedLeaderboard = "stop";
-                            socket.status.entitySent?.clear();
-                            socket.talk("RE");
-                            if (Config.load_all_mockups) {
-                                for (const mockup of mockupData.values()) {
-                                    socket.talk("M", mockup.index, JSON.stringify(mockup));
-                                }
-                            }
-                            socket.status.selectedLeaderboard = socket.status.selectedLeaderboard2;
-                            delete socket.status.selectedLeaderboard2;
-                            socket.talk("CC");
-                        });
-                    } catch (e) {
-                        console.error("Failed to update definitions:", e);
-                        response.ok = false;
-                    }
+                    await this.setDefinitions(request, response);
                     gameManager.gameHandler.run();
                 } catch (e) {
                     console.error("Definitions parsing error:", e);

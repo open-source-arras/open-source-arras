@@ -641,7 +641,7 @@ const commands = [
                         // Erase cached mockups for each connected clients.
                         gameManager.clients.forEach((socket) => {
                             socket.status.mockupData = socket.initMockupList();
-                            socket.status.selectedLeaderboard2 = socket.status.selectedLeaderboard;
+                            const leaderboard = socket.status.selectedLeaderboard;
                             socket.status.selectedLeaderboard = "stop";
                             socket.status.entitySent?.clear();
                             socket.talk(PACKETS.RESET_ENTITIES); // Also reset the entities in the client so it can refresh.
@@ -650,8 +650,7 @@ const commands = [
                                     socket.talk(PACKETS.MOCKUP, mockupData[i].index, JSON.stringify(mockupData[i]));
                                 }
                             }
-                            socket.status.selectedLeaderboard = socket.status.selectedLeaderboard2;
-                            delete socket.status.selectedLeaderboard2;
+                            socket.status.selectedLeaderboard = leaderboard;
                             socket.talk(PACKETS.CLEAR_MOCKUP_CACHE); // Clear cache
                         });
                         // Log it again.

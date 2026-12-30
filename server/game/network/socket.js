@@ -81,7 +81,7 @@ class SocketLoops {
         this.socket = socket;
         this.traffic = new Traffic(this.socket);
         this.trafficMonitoring = setInterval(() => {
-            this.traffic.update();;
+            this.traffic.update();
         }, 1500);
         this.socket.socketManager.deltaHandler.subscribe(socket);
     }

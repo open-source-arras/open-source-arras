@@ -58,7 +58,7 @@ function rotatePoint(px, py, cx, cy, degrees) {
         x: rotatedX + cx,
         y: rotatedY + cy
     };
-};
+}
 // Stat Modifiers
 export function combineStats(stats) {
     try {
@@ -149,12 +149,12 @@ export function addUpgrades(type, tier, upgrades = [], options = {}) {
     if (type[`UPGRADES_TIER_${tier}`] == undefined) {
         type[`UPGRADES_TIER_${tier}`] = upgradeList;
         return;
-    };
+    }
 
     if (index !== -1) {
         type[`UPGRADES_TIER_${tier}`].splice(index, 0, ...upgradeList);
         return;
-    };
+    }
 
     type[`UPGRADES_TIER_${tier}`].push(...upgradeList);
 }
@@ -341,7 +341,7 @@ export function attachTank(baseType, attachType, name, options = {}) {
         if (/^UPGRADES_TIER_\d+$/.test(key)) {
             delete baseProperties[key];
         }
-    };
+    }
 
     return {
         ...baseProperties,
@@ -715,7 +715,7 @@ export function makeCap(type, name = -1, options = {}) {
                 ANGLE: 180 - angle * i / 2
             }
         }]));
-    };
+    }
     if (options.renderBehind) {
         output.GUNS = type.GUNS == null ? spawners : spawners.concat(type.GUNS);
     } else {
@@ -758,7 +758,7 @@ export function makeDrive(type, name = -1, projectile = generics.drone, options 
     }));
 
     const autoProjectile = `makeDrive_${projectile.REFERENCE_KEY}`;
-    const makeDriveProjectile = makeAuto(projectile, `Auto-${projectile.LABEL}`, { type: "droneAutoTurret", size: 9 });;
+    const makeDriveProjectile = makeAuto(projectile, `Auto-${projectile.LABEL}`, { type: "droneAutoTurret", size: 9 });
     makeDriveProjectile.REFERENCE_KEY = autoProjectile;
 
     for (const gun of GUNS) {
@@ -1151,7 +1151,7 @@ export function makeStorm(type, name = -1, projectile = generics.drone) {
     }));
 
     const stormAutoProjectile = `makeStorm_${projectile.REFERENCE_KEY}`;
-    const makeStormProjectile = makeAuto(projectile, `Storm-${projectile.LABEL}`, { type: "stormAutoTurret", size: 9 });;
+    const makeStormProjectile = makeAuto(projectile, `Storm-${projectile.LABEL}`, { type: "stormAutoTurret", size: 9 });
     makeStormProjectile.REFERENCE_KEY = stormAutoProjectile;
 
     for (const gun of GUNS) {
@@ -1175,7 +1175,7 @@ export function makeStorm(type, name = -1, projectile = generics.drone) {
         output.TURRETS = [hat];
     } else {
         output.TURRETS = [...type.TURRETS, hat];
-    };
+    }
     output.LABEL = name == -1 ? `${type.LABEL}storm` : output.LABEL = name;
     output.UPGRADE_LABEL = undefined;
     output.DANGER = type.DANGER ? type.DANGER + 2 : undefined;
@@ -1206,7 +1206,7 @@ export function makeVortex(type, name = -1, projectile = generics.drone) {
     }));
 
     const vortexProjectile = `makeVortex_${projectile.REFERENCE_KEY}`;
-    const makeVortexProjectile = makeAuto(projectile, `Storm-${projectile.LABEL}`, { type: "vortexTurret", size: 9 });;
+    const makeVortexProjectile = makeAuto(projectile, `Storm-${projectile.LABEL}`, { type: "vortexTurret", size: 9 });
     makeVortexProjectile.REFERENCE_KEY = vortexProjectile;
 
     for (const gun of GUNS) {
@@ -1230,7 +1230,7 @@ export function makeVortex(type, name = -1, projectile = generics.drone) {
         output.TURRETS = [hat];
     } else {
         output.TURRETS = [...type.TURRETS, hat];
-    };
+    }
     output.LABEL = name == -1 ? `${type.LABEL}` : output.LABEL = name;
     output.UPGRADE_LABEL = undefined;
     output.DANGER = type.DANGER ? type.DANGER + 3 : undefined;
@@ -1639,7 +1639,7 @@ export function makeLaby(type, tier, rarity, level, baseScale = 1) {
     let value = type.VALUE;
     if (level > 0) {
         value = type.VALUE * (level > 2 ? 8 : 5);
-    };
+    }
 
     const labyTierToHealth = {
         0: 0.25,
@@ -2220,7 +2220,7 @@ export function makeDope(type, name = -1, options = {}) {
     }
 
     return output;
-};
+}
 
 export function makeBomber(baseTank, newName, options = {}) {
     const output = dereference(baseTank);
@@ -2272,7 +2272,7 @@ export function makeBomber(baseTank, newName, options = {}) {
     output.LABEL = newName;
 
     return output;
-};
+}
 export function makeRogueEgg(sides = 6) {
     return {
         PARENT: "miniboss",
@@ -2293,4 +2293,4 @@ export function makeRogueEgg(sides = 6) {
             DAMAGE: 3 * 3
         }
     };
-};
+}

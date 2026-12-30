@@ -143,7 +143,7 @@ export class Gun extends EventEmitter {
                 DELAY: position.DELAY ?? 0,
                 LAYER: position.LAYER ?? 0
             };
-        };
+        }
         this.length = position.LENGTH / 10;
         this.width = position.WIDTH / 10;
         this.aspect = position.ASPECT;
@@ -320,15 +320,15 @@ export class Gun extends EventEmitter {
             shootPermission = this.countsOwnKids + this.destroyOldestChild > this.children.length * necroReload;
         } else if (this.body.maxChildren) {
             shootPermission = this.body.maxChildren > this.body.children.length * necroReload;
-        };
+        }
 
         if (this.destroyOldestChild && !shootPermission) {
             shootPermission = true;
             this.destroyOldest();
-        };
+        }
 
         return shootPermission;
-    };
+    }
 
     destroyOldest() {
         let oldestChild;
@@ -533,7 +533,7 @@ export class Gun extends EventEmitter {
             o.bulletparent = this.body;
             this.body.bulletchildren.push(o);
             this.bulletchildren.push(o);
-        };
+        }
         o.source = this.body;
         o.facing = o.velocity.direction;
         // Set all necroType gun references to parent gun
