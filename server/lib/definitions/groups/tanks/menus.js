@@ -300,7 +300,6 @@ export const menu_devBosses = makeMenu("Dev Menu", {
         "taureonBoss",
         "tgsBoss",
         "toothlessBoss",
-        "zyrafaqBoss",
         "menu_retiredDevBosses"
     ]
 });

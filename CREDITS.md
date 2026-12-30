@@ -4,7 +4,6 @@
 - `Dogeiscut`: TODO\
 - `Taureon`: Founder of `aps-plus-plus` (pre-rewrite OSA), Major Refactoring\
 - `Toothless`: TODO\
-- `ZyraFAQ`: Overall accuracy improvements, Skins\
 
 # Former Developers
 - `Frostbyte`: Split upgrades, Dreadnoughts (V1 + V2 + V2AR)\
