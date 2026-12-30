@@ -112,7 +112,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         // Set up the socket
         global.loadServerSelector(false, "Loading..."); // The code is at ./serverSelectorHandler.js
 
-        fetch(controlUrl("/getServers.json")).then((response) => response.json()).then((json) => {
+        fetch("/getServers.json").then((response) => response.json()).then((json) => {
             if (localStorage.getItem("optShowLocalhostChecked") === "true") {
                 json.unshift({
                     id: json.some((server) => server.id === "x") ? "localhost" : "x",

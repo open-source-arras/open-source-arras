@@ -191,6 +191,7 @@ export class GameServer {
             region: this.region,
             location: this.location,
             gameMode: this.name,
+            startedAt: this.startedAt,
             gameManager: includeGameManager ? this : false
         };
     }
@@ -201,8 +202,7 @@ export class GameServer {
             res.setHeader("Access-Control-Allow-Origin", "*");
             res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
             res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-            const { pathname } = new URL(req.url, "http://localhost");
-            switch (pathname) {
+            switch (req.url) {
                 case "/portalPermission": {
                     if (Config.allow_server_travel) {
                         res.writeHead(200);

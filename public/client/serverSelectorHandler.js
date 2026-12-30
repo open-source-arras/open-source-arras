@@ -11,24 +11,41 @@ let serversDocs;
 
 let availableServers = [];
 const serverFetchedAt = new WeakMap();
-const formatUptime = (ms) => {
-    const seconds = Math.max(0, Math.floor(ms / 1000));
-    const d = Math.floor(seconds / 86400);
-    const h = Math.floor((seconds % 86400) / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return [d > 0 && `${d}d`, (h > 0 || d > 0) && `${h}h`, (m > 0 || h > 0 || d > 0) && `${m}m`, `${s}s`].filter(Boolean).join(" ");
-};
+function formatUptime(milliseconds) {
+    const chunks = [];
+
+    const days = Math.floor(milliseconds / 86_400_000);
+    if (days > 0) {
+        chunks.push(`${days}d`);
+    }
+
+    const hours = Math.floor(milliseconds / 3_600_000) % 24;
+    if (hours > 0) {
+        chunks.push(`${hours}h`);
+    }
+
+    const minutes = Math.floor(milliseconds / 60_000) % 60;
+    if (minutes > 0) {
+        chunks.push(`${minutes}m`);
+    }
+
+    const seconds = Math.floor(milliseconds / 1_000) % 60;
+    if (seconds > 0 || chunks.length === 0) {
+        chunks.push(`${seconds}s`);
+    }
+
+    return chunks.join(" ");
+}
 const liveUptime = (server) => {
-    if (typeof server.uptimeMs !== "number") {
-        return server.uptime;
+    if (typeof server.uptime !== "number") {
+        return null;
     }
     let fetchedAt = serverFetchedAt.get(server);
     if (fetchedAt === undefined) {
         fetchedAt = Date.now();
         serverFetchedAt.set(server, fetchedAt);
     }
-    return formatUptime(server.uptimeMs + Date.now() - fetchedAt);
+    return formatUptime(server.uptime + Date.now() - fetchedAt);
 };
 
 const serverTooltip = document.createElement("canvas");

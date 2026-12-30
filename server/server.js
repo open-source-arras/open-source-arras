@@ -166,7 +166,22 @@ const httpServer = createServer(async (req, res) => {
                 res.end("Denied.");
             }
         } break;
-
+        case "/getServers.json": {
+            // Serve a list of active servers (excluding hidden ones)
+            res.end(JSON.stringify(gameServers.filter((s) => s && !s.hidden).map((server) => ({
+                ip: server.ip,
+                players: server.players,
+                maxPlayers: server.maxPlayers,
+                id: server.id,
+                featured: server.featured,
+                region: server.region,
+                location: server.location,
+                gameMode: server.gameMode,
+                private: server.private,
+                startedAt: server.startedAt,
+                uptime: server.startedAt ? Math.max(0, Date.now() - server.startedAt) : null,
+            }))));
+        } break;
         default: {
             serveStatic(req, res, pathname);
         } break;
