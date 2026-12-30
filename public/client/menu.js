@@ -1,7 +1,16 @@
 import { global, Region, Clickable } from "./global.js";
 import { config } from "./config.js";
 import { gameDraw } from "./gameDraw.js";
-import { ui } from "./ui.js";
+import {
+    Smoothbar,
+    getContext,
+    getPalette,
+    measureText,
+    drawText,
+    drawGuiRect,
+    drawGuiCloseButton,
+    drawTooltip
+} from "./ui.js";
 
 const DEFAULT_LAYOUT = {
     width: 460,
@@ -27,7 +36,35 @@ const DEFAULT_LAYOUT = {
     }
 };
 
-const INPUT_STYLE = "position:fixed;box-sizing:border-box;margin:0;border:3px solid #484848;border-radius:0;outline:none;background:#fff;color:#000;text-align:left;font:14px Ubuntu,sans-serif;padding:0 7px;z-index:20;display:none";
+const SWITCH_BUTTON_LAUNCHER = 0;
+const SWITCH_BUTTON_CLOSE = 1;
+const SWITCH_BUTTON_COUNT = 2;
+const INPUT_STYLE = `
+    position: fixed;
+    box-sizing: border-box;
+    margin: 0;
+    border: 3px solid #484848;
+    border-radius: 0;
+    outline: none;
+    background: #ffffff;
+    color: #000000;
+    text-align: left;
+    font: 14px Ubuntu, sans-serif;
+    padding: 0 7px;
+    z-index: 20;
+    display: none;
+`;
+const COLOR_INPUT_STYLE = `
+    position: fixed;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 20;
+    display: none;
+`;
 
 function readFlag(element, name) {
     return element.getAttribute(name) === "true";
@@ -161,6 +198,12 @@ class ScrollArea {
     }
 }
 
+class MenuView {
+    constructor(props) {
+        Object.assign(this, props);
+    }
+}
+
 class MenuElement {
     constructor(menu, props = {}) {
         this.menu = menu;
@@ -168,13 +211,17 @@ class MenuElement {
     }
 
     setVisible(visible) {
-        this.visible = !!visible;
+        this.visible = visible;
         this.menu.invalidateLayout();
         return this;
     }
 }
 
 class Control extends MenuElement {
+    #input = null;
+    #colorInput = null;
+    #sliderBounds = null;
+
     constructor(menu, kind, props = {}) {
         super(menu, props);
         this.kind = kind;
@@ -184,19 +231,25 @@ class Control extends MenuElement {
         this.disabled = !!props.disabled;
         this.value = props.value;
         this.onChange = props.onChange || null;
-        if (kind === "slider") {
-            this.min = props.min ?? 0;
-            this.max = props.max ?? 1;
-        } else if (kind === "select") {
-            this.options = props.options || [];
-            this.optionService = null;
-        } else if (kind === "textInput") {
-            this.placeholderText = typeof props.placeholder === "string" ? props.placeholder : (props.placeholderText || "");
-            this.changeOnly = !!props.changeOnly;
-        } else if (kind === "button") {
-            this.onClick = props.onClick || null;
-        } else if (kind === "keybind") {
-            this.entries = props.entries || [];
+        switch (kind) {
+            case "slider":
+                this.min = props.min ?? 0;
+                this.max = props.max ?? 1;
+                break;
+            case "select":
+                this.options = props.options || [];
+                this.optionService = null;
+                break;
+            case "textInput":
+                this.placeholderText = typeof props.placeholder === "string" ? props.placeholder : (props.placeholderText || "");
+                this.changeOnly = !!props.changeOnly;
+                break;
+            case "button":
+                this.onClick = props.onClick || null;
+                break;
+            case "keybind":
+                this.entries = props.entries || [];
+                break;
         }
     }
 
@@ -205,18 +258,18 @@ class Control extends MenuElement {
     }
 
     setValue(value) {
-        if (this.kind === "slider") value = Math.max(this.min, Math.min(this.max, Number(value) || 0));
+        if (this.kind === "slider") value = Math.max(this.min, Math.min(this.max, parseFloat(value) || 0));
         this.value = value;
-        if (this.kind === "textInput" && this._input && document.activeElement !== this._input) {
-            this._input.value = value ?? "";
-        } else if (this.kind === "color" && this._colorInput && typeof value === "string") {
-            if (this._colorInput.value.toLowerCase() !== value.toLowerCase()) this._colorInput.value = value;
+        if (this.kind === "textInput" && this.#input && document.activeElement !== this.#input) {
+            this.#input.value = value ?? "";
+        } else if (this.kind === "color" && this.#colorInput && typeof value === "string") {
+            if (this.#colorInput.value.toLowerCase() !== value.toLowerCase()) this.#colorInput.value = value;
         }
         return this;
     }
 
     emitChange(value) {
-        if (this.onChange) this.onChange(value, this);
+        this.onChange?.(value, this);
     }
 
     setLabel(label) {
@@ -234,6 +287,34 @@ class Control extends MenuElement {
     setOptions(options) {
         this.options = options || [];
         return this;
+    }
+
+    getInput() {
+        return this.#input;
+    }
+
+    setInput(input) {
+        this.#input = input;
+    }
+
+    getColorInput() {
+        return this.#colorInput;
+    }
+
+    setColorInput(input) {
+        this.#colorInput = input;
+    }
+
+    getSliderBounds() {
+        return this.#sliderBounds;
+    }
+
+    setSliderBounds(bounds) {
+        this.#sliderBounds = bounds;
+    }
+
+    isInputFocused() {
+        return this.#input !== null && document.activeElement === this.#input;
     }
 }
 
@@ -312,14 +393,14 @@ class Menu {
         this.activeIndex = 0;
         this.view = null;
         this.isOpened = false;
-        this._visible = true;
+        this.visible = true;
         this.layoutDirty = true;
-        this.switchMenuButton = ui.smoothbar(0, 2, 3, 0.08, true);
-        this.launcherProgress = ui.smoothbar(0, 2, 0.1, 0.08, true);
-        this.mainMenu = ui.smoothbar(-500, 2, 3, 0.08, true);
-        this.tabOffset = ui.smoothbar(0, 2, 3, 0.08, true);
-        this.heightAnim = ui.smoothbar(770, 2, 3, 0.08, true);
-        this.switchButton = Region(2);
+        this.switchMenuButton = Smoothbar(0, 2, 3, 0.08, true);
+        this.launcherProgress = Smoothbar(0, 2, 0.1, 0.08, true);
+        this.mainMenu = Smoothbar(-500, 2, 3, 0.08, true);
+        this.tabOffset = Smoothbar(0, 2, 3, 0.08, true);
+        this.heightAnim = Smoothbar(770, 2, 3, 0.08, true);
+        this.switchButton = Region(SWITCH_BUTTON_COUNT);
         this.tabClickables = Region(0);
         this.toggleBoxes = Region(0);
         this.hoverBoxes = Region(0);
@@ -330,7 +411,7 @@ class Menu {
         this.sliderMoving = null;
         this.keybindRects = null;
         this.scroll = new ScrollArea({
-            smoothbar: ui.smoothbar(0, 2, 3, 0.05, true)
+            smoothbar: Smoothbar(0, 2, 3, 0.05, true)
         });
     }
 
@@ -343,7 +424,7 @@ class Menu {
     }
 
     get isVisible() {
-        return this._visible;
+        return this.visible;
     }
 
     setOpen(open) {
@@ -353,8 +434,8 @@ class Menu {
     }
 
     setVisible(visible) {
-        this._visible = !!visible;
-        if (!this._visible) {
+        this.visible = visible;
+        if (!this.visible) {
             this.hideInputs();
             this.switchButton.hide();
             this.tabClickables.hide();
@@ -422,7 +503,7 @@ class Menu {
     }
 
     visibleTabs() {
-        return this.tabs.filter((tab) => tab.visible !== false);
+        return this.tabs.filter((tab) => tab.visible);
     }
 
     invalidateLayout() {
@@ -449,7 +530,7 @@ class Menu {
 
     setActiveTab(index, { resetScroll = true } = {}) {
         this.ensureLayout();
-        if (!this.tabs[index] || this.tabs[index].visible === false) return;
+        if (!this.tabs[index] || !this.tabs[index].visible) return;
         this.activeIndex = index;
         this.tabOffset.set(this.tabPosition(index));
         if (resetScroll) this.scroll.reset();
@@ -476,7 +557,7 @@ class Menu {
                 visible: false,
                 canClick: false,
                 canClickSwitch: false,
-                smoothbar: ui.smoothbar(0, 2, 3, 0.07, true),
+                smoothbar: Smoothbar(0, 2, 3, 0.07, true),
                 x: 0,
                 y: 0
             };
@@ -485,7 +566,7 @@ class Menu {
             control.tooltipService = {
                 text: control.description,
                 targetAlpha: 0,
-                alpha: ui.smoothbar(0, 2, 3, 0.06, true),
+                alpha: Smoothbar(0, 2, 3, 0.06, true),
                 x: 0,
                 y: 0
             };
@@ -495,16 +576,23 @@ class Menu {
     measureControl(control, colWidth) {
         const layout = this.layout;
         if (control.fullWidth) return layout.width;
-        if (control.kind === "checkbox") return layout.checkbox + 10.5 + ui.measureText(control.label, 13.5);
-        if (control.kind === "slider") return layout.sliderWidth + 8 + ui.measureText(control.label, 13.5);
-        if (control.kind === "select" || control.kind === "textInput") return layout.dropdownWidth;
-        if (control.kind === "button") return colWidth;
-        if (control.kind === "color") return layout.swatch + 9 + ui.measureText(control.label, 13.5);
-        if (control.kind === "keybind") {
-            const count = (control.entries || []).length;
-            return count * layout.badge + Math.max(0, count - 1) * 4 + 9 + ui.measureText(control.label, 13.5);
+        switch (control.kind) {
+            case "checkbox":
+                return layout.checkbox + 10.5 + measureText(control.label, 13.5);
+            case "slider":
+                return layout.sliderWidth + 8 + measureText(control.label, 13.5);
+            case "select":
+            case "textInput":
+                return layout.dropdownWidth;
+            case "color":
+                return layout.swatch + 9 + measureText(control.label, 13.5);
+            case "keybind": {
+                const count = (control.entries || []).length;
+                return count * layout.badge + Math.max(0, count - 1) * 4 + 9 + measureText(control.label, 13.5);
+            }
+            default:
+                return colWidth;
         }
-        return colWidth;
     }
 
     layoutTab(tab) {
@@ -514,8 +602,8 @@ class Menu {
         const sections = [];
         const widgets = [];
         for (const section of tab.sections) {
-            if (section.visible === false) continue;
-            const items = section.items.filter((control) => control.visible !== false);
+            if (!section.visible) continue;
+            const items = section.items.filter((control) => control.visible);
             if (!items.length) continue;
             for (const control of items) this.prepareControl(control);
             const columns = Math.max(1, section.width || 2);
@@ -573,67 +661,66 @@ class Menu {
     }
 
     draw() {
-        const context = ui.context;
-        const theme = ui.palette;
+        const context = getContext();
+        const theme = getPalette();
         context.globalAlpha = 1;
-        if (!this._visible) return;
 
-        const RENDERX = this.switchMenuButton.get();
-        const BTN_SIZE = 30;
-        const BTN_WIDTH_COLLAPSED = BTN_SIZE / 1.57;
-        const BTN_WIDTH_EXPANDED = 119;
-        const BTN_X = config.graphical.oldUIStyle ? -4 : 1;
-        const BTN_Y = config.graphical.oldUIStyle ? 19 : 25;
+        const renderX = this.switchMenuButton.get();
+        const buttonSize = 30;
+        const buttonWidthCollapsed = buttonSize / 1.57;
+        const buttonWidthExpanded = 119;
+        const buttonX = config.graphical.oldUIStyle ? -4 : 1;
+        const buttonY = config.graphical.oldUIStyle ? 19 : 25;
         const clickableRatio = global.canvas ? global.canvas.height / global.screenHeight / global.ratio : 1;
         const animValue = this.launcherProgress.get();
         const mpos = { x: global.mouse.x, y: global.mouse.y };
 
-        const currentWidth = BTN_WIDTH_COLLAPSED + (BTN_WIDTH_EXPANDED - BTN_WIDTH_COLLAPSED) * animValue;
+        const currentWidth = buttonWidthCollapsed + (buttonWidthExpanded - buttonWidthCollapsed) * animValue;
         this.switchButton.hide();
         if (!this.isOpened) {
-            this.switchButton.place(0, BTN_X * clickableRatio - 4, BTN_Y * clickableRatio, currentWidth * clickableRatio + 4, BTN_SIZE * clickableRatio);
+            this.switchButton.place(SWITCH_BUTTON_LAUNCHER, buttonX * clickableRatio - 4, buttonY * clickableRatio, currentWidth * clickableRatio + 4, buttonSize * clickableRatio);
         }
-        const hover = this.switchButton.check(mpos) === 0;
+        const hover = this.switchButton.check(mpos) === SWITCH_BUTTON_LAUNCHER;
         if (hover || (!this.isOpened && (!global.gameConnecting && !global.gameLoading && !global.gameStart))) {
             this.launcherProgress.set(1);
         } else {
             this.launcherProgress.set(0);
         }
 
-        const animatedWidth = BTN_WIDTH_COLLAPSED + (BTN_WIDTH_EXPANDED - BTN_WIDTH_COLLAPSED) * animValue;
-        context.translate(RENDERX, 0);
+        const animatedWidth = buttonWidthCollapsed + (buttonWidthExpanded - buttonWidthCollapsed) * animValue;
+        context.translate(renderX, 0);
         context.save();
         context.lineWidth = 3;
         gameDraw.setColor(context, theme.green);
-        ui.drawGuiRect(BTN_X, BTN_Y, animatedWidth, BTN_SIZE);
+        drawGuiRect(buttonX, buttonY, animatedWidth, buttonSize);
         if (hover) {
             gameDraw.setColor(context, global.clickables.clicked ? "#000" : "#fff");
             context.globalAlpha = global.clickables.clicked ? 0.15 : 0.2;
-            ui.drawGuiRect(BTN_X, BTN_Y, animatedWidth, BTN_SIZE);
+            drawGuiRect(buttonX, buttonY, animatedWidth, buttonSize);
             context.globalAlpha = 1;
         }
         if (animValue > 0.1) {
-            const textX = BTN_X + BTN_WIDTH_COLLAPSED / 2 + animatedWidth - 105;
-            const textY = BTN_Y + BTN_SIZE / 2;
-            ui.drawText(this.name, textX, textY * 1.13, 12, theme.guiwhite, "left");
+            const textX = buttonX + buttonWidthCollapsed / 2 + animatedWidth - 105;
+            const textY = buttonY + buttonSize / 2;
+            drawText(this.name, textX, textY * 1.13, 12, theme.guiwhite, "left");
         }
         context.lineWidth = 3;
         gameDraw.setColor(context, theme.black);
-        ui.drawGuiRect(BTN_X, BTN_Y, animatedWidth, BTN_SIZE, true);
+        drawGuiRect(buttonX, buttonY, animatedWidth, buttonSize, true);
         if (animValue > 0.001) {
-            const separatorX = BTN_X + animatedWidth - BTN_WIDTH_COLLAPSED - 2;
+            const separatorX = buttonX + animatedWidth - buttonWidthCollapsed - 2;
             context.strokeStyle = theme.black;
             context.lineWidth = 6;
             context.beginPath();
-            context.moveTo(separatorX, BTN_Y + 2);
-            context.lineTo(separatorX, BTN_Y + BTN_SIZE - 2);
+            context.moveTo(separatorX, buttonY + 2);
+            context.lineTo(separatorX, buttonY + buttonSize - 2);
             context.stroke();
         }
-        const arrowW = BTN_WIDTH_COLLAPSED * 0.3;
-        const arrowH = BTN_SIZE * 0.3;
-        const arrowBaseX = BTN_X + BTN_WIDTH_COLLAPSED / 2;
+        const arrowW = buttonWidthCollapsed * 0.3;
+        const arrowH = buttonSize * 0.3;
+        const arrowBaseX = buttonX + buttonWidthCollapsed / 2;
         const arrowCenterX = arrowBaseX + animatedWidth - 19;
-        const arrowCenterY = BTN_Y + BTN_SIZE / 2;
+        const arrowCenterY = buttonY + buttonSize / 2;
         const leftX = arrowCenterX - arrowW / 3;
         const tipX = arrowCenterX + arrowW / 2;
         const topY = arrowCenterY - arrowH / 2;
@@ -651,7 +738,7 @@ class Menu {
         context.strokeStyle = "#FFFFFF";
         context.stroke();
         context.restore();
-        context.translate(-RENDERX, 0);
+        context.translate(-renderX, 0);
 
         const mainMenuAnim = this.mainMenu.get();
         if (mainMenuAnim < -470 || !this.tabs.length) {
@@ -683,8 +770,8 @@ class Menu {
         const CLOSE_SIZE = 30;
         const closeX = panelX;
         const closeY = panelY - CLOSE_SIZE - 20;
-        this.switchButton.place(1, closeX * clickableRatio, closeY * clickableRatio, CLOSE_SIZE * clickableRatio, CLOSE_SIZE * clickableRatio);
-        ui.drawGuiCloseButton(closeX, closeY, CLOSE_SIZE, CLOSE_SIZE, 1, this.switchButton.check(mpos) === 1);
+        this.switchButton.place(SWITCH_BUTTON_CLOSE, closeX * clickableRatio, closeY * clickableRatio, CLOSE_SIZE * clickableRatio, CLOSE_SIZE * clickableRatio);
+        drawGuiCloseButton(closeX, closeY, CLOSE_SIZE, CLOSE_SIZE, 1, this.switchButton.check(mpos) === SWITCH_BUTTON_CLOSE);
         context.restore();
     }
 
@@ -694,9 +781,9 @@ class Menu {
             return;
         }
         gameDraw.setColor(context, typeof this.background === "string" ? this.background : theme.grey);
-        ui.drawGuiRect(x, y, width, height);
+        drawGuiRect(x, y, width, height);
         gameDraw.setColor(context, theme.black);
-        ui.drawGuiRect(x, y, width, height, true);
+        drawGuiRect(x, y, width, height, true);
     }
 
     drawPanel({ x = 0, y = 0, screenHeight = global.screenHeight, clickableRatio, mpos, interactive = true } = {}) {
@@ -713,7 +800,7 @@ class Menu {
         this.hoverBoxes.hide();
         this.optionBoxes.hide();
         this.keybindRects = [];
-        const view = {
+        const view = new MenuView({
             menu: this,
             panel: this,
             panelX: x,
@@ -730,7 +817,7 @@ class Menu {
             visibleTabs,
             scrollY: 0,
             ratio: clickableRatio * global.ratio
-        };
+        });
         this.view = view;
 
         this.mainMenuIdle.set(x * clickableRatio, y * clickableRatio, width * clickableRatio, height * clickableRatio);
@@ -741,8 +828,8 @@ class Menu {
             this.scroll.attach(() => this.mainMenuIdle.check({ x: global.mouse.x, y: global.mouse.y }));
         } else this.scroll.detach();
 
-        const context = ui.context;
-        const theme = ui.palette;
+        const context = getContext();
+        const theme = getPalette();
         this.drawBackground(context, x, y, width, height, theme);
         this.drawTabStrip(view, theme);
         this.drawScrollableContent(view);
@@ -756,7 +843,7 @@ class Menu {
             const fade = Math.max(0, 1 - Math.abs(position - currentTabPosition));
             if (fade <= 0.01) continue;
             const interactive = view.interactive && tab.index === this.activeIndex;
-            const context = ui.context;
+            const context = getContext();
             context.save();
             context.globalAlpha *= fade;
             context.beginPath();
@@ -765,12 +852,12 @@ class Menu {
             const tabView = { ...view, tab, interactive };
             for (const section of tab.layout.sections) {
                 if (section.section.name) {
-                    ui.drawText(
+                    drawText(
                         section.section.name,
                         view.panelX + this.layout.width / 2,
                         view.panelY - view.scrollY + section.titleY,
                         15.5,
-                        ui.palette.guiwhite,
+                        getPalette().guiwhite,
                         "center"
                     );
                 }
@@ -782,7 +869,7 @@ class Menu {
 
     drawTabStrip(view, theme) {
         const { panelX, panelY, panelWidth, mpos, clickableRatio, visibleTabs } = view;
-        const context = ui.context;
+        const context = getContext();
         const tabBar = this.layout.tabBar;
         const tabY = panelY - tabBar.height;
         const tabWidth = Math.max(1, (panelWidth - tabBar.left - (visibleTabs.length - 1) * tabBar.gap) / Math.max(1, visibleTabs.length));
@@ -794,11 +881,11 @@ class Menu {
             this.tabClickables.place(tab.index, tabX * clickableRatio, tabY * clickableRatio, tabWidth * clickableRatio, tabBar.height * clickableRatio);
             context.lineWidth = 3;
             gameDraw.setColor(context, gameDraw.mixColors(themeColor.grey, themeColor.black, 0.3));
-            ui.drawGuiRect(tabX, tabY, tabWidth, tabBar.height);
+            drawGuiRect(tabX, tabY, tabWidth, tabBar.height);
             if (this.tabClickables.check(mpos) === tab.index) {
                 gameDraw.setColor(context, global.clickables.clicked ? themeColor.guiblack : themeColor.lgrey);
                 context.globalAlpha = global.clickables.clicked ? 0.10 : 1;
-                ui.drawGuiRect(tabX, tabY, tabWidth, tabBar.height);
+                drawGuiRect(tabX, tabY, tabWidth, tabBar.height);
                 context.globalAlpha = 1;
             }
         }
@@ -807,12 +894,12 @@ class Menu {
             const tabX = panelX + tabBar.left + position * (tabWidth + tabBar.gap);
             context.lineWidth = 3;
             gameDraw.setColor(context, themeColor.black);
-            ui.drawGuiRect(tabX, tabY, tabWidth, tabBar.height, true);
+            drawGuiRect(tabX, tabY, tabWidth, tabBar.height, true);
         }
         const currentTab = this.tabOffset.get();
         const activeX = panelX + tabBar.left + currentTab * (tabWidth + tabBar.gap);
         gameDraw.setColor(context, themeColor.grey);
-        ui.drawGuiRect(activeX, tabY, tabWidth, tabBar.height + 3);
+        drawGuiRect(activeX, tabY, tabWidth, tabBar.height + 3);
         context.strokeStyle = themeColor.black;
         context.lineWidth = 3;
         context.beginPath();
@@ -826,181 +913,53 @@ class Menu {
         for (const tab of visibleTabs) {
             const position = visibleTabs.indexOf(tab);
             const tabX = panelX + tabBar.left + position * (tabWidth + tabBar.gap);
-            ui.drawText(tab.name, tabX + tabWidth / 2, tabY + tabBar.height - 18, visibleTabs.length === 4 ? 13.5 : 16, themeColor.guiwhite, "center");
+            drawText(tab.name, tabX + tabWidth / 2, tabY + tabBar.height - 18, visibleTabs.length === 4 ? 13.5 : 16, themeColor.guiwhite, "center");
         }
     }
 
     drawKeybindBadge(entry, x, y) {
-        const color = ui.palette;
-        const context = ui.context;
+        const color = getPalette();
+        const context = getContext();
         const badge = this.layout.badge;
         context.lineWidth = 3;
         context.fillStyle = global.ingameRebind === entry.element ? color.green : color.guiwhite;
-        ui.drawGuiRect(x, y, badge, badge);
+        drawGuiRect(x, y, badge, badge);
         context.strokeStyle = color.black;
-        ui.drawGuiRect(x, y, badge, badge, true);
+        drawGuiRect(x, y, badge, badge, true);
         const display = entry.getDisplay ? entry.getDisplay(entry) : (entry.display ?? entry.element?.textContent ?? "");
-        ui.drawText(display || "", x + badge / 2, y + badge / 2, 11.5, color.black, "center", true, 1, false);
+        drawText(display || "", x + badge / 2, y + badge / 2, 11.5, color.black, "center", true, 1, false);
     }
 
     drawControl(control, view) {
         const layout = control.layout;
         if (!layout) return;
         const { panelX, panelY, scrollY, clickableRatio, mpos, interactive, ratio } = view;
-        const x = panelX + layout.x;
-        const y = panelY - scrollY + layout.y;
-        const width = layout.width;
-        const index = control.widgetIndex;
-        const color = ui.palette;
-        const context = ui.context;
-        const L = this.layout;
-        if (interactive) {
-            this.hoverBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, L.rowHeight * clickableRatio);
+        const geometry = {
+            x: panelX + layout.x,
+            y: panelY - scrollY + layout.y,
+            width: layout.width,
+            index: control.widgetIndex,
+            interactive,
+            mpos,
+            clickableRatio,
+            ratio
+        };
+        if (geometry.interactive) {
+            this.hoverBoxes.place(
+                geometry.index,
+                geometry.x * clickableRatio,
+                geometry.y * clickableRatio,
+                geometry.width * clickableRatio,
+                this.layout.rowHeight * clickableRatio
+            );
         }
-        if (control.kind === "checkbox") {
-            const size = L.checkbox;
-            const value = !!control.getValue();
-            const disabled = control.placeholder || control.disabled;
-            const on = !disabled && value;
-            if (interactive && !disabled) this.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, size * clickableRatio, size * clickableRatio);
-            const hovered = interactive && !disabled && this.toggleBoxes.check(mpos) === index;
-            context.lineWidth = 3;
-            gameDraw.setColor(context, on ? color.green : color.guiwhite);
-            ui.drawGuiRect(x, y, size, size);
-            if (hovered) {
-                const alpha = context.globalAlpha;
-                gameDraw.setColor(context, !on ? (global.clickables.clicked ? color.guiblack : color.black) : (global.clickables.clicked ? color.black : color.guiwhite));
-                context.globalAlpha = alpha * (global.clickables.clicked ? 0.25 : 0.2);
-                ui.drawGuiRect(x, y, size, size);
-                context.globalAlpha = alpha;
-            }
-            gameDraw.setColor(context, color.black);
-            ui.drawGuiRect(x, y, size, size, true);
-            if (on) {
-                context.strokeStyle = "#FFFFFF";
-                context.lineWidth = 3;
-                context.beginPath();
-                context.moveTo(x + 5.5, y + size / 1.8);
-                context.lineTo(x + size / 2 - 3, y + size - 7);
-                context.lineTo(x + size - 6, y + 8);
-                context.stroke();
-            }
-            ui.drawText(control.label, x + size + 10.5, y + size / 2 + 6, 13.5, color.guiwhite, "left", false, 1, 5.5);
-        } else if (control.kind === "slider") {
-            const value = Number(control.getValue());
-            const range = control.max - control.min || 1;
-            const ratioValue = Math.max(0, Math.min(1, (value - control.min) / range));
-            const trackWidth = Math.min(L.sliderWidth, Math.max(60, width - 8 - ui.measureText(control.label, 13.5)));
-            control._sliderBounds = { x, width: trackWidth };
-            context.fillStyle = color.guiwhite;
-            ui.drawGuiRect(x, y + 2.5, trackWidth, 20);
-            const alpha = context.globalAlpha;
-            context.fillStyle = color.green;
-            context.globalAlpha = alpha * 0.7;
-            ui.drawGuiRect(x, y + 2.5, trackWidth * ratioValue, 20);
-            context.globalAlpha = alpha;
-            context.strokeStyle = color.black;
-            context.lineWidth = 3;
-            ui.drawGuiRect(x, y + 2.5, trackWidth, 20, true);
-            const knob = x + (trackWidth - 12.5) * ratioValue;
-            context.fillStyle = color.green;
-            ui.drawGuiRect(knob, y, 12.5, 25);
-            ui.drawGuiRect(knob, y, 12.5, 25, true);
-            ui.drawText(control.label, x + trackWidth + 8, y + 18, 13.5, color.guiwhite, "left", false, 1, 5.5);
-            if (interactive) {
-                this.toggleBoxes.place(index, x * clickableRatio, (y + 2.5) * clickableRatio, trackWidth * clickableRatio, 22 * clickableRatio);
-            }
-        } else if (control.kind === "select") {
-            const selected = control.options.find((entry) => entry.value === control.getValue()) || control.options[0];
-            const service = control.optionService;
-            service.selected = selected ? selected.label : "";
-            service.x = x;
-            service.y = y;
-            service.width = width;
-            context.fillStyle = color.guiwhite;
-            ui.drawGuiRect(x, y, width, 25);
-            context.strokeStyle = color.black;
-            context.lineWidth = 3;
-            ui.drawGuiRect(x, y, width, 25, true);
-            ui.drawText(service.selected, x + 13, y + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
-            context.fillStyle = color.black;
-            const arrowCenterX = x + width - 2;
-            const arrowCenterY = y + 18.4;
-            context.beginPath();
-            context.moveTo(arrowCenterX - 19, arrowCenterY - 9);
-            context.lineTo(arrowCenterX - 7, arrowCenterY - 9);
-            context.lineTo(arrowCenterX - 13, arrowCenterY - 2.9);
-            context.closePath();
-            context.fill();
-            if (interactive && !control.disabled) this.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, 25 * clickableRatio);
-        } else if (control.kind === "textInput") {
-            if (!interactive || control.disabled || control.placeholder) return;
-            const input = this.menuInput(control);
-            this.placeDom(input, x, y, width, L.controlHeight, clickableRatio);
-            const value = control.getValue() ?? "";
-            if (document.activeElement !== input && input.value !== value) input.value = value;
-        } else if (control.kind === "color") {
-            const value = control.getValue() ?? "#000000";
-            if (interactive && !control.disabled) {
-                const input = this.colorInput(control);
-                this.placeDom(input, x, y, L.swatch, L.swatch, clickableRatio);
-                if (input.value.toLowerCase() !== String(value).toLowerCase()) input.value = value;
-            }
-            context.fillStyle = value;
-            ui.drawGuiRect(x, y, L.swatch, L.swatch);
-            context.strokeStyle = color.black;
-            context.lineWidth = 3;
-            ui.drawGuiRect(x, y, L.swatch, L.swatch, true);
-            ui.drawText(control.label, x + L.swatch + 9, y + L.swatch / 2 + 1, 13.5, color.guiwhite, "left", true);
-        } else if (control.kind === "button") {
-            const height = 25;
-            if (interactive && !control.disabled) this.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, height * clickableRatio);
-            const hovered = interactive && !control.disabled && this.toggleBoxes.check(mpos) === index;
-            const alpha = context.globalAlpha;
-            context.fillStyle = color.grey;
-            ui.drawGuiRect(x, y, width, height);
-            if (hovered) {
-                context.fillStyle = global.clickables.clicked ? color.black : color.guiwhite;
-                context.globalAlpha = alpha * (global.clickables.clicked ? 0.2 : 0.15);
-                ui.drawGuiRect(x, y, width, height);
-                context.globalAlpha = alpha;
-            }
-            context.globalAlpha = alpha * 0.2;
-            context.fillStyle = color.black;
-            ui.drawGuiRect(x, y + height * 0.6, width, height * 0.4);
-            context.globalAlpha = alpha;
-            ui.drawText(control.label, x + width / 2, y + height / 2, 13 - config.graphical.fontSizeBoost, color.guiwhite, "center", true);
-            context.strokeStyle = color.black;
-            context.lineWidth = 3;
-            ui.drawGuiRect(x, y, width, height, true);
-        } else if (control.kind === "keybind") {
-            const entries = control.entries || [];
-            let badgeX = x;
-            for (const entry of entries) {
-                const badgeY = y;
-                this.drawKeybindBadge(entry, badgeX, badgeY);
-                if (interactive) {
-                    this.keybindRects.push({ entry, el: entry.element, x: badgeX * ratio, y: badgeY * ratio, w: L.badge * ratio, h: L.badge * ratio });
-                }
-                badgeX += L.badge + 4;
-            }
-            const labelX = entries.length === 1 ? x + L.badge + 13 : badgeX - 4 + 9;
-            context.save();
-            context.beginPath();
-            context.rect(labelX, y, Math.max(0, x + width - labelX), L.rowHeight);
-            context.clip();
-            ui.drawText(control.label, labelX, y + 14, 13.5, color.guiwhite, "left", true);
-            context.restore();
-            if (interactive && entries.length === 1 && entries[0]) {
-                this.keybindRects[this.keybindRects.length - 1].w = width * ratio;
-            }
-        }
+        CONTROL_RENDERERS.get(control.kind)?.(this, control, geometry);
     }
 
     drawDropdowns(tabLayout, view) {
         if (!tabLayout) return;
-        const color = ui.palette;
-        const context = ui.context;
+        const color = getPalette();
+        const context = getContext();
         const { clickableRatio, mpos } = view;
         for (const control of tabLayout.widgets) {
             if (control.kind !== "select") continue;
@@ -1036,22 +995,22 @@ class Menu {
             context.clip();
             for (let i = 0; i < data.length; i++) {
                 context.fillStyle = color.guiwhite;
-                ui.drawGuiRect(service.x, yy, boxWidth, 25);
+                drawGuiRect(service.x, yy, boxWidth, 25);
                 if (hover === i) {
                     context.fillStyle = color.black;
                     context.globalAlpha = global.clickables.clicked ? 0.9 : 0.7;
-                    ui.drawGuiRect(service.x, yy, boxWidth, 25);
+                    drawGuiRect(service.x, yy, boxWidth, 25);
                     context.globalAlpha = 1;
                 }
                 context.strokeStyle = color.black;
                 context.lineWidth = 3;
-                ui.drawGuiRect(service.x, yy, boxWidth, 25, true);
-                ui.drawText(data[i].label, service.x + 13, yy + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
+                drawGuiRect(service.x, yy, boxWidth, 25, true);
+                drawText(data[i].label, service.x + 13, yy + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
                 yy += 25;
             }
             context.restore();
             context.lineWidth = 3;
-            ui.drawGuiRect(service.x, above ? service.y : service.y + 25, boxWidth, above ? 0 : heightCalc, true);
+            drawGuiRect(service.x, above ? service.y : service.y + 25, boxWidth, above ? 0 : heightCalc, true);
         }
     }
 
@@ -1065,12 +1024,13 @@ class Menu {
             control.tooltipService.targetAlpha = control.widgetIndex === hovered && control.description ? 1 : 0;
             control.tooltipService.x = (view.panelX + control.layout.x) * view.clickableRatio;
             control.tooltipService.y = (view.panelY - view.scrollY + control.layout.y + this.layout.rowHeight + 6) * view.clickableRatio;
-            ui.drawTooltip(control);
+            drawTooltip(control);
         }
     }
 
     menuInput(control) {
-        if (control._input) return control._input;
+        const existingInput = control.getInput();
+        if (existingInput) return existingInput;
         const input = document.createElement("input");
         input.type = "text";
         input.placeholder = control.placeholderText || "";
@@ -1082,16 +1042,17 @@ class Menu {
             control.emitChange(input.value);
         });
         document.body.appendChild(input);
-        control._input = input;
+        control.setInput(input);
         this.inputs.push(input);
         return input;
     }
 
     colorInput(control) {
-        if (control._colorInput) return control._colorInput;
+        const existingInput = control.getColorInput();
+        if (existingInput) return existingInput;
         const input = document.createElement("input");
         input.type = "color";
-        input.style.cssText = "position:fixed;box-sizing:border-box;margin:0;padding:0;border:0;opacity:0;cursor:pointer;z-index:20;display:none";
+        input.style.cssText = COLOR_INPUT_STYLE;
         const value = control.getValue();
         if (typeof value === "string" && /^#/.test(value)) input.value = value;
         input.addEventListener("input", () => {
@@ -1099,7 +1060,7 @@ class Menu {
             control.emitChange(input.value);
         });
         document.body.appendChild(input);
-        control._colorInput = input;
+        control.setColorInput(input);
         this.inputs.push(input);
         return input;
     }
@@ -1132,7 +1093,7 @@ class Menu {
     }
 
     sliderChanged(control, pointer) {
-        const bounds = control._sliderBounds;
+        const bounds = control.getSliderBounds();
         if (!bounds) return;
         const pos = this.getPointer(pointer);
         const knobWidth = 12.5;
@@ -1180,11 +1141,11 @@ class Menu {
         this.sliderMoving = null;
         if (this.currentOptionMenu) this.currentOptionMenu.optionService.canClickSwitch = true;
         const switchClick = this.switchButton.check(target);
-        if (switchClick === 0) {
+        if (switchClick === SWITCH_BUTTON_LAUNCHER) {
             this.open();
             return true;
         }
-        if (switchClick === 1) {
+        if (switchClick === SWITCH_BUTTON_CLOSE) {
             this.close();
             return true;
         }
@@ -1266,6 +1227,202 @@ class Menu {
         return this;
     }
 }
+
+function drawCheckboxControl(menu, control, geometry) {
+    const { x, y, index, interactive, mpos, clickableRatio } = geometry;
+    const color = getPalette();
+    const context = getContext();
+    const layout = menu.layout;
+    const size = layout.checkbox;
+    const value = Boolean(control.getValue());
+    const disabled = control.placeholder || control.disabled;
+    const on = !disabled && value;
+    if (interactive && !disabled) {
+        menu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, size * clickableRatio, size * clickableRatio);
+    }
+    const hovered = interactive && !disabled && menu.toggleBoxes.check(mpos) === index;
+    context.lineWidth = 3;
+    gameDraw.setColor(context, on ? color.green : color.guiwhite);
+    drawGuiRect(x, y, size, size);
+    if (hovered) {
+        const alpha = context.globalAlpha;
+        gameDraw.setColor(context, !on ? (global.clickables.clicked ? color.guiblack : color.black) : (global.clickables.clicked ? color.black : color.guiwhite));
+        context.globalAlpha = alpha * (global.clickables.clicked ? 0.25 : 0.2);
+        drawGuiRect(x, y, size, size);
+        context.globalAlpha = alpha;
+    }
+    gameDraw.setColor(context, color.black);
+    drawGuiRect(x, y, size, size, true);
+    if (on) {
+        context.strokeStyle = "#FFFFFF";
+        context.lineWidth = 3;
+        context.beginPath();
+        context.moveTo(x + 5.5, y + size / 1.8);
+        context.lineTo(x + size / 2 - 3, y + size - 7);
+        context.lineTo(x + size - 6, y + 8);
+        context.stroke();
+    }
+    drawText(control.label, x + size + 10.5, y + size / 2 + 6, 13.5, color.guiwhite, "left", false, 1, 5.5);
+}
+
+function drawSliderControl(menu, control, geometry) {
+    const { x, y, width, index, interactive, clickableRatio } = geometry;
+    const color = getPalette();
+    const context = getContext();
+    const layout = menu.layout;
+    const value = parseFloat(control.getValue());
+    const range = control.max - control.min || 1;
+    const ratioValue = Math.max(0, Math.min(1, (value - control.min) / range));
+    const trackWidth = Math.min(layout.sliderWidth, Math.max(60, width - 8 - measureText(control.label, 13.5)));
+    control.setSliderBounds({ x, width: trackWidth });
+    context.fillStyle = color.guiwhite;
+    drawGuiRect(x, y + 2.5, trackWidth, 20);
+    const alpha = context.globalAlpha;
+    context.fillStyle = color.green;
+    context.globalAlpha = alpha * 0.7;
+    drawGuiRect(x, y + 2.5, trackWidth * ratioValue, 20);
+    context.globalAlpha = alpha;
+    context.strokeStyle = color.black;
+    context.lineWidth = 3;
+    drawGuiRect(x, y + 2.5, trackWidth, 20, true);
+    const knob = x + (trackWidth - 12.5) * ratioValue;
+    context.fillStyle = color.green;
+    drawGuiRect(knob, y, 12.5, 25);
+    drawGuiRect(knob, y, 12.5, 25, true);
+    drawText(control.label, x + trackWidth + 8, y + 18, 13.5, color.guiwhite, "left", false, 1, 5.5);
+    if (interactive) {
+        menu.toggleBoxes.place(index, x * clickableRatio, (y + 2.5) * clickableRatio, trackWidth * clickableRatio, 22 * clickableRatio);
+    }
+}
+
+function drawSelectControl(menu, control, geometry) {
+    const { x, y, width, index, interactive, clickableRatio } = geometry;
+    const color = getPalette();
+    const context = getContext();
+    const selected = control.options.find((entry) => entry.value === control.getValue()) || control.options[0];
+    const service = control.optionService;
+    service.selected = selected ? selected.label : "";
+    service.x = x;
+    service.y = y;
+    service.width = width;
+    context.fillStyle = color.guiwhite;
+    drawGuiRect(x, y, width, 25);
+    context.strokeStyle = color.black;
+    context.lineWidth = 3;
+    drawGuiRect(x, y, width, 25, true);
+    drawText(service.selected, x + 13, y + 17, 11.5, color.guiwhite, "left", false, 1, 6.5);
+    context.fillStyle = color.black;
+    const arrowCenterX = x + width - 2;
+    const arrowCenterY = y + 18.4;
+    context.beginPath();
+    context.moveTo(arrowCenterX - 19, arrowCenterY - 9);
+    context.lineTo(arrowCenterX - 7, arrowCenterY - 9);
+    context.lineTo(arrowCenterX - 13, arrowCenterY - 2.9);
+    context.closePath();
+    context.fill();
+    if (interactive && !control.disabled) {
+        menu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, 25 * clickableRatio);
+    }
+}
+
+function drawTextInputControl(menu, control, geometry) {
+    const { x, y, width, interactive, clickableRatio } = geometry;
+    if (!interactive || control.disabled || control.placeholder) return;
+    const input = menu.menuInput(control);
+    menu.placeDom(input, x, y, width, menu.layout.controlHeight, clickableRatio);
+    const value = control.getValue() ?? "";
+    if (document.activeElement !== input && input.value !== value) input.value = value;
+}
+
+function drawColorControl(menu, control, geometry) {
+    const { x, y, interactive, clickableRatio } = geometry;
+    const color = getPalette();
+    const context = getContext();
+    const layout = menu.layout;
+    const value = control.getValue() ?? "#000000";
+    if (interactive && !control.disabled) {
+        const input = menu.colorInput(control);
+        menu.placeDom(input, x, y, layout.swatch, layout.swatch, clickableRatio);
+        if (input.value.toLowerCase() !== String(value).toLowerCase()) input.value = value;
+    }
+    context.fillStyle = value;
+    drawGuiRect(x, y, layout.swatch, layout.swatch);
+    context.strokeStyle = color.black;
+    context.lineWidth = 3;
+    drawGuiRect(x, y, layout.swatch, layout.swatch, true);
+    drawText(control.label, x + layout.swatch + 9, y + layout.swatch / 2 + 1, 13.5, color.guiwhite, "left", true);
+}
+
+function drawButtonControl(menu, control, geometry) {
+    const { x, y, width, index, interactive, mpos, clickableRatio } = geometry;
+    const color = getPalette();
+    const context = getContext();
+    const height = 25;
+    if (interactive && !control.disabled) {
+        menu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, height * clickableRatio);
+    }
+    const hovered = interactive && !control.disabled && menu.toggleBoxes.check(mpos) === index;
+    const alpha = context.globalAlpha;
+    context.fillStyle = color.grey;
+    drawGuiRect(x, y, width, height);
+    if (hovered) {
+        context.fillStyle = global.clickables.clicked ? color.black : color.guiwhite;
+        context.globalAlpha = alpha * (global.clickables.clicked ? 0.2 : 0.15);
+        drawGuiRect(x, y, width, height);
+        context.globalAlpha = alpha;
+    }
+    context.globalAlpha = alpha * 0.2;
+    context.fillStyle = color.black;
+    drawGuiRect(x, y + height * 0.6, width, height * 0.4);
+    context.globalAlpha = alpha;
+    drawText(control.label, x + width / 2, y + height / 2, 13 - config.graphical.fontSizeBoost, color.guiwhite, "center", true);
+    context.strokeStyle = color.black;
+    context.lineWidth = 3;
+    drawGuiRect(x, y, width, height, true);
+}
+
+function drawKeybindControl(menu, control, geometry) {
+    const { x, y, width, interactive, ratio } = geometry;
+    const color = getPalette();
+    const context = getContext();
+    const layout = menu.layout;
+    const entries = control.entries || [];
+    let badgeX = x;
+    for (const entry of entries) {
+        menu.drawKeybindBadge(entry, badgeX, y);
+        if (interactive) {
+            menu.keybindRects.push({
+                entry,
+                el: entry.element,
+                x: badgeX * ratio,
+                y: y * ratio,
+                w: layout.badge * ratio,
+                h: layout.badge * ratio
+            });
+        }
+        badgeX += layout.badge + 4;
+    }
+    const labelX = entries.length === 1 ? x + layout.badge + 13 : badgeX - 4 + 9;
+    context.save();
+    context.beginPath();
+    context.rect(labelX, y, Math.max(0, x + width - labelX), layout.rowHeight);
+    context.clip();
+    drawText(control.label, labelX, y + 14, 13.5, color.guiwhite, "left", true);
+    context.restore();
+    if (interactive && entries.length === 1 && entries[0]) {
+        menu.keybindRects[menu.keybindRects.length - 1].w = width * ratio;
+    }
+}
+
+const CONTROL_RENDERERS = new Map([
+    ["checkbox", drawCheckboxControl],
+    ["slider", drawSliderControl],
+    ["select", drawSelectControl],
+    ["textInput", drawTextInputControl],
+    ["color", drawColorControl],
+    ["button", drawButtonControl],
+    ["keybind", drawKeybindControl]
+]);
 
 function createMenu(options = {}) {
     return new Menu(options);

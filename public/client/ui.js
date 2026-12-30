@@ -7,12 +7,12 @@ import colors from "./color.json" with { type: "json" };
 const fontWidth = "bold";
 let cachedContext = null;
 
-function getContext() {
+export function getContext() {
     if (!cachedContext) cachedContext = document.getElementById("gameCanvas-gui").getContext("2d");
     return cachedContext;
 }
 
-function palette() {
+export function getPalette() {
     return gameDraw.color || colors.normal;
 }
 
@@ -36,7 +36,7 @@ function arrayifyText(rawText) {
     return textArray;
 }
 
-function measureText(text, fontSize, withHeight = false) {
+export function measureText(text, fontSize, withHeight = false) {
     const context = getContext();
     fontSize += config.graphical.fontSizeBoost;
     context.font = fontWidth + " " + fontSize + "px Ubuntu";
@@ -44,7 +44,7 @@ function measureText(text, fontSize, withHeight = false) {
     return withHeight ? { width: measurement.width, height: fontSize } : measurement.width;
 }
 
-function drawText(rawText, x, y, size, defaultFillStyle, align = "left", center = false, fade = 1, stroke = true, context = getContext()) {
+export function drawText(rawText, x, y, size, defaultFillStyle, align = "left", center = false, fade = 1, stroke = true, context = getContext()) {
     let lines = ("" + rawText).split(/\r?\n/);
     if (lines.length > 1) {
         let s = size + config.graphical.fontSizeBoost,
@@ -84,7 +84,7 @@ function drawText(rawText, x, y, size, defaultFillStyle, align = "left", center 
     context.lineWidth = (size + 1) / strokeRatio;
     context.textAlign = "left";
     context.textBaseline = "middle";
-    context.strokeStyle = palette().black;
+    context.strokeStyle = getPalette().black;
     context.fillStyle = defaultFillStyle;
     context.save();
     context.lineCap = "round";
@@ -117,15 +117,15 @@ function drawText(rawText, x, y, size, defaultFillStyle, align = "left", center 
     context.restore();
 }
 
-function drawGuiRect(x, y, length, height, stroke = false) {
+export function drawGuiRect(x, y, length, height, stroke = false) {
     const context = getContext();
     if (stroke) context.strokeRect(x, y, length, height);
     else context.fillRect(x, y, length, height);
 }
 
-function drawGuiCloseButton(x, y, width, height, alpha, hovered) {
+export function drawGuiCloseButton(x, y, width, height, alpha, hovered) {
     const context = getContext();
-    const color = palette();
+    const color = getPalette();
     context.save();
     context.globalAlpha = alpha;
     context.fillStyle = color.red;
@@ -164,7 +164,7 @@ function drawRoundedRect(x, y, w, h, r, context) {
     context.closePath();
 }
 
-function drawTooltip(cb, context = getContext(), ratio = null) {
+export function drawTooltip(cb, context = getContext(), ratio = null) {
     cb.tooltipService.alpha.set(cb.tooltipService.targetAlpha);
     const anim = cb.tooltipService.alpha.get();
     const clickableRatio = ratio ?? global.canvas.height / global.screenHeight / global.ratio;
@@ -194,25 +194,11 @@ function drawTooltip(cb, context = getContext(), ratio = null) {
             let text = splitTooltip[i];
             let increaseLength = splitTooltip.length === 1 ? 22 : 17.6;
             textY += increaseLength;
-            drawText(text, bx + paddingX, splitTooltip.length === 1 ? textY : textY + 3, 13.5, palette().guiwhite, "left", false, 1, true, context);
+            drawText(text, bx + paddingX, splitTooltip.length === 1 ? textY : textY + 3, 13.5, getPalette().guiwhite, "left", false, 1, true, context);
         }
         context.restore();
     }
 }
 
-const ui = {
-    get context() {
-        return getContext();
-    },
-    get palette() {
-        return palette();
-    },
-    smoothbar: (value, speed, sharpness = 3, lerpValue = 0.025, syncWithFps = false) => util.Smoothbar(value, speed, sharpness, lerpValue, syncWithFps),
-    measureText,
-    drawText,
-    drawGuiRect,
-    drawGuiCloseButton,
-    drawTooltip
-};
 
-export { ui, measureText, drawText, drawGuiRect, drawGuiCloseButton, drawTooltip };
+export const Smoothbar = util.Smoothbar;

@@ -4858,7 +4858,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         try {
             if (!global.gameConnecting && !global.gameLoading && !global.gameStart) { // Only draw the options menu and NOTHING ELSE if we are on the main menu.
                 scaleScreenRatio(util.getScreenRatio(), true);
-                optionsMenu?.draw();
+                if (optionsMenu?.visible) optionsMenu.draw();
                 return;
             }
             try {
@@ -4882,7 +4882,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 drawDisconnectedScreen();
             }
             if (global.dailyTankAd.renderUI) drawAdScreen();
-            optionsMenu?.draw();
+            if (optionsMenu?.visible) optionsMenu.draw();
             if (global.GUIStatus.fullHDMode) ctx[2].translate(-0.5, -0.5);
             if (global.canvas.screenshotPending) {
                 global.canvas.screenshotPending = false;
