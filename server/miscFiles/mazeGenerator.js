@@ -94,6 +94,23 @@ class MazeZone {
         return null;
     }
 
+    countLargestSquareSize(x, y) {
+        let size = 1;
+
+        while (x + size < this.width && y + size < this.height) {
+            for (let i = 0; i <= size; i++) {
+                if (!this.array[x + size][y + i] ||
+                    !this.array[x + i][y + size]
+                ) {
+                    return size;
+                }
+            }
+            size++;
+        }
+
+        return size;
+    }
+
     takeBiggestSquare() {
         const { width, height } = this;
         let best = null;
@@ -103,16 +120,9 @@ class MazeZone {
                 if (!this.array[x][y]) {
                     continue;
                 }
-                let size = 1;
-                loop: while (x + size < width && y + size < height) {
-                    for (let i = 0; i <= size; i++) {
-                        if (!this.array[x + size][y + i]
-                            || !this.array[x + i][y + size]) {
-                            break loop;
-                        }
-                    }
-                    size++;
-                }
+
+                const size = this.countLargestSquareSize(x, y);
+
                 if (size > maxSize) {
                     maxSize = size;
                     best = { x, y };
@@ -198,13 +208,15 @@ export class MazeGenerator {
         while (work) {
             work = false;
             for (const [x, y, open] of cells) {
-                if (open) {
-                    for (const other of cells) {
-                        const [ox, oy, oOpen] = other;
-                        if (!oOpen && (Math.abs(ox - x) + Math.abs(oy - y) === 1)) {
-                            other[2] = true;
-                            work = true;
-                        }
+                if (!open) {
+                    continue;
+                }
+
+                for (const other of cells) {
+                    const [ox, oy, oOpen] = other;
+                    if (!oOpen && (Math.abs(ox - x) + Math.abs(oy - y) === 1)) {
+                        other[2] = true;
+                        work = true;
                     }
                 }
             }

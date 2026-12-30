@@ -711,11 +711,9 @@ export class SocketManager {
                         !socket.closed
                     ) {
                         clearInterval(loop);
-                        const includesBrainDamage = name.toLowerCase().includes("brain damage");
                         this.initializePlayer({
                             name,
-                            autoLVLup,
-                            braindamagemode: Config.brain_damage && includesBrainDamage
+                            autoLVLup
                         }, socket);
                         socket.status.spawning = false;
                     }
@@ -1414,7 +1412,7 @@ export class SocketManager {
         const name = epackage.name;
         const autoLVLup = epackage.autoLVLup;
         const eastereggs = {
-            braindamage: epackage.braindamagemode
+            braindamage: name.toLowerCase().includes("brain damage")
         };
         // Bring to life
         socket.status.deceased = false;

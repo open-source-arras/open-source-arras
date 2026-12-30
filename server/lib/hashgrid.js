@@ -38,14 +38,16 @@ export default class HashGrid {
             for (let y = minY >> cellSize; y <= endY; y++) {
                 const key = x + y * stride;
                 const cell = cells.get(key);
-                if (cell !== undefined) {
-                    for (const entity of cell) {
-                        if (skipBonded && entity.bond) {
-                            continue;
-                        }
-                        if (entity.minX < maxX && entity.maxX > minX && entity.minY < maxY && entity.maxY > minY) {
-                            this.output.add(entity);
-                        }
+                if (!cell) {
+                    continue;
+                }
+
+                for (const entity of cell) {
+                    if (skipBonded && entity.bond) {
+                        continue;
+                    }
+                    if (entity.minX < maxX && entity.maxX > minX && entity.minY < maxY && entity.maxY > minY) {
+                        this.output.add(entity);
                     }
                 }
             }

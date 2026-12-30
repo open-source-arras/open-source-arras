@@ -10,7 +10,7 @@ export const do_not_override_room = false;
 export const room_setup = "assault_eye";
 export const maze = true;
 export const maze_type = 18;
-export const BOT_MOVE = [{
+export const bot_move = [{
     TEAM: TEAM_GREEN,
     RANGE: 70,
     MOVEMENT: [

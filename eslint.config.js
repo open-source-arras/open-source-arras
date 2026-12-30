@@ -49,6 +49,7 @@ export default defineConfig([{
         // "id-length": ["error", {
         //     properties: "never"
         // }],
+        "max-depth": ["error", 4],
         "no-fallthrough": ["error", {
             allowEmptyCase: true
         }],

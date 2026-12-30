@@ -1111,34 +1111,42 @@ class io_wanderAroundMap extends IO {
     }
 
     think(input) {
-        if (Config.BOT_MOVE && this.botMoveEnabled) {
+        if (Config.bot_move && this.botMoveEnabled) {
             this.enabled = false;
-            for (const e of Config.BOT_MOVE) {
-                if ((e.TEAM === "any" || this.body.team == e.TEAM) && e.MOVEMENT && !input.fire) {
-                    if (!this.moveArray) {
-                        this.botMove_active = true;
-                        this.moveArray = 0;
-                        this.arrayLength = e.MOVEMENT.length - 1;
-                    } // Set flags
-                    const i = e.MOVEMENT[this.moveArray];
-                    const [locX, locY] = i;
-                    if (new Vector(this.body.x - locX * 30, this.body.y - locY * 30).isShorterThan(e.RANGE ?? 50)) {
-                        if (this.moveArray == this.arrayLength) {
-                            this.botMoveEnabled = false;
-                            this.enabled = true;
-                        }
-                        this.moveArray++;
+            for (const e of Config.bot_move) {
+                if (!e.MOVEMENT || input.fire || !(
+                    e.TEAM === "any" ||
+                    this.body.team == e.TEAM
+                )) {
+                    continue;
+                }
+
+                if (!this.moveArray) {
+                    this.botMove_active = true;
+                    this.moveArray = 0;
+                    this.arrayLength = e.MOVEMENT.length - 1;
+                }
+
+                const i = e.MOVEMENT[this.moveArray];
+                const [locX, locY] = i;
+                const distanceToLoc = new Vector(this.body.x - locX * 30, this.body.y - locY * 30);
+                if (distanceToLoc.isShorterThan(e.RANGE ?? 50)) {
+                    if (this.moveArray == this.arrayLength) {
+                        this.botMoveEnabled = false;
+                        this.enabled = true;
                     }
-                    if (input.goal == null && !this.body.autoOverride) {
-                        const loc = compressMovement(this.body, { x: locX * 30, y: locY * 30 });
-                        return {
-                            target: (this.lookAtGoal && input.target == null) ? {
-                                x: locX * 30 - this.body.x,
-                                y: locY * 30 - this.body.y
-                            } : null,
-                            goal: loc
-                        };
-                    }
+                    this.moveArray++;
+                }
+
+                if (input.goal == null && !this.body.autoOverride) {
+                    const loc = compressMovement(this.body, { x: locX * 30, y: locY * 30 });
+                    return {
+                        target: (this.lookAtGoal && input.target == null) ? {
+                            x: locX * 30 - this.body.x,
+                            y: locY * 30 - this.body.y
+                        } : null,
+                        goal: loc
+                    };
                 }
             }
             if (!this.botMove_active) {
