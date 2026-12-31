@@ -1,6 +1,6 @@
 import { MockupEntity } from "#misc/mockupEntity.js";
 import { rounder } from "#utils";
-import { definitionMap, mockupData, mockupMap } from "#globals";
+import { definitionMap, mockupMap } from "#globals";
 import { getDimensions } from "#misc/mockupDimensions.js";
 
 function getMockup(e, positionInfo) {
@@ -80,18 +80,16 @@ function getMockup(e, positionInfo) {
 export function buildMockup(className) {
     try {
         const type = definitionMap.get(className);
-        const mockup = new MockupEntity();
-        mockup.set(className);
-        mockup.className = className;
-        mockup.name = type.LABEL; // Rename it (for the upgrades menu).
-        // Fetch the mockup.
-        type.mockup = {
-            position: getDimensions(mockup)
-        };
-        // Add the new data to the thing.
-        // TODO: Why nested reference? or rather renaming these later may be necessary
-        mockupMap.set(mockup.index, mockupData.size);
-        mockupData.set(mockupData.size, getMockup(mockup, type.mockup.position));
+        const mockupEntity = new MockupEntity();
+        mockupEntity.set(className);
+        mockupEntity.className = className;
+        mockupEntity.name = type.LABEL;
+
+        type.mockup = { position: getDimensions(mockupEntity) };
+
+        const mockup = getMockup(mockupEntity, type.mockup.position);
+        mockupMap.set(mockupEntity.index, mockup);
+        return mockup;
     } catch (error) {
         error("[WARNING]: An error has occured during mockup loading:");
         error(`When attempting to generate mockup "${className}":`);

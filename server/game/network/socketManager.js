@@ -19,7 +19,8 @@ import {
     getRandomTeam,
     TEAM_RED,
     definitionIndexMap,
-    mockupMap, mockupData, definitionMap,
+    mockupMap,
+    definitionMap,
     randomBodyColors
 } from "#globals";
 import { defeatedTeams } from "#gamemodes/scripts/mothership.js";
@@ -156,7 +157,7 @@ function encodeMockupVal(mockup, colorOk) {
         : mockup;
 }
 
-function encodeMockup(o) {
+export function encodeMockup(o) {
     return JSON.stringify(encodeMockupVal(o, false));
 }
 
@@ -1048,7 +1049,7 @@ export class SocketManager {
                     const allRoots = [];
                     const rerootUpgradeTree = [];
                     for (const i of player.body.index.split("-")) {
-                        const mockup = mockupData.find((o) => o.index === `${i}`);
+                        const mockup = mockupMap.find((o) => o.index === `${i}`);
                         if (mockup.rerootUpgradeTree) {
                             allRoots.push(...mockup.rerootUpgradeTree.split("\\/"));
                         }
@@ -1348,7 +1349,7 @@ export class SocketManager {
             spawn = false;
             const record = socket.travelRecord;
             socket.travelRecord = null;
-            socket.player = socket.spawn(name);
+            socket.player = this.spawn(socket, name);
             socket.player.body.importBody(record);
         }
         if (spawn) {
@@ -2116,10 +2117,9 @@ export class SocketManager {
     generateMockup(index) {
         const find = definitionIndexMap.get(index);
         if (!find) {
-            return null;
+            throw new RangeError(`Unknown definition index: ${index}`);
         }
-        buildMockup(find);
-        return mockupData.get(mockupMap.get(index));
+        return buildMockup(find);
     }
 
     sendMockup(index, socket) {
@@ -2129,7 +2129,7 @@ export class SocketManager {
             }
 
             const index = parseInt(splittedIndex);
-            let mockup = mockupData.get(mockupMap.get(index));
+            let mockup = mockupMap.get(index);
             if (!mockup) {
                 mockup = this.generateMockup(index);
             }
@@ -2141,13 +2141,13 @@ export class SocketManager {
                 this.sendMockup(turrets.index, socket);
             }
 
-            if (!mockup.sendAllMockups) {
-                return;
+            if (mockup.sendAllMockups) {
+                continue;
             }
 
             for (const upgrades of mockup.upgrades) {
                 for (const i of upgrades.index.split("-")) {
-                    this.sendMockupUpgrades(parseInt(i), socket);
+                    this.sendMockupUpgrades(i, socket);
                 }
             }
         }
@@ -2155,26 +2155,22 @@ export class SocketManager {
 
     sendMockupUpgrades(index, socket) {
         for (const splittedIndex of index.toString().split("-")) {
-            if (
-                socket.status.mockupData.receivedUpgradePackIndexes.includes(
-                    splittedIndex
-                )
-            ) {
+            if (socket.status.mockupData.receivedUpgradePackIndexes.includes(splittedIndex)) {
                 continue;
             }
 
             this.sendMockup(index, socket);
             const parsedindex = parseInt(splittedIndex);
-            let mockup = mockupData.values().find((o) => o.index === `${parsedindex}`);
+            let mockup = mockupMap.values().find((o) => o.index === `${parsedindex}`);
             if (!mockup) {
                 const e = this.generateMockup(parsedindex);
-                mockup = mockupData.values().find((o) => o.index === `${e.index}`);
+                mockup = mockupMap.values().find((o) => o.index === `${e.index}`);
             }
             socket.status.mockupData.receivedUpgradePackMockups.push(mockup);
             socket.status.mockupData.receivedUpgradePackIndexes.push(splittedIndex);
             for (const { index } of mockup.upgrades) {
                 for (const i of index.toString().split("-")) {
-                    this.sendMockupUpgrades(parseInt(i), socket);
+                    this.sendMockupUpgrades(i, socket);
                 }
             }
         }
@@ -2229,8 +2225,8 @@ export class SocketManager {
         log("[INFO]: Client has been welcomed!");
 
         if (Config.load_all_mockups) {
-            for (let i = 0; i < mockupData.length; i++) {
-                socket.talk(PACKETS.MOCKUP, mockupData[i].index, encodeMockup(mockupData[i]));
+            for (const mockup of mockupMap.values()) {
+                socket.talk(PACKETS.MOCKUP, mockup.index, encodeMockup(mockup));
             }
         }
 

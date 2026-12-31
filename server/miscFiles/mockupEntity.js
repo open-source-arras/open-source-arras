@@ -160,7 +160,7 @@ class MockupEntityProp {
             }
         }
         if (set.index != null) {
-            this.index = set.index;
+            this.index = set.index.toString();
         }
         if (set.SHAPE != null) {
             this.shape = typeof set.SHAPE === "number" ? set.SHAPE : (set.SHAPE_NUM ?? 0);
@@ -248,7 +248,7 @@ export class MockupEntity {
             this.layerID = set.LAYER;
         }
         if (set.index != null) {
-            this.index = set.index;
+            this.index = set.index.toString();
         }
         if (set.NAME != null) {
             this.name = set.NAME;

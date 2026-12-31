@@ -1,7 +1,5 @@
 import {
-    setPermissionLevel,
-    mockupData,
-    getTeamColor,
+    setPermissionLevel, getTeamColor,
     entityMap,
     permissionLevelValue,
     loadAllMockups,
@@ -13,6 +11,7 @@ import { PACKETS } from "#lib/fasttalk.js";
 import { log, time, warn } from "#utils";
 import { inspect } from "util";
 import { Config } from "#config";
+import { encodeMockup } from "#game/network/socketManager.js";
 
 const prefix = "$";
 
@@ -560,8 +559,6 @@ const commands = [
                     // Tell the command sender
                     socket.talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, "Successfully reloaded all definitions.");
 
-
-                    mockupData.clear();
                     mockupMap.clear();
 
                     if (Config.load_all_mockups) {
@@ -577,8 +574,8 @@ const commands = [
                             socket.status.entitySent?.clear();
                             socket.talk(PACKETS.RESET_ENTITIES); // Also reset the entities in the client so it can refresh.
                             if (Config.load_all_mockups) {
-                                for (let i = 0; i < mockupData.length; i++) {
-                                    socket.talk(PACKETS.MOCKUP, mockupData[i].index, JSON.stringify(mockupData[i]));
+                                for (const mockup of mockupMap.values()) {
+                                    socket.talk(PACKETS.MOCKUP, mockup.index, encodeMockup(mockup));
                                 }
                             }
                             socket.status.selectedLeaderboard = leaderboard;

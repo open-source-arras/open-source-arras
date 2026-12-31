@@ -13,19 +13,17 @@ const BANNED_SERVERSIDE_IDENTIFIERS = [
     ["__dirname", "Do not use '__dirname', use 'import.meta.dirname' instead."]
 ];
 
-const BANNED_GENERAL_PATTERNS = [
-    {
-        selector: "SequenceExpression",
-        message: "Do not use commas to separate statements, this is bad practice."
-    },
-    ...["Arrow", ""].map((prefix) => ({
-        // https://astexplorer.net/
-        // you must have a degree in AST-ology to
-        // understand how to edit this selector!
-        selector: `CallExpression[callee.type=${prefix}FunctionExpression]`,
-        message: "Don't use Immediately Invoked Function Expressions (IIFEs)"
-    }))
-];
+const BANNED_GENERAL_PATTERNS = [{
+    selector: "SequenceExpression",
+    message: "Do not use commas to separate statements, this is bad practice."
+},
+...["Arrow", ""].map((prefix) => ({
+    // https://astexplorer.net/
+    // you must have a degree in AST-ology to
+    // understand how to edit this selector!
+    selector: `CallExpression[callee.type=${prefix}FunctionExpression]`,
+    message: "Don't use Immediately Invoked Function Expressions (IIFEs)"
+}))];
 
 export default defineConfig([{
     files: ["server/**/*.{js,mjs,ts}"],
