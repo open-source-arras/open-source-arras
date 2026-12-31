@@ -4,6 +4,7 @@ import { newBanId } from "#lib/banId.js";
 import { PACKETS } from "#lib/fasttalk.js";
 import { gameManager } from "#server/game.js";
 import { Gui } from "#network/gui.js";
+import { entityMap } from "#globals";
 
 export class Eyes {
     constructor(socket) {
@@ -14,6 +15,28 @@ export class Eyes {
         gameManager.views.push(this);
     }
 
+    getInvisEntityAlpha(player, other, canSeeInvisible = false) {
+        let alpha;
+        if (player.body.id === other.master.id) {
+            alpha = other.alpha ? other.alpha * 0.75 + 0.25 : 0.25;
+        } else {
+            if (canSeeInvisible) {
+                alpha = other.alpha ? other.alpha * 0.55 + 0.45 : 0.45;
+            } else if (!other.settings.fullyInvisible) {
+                const range = 300;
+                const dist = Math.sqrt((player.body.x - other.x) ** 2 + (player.body.y - other.y) ** 2);
+                if (dist >= range) {
+                    alpha = other.alpha;
+                } else {
+                    const rangeAlpha = 1 - dist / range;
+                    alpha = other.alpha ? other.alpha + rangeAlpha * 0.45 : rangeAlpha * 0.45;
+                }
+            } else {
+                alpha = other.alpha;
+            }
+        }
+        return alpha;
+    }
 
     flattenNew(entity, player, photo, id = photo.id) {
         const output = [id, 0, photo.type];
@@ -74,7 +97,7 @@ export class Eyes {
                 Math.ceil(65535 * photo.shield),
                 player.body != null &&
                 entity.alpha < 1 ?
-                    Math.round(255 * this.socket.socketManager.getInvisEntityAlpha(player, entity, player.body.settings.canSeeInvisible)) :
+                    Math.round(255 * this.getInvisEntityAlpha(player, entity, player.body.settings.canSeeInvisible)) :
                     Math.ceil(255 * photo.alpha),
                 photo.size,
                 photo.index,
@@ -115,10 +138,6 @@ export class Eyes {
             if (photo.type & 0x04) {
                 flags |= 2 ** 18;
                 output.push(photo.name);
-            }
-            if (photo.buildingMode) {
-                flags |= 2 ** 19;
-                output.push(photo.building);
             }
         } // TODO: ignore default values
         output[1] = flags;
@@ -307,7 +326,7 @@ export class Eyes {
                 output.push(
                     player.body != null &&
                     entity.alpha < 1 ?
-                        Math.round(255 * this.socket.socketManager.getInvisEntityAlpha(player, entity, player.body.settings.canSeeInvisible)) :
+                        Math.round(255 * this.getInvisEntityAlpha(player, entity, player.body.settings.canSeeInvisible)) :
                         Math.ceil(255 * newPhoto.alpha)
                 );
             }
@@ -439,10 +458,6 @@ export class Eyes {
             if (newPhoto.type & 0x04 && newPhoto.name !== currentPhoto.name) {
                 flags |= 2 ** 18;
                 output.push(newPhoto.name);
-            }
-            if (newPhoto.building !== currentPhoto.building) {
-                flags |= 2 ** 19;
-                output.push(newPhoto.building);
             }
         }
 
@@ -586,151 +601,80 @@ export class Eyes {
         if (fovNow > Config.max_fov) {
             fovNow = Config.max_fov;
         }
-
+        if (!Config.load_all_mockups && player.body?.upgrades) {
+            this.socket.socketManager.sendMockups(
+                this.socket,
+                player.body.upgrades
+                    .filter((upgrade) => player.body.skill.level >= upgrade.level)
+                    .map((u) => u.index)
+            );
+        }
         camera.fov += Math.max((fovNow - camera.fov) / 30, fovNow - camera.fov);
-        if (camera.lastUpdate - this.lastVisibleUpdate > Config.visibleListInterval) {
+        if (camera.lastUpdate - this.lastVisibleUpdate > 250) {
+            // Update our timer
             this.lastVisibleUpdate = camera.lastUpdate;
-            console.log("UPDATING");
             // Reuse the nearby array instead of recreating it
             this.nearby.clear();
-        }
-        /*const lastCycle = gameManager.room.lastCycle;
-        this.socket.camera.lastUpdate = lastCycle;
-        this.socket.status.receiving++;
-        const player = this.socket.player;
-        const camera = this.socket.camera;
-        let fovNow = camera.fov;
-        if (player.body != null) {
-            if (player.body.isDead()) {
-                if (player.body.store && player.body.store.dragInterval) {
-                    clearInterval(player.body.store.dragInterval);
-                    delete player.body.store.dragInterval;
-                }
 
-                if (player.body.master.label == "Bacteria") {
-                    // Why not trigger bacteria's abilities :) // (WHY IS THIS A LABEL CHECK)
-                    // TODO: DONT MAKE THIS SPECIFIC TO BACTERIA
-                    this.becomeBulletChildren();
-                } else {
-                    this.die(player);
-                }
-            } else if (player.body.photo) {
-                const x = player.body.cameraOverrideX ?? player.body.photo.x;
-                const y = player.body.cameraOverrideY ?? player.body.photo.y;
-
-                camera.x = x;
-                camera.y = y;
-                camera.vx = player.body.photo.vx;
-                camera.vy = player.body.photo.vy;
-                camera.scoping = player.body.cameraOverrideX !== null;
-                fovNow = player.body.fov;
-                player.viewId = player.body.id;
-            }
-        }
-        if (player.body == null) {
-            fovNow = 2000;
-            camera.scoping = false;
-            if (this.socket.spectateEntity != null) {
-                if (this.socket.spectateEntity) {
-                    camera.x = this.socket.spectateEntity.x;
-                    camera.y = this.socket.spectateEntity.y;
+            // Pre-calculate camera bounds for the broad check
+            const camFovBroad = camera.fov * (gameManager.arenaClosed ? 1.6 : 1);
+            const camXBound = camFovBroad + 100;
+            const camYBound = camFovBroad * 0.5625 + 100;
+            // Get nearby entities with single efficient check
+            for (const entity of entityMap.values()) {
+                // Simplified check that combines both visibility checks
+                if (Math.abs(entity.x - camera.x) < camXBound + 1.5 * entity.size &&
+                    Math.abs(entity.y - camera.y) < camYBound + 1.5 * entity.size) {
+                    this.nearby.set(entity.id, entity);
                 }
             }
         }
-        if (fovNow > Config.max_fov) {
-            fovNow = Config.max_fov;
-        }
-        // The only reason this exists is because the client is smoothing to its updated fov, and so server does it the same.
-        // TODO: Investigation, what?
-        camera.fov += Math.max((fovNow - camera.fov) / 30, fovNow - camera.fov);
-        if (camera.fov > Config.max_fov) {
-            camera.fov = Config.max_fov;
-        }
 
-        const dx = camera.x - this.lastNearX;
-        const dy = camera.y - this.lastNearY;
-        if (
-            camera.lastUpdate - this.lastVisibleUpdate >
-            Config.visible_list_interval ||
-            dx * dx + dy * dy > CAMERA_JUMP_THRESHOLD
-        ) {
-            this.lastVisibleUpdate = camera.lastUpdate;
-            this.lastNearX = camera.x;
-            this.lastNearY = camera.y;
-            this.nearby.clear();
-            const camFovBroad =
-                Math.min(camera.fov, Config.max_fov) *
-                (gameManager.arenaClosed ? 1.6 : 1);
-            const camXBound = camFovBroad / 2 + Config.view_extra_margin + 250;
-            const camYBound =
-                (camFovBroad * 9) / 32 + Config.view_extra_margin + 250;
-            for (const entity of viewGrid.query(
-                camera.x - camXBound,
-                camera.y - camYBound,
-                camera.x + camXBound,
-                camera.y + camYBound
-            )) {
-                this.nearby.set(entity.id, entity);
-            }
-        }
-
-        this.visible.length = 0;
-
+        this.visible = [];
+        // Pre-calculate constants for the detailed visibility check
         const camX = camera.x;
         const camY = camera.y;
-        const camFov = Math.min(camera.fov, Config.max_fov);
-        const fovDiv = camFov / 2 + Config.view_extra_margin;
-        const fovDivY = (camFov * 9) / 32 + Config.view_extra_margin;
+        const camFov = camera.fov;
+        const limitDistance = 1.5;  // Recommended value is 2
+        const fovDiv = camFov / limitDistance;
+        const fovDivY = fovDiv * (9 / 13);
+
+        // Prepare a batch of mockups to send
         const mockupsToSend = new Set();
 
+        // Check each nearby entity for detailed visibility
+        const visibleIDs = [];
         for (const entity of this.nearby.values()) {
-            // Never broadcast the dead: a destroyed body can linger in the
-            // per-socket nearby cache until its refresh, and re-sending it
-            // as created resurrects it client-side as a ghost.
-            // Removals still flow, so the death fade still plays once.
-            if (
-                entity.isGhost ||
-                (typeof entity.isDead === "function" && entity.isDead())
-            ) {
-                continue;
-            }
-            if (
-                entity.settings.fullyInvisible &&
-                entity.alpha <= 0 &&
-                !(player.body && player.body.settings.canSeeInvisible)
-            ) {
-                continue;
-            }
-            if (
-                entity.photo &&
+
+            // Detailed visibility check
+            if (entity.photo &&
                 Math.abs(entity.x - camX) < fovDiv + 1.5 * entity.size &&
                 Math.abs(entity.y - camY) < fovDivY + 1.5 * entity.size
             ) {
+                // Add mockup to batch if needed
                 if (!Config.load_all_mockups && entity.index) {
                     mockupsToSend.add(entity.index);
                 }
-                if (!entity.flattenedPhoto || entity.photo.guns === null) {
-                    if (entity.photo.guns === null) {
-                        entity.camera();
-                    }
-                    entity.flattenedPhoto = this.socket.socketManager.flatten(entity.photo, entity.flattenBuffer || (entity.flattenBuffer = []));
-                }
-                this.visible.push(this.socket.socketManager.perspective(entity, player, entity.flattenedPhoto));
+
+                // Add to visible entities
+                visibleIDs.push(entity.id);
+                this.visible.push(
+                    entity.lastPhoto && this.socket.status.visibleIDs.includes(entity.id) ?
+                        this.flattenDelta(entity, player, entity.lastPhoto, entity.photo) :
+                        this.flattenNew(entity, player, entity.photo)
+                );
             }
         }
+
+        this.socket.status.visibleIDs = visibleIDs;
+        // Send mockups as a batch if needed
         if (!Config.load_all_mockups && mockupsToSend.size > 0) {
-            for (const index of mockupsToSend) {
-                this.socket.socketManager.sendMockup(index, this.socket);
-            }
+            this.socket.socketManager.sendMockups(this.socket, [...mockupsToSend.values()]);
         }
-        if (!Config.load_all_mockups) {
-            for (const upgrade of player.body?.upgrades || []) {
-                if (player.body.skill.level >= upgrade.level) {
-                    this.socket.socketManager.sendMockup(upgrade.index, this.socket);
-                }
-            }
-        }
+        // Spread it for upload
+        const view = [].concat(...this.visible);
         if (updateCam) {
+            this.socket.status.visibleIDs = []; // We need to forget that we have seen it
             this.socket.talk(
                 PACKETS.UPLINK,
                 true,
@@ -738,9 +682,10 @@ export class Eyes {
                 camera.y
             );
         } else {
+            // Update the gui
             player.gui.update();
-            this.msg.length = 0;
-            this.msg.push(
+            // Send it to the player
+            this.socket.talk(
                 PACKETS.UPLINK,
                 lastCycle,
                 camera.x,
@@ -748,17 +693,11 @@ export class Eyes {
                 fovNow,
                 camera.vx,
                 camera.vy,
-                camera.scoping
+                camera.scoping,
+                ...player.gui.publish(),
+                ...view
             );
-            const gui = player.gui.publish();
-            if (gui) {
-                for (let i = 0; i < gui.length; i++) {
-                    this.msg.push(gui[i]);
-                }
-            }
-            this.socket.socketManager.buildEntityDelta(this.msg, this.visible, this.sent);
-            this.socket.talkArr(this.msg);
-        }*/
+        }
         network.mark();
     }
 }

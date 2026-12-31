@@ -15,8 +15,7 @@ export class Traffic {
             this.socket.kick("Heartbeat lost.");
             return;
         }
-
-        if (this.socket.status.requests > 50) {
+        if (this.socket.status.requests > 200) {
             this.strikes++;
         } else {
             this.strikes = 0;

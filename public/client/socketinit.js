@@ -442,28 +442,15 @@ const GunContainer = (n) => {
                 aspect: g.aspect,
                 angle: g.angle,
                 direction: g.direction,
-                offset: g.offset
+                offset: g.offset,
+                layer: g.layer
             };
         }),
         setConfig: (ind, c) => {
-            const g = a[ind];
-            if (!g.configLoaded) {
-                g.configLoaded = true;
-                g.color = c.color;
-                g.borderless = c.borderless;
-                g.alpha = c.alpha;
-                g.strokeWidth = c.strokeWidth;
-                g.drawFill = c.drawFill;
-                g.drawAbove = c.drawAbove;
-                g.length = c.length;
-                g.width = c.width;
-                g.aspect = c.aspect;
-                g.angle = c.angle;
-                g.direction = c.direction;
-                g.offset = c.offset;
-                g.layer = c.layer;
+            Object.assign(a[ind], c);
 
-                // Sort the gun layers by changing the array itself
+            // Sort the gun layers by changing the array itself
+            if (c.layer != null) {
                 a.sort((a, b) => a.layer - b.layer);
             }
         },
@@ -523,14 +510,14 @@ const process = (z, isTurret = false) => {
         };
     }
 
-    // Let the function know if the class has changed, then we refresh the guns and turrets so nothing goes wrong
+    // Let the function know if the class has changed, then we refresh the guns and turrets so nothing goes wrong.
     let isNewClass = false;
 
-    // Get the flags because we dont need unnessecary data
+    // Get the flags because we dont need unnessecary data.
     const flags = get.next();
     const type = get.next();
 
-    // Either way, keep pulling information
+    // Either way, keep pulling information.
     if (isTurret) {
         if (flags & 2 ** 0) {
             z.facing = get.next();
@@ -623,8 +610,8 @@ const process = (z, isTurret = false) => {
                 }
                 z.guns.setConfig(gunIndex, gun);
                 if (gun.time > global.player.lastUpdate - global.metrics.rendergap) {
-                    z.guns.fire(gunIndex, gun.power ?? currentGun.power ?? 4); // Shoot it
-                }
+                    z.guns.fire(gunIndex, gun.power ?? currentGun.power ?? 4);
+                } // Shoot it
             }
         }
         if (flags & 2 ** 12) {
@@ -654,13 +641,8 @@ const process = (z, isTurret = false) => {
                 shield: util.AdvancedSmoothBar(z.shield, 0.06, 1),
                 xAnim: new util.animBar(),
                 yAnim: new util.animBar(),
-                faceAnim: new util.animBar(true),
-                history: []
+                faceAnim: new util.animBar(true)
             };
-            if (config.graphical.predictAnimations) {
-                z.render.xAnim = new util.animBarWithPredict();
-                z.render.yAnim = new util.animBarWithPredict();
-            }
         }
         z.drawsHealth = Boolean(type & 0x02); // force to boolean
 
@@ -677,11 +659,11 @@ const process = (z, isTurret = false) => {
 
         if (flags & 2 ** 0) {
             z.x = get.next();
-            z.render.xAnim.add(z.x, global.smoothingWindow);
+            z.render.xAnim.add(z.x);
         }
         if (flags & 2 ** 1) {
             z.y = get.next();
-            z.render.yAnim.add(z.y, global.smoothingWindow);
+            z.render.yAnim.add(z.y);
         }
         if (flags & 2 ** 2) {
             z.vx = get.next();
@@ -821,11 +803,9 @@ const process = (z, isTurret = false) => {
             const invuln = get.next();
             z.invuln = invuln ? z.invuln || Date.now() : 0;
 
-            if (z.building) {
-                z.render.status.set("building");
-            } else if (invuln) {
+            if (invuln) {
                 z.render.status.set("invuln");
-            } else if (z.render.status.getState() === "invuln" || z.render.status.getState() === "building") {
+            } else if (z.render.status.getState() === "invuln") {
                 z.render.status.set("normal");
             }
         }
@@ -835,9 +815,6 @@ const process = (z, isTurret = false) => {
         if (flags & 2 ** 18) {
             z.name = get.next();
             z.nameplate = true;
-        }
-        if (flags & 2 ** 19) {
-            z.building = get.next();
         }
 
         if (isNew) {
@@ -861,7 +838,51 @@ const convert = {
     begin: (data) => get.set(data),
     // Make a data convertor
     data: () => {
+        const output = [];
+        while (crawlIndex < crawlData.length) {
+            const id = get.next();
+            const index = global.entities.findIndex((e) => e.id === id);
 
+            if (index === -1) {
+                const entity = process();
+                entity.id = id;
+                output.push(entity);
+            } else {
+                output.push(process(global.entities[index]));
+                global.entities.splice(index, 1)[0]; // Remove it from the array so the code under does not know it died
+            }
+        }
+        for (const e of global.entities) {
+            // Kill them
+            e.render.status.set(e.health === 1 ? "dying" : "killed");
+            // And only push them if they're not entirely dead and still visible
+            if (e.render.status.getFade() !== 0 && util.isInView(e.render.x - global.player.renderx, e.render.y - global.player.rendery, e.size, true)) {
+                output.push(e);
+            } else {
+                if (global.chats[e.id]) {
+                    for (const o of global.chats[e.id]) {
+                        util.remove(global.chats[e.id], global.chats[e.id].indexOf(o)); // Remove it properly
+                    }
+                    delete global.chats[e.id]; // Now we can delete it entirely
+                }
+                if (e.render.textobjs != null) {
+                    for (const o of e.render.textobjs) {
+                        o.remove();
+                    }
+                }
+            }
+        }
+        global.entities = output;
+        global.entities.sort((a, b) => {
+            let sort = a.layer - b.layer;
+            if (!sort) {
+                sort = b.id - a.id;
+            }
+            if (!sort) {
+                throw new Error("tha fuq is up now");
+            }
+            return sort;
+        });
     },
     // Define our gui convertor
     gui: () => {

@@ -27,6 +27,6 @@ export class Gui {
     }
 
     publish() {
-        this.socketManager.publish(this);
+        return this.socketManager.publish(this);
     }
 }

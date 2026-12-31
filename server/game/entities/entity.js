@@ -996,7 +996,90 @@ export class Entity extends EventEmitter {
         }
     }
 
+
     camera() {
+        // Get bound data
+        const turretsAndProps = Array.from(this.turrets.values()).concat(Array.from(this.props.values()));
+        turretsAndProps.sort((a, b) => a.bound.layer - b.bound.layer);
+
+        // Calculate type value more efficiently
+        const typeValue = (this.settings.drawHealth ? 0x02 : 0) +
+            (((this.type === "tank" || this.type === "miniboss") && this.displayName) ? 0x04 : 0);
+
+        // Determine layer value more efficiently
+        const layerValue = this.layerID || (this.bond != null ? this.bound.layer :
+            (this.type === "wall" ? 11 :
+                this.type === "food" ? 10 :
+                    this.type === "tank" ? 5 :
+                        this.type === "crasher" ? 1 : 0));
+
+        // Split the score in half if we are in incognito mode
+        let score = this.skill.score;
+        if (this.incognito) {
+            if (this.skill.level < 56) {
+                score = 26263;
+            }
+            if (this.skill.level > 56) {
+                score = score / 2;
+            }
+        }
+        // Create camera info object
+        const cameraInfo = {
+            type: typeValue,
+            invuln: this.invuln,
+            id: this.id,
+            index: this.index,
+            x: this.x,
+            y: this.y,
+            vx: this.velocity.x,
+            vy: this.velocity.y,
+            size: this.size,
+            realSize: this.realSize,
+            health: this.health.display(),
+            shield: this.shield.display(),
+            alpha: this.alpha,
+            facing: this.facing,
+            vfacing: this.vfacing,
+            twiggle: forceTwiggle.includes(this.facingType) || this.eastereggs.braindamage ||
+                this.settings.connectChildrenOnCamera || (this.facingType === "locksFacing" && this.control.alt) ||
+                this.syncWithTank,
+            layer: layerValue,
+            color: this.color.compiled,
+            borderless: this.borderless,
+            drawFill: this.drawFill,
+            name: (this.nameColor || "#ffffff") + this.name,
+            score: this.settings.scoreLabel || score,
+            guns: Array.from(this.guns.values()).map((gun) => gun.getPhotoInfo()),
+            turrets: turretsAndProps.map((turret) => turret.camera())
+        };
+
+        // Process child camera connections if needed
+        if (this.settings.connectChildrenOnCamera) {
+            if (this.children.length > 0 || this.bulletchildren.length > 0) {
+                // Initialize variables
+                let sumX = cameraInfo.x;
+                let sumY = cameraInfo.y;
+
+                // Process all children in one pass with a single array
+                const allChildren = [...this.children, ...this.bulletchildren];
+                for (let i = 0; i < allChildren.length; i++) {
+                    sumX += allChildren[i].x;
+                    sumY += allChildren[i].y;
+                }
+
+                // Calculate average position (add 1 to count for this entity)
+                const totalCount = allChildren.length + 1;
+                this.cameraOverrideX = sumX / totalCount;
+                this.cameraOverrideY = sumY / totalCount;
+            } else {
+                this.cameraOverrideX = null;
+                this.cameraOverrideY = null;
+            }
+        }
+
+        return cameraInfo;
+    }
+    /*camera() {
         // Get bound data
         if (!this.turretsAndProps) {
             this.turretsAndProps = [];
@@ -1103,7 +1186,7 @@ export class Entity extends EventEmitter {
         }
 
         return cameraInfo;
-    }
+    }*/
 
     inBase() {
         const room = gameManager.room;

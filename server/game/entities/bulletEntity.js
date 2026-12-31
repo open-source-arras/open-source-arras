@@ -544,37 +544,26 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
     }
 
     camera() {
-        if (!this.cameraInfo) {
-            this.cameraInfo = { guns: null, turrets: [] };
-        }
-        const info = this.cameraInfo;
-        if (!info.guns) {
-            info.guns = [];
-            for (const gun of this.guns.values()) {
-                info.guns.push(gun.getPhotoInfo());
-            }
-        }
-        info.type = 0x10;
-        info.id = this.id;
-        info.index = this.index;
-        info.x = this.x;
-        info.y = this.y;
-        info.vx = this.velocity.x;
-        info.vy = this.velocity.y;
-        info.size = this.size;
-        info.realSize = this.realSize;
-        info.health = this.health.display();
-        info.shield = 0;
-        info.hit = this.blend.amount;
-        info.alpha = this.alpha;
-        info.facing = this.facing;
-        info.vfacing = this.vfacing;
-        info.layer = this.layerID ? this.layerID : this.type === "wall" ? 11 : this.type === "food" ? 10 : this.type === "tank" ? 5 : this.type === "crasher" ? 1 : 0;
-        info.color = this.color.compiled;
-        for (const gun of this.guns.values()) {
-            gun.getPhotoInfo();
-        }
-        return info;
+        return {
+            type: 0x10,
+            id: this.id,
+            index: this.index,
+            x: this.x,
+            y: this.y,
+            vx: this.velocity.x,
+            vy: this.velocity.y,
+            size: this.size,
+            realSize: this.realSize,
+            health: this.health.display(),
+            shield: 0,
+            alpha: this.alpha,
+            facing: this.facing,
+            vfacing: this.vfacing,
+            layer: this.layerID ? this.layerID : this.type === "wall" ? 11 : this.type === "food" ? 10 : this.type === "tank" ? 5 : this.type === "crasher" ? 1 : 0,
+            color: this.color.compiled,
+            guns: Array.from(this.guns.values()).map((gun) => gun.getPhotoInfo()),
+            turrets: []
+        };
     }
 
     takeSelfie() {

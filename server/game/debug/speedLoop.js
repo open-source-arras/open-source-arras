@@ -36,7 +36,7 @@ export class Speedcheckloop {
         if (sum > 1000 / gameManager.roomSpeed / 30) {
             this.fails++;
             if (Config.verbose_logs) {
-                warn(`Last server tick took too long to calculate! Info: [Loops: ${loopCount}, Total Entities: ${entities.size}, Clients: ${gameManager.clients.length} Backlogged: ${(sum * gameManager.roomSpeed * 3).toFixed(3)}%]`);
+                warn(`Last server tick took too long to calculate! Info: [Loops: ${loopCount}, Total Entities: ${entityMap.size}, Clients: ${gameManager.clients.length} Backlogged: ${(sum * gameManager.roomSpeed * 3).toFixed(3)}%]`);
                 warn(`Total activation time: ${activationtime}`);
                 warn(`Total collision time: ${collidetime}`);
                 warn(`Total cycle time: ${movetime}`);

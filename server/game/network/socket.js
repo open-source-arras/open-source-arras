@@ -99,6 +99,7 @@ export class Socket extends EventEmitter {
             saveCode: null,
             savingScore: false,
             mockupData: this.initMockupList(),
+            visibleIDs: [],
             lastHeartbeat: time()
         };
         this.loops = new SocketLoops(this);

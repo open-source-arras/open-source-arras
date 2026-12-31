@@ -1515,29 +1515,6 @@ export class SocketManager {
         socket.status.readyToBroadcast = true;
     }
 
-    getInvisEntityAlpha(player, other, canSeeInvisible = false) {
-        let alpha;
-        if (player.body.id === other.master.id) {
-            alpha = other.alpha ? other.alpha * 0.75 + 0.25 : 0.25;
-        } else {
-            if (canSeeInvisible) {
-                alpha = other.alpha ? other.alpha * 0.55 + 0.45 : 0.45;
-            } else if (!other.settings.fullyInvisible) {
-                const range = 300;
-                const dist = Math.sqrt((player.body.x - other.x) ** 2 + (player.body.y - other.y) ** 2);
-                if (dist >= range) {
-                    alpha = other.alpha;
-                } else {
-                    const rangeAlpha = 1 - dist / range;
-                    alpha = other.alpha ? other.alpha + rangeAlpha * 0.45 : rangeAlpha * 0.45;
-                }
-            } else {
-                alpha = other.alpha;
-            }
-        }
-        return alpha;
-    }
-
     /******* NO LONGER IN USE AND WILL BE SOON BE REMOVED! *******/
 
     /*perspective(e, player, data) {
