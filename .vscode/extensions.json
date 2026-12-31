@@ -1,6 +1,5 @@
 {
     "recommendations": [
-        "dbaeumer.vscode-eslint",
-        "yoavbls.pretty-ts-errors"
+        "dbaeumer.vscode-eslint"
     ]
 }
