@@ -1,4 +1,8 @@
 export default function entityAddonInit({ definitionMap, Config }) {
+    if (!Config.space) {
+        return;
+    }
+
     const playableTanks = [];
 
     function findUpgrades(type) {
@@ -50,7 +54,7 @@ export default function entityAddonInit({ definitionMap, Config }) {
         return parentTurrets;
     }
 
-    playableTanks.forEach((definition) => {
+    for (const definition of playableTanks) {
         definition.TURRETS = findTurrets(definition);
         definition.TURRETS.push({
             TYPE: "rcs",
@@ -60,5 +64,5 @@ export default function entityAddonInit({ definitionMap, Config }) {
                 LAYER: 1
             }
         });
-    });
+    }
 }

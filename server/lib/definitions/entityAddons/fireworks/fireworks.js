@@ -65,7 +65,14 @@ function spawnFireworks(position) {
 export default ({ Events }) => {
     Events.on("spawn", (body) => {
         body.on("dead", () => {
-            if (((Config.seasonal_events && new Date().getMonth() === 6 && new Date().getDate() === 4) || Config.force_fireworks) && !body.isFirework) {
+            if (!Config.seasonal_events || body.isFirework) {
+                return;
+            }
+
+            const isArrasBirthday = new Date().getMonth() === 6 &&
+                new Date().getDate() === 4;
+
+            if (isArrasBirthday || Config.force_fireworks) {
                 spawnFireworks({ x: body.x, y: body.y });
             }
         });
