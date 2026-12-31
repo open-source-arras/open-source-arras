@@ -5,7 +5,7 @@ import { defineConfig } from "eslint/config";
 
 const IDENTIFIER_IGNORE_PATTERN = "^_+$";
 
-const BANNED_IDENTIFIERS = [
+const BANNED_SERVERSIDE_IDENTIFIERS = [
     ["Class", "Do not use the Class object, use definitionMap instead."],
     ["global", "Do not use the global object, use ES6 imports and exports instead."],
     ["require", "Do not use CommonJS imports, use ES6 imports instead."],
@@ -13,23 +13,28 @@ const BANNED_IDENTIFIERS = [
     ["__dirname", "Do not use '__dirname', use 'import.meta.dirname' instead."]
 ];
 
+const BANNED_GENERAL_PATTERNS = [
+    {
+        selector: "SequenceExpression",
+        message: "Do not use commas to separate statements, this is bad practice."
+    },
+    ...["Arrow", ""].map((prefix) => ({
+        // https://astexplorer.net/
+        // you must have a degree in AST-ology to
+        // understand how to edit this selector!
+        selector: `CallExpression[callee.type=${prefix}FunctionExpression]`,
+        message: "Don't use Immediately Invoked Function Expressions (IIFEs)"
+    }))
+];
+
 export default defineConfig([{
-    // all of these are now GONE,
-    // but I will keep the rule in case I want to ban something sometime
-    files: ["control/**/*.{js,mjs,ts}", "server/**/*.{js,mjs,ts}"],
+    files: ["server/**/*.{js,mjs,ts}"],
     rules: {
         "no-restricted-syntax": [
             "error",
-            {
-                selector: "SequenceExpression",
-                message: "Do not use commas to separate statements, this is bad practice."
-            },
-            ...["Arrow", ""].map((prefix) => ({
-                selector: `CallExpression[callee.type=${prefix}FunctionExpression]`,
-                message: "Don't use Immediately Invoked Function Expressions (IIFEs)"
-            })),
-            ...BANNED_IDENTIFIERS.map(([name, message]) => ({
-                selector: `Identifier[name='${name}']`, // https://astexplorer.net/
+            ...BANNED_GENERAL_PATTERNS,
+            ...BANNED_SERVERSIDE_IDENTIFIERS.map(([name, message]) => ({
+                selector: `Identifier[name='${name}']`,
                 message
             }))
         ]
@@ -59,6 +64,7 @@ export default defineConfig([{
         }],
         "no-implicit-coercion": "error",
         "no-return-assign": "error",
+        "no-restricted-syntax": ["error", ...BANNED_GENERAL_PATTERNS],
         "no-throw-literal": "error",
         "no-unreachable": "error",
         "no-unused-vars": ["error", {
