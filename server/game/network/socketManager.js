@@ -26,7 +26,6 @@ import { defeatedTeams } from "#gamemodes/scripts/mothership.js";
 import { gameManager } from "#server/game.js";
 import { decode, PACKETS } from "#lib/fasttalk.js";
 import { banMessage, newBanId } from "#lib/banId.js";
-import { saveScore } from "#game/saveScore.js";
 import {
     key,
     log,
@@ -40,6 +39,7 @@ import { Config } from "#config";
 import { Gui } from "#network/gui.js";
 import { Socket, U_COLOR_ID } from "#network/socket.js";
 import { DeltaHandler } from "#game/network/delta.js";
+import { permissions } from "#game/permissions.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
@@ -213,6 +213,7 @@ function takeControl(player, body, target, label, dominated = false) {
 
 export class SocketManager {
     constructor(parent) {
+        this.permissionsDict = {};
         this.clients = parent.clients;
         this.gamemode = parent.gamemode;
         this.players = [];
@@ -220,6 +221,10 @@ export class SocketManager {
         this.playersReceived = [];
         this.bans = [];
         this.deltaHandler = new DeltaHandler(this);
+        // Import permissions
+        for (let entry of permissions) {
+            this.permissionsDict[entry.key] = entry;
+        }
     }
 
     broadcast(message) {
@@ -314,89 +319,6 @@ export class SocketManager {
         });
 
         fs.writeFileSync(PERMABAN_FILE, JSON.stringify(permBans, null, 2));
-    }
-
-    // Start the handshake control requests. False when there is no link,
-    // caller falls back to level 0 right away.
-    beginHandshake(socket, key, travelToken) {
-        const nodeClient = gameManager.nodeClient;
-        if (!nodeClient || !nodeClient.connected) {
-            return false;
-        }
-        socket.key = key;
-        socket.status.awaitingHandshake = true;
-        socket.status.handshakeQueue = [];
-        socket.status.handshakeTimer = setTimeout(() => this.finishHandshake(socket), 1000);
-        const requests = [this.resolveKeyWithControl(socket, key)];
-        if (travelToken) {
-            requests.push(this.redeemTravelWithControl(socket, travelToken));
-        }
-        const done = () => this.finishHandshake(socket);
-        Promise.all(requests).then(done, done);
-        return true;
-    }
-
-    // Resolve the identity key and apply it as soon as control answers.
-    resolveKeyWithControl(socket, key) {
-        return gameManager.nodeClient.resolveKey(key).then((identity) => {
-            if (!socket.status.awaitingHandshake) {
-                return;
-            }
-            this.applyControlIdentityNow(socket, identity);
-        });
-    }
-
-    // Redeem the travel token and apply it as soon as control answers.
-    redeemTravelWithControl(socket, token) {
-        return gameManager.nodeClient.redeemTravel(token).then((travel) => {
-            if (!socket.status.awaitingHandshake || !travel || !travel.ok) {
-                return;
-            }
-            socket.traveling = true;
-            socket.travelRecord = travel.record;
-        }, () => { });
-    }
-
-    // Mark the handshake verified once both requests settle, then replay what
-    // the socket sent while waiting so spawn order stays correct.
-    finishHandshake(socket) {
-        if (!socket.status.awaitingHandshake) {
-            return;
-        }
-        if (this.clients.indexOf(socket) === -1) {
-            return;
-        }
-        clearTimeout(socket.status.handshakeTimer);
-        socket.status.awaitingHandshake = false;
-        socket.status.verified = true;
-        const queue = socket.status.handshakeQueue || [];
-        socket.status.handshakeQueue = [];
-        for (const raw of queue) {
-            this.incoming(raw, socket);
-        }
-    }
-
-    // Same permissions without the queue, for $auth linking mid-game.
-    applyControlIdentityNow(socket, identity) {
-        if (this.clients.indexOf(socket) === -1) {
-            return;
-        }
-        if (identity) {
-            socket.permissions = {
-                permissionLevel: identity.rank ?? 0,
-                class: identity.class,
-                nameColor: identity.nameColor,
-                spawnAs: identity.spawnAs
-            };
-            socket.discordId = identity.discordId;
-            socket.typeName = identity.typeName || identity.type;
-            socket.discordUsername = identity.username || null;
-            setPermissionLevel(socket, identity.rank ?? 0);
-            log("[INFO]: A socket was verified through control.");
-        } else {
-            socket.permissions = undefined;
-            setPermissionLevel(socket, 0);
-        }
     }
 
     chatLoop() {
@@ -509,10 +431,6 @@ export class SocketManager {
         }
         if (socket.status.announced) {
             socket.status.announced = false;
-            const nodeClient = gameManager.nodeClient;
-            if (nodeClient) {
-                nodeClient.playerLeave(socket.id);
-            }
         }
         // Free the view
         remove(
@@ -563,35 +481,24 @@ export class SocketManager {
         const packetType = m.shift();
         switch (packetType) {
             case PACKETS.KEY_VERIFICATION: {
-                if (m.length > 2) {
-                    socket.kick("Ill-sized key request.");
-                    return;
-                }
-                if (socket.status.verified) {
-                    socket.kick("Duplicate player spawn attempt.");
-                    return;
-                }
+                if (m.length > 2) { socket.kick('Ill-sized key request.'); return 1; }
+                if (socket.status.verified) { socket.kick('Duplicate player spawn attempt.'); return 1; }
                 socket.talk(PACKETS.WELCOME, true);
-                if (m.length >= 1) {
-                    const key = m[0].toString().trim();
-                    const travelToken = typeof m[1] === "string" ? m[1] : "";
-                    const successfullyVerified = this.beginHandshake(socket, key, travelToken);
-                    if (successfullyVerified) {
-                        return;
+                if (m.length === 1) {
+                    let key = m[0].toString().trim();
+                    socket.permissions = this.permissionsDict[key];
+                    if (socket.permissions) {
+                        log(`[INFO]: A socket was verified with the token: ${key}`);
+                    } else {
+                        log(`[WARNING]: A socket failed to verify with the token: ${key}`);
                     }
-
-                    log("[WARNING]: A socket failed to verify.");
                     socket.key = key;
-                    setPermissionLevel(socket, 0);
-                }
-                if (!socket.status.deltaEntities) {
-                    warn("Client without delta entity support connected (deprecated).");
                 }
                 socket.status.verified = true;
                 if (this.clients.length == 1) {
-                    log(`[INFO]: ${this.clients.length} client connected`);
+                    log('[INFO]: ' + this.clients.length + ' client connected');
                 } else {
-                    log(`[INFO]: ${this.clients.length} clients connected`);
+                    log('[INFO]: ' + this.clients.length + ' clients connected');
                 }
             } break;
             case PACKETS.SPAWN_REQUEST: {
@@ -627,14 +534,6 @@ export class SocketManager {
                     const banId = permB.banId || newBanId("user");
                     socket.permaban("Permanently banned player detected!", banId);
                     return;
-                }
-                const nodeClient = gameManager.nodeClient;
-                if (nodeClient) {
-                    const hit = nodeClient.checkBan(socket.ip);
-                    if (hit) {
-                        socket.kick("Control banned player detected!", banMessage(hit.banId || newBanId("moderator")));
-                        return;
-                    }
                 }
                 if (m.length < 4) {
                     socket.kick("Ill-sized spawn request.");
@@ -1220,9 +1119,6 @@ export class SocketManager {
             case PACKETS.NEW_BROADCAST_REQUEST: {
                 socket.status.forceNewBroadcast = true;
             } break;
-            case PACKETS.SAVE_SCORE: {
-                saveScore(socket);
-            } break;
             default: {
                 socket.kick(`Unknown packet type: ${packetType}`);
             } break;
@@ -1491,10 +1387,6 @@ export class SocketManager {
         // Announce once per connection, not on respawn.
         if (!socket.status.announced && socket.player && socket.player.body) {
             socket.status.announced = true;
-            const nodeClient = gameManager.nodeClient;
-            if (nodeClient) {
-                nodeClient.playerJoin(socket);
-            }
         }
         // Stop the timeout
         socket.status.deathTime = 0;
@@ -2289,11 +2181,6 @@ export class SocketManager {
             return;
         }
         socket.status.transferred = true;
-        const nodeClient = gameManager.nodeClient;
-        if (!nodeClient || !nodeClient.connected) {
-            socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Unable to arrange server travel right now.");
-            return;
-        }
         const record = {
             name: socket.player.body.name,
             definition: socket.player.body.defs.map((def) => definitionMap.values().find((definition) => definition === def) || def),
@@ -2304,15 +2191,7 @@ export class SocketManager {
             skill: socket.player.body.skill.raw,
             points: socket.player.body.skill.points
         };
-        // Control keeps the record, the client only gets the token.
-        nodeClient.createTravel(destNodeId, record).then((result) => {
-            if (result.ok) {
-                socket.talk(PACKETS.SERVER_TRAVEL, server.replace("http://", "").replace("https://", ""), result.token);
-                return;
-            }
-            socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "Unable to arrange server travel right now.");
-        });
-    }
+    };
 
     connect(ws, req) {
         log("[INFO]: A client wants to connect...");

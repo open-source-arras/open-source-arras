@@ -104,76 +104,7 @@ const commands = [
         hidden: true,
         permissionLevel: 0,
         run: ({ socket, args, gameManager }) => {
-            const code = ((args[0] || "").trim() || "");
-            if (code.toLowerCase() === "clear") {
-                if (gameManager.nodeClient && gameManager.nodeClient.connected && socket.key) {
-                    gameManager.nodeClient.revokeSecret(socket.key).catch(() => { });
-                }
-                gameManager.socketManager.applyControlIdentityNow(socket, null);
-                socket.discordId = null;
-                socket.discordUsername = null;
-                socket.typeName = null;
-                socket.key = null;
-                socket.talk(PACKETS.ACCOUNT_KEY, "");
-                socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Authentication cleared successfully.");
-                return;
-            }
-            if (!code) {
-                socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Invalid command format.");
-                return;
-            }
-            if (Config.default_dev_token && code === process.env.DEVELOPER_AUTH_TOKEN) {
-                gameManager.socketManager.applyControlIdentityNow(socket, {
-                    discordId: null,
-                    typeName: "Developer",
-                    rank: 7,
-                    class: "menu_special",
-                    nameColor: "#FFFFFF"
-                    //spawnAs: "developer"
-                });
-                socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Developer access granted.");
-                return;
-            }
-            const nodeClient = gameManager.nodeClient;
-            if (!nodeClient || !nodeClient.connected) {
-                socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Invalid token.");
-                return;
-            }
-            nodeClient.authCode(code).then((result) => {
-                if (!result || !result.ok) {
-                    socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Invalid token.");
-                    return null;
-                }
-                return nodeClient.resolveKey(result.secret).then((identity) => ({ result, identity }));
-            }).then((linked) => {
-                if (!linked) {
-                    return;
-                }
-                if (gameManager.socketManager.clients.indexOf(socket) === -1) {
-                    return;
-                }
-                const identity = linked.identity || {
-                    discordId: linked.result.discordId,
-                    type: "player",
-                    typeName: "Player",
-                    rank: 0,
-                    flags: [],
-                    class: null,
-                    nameColor: null,
-                    spawnAs: null
-                };
-                gameManager.socketManager.applyControlIdentityNow(socket, identity);
-                socket.key = linked.result.secret;
-                socket.talk(PACKETS.ACCOUNT_KEY, linked.result.secret);
-                socket.talk(
-                    PACKETS.SERVER_MESSAGE,
-                    8_000,
-                    "Authentication successful.\n" +
-                    "Warning: Do not install any userscript or paste anything into the browser console, as they can cause your account to be stolen."
-                );
-            }).catch(() => {
-                socket.talk(PACKETS.SERVER_MESSAGE, 4_000, "Invalid token.");
-            });
+            socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `This command is unavailable. -OSA Developer`);
         }
     },
     {

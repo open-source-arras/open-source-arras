@@ -7,14 +7,12 @@ import { WebSocketServer } from "ws";
 import { join } from "path";
 
 import { SocketManager } from "#game/network/socketManager.js";
-import { Editor } from "#network/editor.js";
 import { LagLogger } from "#debug/lagLogger.js";
 import { Speedcheckloop } from "#debug/speedLoop.js";
 import { GameHandler } from "#game/index.js";
 import { entityMap, grid, loadAllMockups, gameServers, targetableEntities, TEAM_ENEMIES } from "#globals";
 import { log, saveToLog } from "#utils";
 import { Entity } from "#entities/entity.js";
-import { NodeClient } from "#game/nodeClient.js";
 import { GamemodeManager } from "#gamemodes/manager.js";
 import { ServerTravelHandler } from "#game/addons/serverTravel.js";
 import { initKeyCommands } from "#game/addons/keyCommands.js";
@@ -145,7 +143,6 @@ export class GameServer {
         this.showConsoleLoggings = true;
         this.lagLogger = new LagLogger();
         this.socketManager = new SocketManager(this);
-        this.editor = new Editor(this);
         this.gameHandler = new GameHandler(this);
         this.gameSpeedCheckHandler = new Speedcheckloop(this);
         this.definitionsCombiner = new DefinitionCombiner({
@@ -167,13 +164,6 @@ export class GameServer {
 
         gameManager = this;
         this.gamemodeManager = new GamemodeManager(this);
-        this.nodeClient = null;
-        try {
-            this.nodeClient = new NodeClient(this);
-            this.nodeClient.connect();
-        } catch (err) {
-            console.warn(`Control link failed, continuing standalone: ${err && err.message}`);
-        }
 
         this.startServer();
     }
@@ -230,11 +220,7 @@ export class GameServer {
 
         this.httpServer.on("upgrade", (req, socket, head) => {
             this.wsServer.handleUpgrade(req, socket, head, (ws) => {
-                if (req.url.startsWith("/api/editor")) {
-                    this.editor.connect(ws, req);
-                } else {
-                    socketManager.connect(ws, req);
-                }
+                socketManager.connect(ws, req);
             });
         });
     }
@@ -270,9 +256,6 @@ export class GameServer {
 
     async start(softStart = false) {
         this.startedAt = Date.now();
-        if (this.nodeClient) {
-            this.nodeClient.refreshPerms();
-        }
 
         if (softStart) {
             this.arenaClosed = false;
@@ -377,10 +360,6 @@ export class GameServer {
         this.socketManager.broadcast("Arena closed: No players may join!");
         this.arenaClosed = true;
 
-        if (this.nodeClient) {
-            this.nodeClient.clearTempBans();
-            this.nodeClient.refreshPerms();
-        }
         if (this.socketManager.clients.length === 0) {
             this.close();
             return;
