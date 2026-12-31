@@ -261,6 +261,7 @@ const util = (function() {
             return x > -r && x < global.screenWidth / ratio + r && y > -r && y < global.screenHeight / ratio + r;
         },
         getEntityImageFromMockup: (index, color) => {
+            index = index.toString();
             const firstIndex = parseInt(index.split("-")[0]);
             let mainMockup = global.mockups[firstIndex];
             if (!mainMockup) {
