@@ -104,7 +104,7 @@ const commands = [
         hidden: true,
         permissionLevel: 0,
         run: ({ socket, args, gameManager }) => {
-            socket.talk(PACKETS.SERVER_MESSAGE, 5_000, `This command is unavailable. -OSA Developer`);
+            socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "This command is unavailable. -OSA Developer");
         }
     },
     {

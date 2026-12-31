@@ -22,7 +22,6 @@
     "sharp": "latest"
   },
   "imports": {
-    "#control/*": "./control/*",
     "#definitions/*": "./server/lib/definitions/*",
     "#globals": "./server/loaders/global.js",
     "#config": "./server/loaders/config.js",

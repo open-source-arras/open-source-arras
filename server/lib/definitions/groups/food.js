@@ -401,76 +401,71 @@ if (!classic_3D_shapes) {
         SCALE: 5,
         VERTEXES_SCALE: 0.1
     });
+    const oa = 3 / (2 * Math.sqrt(2));
+    const ob = 3 / 2;
+    const octahedron_shape_faces = [
+        [[-oa, 0, oa], [-oa, 0, -oa], [0, ob, 0]],
+        [[-oa, 0, -oa], [oa, 0, -oa], [0, ob, 0]],
+        [[oa, 0, -oa], [oa, 0, oa], [0, ob, 0]],
+        [[oa, 0, oa], [-oa, 0, oa], [0, ob, 0]],
+        [[oa, 0, -oa], [-oa, 0, -oa], [0, -ob, 0]],
+        [[-oa, 0, -oa], [-oa, 0, oa], [0, -ob, 0]],
+        [[oa, 0, oa], [oa, 0, -oa], [0, -ob, 0]],
+        [[-oa, 0, oa], [oa, 0, oa], [0, -ob, 0]]
+    ];
     octahedron_shape = makePolyhedron({
-        FACES: (() => {
-            const x = 3 / (2 * Math.sqrt(2));
-            const y = 3 / 2;
-            return [
-                [[-x, 0, x], [-x, 0, -x], [0, y, 0]],
-                [[-x, 0, -x], [x, 0, -x], [0, y, 0]],
-                [[x, 0, -x], [x, 0, x], [0, y, 0]],
-                [[x, 0, x], [-x, 0, x], [0, y, 0]],
-                [[x, 0, -x], [-x, 0, -x], [0, -y, 0]],
-                [[-x, 0, -x], [-x, 0, x], [0, -y, 0]],
-                [[x, 0, x], [x, 0, -x], [0, -y, 0]],
-                [[-x, 0, x], [x, 0, x], [0, -y, 0]]
-            ];
-        })(),
+        FACES: octahedron_shape_faces,
         SCALE: 7.5,
         VERTEXES_SCALE: 0.1
     });
+    const da = 1.5;
+    const db = 1.5 / phi;
+    const dc = 3 - phi * 1.5;
+    const dodecahedron_shape_faces = [
+        [[dc, 0, da], [-dc, 0, da], [-db, db, db], [0, da, dc], [db, db, db]],
+        [[-dc, 0, da], [dc, 0, da], [db, -db, db], [0, -da, dc], [-db, -db, db]],
+        [[dc, 0, -da], [-dc, 0, -da], [-db, -db, -db], [0, -da, -dc], [db, -db, -db]],
+        [[-dc, 0, -da], [dc, 0, -da], [db, db, -db], [0, da, -dc], [-db, db, -db]],
+        [[0, da, -dc], [0, da, dc], [db, db, db], [da, dc, 0], [db, db, -db]],
+        [[0, da, dc], [0, da, -dc], [-db, db, -db], [-da, dc, 0], [-db, db, db]],
+        [[0, -da, -dc], [0, -da, dc], [-db, -db, db], [-da, -dc, 0], [-db, -db, -db]],
+        [[0, -da, dc], [0, -da, -dc], [db, -db, -db], [da, -dc, 0], [db, -db, db]],
+        [[da, dc, 0], [da, -dc, 0], [db, -db, db], [dc, 0, da], [db, db, db]],
+        [[da, -dc, 0], [da, dc, 0], [db, db, -db], [dc, 0, -da], [db, -db, -db]],
+        [[-da, dc, 0], [-da, -dc, 0], [-db, -db, -db], [-dc, 0, -da], [-db, db, -db]],
+        [[-da, -dc, 0], [-da, dc, 0], [-db, db, db], [-dc, 0, da], [-db, -db, db]]
+    ];
     dodecahedron_shape = makePolyhedron({
-        FACES: (() => {
-            const x = 1.5;
-            const y = 1.5 / phi;
-            const z = 3 - phi * 1.5;
-
-            return [
-                [[z, 0, x], [-z, 0, x], [-y, y, y], [0, x, z], [y, y, y]],
-                [[-z, 0, x], [z, 0, x], [y, -y, y], [0, -x, z], [-y, -y, y]],
-                [[z, 0, -x], [-z, 0, -x], [-y, -y, -y], [0, -x, -z], [y, -y, -y]],
-                [[-z, 0, -x], [z, 0, -x], [y, y, -y], [0, x, -z], [-y, y, -y]],
-                [[0, x, -z], [0, x, z], [y, y, y], [x, z, 0], [y, y, -y]],
-                [[0, x, z], [0, x, -z], [-y, y, -y], [-x, z, 0], [-y, y, y]],
-                [[0, -x, -z], [0, -x, z], [-y, -y, y], [-x, -z, 0], [-y, -y, -y]],
-                [[0, -x, z], [0, -x, -z], [y, -y, -y], [x, -z, 0], [y, -y, y]],
-                [[x, z, 0], [x, -z, 0], [y, -y, y], [z, 0, x], [y, y, y]],
-                [[x, -z, 0], [x, z, 0], [y, y, -y], [z, 0, -x], [y, -y, -y]],
-                [[-x, z, 0], [-x, -z, 0], [-y, -y, -y], [-z, 0, -x], [-y, y, -y]],
-                [[-x, -z, 0], [-x, z, 0], [-y, y, y], [-z, 0, x], [-y, -y, y]]
-            ];
-        })(),
+        FACES: dodecahedron_shape_faces,
         SCALE: 6.5,
         VERTEXES_SCALE: 0.1
     });
+    const ia = 3 / 2;
+    const ib = 3 / (2 * phi);
+    const icosahedron_shape_faces = [
+        [[0, ib, -ia], [ib, ia, 0], [-ib, ia, 0]],
+        [[0, ib, ia], [-ib, ia, 0], [ib, ia, 0]],
+        [[0, ib, ia], [0, -ib, ia], [-ia, 0, ib]],
+        [[0, ib, ia], [ia, 0, ib], [0, -ib, ia]],
+        [[0, ib, -ia], [0, -ib, -ia], [ia, 0, -ib]],
+        [[0, ib, -ia], [-ia, 0, -ib], [0, -ib, -ia]],
+        [[0, -ib, ia], [ib, -ia, 0], [-ib, -ia, 0]],
+        [[0, -ib, -ia], [-ib, -ia, 0], [ib, -ia, 0]],
+        [[-ib, ia, 0], [-ia, 0, ib], [-ia, 0, -ib]],
+        [[-ib, -ia, 0], [-ia, 0, -ib], [-ia, 0, ib]],
+        [[ib, ia, 0], [ia, 0, -ib], [ia, 0, ib]],
+        [[ib, -ia, 0], [ia, 0, ib], [ia, 0, -ib]],
+        [[0, ib, ia], [-ia, 0, ib], [-ib, ia, 0]],
+        [[0, ib, ia], [ib, ia, 0], [ia, 0, ib]],
+        [[0, ib, -ia], [-ib, ia, 0], [-ia, 0, -ib]],
+        [[0, ib, -ia], [ia, 0, -ib], [ib, ia, 0]],
+        [[0, -ib, -ia], [-ia, 0, -ib], [-ib, -ia, 0]],
+        [[0, -ib, -ia], [ib, -ia, 0], [ia, 0, -ib]],
+        [[0, -ib, ia], [-ib, -ia, 0], [-ia, 0, ib]],
+        [[0, -ib, ia], [ia, 0, ib], [ib, -ia, 0]]
+    ];
     icosahedron_shape = makePolyhedron({
-        FACES: (() => {
-            const x = 3 / 2;
-            const y = 3 / (2 * phi);
-
-            return [
-                [[0, y, -x], [y, x, 0], [-y, x, 0]],
-                [[0, y, x], [-y, x, 0], [y, x, 0]],
-                [[0, y, x], [0, -y, x], [-x, 0, y]],
-                [[0, y, x], [x, 0, y], [0, -y, x]],
-                [[0, y, -x], [0, -y, -x], [x, 0, -y]],
-                [[0, y, -x], [-x, 0, -y], [0, -y, -x]],
-                [[0, -y, x], [y, -x, 0], [-y, -x, 0]],
-                [[0, -y, -x], [-y, -x, 0], [y, -x, 0]],
-                [[-y, x, 0], [-x, 0, y], [-x, 0, -y]],
-                [[-y, -x, 0], [-x, 0, -y], [-x, 0, y]],
-                [[y, x, 0], [x, 0, -y], [x, 0, y]],
-                [[y, -x, 0], [x, 0, y], [x, 0, -y]],
-                [[0, y, x], [-x, 0, y], [-y, x, 0]],
-                [[0, y, x], [y, x, 0], [x, 0, y]],
-                [[0, y, -x], [-y, x, 0], [-x, 0, -y]],
-                [[0, y, -x], [x, 0, -y], [y, x, 0]],
-                [[0, -y, -x], [-x, 0, -y], [-y, -x, 0]],
-                [[0, -y, -x], [y, -x, 0], [x, 0, -y]],
-                [[0, -y, x], [-y, -x, 0], [-x, 0, y]],
-                [[0, -y, x], [x, 0, y], [y, -x, 0]]
-            ];
-        })(),
+        FACES: icosahedron_shape_faces,
         SCALE: 20,
         VERTEXES_SCALE: 0.03
     });

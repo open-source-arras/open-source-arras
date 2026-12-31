@@ -222,7 +222,7 @@ export class SocketManager {
         this.bans = [];
         this.deltaHandler = new DeltaHandler(this);
         // Import permissions
-        for (let entry of permissions) {
+        for (const entry of permissions) {
             this.permissionsDict[entry.key] = entry;
         }
     }
@@ -481,11 +481,15 @@ export class SocketManager {
         const packetType = m.shift();
         switch (packetType) {
             case PACKETS.KEY_VERIFICATION: {
-                if (m.length > 2) { socket.kick('Ill-sized key request.'); return 1; }
-                if (socket.status.verified) { socket.kick('Duplicate player spawn attempt.'); return 1; }
+                if (m.length > 2) {
+                    socket.kick("Ill-sized key request."); return 1;
+                }
+                if (socket.status.verified) {
+                    socket.kick("Duplicate player spawn attempt."); return 1;
+                }
                 socket.talk(PACKETS.WELCOME, true);
                 if (m.length === 1) {
-                    let key = m[0].toString().trim();
+                    const key = m[0].toString().trim();
                     socket.permissions = this.permissionsDict[key];
                     if (socket.permissions) {
                         log(`[INFO]: A socket was verified with the token: ${key}`);
@@ -496,9 +500,9 @@ export class SocketManager {
                 }
                 socket.status.verified = true;
                 if (this.clients.length == 1) {
-                    log('[INFO]: ' + this.clients.length + ' client connected');
+                    log(`[INFO]: ${this.clients.length} client connected`);
                 } else {
-                    log('[INFO]: ' + this.clients.length + ' clients connected');
+                    log(`[INFO]: ${this.clients.length} clients connected`);
                 }
             } break;
             case PACKETS.SPAWN_REQUEST: {
@@ -2191,7 +2195,7 @@ export class SocketManager {
             skill: socket.player.body.skill.raw,
             points: socket.player.body.skill.points
         };
-    };
+    }
 
     connect(ws, req) {
         log("[INFO]: A client wants to connect...");
