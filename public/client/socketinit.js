@@ -71,7 +71,16 @@ const gui = {
     playerid: -1,
     __s: {
         setScore: (d) => {
-            d ? (sscore.set(d), deduction > sscore.get() && (deduction = level = 0)) : (levelscore = 3, deduction = level = 0, sscore = util.AdvancedSmoothBar(0, 2));
+            if (d) {
+                sscore.set(d);
+                if (deduction > sscore.get()) {
+                    deduction = level = 0;
+                }
+            } else {
+                levelscore = 3;
+                deduction = level = 0;
+                sscore = util.AdvancedSmoothBar(0, 2);
+            }
         },
         setKills: (solo, assists, bosses) => {
             kills = [solo, assists, bosses];
@@ -80,7 +89,8 @@ const gui = {
             levelscore = Math.ceil(Math.pow(level, 3) * 0.3083);
             levelscore = levelscore - deduction;
             if (sscore.get() >= deduction + levelscore) {
-                deduction += levelscore, level++;
+                deduction += levelscore;
+                level++;
             } else if (sscore.get() < deduction) {
                 var d = level - 1;
                 deduction = Math.ceil(Math.pow(level, 3) * 0.3083);
@@ -97,7 +107,7 @@ const gui = {
     root: "",
     class: "",
     visibleEntities: false,
-    dailyTank: {tank: null, ads: false},
+    dailyTank: { tank: null, ads: false },
     fps: 0,
     color: "grey 0 1 0 false",
     accel: 0,
@@ -126,7 +136,7 @@ var moveCompensation = {
     },
     iterate: (g) => {
         if (global.died || global.gameStart) {
-            return 0;
+            return;
         }
         // Add motion
         const damp = gui.accel / gui.topSpeed;
@@ -171,7 +181,7 @@ const Integrate = class {
 
     entries() {
         return Object.entries(this.elements).map(([id, data]) => ({
-            id: +id,
+            id: parseInt(id),
             data
         }));
     }
@@ -261,7 +271,7 @@ const Entry = class {
         this.name = to.name;
         this.bar = to.bar;
         if (typeof to.bar === "string" && to.bar.includes(", ")) {
-            this.bar = +to.bar.split(", ")[0];
+            this.bar = parseFloat(to.bar.split(", ")[0]);
         }
         this.color = to.color;
         this.index = to.index;
@@ -936,10 +946,10 @@ const convert = {
         }
         if (indices.skills) {
             const skk = get.next();
-            gui.skills[0].amount = parseInt(skk.slice(0,  2), 16);
-            gui.skills[1].amount = parseInt(skk.slice(2,  4), 16);
-            gui.skills[2].amount = parseInt(skk.slice(4,  6), 16);
-            gui.skills[3].amount = parseInt(skk.slice(6,  8), 16);
+            gui.skills[0].amount = parseInt(skk.slice(0, 2), 16);
+            gui.skills[1].amount = parseInt(skk.slice(2, 4), 16);
+            gui.skills[2].amount = parseInt(skk.slice(4, 6), 16);
+            gui.skills[3].amount = parseInt(skk.slice(6, 8), 16);
             gui.skills[4].amount = parseInt(skk.slice(8, 10), 16);
             gui.skills[5].amount = parseInt(skk.slice(10, 12), 16);
             gui.skills[6].amount = parseInt(skk.slice(12, 14), 16);
@@ -965,7 +975,7 @@ const convert = {
         if (indices.dailyTank) {
             const dailyTank = JSON.parse(get.next());
             if (!dailyTank[0]) {
-                gui.dailyTank = {tank: null, ads: false};
+                gui.dailyTank = { tank: null, ads: false };
             } else {
                 gui.dailyTank.tank = dailyTank[0];
                 gui.dailyTank.ads = dailyTank[1];
@@ -1031,7 +1041,7 @@ const protocols = {
     "http:": "ws://",
     "https:": "wss://"
 };
-const incoming = async function(message, socket) {
+async function incoming(message, socket) {
     global.metrics.lastPacketTime = Date.now();
     await new Promise((Resolve) => setTimeout(Resolve, window.fakeLagMS));
     // Make sure it looks legit.
@@ -1163,12 +1173,17 @@ const incoming = async function(message, socket) {
                     startSettings.allowtostartgame = true;
                     global.pullSkillBar = false;
                     global.pullUpgradeMenu = false;
-                    socket.talk(PACKETS.NEW_BROADCAST_REQUEST); // Ask for new broadcast.
+                    socket.talk(PACKETS.NEW_BROADCAST_REQUEST);
                 }
                 util.pullTotalPlayers();
                 global.gameUpdate = true;
-                // Now we can ask for spawn.
-                socket.talk(PACKETS.SPAWN_REQUEST, global.playerName, 0, 1 * config.game.autoLevelUp, 1 * config.game.incognitoMode);
+                socket.talk(
+                    PACKETS.SPAWN_REQUEST,
+                    global.playerName,
+                    0,
+                    config.game.autoLevelUp ? 1 : 0,
+                    config.game.incognitoMode ? 1 : 0
+                );
             }
         } break;
         case PACKETS.SERVER_MESSAGE: { // server message
@@ -1276,7 +1291,7 @@ const incoming = async function(message, socket) {
             setTimeout(() => {
                 try {
                     global.socket.ping(Date.now() - clockDiff - serverStart);
-                } catch (e) { }
+                } catch (_) { /* empty */ }
             }, 50);
             16 <= global.metrics.latency.length && global.metrics.latency.shift();
             const c = Date.now() - clockDiff - serverStart - m[0];
@@ -1345,7 +1360,7 @@ const incoming = async function(message, socket) {
             const data = JSON.parse(m[0]);
             if (data.waitTime == "isVideo") {
                 const renderDoc = document.createElement("video");
-                renderDoc.onloadeddata = function() {
+                renderDoc.addEventListener("loadeddata", () => {
                     renderDoc.muted = false;
                     renderDoc.volume = 1;
                     global.dailyTankAd.isVideo = true;
@@ -1357,11 +1372,11 @@ const incoming = async function(message, socket) {
                         global.dailyTankAd.height = this.videoHeight;
                     }
                     socket.talk(PACKETS.DAILY_TANK_AD_START, renderDoc.duration);
-                };
-                renderDoc.onerror = () => {
+                });
+                renderDoc.addEventListener("error", () => {
                     global.dailyTankAd.renderUI = false;
                     global.createMessage("Failed to load the ad!");
-                };
+                });
                 renderDoc.src = `./img/ads/${data.src}`;
             } else {
                 const renderDoc = new Image();
@@ -1542,7 +1557,7 @@ const incoming = async function(message, socket) {
             }
         } break;
     }
-};
+}
 const socketInit = () => {
     window.resizeEvent();
     const socket = new WebSocket(protocols[location.protocol] + global.serverAdd);
@@ -1603,8 +1618,9 @@ const socketInit = () => {
         await new Promise((Resolve) => setTimeout(Resolve, window.fakeLagMS));
         // Make sure the socket is open before we do anything
         if (!socket.open) {
-            return 1;
+            return;
         }
+
         message = protocol.encode(message);
         socket.send(message);
         global.bandwidth.currentHa += message.byteLength;
@@ -1640,7 +1656,7 @@ const socketInit = () => {
         }
     };
 
-    socket.onerror = (error) => {
+    socket.onerror = () => {
         clearInterval(socket.commandCycle);
         clearInterval(global.socketMotionCycle);
         //global.message = "Socket timed out.";

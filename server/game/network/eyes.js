@@ -40,7 +40,7 @@ export class Eyes {
 
     flattenNew(entity, player, photo, id = photo.id) {
         const output = [id, 0, photo.type];
-        let flags = 0;
+        let flags;
 
         if (photo.type & 0x01) { // Turrets
             flags = 0b1111111111111;
