@@ -69,10 +69,10 @@ export default ({ Events }) => {
                 return;
             }
 
-            const isArrasBirthday = new Date().getMonth() === 6 &&
+            const isFourthOfJuly = new Date().getMonth() === 7 &&
                 new Date().getDate() === 4;
 
-            if (isArrasBirthday || Config.force_fireworks) {
+            if (isFourthOfJuly || Config.force_fireworks) {
                 spawnFireworks({ x: body.x, y: body.y });
             }
         });
