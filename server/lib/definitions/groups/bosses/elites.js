@@ -160,7 +160,7 @@ export const eliteSpawner = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, heath: 1.35 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, health: 1.35 }]),
                 TYPE: "sentrySwarmMinion",
                 NO_LIMITATIONS: true,
                 SYNCS_SKILLS: true,
@@ -170,7 +170,7 @@ export const eliteSpawner = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, heath: 1.35 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, health: 1.35 }]),
                 TYPE: "sentryTrapMinion",
                 NO_LIMITATIONS: true,
                 SYNCS_SKILLS: true,
@@ -180,7 +180,7 @@ export const eliteSpawner = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 300, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, heath: 1.35 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.6, maxSpeed: 0.6, health: 1.35 }]),
                 TYPE: "sentryGunMinion",
                 NO_LIMITATIONS: true,
                 SYNCS_SKILLS: true,
@@ -561,7 +561,7 @@ export const spawnerLegion = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 60, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, heath: 1.5 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, health: 1.5 }]),
                 TYPE: "sentrySwarmMinion",
                 SYNCS_SKILLS: true,
                 AUTOFIRE: true,
@@ -570,7 +570,7 @@ export const spawnerLegion = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 180, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, heath: 1.5 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, health: 1.5 }]),
                 TYPE: "sentryTrapMinion",
                 SYNCS_SKILLS: true,
                 AUTOFIRE: true,
@@ -579,7 +579,7 @@ export const spawnerLegion = {
         }, {
             POSITION: [2, 18, 1, 11, 0, 300, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, heath: 1.5 }]),
+                SHOOT_SETTINGS: combineStats([g.drone, { reload: 2, size: 0.5, speed: 0.65, maxSpeed: 0.65, health: 1.5 }]),
                 TYPE: "sentryGunMinion",
                 SYNCS_SKILLS: true,
                 AUTOFIRE: true,
