@@ -24,6 +24,10 @@ export default defineConfig([{
                 selector: "SequenceExpression",
                 message: "Do not use commas to separate statements, this is bad practice."
             },
+            ...["Arrow", ""].map((prefix) => ({
+                selector: `CallExpression[callee.type=${prefix}FunctionExpression]`,
+                message: "Don't use Immediately Invoked Function Expressions (IIFEs)"
+            })),
             ...BANNED_IDENTIFIERS.map(([name, message]) => ({
                 selector: `Identifier[name='${name}']`, // https://astexplorer.net/
                 message
