@@ -3,46 +3,7 @@ import { util } from "./util.js";
 import { config } from "./config.js";
 import { censorText } from "./dmca.js";
 import { protocol, PACKETS } from "./protocol.js";
-// Common UPLINK colors sent as palette ids instead of full strings. Must match the server table.
-const U_COLOR_TABLE = [
-    "grey 0 1 0 false", "16 0 1 0 false", "black 0 1 0 false", "blue 0 1 0 false",
-    "red 0 1 0 false", "green 0 1 0 false", "gold 0 1 0 false", "orange 0 1 0 false",
-    "purple 0 1 0 false", "aqua 0 1 0 false", "pink 0 1 0 false", "white 0 1 0 false",
-    "veryLightGrey 0 1 0 false", "lightGrey 0 1 0 false", "darkGrey 0 1 0 false",
-    "lavender 0 1 0 false", "yellow 0 1 0 false", "teal 0 1 0 false", "pureBlack 0 1 0 false",
-    "magenta 0 1 0 false", "mirror 0 1 0 false", "-1 0 1 0 false", "10 0 1 0 false",
-    "11 0 1 0 false", "12 0 1 0 false", "0 0 1 0 false", "13 0 1 0 false",
-    "rainbow 0 1 0 false", "mustard 0 1 0 false", "tangerine 0 1 0 false", "brown 0 1 0 false",
-    "cyan 0 1 0 false", "dgrey 0 1 0 false", "vlgrey 0 1 0 false", "lgrey 0 1 0 false", "lgreen 0 1 0 false",
-    "lime 0 1 0 false", "pureWhite 0 1 0 false",
-    "trans 0 1 0 false", "1 0 1 0 false", "2 0 1 0 false", "3 0 1 0 false",
-    "4 0 1 0 false", "5 0 1 0 false", "6 0 1 0 false", "7 0 1 0 false",
-    "8 0 1 0 false", "9 0 1 0 false", "14 0 1 0 false", "15 0 1 0 false",
-    "18 0 1 0 false", "19 0 1 0 false", "#000000 0 1 0 false",
-    "#96794E 0 1 0 false", "#226ef6 0 1 0 false", "#1c3766 0 1 0 false", "#ff1000 0 1 0 false",
-    "#FFFFFF 0 1 0 false", "#5C533F 0 1 0 false", "#ff9000 0 1 0 false", "#f6c6a2 0 1 0 false",
-    "#F49EFF 0 1 0 false", "#fff 0 1 0 false", "#FF0000 0 1 0 false"
-];
-const FALLBACK_COLOR = U_COLOR_TABLE[1];
-const decodeColor = (value) => typeof value === "number" ? (U_COLOR_TABLE[value] ?? FALLBACK_COLOR) : value;
-// Key table; must match the server.
-const MOCKUP_KEYS = ["index", "name", "x", "y", "color", "strokeWidth", "glow", "radius", "alpha", "recursion", "borderless", "drawFill", "shape", "imageInterpolation", "size", "realSize", "mirrorMasterAngle", "sendAllMockups", "position", "axis", "middle", "rerootUpgradeTree", "className", "upgrades", "tier", "guns", "offset", "direction", "length", "width", "aspect", "angle", "drawAbove", "layer", "turrets", "props", "statnames", "body_damage", "max_health", "bullet_speed", "bullet_health", "bullet_pen", "bullet_damage", "reload", "move_speed", "shield_regen", "shield_cap", "sizeFactor", "isProp", "forceAngle", "visibleOnBlackout", "censor"];
-const decodeMockupVal = (v) => {
-    if (!Array.isArray(v)) {
-        return v;
-    }
-    if (v[0] === "o") {
-        const o = {};
-        for (let i = 1; i < v.length;) {
-            let k = v[i++];
-            k = k === -1 ? v[i++] : MOCKUP_KEYS[k];
-            const val = decodeMockupVal(v[i++]);
-            o[k] = k === "color" && typeof val === "number" ? (U_COLOR_TABLE[val] ?? val) : val;
-        }
-        return o;
-    }
-    return v.slice(1).map(decodeMockupVal);
-};
+
 // Room grids arrive as [cols, forms, runs].
 const expandRoom = ([cols, forms, runs], blackout) => {
     const grid = [];
@@ -52,7 +13,8 @@ const expandRoom = ([cols, forms, runs], blackout) => {
         for (let k = 0; k < runs[r + 1]; k++) {
             row.push(blackout ? { color: f[0], visibleOnBlackout: f[1], image: f[2] } : { color: f[0], image: f[1] });
             if (row.length === cols) {
-                grid.push(row); row = [];
+                grid.push(row);
+                row = [];
             }
         }
     }
@@ -324,12 +286,11 @@ const Entry = class {
             if (!ref) {
                 ref = global.missingno[0];
             }
-
             const label = config.game.dmcaMode && (ref.censor & 1) ? censorText(this.label) : this.label;
             this.published = {
                 id: this.id,
                 color: this.color,
-                image: util.requestEntityImage(this.index, this.color),
+                image: util.getEntityImageFromMockup(this.index, this.color),
                 position: ref.position,
                 barColor: this.bar,
                 label: this.name ? `${this.name} - ${label}` : label,
@@ -549,119 +510,142 @@ function Status() {
     };
 }
 // Make a converter
-const process = (z = {}) => {
-    let isNew = z.facing == null; // For whatever reason arguments.length is uglified poorly...
-    // Figure out what kind of data we're looking at
+const process = (z, isTurret = false) => {
+    const isNew = z == null;
+    if (isNew) {
+        z = {
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            facing: 0,
+            vfacing: 0
+        };
+    }
+
+    // Let the function know if the class has changed, then we refresh the guns and turrets so nothing goes wrong
+    let isNewClass = false;
+
+    // Get the flags because we dont need unnessecary data
+    const flags = get.next();
     const type = get.next();
-    // Handle it appropiately
-    if (type & 0x01) { // issa turret
-        z.facing = get.next();
-        z.layer = get.next();
-        z.index = String(get.next());
-        z.color = decodeColor(get.next());
-        z.size = get.next();
-        z.realSize = get.next();
-        z.sizeFactor = get.next();
-        z.angle = get.next();
-        z.direction = get.next();
-        z.offset = get.next();
-        z.mirrorMasterAngle = get.next();
-    } else { // issa something real
-        z.interval = global.metrics.rendergap;
-        z.id = get.next();
-        // Determine if this is an new entity or if we already know about it
-        const i = global.entities.findIndex((x) => x.id === z.id);
-        if (i !== -1) {
-            // remove it if needed (this way we'll only be left with the dead/unused entities)
-            z = global.entities.splice(i, 1)[0];
-        }
-        // Change the use of the variable
-        isNew = i === -1;
-        // If it's not new, save the memory data
-        if (!isNew) {
-            z.render.lastx = z.x;
-            z.render.lasty = z.y;
-            z.render.lastvx = z.vx;
-            z.render.lastvy = z.vy;
-            z.render.lastf = z.facing;
-            z.render.lastRender = global.player.time;
-        }
-        // Either way, keep pulling information
-        // For limited entities only by only pulling their limited information.
-        if (type & 0x10) {
-            z.index = String(get.next());
-            z.x = get.next();
-            z.y = get.next();
-            z.vx = get.next();
-            z.vy = get.next();
-            z.size = get.next();
-            const oldFacing = z.facing;
+
+    // Either way, keep pulling information
+    if (isTurret) {
+        if (flags & 2 ** 0) {
             z.facing = get.next();
-            z.vfacing = isNew ? z.facing : z.facing - oldFacing;
-            z.vfacing = get.next();
-            z.layer = get.next();
-            z.color = decodeColor(get.next());
-        } else { // Else pull all information.
-            z.index = String(get.next());
-            z.x = get.next();
-            z.y = get.next();
-            z.vx = get.next();
-            z.vy = get.next();
-            z.size = get.next();
-            const oldFacing = z.facing;
-            z.facing = get.next();
-            z.vfacing = isNew ? z.facing : z.facing - oldFacing;
-            z.vfacing = get.next();
-            z.twiggle = get.next();
-            z.layer = get.next();
-            z.color = decodeColor(get.next());
-            z.borderless = get.next();
-            z.drawFill = get.next();
         }
-        const invuln = type & 0x10 ? 0 : get.next();
-        z.invuln = invuln ? z.invuln || Date.now() : 0;
-        // Update health, flagging as injured if needed
-        if (isNew) {
-            z.health = get.next() / 65535;
-            z.shield = get.next() / 65535;
-        } else {
-            const hh = z.health;
-            const ss = z.shield;
-            z.health = get.next() / 65535;
-            z.shield = get.next() / 65535;
-            // Update stuff
-            if (z.health < hh || z.shield < ss) {
-                z.render.status.set("injured");
-            } else if (z.render.status.getFade() !== 1) {
-                // If it turns out that we thought it was dead and it wasn't
-                z.render.status.set("normal");
+        if (flags & 2 ** 1) {
+            z.layer = get.next();
+        }
+        if (flags & 2 ** 2) {
+            z.index = get.next();
+        }
+        if (flags & 2 ** 3) {
+            z.color = get.next();
+        }
+        if (flags & 2 ** 4) {
+            z.size = get.next();
+        }
+        if (flags & 2 ** 5) {
+            z.realSize = get.next();
+        }
+        if (flags & 2 ** 6) {
+            z.sizeFactor = get.next();
+        }
+        if (flags & 2 ** 7) {
+            z.angle = get.next();
+        }
+        if (flags & 2 ** 8) {
+            z.direction = get.next();
+        }
+        if (flags & 2 ** 9) {
+            z.offset = get.next();
+        }
+        if (flags & 2 ** 10) {
+            z.mirrorMasterAngle = get.next();
+        }
+        if (flags & 2 ** 11) {
+            const gunsLength = get.next();
+            if (isNew) {
+                z.guns = GunContainer(gunsLength);
+            }
+
+            for (let i = 0; i < gunsLength; i++) {
+                const gunIndex = get.next();
+                const gunFlags = get.next();
+                const gun = {};
+                let currentGun = {};
+                if (!isNewClass && !isNew) {
+                    currentGun = z.guns.getConfig()[gunIndex];
+                }
+                if (gunFlags & 2 ** 0) {
+                    gun.time = get.next();
+                }
+                if (gunFlags & 2 ** 1) {
+                    gun.power = get.next();
+                }
+                if (gunFlags & 2 ** 2) {
+                    gun.color = get.next();
+                }
+                if (gunFlags & 2 ** 3) {
+                    gun.alpha = get.next();
+                }
+                if (gunFlags & 2 ** 4) {
+                    gun.strokeWidth = get.next();
+                }
+                if (gunFlags & 2 ** 5) {
+                    gun.drawFill = get.next();
+                }
+                if (gunFlags & 2 ** 6) {
+                    gun.drawAbove = get.next();
+                }
+                if (gunFlags & 2 ** 7) {
+                    gun.length = get.next();
+                }
+                if (gunFlags & 2 ** 8) {
+                    gun.width = get.next();
+                }
+                if (gunFlags & 2 ** 9) {
+                    gun.aspect = get.next();
+                }
+                if (gunFlags & 2 ** 10) {
+                    gun.angle = get.next();
+                }
+                if (gunFlags & 2 ** 11) {
+                    gun.direction = get.next();
+                }
+                if (gunFlags & 2 ** 12) {
+                    gun.offset = get.next();
+                }
+                if (gunFlags & 2 ** 13) {
+                    gun.layer = get.next();
+                }
+                z.guns.setConfig(gunIndex, gun);
+                if (gun.time > global.player.lastUpdate - global.metrics.rendergap) {
+                    z.guns.fire(gunIndex, gun.power ?? currentGun.power ?? 4); // Shoot it
+                }
             }
         }
-        z.alpha = get.next() / 255;
-        const hit = get.next();
-        z.drawsHealth = Boolean(type & 0x02); // force to boolean
-        // Nameplates
-        if (type & 0x04) { // has a nameplate
-            z.name = get.next();
-            z.score = get.next();
+        if (flags & 2 ** 12) {
+            const turretsLength = get.next();
+            if (isNew) {
+                z.turrets = [];
+            }
+
+            for (let i = 0; i < turretsLength; i++) {
+                const turretIndex = get.next();
+
+                z.turrets[turretIndex] = process(z.turrets[turretIndex], true, isNew);
+            }
         }
-        z.nameplate = type & 0x04;
+    } else { // issa something real
+        z.interval = global.metrics.rendergap;
         // If it's new, give it rendering information
         if (isNew) {
             z.render = {
                 draws: true,
-                expandsWithDeath: z.drawsHealth,
                 lastRender: global.player.time,
-                x: z.x,
-                y: z.y,
-                lastx: z.x - global.metrics.rendergap * config.roomSpeed * (1000 / 40) * z.vx,
-                lasty: z.y - global.metrics.rendergap * config.roomSpeed * (1000 / 40) * z.vy,
-                lastvx: z.vx,
-                lastvy: z.vy,
-                lastf: z.facing,
-                f: z.facing,
-                h: z.health,
-                s: z.shield,
                 interval: global.metrics.rendergap,
                 slip: 0,
                 status: Status(),
@@ -670,311 +654,214 @@ const process = (z = {}) => {
                 shield: util.AdvancedSmoothBar(z.shield, 0.06, 1),
                 xAnim: new util.animBar(),
                 yAnim: new util.animBar(),
-                faceAnim: new util.animBar(true)
+                faceAnim: new util.animBar(true),
+                history: []
             };
-        }
-        if (invuln) {
-            z.render.status.set("invuln");
-        } else if (z.render.status.getState() === "invuln") {
-            z.render.status.set("normal");
-        }
-        // Update the rendering healthbars and size
-        z.render.health.set(z.health);
-        z.render.shield.set(z.shield);
-        z.render.size.add(z.size);
-        z.render.xAnim.add(z.x);
-        z.render.yAnim.add(z.y);
-        z.render.faceAnim.add(z.facing);
-        if (hit) {
-            z.render.status.set("injured");
-        }
-        // Figure out if the class changed (and if so, refresh the guns and turrets)
-        if (!isNew && z.oldIndex !== z.index) {
-            isNew = true;
-        }
-        z.oldIndex = z.index;
-    }
-    // If it needs to have a gun container made, make one
-    const gunnumb = get.next();
-    if (isNew || gunnumb !== z.guns.length) {
-        z.guns = GunContainer(gunnumb);
-    }
-    // Decide if guns need to be fired one by one
-    for (let i = 0; i < gunnumb; i++) {
-        const time = get.next();
-        const power = get.next();
-        const color = decodeColor(get.next());
-        const alpha = get.next();
-        const strokeWidth = get.next();
-        const borderless = get.next();
-        const drawFill = get.next();
-        const drawAbove = get.next();
-        const length = get.next();
-        const width = get.next();
-        const aspect = get.next();
-        const angle = get.next();
-        const direction = get.next();
-        const offset = get.next();
-        const layer = get.next();
-        z.guns.setConfig(i, {color, alpha, strokeWidth, borderless, drawFill, drawAbove, length, width, aspect, angle, direction, offset, layer}); // Load gun config into container
-        if (time > global.player.lastUpdate - global.metrics.rendergap) {
-            z.guns.fire(i, power);
-        } // Shoot it
-    }
-    // Update turrets
-    const turnumb = get.next();
-    if (isNew || z.turrets.length !== turnumb) {
-        z.turrets = [];
-        for (let i = 0; i < turnumb; i++) {
-            z.turrets.push(process());
-        }
-    } else {
-        if (z.turrets.length !== turnumb) {
-            throw new Error("Mismatch between data turret number and remembered turret number!");
-        }
-        for (let tur of z.turrets) {
-            tur = process(tur);
-        }
-    }
-    // Return our monsterous creation
-    return z;
-};
-const killEntity = (e, output) => {
-    e.render.status.set(e.health === 1 ? "dying" : "killed");
-    if (e.render.status.getFade() !== 0 && util.isInView(e.render.x - global.player.renderx, e.render.y - global.player.rendery, e.size, true)) {
-        output.push(e);
-    } else {
-        if (global.chats[e.id]) {
-            for (const o of global.chats[e.id]) {
-                util.remove(global.chats[e.id], global.chats[e.id].indexOf(o));
-            }
-            delete global.chats[e.id];
-        }
-        if (e.render.textobjs != null) {
-            for (const o of e.render.textobjs) {
-                o.remove();
+            if (config.graphical.predictAnimations) {
+                z.render.xAnim = new util.animBarWithPredict();
+                z.render.yAnim = new util.animBarWithPredict();
             }
         }
-    }
-};
-const patch = (z, mask) => {
-    if (z) {
-        z.interval = global.metrics.rendergap;
-        z.render.lastRender = global.player.time;
-    }
-    if (mask & 0x0001) {
-        if (z) {
+        z.drawsHealth = Boolean(type & 0x02); // force to boolean
+
+        // If it's not new, save the memory data
+        if (!isNew) {
+            z.render.draws = true;
             z.render.lastx = z.x;
             z.render.lasty = z.y;
-        }
-        const x = get.next();
-        const y = get.next();
-        if (z) {
-            z.x = x;
-            z.y = y;
-        }
-    }
-    if (mask & 0x0002) {
-        if (z) {
             z.render.lastvx = z.vx;
             z.render.lastvy = z.vy;
-        }
-        const vx = get.next();
-        const vy = get.next();
-        if (z) {
-            z.vx = vx;
-            z.vy = vy;
-        }
-    }
-    if (mask & 0x0004) {
-        const size = get.next();
-        if (z) {
-            z.size = size;
-            z.render.size.add(z.size);
-        }
-    }
-    if (mask & 0x0008) {
-        if (z) {
             z.render.lastf = z.facing;
+            z.render.lastRender = global.player.time;
         }
-        const facing = get.next();
-        const vfacing = get.next();
-        if (z) {
-            z.facing = facing;
-            z.vfacing = vfacing;
+
+        if (flags & 2 ** 0) {
+            z.x = get.next();
+            z.render.xAnim.add(z.x, global.smoothingWindow);
         }
-    }
-    if (mask & 0x0010) {
-        const health = get.next() / 65535;
-        const shield = get.next() / 65535;
-        if (z) {
+        if (flags & 2 ** 1) {
+            z.y = get.next();
+            z.render.yAnim.add(z.y, global.smoothingWindow);
+        }
+        if (flags & 2 ** 2) {
+            z.vx = get.next();
+        }
+        if (flags & 2 ** 3) {
+            z.vy = get.next();
+        }
+        if (flags & 2 ** 4) {
+            z.facing = get.next();
+            z.render.faceAnim.add(z.facing);
+        }
+        if (flags & 2 ** 5) {
+            z.vfacing = get.next();
+        }
+        if (flags & 2 ** 6) {
+            z.score = get.next();
+        }
+        if (isNew) {
+            if (flags & 2 ** 7) {
+                z.health = get.next() / 65535;
+                z.render.health = util.AdvancedSmoothBar(z.health, 0.06, 1);
+                z.render.health.set(z.health);
+            }
+            if (flags & 2 ** 8) {
+                z.shield = get.next() / 65535;
+                z.render.shield = util.AdvancedSmoothBar(z.shield, 0.06, 1);
+                z.render.shield.set(z.shield);
+            }
+        } else {
             const hh = z.health;
             const ss = z.shield;
-            z.health = health;
-            z.shield = shield;
-            z.render.health.set(z.health);
-            z.render.shield.set(z.shield);
+            if (flags & 2 ** 7) {
+                z.health = get.next() / 65535;
+                z.render.health.set(z.health);
+            }
+            if (flags & 2 ** 8) {
+                z.shield = get.next() / 65535;
+                z.render.shield.set(z.shield);
+            }
+            // Update stuff
             if (z.health < hh || z.shield < ss) {
                 z.render.status.set("injured");
             } else if (z.render.status.getFade() !== 1) {
+                // If it turns out that we thought it was dead and it wasn't
                 z.render.status.set("normal");
             }
         }
-    }
-    if (mask & 0x0020) {
-        const alpha = get.next() / 255;
-        if (z) {
-            z.alpha = alpha;
+        if (flags & 2 ** 9) {
+            z.alpha = get.next() / 255;
         }
-    }
-    if (mask & 0x0040) {
-        // bit0 twiggle, bit1 invuln, bit2 borderless, bit3 drawFill
-        const flags = get.next();
-        if (z) {
-            z.twiggle = Boolean(flags & 1);
-            z.invuln = (flags & 2) ? (z.invuln || Date.now()) : 0;
-            z.borderless = Boolean(flags & 4);
-            z.drawFill = Boolean(flags & 8);
-            if (flags & 2) {
+        if (flags & 2 ** 10) {
+            z.size = get.next();
+            z.render.size.add(z.size);
+        }
+        if (flags & 2 ** 11) {
+            z.index = get.next();
+            isNewClass = true;
+        }
+        if (flags & 2 ** 12) {
+            const gunsLength = get.next();
+            if (isNewClass || isNew) {
+                z.guns = GunContainer(gunsLength);
+            } // TODO: fix check
+            for (let i = 0; i < gunsLength; i++) {
+                const gunIndex = get.next();
+                const gunFlags = get.next();
+                const gun = {};
+                let currentGun = {};
+                if (!isNewClass && !isNew) {
+                    currentGun = z.guns.getConfig()[gunIndex];
+                }
+                if (gunFlags & 2 ** 0) {
+                    gun.time = get.next();
+                }
+                if (gunFlags & 2 ** 1) {
+                    gun.power = get.next();
+                }
+                if (gunFlags & 2 ** 2) {
+                    gun.color = get.next();
+                }
+                if (gunFlags & 2 ** 3) {
+                    gun.alpha = get.next();
+                }
+                if (gunFlags & 2 ** 4) {
+                    gun.strokeWidth = get.next();
+                }
+                if (gunFlags & 2 ** 5) {
+                    gun.drawFill = get.next();
+                }
+                if (gunFlags & 2 ** 6) {
+                    gun.drawAbove = get.next();
+                }
+                if (gunFlags & 2 ** 7) {
+                    gun.length = get.next();
+                }
+                if (gunFlags & 2 ** 8) {
+                    gun.width = get.next();
+                }
+                if (gunFlags & 2 ** 9) {
+                    gun.aspect = get.next();
+                }
+                if (gunFlags & 2 ** 10) {
+                    gun.angle = get.next();
+                }
+                if (gunFlags & 2 ** 11) {
+                    gun.direction = get.next();
+                }
+                if (gunFlags & 2 ** 12) {
+                    gun.offset = get.next();
+                }
+                if (gunFlags & 2 ** 13) {
+                    gun.layer = get.next();
+                }
+                z.guns.setConfig(gunIndex, gun);
+                if (gun.time > global.player.lastUpdate - global.metrics.rendergap) {
+                    z.guns.fire(gunIndex, gun.power ?? currentGun.power ?? 4);
+                } // Shoot it
+            }
+        }
+        if (flags & 2 ** 13) {
+            const turretsLength = get.next();
+            if (isNewClass || isNew) {
+                z.turrets = [];
+            }
+            for (let i = 0; i < turretsLength; i++) {
+                const turretIndex = get.next();
+                z.turrets[turretIndex] = process(z.turrets[turretIndex], true);
+            }
+        }
+        if (flags & 2 ** 14) {
+            z.twiggle = get.next();
+        }
+        if (flags & 2 ** 15) {
+            z.color = get.next();
+        }
+        if (flags & 2 ** 16) {
+            const invuln = get.next();
+            z.invuln = invuln ? z.invuln || Date.now() : 0;
+
+            if (z.building) {
+                z.render.status.set("building");
+            } else if (invuln) {
                 z.render.status.set("invuln");
-            } else if (z.render.status.getState() === "invuln") {
+            } else if (z.render.status.getState() === "invuln" || z.render.status.getState() === "building") {
                 z.render.status.set("normal");
             }
         }
-    }
-    if (mask & 0x0080) {
-        const color = decodeColor(get.next());
-        if (z) {
-            z.color = color;
+        if (flags & 2 ** 17) {
+            z.layer = get.next();
+        }
+        if (flags & 2 ** 18) {
+            z.name = get.next();
+            z.nameplate = true;
+        }
+        if (flags & 2 ** 19) {
+            z.building = get.next();
+        }
+
+        if (isNew) {
+            z.render.expandsWithDeath = z.drawsHealth;
+            z.render.x = z.x;
+            z.render.y = z.y;
+            z.render.lastx = z.x - global.metrics.rendergap * config.roomSpeed * (1000 / 40) * z.vx;
+            z.render.lasty = z.y - global.metrics.rendergap * config.roomSpeed * (1000 / 40) * z.vy;
+            z.render.lastvx = z.vx;
+            z.render.lastvy = z.vy;
+            z.render.lastf = z.facing;
+            z.render.f = z.facing;
         }
     }
-    if (mask & 0x0100) {
-        const name = get.next();
-        if (z) {
-            z.name = name;
-        }
-    }
-    if (mask & 0x0200) {
-        const score = get.next();
-        if (z) {
-            z.score = score;
-        }
-    }
-    if (mask & 0x0400) {
-        const layer = get.next();
-        if (z) {
-            z.layer = layer;
-        }
-    }
-    if (mask & 0x0800) {
-        const gunnumb = get.next();
-        if (z && gunnumb !== z.guns.length) {
-            z.guns = GunContainer(gunnumb);
-        }
-        for (let i = 0; i < gunnumb; i++) {
-            const gunMask = get.next();
-            const time = gunMask & 0x0001 ? get.next() : 0;
-            const power = gunMask & 0x0002 ? get.next() : 0;
-            const color = gunMask & 0x0004 ? decodeColor(get.next()) : "";
-            const alpha = gunMask & 0x0008 ? get.next() : 1;
-            const strokeWidth = gunMask & 0x0010 ? get.next() : 1;
-            const borderless = gunMask & 0x0020 ? get.next() : false;
-            const drawFill = gunMask & 0x0040 ? get.next() : true;
-            const drawAbove = gunMask & 0x0080 ? get.next() : false;
-            const length = gunMask & 0x0100 ? get.next() : 0;
-            const width = gunMask & 0x0200 ? get.next() : 0;
-            const aspect = gunMask & 0x0400 ? get.next() : 0;
-            const angle = gunMask & 0x0800 ? get.next() : 0;
-            const direction = gunMask & 0x1000 ? get.next() : 0;
-            const offset = gunMask & 0x2000 ? get.next() : 0;
-            const layer = gunMask & 0x4000 ? get.next() : 0;
-            if (z) {
-                z.guns.setConfig(i, {color, alpha, strokeWidth, borderless, drawFill, drawAbove, length, width, aspect, angle, direction, offset, layer});
-                if (time > global.player.lastUpdate - global.metrics.rendergap) {
-                    z.guns.fire(i, power);
-                }
-            }
-        }
-    }
-    if (mask & 0x1000) {
-        const turnumb = get.next();
-        const rebuild = !z || z.turrets.length !== turnumb;
-        if (z && rebuild) {
-            z.turrets = [];
-        }
-        for (let i = 0; i < turnumb; i++) {
-            const tflag = get.next();
-            if (tflag === 1) {
-                const facing = get.next();
-                if (z && !rebuild) {
-                    z.turrets[i].facing = facing;
-                }
-            } else if (tflag === 2) {
-                if (!z) {
-                    process();
-                } else if (rebuild) {
-                    z.turrets.push(process());
-                } else {
-                    z.turrets[i] = process(z.turrets[i]);
-                }
-            }
-        }
-    }
-    if (mask & 0x2000) {
-        const hit = get.next();
-        if (z && hit) {
-            z.render.status.set("injured");
-        }
-    }
-    if (z) {
-        z.render.xAnim.add(z.x);
-        z.render.yAnim.add(z.y);
-        z.render.faceAnim.add(z.facing);
-    }
+
+    // Return our monsterous creation
+    return z;
 };
 // This is what we use to figure out what the hell the server is telling us to look at
 const convert = {
     begin: (data) => get.set(data),
     // Make a data convertor
     data: () => {
-        const output = [];
-        for (let i = 0, len = get.next(); i < len; i++) {
-            output.push(process());
-        }
-        for (let i = 0, len = get.next(); i < len; i++) {
-            const id = get.next();
-            const mask = get.next();
-            const index = global.entities.findIndex((x) => x.id === id);
-            const z = index !== -1 ? global.entities.splice(index, 1)[0] : null;
-            patch(z, mask);
-            if (z) {
-                output.push(z);
-            }
-        }
-        for (let i = 0, len = get.next(); i < len; i++) {
-            const id = get.next();
-            const index = global.entities.findIndex((x) => x.id === id);
-            if (index !== -1) {
-                killEntity(global.entities.splice(index, 1)[0], output);
-            }
-        }
-        for (const e of global.entities) {
-            if (e.render.status.getFade() !== 0) {
-                output.push(e);
-            }
-        }
-        // Save the new entities list
-        global.entities = output;
-        global.entities.sort((a, b) => {
-            let sort = a.layer - b.layer;
-            if (!sort) {
-                sort = b.id - a.id;
-            }
-            if (!sort) {
-                throw new Error("tha fuq is up now");
-            }
-            return sort;
-        });
+
     },
     // Define our gui convertor
     gui: () => {
@@ -1001,7 +888,7 @@ const convert = {
         }
         if (indices.label) {
             gui.type = get.next();
-            gui.color = decodeColor(get.next());
+            gui.color = get.next();
             gui.playerid = get.next();
         }
         if (indices.score) {
@@ -1080,7 +967,7 @@ const convert = {
                 type: data[0],
                 x: (data[1] * global.gameWidth) / 255,
                 y: (data[2] * global.gameHeight) / 255,
-                color: decodeColor(data[3]),
+                color: data[3],
                 size: data[4]
             });
         }
@@ -1093,7 +980,7 @@ const convert = {
                 type: 0,
                 x: (data[0] * global.gameWidth) / 255,
                 y: (data[1] * global.gameHeight) / 255,
-                color: decodeColor(data[2]),
+                color: data[2],
                 size: 0
             });
         }
@@ -1108,9 +995,9 @@ const convert = {
                 score: data[0],
                 index: String(data[1]),
                 name: data[2],
-                color: decodeColor(data[3]),
-                bar: decodeColor(data[4]),
-                nameColor: decodeColor(data[5]),
+                color: data[3],
+                bar: data[4],
+                nameColor: data[5],
                 label: data[6],
                 renderEntity: data[7]
             });
@@ -1187,8 +1074,8 @@ const incoming = async function(message, socket) {
             global.roomSetup = expandRoom(JSON.parse(m[2]), false);
         } break;
         case PACKETS.ROOM_TILE_UPDATE: {
-            const x = m[0]; const
-                y = m[1];
+            const x = m[0];
+            const y = m[1];
             if (global.roomSetup[y] && global.roomSetup[y][x]) {
                 global.roomSetup[y][x].color = m[2];
                 global.roomSetup[y][x].image = m[3];
@@ -1274,11 +1161,10 @@ const incoming = async function(message, socket) {
             global.cached = {};
         } break;
         case PACKETS.MOCKUP: {
-            if (!m[1]) {
-                return;
+            const mockups = JSON.parse(m[0]);
+            for (const mockup of mockups) {
+                global.mockups[mockup.index] = mockup;
             }
-            const raw = JSON.parse(m[1]);
-            global.mockups[m[0]] = Array.isArray(raw) ? decodeMockupVal(raw) : raw;
         } break;
         case PACKETS.UPLINK: { // uplink
             // Pull the camera info
@@ -1574,7 +1460,7 @@ const incoming = async function(message, socket) {
             }
         } break;
         case PACKETS.NAME_COLOR: { // name color
-            global.nameColor = decodeColor(m[0]);
+            global.nameColor = m[0];
         } break;
         case PACKETS.OPERATOR_STATUS: { // operator status change telling
             global.hasOperator = m[0];
@@ -1762,8 +1648,8 @@ global.resetSocket = () => {
     clockDiff = 0;
     serverStart = 0;
     sscore.set(0);
-    gui.points = 0,
-    gui.playerid = -1,
+    gui.points = 0;
+    gui.playerid = -1;
     gui.class = "";
     gui.root = "";
     minimap.map = {};
@@ -1779,8 +1665,8 @@ global.reconnectSocket = () => {
     clockDiff = 0;
     serverStart = 0;
     sscore.set(0);
-    gui.points = 0,
-    gui.playerid = -1,
+    gui.points = 0;
+    gui.playerid = -1;
     gui.class = "";
     gui.root = "";
     gui.upgrades = [];

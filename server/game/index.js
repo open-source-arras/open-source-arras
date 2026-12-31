@@ -1,7 +1,7 @@
 import { gameManager } from "#server/game.js";
 import { choose, chooseBossName, chooseBotName, chooseChance, irandomRange, randomAngle } from "#lib/random.js";
 import { listify, remove, time } from "#utils";
-import { definitionMap, entityMap, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES, viewGrid } from "#globals";
+import { definitionMap, entityMap, getSpawnableArea, getTeamColor, getWeakestTeam, grid, setSyncedTimeout, syncedDelaysLoop, TEAM_ENEMIES } from "#globals";
 import { advancedcollide, firmcollide, firmcollidehard, mazewallcollide, mazewallcustomcollide, mooncollide, simplecollide } from "#misc/collisionFunctions.js";
 import { activation, collide, entities, life, loops, master, physics, selfie } from "#game/debug/logs.js";
 import { Entity } from "#entities/entity.js";
@@ -316,10 +316,6 @@ export class GameHandler {
     }
 
     gameloopEntityTick(instance) {
-        if (instance.sleeping) {
-            return;
-        }
-
         if (instance.contemplationOfMortality() === 1) {
             if (Config.outbreak && !instance.zombified && (instance.isPlayer || instance.isBot)) {
                 instance.zombified = true;
@@ -363,9 +359,6 @@ export class GameHandler {
 
         collide.set();
         for (const other of grid.query(instance.minX, instance.minY, instance.maxX, instance.maxY).values()) {
-            if (other.sleeping) {
-                other.wake();
-            }
             this.collide(instance, other);
         }
 
@@ -392,13 +385,6 @@ export class GameHandler {
         activation.mark();
 
         instance.emit("tick", { body: instance });
-
-        if (Config.entity_sleep &&
-            (instance.type === "wall" || instance.type === "food") &&
-            instance.canSleep()
-        ) {
-            instance.sleeping = true;
-        }
     }
 
     gameloop() {
@@ -421,11 +407,6 @@ export class GameHandler {
         master.mark();
 
         gameManager.room.lastCycle = time();
-        viewGrid.clear();
-        for (const instance of entityMap.values()) {
-            const half = 1.5 * instance.size;
-            viewGrid.insert(instance, instance.x - half, instance.y - half, instance.x + half, instance.y + half);
-        }
 
         if (++this.broadcastTick >= (Config.broadcast_divisor || 1)) {
             this.broadcastTick = 0;

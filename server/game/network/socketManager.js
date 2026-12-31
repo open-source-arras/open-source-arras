@@ -19,8 +19,7 @@ import {
     getRandomTeam,
     TEAM_RED,
     definitionIndexMap,
-    mockupMap,
-    definitionMap,
+    mockupData, definitionMap,
     randomBodyColors
 } from "#globals";
 import { defeatedTeams } from "#gamemodes/scripts/mothership.js";
@@ -38,128 +37,12 @@ import {
 import { Speedcheckloop } from "#debug/speedLoop.js";
 import { Config } from "#config";
 import { Gui } from "#network/gui.js";
-import { Socket, U_COLOR_ID } from "#network/socket.js";
+import { Socket } from "#network/socket.js";
 import { DeltaHandler } from "#game/network/delta.js";
 import { permissions } from "#game/permissions.js";
 const PERMABAN_FILE = "./server/permanentBans.json";
 export const bans = [];
 export let permBans = [];
-const GUN_PHOTO_FIELDS = 15;
-
-function numIndex(index) {
-    return typeof index === "string" && /^\d+$/.test(index) && index.length < 10
-        ? parseInt(index, 10)
-        : index;
-}
-
-function qnum(v, k) {
-    return (Number.isFinite(v) ? Math.round(v * k) : 0);
-}
-
-function qfrac(v) {
-    return qnum(v || 0, 255);
-}
-
-// Key table; must match the client.
-// TODO: If it must match the client, then put it in the shared folder, dumbass!
-const MOCKUP_KEYS = [
-    "index",
-    "name",
-    "x",
-    "y",
-    "color",
-    "strokeWidth",
-    "glow",
-    "radius",
-    "alpha",
-    "recursion",
-    "borderless",
-    "drawFill",
-    "shape",
-    "imageInterpolation",
-    "size",
-    "realSize",
-    "mirrorMasterAngle",
-    "sendAllMockups",
-    "position",
-    "axis",
-    "middle",
-    "rerootUpgradeTree",
-    "className",
-    "upgrades",
-    "tier",
-    "guns",
-    "offset",
-    "direction",
-    "length",
-    "width",
-    "aspect",
-    "angle",
-    "drawAbove",
-    "layer",
-    "turrets",
-    "props",
-    "statnames",
-    "body_damage",
-    "max_health",
-    "bullet_speed",
-    "bullet_health",
-    "bullet_pen",
-    "bullet_damage",
-    "reload",
-    "move_speed",
-    "shield_regen",
-    "shield_cap",
-    "sizeFactor",
-    "isProp",
-    "forceAngle",
-    "visibleOnBlackout",
-    "censor"
-];
-
-const MOCKUP_KEY_ID = new Map(MOCKUP_KEYS.map((k, i) => [k, i]));
-
-function encodeMockupVal(mockup, colorOk) {
-    if (Array.isArray(mockup)) {
-        return ["l", ...mockup.map((x) => encodeMockupVal(x, false))];
-    }
-
-    if (mockup && typeof mockup === "object") {
-        const o = ["o"];
-        for (const k in mockup) {
-            // Drop what JSON.stringify drops.
-            if (
-                typeof mockup[k] === "function" ||
-                typeof mockup[k] === "undefined" ||
-                typeof mockup[k] === "symbol"
-            ) {
-                continue;
-            }
-            const id = MOCKUP_KEY_ID.get(k);
-            o.push(id ?? -1);
-            if (id === undefined) {
-                o.push(k);
-            }
-            o.push(encodeMockupVal(mockup[k], k === "color"));
-        }
-        return o;
-    }
-
-    if (colorOk && typeof mockup === "string") {
-        const id = U_COLOR_ID.get(mockup);
-        if (id !== undefined) {
-            return id;
-        }
-    }
-
-    return typeof mockup === "number" && !Number.isInteger(mockup)
-        ? Math.round(mockup * 1e4) / 1e4
-        : mockup;
-}
-
-export function encodeMockup(o) {
-    return JSON.stringify(encodeMockupVal(o, false));
-}
 
 // Room grids go as run lengths over distinct cell forms.
 function encodeRoom(grid, blackout) {
@@ -189,8 +72,6 @@ function encodeRoom(grid, blackout) {
     }
     return JSON.stringify([cols, forms, runs]);
 }
-
-const BRANCH_DAILY_TANKS = -1;
 
 function takeControl(player, body, target, label, dominated = false) {
     target.controllers = [];
@@ -483,10 +364,12 @@ export class SocketManager {
         switch (packetType) {
             case PACKETS.KEY_VERIFICATION: {
                 if (m.length > 2) {
-                    socket.kick("Ill-sized key request."); return 1;
+                    socket.kick("Ill-sized key request.");
+                    return;
                 }
                 if (socket.status.verified) {
-                    socket.kick("Duplicate player spawn attempt."); return 1;
+                    socket.kick("Duplicate player spawn attempt.");
+                    return;
                 }
                 socket.talk(PACKETS.WELCOME, true);
                 if (m.length === 1) {
@@ -797,7 +680,7 @@ export class SocketManager {
                     return;
                 }
 
-                if (upgrade === 0 && branchId === BRANCH_DAILY_TANKS) {
+                if (upgrade === 0 && branchId === -1) {
                     if (!Config.daily_tank) {
                         socket.kick("Bad daily tank upgrade request (there is no daily tanks set up)");
                         return;
@@ -1045,11 +928,11 @@ export class SocketManager {
             case PACKETS.TANK_TREE: {
                 if (player.body && socket.status.lastTank != player.body.index) {
                     socket.status.lastTank = player.body.index;
-                    this.sendMockup(player.body.index, socket);
+                    this.sendMockups(socket, [player.body.index]);
                     const allRoots = [];
                     const rerootUpgradeTree = [];
                     for (const i of player.body.index.split("-")) {
-                        const mockup = mockupMap.find((o) => o.index === `${i}`);
+                        const mockup = mockupData.find((o) => o.index === `${i}`);
                         if (mockup.rerootUpgradeTree) {
                             allRoots.push(...mockup.rerootUpgradeTree.split("\\/"));
                         }
@@ -1061,7 +944,7 @@ export class SocketManager {
                     }
                     for (const i of rerootUpgradeTree) {
                         const j = definitionMap.get(i).index;
-                        this.sendMockupUpgrades(j, socket);
+                        this.sendMockupUpgrades(socket, j);
                     }
                 }
                 socket.talk(PACKETS.TANK_TREE);
@@ -1632,400 +1515,6 @@ export class SocketManager {
         socket.status.readyToBroadcast = true;
     }
 
-    flatten(data, output = []) {
-        output.length = 0;
-        this.flattenInto(data, output);
-        return output;
-    }
-
-    flattenInto(data, output) {
-        for (const k of ["x", "y", "vx", "vy", "size", "realSize", "facing", "vfacing"]) {
-            if (typeof data[k] === "number") {
-                data[k] = Math.fround(data[k]);
-            }
-        }
-        output.push(data.type); // We will remove the first entry in the persepective method
-        if (data.type & 0x01) {
-            output.push(
-                /*  1 */ data.facing,
-                /*  2 */ data.layer,
-                /*  3 */ numIndex(data.index),
-                /*  4 */ data.color,
-                /*  5 */ data.size,
-                /*  6 */ data.realSize,
-                /*  7 */ data.sizeFactor,
-                /*  8 */ data.angle,
-                /*  9 */ data.direction,
-                /* 10 */ data.offset,
-                /* 11 */ data.mirrorMasterAngle
-            );
-        } else if (data.type & 0x10) {
-            output.push(
-                /*  1 */ data.id,
-                /*  2 */ numIndex(data.index),
-                /*  3 */ data.x,
-                /*  4 */ data.y,
-                /*  5 */ data.vx,
-                /*  6 */ data.vy,
-                /*  7 */ data.size,
-                /*  8 */ data.facing,
-                /*  9 */ data.vfacing,
-                /* 11 */ data.layer,
-                /* 12 */ data.color,
-                /* 14 */ Math.ceil(65535 * data.health),
-                /* 15 */ Math.round(65535 * data.shield),
-                /* 16 */ Math.round(255 * data.alpha),
-                /* 17 */ data.hit
-            );
-        } else {
-            output.push(
-                /*  1 */ data.id,
-                /*  2 */ numIndex(data.index),
-                /*  3 */ data.x,
-                /*  4 */ data.y,
-                /*  5 */ data.vx,
-                /*  6 */ data.vy,
-                /*  7 */ data.size,
-                /*  8 */ data.facing,
-                /*  9 */ data.vfacing,
-                /* 10 */ data.twiggle,
-                /* 11 */ data.layer,
-                /* 12 */ data.color,
-                /* 14 */ data.borderless,
-                /* 15 */ data.drawFill,
-                /* 16 */ data.invuln,
-                /* 17 */ Math.ceil(65535 * data.health),
-                /* 18 */ Math.round(65535 * data.shield),
-                /* 19 */ Math.round(255 * data.alpha),
-                /* 20 */ data.hit
-            );
-            if (data.type & 0x04) {
-                output.push(/* 17 */ data.name, /* 18 */ data.score);
-            }
-        }
-        // Add the gun data to the array
-        output.push(data.guns.length);
-        for (let i = 0; i < data.guns.length; i++) {
-            for (const k in data.guns[i]) {
-                output.push(data.guns[i][k]);
-            }
-        }
-        // For each turret, add their own output
-        output.push(data.turrets.length);
-        for (let i = 0; i < data.turrets.length; i++) {
-            this.flattenInto(data.turrets[i], output);
-        }
-    }
-
-    // Builds the created/changed/removed sections of a UPLINK packet for a view.
-    // `sent` holds the last flattened record sent for each entity id.
-    buildEntityDelta(msg, visible, sent) {
-        const created = this.dCreated || (this.dCreated = []);
-        const changed = this.dChanged || (this.dChanged = []);
-        const removed = this.dRemoved || (this.dRemoved = []);
-        const seen = this.dSeen || (this.dSeen = new Set());
-        created.length = 0;
-        changed.length = 0;
-        removed.length = 0;
-        seen.clear();
-        let changedCount = 0;
-
-        for (let i = 0; i < visible.length; i++) {
-            const data = visible[i];
-            // Top level turrets/props carry no id, always send them in full.
-            if (data[0] & 0x01) {
-                created.push(data);
-                continue;
-            }
-            const id = data[1];
-            seen.add(id);
-            const prev = sent.get(id);
-            if (prev === undefined || prev[0] !== data[0] || prev[2] !== data[2]) {
-                // New entity, or its class changed: send it whole.
-                created.push(data);
-                sent.set(id, data.slice());
-            } else if (this.diffEntity(prev, data, changed)) {
-                changedCount++;
-                sent.set(id, data.slice());
-            }
-        }
-        // Anything we sent before and no longer see is gone from this view.
-        for (const id of sent.keys()) {
-            if (!seen.has(id)) {
-                removed.push(id);
-            }
-        }
-        for (let i = 0; i < removed.length; i++) {
-            sent.delete(removed[i]);
-        }
-
-        msg.push(created.length);
-        for (let i = 0; i < created.length; i++) {
-            const data = created[i];
-            for (let j = 0; j < data.length; j++) {
-                msg.push(data[j]);
-            }
-        }
-        msg.push(changedCount);
-        for (let i = 0; i < changed.length; i++) {
-            msg.push(changed[i]);
-        }
-        msg.push(removed.length);
-        for (let i = 0; i < removed.length; i++) {
-            msg.push(removed[i]);
-        }
-    }
-
-    // Compares two flattened records and appends `id, mask, values` to `out`
-    // when anything tracked changed. Returns whether a record was appended.
-    diffEntity(prev, now, out) {
-        const type = now[0];
-        const limited = (type & 0x10) !== 0;
-        let mask = 0;
-        if (prev[3] !== now[3] || prev[4] !== now[4]) {
-            mask |= 0x0001;
-        }
-        if (prev[5] !== now[5] || prev[6] !== now[6]) {
-            mask |= 0x0002;
-        }
-        if (prev[7] !== now[7]) {
-            mask |= 0x0004;
-        }
-        const stopped = Math.abs(now[5]) + Math.abs(now[6]) <= 1;
-        if (prev[8] !== now[8] || (!stopped && prev[9] !== now[9])) {
-            mask |= 0x0008;
-        }
-        if (limited) {
-            if (prev[12] !== now[12] || prev[13] !== now[13]) {
-                mask |= 0x0010;
-            }
-            if (prev[14] !== now[14]) {
-                mask |= 0x0020;
-            }
-            if (prev[11] !== now[11]) {
-                mask |= 0x0080;
-            }
-            if (prev[10] !== now[10]) {
-                mask |= 0x0400;
-            }
-            if (prev[15] !== now[15]) {
-                mask |= 0x2000;
-            }
-        } else {
-            if (prev[16] !== now[16] || prev[17] !== now[17]) {
-                mask |= 0x0010;
-            }
-            if (prev[18] !== now[18]) {
-                mask |= 0x0020;
-            }
-            if (
-                prev[10] !== now[10] ||
-                prev[13] !== now[13] ||
-                prev[14] !== now[14] ||
-                prev[15] !== now[15]
-            ) {
-                mask |= 0x0040;
-            }
-            if (prev[12] !== now[12]) {
-                mask |= 0x0080;
-            }
-            if (prev[11] !== now[11]) {
-                mask |= 0x0400;
-            }
-            if (prev[19] !== now[19]) {
-                mask |= 0x2000;
-            }
-            if (type & 0x04) {
-                if (prev[20] !== now[20]) {
-                    mask |= 0x0100;
-                }
-                if (prev[21] !== now[21]) {
-                    mask |= 0x0200;
-                }
-            }
-        }
-        // Guns come next. Only send the fields that actually changed per gun.
-        const gunStart = limited ? 16 : type & 0x04 ? 22 : 20;
-        const gunLen = now[gunStart];
-        const countChanged = prev[gunStart] !== gunLen;
-        let anyGunChanged = countChanged;
-        if (!anyGunChanged) {
-            for (let g = 0; g < gunLen; g++) {
-                const off = gunStart + 1 + g * GUN_PHOTO_FIELDS;
-                for (let f = 0; f < GUN_PHOTO_FIELDS; f++) {
-                    if (prev[off + f] !== now[off + f]) {
-                        anyGunChanged = true;
-                        break;
-                    }
-                }
-                if (anyGunChanged) {
-                    break;
-                }
-            }
-        }
-        if (anyGunChanged) {
-            mask |= 0x0800;
-        }
-        // Turret records are inlined into the tail, so the whole tail is the block.
-        const turretStart = gunStart + 1 + gunLen * GUN_PHOTO_FIELDS;
-        const turretsChanged =
-            prev.length !== now.length ||
-            prev[turretStart] !== now[turretStart] ||
-            !this.sameRange(prev, now, turretStart + 1, now.length);
-        if (turretsChanged) {
-            mask |= 0x1000;
-        }
-        if (mask === 0) {
-            return false;
-        }
-
-        out.push(now[1], mask);
-        if (mask & 0x0001) {
-            out.push(now[3], now[4]);
-        }
-        if (mask & 0x0002) {
-            out.push(now[5], now[6]);
-        }
-        if (mask & 0x0004) {
-            out.push(now[7]);
-        }
-        if (mask & 0x0008) {
-            out.push(now[8], now[9]);
-        }
-        if (mask & 0x0010) {
-            out.push(limited ? now[12] : now[16], limited ? now[13] : now[17]);
-        }
-        if (mask & 0x0020) {
-            out.push(limited ? now[14] : now[18]);
-        }
-        if (mask & 0x0040) {
-            out.push(
-                (now[10] ? 1 : 0) |
-                (now[15] ? 2 : 0) |
-                (now[13] ? 4 : 0) |
-                (now[14] ? 8 : 0)
-            );
-        }
-        if (mask & 0x0080) {
-            out.push(limited ? now[11] : now[12]);
-        }
-        if (mask & 0x0100) {
-            out.push(now[20]);
-        }
-        if (mask & 0x0200) {
-            out.push(now[21]);
-        }
-        if (mask & 0x0400) {
-            out.push(limited ? now[10] : now[11]);
-        }
-        if (mask & 0x0800) {
-            out.push(gunLen);
-            for (let g = 0; g < gunLen; g++) {
-                const off = gunStart + 1 + g * GUN_PHOTO_FIELDS;
-                let gunMask = 0;
-                if (countChanged || g >= prev[gunStart]) {
-                    gunMask = (1 << GUN_PHOTO_FIELDS) - 1;
-                } else {
-                    for (let f = 0; f < GUN_PHOTO_FIELDS; f++) {
-                        if (prev[off + f] !== now[off + f]) {
-                            gunMask |= 1 << f;
-                        }
-                    }
-                    if (gunMask & 1) {
-                        gunMask |= 1 << 1;
-                    }
-                }
-                out.push(gunMask);
-                for (let f = 0; f < GUN_PHOTO_FIELDS; f++) {
-                    if (gunMask & (1 << f)) {
-                        out.push(now[off + f]);
-                    }
-                }
-            }
-        }
-        if (mask & 0x1000) {
-            const count = now[turretStart];
-            out.push(count);
-            if (prev[turretStart] !== count) {
-                // Turret layout changed: resend every turret in full.
-                for (let k = 0, q = turretStart + 1; k < count; k++) {
-                    const end = this.recordEnd(now, q);
-                    out.push(2);
-                    for (let j = q; j < end; j++) {
-                        out.push(now[j]);
-                    }
-                    q = end;
-                }
-            } else {
-                // Same layout: skip identical turrets, send only a new facing
-                // for turrets that merely rotated, full records for the rest.
-                const prevTurretStart =
-                    gunStart + 1 + prev[gunStart] * GUN_PHOTO_FIELDS;
-                let p = prevTurretStart + 1;
-                let q = turretStart + 1;
-                for (let k = 0; k < count; k++) {
-                    const pe = this.recordEnd(prev, p);
-                    const qe = this.recordEnd(now, q);
-                    if (qe - q === pe - p && this.spansEqual(prev, p, now, q, qe - q)) {
-                        out.push(0);
-                    } else if (
-                        now[q] & 0x01 &&
-                        qe - q === pe - p &&
-                        prev[p] === now[q] &&
-                        this.spansEqual(prev, p + 2, now, q + 2, qe - q - 2)
-                    ) {
-                        out.push(1, now[q + 1]);
-                    } else {
-                        out.push(2);
-                        for (let j = q; j < qe; j++) {
-                            out.push(now[j]);
-                        }
-                    }
-                    p = pe;
-                    q = qe;
-                }
-            }
-        }
-        if (mask & 0x2000) {
-            out.push(limited ? now[15] : now[19]);
-        }
-        return true;
-    }
-
-    // True when every value in `[from, to)` is identical between the two records.
-    sameRange(a, b, from, to) {
-        for (let i = from; i < to; i++) {
-            if (a[i] !== b[i]) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    // End offset (exclusive) of one flattened record starting at `from`:
-    // type + fields + guns + nested turrets, mirroring flatten().
-    recordEnd(a, from) {
-        let i = from + 1;
-        const type = a[from];
-        i += type & 0x01 ? 11 : type & 0x10 ? 15 : 19 + (type & 0x04 ? 2 : 0);
-        i += 1 + a[i] * GUN_PHOTO_FIELDS;
-        const turrets = a[i++];
-        for (let k = 0; k < turrets; k++) {
-            i = this.recordEnd(a, i);
-        }
-        return i;
-    }
-
-    // True when prev[p..p+len) and now[q..q+len) hold identical values.
-    spansEqual(prev, p, now, q, len) {
-        for (let j = 0; j < len; j++) {
-            if (prev[p + j] !== now[q + j]) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     getInvisEntityAlpha(player, other, canSeeInvisible = false) {
         let alpha;
         if (player.body.id === other.master.id) {
@@ -2035,16 +1524,12 @@ export class SocketManager {
                 alpha = other.alpha ? other.alpha * 0.55 + 0.45 : 0.45;
             } else if (!other.settings.fullyInvisible) {
                 const range = 300;
-                const dist = Math.sqrt(
-                    (player.body.x - other.x) ** 2 + (player.body.y - other.y) ** 2
-                );
+                const dist = Math.sqrt((player.body.x - other.x) ** 2 + (player.body.y - other.y) ** 2);
                 if (dist >= range) {
                     alpha = other.alpha;
                 } else {
                     const rangeAlpha = 1 - dist / range;
-                    alpha = other.alpha
-                        ? other.alpha + rangeAlpha * 0.45
-                        : rangeAlpha * 0.45;
+                    alpha = other.alpha ? other.alpha + rangeAlpha * 0.45 : rangeAlpha * 0.45;
                 }
             } else {
                 alpha = other.alpha;
@@ -2053,7 +1538,9 @@ export class SocketManager {
         return alpha;
     }
 
-    perspective(e, player, data) {
+    /******* NO LONGER IN USE AND WILL BE SOON BE REMOVED! *******/
+
+    /*perspective(e, player, data) {
         if (player.body != null) {
             if (e.alpha < 1 && !e.limited && !player.body.settings.canSeeInvisible) {
                 data[18] = qfrac(this.getInvisEntityAlpha(player, e));
@@ -2112,7 +1599,7 @@ export class SocketManager {
             }
         }
         return data;
-    }
+    }*/
 
     generateMockup(index) {
         const find = definitionIndexMap.get(index);
@@ -2122,58 +1609,65 @@ export class SocketManager {
         return buildMockup(find);
     }
 
-    sendMockup(index, socket) {
-        for (const splittedIndex of index.toString().split("-")) {
-            if (socket.status.mockupData.receivedIndexes.includes(splittedIndex)) {
-                continue;
-            }
+    sendMockups(socket, indexes) {
+        const mockups = [];
+        for (let i = 0; i < indexes.length; i++) {
+            for (const index of indexes[i].toString().split("-")) {
+                const realIndex = parseInt(index);
+                if (
+                    socket.status.mockupData.receivedIndexes.has(index)
+                ) {
+                    continue;
+                }
+                let mockup = mockupData.get(realIndex);
+                if (!mockup) {
+                    mockup = this.generateMockup(realIndex);
+                }
+                mockups.push(mockup);
+                socket.status.mockupData.receivedIndexes.add(index);
 
-            const index = parseInt(splittedIndex);
-            let mockup = mockupMap.get(index);
-            if (!mockup) {
-                mockup = this.generateMockup(index);
-            }
+                if (!mockup) {
+                    continue;
+                }
 
-            socket.talk(PACKETS.MOCKUP, index, encodeMockup(mockup));
-            socket.status.mockupData.receivedMockups.push(mockup);
-            socket.status.mockupData.receivedIndexes.push(splittedIndex);
-            for (const turrets of mockup.turrets) {
-                this.sendMockup(turrets.index, socket);
-            }
+                for (const turret of mockup.turrets) {
+                    indexes.push(turret.index);
+                }
 
-            if (mockup.sendAllMockups) {
-                continue;
-            }
-
-            for (const upgrades of mockup.upgrades) {
-                for (const i of upgrades.index.split("-")) {
-                    this.sendMockupUpgrades(i, socket);
+                if (mockup.sendAllMockups) {
+                    indexes.push(...this.getMockupUpgrades(socket, realIndex).slice(1));
                 }
             }
+        }
+        if (mockups.length !== 0) {
+            socket.talk(PACKETS.MOCKUP, JSON.stringify(mockups));
         }
     }
 
-    sendMockupUpgrades(index, socket) {
-        for (const splittedIndex of index.toString().split("-")) {
-            if (socket.status.mockupData.receivedUpgradePackIndexes.includes(splittedIndex)) {
-                continue;
-            }
+    getMockupUpgrades(socket, index) {
+        const indexes = [index];
+        for (let i = 0; i < indexes.length; i++) {
+            for (const index of indexes[i].toString().split("-")) {
+                if (
+                    socket.status.mockupData.receivedUpgradePackIndexes.has(index)
+                ) {
+                    continue;
+                }
 
-            this.sendMockup(index, socket);
-            const parsedindex = parseInt(splittedIndex);
-            let mockup = mockupMap.values().find((o) => o.index === `${parsedindex}`);
-            if (!mockup) {
-                const e = this.generateMockup(parsedindex);
-                mockup = mockupMap.values().find((o) => o.index === `${e.index}`);
-            }
-            socket.status.mockupData.receivedUpgradePackMockups.push(mockup);
-            socket.status.mockupData.receivedUpgradePackIndexes.push(splittedIndex);
-            for (const { index } of mockup.upgrades) {
-                for (const i of index.toString().split("-")) {
-                    this.sendMockupUpgrades(i, socket);
+                const mockup = mockupData.get(index) || this.generateMockup(index);
+                socket.status.mockupData.receivedUpgradePackIndexes.add(index);
+
+                for (const upgrade of mockup.upgrades) {
+                    indexes.push(upgrade.index);
                 }
             }
         }
+
+        return indexes;
+    }
+
+    sendMockupUpgrades(socket, index) {
+        this.sendMockups(socket, this.getMockupUpgrades(socket, index));
     }
 
     sendToServer(socket, server, destNodeId) {
@@ -2225,9 +1719,7 @@ export class SocketManager {
         log("[INFO]: Client has been welcomed!");
 
         if (Config.load_all_mockups) {
-            for (const mockup of mockupMap.values()) {
-                socket.talk(PACKETS.MOCKUP, mockup.index, encodeMockup(mockup));
-            }
+            socket.talk(PACKETS.MOCKUP, JSON.stringify(Array.from(mockupData.values())));
         }
 
         if (Config.daily_tank && !Array.isArray(Config.daily_tank)) {
@@ -2235,7 +1727,7 @@ export class SocketManager {
             if (tank) {
                 Config.daily_tank_INDEX = tank.index.toString();
                 if (!Config.load_all_mockups) {
-                    this.sendMockup(Config.daily_tank_INDEX, socket);
+                    this.sendMockups(socket, [Config.daily_tank_INDEX]);
                 }
             }
         }

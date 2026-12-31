@@ -372,9 +372,7 @@ export class DeltaHandler {
             const team = seesAllTeams ? minimapAllTeamsUpdate : minimapTeamUpdates;
 
             if (gameManager.gameHandler.active) {
-                for (const e of leaderboardNow) {
-                    this.socketManager.sendMockup(e.data[1], socket);
-                }
+                this.socketManager.sendMockups(socket, getLeaderboard.now.map((e) => e.data[1]));
             }
 
             if (socket.status.needsNewBroadcast) {

@@ -1,6 +1,6 @@
 import { MockupEntity } from "#misc/mockupEntity.js";
 import { rounder } from "#utils";
-import { definitionMap, mockupMap } from "#globals";
+import { definitionMap, mockupData } from "#globals";
 import { getDimensions } from "#misc/mockupDimensions.js";
 
 function getMockup(e, positionInfo) {
@@ -88,7 +88,7 @@ export function buildMockup(className) {
         type.mockup = { position: getDimensions(mockupEntity) };
 
         const mockup = getMockup(mockupEntity, type.mockup.position);
-        mockupMap.set(mockupEntity.index, mockup);
+        mockupData.set(mockupEntity.index, mockup);
         return mockup;
     } catch (error) {
         error("[WARNING]: An error has occured during mockup loading:");

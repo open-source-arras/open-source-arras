@@ -70,7 +70,7 @@ export class Speedcheckloop {
             return;
         }
         this.isRestarting = true;
-        error("FAILURE!");
+        console.error("FAILURE!");
         gameManager.socketManager.broadcast("Server Error! Restarting...");
         setTimeout(() => {
             gameManager.close();

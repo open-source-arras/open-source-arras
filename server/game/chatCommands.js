@@ -3,16 +3,14 @@ import {
     entityMap,
     permissionLevelValue,
     loadAllMockups,
-    mockupMap,
-    clearDefinitions
+    clearDefinitions,
+    mockupData
 } from "#globals";
 import { gameManager } from "#server/game.js";
 import { PACKETS } from "#lib/fasttalk.js";
 import { log, time, warn } from "#utils";
 import { inspect } from "util";
 import { Config } from "#config";
-import { encodeMockup } from "#game/network/socketManager.js";
-
 const prefix = "$";
 
 function formatCommandArguments(argumentSpec) {
@@ -102,7 +100,7 @@ const commands = [
         command: ["auth"],
         hidden: true,
         permissionLevel: 0,
-        run: ({ socket, args, gameManager }) => {
+        run: ({ socket }) => {
             socket.talk(PACKETS.SERVER_MESSAGE, 5_000, "This command is unavailable. -OSA Developer");
         }
     },
@@ -559,7 +557,8 @@ const commands = [
                     // Tell the command sender
                     socket.talk(PACKETS.SERVER_MESSAGE, Config.popup_message_duration, "Successfully reloaded all definitions.");
 
-                    mockupMap.clear();
+
+                    mockupData.clear();
 
                     if (Config.load_all_mockups) {
                         loadAllMockups(false);
@@ -571,12 +570,9 @@ const commands = [
                             socket.status.mockupData = socket.initMockupList();
                             const leaderboard = socket.status.selectedLeaderboard;
                             socket.status.selectedLeaderboard = "stop";
-                            socket.status.entitySent?.clear();
                             socket.talk(PACKETS.RESET_ENTITIES); // Also reset the entities in the client so it can refresh.
                             if (Config.load_all_mockups) {
-                                for (const mockup of mockupMap.values()) {
-                                    socket.talk(PACKETS.MOCKUP, mockup.index, encodeMockup(mockup));
-                                }
+                                socket.talk(PACKETS.MOCKUP, JSON.stringify(Array.from(mockupData.values())));
                             }
                             socket.status.selectedLeaderboard = leaderboard;
                             socket.talk(PACKETS.CLEAR_MOCKUP_CACHE); // Clear cache

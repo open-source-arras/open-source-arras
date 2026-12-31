@@ -47,9 +47,8 @@ function chooseUpgradeFromBranch(remaining, my) {
 }
 
 export const grid = new HashGrid(7);
-export const viewGrid = new HashGrid(10, false);
 export const cannotRespawn = false;
-export const mockupMap = new Map();
+export const mockupData = new Map();
 export const entityMap = new Map();
 export const targetableEntities = new Map();
 export const unspawnableTeam = [];

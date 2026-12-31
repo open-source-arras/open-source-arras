@@ -1,24 +1,453 @@
 import { Config } from "#config";
 import { network } from "#game/debug/logs.js";
-import { viewGrid } from "#globals";
 import { newBanId } from "#lib/banId.js";
 import { PACKETS } from "#lib/fasttalk.js";
 import { gameManager } from "#server/game.js";
 import { Gui } from "#network/gui.js";
 
-const CAMERA_JUMP_THRESHOLD = 250 * 250;
-
 export class Eyes {
     constructor(socket) {
         this.socket = socket;
         this.lastVisibleUpdate = 0;
-        this.lastNearX = socket.camera.x;
-        this.lastNearY = socket.camera.y;
         this.nearby = new Map();
         this.visible = [];
-        this.msg = [];
-        this.sent = socket.status.entitySent || (socket.status.entitySent = new Map());
         gameManager.views.push(this);
+    }
+
+
+    flattenNew(entity, player, photo, id = photo.id) {
+        const output = [id, 0, photo.type];
+        let flags = 0;
+
+        if (photo.type & 0x01) { // Turrets
+            flags = 0b1111111111111;
+            output.push(
+                photo.facing,
+                photo.layer,
+                photo.index,
+                photo.color,
+                photo.size,
+                photo.realSize,
+                photo.sizeFactor,
+                photo.angle,
+                photo.direction,
+                photo.offset,
+                photo.mirrorMasterAngle,
+                photo.guns.length,
+                ...photo.guns.flatMap((gun, i) => [
+                    i,
+                    0b11111111111111,
+                    gun.time,
+                    gun.power,
+                    gun.color,
+                    gun.alpha,
+                    gun.strokeWidth,
+                    gun.drawFill,
+                    gun.drawAbove,
+                    gun.length,
+                    gun.width,
+                    gun.aspect,
+                    gun.angle,
+                    gun.direction,
+                    gun.offset,
+                    gun.layer
+                ]),
+                photo.turrets.length,
+                ...photo.turrets.flatMap((turret, i) => this.flattenNew(entity, player, turret, i))
+            );
+        } else {
+            flags = 0b111111111110111111; // holy magic value
+            output.push(
+                photo.x,
+                photo.y,
+                photo.vx,
+                photo.vy,
+                photo.facing,
+                photo.vfacing
+            );
+            if (photo.type & 0x04) {
+                flags |= 2 ** 6;
+                output.push(photo.score);
+            }
+            output.push(
+                Math.ceil(65535 * photo.health),
+                Math.ceil(65535 * photo.shield),
+                player.body != null &&
+                entity.alpha < 1 ?
+                    Math.round(255 * this.socket.socketManager.getInvisEntityAlpha(player, entity, player.body.settings.canSeeInvisible)) :
+                    Math.ceil(255 * photo.alpha),
+                photo.size,
+                photo.index,
+                photo.guns.length,
+                ...photo.guns.flatMap((gun, i) => [
+                    i,
+                    0b11111111111111,
+                    gun.time,
+                    gun.power,
+                    gun.color,
+                    gun.alpha,
+                    gun.strokeWidth,
+                    gun.drawFill,
+                    gun.drawAbove,
+                    gun.length,
+                    gun.width,
+                    gun.aspect,
+                    gun.angle,
+                    gun.direction,
+                    gun.offset,
+                    gun.layer
+                ]),
+                photo.turrets.length,
+                ...photo.turrets.flatMap((turret, i) => this.flattenNew(entity, player, turret, i)),
+                player.body != null &&
+                player.body.id === entity.master.id &&
+                player.command.autospin ?
+                    true :
+                    Boolean(photo.twiggle),
+                player.body != null &&
+                player.body.team === entity.source.team &&
+                (Config.groups || (Config.mode == "ffa" || Config.mode == "clan" && !Config.tag)) ?
+                    player.teamColor :
+                    photo.color,
+                Boolean(photo.invuln),
+                photo.layer
+            );
+            if (photo.type & 0x04) {
+                flags |= 2 ** 18;
+                output.push(photo.name);
+            }
+            if (photo.buildingMode) {
+                flags |= 2 ** 19;
+                output.push(photo.building);
+            }
+        } // TODO: ignore default values
+        output[1] = flags;
+        return output;
+    }
+
+    flattenDelta(entity, player, currentPhoto, newPhoto, id = newPhoto.id) {
+        if (newPhoto.index !== currentPhoto.index) {
+            return this.flattenNew(entity, player, newPhoto, id);
+        } // We refresh everything so nothing goes wrong
+        const output = [id, 0, newPhoto.type];
+        let flags = 0;
+
+        if (newPhoto.type & 0x01) { // Turrets
+            if (newPhoto.facing !== currentPhoto.facing) {
+                flags |= 2 ** 0;
+                output.push(newPhoto.facing);
+            }
+            if (newPhoto.layer !== currentPhoto.layer) {
+                flags |= 2 ** 1;
+                output.push(newPhoto.layer);
+            }
+            if (newPhoto.index !== currentPhoto.index) {
+                flags |= 2 ** 2;
+                output.push(newPhoto.index);
+            }
+            if (newPhoto.color !== currentPhoto.color) {
+                flags |= 2 ** 3;
+                output.push(newPhoto.color);
+            }
+            if (newPhoto.size !== currentPhoto.size) {
+                flags |= 2 ** 4;
+                output.push(newPhoto.size);
+            }
+            if (newPhoto.realSize !== currentPhoto.realSize) {
+                flags |= 2 ** 5;
+                output.push(newPhoto.realSize);
+            }
+            if (newPhoto.sizeFactor !== currentPhoto.sizeFactor) {
+                flags |= 2 ** 6;
+                output.push(newPhoto.sizeFactor);
+            }
+            if (newPhoto.angle !== currentPhoto.angle) {
+                flags |= 2 ** 7;
+                output.push(newPhoto.angle);
+            }
+            if (newPhoto.direction !== currentPhoto.direction) {
+                flags |= 2 ** 8;
+                output.push(newPhoto.direction);
+            }
+            if (newPhoto.offset !== currentPhoto.offset) {
+                flags |= 2 ** 9;
+                output.push(newPhoto.offset);
+            }
+            if (newPhoto.mirrorMasterAngle !== currentPhoto.mirrorMasterAngle) {
+                flags |= 2 ** 10;
+                output.push(newPhoto.mirrorMasterAngle);
+            }
+            const guns = [];
+            let guntotal = 0;
+            for (let i = 0; i < newPhoto.guns.length; i++) {
+                const currentGun = currentPhoto.guns[i];
+                const newGun = newPhoto.guns[i];
+
+                const gun = [];
+                let gunFlags = 0;
+
+                if (newGun.time !== currentGun.time) {
+                    gunFlags |= 2 ** 0;
+                    gun.push(newGun.time);
+                }
+                if (newGun.power !== currentGun.power) {
+                    gunFlags |= 2 ** 1;
+                    gun.push(newGun.power);
+                }
+                if (newGun.color !== currentGun.color) {
+                    gunFlags |= 2 ** 2;
+                    gun.push(newGun.color);
+                }
+                if (newGun.alpha !== currentGun.alpha) {
+                    gunFlags |= 2 ** 3;
+                    gun.push(newGun.alpha);
+                }
+                if (newGun.strokeWidth !== currentGun.strokeWidth) {
+                    gunFlags |= 2 ** 4;
+                    gun.push(newGun.strokeWidth);
+                }
+                if (newGun.drawFill !== currentGun.drawFill) {
+                    gunFlags |= 2 ** 5;
+                    gun.push(newGun.drawFill);
+                }
+                if (newGun.drawAbove !== currentGun.drawAbove) {
+                    gunFlags |= 2 ** 6;
+                    gun.push(newGun.drawAbove);
+                }
+                if (newGun.length !== currentGun.length) {
+                    gunFlags |= 2 ** 7;
+                    gun.push(newGun.length);
+                }
+                if (newGun.width !== currentGun.width) {
+                    gunFlags |= 2 ** 8;
+                    gun.push(newGun.width);
+                }
+                if (newGun.aspect !== currentGun.aspect) {
+                    gunFlags |= 2 ** 9;
+                    gun.push(newGun.aspect);
+                }
+                if (newGun.angle !== currentGun.angle) {
+                    gunFlags |= 2 ** 10;
+                    gun.push(newGun.angle);
+                }
+                if (newGun.direction !== currentGun.direction) {
+                    gunFlags |= 2 ** 11;
+                    gun.push(newGun.direction);
+                }
+                if (newGun.offset !== currentGun.offset) {
+                    gunFlags |= 2 ** 12;
+                    gun.push(newGun.offset);
+                }
+                if (newGun.layer !== currentGun.layer) {
+                    gunFlags |= 2 ** 13;
+                    gun.push(newGun.layer);
+                }
+                if (gunFlags > 0) {
+                    guns.push(i, gunFlags, ...gun);
+                    guntotal++;
+                }
+            }
+            if (guns.length > 0) {
+                flags |= 2 ** 11;
+                output.push(guntotal, ...guns);
+            }
+
+            const turrets = [];
+            let turretsTotal = 0;
+            for (let i = 0; i < newPhoto.turrets.length; i++) {
+                const turret = this.flattenDelta(entity, player, currentPhoto.turrets[i], newPhoto.turrets[i], i);
+                if (turret.length > 2) {
+                    turrets.push(...turret);
+                    turretsTotal++;
+                }
+            }
+            if (turrets.length > 0) {
+                flags |= 2 ** 12;
+                output.push(turretsTotal, ...turrets);
+            }
+        } else {
+            if (newPhoto.x !== currentPhoto.x) {
+                flags |= 2 ** 0;
+                output.push(newPhoto.x);
+            }
+            if (newPhoto.y !== currentPhoto.y) {
+                flags |= 2 ** 1;
+                output.push(newPhoto.y);
+            }
+            if (newPhoto.vx !== currentPhoto.vx) {
+                flags |= 2 ** 2;
+                output.push(newPhoto.vx);
+            }
+            if (newPhoto.vy !== currentPhoto.vy) {
+                flags |= 2 ** 3;
+                output.push(newPhoto.vy);
+            }
+            if (newPhoto.facing !== currentPhoto.facing) {
+                flags |= 2 ** 4;
+                output.push(newPhoto.facing);
+            }
+            if (newPhoto.vfacing !== currentPhoto.vfacing) {
+                flags |= 2 ** 5;
+                output.push(newPhoto.vfacing);
+            }
+            if (newPhoto.type & 0x04 && newPhoto.score !== currentPhoto.score) {
+                flags |= 2 ** 6;
+                output.push(newPhoto.score);
+            }
+            if (newPhoto.health !== currentPhoto.health) {
+                flags |= 2 ** 7;
+                output.push(Math.ceil(65535 * newPhoto.health));
+            }
+            if (newPhoto.shield !== currentPhoto.shield) {
+                flags |= 2 ** 8;
+                output.push(Math.ceil(65535 * newPhoto.shield));
+            }
+            if (newPhoto.alpha !== currentPhoto.alpha) {
+                flags |= 2 ** 9;
+                output.push(
+                    player.body != null &&
+                    entity.alpha < 1 ?
+                        Math.round(255 * this.socket.socketManager.getInvisEntityAlpha(player, entity, player.body.settings.canSeeInvisible)) :
+                        Math.ceil(255 * newPhoto.alpha)
+                );
+            }
+            if (newPhoto.size !== currentPhoto.size) {
+                flags |= 2 ** 10;
+                output.push(newPhoto.size);
+            }
+            if (newPhoto.index !== currentPhoto.index) {
+                flags |= 2 ** 11;
+                output.push(newPhoto.index);
+            }
+            const guns = [];
+            let guntotal = 0;
+            for (let i = 0; i < newPhoto.guns.length; i++) {
+                const currentGun = currentPhoto.guns[i];
+                const newGun = newPhoto.guns[i];
+
+                const gun = [];
+                let gunFlags = 0;
+
+                if (newGun.time !== currentGun.time) {
+                    gunFlags |= 2 ** 0;
+                    gun.push(newGun.time);
+                }
+                if (newGun.power !== currentGun.power) {
+                    gunFlags |= 2 ** 1;
+                    gun.push(newGun.power);
+                }
+                if (newGun.color !== currentGun.color) {
+                    gunFlags |= 2 ** 2;
+                    gun.push(newGun.color);
+                }
+                if (newGun.alpha !== currentGun.alpha) {
+                    gunFlags |= 2 ** 3;
+                    gun.push(newGun.alpha);
+                }
+                if (newGun.strokeWidth !== currentGun.strokeWidth) {
+                    gunFlags |= 2 ** 4;
+                    gun.push(newGun.strokeWidth);
+                }
+                if (newGun.drawFill !== currentGun.drawFill) {
+                    gunFlags |= 2 ** 5;
+                    gun.push(newGun.drawFill);
+                }
+                if (newGun.drawAbove !== currentGun.drawAbove) {
+                    gunFlags |= 2 ** 6;
+                    gun.push(newGun.drawAbove);
+                }
+                if (newGun.length !== currentGun.length) {
+                    gunFlags |= 2 ** 7;
+                    gun.push(newGun.length);
+                }
+                if (newGun.width !== currentGun.width) {
+                    gunFlags |= 2 ** 8;
+                    gun.push(newGun.width);
+                }
+                if (newGun.aspect !== currentGun.aspect) {
+                    gunFlags |= 2 ** 9;
+                    gun.push(newGun.aspect);
+                }
+                if (newGun.angle !== currentGun.angle) {
+                    gunFlags |= 2 ** 10;
+                    gun.push(newGun.angle);
+                }
+                if (newGun.direction !== currentGun.direction) {
+                    gunFlags |= 2 ** 11;
+                    gun.push(newGun.direction);
+                }
+                if (newGun.offset !== currentGun.offset) {
+                    gunFlags |= 2 ** 12;
+                    gun.push(newGun.offset);
+                }
+                if (newGun.layer !== currentGun.layer) {
+                    gunFlags |= 2 ** 13;
+                    gun.push(newGun.layer);
+                }
+                if (gunFlags > 0) {
+                    guns.push(i, gunFlags, ...gun);
+                    guntotal++;
+                }
+            }
+            if (guns.length > 0) {
+                flags |= 2 ** 12;
+                output.push(guntotal, ...guns);
+            }
+
+            const turrets = [];
+            let turretsTotal = 0;
+            for (let i = 0; i < newPhoto.turrets.length; i++) {
+                const turret = this.flattenDelta(entity, player, currentPhoto.turrets[i], newPhoto.turrets[i], i);
+                if (turret.length > 2) {
+                    turrets.push(...turret);
+                    turretsTotal++;
+                }
+            }
+            if (turrets.length > 0) {
+                flags |= 2 ** 13;
+                output.push(turretsTotal, ...turrets);
+            }
+
+            if (newPhoto.twiggle !== currentPhoto.twiggle) { // TODO: try to put inside GUI code
+                flags |= 2 ** 14;
+                output.push(
+                    player.body != null &&
+                    player.body.id === entity.master.id &&
+                    player.command.autospin ?
+                        true :
+                        newPhoto.twiggle
+                );
+            }
+            if (newPhoto.color !== currentPhoto.color) {
+                flags |= 2 ** 15;
+                output.push(
+                    player.body != null &&
+                    player.body.team === entity.source.team &&
+                    (Config.groups || (Config.mode == "ffa" || Config.mode == "clan" && !Config.tag)) ?
+                        player.teamColor :
+                        newPhoto.color
+                );
+            }
+            if (newPhoto.invuln !== currentPhoto.invuln) {
+                flags |= 2 ** 16;
+                output.push(newPhoto.invuln);
+            }
+            if (newPhoto.layer !== currentPhoto.layer) {
+                flags |= 2 ** 17;
+                output.push(newPhoto.layer);
+            }
+            if (newPhoto.type & 0x04 && newPhoto.name !== currentPhoto.name) {
+                flags |= 2 ** 18;
+                output.push(newPhoto.name);
+            }
+            if (newPhoto.building !== currentPhoto.building) {
+                flags |= 2 ** 19;
+                output.push(newPhoto.building);
+            }
+        }
+
+        output[1] = flags;
+        return output;
     }
 
     getNearby() {
@@ -112,6 +541,60 @@ export class Eyes {
     gazeUpon(updateCam = false) {
         network.set();
         const lastCycle = gameManager.room.lastCycle;
+        this.socket.camera.lastUpdate = lastCycle;
+        this.socket.status.receiving++;
+        const player = this.socket.player;
+        const camera = this.socket.camera;
+        let fovNow = camera.fov;
+        if (player.body != null) {
+            if (player.body.isDead()) {
+                if (player.body.store && player.body.store.dragInterval) {
+                    clearInterval(player.body.store.dragInterval);
+                    delete player.body.store.dragInterval;
+                }
+
+                if (player.body.master.label == "Bacteria") {
+                    // Why not trigger bacteria's abilities :) // (WHY IS THIS A LABEL CHECK)
+                    // TODO: DONT MAKE THIS SPECIFIC TO BACTERIA
+                    this.becomeBulletChildren();
+                } else {
+                    this.die(player);
+                }
+            } else if (player.body.photo) {
+                const x = player.body.cameraOverrideX ?? player.body.photo.x;
+                const y = player.body.cameraOverrideY ?? player.body.photo.y;
+
+                camera.x = x;
+                camera.y = y;
+                camera.vx = player.body.photo.vx;
+                camera.vy = player.body.photo.vy;
+                camera.scoping = player.body.cameraOverrideX !== null;
+                fovNow = player.body.fov;
+                player.viewId = player.body.id;
+            }
+        }
+        if (player.body == null) {
+            fovNow = 2000;
+            camera.scoping = false;
+            if (this.socket.spectateEntity != null) {
+                if (this.socket.spectateEntity) {
+                    camera.x = this.socket.spectateEntity.x;
+                    camera.y = this.socket.spectateEntity.y;
+                }
+            }
+        }
+        if (fovNow > Config.max_fov) {
+            fovNow = Config.max_fov;
+        }
+
+        camera.fov += Math.max((fovNow - camera.fov) / 30, fovNow - camera.fov);
+        if (camera.lastUpdate - this.lastVisibleUpdate > Config.visibleListInterval) {
+            this.lastVisibleUpdate = camera.lastUpdate;
+            console.log("UPDATING");
+            // Reuse the nearby array instead of recreating it
+            this.nearby.clear();
+        }
+        /*const lastCycle = gameManager.room.lastCycle;
         this.socket.camera.lastUpdate = lastCycle;
         this.socket.status.receiving++;
         const player = this.socket.player;
@@ -275,7 +758,7 @@ export class Eyes {
             }
             this.socket.socketManager.buildEntityDelta(this.msg, this.visible, this.sent);
             this.socket.talkArr(this.msg);
-        }
+        }*/
         network.mark();
     }
 }

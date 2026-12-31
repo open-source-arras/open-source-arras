@@ -76,13 +76,6 @@ function runKeyCommandInternal(socket, codes) {
         "pink", "lime", "teal", "lightGrey", "grey", "pureWhite"
     ];
 
-    function refreshEntity(entity) {
-        if (entity.sleeping) {
-            entity.wake();
-        }
-        entity.takeSelfie();
-    }
-
     function startColorSelector(player, socket) {
         const body = player.body;
         if (body.store.colorSelector) {
@@ -127,7 +120,6 @@ function runKeyCommandInternal(socket, codes) {
         wall.define(choice.class);
         wall.walltype = choice.walltype;
         wall.SIZE = wall.coreSize = size;
-        refreshEntity(wall);
     }
 
     function startWallSelector(player, socket) {
@@ -225,7 +217,6 @@ function runKeyCommandInternal(socket, codes) {
                 applied = choice.type;
                 selection.food = { shape: choice.shape, tier: choice.tier, rarity: choice.rarity };
                 target.define(choice.type);
-                refreshEntity(target);
             },
             onRelease: () => delete body.store.wallSelector
         });
@@ -435,9 +426,6 @@ function runKeyCommandInternal(socket, codes) {
                 }
                 e.x = t.x;
                 e.y = t.y;
-                if (e.sleeping) {
-                    e.wake();
-                }
                 e.takeSelfie();
                 e.updateAABB(true);
             }
@@ -487,7 +475,6 @@ function runKeyCommandInternal(socket, codes) {
                             if (!entity.isGhost) {
                                 entity.x = dx + tx;
                                 entity.y = dy + ty;
-                                entity.wake();
                                 entity.takeSelfie();
                                 entity.updateAABB(true);
                             } else {

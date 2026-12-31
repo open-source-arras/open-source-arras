@@ -1,9 +1,8 @@
 import EventEmitter from "events";
 import { combineStats } from "#definitions/facilitators.js";
 import { Gun } from "#entities/gun.js";
-import { bringToLife, chats, definitionIndexMap, defineSplit, definitionMap, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities, entityMap } from "#globals";
+import { bringToLife, chats, defineSplit, ensureIsClass, entitiesToAvoid, Events, handleBatchUpgradeSplit, runFace, runMove, targetableEntities, entityMap } from "#globals";
 import { Vector } from "#entities/vector.js";
-import { buildMockup } from "#misc/mockups.js";
 import { Activation, getRealSizeLazy } from "#entities/subFunctions.js";
 import { Color } from "#misc/color.js";
 import { HealthType } from "#entities/healthType.js";
@@ -18,44 +17,6 @@ import { PACKETS } from "#lib/fasttalk.js";
 import { Config } from "#config";
 
 const forceTwiggle = ["autospin", "turnWithSpeed", "spin", "fastspin", "veryfastspin", "withMotion", "smoothWithMotion", "looseWithMotion"];
-const shapeMockups = new Map();
-const shapeMockupBase = new Map();
-let nextShapeIndex = 10000000;
-function shapeMockupIndex(base, shape, shapeNum) {
-    base = shapeMockupBase.get(parseInt(base)) || base;
-    const key = `${base}|${JSON.stringify(shape)}|${shapeNum || 0}`;
-    if (shapeMockups.has(key)) {
-        return shapeMockups.get(key);
-    }
-    const baseName = definitionIndexMap.get(parseInt(base));
-    if (baseName == null || !definitionMap.has(baseName)) {
-        return null;
-    }
-    const index = nextShapeIndex++;
-    const name = `__shape${index}`;
-    const def = { PARENT: baseName, SHAPE: shape, index };
-    if (shapeNum != null) {
-        def.SHAPE_NUM = shapeNum;
-    }
-    definitionMap.set(name, def);
-    definitionIndexMap.set(index, name);
-    buildMockup(name, gameManager);
-    shapeMockups.set(key, index);
-    shapeMockupBase.set(index, base);
-    return index;
-}
-
-function turretIsInert(turret) {
-    if (turret.guns.size > 0 || turret.controllers.length > 0) {
-        return false;
-    }
-    for (const child of turret.turrets.values()) {
-        if (!turretIsInert(child)) {
-            return false;
-        }
-    }
-    return true;
-}
 
 export class Entity extends EventEmitter {
     static entitiesIdLog = 0;
@@ -83,7 +44,6 @@ export class Entity extends EventEmitter {
             power: 0
         };
         this.isInGrid = false;
-        this.sleeping = false;
         this.removeFromGrid = () => {
             this.isInGrid = false;
         };
@@ -184,28 +144,6 @@ export class Entity extends EventEmitter {
 
     life() {
         bringToLife(this);
-    }
-
-    canSleep() {
-        if (this.bond != null || this.guns.size > 0 || this.controllers.length > 0) {
-            return false;
-        }
-        if (this.settings.diesAtRange || this.settings.diesAtLowSpeed) {
-            return false;
-        }
-        if (this.alpha !== this.alphaRange[1] || this.damageReceived > 0 || this.isDead()) {
-            return false;
-        }
-        for (const turret of this.turrets.values()) {
-            if (!turretIsInert(turret)) {
-                return false;
-            }
-        }
-        return this.collisionArray.length === 0 && this.velocity.length < 0.01 && this.accel.length < 0.01;
-    }
-
-    wake() {
-        this.sleeping = false;
     }
 
     reset(keepPlayerController = true) {
@@ -884,14 +822,6 @@ export class Entity extends EventEmitter {
         if (this.batchUpgrades && emitEvent) {
             handleBatchUpgradeSplit(this);
         } // Batch upgrades
-        if (set.SHAPE != null && set.index == null && emitEvent && overwriteindex && this.index != null) {
-            const parts = String(this.index).split("-");
-            const shapeIndex = shapeMockupIndex(parts[0], set.SHAPE, set.SHAPE_NUM);
-            if (shapeIndex != null) {
-                parts[0] = shapeIndex;
-                this.index = parts.join("-");
-            }
-        }
 
         // Make the entity targetble if they arent a bullet, etc.
         const checkIfTargetAble = ["bullet", "drone", "swarm", "trap", "wall", "unknown"];
@@ -1382,8 +1312,7 @@ export class Entity extends EventEmitter {
 
     takeSelfie() {
         if (this.settings.drawShape) {
-            // Only compute camera data and reset flattenedPhoto when necessary
-            this.flattenedPhoto = null;
+            this.lastPhoto = this.photo;
             this.photo = this.camera();
         } else if (this.photo !== undefined) {
             // Only set to undefined if it wasn't already undefined
@@ -1772,9 +1701,6 @@ export class Entity extends EventEmitter {
     setKillers(_) { } // Dummy
 
     kill() {
-        if (this.sleeping) {
-            this.wake();
-        }
         this.invuln = false;
         this.godmode = false;
         this.health.amount = -100;

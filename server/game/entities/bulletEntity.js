@@ -578,8 +578,13 @@ export class BulletEntity { // Basically an (Entity) but with heavy limitations 
     }
 
     takeSelfie() {
-        this.flattenedPhoto = null;
-        this.photo = (this.settings.drawShape) ? this.camera() : this.photo = undefined;
+        if (this.settings.drawShape) {
+            this.lastPhoto = this.photo;
+            this.photo = this.camera();
+        } else if (this.photo !== undefined) {
+            // Only set to undefined if it wasn't already undefined
+            this.photo = undefined;
+        }
     }
 
     physics() {
