@@ -145,7 +145,7 @@ export const util = {
             return o;
         }
     },
-    Smoothbar: (value, speed, sharpness = 3, lerpValue = .05, syncWithfps = false) => {
+    Smoothbar: (value, speed, lerpValue = .05, syncWithfps = false) => {
         let display = value;
         return {
             expectedValue: () => {
