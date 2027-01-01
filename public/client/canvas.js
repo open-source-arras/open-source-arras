@@ -20,8 +20,9 @@ function parseSkillSave(save) {
 function pointsNeeded(saved) {
     let points = 0;
     for (let i = 0; i < 10; i++) {
-        const stat = gui.skills[9 - i]; const target = Math.min(saved[i], stat.softcap); const
-            missing = (target - stat.amount) & 255;
+        const stat = gui.skills[9 - i];
+        const target = Math.min(saved[i], stat.softcap);
+        const missing = (target - stat.amount) & 255;
         if (missing <= target) {
             points += missing;
         }
@@ -35,7 +36,7 @@ class Canvas {
         this.target = global.target;
         this.socket = global.socket;
         this.directions = [];
-        this.chatListener = function(id, event) { // i changed 14 to 31
+        this.chatListener = function (id, event) { // i changed 14 to 31
             if (!["Enter", "Escape", "Send"].includes(event.code)) {
                 return;
             }
@@ -44,7 +45,9 @@ class Canvas {
             global.showChat = false;
             setTimeout(() => {
                 if (!this.chatBox.loadedProperly) {
-                    this.chatBox.remove(), this.chatInput.remove(), this.chatBox = false;
+                    this.chatBox.remove();
+                    this.chatInput.remove();
+                    this.chatBox = false;
                 }
             }, 50);
             if (!this[id].value) {
@@ -140,19 +143,17 @@ class Canvas {
                 let kb = {};
                 try {
                     kb = JSON.parse(localStorage.getItem("keybinds") || "{}");
-                } catch (_) {
-                    kb = {};
-                }
+                } catch { /* empty */ }
                 kb[el.dataset.key] = [name, event.code];
                 localStorage.setItem("keybinds", JSON.stringify(kb));
             }
             global.ingameRebind = null;
         }, true);
-        window.addEventListener("gamepadconnected", (e) => {
+        window.addEventListener("gamepadconnected", (_) => {
             global.createMessage("Controller detected! Initalizing Gamepad mode...");
             this.runGamepad();
         });
-        window.addEventListener("gamepaddisconnected", (e) => {
+        window.addEventListener("gamepaddisconnected", (_) => {
             global.createMessage("Controller disconnected! Gamepad mode terminated.");
             this.stopGamepad();
         });
@@ -164,7 +165,8 @@ class Canvas {
         this.reverseSpam = this.reverseSpam.filter((t) => now - t < 10_000);
         this.reverseSpam.push(now);
         if (this.reverseSpam.length >= 7) {
-            return global.createMessage("Please slow down!");
+            global.createMessage("Please slow down!");
+            return;
         }
         this.reverseDirection = !this.reverseDirection;
         global.createMessage(`Reverse tank ${this.reverseDirection ? "enabled." : "disabled."}`);
@@ -252,7 +254,6 @@ class Canvas {
             event.preventDefault();
             let pressed = false;
             let attributed = false;
-            const attributeKey = false;
             for (let i = 0; i < global.KEY_ABILITIES.length; i++) {
                 const obj = global.KEY_ABILITIES[i];
                 if (global.specialKeysPressed.length && global.specialKeysPressed[0] === obj) {

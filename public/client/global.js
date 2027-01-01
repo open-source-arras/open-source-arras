@@ -316,7 +316,7 @@ const global = {
     handleOperatorKeyDown: function(key) {
         const prefix = global.operatorKeyboard.prefix;
         if (key.prefix) {
-        // tapping the same prefix twice just cancels it otherwise arm it
+            // tapping the same prefix twice just cancels it otherwise arm it
             global.operatorKeyboard.prefix = prefix === key.prefix ? null : key.prefix;
             return false;
         }
@@ -426,7 +426,7 @@ const global = {
         exit: () => {
             try {
                 global.dailyTankAd.render.pause();
-            } catch { }
+            } catch { /* empty */ }
             global.dailyTankAd.renderUI = false;
             global.dailyTankAd.readyToRender = false;
             global.dailyTankAd.closeable = false;

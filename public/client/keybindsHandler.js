@@ -112,16 +112,13 @@ export const keybinderHandler = {
             }, 400);
         });
         const triggerKey = (e) => {
-            if (!(global.gameStart || e.shiftKey || e.ctrlKey || e.altKey)) {
-                const key = e.code;
-                if (selectedElement) {
-                    if (1 !== e.key.length || 3 === e.location) {
-                        if (!("Backspace" !== e.key && "Delete" !== e.key)) {
-                            setKeybind("", -1);
-                        }
-                    } else {
-                        setKeybind(e.key.toUpperCase(), e.code);
+            if (!(global.gameStart || e.shiftKey || e.ctrlKey || e.altKey) && selectedElement) {
+                if (1 !== e.key.length || 3 === e.location) {
+                    if (!("Backspace" !== e.key && "Delete" !== e.key)) {
+                        setKeybind("", -1);
                     }
+                } else {
+                    setKeybind(e.key.toUpperCase(), e.code);
                 }
             }
         };

@@ -21,7 +21,7 @@ const BODY_SCALE = 1.015;
 const SIDE_BORDER = 0.5;
 const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.className) : m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
 
-(async function(util, global, config, Canvas, color, gameDraw, socketStuff) {
+(async function (util, global, config, Canvas, color, gameDraw, socketStuff) {
     const { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
     // Get the changelog
     fetch("CHANGELOG.md", { cache: "no-cache" }).then((response) => response.text()).then((response) => {
@@ -29,12 +29,12 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         var c = [];
         for (const d of response.split("\n")) {
             0 !== d.length &&
-            ((response = d.charAt(0)),
-            "#" === response
-                ? (b.push(c), (c = [d.slice(1).trim()]))
-                : "-" === response
-                    ? c.push(d.slice(1).trim())
-                    : (c[c.length - 1] += ` ${d.trim()}`));
+                ((response = d.charAt(0)),
+                    "#" === response
+                        ? (b.push(c), (c = [d.slice(1).trim()]))
+                        : "-" === response
+                            ? c.push(d.slice(1).trim())
+                            : (c[c.length - 1] += ` ${d.trim()}`));
         }
         b.push(c);
         for (c = 0; c < b.length;) {
@@ -274,17 +274,17 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     const fade = 2 * Math.min(0.4, 1 - snow.y / snowCanvas.height);
                     0 < fade
                         ? ((b.globalAlpha = fade),
-                        b.beginPath(),
-                        b.arc(snow.x, snow.y, snow.speed, 0, 2 * Math.PI),
-                        b.fill())
+                            b.beginPath(),
+                            b.arc(snow.x, snow.y, snow.speed, 0, 2 * Math.PI),
+                            b.fill())
                         : (snow.vanished = true);
                 }
                 0.001 * snowCanvas.width * snowAmount > Math.random() &&
-                snows.push({
-                    x: snowCanvas.width * (1.5 * Math.random() - 0.5),
-                    y: -50 - 100 * Math.random(),
-                    speed: 2 + Math.random() * Math.random() * 7
-                });
+                    snows.push({
+                        x: snowCanvas.width * (1.5 * Math.random() - 0.5),
+                        y: -50 - 100 * Math.random(),
+                        speed: 2 + Math.random() * Math.random() * 7
+                    });
                 if (global.gameStart) {
                     snowCanvas.remove();
                 } else {
@@ -319,13 +319,13 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             const updateFireworks = () => {
                 if (fireworkCanvas.width !== window.innerWidth || fireworkCanvas.height !== window.innerHeight) {
                     (fireworkCanvas.width = window.innerWidth),
-                    (fireworkCanvas.height = window.innerHeight),
-                    (fireworks = []),
-                    b.clearRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
-                    (b.fillStyle = "rgba(255,255,255,0.01)"),
-                    b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
-                    (b.lineWidth = 2.5),
-                    (b.lineCap = "round");
+                        (fireworkCanvas.height = window.innerHeight),
+                        (fireworks = []),
+                        b.clearRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
+                        (b.fillStyle = "rgba(255,255,255,0.01)"),
+                        b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
+                        (b.lineWidth = 2.5),
+                        (b.lineCap = "round");
                 }
                 b.globalCompositeOperation = "destination-out";
                 b.fillStyle = "rgba(0,0,0,0.15)";
@@ -374,21 +374,21 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     }
                 }
                 3e-5 * fireworkCanvas.width > Math.random() &&
-                ((firework = fireworkCanvas.width * Math.random()),
-                (l = fireworkCanvas.height - 10),
-                (t = 4 * Math.random() - 2),
-                (f = 5 * Math.random() - 15),
-                (h = 30 + 10 * Math.random()),
-                fireworks.push({
-                    color: d(),
-                    x: firework,
-                    y: l,
-                    M: t,
-                    H: f,
-                    time: h,
-                    Oa: true,
-                    vanished: false
-                }));
+                    ((firework = fireworkCanvas.width * Math.random()),
+                        (l = fireworkCanvas.height - 10),
+                        (t = 4 * Math.random() - 2),
+                        (f = 5 * Math.random() - 15),
+                        (h = 30 + 10 * Math.random()),
+                        fireworks.push({
+                            color: d(),
+                            x: firework,
+                            y: l,
+                            M: t,
+                            H: f,
+                            time: h,
+                            Oa: true,
+                            vanished: false
+                        }));
                 if (global.gameStart) {
                     a.remove();
                 } else {
@@ -425,8 +425,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     window.resizeEvent = resizeEvent;
     global.canvas = new Canvas();
     var c = global.canvas.cv;
-    var fullScreenWidth = global.screenWidth; var
-        fullScreenHeight = global.screenHeight;
+    var fullScreenWidth = global.screenWidth;
+    var fullScreenHeight = global.screenHeight;
     var ctx = [
         document.getElementById("gameCanvas-background").getContext("2d"),
         document.getElementById("gameCanvas-gameplay").getContext("2d"),
@@ -472,7 +472,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         let S = display = a;
         const set = (a) => {
             value !== a &&
-            ((S = get()), (value = a), (time = Date.now()));
+                ((S = get()), (value = a), (time = Date.now()));
         };
         const get = () => {
             const a = (Date.now() - time) / 1e3;
@@ -513,7 +513,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         switch (fade) {
             case true:
                 GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
-                (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
+                    (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
                 (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
                 break;
             case false:
@@ -752,7 +752,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                         b = k;
                     }
                 }
-                ;
+                    ;
                 k.addEventListener("click", e[l]);
             }
             return e;
@@ -805,7 +805,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             const g = document.createElement("ul");
             let l;
             for (const n of b.slice(s)) {
-                l = document.createElement("li"), l.innerHTML = n, g.appendChild(l);
+                l = document.createElement("li");
+                l.innerHTML = n, g.appendChild(l);
             }
             l = g.getElementsByTagName("a");
             for (a = 0; a < l.length; a++) {
@@ -815,15 +816,15 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 }
                 let p = u.href.lastIndexOf("#");
                 -1 !== p && (p = u.href.slice(p + 1),
-                "options-menu" === p ? h[a].addEventListener("click", (r) => {
-                    r.preventDefault();
-                    tc();
-                }
-                ) : triggerChangelog[p] && h[a].addEventListener("click", (r) => {
-                    r.preventDefault();
-                    triggerChangelog[p]();
-                }
-                ));
+                    "options-menu" === p ? h[a].addEventListener("click", (r) => {
+                        r.preventDefault();
+                        tc();
+                    }
+                    ) : triggerChangelog[p] && h[a].addEventListener("click", (r) => {
+                        r.preventDefault();
+                        triggerChangelog[p]();
+                    }
+                    ));
             }
             d.appendChild(g);
             a && d.appendChild(document.createElement("hr"));
@@ -1049,7 +1050,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     }
 
     // Useful thing
-    const modulo = function(a, n) {
+    const modulo = function (a, n) {
         return ((a % n) + n) % n;
     };
     function angleDifference(sourceA, targetA) {
@@ -1591,17 +1592,18 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             drawBarStroke(x - width / 2, y, width, color3 ? color3 : color.black, height);
         }
     }
-    let wallRects = []; let
-        wallStrokes = [];
+    let wallRects = [];
+    let wallStrokes = [];
 
     function wallExposed(id, x1, y1, x2, y2, flip) {
-        const dx = x2 - x1; const dy = y2 - y1; const
-            len = Math.hypot(dx, dy);
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
         if (!len) {
             return null;
         }
-        const nx = flip * dy / len; const
-            ny = -flip * dx / len;
+        const nx = flip * dy / len;
+        const ny = -flip * dx / len;
         const vertical = Math.abs(nx) > 0.999;
         if (!vertical && Math.abs(ny) < 0.999) {
             return null;
@@ -1610,8 +1612,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         const start = vertical ? y1 : x1;
         const end = vertical ? y2 : x2;
         const span = end - start;
-        const lo = Math.min(start, end); const
-            hi = Math.max(start, end);
+        const lo = Math.min(start, end);
+        const hi = Math.max(start, end);
         const covered = [];
         for (const r of wallRects) {
             if (r.id === id) {
@@ -1625,8 +1627,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             if (b <= a) {
                 continue;
             }
-            let t0 = (a - start) / span; let
-                t1 = (b - start) / span;
+            let t0 = (a - start) / span;
+            let t1 = (b - start) / span;
             if (t0 > t1) {
                 [t0, t1] = [t1, t0];
             }
@@ -1832,7 +1834,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                                         clientRootDirectory || onlineDirectory ?
                                             `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
                                             missingTextureSrc;
-                                img.onerror = function() {
+                                img.onerror = function () {
                                     this.src = missingTextureSrc;
                                 };
                             }
@@ -2126,8 +2128,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 n++;
             };
             if (sides instanceof Array) {
-                const cosA = Math.cos(angle); const
-                    sinA = Math.sin(angle);
+                const cosA = Math.cos(angle);
+                const sinA = Math.sin(angle);
                 for (const [px, py] of sides) {
                     push(px * cosA - py * sinA, py * cosA + px * sinA);
                 }
@@ -2171,8 +2173,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             if (n < 3) {
                 return;
             }
-            let area = 0; let
-                visible = false;
+            let area = 0;
+            let visible = false;
             for (let i = 0; i < n; i++) {
                 outlineSX[i] = px + scale * (outlineX[i] - px);
                 outlineSY[i] = py + scale * (outlineY[i] - py);
@@ -2183,8 +2185,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             const flip = area > 0 ? 1 : -1;
             for (let i = 0; i < n; i++) {
                 const j = i + 1 === n ? 0 : i + 1;
-                const ex = outlineX[j] - outlineX[i]; const
-                    ey = outlineY[j] - outlineY[i];
+                const ex = outlineX[j] - outlineX[i];
+                const ey = outlineY[j] - outlineY[i];
                 const facing = flip * ey * (px - outlineX[i]) - flip * ex * (py - outlineY[i]) > 0;
                 outlineVis[i] = facing ? 1 : 0;
                 if (facing) {
@@ -2229,8 +2231,10 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                         continue;
                     }
                     const j = i + 1 === n ? 0 : i + 1;
-                    const x1 = outlineX[i]; const y1 = outlineY[i]; const x2 = outlineX[j]; const
-                        y2 = outlineY[j];
+                    const x1 = outlineX[i];
+                    const y1 = outlineY[i];
+                    const x2 = outlineX[j];
+                    const y2 = outlineY[j];
                     const ranges = wallId === null ? null : wallExposed(wallId, x1, y1, x2, y2, flip);
                     if (!ranges) {
                         path.moveTo(x1, y1);
@@ -2240,8 +2244,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                         }
                         continue;
                     }
-                    const dx = x2 - x1; const
-                        dy = y2 - y1;
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
                     for (const [a, b] of ranges) {
                         path.moveTo(x1 + dx * a, y1 + dy * a);
                         path.lineTo(x1 + dx * b, y1 + dy * b);
@@ -2257,8 +2261,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 }
                 const smooth = !sides;
                 for (let i = 0; i < n; i++) {
-                    const curr = outlineVis[i]; const
-                        prev = outlineVis[i === 0 ? n - 1 : i - 1];
+                    const curr = outlineVis[i];
+                    const prev = outlineVis[i === 0 ? n - 1 : i - 1];
                     if (!curr && !prev) {
                         continue;
                     }
@@ -2284,8 +2288,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         };
         // Draw gun function, (AKA: drawTrapezoid)
         const drawGun = (context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, sideContext = null, projection = null) => {
-            let h = [];
-            h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
+            const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
             fill = fill && !config.graphical.wireframes;
 
             // Construct a trapezoid at angle 0
@@ -2389,8 +2392,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             source.guns.update();
 
             // --- Fancy canvas with reduced state setup ---
-            let xx = x; let
-                yy = y;
+            let xx = x;
+            let yy = y;
             // --- 3D mode ---
             const sizeRatio = (drawSize / m.size) * m.realSize;
             const isPlayer = instance.id === gui.playerid;
@@ -3007,10 +3010,10 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 instance.render.faceAnim.get(tick, 1 !== rst);
 
             instance.id === gui.playerid &&
-            !global.autoSpin &&
-            !global.syncingWithTank &&
-            !instance.twiggle &&
-            !global.died ?
+                !global.autoSpin &&
+                !global.syncingWithTank &&
+                !instance.twiggle &&
+                !global.died ?
                 instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank) : 0;
 
             let x = ratio * instance.render.x - px;
@@ -3259,7 +3262,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 searchResults = [];
                 filteredTiles = null;
                 searchCache.clear();
-            } catch { }
+            } catch { /* empty */ }
         }
 
         if (!tankTree) {
@@ -3564,7 +3567,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 // Draw the text
                 msg.textobjs = [];
                 msg.textJSON.forEach((txt) => {
-                    msg.textobjs[msg.textobjs.length] = function() { }; // For some reason this fixes the text's location i guess.
+                    msg.textobjs[msg.textobjs.length] = function () { }; // For some reason this fixes the text's location i guess.
                     drawText(txt, x - len / 2 + 2, y + 16 + 17.5 * (msg.textobjs.length - 1), height - 4.3, color.guiwhite, "left", false, 1, 5.5);
                 });
                 y += 23 * K + 17.5 * (3 - 2 * K) * (msg.textJSON.length - 1) * K * K;
@@ -3770,7 +3773,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         let namedata;
         try {
             namedata = gui.getStatNames(global.mockups[parseInt(gui.type.split("-")[0])].statnames);
-        } catch (e) {
+        } catch (_) {
             namedata = gui.getStatNames(global.missingno[0].statnames);
         }
         const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
@@ -3877,7 +3880,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         let namedata;
         try {
             namedata = gui.getStatNames(global.mockups[parseInt(gui.type.split("-")[0])].statnames);
-        } catch (e) {
+        } catch (_) {
             namedata = gui.getStatNames(global.missingno[0].statnames);
         }
         const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
@@ -3999,7 +4002,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             }
             drawBar(x + scorewidth - scorelength, x + width - scorewidth - scorelength, y + height / 2, height - extraHeight + config.graphical.barChunk, color.black);
             drawBar(x + scorewidth - scorelength, x + width - scorewidth - scorelength, y + height / 2, height - extraHeight, color.grey);
-            drawBar(x + scorewidth - scorelength, x - scorelength + width * ((scorewidth / width) + ((width - scorewidth * 2) / width) * (1 ? Math.min(1, gui.__s.getKills()[0] / 1) : 1)), y + height / 2, height - extraHeight - 0.5, (gui.__s.getScore() / gui.__s.getKills()[0] <= 40000) ? color.teal : color.purple);
+            drawBar(x + scorewidth - scorelength, x - scorelength + width * ((scorewidth / width) + ((width - scorewidth * 2) / width) * Math.min(1, gui.__s.getKills()[0] / 1)), y + height / 2, height - extraHeight - 0.5, (gui.__s.getScore() / gui.__s.getKills()[0] <= 40000) ? color.teal : color.purple);
             extraHeight = config.graphical.oldUIStyle ? 5 : 6;
             drawText(`Kills: ${util.formatKills(...gui.__s.getKills())}`, x + width / 2 - scorelength, y + height / 2 + extraHeight, config.graphical.oldUIStyle ? 12 : 13, color.guiwhite, "center");
             extraHeight = config.graphical.oldUIStyle ? 5 : 3;
@@ -4728,8 +4731,9 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         };
 
         const makeButtons = (buttons, startX, startY, baseSize, clickableRatio, spacing) => {
-            let x = startX; let y = startY; let
-                index = 0;
+            let x = startX;
+            let y = startY;
+            let index = 0;
 
             for (let row = 0; row < buttons.length; row++) {
                 for (let col = 0; col < buttons[row].length; col++) {
@@ -4923,7 +4927,10 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             global.canvas.chatInput.style.left = `${(x - boxLengthHalf - 0.35 * g / 2) / global.screenWidth * 100}%`;
             global.canvas.chatInput.style.top = `${(y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth}px`;
             if (global.canvas.chatBox && global.showChatGlide < 0.005 && !global.showChat) {
-                chatInput.force(0), global.canvas.chatInput.remove(), global.canvas.chatBox.remove(), global.canvas.chatBox = false;
+                chatInput.force(0);
+                global.canvas.chatInput.remove();
+                global.canvas.chatBox.remove();
+                global.canvas.chatBox = false;
             }
         }
     }
@@ -5115,7 +5122,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     : global.gamepadMode ?
                         "(Press RT or R2 button to respawn)"
                         : "",
-            x, y + 189, 16, color.guiwhite, "center");
+                x, y + 189, 16, color.guiwhite, "center");
         }
         if (!global.disconnected && !global.cannotRespawn) {
             if (!global.mobile && !global.gamepadMode) {
@@ -5196,7 +5203,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             global.player.renderx = global.player.renderx * n + playerx * (1 - n);
             global.player.rendery = global.player.rendery * n + playery * (1 - n);
         } else if (!config.graphical.interpolation) {
-            global.player.renderx = motion.predict(global.player.lastx, global.player.cx.x, global.player.lastvx, global.player.vx),
+            global.player.renderx = motion.predict(global.player.lastx, global.player.cx.x, global.player.lastvx, global.player.vx);
             global.player.rendery = motion.predict(global.player.lasty, global.player.cy.y, global.player.lastvy, global.player.vy);
         } else {
             global.player.renderx = playerx;
@@ -6251,7 +6258,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         author.placeholder = "Author";
         const code = mk("input", OV_INPUT, "ovCode");
         code.type = "text";
-        code.spellcheck = false; code.autocomplete = "off";
+        code.spellcheck = false;
+        code.autocomplete = "off";
         const remove = mk("button", OV_BTN, "ovRemove");
         remove.type = "button";
         remove.textContent = "Remove";
@@ -7269,7 +7277,7 @@ Copy paste-able text for bug reports:`, JSON.stringify(renderedError));
     const animationFrame =
         (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&
             window.requestAnimationFrame) ||
-            ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
+        ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
     function isUncappedFrameRateEnabled() {
         const cb = global.optionsCheckboxes?.find((cb) => cb.id === "optUncappedFrameRate");
         if (cb) {
