@@ -411,7 +411,7 @@ function snowAndFireworkEffects() {
                 });
             }
             if (global.gameStart) {
-                a.remove();
+                fireworkCanvas.remove();
             } else {
                 requestAnimationFrame(updateFireworks);
             }
@@ -501,7 +501,7 @@ function AdvancedSmoothBar(a, b, d = 3) {
         set: (a) => set(a),
         get: () => get(),
         force: (val) => {
-            display = value = val;
+            value = val;
         }
     };
 }
@@ -531,14 +531,10 @@ function handleScreenDistance(alpha, instance, fade = true) {
     const indexes = instance.index.split("-");
     const m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
     if (fade) {
-        GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
-            (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
-        (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
+        alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size);
+        alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size);
     } else {
-        let size = instance.size;
-        size *= m.position.axis;
-        const realSize = size.toFixed(0);
-        alpha *= GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, parseInt(realSize));
+        alpha *= GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, Math.round(instance.size * m.position.axis));
     }
     return alpha;
 }
@@ -1440,15 +1436,12 @@ function drawText(rawText, x, y, size, defaultFillStyle, align = "left", center 
 }
 
 // Gui drawing functions
-function scaleScreenRatio(by, unset) {
+function scaleScreenRatio(by) {
     global.screenWidth /= by;
     global.screenHeight /= by;
     ctx[0].scale(by, by);
     ctx[1].scale(by, by);
     ctx[2].scale(by, by);
-    if (!unset) {
-        ratio *= by;
-    }
 }
 
 function drawGuiRect(x, y, length, height, stroke = false) {
@@ -2894,16 +2887,8 @@ function drawFloor(px, py, ratio, tick) {
                 const bottom = ratio * f * gameHeight / H - py + global.screenHeight / 2 - ratio * gameHeight / 2;
                 const left = ratio * (h + 1) * gameWidth / W - px + global.screenWidth / 2 - ratio * gameWidth / 2;
                 const right = ratio * (f + 1) * gameHeight / H - py + global.screenHeight / 2 - ratio * gameHeight / 2;
-                if (tile.image) { // if a tile is a image, then get the image and render it.
+                if (tile.renderImage) {
                     ctx[0].globalAlpha = 1;
-                    if (!tile.renderImage) {
-                        tile.renderImage = new Image();
-                        tile.renderImage.src = `img/${tile.image}`;
-                        tile.renderImage.onerror = () => {
-                            console.warn(`Failed to get ${tile.image}, using fallback texture.`);
-                            tile.renderImage.src = missingTextureSrc;
-                        };
-                    }
                     ctx[0].drawImage(tile.renderImage, top, bottom, left - top, right - bottom);
                 }
 
@@ -2912,7 +2897,6 @@ function drawFloor(px, py, ratio, tick) {
                     tile.color = "border";
                 }
                 const tileColor = gameDraw.getColor(tile.color, true);
-                // If not default tile color, draw that tile!
                 if (tileColor !== color.white) {
                     ctx[0].fillStyle = tileColor;
                     ctx[0].fillRect(top, bottom, left - top, right - bottom);
@@ -3022,12 +3006,14 @@ function drawEntities(px, py, ratio, tick) {
             motion.predictFacing(instance.render.lastf, instance.facing) :
             instance.render.faceAnim.get(tick, 1 !== rst);
 
-        instance.id === gui.playerid &&
+        if (instance.id === gui.playerid &&
             !global.autoSpin &&
             !global.syncingWithTank &&
             !instance.twiggle &&
-            !global.died ?
-            instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank) : 0;
+            !global.died
+        ) {
+            instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank);
+        }
 
         let x = ratio * instance.render.x - px;
         let y = ratio * instance.render.y - py;
@@ -3067,70 +3053,73 @@ function drawEntities(px, py, ratio, tick) {
         drawChatMessages(x, false, py, instance, ratio, gui.visibleEntities ? 1 : alpha, instance.size, px, py);
         drawChatInput(x, y, instance, ratio, instance.size);
     }
-    if (global.advanced.blackout.active) {
-        const entity = global.entities.find((u) => u.id === gui.playerid);
-        if (entity) {
-            ctx[1].beginPath();
-            const x = global.screenWidth / 2 - px + ratio * 0;
-            const y = global.screenHeight / 2 - py + ratio * 0;
-            const kt = ratio * global.gameWidth;
-            const ky = ratio * global.gameHeight;
-            const G = global.roomSetup[0].length;
-            const L = global.roomSetup.length;
+    if (!global.advanced.blackout.active) {
+        return;
+    }
 
-            for (let S = 0; S < L; S++) {
-                for (let ea = 0; ea < G; ea++) {
-                    const Pc = x + ((ea + 0.5) / G) * kt - kt / 2;
-                    const Qc = y + ((S + 0.5) / L) * ky - ky / 2;
-                    const tile = global.roomSetup[S][ea];
+    const entity = global.entities.find((u) => u.id === gui.playerid);
+    if (!entity) {
+        ctx[1].globalAlpha = 1;
+        ctx[1].fillStyle = global.advanced.blackout.color;
+        ctx[1].fillRect(0, 0, global.screenWidth, global.screenHeight);
+        return;
+    }
 
-                    if (tile.visibleOnBlackout) {
-                        ctx[1].moveTo(Pc + ((0.5) / G) * kt, Qc);
-                        ctx[1].arc(Pc, Qc, ((0.5) / G) * kt, 0, 2 * Math.PI);
-                    }
-                }
+    ctx[1].beginPath();
+    const x = global.screenWidth / 2 - px + ratio * 0;
+    const y = global.screenHeight / 2 - py + ratio * 0;
+    const kt = ratio * global.gameWidth;
+    const ky = ratio * global.gameHeight;
+    const G = global.roomSetup[0].length;
+    const L = global.roomSetup.length;
+
+    for (let S = 0; S < L; S++) {
+        for (let ea = 0; ea < G; ea++) {
+            const Pc = x + ((ea + 0.5) / G) * kt - kt / 2;
+            const Qc = y + ((S + 0.5) / L) * ky - ky / 2;
+            const tile = global.roomSetup[S][ea];
+
+            if (tile.visibleOnBlackout) {
+                ctx[1].moveTo(Pc + ((0.5) / G) * kt, Qc);
+                ctx[1].arc(Pc, Qc, ((0.5) / G) * kt, 0, 2 * Math.PI);
             }
-            for (const entity of global.entities) {
-                let x = ratio * entity.render.x - px;
-                let y = ratio * entity.render.y - py;
-                const indexes = entity.index.split("-");
-                const m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
-
-                x += global.screenWidth / 2;
-                y += global.screenHeight / 2;
-                if (entity.id === gui.playerid || (m.visibleOnBlackout && entity.alpha < 0.1)) {
-                    ctx[1].moveTo(x, y);
-                    ctx[1].arc(x, y, entity.size * ratio * 4, 0, 2 * Math.PI);
-                }
-                if (entity.id === gui.playerid) {
-                    if (!global.died) {
-                        ctx[1].moveTo(x, y);
-                        const na = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank);
-                        ctx[1].arc(x, y, entity.size * ratio * 24, na - 0.3, na + 0.3);
-                    }
-                    for (const gun of m.guns) {
-                        const facing = entity.render.f;
-                        const tx = x + gun.offset * Math.cos(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.cos(gun.angle + facing);
-                        const ty = y + gun.offset * Math.sin(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.sin(gun.angle + facing);
-                        ctx[1].moveTo(tx, ty);
-                        const Ia = facing + gun.angle;
-                        ctx[1].arc(tx, ty, entity.size * ratio * gun.length * 6, Ia - 0.3, Ia + 0.3);
-                    }
-                }
-            }
-            ctx[1].globalAlpha = 1;
-            ctx[1].fillStyle = global.advanced.blackout.color;
-            ctx[1].globalCompositeOperation = "destination-in";
-            ctx[1].fill();
-            ctx[1].globalCompositeOperation = "destination-over";
-            ctx[1].fillRect(0, 0, global.screenWidth, global.screenHeight);
-            ctx[1].globalCompositeOperation = "source-over";
-        } else {
-            ctx[1].globalAlpha = 1;
-            ctx[1].fillStyle = global.advanced.blackout.color;
-            ctx[1].fillRect(0, 0, global.screenWidth, global.screenHeight);
         }
     }
+    for (const entity of global.entities) {
+        let x = ratio * entity.render.x - px;
+        let y = ratio * entity.render.y - py;
+        const indexes = entity.index.split("-");
+        const m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
+
+        x += global.screenWidth / 2;
+        y += global.screenHeight / 2;
+        if (entity.id === gui.playerid || (m.visibleOnBlackout && entity.alpha < 0.1)) {
+            ctx[1].moveTo(x, y);
+            ctx[1].arc(x, y, entity.size * ratio * 4, 0, 2 * Math.PI);
+        }
+        if (entity.id === gui.playerid) {
+            if (!global.died) {
+                ctx[1].moveTo(x, y);
+                const na = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank);
+                ctx[1].arc(x, y, entity.size * ratio * 24, na - 0.3, na + 0.3);
+            }
+            for (const gun of m.guns) {
+                const facing = entity.render.f;
+                const tx = x + gun.offset * Math.cos(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.cos(gun.angle + facing);
+                const ty = y + gun.offset * Math.sin(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.sin(gun.angle + facing);
+                ctx[1].moveTo(tx, ty);
+                const Ia = facing + gun.angle;
+                ctx[1].arc(tx, ty, entity.size * ratio * gun.length * 6, Ia - 0.3, Ia + 0.3);
+            }
+        }
+    }
+    ctx[1].globalAlpha = 1;
+    ctx[1].fillStyle = global.advanced.blackout.color;
+    ctx[1].globalCompositeOperation = "destination-in";
+    ctx[1].fill();
+    ctx[1].globalCompositeOperation = "destination-over";
+    ctx[1].fillRect(0, 0, global.screenWidth, global.screenHeight);
+    ctx[1].globalCompositeOperation = "source-over";
 }
 
 global.scrollX = global.scrollY = global.fixedScrollX = global.fixedScrollY = -1;
@@ -3152,7 +3141,6 @@ let filteredTiles = null;
 const searchCache = new Map(); // Cache search results
 
 // Optimize rendering with culling
-const SHOW_NAMES_ZOOM_THRESHOLD = 1.5;
 const CULL_MARGIN = 200;
 
 const tankNameCache = new Map();
@@ -4279,7 +4267,6 @@ function drawMinimapAndDebug(spacing, alcoveSize, GRAPHDATA, overview = false) {
     const xloc = global.player.renderx / 30;
     const yloc = global.player.rendery / 30;
     const watermarkText = "Open Source Arras";
-    const versionLength = (measureText(global.version ?? "Unknown", 32)) / 2;
     const length = Math.max(measureText(watermarkText, 32)) / 16;
     const watermarkTextPos1 = Math.round(x + len / 2) + 0.5;
     const watermarkColor = gameDraw.getColor({ gradient: true, asset: [{ color: `${color.blue}` }, { color: `${color.green}` }] }, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
@@ -5096,8 +5083,7 @@ function gameDrawDead() {
     const timestamp = Math.floor(global.deathTimestamp || Date.now());
 
     clearScreen(color.black, 0.1 + 0.15 * global.lerp(0, 0.5, glide), ctx[2]);
-    const ratio = util.getScreenRatio();
-    scaleScreenRatio(ratio, true);
+    scaleScreenRatio(util.getScreenRatio());
     drawEntity(baseColor, (xx - 191 - len / 2 + 0.5) | 0, (yy - -26 + 0.5) | 0, picture, 1.5, 1, (0.5 * scale) / picture.realSize, 1, -Math.PI / 4, true, ctx[2], false, picture.render, false, true);
     drawText(`Level ${gui.__s.getLevel()}`, x - 270, y + 100, 12, color.guiwhite, "center");
     drawText(picture.name, x - 270, y + 125, 18, color.guiwhite, "center");
@@ -5150,7 +5136,7 @@ function gameDrawDead() {
     }
     ctx[2].globalAlpha = global.lerp(3, 3.25, glide);
     if (global.cannotRespawn || global.mobile || global.gamepadMode) {
-        drawText(global.cannotRespawn ?
+        const message = global.cannotRespawn ?
             global.respawnTimeout ?
                 `(you may respawn in ${global.respawnTimeout} second` + `${global.respawnTimeout <= 1 ? "" : "s"}` + ")"
                 : "(you cannot respawn)"
@@ -5158,21 +5144,63 @@ function gameDrawDead() {
                 "(tap to respawn)"
                 : global.gamepadMode ?
                     "(Press RT or R2 button to respawn)"
-                    : "",
-            x, y + 189, 16, color.guiwhite, "center");
+                    : "";
+        drawText(message, x, y + 189, 16, color.guiwhite, "center");
     }
     if (!global.disconnected && !global.cannotRespawn) {
         if (!global.mobile && !global.gamepadMode) {
-            drawButton(x - 75, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Back", 14, false, false, false, true, "exitGame", global.canvas.height / global.screenHeight / global.ratio, {
-                index: 0
-            });
-            drawButton(x + 75, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Respawn", 14, false, false, false, true, "deathRespawn", global.canvas.height / global.screenHeight / global.ratio, {
-                index: 0
-            });
+            drawButton(
+                x - 75,
+                y + 198,
+                120,
+                30,
+                global.lerp(3, 3.25, glide),
+                "rect",
+                "Back",
+                14,
+                false,
+                false,
+                false,
+                true,
+                "exitGame",
+                global.canvas.height / global.screenHeight / global.ratio,
+                { index: 0 }
+            );
+            drawButton(
+                x + 75,
+                y + 198,
+                120,
+                30,
+                global.lerp(3, 3.25, glide),
+                "rect",
+                "Respawn",
+                14,
+                false,
+                false,
+                false,
+                true,
+                "deathRespawn",
+                global.canvas.height / global.screenHeight / global.ratio,
+                { index: 0 }
+            );
         } else {
-            drawButton(x, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Back", 18, false, false, false, true, "exitGame", global.canvas.height / global.screenHeight / global.ratio, {
-                index: 0
-            });
+            drawButton(
+                x,
+                y + 198,
+                120,
+                30,
+                global.lerp(3, 3.25, glide),
+                "rect",
+                "Back",
+                18,
+                false,
+                false,
+                false,
+                true,
+                "exitGame",
+                global.canvas.height / global.screenHeight / global.ratio,
+                { index: 0 }
+            );
         }
     }
 }
@@ -5255,7 +5283,7 @@ function drawGameplay(tick, ratio) {
 }
 
 function drawGUI(tick, scaleRatio) {
-    scaleScreenRatio(scaleRatio, true);
+    scaleScreenRatio(scaleRatio);
     const ratio = util.getScreenRatio();
     //draw hud
     const spacing = 20;
@@ -5689,6 +5717,8 @@ function getValue(item) {
         }
         return gameDraw.color && gameDraw.color[item.id] !== undefined ? gameDraw.color[item.id] : colors.normal[item.id];
     }
+    console.warn("[getValue] Invalid Type:", item.type);
+    return null;
 }
 
 function setValue(item, value) {
@@ -5713,7 +5743,8 @@ function setValue(item, value) {
         setOptChecked(item.key, Boolean(value));
     } else if (item.type === "slider") {
         if (item.id === "blend") {
-            return global.ingameThemeSetBlend(value);
+            global.ingameThemeSetBlend(value);
+            return;
         }
         value = Math.max(item.min, Math.min(item.max, Number(value) || 0));
         setOptValue("strokeThickness", value);
@@ -7236,7 +7267,7 @@ function runSecondary() {
 
 function drawConnectingScreen() {
     const ratio = util.getScreenRatio();
-    scaleScreenRatio(ratio, true);
+    scaleScreenRatio(ratio);
     clearScreen(color.white, 1, ctx[2]);
     drawText("Connecting...", global.screenWidth / 2, global.screenHeight / 2, 30, color.guiwhite, "center");
     drawText(global.message, global.screenWidth / 2, global.screenHeight / 2 + 30, 15, color.lgreen, "center");
@@ -7245,7 +7276,7 @@ function drawConnectingScreen() {
 
 function drawDisconnectedScreen() {
     const ratio = util.getScreenRatio();
-    scaleScreenRatio(ratio, true);
+    scaleScreenRatio(ratio);
     clearScreen(gameDraw.mixColors(color.red, color.guiblack, 0.3), global.gameStart ? 0.25 : 1, ctx[2]);
     drawText("Disconnected", global.screenWidth / 2, global.screenHeight / 2, 30, color.guiwhite, "center");
     if (global.message === "") {
@@ -7269,7 +7300,7 @@ function drawDisconnectedScreen() {
 
 function drawResyncScreen() {
     const ratio = util.getScreenRatio();
-    scaleScreenRatio(ratio, true);
+    scaleScreenRatio(ratio);
     clearScreen(gameDraw.mixColors(color.black, color.guiblack, 0.3), 0.25, ctx[2]);
     drawText("Out of sync!", global.screenWidth / 2, global.screenHeight / 2 - 10, 30, color.red, "center");
     drawText("The client is out of sync, please wait until this screen has disappeared.", global.screenWidth / 2, global.screenHeight / 2 + 40, 15, color.guiwhite, "center");
@@ -7410,7 +7441,7 @@ function animloop(tick) {
     const p = performance.now();
     try {
         if (!global.gameConnecting && !global.gameLoading && !global.gameStart) { // Only draw the options menu and NOTHING ELSE if we are on the main menu.
-            scaleScreenRatio(util.getScreenRatio(), true);
+            scaleScreenRatio(util.getScreenRatio());
             drawOptionsMenu();
             return;
         }

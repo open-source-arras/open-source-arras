@@ -3,6 +3,7 @@ import { util } from "./util.js";
 import { config } from "./config.js";
 import { censorText } from "./dmca.js";
 import { protocol, PACKETS } from "./protocol.js";
+import { missingTextureSrc } from "./missingTexture.js";
 
 // Room grids arrive as [cols, forms, runs].
 function expandRoom([cols, forms, runs], blackout) {
@@ -1108,8 +1109,17 @@ async function incoming(message, socket) {
             const x = m[0];
             const y = m[1];
             if (global.roomSetup[y] && global.roomSetup[y][x]) {
-                global.roomSetup[y][x].color = m[2];
-                global.roomSetup[y][x].image = m[3];
+                const tile = global.roomSetup[y][x];
+                tile.color = m[2];
+
+                if (m[3]) {
+                    tile.renderImage = new Image();
+                    tile.renderImage.src = `img/${m[3]}`;
+                    tile.renderImage.onerror = () => {
+                        console.warn(`Failed to get ${m[3]}, using fallback texture.`);
+                        tile.renderImage.src = missingTextureSrc;
+                    };
+                }
             }
         } break;
         case PACKETS.SERVER_INFO: {
