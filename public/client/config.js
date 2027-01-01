@@ -1,7 +1,7 @@
 import { global } from "./global.js";
 import { translateServerMessage } from "./keybinds.js";
 
-const config = {
+export const config = {
     controlUrl: `${location.protocol}//${location.hostname}:4000`,
     graphical: {
         borderChunk: 6,
@@ -71,10 +71,10 @@ const config = {
         displayOverview: false
     }
 };
-function controlUrl(path) {
+
+export function controlUrl(path) {
     return config.controlUrl + path;
 }
-export { config, controlUrl };
 
 // globals.
 function createMessage(con, dur = 10_000) {

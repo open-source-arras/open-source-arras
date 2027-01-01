@@ -63,13 +63,13 @@ const commands = [
                 "bosses",
                 "global"
             ];
-            const sendAvailableLeaderboardMessage = () => {
+            function sendAvailableLeaderboardMessage() {
                 const lines = [
                     "Available leaderboards:",
                     ...leaderboards.map((lb) => `- ${lb}`)
                 ];
                 socket.talk(PACKETS.SERVER_MESSAGE, 10_000, lines.join("\n"));
-            };
+            }
 
             const choice = args[0];
 

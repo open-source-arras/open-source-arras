@@ -181,16 +181,16 @@ export const util = {
                 time = Date.now();
             }
         }
-        const get = () => {
+        function get() {
             const a = (Date.now() - time) / 1e3;
             if (a >= speed) {
                 return value;
             }
             return S + (value - S) * Math.pow(a / speed, 1 / h);
-        };
+        }
         return {
-            set: (a) => set(a),
-            get: () => get(),
+            set,
+            get,
             force: (val) => {
                 value = val;
             }

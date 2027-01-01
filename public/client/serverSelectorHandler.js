@@ -52,22 +52,22 @@ const serverTooltip = document.createElement("canvas");
 serverTooltip.className = "serverTooltip";
 document.body.appendChild(serverTooltip);
 const tooltipCtx = serverTooltip.getContext("2d");
-const resizeTooltip = () => {
+function resizeTooltip() {
     serverTooltip.width = window.innerWidth * window.devicePixelRatio;
     serverTooltip.height = window.innerHeight * window.devicePixelRatio;
     tooltipCtx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
-};
+}
 resizeTooltip();
 window.addEventListener("resize", resizeTooltip);
 
 const tooltips = [];
-const drawTooltips = () => {
+function drawTooltips() {
     tooltipCtx.clearRect(0, 0, serverTooltip.width, serverTooltip.height);
     for (const cb of tooltips) {
         global.drawToolip(cb, tooltipCtx, 1);
     }
     requestAnimationFrame(drawTooltips);
-};
+}
 requestAnimationFrame(drawTooltips);
 
 global.loadServerSelector = (serverData, text) => {
@@ -203,7 +203,7 @@ function loadEmptyServerSelector(text) {
     document.getElementById("startButton").disabled = true;
 }
 
-const initializeFilter = () => {
+function initializeFilter() {
     svFilterRegionDoc.innerHTML = "";
     svFilterModeDoc.innerHTML = "";
     global.filters = {
@@ -335,4 +335,4 @@ const initializeFilter = () => {
         { name: "Sandbox", filter: (h) => checkGamemodeFilter(h, global.filters.gamemodes.sandbox) }
     ], "serverFilterMode");
     return restoreFilters;
-};
+}

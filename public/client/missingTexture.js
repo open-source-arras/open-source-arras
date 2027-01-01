@@ -7,6 +7,4 @@ context.fillRect(0, 0, size, size);
 context.fillStyle = "#000000";
 context.fillRect(0, 0, size / 2, size / 2);
 context.fillRect(size / 2, size / 2, size / 2, size / 2);
-const missingTextureSrc = canvas.toDataURL();
-
-export { missingTextureSrc };
+export const missingTextureSrc = canvas.toDataURL();

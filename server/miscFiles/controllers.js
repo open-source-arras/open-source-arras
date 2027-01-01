@@ -1558,9 +1558,11 @@ class io_rcs extends IO {
             x: goal.x > 0 ? -goal.x : Math.abs(goal.x),
             y: goal.y > 0 ? -goal.y : Math.abs(goal.y)
         };
-        const isMoving = () => master.control.goal && Math.hypot(master.control.goal.x - master.x, master.control.goal.y - master.y);
         let output = {};
-        if (isMoving()) {
+        if (master.control.goal && (
+            master.control.goal.x - master.x === 0 ||
+            master.control.goal.y - master.y === 0
+        )) {
             output = {
                 fire: true,
                 target,

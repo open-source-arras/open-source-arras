@@ -279,7 +279,7 @@ function snowAndFireworkEffects() {
         document.body.insertBefore(snowCanvas, document.body.firstChild);
         const b = snowCanvas.getContext("2d");
         let snows = [];
-        const updateSnow = () => {
+        function updateSnow() {
             snowCanvas.width !== window.innerWidth && (snowCanvas.width = window.innerWidth);
             snowCanvas.height !== window.innerHeight && (snowCanvas.height = window.innerHeight);
             b.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
@@ -309,7 +309,7 @@ function snowAndFireworkEffects() {
             } else {
                 requestAnimationFrame(updateSnow);
             }
-        };
+        }
         setInterval(() => {
             snows = snows.filter((g) => !g.vanished);
         }, 2e3);
@@ -327,15 +327,15 @@ function snowAndFireworkEffects() {
         fireworkCanvas.style.top = "0";
         document.body.insertBefore(fireworkCanvas, document.body.firstChild);
         const b = fireworkCanvas.getContext("2d");
-        const d = () => {
+        function d() {
             const k =
                 "164,14,14 230,80,0 230,119,0 47,127,51 23,78,166 123,31,163".split(
                     " "
                 );
             return k[Math.floor(Math.random() * k.length)];
-        };
+        }
         let fireworks = [];
-        const updateFireworks = () => {
+        function updateFireworks() {
             if (fireworkCanvas.width !== window.innerWidth || fireworkCanvas.height !== window.innerHeight) {
                 fireworkCanvas.width = window.innerWidth;
                 fireworkCanvas.height = window.innerHeight;
@@ -415,7 +415,7 @@ function snowAndFireworkEffects() {
             } else {
                 requestAnimationFrame(updateFireworks);
             }
-        };
+        }
         setInterval(() => {
             fireworks = fireworks.filter((k) => !k.vanished);
         }, 2e3);
@@ -493,10 +493,10 @@ function AdvancedSmoothBar(a, b, d = 3) {
             time = Date.now();
         }
     }
-    const get = () => {
+    function get() {
         const a = (Date.now() - time) / 1e3;
         return a >= speed ? value : S + (value - S) * Math.pow(a / speed, 1 / h);
-    };
+    }
     return {
         set: (a) => set(a),
         get: () => get(),
@@ -524,7 +524,9 @@ function calculateTarget() {
     return;
 }
 
-const CalcScreenSize = () => Math.max(global.vscreenSize, (16 / 9) * global.vscreenSizey) / global.player.renderv;
+function CalcScreenSize() {
+    return Math.max(global.vscreenSize, (16 / 9) * global.vscreenSizey) / global.player.renderv;
+}
 function handleScreenDistance(alpha, instance, fade = true) {
     const indexes = instance.index.split("-");
     const m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
@@ -1079,7 +1081,7 @@ function angleDifference(sourceA, targetA) {
 }
 
 // Lag compensation functions
-const compensation = () => {
+function compensation() {
     // Protected vars
     let t = 0;
     let tt = 0;
@@ -1112,7 +1114,7 @@ const compensation = () => {
             return t;
         }
     };
-};
+}
 
 // Make graphs
 const timingGraph = graph();
@@ -1674,1062 +1676,1057 @@ function wallExposed(id, x1, y1, x2, y2, flip) {
     return exposed;
 }
 
-const drawEntity = (() => {
-    const drawPolyImgs = [];
-    const drawPoly3D = new Map();
-    const drawPoly4D = new Map();
-    const outlineX = new Float32Array(384);
-    const outlineY = new Float32Array(384);
-    const outlineSX = new Float32Array(384);
-    const outlineSY = new Float32Array(384);
-    const outlineVis = new Uint8Array(384);
-    const outlineExp = new Uint8Array(384);
-    const cameraFor3dProjection = { x: 0, y: 0, z: -1 };
-    const cameraFor4dProjection = { x: 0, y: 0, z: 0, w: -1 };
-    function projectPoint3d(p) {
-        if (p.z == 0) {
-            return p;
-        }
-        p.x /= p.z - cameraFor3dProjection.z;
-        p.y /= p.z - cameraFor3dProjection.z;
-        p.z = 0;
+const drawPolyImgs = [];
+const drawPoly3D = new Map();
+const drawPoly4D = new Map();
+const outlineX = new Float32Array(384);
+const outlineY = new Float32Array(384);
+const outlineSX = new Float32Array(384);
+const outlineSY = new Float32Array(384);
+const outlineVis = new Uint8Array(384);
+const outlineExp = new Uint8Array(384);
+const cameraFor3dProjection = { x: 0, y: 0, z: -1 };
+const cameraFor4dProjection = { x: 0, y: 0, z: 0, w: -1 };
+function projectPoint3d(p) {
+    if (p.z == 0) {
         return p;
     }
-    function projectPoint4d(p) {
-        if (p.w == 0) {
-            return projectPoint3d(p);
-        }
-        p.x /= p.w - cameraFor4dProjection.w;
-        p.y /= p.w - cameraFor4dProjection.w;
-        p.z /= p.w - cameraFor4dProjection.w;
-        p.w = 0;
+    p.x /= p.z - cameraFor3dProjection.z;
+    p.y /= p.z - cameraFor3dProjection.z;
+    p.z = 0;
+    return p;
+}
+function projectPoint4d(p) {
+    if (p.w == 0) {
         return projectPoint3d(p);
     }
-    function rotatePointXY(p, angle) {
-        const q = {
-            x: 0,
-            y: 0,
-            z: 0
-        };
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        q.x = p.x * cos + p.z * sin;
-        q.z = -p.x * sin + p.z * cos;
-        q.y = p.y * cos - q.z * sin;
-        q.z = p.y * sin + q.z * cos;
-        return q;
-    }
-    function rotatePointXYZ(p, angle) {
-        const q = {
-            x: 0,
-            y: 0,
-            z: 0,
-            w: 0
-        };
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        q.x = p.x * cos + p.z * sin;
-        q.z = -p.x * sin + p.z * cos;
-        q.y = p.y * cos - q.z * sin;
-        q.z = p.y * sin + q.z * cos;
-        const y = q.y;
-        q.y = y * cos - p.w * sin;
-        q.w = y * sin + p.w * cos;
-        const z = q.z;
-        q.z = z * cos - p.w * sin;
-        q.w = z * sin + p.w * cos;
-        return q;
-    }
-    function distanceBetweenPointsSquared3d(a, b) {
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const dz = b.z - a.z;
-        return dx * dx + dy * dy + dz * dz;
-    }
-    function distanceBetweenPointsSquared4d(a, b) {
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const dz = b.z - a.z;
-        const dw = b.w - a.w;
-        return dx * dx + dy * dy + dz * dz + dw * dw;
-    }
-    function sortSides3d(arr, a, b) {
-        let aAvgZ = 0;
-        let bAvgZ = 0;
-        let aDist = 0;
-        let bDist = 0;
-        for (let i = 0; i < a.length; ++i) {
-            aAvgZ += arr[a[i]].z;
-            aDist += distanceBetweenPointsSquared3d(
-                cameraFor3dProjection,
-                arr[a[i]]
-            );
-        }
-        for (let i = 0; i < b.length; ++i) {
-            bAvgZ += arr[b[i]].z;
-            bDist += distanceBetweenPointsSquared3d(
-                cameraFor3dProjection,
-                arr[b[i]]
-            );
-        }
-        aAvgZ /= a.length;
-        bAvgZ /= b.length;
-        aDist /= a.length * a.length;
-        bDist /= b.length * b.length;
-        return (bAvgZ - aAvgZ) * 1e3 + (bDist - aDist);
-    }
-    function sortSides4d(arr, a, b) {
-        let aAvgW = 0;
-        let bAvgW = 0;
-        let aDist = 0;
-        let bDist = 0;
-        for (let i = 0; i < a.length; ++i) {
-            aAvgW += arr[a[i]].w;
-            aDist += distanceBetweenPointsSquared4d(
-                cameraFor4dProjection,
-                arr[a[i]]
-            );
-        }
-        for (let i = 0; i < b.length; ++i) {
-            bAvgW += arr[b[i]].w;
-            bDist += distanceBetweenPointsSquared4d(
-                cameraFor4dProjection,
-                arr[b[i]]
-            );
-        }
-        aAvgW /= a.length;
-        bAvgW /= b.length;
-        aDist /= a.length * a.length;
-        bDist /= b.length * b.length;
-        return (
-            ((bAvgW - aAvgW) * 1e3 + (bDist - aDist)) * 1e3 +
-            sortSides3d(arr, a, b)
+    p.x /= p.w - cameraFor4dProjection.w;
+    p.y /= p.w - cameraFor4dProjection.w;
+    p.z /= p.w - cameraFor4dProjection.w;
+    p.w = 0;
+    return projectPoint3d(p);
+}
+function rotatePointXY(p, angle) {
+    const q = {
+        x: 0,
+        y: 0,
+        z: 0
+    };
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    q.x = p.x * cos + p.z * sin;
+    q.z = -p.x * sin + p.z * cos;
+    q.y = p.y * cos - q.z * sin;
+    q.z = p.y * sin + q.z * cos;
+    return q;
+}
+function rotatePointXYZ(p, angle) {
+    const q = {
+        x: 0,
+        y: 0,
+        z: 0,
+        w: 0
+    };
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    q.x = p.x * cos + p.z * sin;
+    q.z = -p.x * sin + p.z * cos;
+    q.y = p.y * cos - q.z * sin;
+    q.z = p.y * sin + q.z * cos;
+    const y = q.y;
+    q.y = y * cos - p.w * sin;
+    q.w = y * sin + p.w * cos;
+    const z = q.z;
+    q.z = z * cos - p.w * sin;
+    q.w = z * sin + p.w * cos;
+    return q;
+}
+function distanceBetweenPointsSquared3d(a, b) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dz = b.z - a.z;
+    return dx * dx + dy * dy + dz * dz;
+}
+function distanceBetweenPointsSquared4d(a, b) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dz = b.z - a.z;
+    const dw = b.w - a.w;
+    return dx * dx + dy * dy + dz * dz + dw * dw;
+}
+function sortSides3d(arr, a, b) {
+    let aAvgZ = 0;
+    let bAvgZ = 0;
+    let aDist = 0;
+    let bDist = 0;
+    for (let i = 0; i < a.length; ++i) {
+        aAvgZ += arr[a[i]].z;
+        aDist += distanceBetweenPointsSquared3d(
+            cameraFor3dProjection,
+            arr[a[i]]
         );
     }
-    function DEAIC(assignedContext, Alpha, shape, glow, gunLength, turretsLength) { // AKA: Draw entity as image check
-        if (global.gameUpdate && config.graphical.fancyAnimations && Alpha < 1 && assignedContext != ctx2) {
-            if (config.graphical.optimizeMode) {
-                if (gunLength > 0 || turretsLength > 0 || glow.radius) {
-                    return true;
-                }
-                return false;
-            } else if (shape !== 0 || gunLength > 0 || turretsLength > 0 || glow.radius) {
+    for (let i = 0; i < b.length; ++i) {
+        bAvgZ += arr[b[i]].z;
+        bDist += distanceBetweenPointsSquared3d(
+            cameraFor3dProjection,
+            arr[b[i]]
+        );
+    }
+    aAvgZ /= a.length;
+    bAvgZ /= b.length;
+    aDist /= a.length * a.length;
+    bDist /= b.length * b.length;
+    return (bAvgZ - aAvgZ) * 1e3 + (bDist - aDist);
+}
+function sortSides4d(arr, a, b) {
+    let aAvgW = 0;
+    let bAvgW = 0;
+    let aDist = 0;
+    let bDist = 0;
+    for (let i = 0; i < a.length; ++i) {
+        aAvgW += arr[a[i]].w;
+        aDist += distanceBetweenPointsSquared4d(
+            cameraFor4dProjection,
+            arr[a[i]]
+        );
+    }
+    for (let i = 0; i < b.length; ++i) {
+        bAvgW += arr[b[i]].w;
+        bDist += distanceBetweenPointsSquared4d(
+            cameraFor4dProjection,
+            arr[b[i]]
+        );
+    }
+    aAvgW /= a.length;
+    bAvgW /= b.length;
+    aDist /= a.length * a.length;
+    bDist /= b.length * b.length;
+    return (
+        ((bAvgW - aAvgW) * 1e3 + (bDist - aDist)) * 1e3 +
+        sortSides3d(arr, a, b)
+    );
+}
+function checkEntityAsImage(assignedContext, Alpha, shape, glow, gunLength, turretsLength) {
+    if (global.gameUpdate && config.graphical.fancyAnimations && Alpha < 1 && assignedContext != ctx2) {
+        if (config.graphical.optimizeMode) {
+            if (gunLength > 0 || turretsLength > 0 || glow.radius) {
                 return true;
             }
+            return false;
+        } else if (shape !== 0 || gunLength > 0 || turretsLength > 0 || glow.radius) {
+            return true;
         }
-        return false;
     }
-    function carvePath(context, centerX, centerY, radius, sides, angle, borderless, fill, imageInterpolation, hasGlow, wireframes) {
-        context.beginPath();
-        if (sides instanceof Array) {
-            const dx = Math.cos(angle);
-            const dy = Math.sin(angle);
-            for (const [x, y] of sides) {
+    return false;
+}
+function carvePath(context, centerX, centerY, radius, sides, angle, borderless, fill, imageInterpolation, hasGlow, wireframes) {
+    context.beginPath();
+    if (sides instanceof Array) {
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        for (const [x, y] of sides) {
+            context.lineTo(
+                centerX + radius * (x * dx - y * dy),
+                centerY + radius * (y * dx + x * dy)
+            );
+        }
+        context.closePath();
+        return;
+    }
+    if ("string" === typeof sides && sides.startsWith("image=")) {
+        let img = drawPolyImgs[sides];
+        if (!img) {
+            const defaultDirectory = sides.startsWith("image=/");
+            const clientRootDirectory = sides.startsWith("image=./");
+            const onlineDirectory = sides.startsWith("image=https");
+            img = drawPolyImgs[sides] = new Image();
+            img.src =
+                defaultDirectory ?
+                    `${sides.slice(6)}` :
+                    clientRootDirectory || onlineDirectory ?
+                        `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
+                        missingTextureSrc;
+            img.onerror = () => {
+                img.src = missingTextureSrc;
+            };
+        }
+
+        context.translate(centerX, centerY);
+        context.rotate(angle);
+        context.imageSmoothingEnabled = imageInterpolation;
+        const imageSize = radius / 0.9;
+        context.drawImage(img, -imageSize, -imageSize, imageSize * 2, imageSize * 2);
+        context.imageSmoothingEnabled = true;
+        context.rotate(-angle);
+        context.translate(-centerX, -centerY);
+        return;
+    }
+    if ("string" === typeof sides && sides.startsWith("3d=")) {
+        let polygon3d = drawPoly3D.get(sides);
+        if (!polygon3d) {
+            const dividedParts = sides.slice(3).split("/");
+            const vertexesRaw = dividedParts[0].split(",").map(Number);
+            if (vertexesRaw.length % 3 != 0) {
+                throw new Error(`3D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 3}`);
+            }
+            const vertexes = Array(vertexesRaw.length / 3);
+            for (let i = 0; i < vertexesRaw.length; i += 3) {
+                vertexes[i / 3] = {
+                    x: vertexesRaw[i],
+                    y: vertexesRaw[i + 1],
+                    z: vertexesRaw[i + 2]
+                };
+            }
+            const indicesRaw = dividedParts[1].split(";");
+            const indices = [];
+            for (let i = 0; i < indicesRaw.length; ++i) {
+                indices.push(indicesRaw[i].split(",").map(Number));
+            }
+            // Optional 4th "/" segment: one colour per face (e.g. "pureWhite,pureBlack,...").
+            let faceColors = null;
+            if (dividedParts[3]) {
+                faceColors = dividedParts[3].split(",").map((tok) => {
+                    tok = (tok || "").trim();
+                    if (!tok) {
+                        return null;
+                    }
+                    try {
+                        return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
+                    } catch (_) {
+                        return null;
+                    }
+                });
+            }
+            polygon3d = {
+                vertexes,
+                indices,
+                multiplier: Number(dividedParts[2]),
+                faceColors
+            };
+            drawPoly3D.set(sides, polygon3d);
+        }
+        const rotated = polygon3d.vertexes
+            .slice()
+            .map((p) => rotatePointXY(p, angle));
+        const sortedSides = polygon3d.indices
+            .slice()
+            .sort((a, b) => sortSides3d(rotated, a, b));
+        context.lineWidth /= 2;
+        const size = radius * polygon3d.multiplier;
+        const defaultFill = context.fillStyle;
+        for (const sides of sortedSides) {
+            if (polygon3d.faceColors) {
+                const fi = polygon3d.indices.indexOf(sides);
+                const fc = fi >= 0 ? polygon3d.faceColors[fi] : null;
+                context.fillStyle = fc || defaultFill;
+            }
+            context.beginPath();
+            for (let i = 0; i < sides.length; ++i) {
+                const a = projectPoint3d(rotated[sides[i]]);
+                const b = projectPoint3d(
+                    rotated[sides[(i + 1) % sides.length]]
+                );
                 context.lineTo(
-                    centerX + radius * (x * dx - y * dy),
-                    centerY + radius * (y * dx + x * dy)
+                    centerX + a.x * size,
+                    centerY + a.y * size,
+                    centerX + b.x * size,
+                    centerY + b.y * size
                 );
             }
             context.closePath();
-            return;
-        }
-        if ("string" === typeof sides && sides.startsWith("image=")) {
-            let img = drawPolyImgs[sides];
-            if (!img) {
-                const defaultDirectory = sides.startsWith("image=/");
-                const clientRootDirectory = sides.startsWith("image=./");
-                const onlineDirectory = sides.startsWith("image=https");
-                img = drawPolyImgs[sides] = new Image();
-                img.src =
-                    defaultDirectory ?
-                        `${sides.slice(6)}` :
-                        clientRootDirectory || onlineDirectory ?
-                            `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
-                            missingTextureSrc;
-                img.onerror = () => {
-                    img.src = missingTextureSrc;
-                };
-            }
-
-            context.translate(centerX, centerY);
-            context.rotate(angle);
-            context.imageSmoothingEnabled = imageInterpolation;
-            const imageSize = radius / 0.9;
-            context.drawImage(img, -imageSize, -imageSize, imageSize * 2, imageSize * 2);
-            context.imageSmoothingEnabled = true;
-            context.rotate(-angle);
-            context.translate(-centerX, -centerY);
-            return;
-        }
-        if ("string" === typeof sides && sides.startsWith("3d=")) {
-            let polygon3d = drawPoly3D.get(sides);
-            if (!polygon3d) {
-                const dividedParts = sides.slice(3).split("/");
-                const vertexesRaw = dividedParts[0].split(",").map(Number);
-                if (vertexesRaw.length % 3 != 0) {
-                    throw new Error(`3D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 3}`);
-                }
-                const vertexes = Array(vertexesRaw.length / 3);
-                for (let i = 0; i < vertexesRaw.length; i += 3) {
-                    vertexes[i / 3] = {
-                        x: vertexesRaw[i],
-                        y: vertexesRaw[i + 1],
-                        z: vertexesRaw[i + 2]
-                    };
-                }
-                const indicesRaw = dividedParts[1].split(";");
-                const indices = [];
-                for (let i = 0; i < indicesRaw.length; ++i) {
-                    indices.push(indicesRaw[i].split(",").map(Number));
-                }
-                // Optional 4th "/" segment: one colour per face (e.g. "pureWhite,pureBlack,...").
-                let faceColors = null;
-                if (dividedParts[3]) {
-                    faceColors = dividedParts[3].split(",").map((tok) => {
-                        tok = (tok || "").trim();
-                        if (!tok) {
-                            return null;
-                        }
-                        try {
-                            return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
-                        } catch (_) {
-                            return null;
-                        }
-                    });
-                }
-                polygon3d = {
-                    vertexes,
-                    indices,
-                    multiplier: Number(dividedParts[2]),
-                    faceColors
-                };
-                drawPoly3D.set(sides, polygon3d);
-            }
-            const rotated = polygon3d.vertexes
-                .slice()
-                .map((p) => rotatePointXY(p, angle));
-            const sortedSides = polygon3d.indices
-                .slice()
-                .sort((a, b) => sortSides3d(rotated, a, b));
-            context.lineWidth /= 2;
-            const size = radius * polygon3d.multiplier;
-            const defaultFill = context.fillStyle;
-            for (const sides of sortedSides) {
-                if (polygon3d.faceColors) {
-                    const fi = polygon3d.indices.indexOf(sides);
-                    const fc = fi >= 0 ? polygon3d.faceColors[fi] : null;
-                    context.fillStyle = fc || defaultFill;
-                }
-                context.beginPath();
-                for (let i = 0; i < sides.length; ++i) {
-                    const a = projectPoint3d(rotated[sides[i]]);
-                    const b = projectPoint3d(
-                        rotated[sides[(i + 1) % sides.length]]
-                    );
-                    context.lineTo(
-                        centerX + a.x * size,
-                        centerY + a.y * size,
-                        centerX + b.x * size,
-                        centerY + b.y * size
-                    );
-                }
-                context.closePath();
-                context.fill();
-                context.stroke();
-            }
-            if (polygon3d.faceColors) {
-                context.fillStyle = defaultFill;
-            }
-            return;
-        }
-        if ("string" === typeof sides && sides.startsWith("4d=")) {
-            let polygon4d = drawPoly4D.get(sides);
-            if (!polygon4d) {
-                const dividedParts = sides.slice(3).split("/");
-                const vertexesRaw = dividedParts[0].split(",").map(Number);
-                if (vertexesRaw.length % 4 != 0) {
-                    throw new Error(`4D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 4}`);
-                }
-                const vertexes = Array(vertexesRaw.length / 4);
-                for (let i = 0; i < vertexesRaw.length; i += 4) {
-                    vertexes[i / 4] = {
-                        x: vertexesRaw[i],
-                        y: vertexesRaw[i + 1],
-                        z: vertexesRaw[i + 2],
-                        w: vertexesRaw[i + 3]
-                    };
-                }
-                const indicesRaw = dividedParts[1].split(";");
-                const indices = [];
-                for (let i = 0; i < indicesRaw.length; ++i) {
-                    indices.push(indicesRaw[i].split(",").map(Number));
-                }
-                let faceColors = null;
-                if (dividedParts[3]) {
-                    faceColors = dividedParts[3].split(",").map((tok) => {
-                        tok = (tok || "").trim();
-                        if (!tok) {
-                            return null;
-                        }
-                        try {
-                            return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
-                        } catch (_) {
-                            return null;
-                        }
-                    });
-                }
-                polygon4d = {
-                    vertexes,
-                    indices,
-                    multiplier: Number(dividedParts[2]),
-                    faceColors
-                };
-                drawPoly4D.set(sides, polygon4d);
-            }
-            const rotated = polygon4d.vertexes
-                .slice()
-                .map((p) => rotatePointXYZ(p, angle));
-            const sortedSides = polygon4d.indices
-                .slice()
-                .sort((a, b) => sortSides4d(rotated, a, b));
-            context.lineWidth /= 2;
-            const size = radius * polygon4d.multiplier;
-            const defaultFill = context.fillStyle;
-            for (const sides of sortedSides) {
-                if (polygon4d.faceColors) {
-                    const fi = polygon4d.indices.indexOf(sides);
-                    const fc = fi >= 0 ? polygon4d.faceColors[fi] : null;
-                    context.fillStyle = fc || defaultFill;
-                }
-                context.beginPath();
-                for (let i = 0; i < sides.length; ++i) {
-                    const a = projectPoint4d(rotated[sides[i]]);
-                    const b = projectPoint4d(
-                        rotated[sides[(i + 1) % sides.length]]
-                    );
-                    context.lineTo(
-                        centerX + a.x * size,
-                        centerY + a.y * size,
-                        centerX + b.x * size,
-                        centerY + b.y * size
-                    );
-                }
-                context.closePath();
-                context.fill();
-                context.stroke();
-            }
-            if (polygon4d.faceColors) {
-                context.fillStyle = defaultFill;
-            }
-            return;
-        }
-        if ("string" === typeof sides) {
-            const path = new Path2D(sides);
-            context.save();
-            context.translate(centerX, centerY);
-            context.scale(radius, radius);
-            context.lineWidth /= radius;
-            context.rotate(angle);
-            context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-            if (!borderless) {
-                context.stroke(path);
-            }
-            if (fill) {
-                context.fill(path);
-            }
-            context.restore();
-            return;
-        }
-
-        angle += sides % 2 ? 0 : Math.PI / sides;
-        if (!sides) {
-            // Circle
-            const fillcolor = context.fillStyle;
-            const strokecolor = context.strokeStyle;
-            const borderRadius = context.globalAlpha < 1 ? 4 : 2;
-            if (hasGlow) {
-                context.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-                context.fillStyle = strokecolor;
-                context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-                if (!borderless) {
-                    context.stroke();
-                }
-            } else {
-                context.arc(centerX, centerY, radius + (wireframes ? 0 : context.lineWidth / borderRadius), 0, 2 * Math.PI);
-                context.fillStyle = strokecolor;
-                context.lineWidth /= 2; // Maintain constant border width
-                if (!borderless) {
-                    if (wireframes) {
-                        context.stroke();
-                    } else if (context.globalAlpha === 1) {
-                        context.fill();
-                    } else {
-                        context.stroke();
-                    }
-                }
-            }
-            context.closePath();
-            context.beginPath();
-            context.fillStyle = fillcolor;
-            context.arc(centerX, centerY, radius * fill, 0, 2 * Math.PI);
-            context.closePath();
-            if (fill) {
-                context.fill();
-            }
-            return;
-        } else if (0 > sides) {
-            // Star
-            if (config.graphical.pointy) {
-                context.lineJoin = "miter";
-            }
-            sides = -sides;
-            angle += (sides % 1) * Math.PI * 2;
-            sides = Math.floor(sides);
-            const dip = 1 - 6 / (sides ** 2);
-            context.moveTo(centerX + radius * Math.cos(angle), centerY + radius * Math.sin(angle));
-            context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-            for (let i = 0; i < sides; i++) {
-                const htheta = ((i + 0.5) / sides) * 2 * Math.PI + angle;
-                const theta = ((i + 1) / sides) * 2 * Math.PI + angle;
-                const cx = centerX + radius * dip * Math.cos(htheta);
-                const cy = centerY + radius * dip * Math.sin(htheta);
-                const px = centerX + radius * Math.cos(theta);
-                const py = centerY + radius * Math.sin(theta);
-                if (config.graphical.curvyTraps) {
-                    context.quadraticCurveTo(cx, cy, px, py);
-                } else {
-                    context.lineTo(cx, cy);
-                    context.lineTo(px, py);
-                }
-            }
-        } else if (0 < sides) {
-            // Polygon
-            angle += (sides % 1) * Math.PI * 2;
-            sides = Math.floor(sides);
-            context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-            for (let i = 0; i < sides; i++) {
-                const theta = (i / sides) * 2 * Math.PI + angle;
-                context.lineTo(centerX + radius * Math.cos(theta), centerY + radius * Math.sin(theta));
-            }
-        }
-        context.closePath();
-    }
-    // Draw body function, (AKA: drawPoly)
-    function drawBody(context, centerX, centerY, radius, sides, angle = 0, borderless, fill, imageInterpolation, hasGlow = false) {
-        const wireframes = config.graphical.wireframes;
-        fill = fill && !wireframes;
-        try {
-            // Start drawing
-            carvePath(context, centerX, centerY, radius, sides, angle, borderless, fill, imageInterpolation, hasGlow, wireframes);
-            if (!borderless) {
-                context.stroke();
-            }
-            if (fill) {
-                context.fill();
-            }
-            context.lineJoin = "round";
-        } catch (e) { // this actually prevents to panic the client. so we will just call "resizeEvent()".
-            resizeEvent();
-            console.error(`CanvasRenderingContext2D error: ${e}`);
-        }
-    }
-    function outline(x, y, radius, sides, angle) {
-        let n = 0;
-        function push(u, v) {
-            outlineX[n] = x + u * radius;
-            outlineY[n] = y + v * radius;
-            n++;
-        }
-        if (sides instanceof Array) {
-            const cosA = Math.cos(angle);
-            const sinA = Math.sin(angle);
-            for (const [px, py] of sides) {
-                push(px * cosA - py * sinA, py * cosA + px * sinA);
-            }
-            return n;
-        }
-        if (!sides) { // circle: match the smooth body arc
-            const steps = Math.min(128, Math.max(24, Math.ceil(radius)));
-            for (let i = 0; i < steps; i++) {
-                const t = (i / steps) * Math.PI * 2;
-                push(Math.cos(t), Math.sin(t));
-            }
-            return n;
-        }
-        angle += sides % 2 ? 0 : Math.PI / sides; // same half-step as drawBody
-        if (sides < 0) { // star
-            sides = -sides;
-            angle += (sides % 1) * Math.PI * 2;
-            sides = Math.floor(sides);
-            const dip = 1 - 6 / (sides ** 2);
-            push(Math.cos(angle), Math.sin(angle));
-            for (let i = 0; i < sides; i++) {
-                const htheta = ((i + 0.5) / sides) * 2 * Math.PI + angle;
-                const theta = ((i + 1) / sides) * 2 * Math.PI + angle;
-                push(dip * Math.cos(htheta), dip * Math.sin(htheta));
-                push(Math.cos(theta), Math.sin(theta));
-            }
-            return n - 1; // the closing point repeats the first
-        }
-        angle += (sides % 1) * Math.PI * 2;
-        for (let i = 0, c = Math.floor(sides); i < c; i++) {
-            const theta = (i / c) * 2 * Math.PI + angle;
-            push(Math.cos(theta), Math.sin(theta));
-        }
-        return n;
-    }
-    function sweepSide(context, x, y, radius, sides, angle, px, py, scale, fill, stroke, width, alpha, borderless = false, wallId = null) {
-        if (!(scale > 1) || typeof fill !== "string") {
-            return;
-        }
-        const n = outline(x, y, radius, sides, angle);
-        if (n < 3) {
-            return;
-        }
-        let area = 0;
-        let visible = false;
-        for (let i = 0; i < n; i++) {
-            outlineSX[i] = px + scale * (outlineX[i] - px);
-            outlineSY[i] = py + scale * (outlineY[i] - py);
-        }
-        for (let i = 0, j = n - 1; i < n; j = i++) {
-            area += outlineX[j] * outlineY[i] - outlineX[i] * outlineY[j];
-        }
-        const flip = area > 0 ? 1 : -1;
-        for (let i = 0; i < n; i++) {
-            const j = i + 1 === n ? 0 : i + 1;
-            const ex = outlineX[j] - outlineX[i];
-            const ey = outlineY[j] - outlineY[i];
-            const facing = flip * ey * (px - outlineX[i]) - flip * ex * (py - outlineY[i]) > 0;
-            outlineVis[i] = facing ? 1 : 0;
-            if (facing) {
-                visible = true;
-            }
-        }
-        if (!visible) {
-            return;
-        }
-
-        context.save();
-        context.globalAlpha = alpha;
-        context.fillStyle = fill;
-        context.strokeStyle = stroke;
-        const lineWidth = Math.max(1, width * SIDE_BORDER);
-        context.lineWidth = lineWidth;
-        context.lineJoin = context.lineCap = config.graphical.sharpEdges ? "miter" : "round";
-
-        context.beginPath();
-        for (let i = 0; i < n; i++) {
-            if (!outlineVis[i]) {
-                continue;
-            }
-            const j = i + 1 === n ? 0 : i + 1;
-            context.moveTo(outlineX[i], outlineY[i]);
-            context.lineTo(outlineX[j], outlineY[j]);
-            context.lineTo(outlineSX[j], outlineSY[j]);
-            context.lineTo(outlineSX[i], outlineSY[i]);
-            context.closePath();
-        }
-        context.fill();
-
-        if (borderless) {
-            context.restore();
-            return;
-        }
-
-        const path = wallId === null ? context : new Path2D();
-        if (wallId === null) {
-            context.beginPath();
-        } else {
-            outlineExp.fill(0, 0, n);
-        }
-        for (let i = 0; i < n; i++) {
-            if (!outlineVis[i]) {
-                continue;
-            }
-            const j = i + 1 === n ? 0 : i + 1;
-            const x1 = outlineX[i];
-            const y1 = outlineY[i];
-            const x2 = outlineX[j];
-            const y2 = outlineY[j];
-            const ranges = wallId === null ? null : wallExposed(wallId, x1, y1, x2, y2, flip);
-            if (!ranges) {
-                path.moveTo(x1, y1);
-                path.lineTo(x2, y2);
-                if (wallId !== null) {
-                    outlineExp[i] = outlineExp[j] = 1;
-                }
-                continue;
-            }
-            const dx = x2 - x1;
-            const dy = y2 - y1;
-            for (const [a, b] of ranges) {
-                path.moveTo(x1 + dx * a, y1 + dy * a);
-                path.lineTo(x1 + dx * b, y1 + dy * b);
-                if (wallId !== null) {
-                    if (a <= 0) {
-                        outlineExp[i] = 1;
-                    }
-                    if (b >= 1) {
-                        outlineExp[j] = 1;
-                    }
-                }
-            }
-        }
-        const smooth = !sides;
-        for (let i = 0; i < n; i++) {
-            const curr = outlineVis[i];
-            const prev = outlineVis[i === 0 ? n - 1 : i - 1];
-            if (!curr && !prev) {
-                continue;
-            }
-            if (smooth && curr && prev) {
-                continue;
-            }
-            if (wallId !== null && !outlineExp[i]) {
-                continue;
-            }
-            path.moveTo(outlineX[i], outlineY[i]);
-            path.lineTo(outlineSX[i], outlineSY[i]);
-        }
-        if (wallId === null) {
+            context.fill();
             context.stroke();
-        } else {
-            wallStrokes.push({
-                context, path, color: stroke, alpha, lineWidth,
-                lineJoin: context.lineJoin, lineCap: context.lineCap
-            });
+        }
+        if (polygon3d.faceColors) {
+            context.fillStyle = defaultFill;
+        }
+        return;
+    }
+    if ("string" === typeof sides && sides.startsWith("4d=")) {
+        let polygon4d = drawPoly4D.get(sides);
+        if (!polygon4d) {
+            const dividedParts = sides.slice(3).split("/");
+            const vertexesRaw = dividedParts[0].split(",").map(Number);
+            if (vertexesRaw.length % 4 != 0) {
+                throw new Error(`4D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 4}`);
+            }
+            const vertexes = Array(vertexesRaw.length / 4);
+            for (let i = 0; i < vertexesRaw.length; i += 4) {
+                vertexes[i / 4] = {
+                    x: vertexesRaw[i],
+                    y: vertexesRaw[i + 1],
+                    z: vertexesRaw[i + 2],
+                    w: vertexesRaw[i + 3]
+                };
+            }
+            const indicesRaw = dividedParts[1].split(";");
+            const indices = [];
+            for (let i = 0; i < indicesRaw.length; ++i) {
+                indices.push(indicesRaw[i].split(",").map(Number));
+            }
+            let faceColors = null;
+            if (dividedParts[3]) {
+                faceColors = dividedParts[3].split(",").map((tok) => {
+                    tok = (tok || "").trim();
+                    if (!tok) {
+                        return null;
+                    }
+                    try {
+                        return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
+                    } catch (_) {
+                        return null;
+                    }
+                });
+            }
+            polygon4d = {
+                vertexes,
+                indices,
+                multiplier: Number(dividedParts[2]),
+                faceColors
+            };
+            drawPoly4D.set(sides, polygon4d);
+        }
+        const rotated = polygon4d.vertexes
+            .slice()
+            .map((p) => rotatePointXYZ(p, angle));
+        const sortedSides = polygon4d.indices
+            .slice()
+            .sort((a, b) => sortSides4d(rotated, a, b));
+        context.lineWidth /= 2;
+        const size = radius * polygon4d.multiplier;
+        const defaultFill = context.fillStyle;
+        for (const sides of sortedSides) {
+            if (polygon4d.faceColors) {
+                const fi = polygon4d.indices.indexOf(sides);
+                const fc = fi >= 0 ? polygon4d.faceColors[fi] : null;
+                context.fillStyle = fc || defaultFill;
+            }
+            context.beginPath();
+            for (let i = 0; i < sides.length; ++i) {
+                const a = projectPoint4d(rotated[sides[i]]);
+                const b = projectPoint4d(
+                    rotated[sides[(i + 1) % sides.length]]
+                );
+                context.lineTo(
+                    centerX + a.x * size,
+                    centerY + a.y * size,
+                    centerX + b.x * size,
+                    centerY + b.y * size
+                );
+            }
+            context.closePath();
+            context.fill();
+            context.stroke();
+        }
+        if (polygon4d.faceColors) {
+            context.fillStyle = defaultFill;
+        }
+        return;
+    }
+    if ("string" === typeof sides) {
+        const path = new Path2D(sides);
+        context.save();
+        context.translate(centerX, centerY);
+        context.scale(radius, radius);
+        context.lineWidth /= radius;
+        context.rotate(angle);
+        context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
+        if (!borderless) {
+            context.stroke(path);
+        }
+        if (fill) {
+            context.fill(path);
         }
         context.restore();
+        return;
     }
-    // Draw gun function, (AKA: drawTrapezoid)
-    function drawGun(context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, sideContext = null, projection = null) {
-        const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
-        fill = fill && !config.graphical.wireframes;
 
-        // Construct a trapezoid at angle 0
-        const points = [];
-        const sinT = Math.sin(angle);
-        const cosT = Math.cos(angle);
-        points.push([-position, h[1]]);
-        points.push([length * 2 - position, h[0]]);
-        points.push([length * 2 - position, -h[0]]);
-        points.push([-position, -h[1]]);
-        context.globalAlpha = alpha;
-        context.lineWidth *= strokeWidth;
-        context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-
-        const world = points.map(([px, py]) => [px * cosT - py * sinT + x, px * sinT + py * cosT + y]);
-        if (projection && fill) {
-            sweepSide(sideContext || context, 0, 0, 1, world, 0, projection.x, projection.y, projection.scale,
-                context.fillStyle, context.strokeStyle, context.lineWidth, alpha, Boolean(borderless));
-        }
-
-        context.beginPath();
-        const face = projection ? world.map(([px, py]) => [
-            projection.x + projection.scale * (px - projection.x),
-            projection.y + projection.scale * (py - projection.y)
-        ]) : world;
-        for (const [px, py] of face) {
-            context.lineTo(px, py);
+    angle += sides % 2 ? 0 : Math.PI / sides;
+    if (!sides) {
+        // Circle
+        const fillcolor = context.fillStyle;
+        const strokecolor = context.strokeStyle;
+        const borderRadius = context.globalAlpha < 1 ? 4 : 2;
+        if (hasGlow) {
+            context.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            context.fillStyle = strokecolor;
+            context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
+            if (!borderless) {
+                context.stroke();
+            }
+        } else {
+            context.arc(centerX, centerY, radius + (wireframes ? 0 : context.lineWidth / borderRadius), 0, 2 * Math.PI);
+            context.fillStyle = strokecolor;
+            context.lineWidth /= 2; // Maintain constant border width
+            if (!borderless) {
+                if (wireframes) {
+                    context.stroke();
+                } else if (context.globalAlpha === 1) {
+                    context.fill();
+                } else {
+                    context.stroke();
+                }
+            }
         }
         context.closePath();
-        if (!borderless) {
-            context.stroke();
-        }
-        context.lineWidth /= fill ? 1 : 0.5; // Maintain constant border width
+        context.beginPath();
+        context.fillStyle = fillcolor;
+        context.arc(centerX, centerY, radius * fill, 0, 2 * Math.PI);
+        context.closePath();
         if (fill) {
             context.fill();
         }
+        return;
+    } else if (0 > sides) {
+        // Star
+        if (config.graphical.pointy) {
+            context.lineJoin = "miter";
+        }
+        sides = -sides;
+        angle += (sides % 1) * Math.PI * 2;
+        sides = Math.floor(sides);
+        const dip = 1 - 6 / (sides ** 2);
+        context.moveTo(centerX + radius * Math.cos(angle), centerY + radius * Math.sin(angle));
+        context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
+        for (let i = 0; i < sides; i++) {
+            const htheta = ((i + 0.5) / sides) * 2 * Math.PI + angle;
+            const theta = ((i + 1) / sides) * 2 * Math.PI + angle;
+            const cx = centerX + radius * dip * Math.cos(htheta);
+            const cy = centerY + radius * dip * Math.sin(htheta);
+            const px = centerX + radius * Math.cos(theta);
+            const py = centerY + radius * Math.sin(theta);
+            if (config.graphical.curvyTraps) {
+                context.quadraticCurveTo(cx, cy, px, py);
+            } else {
+                context.lineTo(cx, cy);
+                context.lineTo(px, py);
+            }
+        }
+    } else if (0 < sides) {
+        // Polygon
+        angle += (sides % 1) * Math.PI * 2;
+        sides = Math.floor(sides);
+        context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
+        for (let i = 0; i < sides; i++) {
+            const theta = (i / sides) * 2 * Math.PI + angle;
+            context.lineTo(centerX + radius * Math.cos(theta), centerY + radius * Math.sin(theta));
+        }
+    }
+    context.closePath();
+}
+function drawBody(context, centerX, centerY, radius, sides, angle = 0, borderless, fill, imageInterpolation, hasGlow = false) {
+    const wireframes = config.graphical.wireframes;
+    fill = fill && !wireframes;
+    try {
+        // Start drawing
+        carvePath(context, centerX, centerY, radius, sides, angle, borderless, fill, imageInterpolation, hasGlow, wireframes);
+        if (!borderless) {
+            context.stroke();
+        }
+        if (fill) {
+            context.fill();
+        }
+        context.lineJoin = "round";
+    } catch (e) { // this actually prevents to panic the client. so we will just call "resizeEvent()".
+        resizeEvent();
+        console.error(`CanvasRenderingContext2D error: ${e}`);
+    }
+}
+function outline(x, y, radius, sides, angle) {
+    let n = 0;
+    function push(u, v) {
+        outlineX[n] = x + u * radius;
+        outlineY[n] = y + v * radius;
+        n++;
+    }
+    if (sides instanceof Array) {
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        for (const [px, py] of sides) {
+            push(px * cosA - py * sinA, py * cosA + px * sinA);
+        }
+        return n;
+    }
+    if (!sides) { // circle: match the smooth body arc
+        const steps = Math.min(128, Math.max(24, Math.ceil(radius)));
+        for (let i = 0; i < steps; i++) {
+            const t = (i / steps) * Math.PI * 2;
+            push(Math.cos(t), Math.sin(t));
+        }
+        return n;
+    }
+    angle += sides % 2 ? 0 : Math.PI / sides; // same half-step as drawBody
+    if (sides < 0) { // star
+        sides = -sides;
+        angle += (sides % 1) * Math.PI * 2;
+        sides = Math.floor(sides);
+        const dip = 1 - 6 / (sides ** 2);
+        push(Math.cos(angle), Math.sin(angle));
+        for (let i = 0; i < sides; i++) {
+            const htheta = ((i + 0.5) / sides) * 2 * Math.PI + angle;
+            const theta = ((i + 1) / sides) * 2 * Math.PI + angle;
+            push(dip * Math.cos(htheta), dip * Math.sin(htheta));
+            push(Math.cos(theta), Math.sin(theta));
+        }
+        return n - 1; // the closing point repeats the first
+    }
+    angle += (sides % 1) * Math.PI * 2;
+    for (let i = 0, c = Math.floor(sides); i < c; i++) {
+        const theta = (i / c) * 2 * Math.PI + angle;
+        push(Math.cos(theta), Math.sin(theta));
+    }
+    return n;
+}
+function sweepSide(context, x, y, radius, sides, angle, px, py, scale, fill, stroke, width, alpha, borderless = false, wallId = null) {
+    if (!(scale > 1) || typeof fill !== "string") {
+        return;
+    }
+    const n = outline(x, y, radius, sides, angle);
+    if (n < 3) {
+        return;
+    }
+    let area = 0;
+    let visible = false;
+    for (let i = 0; i < n; i++) {
+        outlineSX[i] = px + scale * (outlineX[i] - px);
+        outlineSY[i] = py + scale * (outlineY[i] - py);
+    }
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+        area += outlineX[j] * outlineY[i] - outlineX[i] * outlineY[j];
+    }
+    const flip = area > 0 ? 1 : -1;
+    for (let i = 0; i < n; i++) {
+        const j = i + 1 === n ? 0 : i + 1;
+        const ex = outlineX[j] - outlineX[i];
+        const ey = outlineY[j] - outlineY[i];
+        const facing = flip * ey * (px - outlineX[i]) - flip * ex * (py - outlineY[i]) > 0;
+        outlineVis[i] = facing ? 1 : 0;
+        if (facing) {
+            visible = true;
+        }
+    }
+    if (!visible) {
+        return;
+    }
+
+    context.save();
+    context.globalAlpha = alpha;
+    context.fillStyle = fill;
+    context.strokeStyle = stroke;
+    const lineWidth = Math.max(1, width * SIDE_BORDER);
+    context.lineWidth = lineWidth;
+    context.lineJoin = context.lineCap = config.graphical.sharpEdges ? "miter" : "round";
+
+    context.beginPath();
+    for (let i = 0; i < n; i++) {
+        if (!outlineVis[i]) {
+            continue;
+        }
+        const j = i + 1 === n ? 0 : i + 1;
+        context.moveTo(outlineX[i], outlineY[i]);
+        context.lineTo(outlineX[j], outlineY[j]);
+        context.lineTo(outlineSX[j], outlineSY[j]);
+        context.lineTo(outlineSX[i], outlineSY[i]);
+        context.closePath();
+    }
+    context.fill();
+
+    if (borderless) {
+        context.restore();
+        return;
+    }
+
+    const path = wallId === null ? context : new Path2D();
+    if (wallId === null) {
+        context.beginPath();
+    } else {
+        outlineExp.fill(0, 0, n);
+    }
+    for (let i = 0; i < n; i++) {
+        if (!outlineVis[i]) {
+            continue;
+        }
+        const j = i + 1 === n ? 0 : i + 1;
+        const x1 = outlineX[i];
+        const y1 = outlineY[i];
+        const x2 = outlineX[j];
+        const y2 = outlineY[j];
+        const ranges = wallId === null ? null : wallExposed(wallId, x1, y1, x2, y2, flip);
+        if (!ranges) {
+            path.moveTo(x1, y1);
+            path.lineTo(x2, y2);
+            if (wallId !== null) {
+                outlineExp[i] = outlineExp[j] = 1;
+            }
+            continue;
+        }
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        for (const [a, b] of ranges) {
+            path.moveTo(x1 + dx * a, y1 + dy * a);
+            path.lineTo(x1 + dx * b, y1 + dy * b);
+            if (wallId !== null) {
+                if (a <= 0) {
+                    outlineExp[i] = 1;
+                }
+                if (b >= 1) {
+                    outlineExp[j] = 1;
+                }
+            }
+        }
+    }
+    const smooth = !sides;
+    for (let i = 0; i < n; i++) {
+        const curr = outlineVis[i];
+        const prev = outlineVis[i === 0 ? n - 1 : i - 1];
+        if (!curr && !prev) {
+            continue;
+        }
+        if (smooth && curr && prev) {
+            continue;
+        }
+        if (wallId !== null && !outlineExp[i]) {
+            continue;
+        }
+        path.moveTo(outlineX[i], outlineY[i]);
+        path.lineTo(outlineSX[i], outlineSY[i]);
+    }
+    if (wallId === null) {
+        context.stroke();
+    } else {
+        wallStrokes.push({
+            context, path, color: stroke, alpha, lineWidth,
+            lineJoin: context.lineJoin, lineCap: context.lineCap
+        });
+    }
+    context.restore();
+}
+function drawGun(context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, sideContext = null, projection = null) {
+    const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
+    fill = fill && !config.graphical.wireframes;
+
+    // Construct a trapezoid at angle 0
+    const points = [];
+    const sinT = Math.sin(angle);
+    const cosT = Math.cos(angle);
+    points.push([-position, h[1]]);
+    points.push([length * 2 - position, h[0]]);
+    points.push([length * 2 - position, -h[0]]);
+    points.push([-position, -h[1]]);
+    context.globalAlpha = alpha;
+    context.lineWidth *= strokeWidth;
+    context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
+
+    const world = points.map(([px, py]) => [px * cosT - py * sinT + x, px * sinT + py * cosT + y]);
+    if (projection && fill) {
+        sweepSide(sideContext || context, 0, 0, 1, world, 0, projection.x, projection.y, projection.scale,
+            context.fillStyle, context.strokeStyle, context.lineWidth, alpha, Boolean(borderless));
+    }
+
+    context.beginPath();
+    const face = projection ? world.map(([px, py]) => [
+        projection.x + projection.scale * (px - projection.x),
+        projection.y + projection.scale * (py - projection.y)
+    ]) : world;
+    for (const [px, py] of face) {
+        context.lineTo(px, py);
+    }
+    context.closePath();
+    if (!borderless) {
+        context.stroke();
+    }
+    context.lineWidth /= fill ? 1 : 0.5; // Maintain constant border width
+    if (fill) {
+        context.fill();
+    }
+    context.globalAlpha = 1;
+}
+function drawGunBox(context, x, y, length, height, aspect, angle, position, pad) {
+    const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const points = [[-position, h[1]], [length * 2 - position, h[0]], [length * 2 - position, -h[0]], [-position, -h[1]]]
+        .map(([a, b]) => [x + a * cos - b * sin, y + a * sin + b * cos]);
+    const xs = points.map((p) => p[0]);
+    const ys = points.map((p) => p[1]);
+    const left = Math.min(...xs) - pad;
+    const top = Math.min(...ys) - pad;
+    context.fillRect(left, top, Math.max(...xs) - left + pad, Math.max(...ys) - top + pad);
+}
+function drawEntity(baseColor, x, y, instance, ratio, alpha = 1, scale = 1, lineWidthMult = 1, rot = 0, turretsObeyRot = false, assignedContext = false, turretInfo = false, render = instance.render, smoothsize = false, flat = false, projection = null) {
+    // --- Fast early exit for invisible objects ---
+    const fade = turretInfo ? 1 : render.status.getFade();
+    if (fade === 0 || alpha === 0) {
+        return;
+    }
+
+    const alphaFade = fade * alpha * (config.graphical.alphaLarge && !assignedContext ? Math.min(1, Math.max(0.2, 120 / instance.size)) : 1);
+    if (!global.gameUpdate && alphaFade < 0.5) {
+        return;
+    }
+
+    // --- Context setup with minimal state changes ---
+    let context = assignedContext || ctx[1];
+    const indexStr = instance.index;
+    const indexes = indexStr.split("-");
+    const mockupIndex = parseInt(indexes[0]);
+    const m = global.mockups[mockupIndex] || global.missingno[0];
+    const dmcaDesign = config.game.dmcaMode && (m.censor & 2);
+    const source = turretInfo === false ? instance : turretInfo;
+    const hasHighLayer = (m.turrets || []).some((t) => t.layer > 0) ||
+        (m.props || []).some((p) => p.layer > 0);
+    const skin = instance.nameplate && !hasHighLayer && skinShape(instance.name);
+
+    // --- Size calculations with cached values ---
+    const instSize = instance.size;
+    let drawSize = smoothsize ? scale * ratio * smoothsize : scale * ratio * instSize;
+
+    if (global.gameUpdate && fade !== 1) {
+        drawSize *= config.graphical.fancyAnimations ?
+            (1 + 0.5 * (1 - fade)) :
+            (1 - 2 * (1 - fade));
+
+        if (drawSize < 0) {
+            drawSize = scale * ratio * instSize;
+        }
+    }
+
+    // --- Early optimization for small or distant objects ---
+    if (drawSize < 0.1) {
+        return;
+    }
+
+    // --- Find upper turrets and props with optimized loop ---
+    const turrets = instance.isImage ? source.turrets : [...source.turrets, ...m.props];
+    if (m.props) {
+        turrets.sort((a, b) => a.layer - b.layer);
+    }
+
+    // --- Gun positions with single update ---
+    source.guns.update();
+
+    // --- Fancy canvas with reduced state setup ---
+    let xx = x;
+    let yy = y;
+    // --- 3D mode ---
+    const sizeRatio = (drawSize / m.size) * m.realSize;
+    const isPlayer = instance.id === gui.playerid;
+    const isWall = isWallMockup(m);
+    let proj = null;
+    if (config.graphical.threeDimensional && !flat && !dmcaDesign && !isPlayer && projection !== false && (typeof m.shape === "number" || m.shape instanceof Array)) {
+        proj = projection && projection.scale ? projection : {
+            x: global.screenWidth / 2 + (global.player.screenx || 0),
+            y: global.screenHeight / 2 + (global.player.screeny || 0),
+            scale: isWall ? WALL_SCALE : BODY_SCALE
+        };
+    }
+    const useFancyCanvas = !dmcaDesign && checkEntityAsImage(assignedContext, alphaFade, m.shape, m.glow, source.guns.length, turrets.length);
+
+    if (useFancyCanvas) {
+        context = ctx2;
+        context.canvas.width = context.canvas.height = drawSize * m.position.axis + (ratio * 20 + (proj ? sizeRatio * proj.scale : 0)) * m.position.axis;
+        xx = context.canvas.width / 2 - (drawSize * m.position.axis * m.position.middle.x * Math.cos(rot)) / 4;
+        yy = context.canvas.height / 2 - (drawSize * m.position.axis * m.position.middle.x * Math.sin(rot)) / 4;
+        if (proj) {
+            proj = { x: proj.x - x + xx, y: proj.y - y + yy, scale: proj.scale };
+        }
+        context.translate(0.5, 0.5);
+    } else if (alphaFade < 0.5 && !config.graphical.fancyAnimations) {
+        return;
+    }
+    const faceX = proj ? proj.x + proj.scale * (xx - proj.x) : xx;
+    const faceY = proj ? proj.y + proj.scale * (yy - proj.y) : yy;
+    const faceRadius = proj ? sizeRatio * proj.scale : sizeRatio;
+
+    // --- Batch context property settings ---
+    const sharp = config.graphical.sharpEdges;
+    const minBorder = config.graphical.mininumBorderChunk;
+    const borderChunk = config.graphical.borderChunk;
+    const initStrokeWidth = lineWidthMult * Math.max(minBorder, ratio * borderChunk);
+
+    context.lineCap = sharp ? "miter" : "round";
+    context.lineJoin = sharp ? "miter" : "round";
+    context.lineWidth = initStrokeWidth;
+
+    // 3D side layer
+    const sideContext = useFancyCanvas || (global.advanced && global.advanced.blackout.active) ? context : ctx[0];
+    const sideAlpha = !useFancyCanvas && alphaFade < 1 && config.graphical.fancyAnimations ? alphaFade : 1;
+
+    const dmcaZoom = ratio;
+    if (dmcaDesign) {
+        context.fillStyle = "#000000";
+        context.globalAlpha = alphaFade < 1 && config.graphical.fancyAnimations ? alphaFade : 1;
+    }
+
+    // --- Draw turrets beneath with cached values ---
+    for (let i = 0; i < turrets.length; i++) {
+        let t = turrets[i];
+        if (t.isProp) {
+            t = util.requestEntityImage(t);
+        }
+        // Cache facing calculation
+        if (t.lerpedFacing === undefined) {
+            t.lerpedFacing = t.facing;
+        } else {
+            t.lerpedFacing = util.lerpAngle(t.lerpedFacing, t.facing, 0.1, true);
+        }
+        t.invuln = instance.invuln;
+        if (!t.layer) {
+            const ang = t.direction + t.angle + rot;
+            const len = t.offset * drawSize;
+            const facing = t.forceAngle === null || t.forceAngle === undefined ? (t.mirrorMasterAngle || turretsObeyRot) ? rot + t.angle : t.lerpedFacing : t.angle;
+            const cosAng = Math.cos(ang);
+            const sinAng = Math.sin(ang);
+
+            context.lineWidth = initStrokeWidth * t.strokeWidth;
+
+            drawEntity(
+                baseColor,
+                xx + len * cosAng,
+                yy + len * sinAng,
+                t,
+                ratio,
+                1,
+                (drawSize / ratio / t.size) * t.sizeFactor,
+                lineWidthMult,
+                facing,
+                turretsObeyRot,
+                context,
+                t,
+                render,
+                false,
+                flat,
+                t.offset ? proj || false : false
+            );
+        }
+    }
+
+    // --- Gun positions/config with minimal property access ---
+    const positions = source.guns.getPositions();
+    const gunConfig = source.guns.getConfig();
+    const statusColor = render.status.getColor();
+    const blend = render.status.getBlend();
+
+    const sourceGuns = source.guns;
+    const gunLength = sourceGuns.length;
+
+    for (let drawAbove = 0; drawAbove < 2; ++drawAbove) {
+        // Draw guns for current layer
+        for (let i = 0; i < gunLength; ++i) {
+            const g = gunConfig[i];
+
+            // Skip guns not in current drawing pass
+            if ((drawAbove === 0 && g.drawAbove) || (drawAbove === 1 && !g.drawAbove)) {
+                continue;
+            }
+
+            context.lineWidth = initStrokeWidth;
+
+            // Cache angle calculations
+            const gAngle = g.angle + rot;
+            const gunAngle = g.direction + gAngle;
+            const cosGunAngle = Math.cos(gunAngle);
+            const sinGunAngle = Math.sin(gunAngle);
+
+            const gx = g.offset * cosGunAngle;
+            const gy = g.offset * sinGunAngle;
+
+            if (dmcaDesign) {
+                context.fillStyle = "#000000";
+                drawGunBox(context, xx + drawSize * gx, yy + drawSize * gy, drawSize * g.length / 2, drawSize * g.width / 2, g.aspect, gAngle, drawSize * positions[i], 5 * dmcaZoom);
+                continue;
+            }
+
+            // Minimize color calculations
+            const gunColor = g.color == null ? color.grey : gameDraw.modifyColor(g.color, baseColor);
+            const gunAlpha = g.alpha === undefined ? 1 : g.alpha;
+            let mixedColor = gameDraw.mixColors(gunColor, statusColor, blend);
+            global.gameUpdate && instance.invuln !== 0 && 100 > (Date.now() - instance.invuln) % 200 && ((mixedColor = gameDraw.mixColors(gunColor, gameDraw.getColor("veryLightGrey"), 0.3)));
+            gameDraw.setColor(context, mixedColor);
+
+            // Draw gun with precalculated values
+            drawGun(
+                context,
+                xx + drawSize * gx,
+                yy + drawSize * gy,
+                drawSize * g.length / 2,
+                drawSize * g.width / 2,
+                g.aspect,
+                gAngle,
+                g.borderless,
+                g.drawFill,
+                gunAlpha,
+                g.strokeWidth,
+                drawSize * positions[i],
+                sideContext,
+                proj
+            );
+        }
+
+        // Draw body between gun layers
+        if (drawAbove === 0 && dmcaDesign) {
+            const half = sizeRatio + 11 * dmcaZoom;
+            context.fillStyle = "#000000";
+            context.fillRect(xx - half, yy - half, 2 * half, 2 * half);
+        } else if (drawAbove === 0) {
+            context.globalAlpha = !useFancyCanvas && alphaFade < 1 && config.graphical.fancyAnimations ? alphaFade : 1;
+            context.lineWidth = initStrokeWidth * m.strokeWidth;
+
+            // Precalculate body color
+            let bodyColor = gameDraw.mixColors(
+                gameDraw.modifyColor(instance.color, baseColor),
+                statusColor,
+                blend
+            );
+            global.gameUpdate && instance.invuln !== 0 && 100 > (Date.now() - instance.invuln) % 200 && ((bodyColor = gameDraw.mixColors(gameDraw.modifyColor(instance.color, baseColor), gameDraw.getColor("veryLightGrey"), 0.3)));
+            gameDraw.setColor(context, bodyColor);
+
+            // Optimized glow effect
+            const glow = m.glow;
+            const glowRadius = glow.radius;
+
+            if (glowRadius > 0) {
+                // Calculate glow color once
+                context.shadowColor = glow.color != null
+                    ? gameDraw.modifyColor(glow.color)
+                    : gameDraw.mixColors(
+                        gameDraw.modifyColor(instance.color),
+                        statusColor,
+                        0
+                    );
+
+                const glowSize = glowRadius * faceRadius;
+                context.shadowBlur = glowSize;
+                context.shadowOffsetX = 0;
+                context.shadowOffsetY = 0;
+                context.globalAlpha = glow.alpha;
+
+                const recursion = glow.recursion;
+                const shape = m.shape;
+
+                // Draw glow with minimal state changes
+                for (let i = 0; i < recursion; ++i) {
+                    drawBody(context, faceX, faceY, faceRadius, shape, rot, true, m.drawFill, false, true);
+                }
+
+                context.globalAlpha = 1;
+            }
+
+            // Reset shadow properties in bulk
+            if (glowRadius > 0) {
+                context.shadowBlur = 0;
+                context.shadowOffsetX = 0;
+                context.shadowOffsetY = 0;
+            }
+
+            const bodyBorderless = instance.isProp ? instance.borderless : m.borderless;
+            const bodyFill = (instance.isProp ? instance.drawFill : m.drawFill) && !config.graphical.wireframes;
+            if (proj && bodyFill) {
+                // drawBody halves the width for circles and unfilled bodies
+                const width = context.lineWidth * (!m.shape ? 0.5 : m.shape instanceof Array || bodyFill ? 1 : 0.5);
+                if (global.probe) {
+                    global.probe[sideContext === ctx[0] ? 0 : 1]++;
+                }
+                const wallId = isWall && sideContext === ctx[0] && wallRects.length > 1 ? instance.id : null;
+                sweepSide(sideContext, xx, yy, sizeRatio, m.shape, rot, proj.x, proj.y, proj.scale,
+                    bodyColor, gameDraw.getColorDark(bodyColor), width, sideAlpha, bodyBorderless, wallId);
+            }
+            drawBody(context, faceX, faceY, faceRadius, m.shape, rot, bodyBorderless, bodyFill, m.imageInterpolation);
+            if (skin) {
+                drawBody(context, faceX, faceY, 0.9 * ((proj ? drawSize * proj.scale : drawSize) - 3 * ratio), skin, 0, instance.isProp ? instance.borderless : m.borderless, instance.isProp ? instance.drawFill : m.drawFill, true);
+            }
+        }
+    }
+
+    if (dmcaDesign) {
+        const textSize = 0.65 * sizeRatio;
+        context.save();
+        context.font = `bold ${textSize}px Ubuntu`;
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillStyle = "#FFFFFF";
+        context.fillText("DMCA'd", xx, yy - 0.35 * sizeRatio);
+        context.fillText("by Diep", xx, yy + 0.35 * sizeRatio);
+        context.restore();
         context.globalAlpha = 1;
     }
-    function drawGunBox(context, x, y, length, height, aspect, angle, position, pad) {
-        const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        const points = [[-position, h[1]], [length * 2 - position, h[0]], [length * 2 - position, -h[0]], [-position, -h[1]]]
-            .map(([a, b]) => [x + a * cos - b * sin, y + a * sin + b * cos]);
-        const xs = points.map((p) => p[0]);
-        const ys = points.map((p) => p[1]);
-        const left = Math.min(...xs) - pad;
-        const top = Math.min(...ys) - pad;
-        context.fillRect(left, top, Math.max(...xs) - left + pad, Math.max(...ys) - top + pad);
+
+    // --- Draw turrets above with cached trig values ---
+    for (let i = 0; i < turrets.length; i++) {
+        let t = turrets[i];
+        if (t.isProp) {
+            t = util.requestEntityImage(t);
+        }
+        // Cache facing calculation
+        if (t.lerpedFacing === undefined) {
+            t.lerpedFacing = t.facing;
+        } else {
+            t.lerpedFacing = util.lerpAngle(t.lerpedFacing, t.facing, 0.1, true);
+        }
+        t.invuln = instance.invuln;
+        if (t.layer) {
+            const ang = t.direction + t.angle + rot;
+            const len = t.offset * drawSize;
+            const facing = t.forceAngle === null || t.forceAngle === undefined ? (t.mirrorMasterAngle || turretsObeyRot) ? rot + t.angle : t.lerpedFacing : t.angle;
+            const cosAng = Math.cos(ang);
+            const sinAng = Math.sin(ang);
+
+            context.lineWidth = initStrokeWidth * t.strokeWidth;
+
+            drawEntity(
+                baseColor,
+                xx + len * cosAng,
+                yy + len * sinAng,
+                t,
+                ratio,
+                1,
+                (drawSize / ratio / t.size) * t.sizeFactor,
+                lineWidthMult,
+                facing,
+                turretsObeyRot,
+                context,
+                t,
+                render,
+                false,
+                flat,
+                t.offset ? proj || false : false
+            );
+        }
     }
-    // The actual drawEntity function
-    return (baseColor, x, y, instance, ratio, alpha = 1, scale = 1, lineWidthMult = 1, rot = 0, turretsObeyRot = false, assignedContext = false, turretInfo = false, render = instance.render, smoothsize = false, flat = false, projection = null) => {
-        // --- Fast early exit for invisible objects ---
-        const fade = turretInfo ? 1 : render.status.getFade();
-        if (fade === 0 || alpha === 0) {
-            return;
-        }
 
-        const alphaFade = fade * alpha * (config.graphical.alphaLarge && !assignedContext ? Math.min(1, Math.max(0.2, 120 / instance.size)) : 1);
-        if (!global.gameUpdate && alphaFade < 0.5) {
-            return;
-        }
+    // --- Optimized fancy canvas drawing ---
+    if (!assignedContext && context !== ctx[1] && context.canvas.width > 0 && context.canvas.height > 0) {
+        ctx[1].save();
 
-        // --- Context setup with minimal state changes ---
-        let context = assignedContext || ctx[1];
-        const indexStr = instance.index;
-        const indexes = indexStr.split("-");
-        const mockupIndex = parseInt(indexes[0]);
-        const m = global.mockups[mockupIndex] || global.missingno[0];
-        const dmcaDesign = config.game.dmcaMode && (m.censor & 2);
-        const source = turretInfo === false ? instance : turretInfo;
-        const hasHighLayer = (m.turrets || []).some((t) => t.layer > 0) ||
-            (m.props || []).some((p) => p.layer > 0);
-        const skin = instance.nameplate && !hasHighLayer && skinShape(instance.name);
+        // Apply alpha in one operation
+        ctx[1].globalAlpha = alphaFade;
+        ctx[1].imageSmoothingEnabled = false;
 
-        // --- Size calculations with cached values ---
-        const instSize = instance.size;
-        let drawSize = smoothsize ? scale * ratio * smoothsize : scale * ratio * instSize;
+        // Draw in one operation
+        ctx[1].drawImage(context.canvas, x - xx, y - yy);
+        ctx[1].restore();
+    }
 
-        if (global.gameUpdate && fade !== 1) {
-            drawSize *= config.graphical.fancyAnimations ?
-                (1 + 0.5 * (1 - fade)) :
-                (1 - 2 * (1 - fade));
+    if (config.graphical.debugHitboxes && !assignedContext && !turretInfo) {
+        ctx[1].save();
+        ctx[1].globalAlpha = alphaFade;
+        ctx[1].strokeStyle = "#00ff00";
+        ctx[1].lineWidth = 1;
+        ctx[1].beginPath();
+        ctx[1].arc(x, y, ratio * instSize, 0, Math.PI * 2);
+        ctx[1].moveTo(x, y);
+        ctx[1].lineTo(x + Math.cos(rot) * ratio * instSize, y + Math.sin(rot) * ratio * instSize);
+        ctx[1].stroke();
+        ctx[1].restore();
+    }
 
-            if (drawSize < 0) {
-                drawSize = scale * ratio * instSize;
-            }
-        }
-
-        // --- Early optimization for small or distant objects ---
-        if (drawSize < 0.1) {
-            return;
-        }
-
-        // --- Find upper turrets and props with optimized loop ---
-        const turrets = instance.isImage ? source.turrets : [...source.turrets, ...m.props];
-        if (m.props) {
-            turrets.sort((a, b) => a.layer - b.layer);
-        }
-
-        // --- Gun positions with single update ---
-        source.guns.update();
-
-        // --- Fancy canvas with reduced state setup ---
-        let xx = x;
-        let yy = y;
-        // --- 3D mode ---
-        const sizeRatio = (drawSize / m.size) * m.realSize;
-        const isPlayer = instance.id === gui.playerid;
-        const isWall = isWallMockup(m);
-        let proj = null;
-        if (config.graphical.threeDimensional && !flat && !dmcaDesign && !isPlayer && projection !== false && (typeof m.shape === "number" || m.shape instanceof Array)) {
-            proj = projection && projection.scale ? projection : {
-                x: global.screenWidth / 2 + (global.player.screenx || 0),
-                y: global.screenHeight / 2 + (global.player.screeny || 0),
-                scale: isWall ? WALL_SCALE : BODY_SCALE
-            };
-        }
-        const useFancyCanvas = !dmcaDesign && DEAIC(assignedContext, alphaFade, m.shape, m.glow, source.guns.length, turrets.length);
-
-        if (useFancyCanvas) {
-            context = ctx2;
-            context.canvas.width = context.canvas.height = drawSize * m.position.axis + (ratio * 20 + (proj ? sizeRatio * proj.scale : 0)) * m.position.axis;
-            xx = context.canvas.width / 2 - (drawSize * m.position.axis * m.position.middle.x * Math.cos(rot)) / 4;
-            yy = context.canvas.height / 2 - (drawSize * m.position.axis * m.position.middle.x * Math.sin(rot)) / 4;
-            if (proj) {
-                proj = { x: proj.x - x + xx, y: proj.y - y + yy, scale: proj.scale };
-            }
-            context.translate(0.5, 0.5);
-        } else if (alphaFade < 0.5 && !config.graphical.fancyAnimations) {
-            return;
-        }
-        const faceX = proj ? proj.x + proj.scale * (xx - proj.x) : xx;
-        const faceY = proj ? proj.y + proj.scale * (yy - proj.y) : yy;
-        const faceRadius = proj ? sizeRatio * proj.scale : sizeRatio;
-
-        // --- Batch context property settings ---
-        const sharp = config.graphical.sharpEdges;
-        const minBorder = config.graphical.mininumBorderChunk;
-        const borderChunk = config.graphical.borderChunk;
-        const initStrokeWidth = lineWidthMult * Math.max(minBorder, ratio * borderChunk);
-
-        context.lineCap = sharp ? "miter" : "round";
-        context.lineJoin = sharp ? "miter" : "round";
-        context.lineWidth = initStrokeWidth;
-
-        // 3D side layer
-        const sideContext = useFancyCanvas || (global.advanced && global.advanced.blackout.active) ? context : ctx[0];
-        const sideAlpha = !useFancyCanvas && alphaFade < 1 && config.graphical.fancyAnimations ? alphaFade : 1;
-
-        const dmcaZoom = ratio;
-        if (dmcaDesign) {
-            context.fillStyle = "#000000";
-            context.globalAlpha = alphaFade < 1 && config.graphical.fancyAnimations ? alphaFade : 1;
-        }
-
-        // --- Draw turrets beneath with cached values ---
-        for (let i = 0; i < turrets.length; i++) {
-            let t = turrets[i];
-            if (t.isProp) {
-                t = util.requestEntityImage(t);
-            }
-            // Cache facing calculation
-            if (t.lerpedFacing === undefined) {
-                t.lerpedFacing = t.facing;
-            } else {
-                t.lerpedFacing = util.lerpAngle(t.lerpedFacing, t.facing, 0.1, true);
-            }
-            t.invuln = instance.invuln;
-            if (!t.layer) {
-                const ang = t.direction + t.angle + rot;
-                const len = t.offset * drawSize;
-                const facing = t.forceAngle === null || t.forceAngle === undefined ? (t.mirrorMasterAngle || turretsObeyRot) ? rot + t.angle : t.lerpedFacing : t.angle;
-                const cosAng = Math.cos(ang);
-                const sinAng = Math.sin(ang);
-
-                context.lineWidth = initStrokeWidth * t.strokeWidth;
-
-                drawEntity(
-                    baseColor,
-                    xx + len * cosAng,
-                    yy + len * sinAng,
-                    t,
-                    ratio,
-                    1,
-                    (drawSize / ratio / t.size) * t.sizeFactor,
-                    lineWidthMult,
-                    facing,
-                    turretsObeyRot,
-                    context,
-                    t,
-                    render,
-                    false,
-                    flat,
-                    t.offset ? proj || false : false
-                );
-            }
-        }
-
-        // --- Gun positions/config with minimal property access ---
-        const positions = source.guns.getPositions();
-        const gunConfig = source.guns.getConfig();
-        const statusColor = render.status.getColor();
-        const blend = render.status.getBlend();
-
-        const sourceGuns = source.guns;
-        const gunLength = sourceGuns.length;
-
-        for (let drawAbove = 0; drawAbove < 2; ++drawAbove) {
-            // Draw guns for current layer
-            for (let i = 0; i < gunLength; ++i) {
-                const g = gunConfig[i];
-
-                // Skip guns not in current drawing pass
-                if ((drawAbove === 0 && g.drawAbove) || (drawAbove === 1 && !g.drawAbove)) {
-                    continue;
-                }
-
-                context.lineWidth = initStrokeWidth;
-
-                // Cache angle calculations
-                const gAngle = g.angle + rot;
-                const gunAngle = g.direction + gAngle;
-                const cosGunAngle = Math.cos(gunAngle);
-                const sinGunAngle = Math.sin(gunAngle);
-
-                const gx = g.offset * cosGunAngle;
-                const gy = g.offset * sinGunAngle;
-
-                if (dmcaDesign) {
-                    context.fillStyle = "#000000";
-                    drawGunBox(context, xx + drawSize * gx, yy + drawSize * gy, drawSize * g.length / 2, drawSize * g.width / 2, g.aspect, gAngle, drawSize * positions[i], 5 * dmcaZoom);
-                    continue;
-                }
-
-                // Minimize color calculations
-                const gunColor = g.color == null ? color.grey : gameDraw.modifyColor(g.color, baseColor);
-                const gunAlpha = g.alpha === undefined ? 1 : g.alpha;
-                let mixedColor = gameDraw.mixColors(gunColor, statusColor, blend);
-                global.gameUpdate && instance.invuln !== 0 && 100 > (Date.now() - instance.invuln) % 200 && ((mixedColor = gameDraw.mixColors(gunColor, gameDraw.getColor("veryLightGrey"), 0.3)));
-                gameDraw.setColor(context, mixedColor);
-
-                // Draw gun with precalculated values
-                drawGun(
-                    context,
-                    xx + drawSize * gx,
-                    yy + drawSize * gy,
-                    drawSize * g.length / 2,
-                    drawSize * g.width / 2,
-                    g.aspect,
-                    gAngle,
-                    g.borderless,
-                    g.drawFill,
-                    gunAlpha,
-                    g.strokeWidth,
-                    drawSize * positions[i],
-                    sideContext,
-                    proj
-                );
-            }
-
-            // Draw body between gun layers
-            if (drawAbove === 0 && dmcaDesign) {
-                const half = sizeRatio + 11 * dmcaZoom;
-                context.fillStyle = "#000000";
-                context.fillRect(xx - half, yy - half, 2 * half, 2 * half);
-            } else if (drawAbove === 0) {
-                context.globalAlpha = !useFancyCanvas && alphaFade < 1 && config.graphical.fancyAnimations ? alphaFade : 1;
-                context.lineWidth = initStrokeWidth * m.strokeWidth;
-
-                // Precalculate body color
-                let bodyColor = gameDraw.mixColors(
-                    gameDraw.modifyColor(instance.color, baseColor),
-                    statusColor,
-                    blend
-                );
-                global.gameUpdate && instance.invuln !== 0 && 100 > (Date.now() - instance.invuln) % 200 && ((bodyColor = gameDraw.mixColors(gameDraw.modifyColor(instance.color, baseColor), gameDraw.getColor("veryLightGrey"), 0.3)));
-                gameDraw.setColor(context, bodyColor);
-
-                // Optimized glow effect
-                const glow = m.glow;
-                const glowRadius = glow.radius;
-
-                if (glowRadius > 0) {
-                    // Calculate glow color once
-                    context.shadowColor = glow.color != null
-                        ? gameDraw.modifyColor(glow.color)
-                        : gameDraw.mixColors(
-                            gameDraw.modifyColor(instance.color),
-                            statusColor,
-                            0
-                        );
-
-                    const glowSize = glowRadius * faceRadius;
-                    context.shadowBlur = glowSize;
-                    context.shadowOffsetX = 0;
-                    context.shadowOffsetY = 0;
-                    context.globalAlpha = glow.alpha;
-
-                    const recursion = glow.recursion;
-                    const shape = m.shape;
-
-                    // Draw glow with minimal state changes
-                    for (let i = 0; i < recursion; ++i) {
-                        drawBody(context, faceX, faceY, faceRadius, shape, rot, true, m.drawFill, false, true);
-                    }
-
-                    context.globalAlpha = 1;
-                }
-
-                // Reset shadow properties in bulk
-                if (glowRadius > 0) {
-                    context.shadowBlur = 0;
-                    context.shadowOffsetX = 0;
-                    context.shadowOffsetY = 0;
-                }
-
-                const bodyBorderless = instance.isProp ? instance.borderless : m.borderless;
-                const bodyFill = (instance.isProp ? instance.drawFill : m.drawFill) && !config.graphical.wireframes;
-                if (proj && bodyFill) {
-                    // drawBody halves the width for circles and unfilled bodies
-                    const width = context.lineWidth * (!m.shape ? 0.5 : m.shape instanceof Array || bodyFill ? 1 : 0.5);
-                    if (global.probe) {
-                        global.probe[sideContext === ctx[0] ? 0 : 1]++;
-                    }
-                    const wallId = isWall && sideContext === ctx[0] && wallRects.length > 1 ? instance.id : null;
-                    sweepSide(sideContext, xx, yy, sizeRatio, m.shape, rot, proj.x, proj.y, proj.scale,
-                        bodyColor, gameDraw.getColorDark(bodyColor), width, sideAlpha, bodyBorderless, wallId);
-                }
-                drawBody(context, faceX, faceY, faceRadius, m.shape, rot, bodyBorderless, bodyFill, m.imageInterpolation);
-                if (skin) {
-                    drawBody(context, faceX, faceY, 0.9 * ((proj ? drawSize * proj.scale : drawSize) - 3 * ratio), skin, 0, instance.isProp ? instance.borderless : m.borderless, instance.isProp ? instance.drawFill : m.drawFill, true);
-                }
-            }
-        }
-
-        if (dmcaDesign) {
-            const textSize = 0.65 * sizeRatio;
-            context.save();
-            context.font = `bold ${textSize}px Ubuntu`;
-            context.textAlign = "center";
-            context.textBaseline = "middle";
-            context.fillStyle = "#FFFFFF";
-            context.fillText("DMCA'd", xx, yy - 0.35 * sizeRatio);
-            context.fillText("by Diep", xx, yy + 0.35 * sizeRatio);
-            context.restore();
-            context.globalAlpha = 1;
-        }
-
-        // --- Draw turrets above with cached trig values ---
-        for (let i = 0; i < turrets.length; i++) {
-            let t = turrets[i];
-            if (t.isProp) {
-                t = util.requestEntityImage(t);
-            }
-            // Cache facing calculation
-            if (t.lerpedFacing === undefined) {
-                t.lerpedFacing = t.facing;
-            } else {
-                t.lerpedFacing = util.lerpAngle(t.lerpedFacing, t.facing, 0.1, true);
-            }
-            t.invuln = instance.invuln;
-            if (t.layer) {
-                const ang = t.direction + t.angle + rot;
-                const len = t.offset * drawSize;
-                const facing = t.forceAngle === null || t.forceAngle === undefined ? (t.mirrorMasterAngle || turretsObeyRot) ? rot + t.angle : t.lerpedFacing : t.angle;
-                const cosAng = Math.cos(ang);
-                const sinAng = Math.sin(ang);
-
-                context.lineWidth = initStrokeWidth * t.strokeWidth;
-
-                drawEntity(
-                    baseColor,
-                    xx + len * cosAng,
-                    yy + len * sinAng,
-                    t,
-                    ratio,
-                    1,
-                    (drawSize / ratio / t.size) * t.sizeFactor,
-                    lineWidthMult,
-                    facing,
-                    turretsObeyRot,
-                    context,
-                    t,
-                    render,
-                    false,
-                    flat,
-                    t.offset ? proj || false : false
-                );
-            }
-        }
-
-        // --- Optimized fancy canvas drawing ---
-        if (!assignedContext && context !== ctx[1] && context.canvas.width > 0 && context.canvas.height > 0) {
-            ctx[1].save();
-
-            // Apply alpha in one operation
-            ctx[1].globalAlpha = alphaFade;
-            ctx[1].imageSmoothingEnabled = false;
-
-            // Draw in one operation
-            ctx[1].drawImage(context.canvas, x - xx, y - yy);
-            ctx[1].restore();
-        }
-
-        if (config.graphical.debugHitboxes && !assignedContext && !turretInfo) {
-            ctx[1].save();
-            ctx[1].globalAlpha = alphaFade;
-            ctx[1].strokeStyle = "#00ff00";
-            ctx[1].lineWidth = 1;
-            ctx[1].beginPath();
-            ctx[1].arc(x, y, ratio * instSize, 0, Math.PI * 2);
-            ctx[1].moveTo(x, y);
-            ctx[1].lineTo(x + Math.cos(rot) * ratio * instSize, y + Math.sin(rot) * ratio * instSize);
-            ctx[1].stroke();
-            ctx[1].restore();
-        }
-
-        // --- Minimal context reset ---
-        if (sharp) {
-            context.lineCap = "round";
-            context.lineJoin = "round";
-        }
-    };
-})();
+    // --- Minimal context reset ---
+    if (sharp) {
+        context.lineCap = "round";
+        context.lineJoin = "round";
+    }
+}
 
 function getIconColor(index) {
     const colors = [10, 11, 12, 15, 13, 2, 14, 4, 5, 1, 0, 3];
@@ -4113,8 +4110,13 @@ function drawKeyboardDisplay(spacing, alcoveSize) {
         drawText(label, kx + keySize / 2, ky + keySize / 2, label.length === 1 ? 22 : 13, color.guiwhite, "center", true, 1, 9);
     }
 }
-const isOverviewActive = () => global.gameStart && global.gameUpdate && !global.disconnected &&
-    config.game.displayOverview && global.showOverview;
+function isOverviewActive() {
+    return global.gameStart &&
+        global.gameUpdate &&
+        !global.disconnected &&
+        config.game.displayOverview &&
+        global.showOverview;
+}
 
 function drawMinimapAndDebug(spacing, alcoveSize, GRAPHDATA, overview = false) {
     // Draw minimap and FPS monitors
@@ -4969,7 +4971,7 @@ function drawChatInput(x, y, instance, ratio, isize) {
         }
     }
 }
-const drawAdScreen = () => {
+function drawAdScreen() {
     gameDraw.setColor(ctx[2], "#000");
     ctx[2].globalAlpha = 0.8;
     drawGuiRect(0, 0, global.screenWidth, global.screenHeight);
@@ -5019,9 +5021,9 @@ const drawAdScreen = () => {
     drawGuiRect(x - 1.5, y + height + 10, wwidth, hheight);
     ctx[2].globalAlpha = 1;
     drawText("Watch this ad to get your reward!", x + wwidth / 2, y + height + 34, 20, "#fff", "center", false, 1, false);
-};
+}
 
-const getKills = () => {
+function getKills() {
     const finalKills = {
         " kills": [Math.round(global.finalKills[0].get()), 1],
         " assists": [Math.round(global.finalKills[1].get()), 0.5],
@@ -5049,9 +5051,9 @@ const getKills = () => {
             killCountTexts.length == 1 ? killCountTexts.join(" and ") :
                 `${killCountTexts.slice(0, -1).join(", ")} and ${killCountTexts[killCountTexts.length - 1]}`}`
     );
-};
+}
 
-const getDeath = () => {
+function getDeath() {
     let txt = "";
     if (global.finalKillers.length) {
         txt = "🔪 Succumbed to";
@@ -5065,9 +5067,9 @@ const getDeath = () => {
         txt += "⛈  Vanished into thin air";
     }
     return txt;
-};
+}
 
-const getTips = () => {
+function getTips() {
     let txt = "❓ ";
     if (global.finalKillers.length) {
         txt += "lol you died";
@@ -5077,9 +5079,9 @@ const getTips = () => {
         txt += "Kill players and polygons to get more score";
     }
     return txt;
-};
+}
 
-const gameDrawDead = () => {
+function gameDrawDead() {
     const glide = global.deathAnimation.get();
     const x = global.screenWidth / 2;
     const y = Math.min(global.screenHeight / 2 - 60, global.screenHeight - 500) - 800 * (1 - global.lerp(0, 1, glide));
@@ -5173,7 +5175,7 @@ const gameDrawDead = () => {
             });
         }
     }
-};
+}
 
 function applyScreenShake(type = "camera") {
     const properties = type == "gui" ? config.graphical.shakeProperties.UIShake : config.graphical.shakeProperties.CameraShake;
@@ -7232,16 +7234,16 @@ function runSecondary() {
     }, 500);
 }
 
-const drawConnectingScreen = () => {
+function drawConnectingScreen() {
     const ratio = util.getScreenRatio();
     scaleScreenRatio(ratio, true);
     clearScreen(color.white, 1, ctx[2]);
     drawText("Connecting...", global.screenWidth / 2, global.screenHeight / 2, 30, color.guiwhite, "center");
     drawText(global.message, global.screenWidth / 2, global.screenHeight / 2 + 30, 15, color.lgreen, "center");
     drawText(global.tips, global.screenWidth / 2, global.screenHeight / 2 + 60, 15, color.guiwhite, "center");
-};
+}
 
-const drawDisconnectedScreen = () => {
+function drawDisconnectedScreen() {
     const ratio = util.getScreenRatio();
     scaleScreenRatio(ratio, true);
     clearScreen(gameDraw.mixColors(color.red, color.guiblack, 0.3), global.gameStart ? 0.25 : 1, ctx[2]);
@@ -7263,16 +7265,16 @@ const drawDisconnectedScreen = () => {
     drawButton(global.screenWidth / 2 + 75, global.screenHeight / 2 + 138, 120, 30, 1, "rect", reconnectLabel, 14, false, false, false, true, "reconnect", global.canvas.height / global.screenHeight / global.ratio, {
         index: 0
     });
-};
+}
 
-const drawResyncScreen = () => {
+function drawResyncScreen() {
     const ratio = util.getScreenRatio();
     scaleScreenRatio(ratio, true);
     clearScreen(gameDraw.mixColors(color.black, color.guiblack, 0.3), 0.25, ctx[2]);
     drawText("Out of sync!", global.screenWidth / 2, global.screenHeight / 2 - 10, 30, color.red, "center");
     drawText("The client is out of sync, please wait until this screen has disappeared.", global.screenWidth / 2, global.screenHeight / 2 + 40, 15, color.guiwhite, "center");
     drawText("The rendering has paused to prevent interuptions.", global.screenWidth / 2, global.screenHeight / 2 + 90, 15, color.guiwhite, "center");
-};
+}
 
 function renderError(error) {
     return `${error.name}: ${error.message}

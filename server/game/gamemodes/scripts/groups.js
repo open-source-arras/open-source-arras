@@ -2,14 +2,14 @@ import { choose } from "#lib/random.js";
 import { Config } from "#config";
 
 let activeGroups = [];
-const getID = () => {
+function getID() {
     for (let i = 1; i < 1e3; i++) {
         if (!activeGroups.find((e) => e.teamID === -i)) {
             return -i;
         }
     }
     return -parseInt(Math.random().toString().replace("0.", ""));
-};
+}
 
 class Group {
     constructor(size, room) {

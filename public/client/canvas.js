@@ -30,7 +30,7 @@ function pointsNeeded(saved) {
     return points;
 }
 
-class Canvas {
+export class Canvas {
     constructor() {
         this.directionLock = false;
         this.target = global.target;
@@ -1027,7 +1027,7 @@ class Canvas {
     }
 
     record() {
-        const AdvancedCanvasCapturer = () => {
+        function AdvancedCanvasCapturer() {
             const canvas = this.cvb.cloneNode();
             const ctx = canvas.getContext("2d");
             let toMerge = [];
@@ -1046,7 +1046,7 @@ class Canvas {
                     stop = false; // Reset flag
                     ctx.canvas.width = this.cv.width; // Set Width
                     ctx.canvas.height = this.cv.height; // Set Height
-                    const anim = () => {
+                    function anim() {
                         if (stop) {
                             return;
                         }
@@ -1063,7 +1063,7 @@ class Canvas {
                             }
                         });
                         requestAnimationFrame(anim);
-                    };
+                    }
                     anim();
                 },
                 stop: () => {
@@ -1071,7 +1071,7 @@ class Canvas {
                 },
                 getCanvas: () => canvas
             };
-        };
+        }
         if (this.cv.captureStream && window.MediaRecorder) {
             if (this.videoRecorder) {
                 switch (this.videoRecorder.state) {
@@ -1098,7 +1098,7 @@ class Canvas {
     }
 
     screenshot() {
-        const AdvancedCanvasCapturer = () => {
+        function AdvancedCanvasCapturer() {
             const canvas = this.cvb.cloneNode();
             const ctx = canvas.getContext("2d");
             let toMerge = [];
@@ -1126,7 +1126,7 @@ class Canvas {
                 },
                 getCanvas: () => canvas
             };
-        };
+        }
         if (this.screenshotCanvas) {
             this.screenshotCanvas.capture();
         } else {
@@ -1135,7 +1135,7 @@ class Canvas {
             this.screenshotCanvas.capture();
         }
         const cv = this.screenshotCanvas.getCanvas();
-        const save = () => {
+        function save() {
             var x = cv.toDataURL();
             var k = atob(x.split(",")[1]);
             x = x.split(",")[0].split(":")[1].split(";")[0];
@@ -1155,7 +1155,7 @@ class Canvas {
             }, 100);
             w.click();
             //global.createMessage("Saving screenshot...", 3_000);
-        };
+        }
         if (localStorage.getItem("optCopyScreenshotsChecked") === "true" && navigator.clipboard && window.ClipboardItem) {
             cv.toBlob((blob) => {
                 if (!blob) {
@@ -1440,7 +1440,7 @@ class Canvas {
 
     // Controller Controls
     runGamepad() {
-        const sendHelp = () => {
+        function sendHelp() {
             const helpLines = [
                 "Control help menu:",
                 "Options button = Help Menu",
@@ -1454,7 +1454,7 @@ class Canvas {
                 "Y / ▲ = Take Control"
             ];
             global.createMessage(helpLines.join("\n"), 15_000);
-        };
+        }
         const gamepadControls = {
             A: 0,
             B: 0,
@@ -1600,4 +1600,3 @@ class Canvas {
         this.socket.cmd.set(6, false);
     }
 }
-export { Canvas };

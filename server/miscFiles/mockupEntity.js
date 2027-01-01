@@ -347,7 +347,9 @@ export class MockupEntity {
         if (set.VALUE != null) {
             const score = 0;
             let deduction = 0;
-            const levelScore = () => 1.74 * Math.pow(level + 1, 1.79503264) - 0.53 * level;
+            function levelScore() {
+                return 1.74 * Math.pow(level + 1, 1.79503264) - 0.53 * level;
+            }
             while (score - deduction >= levelScore()) {
                 deduction += levelScore();
                 level += 1;

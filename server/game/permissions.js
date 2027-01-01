@@ -1,4 +1,4 @@
-const permissions = [
+export const permissions = [
     {
         key: process.env.TOKEN_1,
         discordID: "",
@@ -28,5 +28,3 @@ const permissions = [
         level: 3
     }
 ];
-
-export { permissions };

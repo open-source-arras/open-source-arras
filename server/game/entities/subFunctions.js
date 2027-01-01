@@ -78,7 +78,7 @@ export function createRadialSelector(caster, { choices, marker = "selectionOrb",
     let closed = false;
     // Stay on the remembered choice until the cursor leaves the dot.
     const start = choices.indexOf(currentChoice);
-    const current = () => {
+    function current() {
         const dx = caster.target.x + body.x - pivot.x;
         const dy = caster.target.y + body.y - pivot.y;
         if (start !== -1 && dx * dx + dy * dy <= 1e-6) {
@@ -86,7 +86,7 @@ export function createRadialSelector(caster, { choices, marker = "selectionOrb",
         }
         const angle = Math.atan2(dy, dx) - startAngle + Math.PI / choices.length;
         return Math.floor(((angle / (Math.PI * 2) % 1 + 1) % 1) * choices.length) % choices.length;
-    };
+    }
     const handle = {
         target: bound ?? null,
         close: () => {

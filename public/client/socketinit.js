@@ -25,21 +25,21 @@ function expandRoom([cols, forms, runs], blackout) {
 }
 window.fakeLagMS = 0;
 var sync = [];
-var clockDiff = 0;
-var serverStart = 0;
+export var clockDiff = 0;
+export var serverStart = 0;
 let levelscore = 0;
 let deduction = 0;
 let level = 1;
 let kills = [0, 0, 0];
 let sscore = util.AdvancedSmoothBar(0, 2);
-const getNow = () => {
+export function getNow() {
     return Date.now() - clockDiff - serverStart;
-};
+}
 const startSettings = {
     allowtostartgame: true,
     neededtoresync: false
 };
-const gui = {
+export const gui = {
     getStatNames: (data) => {
         return [
             data?.body_damage ?? "Body Damage",
@@ -117,7 +117,7 @@ let xx = 0;
 let yy = 0;
 let _vx = 0;
 let _vy = 0;
-var moveCompensation = {
+export const moveCompensation = {
     reset: () => {
         xx = 0;
         yy = 0;
@@ -356,10 +356,10 @@ const Leaderboard = class {
 const minimapAllInt = new Integrate(5);
 const minimapTeamInt = new Integrate(3);
 const leaderboardInt = new Integrate(8);
-const leaderboard = new Leaderboard();
-const minimap = new Minimap(200);
+export const leaderboard = new Leaderboard();
+export const minimap = new Minimap(200);
 const lags = [];
-var lag = {
+export const lag = {
     get: () => lags.length ? lags.reduce((a, b) => a + b) / lags.length : 0,
     add: (l) => {
         lags.push(l);
@@ -1558,7 +1558,7 @@ async function incoming(message, socket) {
         } break;
     }
 }
-const socketInit = () => {
+export function socketInit() {
     window.resizeEvent();
     const socket = new WebSocket(protocols[location.protocol] + global.serverAdd);
     // Set up our socket
@@ -1663,9 +1663,9 @@ const socketInit = () => {
     };
 
     return socket;
-};
+}
 
-const resync = () => {
+export function resync() {
     const socket = global.socket;
     startSettings.neededtoresync = true;
     startSettings.allowtostartgame = false;
@@ -1678,7 +1678,7 @@ const resync = () => {
     leaderboard.entries = {};
     minimap.map = {};
     socket.talk(PACKETS.CLOCK_SYNC, Date.now() - clockDiff - serverStart);
-};
+}
 
 global.resetSocket = () => {
     sync = [];
@@ -1715,5 +1715,3 @@ global.reconnectSocket = () => {
     global.socket = [];
     global.socket = socketInit();
 };
-
-export { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow, clockDiff, serverStart };

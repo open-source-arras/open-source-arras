@@ -137,7 +137,7 @@ function handleOperatorKeyUp(key) {
 }
 
 // Keys and other mathematical constants.
-const global = {
+export const global = {
     // Main Controls
     KEY_PRIMARY: "Space",
     KEY_SECONDARY: "ShiftLeft",
@@ -699,4 +699,3 @@ const global = {
         global.startGame();
     }
 };
-export { global };

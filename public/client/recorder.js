@@ -1,4 +1,4 @@
-class AdvancedRecorder extends MediaRecorder {
+export class AdvancedRecorder extends MediaRecorder {
     constructor(canvas, framePerSecond = 60, fileName = "video.mp4") {
         super(canvas.captureStream(framePerSecond), {
             mimeType: MediaRecorder.isTypeSupported("video/mp4") ? "video/mp4" : "video/webm"
@@ -26,5 +26,3 @@ class AdvancedRecorder extends MediaRecorder {
         q.click();
     }
 }
-
-export { AdvancedRecorder };
