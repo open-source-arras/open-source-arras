@@ -338,7 +338,7 @@ export const gunner3 = makeRadialAuto(turrets.auto4gun, {
     x: 6,
     label: "Gunner-3",
     count: 3
-});
+}).output;
 export const maelstrom = makeAuto(whirlwind_old, "Maelstrom");
 export const master = {
     PARENT: "genericTank",

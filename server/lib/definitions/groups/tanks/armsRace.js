@@ -2061,7 +2061,7 @@ export const sniper3 = makeRadialAuto(turrets.sniper3gun, {
         SPEED: 11 / 15 * base.SPEED,
         FOV: 1.25 * base.FOV
     }
-});
+}).output;
 sniper3.UPGRADES_TIER_4 = [/*"assassin3", "creeper", "sniper5", "phantom", "lever", */"autoSniper3", "alloy"/*, "rifle3", "hunter3"*/];
 spawnerdrive.UPGRADES_TIER_4 = ["spawnerstorm", "factorydrive", "autoSpawnerdrive", "megaSpawnerdrive", "productiondrive", "captaindrive", "airfield", "labordrive", "foundrydrive", "issuerdrive"];
 export const splitShot = {

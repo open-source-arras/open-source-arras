@@ -239,7 +239,7 @@ export const assassin = {
     ],
     UPGRADES_TIER_3: ["ranger", "falcon", "stalker", "autoAssassin", "single", "deadeye"]
 };
-export const auto3 = makeRadialAuto(turrets.autoTankGun, { isTurret: true, danger: 6, label: "Auto-3" });
+export const auto3 = makeRadialAuto(turrets.autoTankGun, { isTurret: true, danger: 6, label: "Auto-3" }).output;
 auto3.UPGRADES_TIER_3 = ["auto5", "mega3", "auto4", "banshee", "whirl3"];
 export const builder = {
     PARENT: "genericTank",
@@ -829,7 +829,7 @@ export const architect = makeRadialAuto(turrets.architectGun, {
         FOV: base.FOV * 1.15,
         SPEED: base.SPEED * 1.125
     }
-});
+}).output;
 export const armsman = makeOver(rifle, "Armsman", preset.hybrid);
 export const assembler = {
     PARENT: "genericTank",
@@ -901,13 +901,13 @@ export const auto4 = makeRadialAuto(turrets.auto4gun, {
     angle: 45,
     label: "Auto-4",
     count: 4
-});
+}).output;
 export const auto5 = makeRadialAuto(turrets.autoTankGun, {
     isTurret: true,
     danger: 7,
     label: "Auto-5",
     count: 5
-});
+}).output;
 export const autoAssassin = makeAuto(assassin);
 export const autoBuilder = makeAuto(builder);
 export const autoCruiser = makeAuto(cruiser);
@@ -925,7 +925,7 @@ export const banshee = makeRadialAuto(turrets.bansheegun, {
     arc: 80,
     label: "Banshee",
     body: { FOV: base.FOV * 1.1 }
-});
+}).output;
 banshee.GUNS = weaponArray({
     POSITION: {
         LENGTH: 6,
@@ -2196,7 +2196,7 @@ export const mega3 = makeRadialAuto(turrets.megaAutoTankGun, {
     size: 14,
     label: "Mega-3",
     body: { SPEED: 0.95 * base.SPEED }
-});
+}).output;
 export const megaSmasher = {
     PARENT: "genericSmasher",
     LABEL: "Mega-Smasher",

@@ -426,13 +426,10 @@ export class Gun extends EventEmitter {
         }
         if (this.independentChildren) {
             let o;
-            switch (this.noentitylimit) {
-                case true:
-                    o = new Entity(spawnOffset);
-                    break;
-                default:
-                    o = new BulletEntity(spawnOffset);
-                    break;
+            if (this.noentitylimit) {
+                o = new Entity(spawnOffset);
+            } else {
+                o = new BulletEntity(spawnOffset);
             }
             this.bulletInitIndependent(o);
             if (this.emitFireEvent) {
@@ -450,13 +447,10 @@ export class Gun extends EventEmitter {
 
         // Create the bullet
         let o;
-        switch (this.noentitylimit) {
-            case true:
-                o = new Entity(spawnOffset, this.master.master);
-                break;
-            default:
-                o = new BulletEntity(spawnOffset, this.master.master);
-                break;
+        if (this.noentitylimit) {
+            o = new Entity(spawnOffset, this.master.master);
+        } else {
+            o = new BulletEntity(spawnOffset, this.master.master);
         }
         o.velocity = s;
         this.bulletInit(o);

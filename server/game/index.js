@@ -122,15 +122,11 @@ function handleHitsOwnTypeCollision(instance, other) {
                 !instance.isDominator &&
                 !other.isDominator
             ) {
-                switch (Config.train) {
-                    case true:
-                        firmcollidehard(instance, other, 20);
-                        break;
-                    default:
-                        firmcollide(instance, other);
-                        break;
+                if (Config.train) {
+                    firmcollidehard(instance, other, 20);
+                } else {
+                    firmcollide(instance, other);
                 }
-
             }
             break;
         case "hardOnlyBosses":

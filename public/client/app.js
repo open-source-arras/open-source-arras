@@ -21,7 +21,7 @@ const BODY_SCALE = 1.015;
 const SIDE_BORDER = 0.5;
 const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.className) : m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
 
-(async function(util, global, config, Canvas, color, gameDraw, socketStuff) {
+(async function (util, global, config, Canvas, color, gameDraw, socketStuff) {
     const { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
     // Get the changelog
     fetch("CHANGELOG.md", { cache: "no-cache" }).then((response) => response.text()).then((response) => {
@@ -354,29 +354,30 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                         b.moveTo(l, t);
                         b.lineTo(firework.x, firework.y);
                         b.stroke();
-                    } else {
-                        if (firework.Oa && !firework.vanished) {
-                            l = Math.floor(5 * Math.random()) + 30;
-                            t = 0.5 * Math.random() + 3;
-                            f = 25 + 5 * Math.random();
-                            for (var h = 0; 2 > h; h++) {
-                                const p = d();
-                                for (let r = 0; r < l; r++) {
-                                    const v = ((r + Math.random()) / l) * Math.PI * 2;
-                                    const P = t + 0.5 * Math.random();
-                                    fireworks.push({
-                                        color: p,
-                                        x: firework.x,
-                                        y: firework.y,
-                                        M: Math.cos(v) * P,
-                                        H: -0.8 + Math.sin(v) * P,
-                                        time: f + 2 * Math.random(),
-                                        Oa: false,
-                                        vanished: false
-                                    });
-                                }
+                    } else if (firework.Oa && !firework.vanished) {
+                        l = Math.floor(5 * Math.random()) + 30;
+                        t = 0.5 * Math.random() + 3;
+                        f = 25 + 5 * Math.random();
+                        for (var h = 0; 2 > h; h++) {
+                            const p = d();
+                            for (let r = 0; r < l; r++) {
+                                const v = ((r + Math.random()) / l) * Math.PI * 2;
+                                const P = t + 0.5 * Math.random();
+                                fireworks.push({
+                                    color: p,
+                                    x: firework.x,
+                                    y: firework.y,
+                                    M: Math.cos(v) * P,
+                                    H: -0.8 + Math.sin(v) * P,
+                                    time: f + 2 * Math.random(),
+                                    Oa: false,
+                                    vanished: false
+                                });
                             }
                         }
+                        firework.vanished = true;
+                    } else {
+
                         firework.vanished = true;
                     }
                 }
@@ -450,7 +451,6 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         return {
             set: (val) => {
                 if (value !== val) {
-                    oldvalue = display;
                     value = val;
                 }
             },
@@ -516,18 +516,15 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     const handleScreenDistance = (alpha, instance, fade = true) => {
         const indexes = instance.index.split("-");
         const m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
-        switch (fade) {
-            case true:
-                GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
+        if (fade) {
+            GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
                 (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
-                (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
-                break;
-            case false:
-                let size = instance.size;
-                size *= m.position.axis;
-                const realSize = size.toFixed(0);
-                alpha *= GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, parseInt(realSize));
-                break;
+            (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
+        } else {
+            let size = instance.size;
+            size *= m.position.axis;
+            const realSize = size.toFixed(0);
+            alpha *= GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, parseInt(realSize));
         }
         return alpha;
     };
@@ -760,7 +757,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                         b = k;
                     }
                 }
-                ;
+                    ;
                 k.addEventListener("click", e[l]);
             }
             return e;
@@ -1063,9 +1060,9 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     }
 
     // Useful thing
-    const modulo = function(a, n) {
+    function modulo(a, n) {
         return ((a % n) + n) % n;
-    };
+    }
     function angleDifference(sourceA, targetA) {
         const a = targetA - sourceA;
         return modulo(a + Math.PI, 2 * Math.PI) - Math.PI;
@@ -1443,13 +1440,10 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     }
 
     function drawGuiRect(x, y, length, height, stroke = false) {
-        switch (stroke) {
-            case true:
-                ctx[2].strokeRect(x, y, length, height);
-                break;
-            case false:
-                ctx[2].fillRect(x, y, length, height);
-                break;
+        if (stroke) {
+            ctx[2].strokeRect(x, y, length, height);
+        } else {
+            ctx[2].fillRect(x, y, length, height);
         }
     }
 
@@ -1816,311 +1810,308 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             }
             return false;
         };
+        function carvePath(context, centerX, centerY, radius, sides, angle, borderless, fill, imageInterpolation, hasGlow, wireframes) {
+            context.beginPath();
+            if (sides instanceof Array) {
+                const dx = Math.cos(angle);
+                const dy = Math.sin(angle);
+                for (const [x, y] of sides) {
+                    context.lineTo(
+                        centerX + radius * (x * dx - y * dy),
+                        centerY + radius * (y * dx + x * dy)
+                    );
+                }
+                context.closePath();
+                return;
+            }
+            if ("string" === typeof sides && sides.startsWith("image=")) {
+                let img = drawPolyImgs[sides];
+                if (!img) {
+                    const defaultDirectory = sides.startsWith("image=/");
+                    const clientRootDirectory = sides.startsWith("image=./");
+                    const onlineDirectory = sides.startsWith("image=https");
+                    img = drawPolyImgs[sides] = new Image();
+                    img.src =
+                        defaultDirectory ?
+                            `${sides.slice(6)}` :
+                            clientRootDirectory || onlineDirectory ?
+                                `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
+                                missingTextureSrc;
+                    img.onerror = () => {
+                        img.src = missingTextureSrc;
+                    };
+                }
+
+                context.translate(centerX, centerY);
+                context.rotate(angle);
+                context.imageSmoothingEnabled = imageInterpolation;
+                const imageSize = radius / 0.9;
+                context.drawImage(img, -imageSize, -imageSize, imageSize * 2, imageSize * 2);
+                context.imageSmoothingEnabled = true;
+                context.rotate(-angle);
+                context.translate(-centerX, -centerY);
+                return;
+            }
+            if ("string" === typeof sides && sides.startsWith("3d=")) {
+                let polygon3d = drawPoly3D.get(sides);
+                if (!polygon3d) {
+                    const dividedParts = sides.slice(3).split("/");
+                    const vertexesRaw = dividedParts[0].split(",").map(Number);
+                    if (vertexesRaw.length % 3 != 0) {
+                        throw new Error(`3D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 3}`);
+                    }
+                    const vertexes = Array(vertexesRaw.length / 3);
+                    for (let i = 0; i < vertexesRaw.length; i += 3) {
+                        vertexes[i / 3] = {
+                            x: vertexesRaw[i],
+                            y: vertexesRaw[i + 1],
+                            z: vertexesRaw[i + 2]
+                        };
+                    }
+                    const indicesRaw = dividedParts[1].split(";");
+                    const indices = [];
+                    for (let i = 0; i < indicesRaw.length; ++i) {
+                        indices.push(indicesRaw[i].split(",").map(Number));
+                    }
+                    // Optional 4th "/" segment: one colour per face (e.g. "pureWhite,pureBlack,...").
+                    let faceColors = null;
+                    if (dividedParts[3]) {
+                        faceColors = dividedParts[3].split(",").map((tok) => {
+                            tok = (tok || "").trim();
+                            if (!tok) {
+                                return null;
+                            }
+                            try {
+                                return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
+                            } catch (_) {
+                                return null;
+                            }
+                        });
+                    }
+                    polygon3d = {
+                        vertexes,
+                        indices,
+                        multiplier: Number(dividedParts[2]),
+                        faceColors
+                    };
+                    drawPoly3D.set(sides, polygon3d);
+                }
+                const rotated = polygon3d.vertexes
+                    .slice()
+                    .map((p) => rotatePointXY(p, angle));
+                const sortedSides = polygon3d.indices
+                    .slice()
+                    .sort((a, b) => sortSides3d(rotated, a, b));
+                context.lineWidth /= 2;
+                const size = radius * polygon3d.multiplier;
+                const defaultFill = context.fillStyle;
+                for (const sides of sortedSides) {
+                    if (polygon3d.faceColors) {
+                        const fi = polygon3d.indices.indexOf(sides);
+                        const fc = fi >= 0 ? polygon3d.faceColors[fi] : null;
+                        context.fillStyle = fc || defaultFill;
+                    }
+                    context.beginPath();
+                    for (let i = 0; i < sides.length; ++i) {
+                        const a = projectPoint3d(rotated[sides[i]]);
+                        const b = projectPoint3d(
+                            rotated[sides[(i + 1) % sides.length]]
+                        );
+                        context.lineTo(
+                            centerX + a.x * size,
+                            centerY + a.y * size,
+                            centerX + b.x * size,
+                            centerY + b.y * size
+                        );
+                    }
+                    context.closePath();
+                    context.fill();
+                    context.stroke();
+                }
+                if (polygon3d.faceColors) {
+                    context.fillStyle = defaultFill;
+                }
+                return;
+            }
+            if ("string" === typeof sides && sides.startsWith("4d=")) {
+                let polygon4d = drawPoly4D.get(sides);
+                if (!polygon4d) {
+                    const dividedParts = sides.slice(3).split("/");
+                    const vertexesRaw = dividedParts[0].split(",").map(Number);
+                    if (vertexesRaw.length % 4 != 0) {
+                        throw new Error(`4D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 4}`);
+                    }
+                    const vertexes = Array(vertexesRaw.length / 4);
+                    for (let i = 0; i < vertexesRaw.length; i += 4) {
+                        vertexes[i / 4] = {
+                            x: vertexesRaw[i],
+                            y: vertexesRaw[i + 1],
+                            z: vertexesRaw[i + 2],
+                            w: vertexesRaw[i + 3]
+                        };
+                    }
+                    const indicesRaw = dividedParts[1].split(";");
+                    const indices = [];
+                    for (let i = 0; i < indicesRaw.length; ++i) {
+                        indices.push(indicesRaw[i].split(",").map(Number));
+                    }
+                    let faceColors = null;
+                    if (dividedParts[3]) {
+                        faceColors = dividedParts[3].split(",").map((tok) => {
+                            tok = (tok || "").trim();
+                            if (!tok) {
+                                return null;
+                            }
+                            try {
+                                return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
+                            } catch (_) {
+                                return null;
+                            }
+                        });
+                    }
+                    polygon4d = {
+                        vertexes,
+                        indices,
+                        multiplier: Number(dividedParts[2]),
+                        faceColors
+                    };
+                    drawPoly4D.set(sides, polygon4d);
+                }
+                const rotated = polygon4d.vertexes
+                    .slice()
+                    .map((p) => rotatePointXYZ(p, angle));
+                const sortedSides = polygon4d.indices
+                    .slice()
+                    .sort((a, b) => sortSides4d(rotated, a, b));
+                context.lineWidth /= 2;
+                const size = radius * polygon4d.multiplier;
+                const defaultFill = context.fillStyle;
+                for (const sides of sortedSides) {
+                    if (polygon4d.faceColors) {
+                        const fi = polygon4d.indices.indexOf(sides);
+                        const fc = fi >= 0 ? polygon4d.faceColors[fi] : null;
+                        context.fillStyle = fc || defaultFill;
+                    }
+                    context.beginPath();
+                    for (let i = 0; i < sides.length; ++i) {
+                        const a = projectPoint4d(rotated[sides[i]]);
+                        const b = projectPoint4d(
+                            rotated[sides[(i + 1) % sides.length]]
+                        );
+                        context.lineTo(
+                            centerX + a.x * size,
+                            centerY + a.y * size,
+                            centerX + b.x * size,
+                            centerY + b.y * size
+                        );
+                    }
+                    context.closePath();
+                    context.fill();
+                    context.stroke();
+                }
+                if (polygon4d.faceColors) {
+                    context.fillStyle = defaultFill;
+                }
+                return;
+            }
+            if ("string" === typeof sides) {
+                const path = new Path2D(sides);
+                context.save();
+                context.translate(centerX, centerY);
+                context.scale(radius, radius);
+                context.lineWidth /= radius;
+                context.rotate(angle);
+                context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
+                if (!borderless) {
+                    context.stroke(path);
+                }
+                if (fill) {
+                    context.fill(path);
+                }
+                context.restore();
+                return;
+            }
+
+            angle += sides % 2 ? 0 : Math.PI / sides;
+            if (!sides) {
+                // Circle
+                const fillcolor = context.fillStyle;
+                const strokecolor = context.strokeStyle;
+                const borderRadius = context.globalAlpha < 1 ? 4 : 2;
+                if (hasGlow) {
+                    context.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+                    context.fillStyle = strokecolor;
+                    context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
+                    if (!borderless) {
+                        context.stroke();
+                    }
+                } else {
+                    context.arc(centerX, centerY, radius + (wireframes ? 0 : context.lineWidth / borderRadius), 0, 2 * Math.PI);
+                    context.fillStyle = strokecolor;
+                    context.lineWidth /= 2; // Maintain constant border width
+                    if (!borderless) {
+                        if (wireframes) {
+                            context.stroke();
+                        } else if (context.globalAlpha === 1) {
+                            context.fill();
+                        } else {
+                            context.stroke();
+                        }
+                    }
+                }
+                context.closePath();
+                context.beginPath();
+                context.fillStyle = fillcolor;
+                context.arc(centerX, centerY, radius * fill, 0, 2 * Math.PI);
+                context.closePath();
+                if (fill) {
+                    context.fill();
+                }
+                return;
+            } else if (0 > sides) {
+                // Star
+                if (config.graphical.pointy) {
+                    context.lineJoin = "miter";
+                }
+                sides = -sides;
+                angle += (sides % 1) * Math.PI * 2;
+                sides = Math.floor(sides);
+                const dip = 1 - 6 / (sides ** 2);
+                context.moveTo(centerX + radius * Math.cos(angle), centerY + radius * Math.sin(angle));
+                context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
+                for (let i = 0; i < sides; i++) {
+                    const htheta = ((i + 0.5) / sides) * 2 * Math.PI + angle;
+                    const theta = ((i + 1) / sides) * 2 * Math.PI + angle;
+                    const cx = centerX + radius * dip * Math.cos(htheta);
+                    const cy = centerY + radius * dip * Math.sin(htheta);
+                    const px = centerX + radius * Math.cos(theta);
+                    const py = centerY + radius * Math.sin(theta);
+                    if (config.graphical.curvyTraps) {
+                        context.quadraticCurveTo(cx, cy, px, py);
+                    } else {
+                        context.lineTo(cx, cy);
+                        context.lineTo(px, py);
+                    }
+                }
+            } else if (0 < sides) {
+                // Polygon
+                angle += (sides % 1) * Math.PI * 2;
+                sides = Math.floor(sides);
+                context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
+                for (let i = 0; i < sides; i++) {
+                    const theta = (i / sides) * 2 * Math.PI + angle;
+                    context.lineTo(centerX + radius * Math.cos(theta), centerY + radius * Math.sin(theta));
+                }
+            }
+            context.closePath();
+        }
         // Draw body function, (AKA: drawPoly)
         const drawBody = (context, centerX, centerY, radius, sides, angle = 0, borderless, fill, imageInterpolation, hasGlow = false) => {
             const wireframes = config.graphical.wireframes;
             fill = fill && !wireframes;
             try {
                 // Start drawing
-                context.beginPath();
-                if (sides instanceof Array) {
-                    const dx = Math.cos(angle);
-                    const dy = Math.sin(angle);
-                    for (const [x, y] of sides) {
-                        context.lineTo(
-                            centerX + radius * (x * dx - y * dy),
-                            centerY + radius * (y * dx + x * dy)
-                        );
-                    }
-                } else {
-                    if ("string" === typeof sides) {
-                        if (sides.startsWith("image=")) {
-                            let img = drawPolyImgs[sides];
-                            if (!img) {
-                                const defaultDirectory = sides.startsWith("image=/");
-                                const clientRootDirectory = sides.startsWith("image=./");
-                                const onlineDirectory = sides.startsWith("image=https");
-                                img = drawPolyImgs[sides] = new Image();
-                                img.src =
-                                    defaultDirectory ?
-                                        `${sides.slice(6)}` :
-                                        clientRootDirectory || onlineDirectory ?
-                                            `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
-                                            missingTextureSrc;
-                                img.onerror = function() {
-                                    this.src = missingTextureSrc;
-                                };
-                            }
-
-                            context.translate(centerX, centerY);
-                            context.rotate(angle);
-                            context.imageSmoothingEnabled = imageInterpolation;
-                            const imageSize = radius / 0.9;
-                            context.drawImage(img, -imageSize, -imageSize, imageSize * 2, imageSize * 2);
-                            context.imageSmoothingEnabled = true;
-                            context.rotate(-angle);
-                            context.translate(-centerX, -centerY);
-                            return;
-                        }
-                        if (sides.startsWith("3d=")) {
-                            let polygon3d = drawPoly3D.get(sides);
-                            if (!polygon3d) {
-                                const dividedParts = sides.slice(3).split("/");
-                                const vertexesRaw = dividedParts[0].split(",").map(Number);
-                                if (vertexesRaw.length % 3 != 0) {
-                                    throw new Error(`3D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 3}`);
-                                }
-                                const vertexes = Array(vertexesRaw.length / 3);
-                                for (let i = 0; i < vertexesRaw.length; i += 3) {
-                                    vertexes[i / 3] = {
-                                        x: vertexesRaw[i],
-                                        y: vertexesRaw[i + 1],
-                                        z: vertexesRaw[i + 2]
-                                    };
-                                }
-                                const indicesRaw = dividedParts[1].split(";");
-                                const indices = [];
-                                for (let i = 0; i < indicesRaw.length; ++i) {
-                                    indices.push(indicesRaw[i].split(",").map(Number));
-                                }
-                                // Optional 4th "/" segment: one colour per face (e.g. "pureWhite,pureBlack,...").
-                                let faceColors = null;
-                                if (dividedParts[3]) {
-                                    faceColors = dividedParts[3].split(",").map((tok) => {
-                                        tok = (tok || "").trim();
-                                        if (!tok) {
-                                            return null;
-                                        }
-                                        try {
-                                            return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
-                                        } catch (_) {
-                                            return null;
-                                        }
-                                    });
-                                }
-                                polygon3d = {
-                                    vertexes,
-                                    indices,
-                                    multiplier: Number(dividedParts[2]),
-                                    faceColors
-                                };
-                                drawPoly3D.set(sides, polygon3d);
-                            }
-                            const rotated = polygon3d.vertexes
-                                .slice()
-                                .map((p) => rotatePointXY(p, angle));
-                            const sortedSides = polygon3d.indices
-                                .slice()
-                                .sort((a, b) => sortSides3d(rotated, a, b));
-                            context.lineWidth /= 2;
-                            const size = radius * polygon3d.multiplier;
-                            const defaultFill = context.fillStyle;
-                            for (const sides of sortedSides) {
-                                if (polygon3d.faceColors) {
-                                    const fi = polygon3d.indices.indexOf(sides);
-                                    const fc = fi >= 0 ? polygon3d.faceColors[fi] : null;
-                                    context.fillStyle = fc || defaultFill;
-                                }
-                                context.beginPath();
-                                for (let i = 0; i < sides.length; ++i) {
-                                    const a = projectPoint3d(rotated[sides[i]]);
-                                    const b = projectPoint3d(
-                                        rotated[sides[(i + 1) % sides.length]]
-                                    );
-                                    context.lineTo(
-                                        centerX + a.x * size,
-                                        centerY + a.y * size,
-                                        centerX + b.x * size,
-                                        centerY + b.y * size
-                                    );
-                                }
-                                context.closePath();
-                                context.fill();
-                                context.stroke();
-                            }
-                            if (polygon3d.faceColors) {
-                                context.fillStyle = defaultFill;
-                            }
-                            return;
-                        }
-                        if (sides.startsWith("4d=")) {
-                            let polygon4d = drawPoly4D.get(sides);
-                            if (!polygon4d) {
-                                const dividedParts = sides.slice(3).split("/");
-                                const vertexesRaw = dividedParts[0].split(",").map(Number);
-                                if (vertexesRaw.length % 4 != 0) {
-                                    throw new Error(`4D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 4}`);
-                                }
-                                const vertexes = Array(vertexesRaw.length / 4);
-                                for (let i = 0; i < vertexesRaw.length; i += 4) {
-                                    vertexes[i / 4] = {
-                                        x: vertexesRaw[i],
-                                        y: vertexesRaw[i + 1],
-                                        z: vertexesRaw[i + 2],
-                                        w: vertexesRaw[i + 3]
-                                    };
-                                }
-                                const indicesRaw = dividedParts[1].split(";");
-                                const indices = [];
-                                for (let i = 0; i < indicesRaw.length; ++i) {
-                                    indices.push(indicesRaw[i].split(",").map(Number));
-                                }
-                                let faceColors = null;
-                                if (dividedParts[3]) {
-                                    faceColors = dividedParts[3].split(",").map((tok) => {
-                                        tok = (tok || "").trim();
-                                        if (!tok) {
-                                            return null;
-                                        }
-                                        try {
-                                            return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
-                                        } catch (_) {
-                                            return null;
-                                        }
-                                    });
-                                }
-                                polygon4d = {
-                                    vertexes,
-                                    indices,
-                                    multiplier: Number(dividedParts[2]),
-                                    faceColors
-                                };
-                                drawPoly4D.set(sides, polygon4d);
-                            }
-                            const rotated = polygon4d.vertexes
-                                .slice()
-                                .map((p) => rotatePointXYZ(p, angle));
-                            const sortedSides = polygon4d.indices
-                                .slice()
-                                .sort((a, b) => sortSides4d(rotated, a, b));
-                            context.lineWidth /= 2;
-                            const size = radius * polygon4d.multiplier;
-                            const defaultFill = context.fillStyle;
-                            for (const sides of sortedSides) {
-                                if (polygon4d.faceColors) {
-                                    const fi = polygon4d.indices.indexOf(sides);
-                                    const fc = fi >= 0 ? polygon4d.faceColors[fi] : null;
-                                    context.fillStyle = fc || defaultFill;
-                                }
-                                context.beginPath();
-                                for (let i = 0; i < sides.length; ++i) {
-                                    const a = projectPoint4d(rotated[sides[i]]);
-                                    const b = projectPoint4d(
-                                        rotated[sides[(i + 1) % sides.length]]
-                                    );
-                                    context.lineTo(
-                                        centerX + a.x * size,
-                                        centerY + a.y * size,
-                                        centerX + b.x * size,
-                                        centerY + b.y * size
-                                    );
-                                }
-                                context.closePath();
-                                context.fill();
-                                context.stroke();
-                            }
-                            if (polygon4d.faceColors) {
-                                context.fillStyle = defaultFill;
-                            }
-                            return;
-                        }
-                        const path = new Path2D(sides);
-                        context.save();
-                        context.translate(centerX, centerY);
-                        context.scale(radius, radius);
-                        context.lineWidth /= radius;
-                        context.rotate(angle);
-                        context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-                        if (!borderless) {
-                            context.stroke(path);
-                        }
-                        if (fill) {
-                            context.fill(path);
-                        }
-                        context.restore();
-                        return;
-                    }
-                    angle += sides % 2 ? 0 : Math.PI / sides;
-                }
-                if (!sides) {
-                    // Circle
-                    const fillcolor = context.fillStyle;
-                    const strokecolor = context.strokeStyle;
-                    const borderRadius = context.globalAlpha < 1 ? 4 : 2;
-                    switch (hasGlow) {
-                        case true:
-                            context.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-                            context.fillStyle = strokecolor;
-                            context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-                            if (!borderless) {
-                                context.stroke();
-                            }
-                            break;
-                        default:
-                            context.arc(centerX, centerY, radius + (wireframes ? 0 : context.lineWidth / borderRadius), 0, 2 * Math.PI);
-                            context.fillStyle = strokecolor;
-                            context.lineWidth /= 2; // Maintain constant border width
-                            if (!borderless) {
-                                if (wireframes) {
-                                    context.stroke();
-                                } else {
-                                    switch (context.globalAlpha) {
-                                        case 1:
-                                            context.fill();
-                                            break;
-                                        default:
-                                            context.stroke();
-                                            break;
-                                    }
-                                }
-                            }
-                            break;
-                    }
-                    context.closePath();
-                    context.beginPath();
-                    context.fillStyle = fillcolor;
-                    context.arc(centerX, centerY, radius * fill, 0, 2 * Math.PI);
-                    if (fill) {
-                        context.fill();
-                    }
-                    context.closePath();
-                    return;
-                } else if (0 > sides) {
-                    // Star
-                    if (config.graphical.pointy) {
-                        context.lineJoin = "miter";
-                    }
-                    sides = -sides;
-                    angle += (sides % 1) * Math.PI * 2;
-                    sides = Math.floor(sides);
-                    const dip = 1 - 6 / (sides ** 2);
-                    context.moveTo(centerX + radius * Math.cos(angle), centerY + radius * Math.sin(angle));
-                    context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-                    for (let i = 0; i < sides; i++) {
-                        const htheta = ((i + 0.5) / sides) * 2 * Math.PI + angle;
-                        const theta = ((i + 1) / sides) * 2 * Math.PI + angle;
-                        const cx = centerX + radius * dip * Math.cos(htheta);
-                        const cy = centerY + radius * dip * Math.sin(htheta);
-                        const px = centerX + radius * Math.cos(theta);
-                        const py = centerY + radius * Math.sin(theta);
-                        if (config.graphical.curvyTraps) {
-                            context.quadraticCurveTo(cx, cy, px, py);
-                        } else {
-                            context.lineTo(cx, cy);
-                            context.lineTo(px, py);
-                        }
-                    }
-                } else if (0 < sides) {
-                    // Polygon
-                    angle += (sides % 1) * Math.PI * 2;
-                    sides = Math.floor(sides);
-                    context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-                    for (let i = 0; i < sides; i++) {
-                        const theta = (i / sides) * 2 * Math.PI + angle;
-                        context.lineTo(centerX + radius * Math.cos(theta), centerY + radius * Math.sin(theta));
-                    }
-                }
-                context.closePath();
+                carvePath(context, centerX, centerY, radius, sides, angle, borderless, fill, imageInterpolation, hasGlow, wireframes);
                 if (!borderless) {
                     context.stroke();
                 }
@@ -2232,70 +2223,73 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             }
             context.fill();
 
-            if (!borderless) {
-                const path = wallId === null ? context : new Path2D();
-                if (wallId === null) {
-                    context.beginPath();
-                } else {
-                    outlineExp.fill(0, 0, n);
+            if (borderless) {
+                context.restore();
+                return;
+            }
+
+            const path = wallId === null ? context : new Path2D();
+            if (wallId === null) {
+                context.beginPath();
+            } else {
+                outlineExp.fill(0, 0, n);
+            }
+            for (let i = 0; i < n; i++) {
+                if (!outlineVis[i]) {
+                    continue;
                 }
-                for (let i = 0; i < n; i++) {
-                    if (!outlineVis[i]) {
-                        continue;
+                const j = i + 1 === n ? 0 : i + 1;
+                const x1 = outlineX[i];
+                const y1 = outlineY[i];
+                const x2 = outlineX[j];
+                const y2 = outlineY[j];
+                const ranges = wallId === null ? null : wallExposed(wallId, x1, y1, x2, y2, flip);
+                if (!ranges) {
+                    path.moveTo(x1, y1);
+                    path.lineTo(x2, y2);
+                    if (wallId !== null) {
+                        outlineExp[i] = outlineExp[j] = 1;
                     }
-                    const j = i + 1 === n ? 0 : i + 1;
-                    const x1 = outlineX[i];
-                    const y1 = outlineY[i];
-                    const x2 = outlineX[j];
-                    const y2 = outlineY[j];
-                    const ranges = wallId === null ? null : wallExposed(wallId, x1, y1, x2, y2, flip);
-                    if (!ranges) {
-                        path.moveTo(x1, y1);
-                        path.lineTo(x2, y2);
-                        if (wallId !== null) {
-                            outlineExp[i] = outlineExp[j] = 1;
+                    continue;
+                }
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                for (const [a, b] of ranges) {
+                    path.moveTo(x1 + dx * a, y1 + dy * a);
+                    path.lineTo(x1 + dx * b, y1 + dy * b);
+                    if (wallId !== null) {
+                        if (a <= 0) {
+                            outlineExp[i] = 1;
                         }
-                        continue;
-                    }
-                    const dx = x2 - x1;
-                    const dy = y2 - y1;
-                    for (const [a, b] of ranges) {
-                        path.moveTo(x1 + dx * a, y1 + dy * a);
-                        path.lineTo(x1 + dx * b, y1 + dy * b);
-                        if (wallId !== null) {
-                            if (a <= 0) {
-                                outlineExp[i] = 1;
-                            }
-                            if (b >= 1) {
-                                outlineExp[j] = 1;
-                            }
+                        if (b >= 1) {
+                            outlineExp[j] = 1;
                         }
                     }
                 }
-                const smooth = !sides;
-                for (let i = 0; i < n; i++) {
-                    const curr = outlineVis[i];
-                    const prev = outlineVis[i === 0 ? n - 1 : i - 1];
-                    if (!curr && !prev) {
-                        continue;
-                    }
-                    if (smooth && curr && prev) {
-                        continue;
-                    }
-                    if (wallId !== null && !outlineExp[i]) {
-                        continue;
-                    }
-                    path.moveTo(outlineX[i], outlineY[i]);
-                    path.lineTo(outlineSX[i], outlineSY[i]);
+            }
+            const smooth = !sides;
+            for (let i = 0; i < n; i++) {
+                const curr = outlineVis[i];
+                const prev = outlineVis[i === 0 ? n - 1 : i - 1];
+                if (!curr && !prev) {
+                    continue;
                 }
-                if (wallId === null) {
-                    context.stroke();
-                } else {
-                    wallStrokes.push({
-                        context, path, color: stroke, alpha, lineWidth,
-                        lineJoin: context.lineJoin, lineCap: context.lineCap
-                    });
+                if (smooth && curr && prev) {
+                    continue;
                 }
+                if (wallId !== null && !outlineExp[i]) {
+                    continue;
+                }
+                path.moveTo(outlineX[i], outlineY[i]);
+                path.lineTo(outlineSX[i], outlineSY[i]);
+            }
+            if (wallId === null) {
+                context.stroke();
+            } else {
+                wallStrokes.push({
+                    context, path, color: stroke, alpha, lineWidth,
+                    lineJoin: context.lineJoin, lineCap: context.lineCap
+                });
             }
             context.restore();
         };
@@ -3022,10 +3016,10 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 instance.render.faceAnim.get(tick, 1 !== rst);
 
             instance.id === gui.playerid &&
-            !global.autoSpin &&
-            !global.syncingWithTank &&
-            !instance.twiggle &&
-            !global.died ?
+                !global.autoSpin &&
+                !global.syncingWithTank &&
+                !instance.twiggle &&
+                !global.died ?
                 instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank) : 0;
 
             let x = ratio * instance.render.x - px;
@@ -3579,7 +3573,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 // Draw the text
                 msg.textobjs = [];
                 msg.textJSON.forEach((txt) => {
-                    msg.textobjs[msg.textobjs.length] = function() { }; // For some reason this fixes the text's location i guess.
+                    msg.textobjs[msg.textobjs.length] = () => { }; // For some reason this fixes the text's location i guess.
                     drawText(txt, x - len / 2 + 2, y + 16 + 17.5 * (msg.textobjs.length - 1), height - 4.3, color.guiwhite, "left", false, 1, 5.5);
                 });
                 y += 23 * K + 17.5 * (3 - 2 * K) * (msg.textJSON.length - 1) * K * K;
@@ -3671,68 +3665,74 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
 
 
     function drawHealth(x, y, instance, ratio, alpha, isize) {
-        if (!(0.02 > alpha)) {
-            let fade = instance.render.status.getFade();
-            fade *= fade;
-            ctx[1].globalAlpha = fade;
-
-            const size = isize * ratio;
-            const indexes = instance.index.split("-");
-            let m = global.mockups[parseInt(indexes[0])];
-            if (!m) {
-                m = global.missingno[0];
-            }
-            const realSize = (size / m.size) * m.realSize;
-
-            if (instance.drawsHealth) {
-                const health = instance.render.health.get();
-                const shield = instance.render.shield.get();
-
-                x += global.screenWidth / 2;
-                y += global.screenHeight / 2;
-
-                if ((health < 0.99 || shield < 0.99) && global.GUIStatus.renderhealth) {
-                    const col = config.graphical.coloredHealthbars ? gameDraw.mixColors(gameDraw.modifyColor(instance.color), color.guiwhite, 0.5) : color.lgreen;
-                    const yy = y + realSize + 14.3 * ratio;
-                    const barWidth = ratio;
-                    const barChunk = (config.graphical.barChunk || 0) * ratio;
-                    const seperated = config.graphical.separatedHealthbars;
-
-                    ctx[1].globalAlpha = alpha * alpha * fade;
-
-                    // Background bar
-                    drawBar(x - size, x + size, yy, seperated ? barWidth + barChunk * 1.6 : barWidth + barChunk, color.black, ctx[1]);
-
-                    // HP bar
-                    drawBar(x - size, x - size + 2 * size * health, seperated ? yy + barWidth * 1.45 : yy, barWidth + barChunk * 0.35, col, ctx[1]);
-
-                    if (shield || seperated) {
-                        if (!seperated) {
-                            ctx[1].globalAlpha *= 0.7;
-                        }
-                        ctx[1].globalAlpha *= 0.3 + 0.3 * shield;
-                        drawBar(x - size, x - size + 2 * size * shield, seperated ? yy - barWidth * 1.45 : yy, barWidth + barChunk * 0.35, config.graphical.coloredHealthbars ? gameDraw.mixColors(col, color.guiblack, 0.25) : color.teal, ctx[1]);
-                    }
-                    if (gui.showhealthtext) {
-                        drawText(`${Math.round(instance.healthN)}/${Math.round(instance.maxHealthN)}`, x, yy + barWidth * 2 + barWidth * config.graphical.separatedHealthbars * 2 + 10, 12 * ratio, color.guiwhite, "center");
-                    }
-                    if (config.game.healthPercentages && global.GUIStatus.renderhealth) {
-                        const percent = Math.max(0, Math.min(100, Math.round(health * 100)));
-                        const label = `${percent}%`;
-                        ctx[1].globalAlpha = alpha * alpha * fade;
-                        ctx[1].font = `bold ${7 * ratio}px Ubuntu`;
-                        ctx[1].textAlign = "center";
-                        ctx[1].textBaseline = "middle";
-                        ctx[1].lineWidth = 2 * ratio;
-                        ctx[1].strokeStyle = color.black;
-                        ctx[1].fillStyle = color.guiwhite;
-                        ctx[1].strokeText(label, x, yy);
-                        ctx[1].fillText(label, x, yy);
-                    }
-                    ctx[1].globalAlpha = alpha;
-                }
-            }
+        if (0.02 > alpha) {
+            return;
         }
+
+        let fade = instance.render.status.getFade();
+        fade *= fade;
+        ctx[1].globalAlpha = fade;
+
+        const size = isize * ratio;
+        const indexes = instance.index.split("-");
+        let m = global.mockups[parseInt(indexes[0])];
+        if (!m) {
+            m = global.missingno[0];
+        }
+        const realSize = (size / m.size) * m.realSize;
+
+        if (!instance.drawsHealth) {
+            return;
+        }
+
+        const health = instance.render.health.get();
+        const shield = instance.render.shield.get();
+
+        x += global.screenWidth / 2;
+        y += global.screenHeight / 2;
+
+        if (!(health < 0.99 || shield < 0.99) || !global.GUIStatus.renderhealth) {
+            return;
+        }
+
+        const col = config.graphical.coloredHealthbars ? gameDraw.mixColors(gameDraw.modifyColor(instance.color), color.guiwhite, 0.5) : color.lgreen;
+        const yy = y + realSize + 14.3 * ratio;
+        const barWidth = ratio;
+        const barChunk = (config.graphical.barChunk || 0) * ratio;
+        const seperated = config.graphical.separatedHealthbars;
+
+        ctx[1].globalAlpha = alpha * alpha * fade;
+
+        // Background bar
+        drawBar(x - size, x + size, yy, seperated ? barWidth + barChunk * 1.6 : barWidth + barChunk, color.black, ctx[1]);
+
+        // HP bar
+        drawBar(x - size, x - size + 2 * size * health, seperated ? yy + barWidth * 1.45 : yy, barWidth + barChunk * 0.35, col, ctx[1]);
+
+        if (shield || seperated) {
+            if (!seperated) {
+                ctx[1].globalAlpha *= 0.7;
+            }
+            ctx[1].globalAlpha *= 0.3 + 0.3 * shield;
+            drawBar(x - size, x - size + 2 * size * shield, seperated ? yy - barWidth * 1.45 : yy, barWidth + barChunk * 0.35, config.graphical.coloredHealthbars ? gameDraw.mixColors(col, color.guiblack, 0.25) : color.teal, ctx[1]);
+        }
+        if (gui.showhealthtext) {
+            drawText(`${Math.round(instance.healthN)}/${Math.round(instance.maxHealthN)}`, x, yy + barWidth * 2 + barWidth * config.graphical.separatedHealthbars * 2 + 10, 12 * ratio, color.guiwhite, "center");
+        }
+        if (config.game.healthPercentages && global.GUIStatus.renderhealth) {
+            const percent = Math.max(0, Math.min(100, Math.round(health * 100)));
+            const label = `${percent}%`;
+            ctx[1].globalAlpha = alpha * alpha * fade;
+            ctx[1].font = `bold ${7 * ratio}px Ubuntu`;
+            ctx[1].textAlign = "center";
+            ctx[1].textBaseline = "middle";
+            ctx[1].lineWidth = 2 * ratio;
+            ctx[1].strokeStyle = color.black;
+            ctx[1].fillStyle = color.guiwhite;
+            ctx[1].strokeText(label, x, yy);
+            ctx[1].fillText(label, x, yy);
+        }
+        ctx[1].globalAlpha = alpha;
     }
 
     function drawName(x, y, instance, ratio, alpha, isize) {
@@ -4217,8 +4217,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                         break;
                     case 1:
                         // Draw rock/other entities
-                        const entitySize = len * entity.size / global.gameWidth;
-                        drawGuiCircle(minimapX, minimapY, entitySize);
+                        drawGuiCircle(minimapX, minimapY, len * entity.size / global.gameWidth);
                         break;
                     case 0:
                         // Draw other players
@@ -5134,7 +5133,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     : global.gamepadMode ?
                         "(Press RT or R2 button to respawn)"
                         : "",
-            x, y + 189, 16, color.guiwhite, "center");
+                x, y + 189, 16, color.guiwhite, "center");
         }
         if (!global.disconnected && !global.cannotRespawn) {
             if (!global.mobile && !global.gamepadMode) {
@@ -5152,17 +5151,17 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         }
     };
 
-    const applyScreenShake = (type = "camera", returnOption = false) => {
+    const applyScreenShake = (type = "camera") => {
         const properties = type == "gui" ? config.graphical.shakeProperties.UIShake : config.graphical.shakeProperties.CameraShake;
         if (properties.shakeStartTime == -1) {
-            return;
+            return { dx: 0, dy: 0 };
         }
         var dt = Date.now() - properties.shakeStartTime;
         if (dt > properties.shakeDuration) {
             properties.shakeStartTime = -1;
             properties.shakeDuration = -1;
             properties.shakeAmount = -1;
-            return;
+            return { dx: 0, dy: 0 };
         }
         var easingCoef = dt / properties.shakeDuration;
         var easing = Math.pow(easingCoef - 1, 3);
@@ -5171,17 +5170,10 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         if (properties.keepShake && dt > 100) {
             properties.shakeStartTime = Date.now();
         }
-        if (cdx == 0 && cdy == 0) {
-            return;
-        }
-        if (returnOption) {
-            return {
-                dx: cdx,
-                dy: cdy
-            };
-        }
-        global.player.renderx += cdx;
-        global.player.rendery += cdy;
+        return {
+            dx: cdx,
+            dy: cdy
+        };
     };
     const drawGameplay = (tick, ratio) => {
         // Prep stuff
@@ -5220,7 +5212,9 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             global.player.rendery = playery;
         }
         if (config.graphical.shakeProperties.CameraShake.shakeStartTime !== -1) {
-            applyScreenShake();
+            const shake = applyScreenShake();
+            global.player.renderx += shake.dx;
+            global.player.rendery += shake.dy;
         }
         // Use the camera the world is drawn with for the minimap so the two can't desync.
         global.player.cx.animX = global.player.camX = global.player.renderx;
@@ -5249,7 +5243,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         global.canSkill = Boolean(gui.points) && !global.showTree && !global.pullSkillBar;
         let shake = false;
         if (config.graphical.shakeProperties.UIShake.shakeStartTime !== -1) {
-            shake = applyScreenShake("gui", true);
+            shake = applyScreenShake("gui");
         }
         if (shake) {
             ctx[2].translate(shake.dx, shake.dy);
@@ -5340,14 +5334,9 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             }
             const textH = 16; // font size
             const boxW = textW + paddingX * 2;
-            let boxH = 0;
+            let boxH = textH * splitTooltip.length;
             if (splitTooltip.length === 1) {
                 boxH = textH + paddingY * 2.5;
-            }
-            if (splitTooltip.length !== 1) {
-                for (const line of splitTooltip) {
-                    boxH += textH;
-                }
             }
             // convert from screen → canvas
             const tipX = cb.tooltipService.x / clickableRatio;
@@ -7287,7 +7276,7 @@ Copy paste-able text for bug reports:`, JSON.stringify(renderedError));
     const animationFrame =
         (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&
             window.requestAnimationFrame) ||
-            ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
+        ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
     function isUncappedFrameRateEnabled() {
         const cb = global.optionsCheckboxes?.find((cb) => cb.id === "optUncappedFrameRate");
         if (cb) {

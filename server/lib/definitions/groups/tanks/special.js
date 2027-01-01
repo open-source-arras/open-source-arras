@@ -644,7 +644,7 @@ export const fat456 = makeRadialAuto(turrets.architectGun, {
         FOV: base.FOV * 1.15,
         SPEED: base.SPEED * 4
     }
-});
+}).output;
 fat456.COLOR = "#654321";
 fat456.SIZE = 30;
 export const heptaAutoBasic = makeAuto(tanks.basic, "Hepta Auto-Basic", preset.makeAuto.hepta);
@@ -859,7 +859,11 @@ export const schoolShooter = {
         }
     ]
 };
-export const smasher3 = makeRadialAuto(turrets.flailBall, { isTurret: true, danger: 8, label: "Smasher-3" });
+export const smasher3 = makeRadialAuto(turrets.flailBall, {
+    isTurret: true,
+    danger: 8,
+    label: "Smasher-3"
+}).output;
 export const tetraGunner = {
     PARENT: "genericTank",
     LABEL: "Tetra Gunner",
@@ -1208,7 +1212,11 @@ export const theConglomerate = {
         }
     ]
 };
-export const tracker3 = makeRadialAuto(turrets.tracker3gun, { isTurret: true, danger: 7, label: "Tracker-3" });
+export const tracker3 = makeRadialAuto(turrets.tracker3gun, {
+    isTurret: true,
+    danger: 7,
+    label: "Tracker-3"
+}).output;
 export const undercoverCop = {
     PARENT: "genericTank",
     LABEL: "Undercover Cop",

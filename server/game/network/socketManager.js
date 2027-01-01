@@ -932,7 +932,7 @@ export class SocketManager {
                     const allRoots = [];
                     const rerootUpgradeTree = [];
                     for (const i of player.body.index.split("-")) {
-                        const mockup = mockupData.find((o) => o.index === `${i}`);
+                        const mockup = mockupData.get(i);
                         if (mockup.rerootUpgradeTree) {
                             allRoots.push(...mockup.rerootUpgradeTree.split("\\/"));
                         }
@@ -1631,7 +1631,7 @@ export class SocketManager {
                     continue;
                 }
 
-                const mockup = mockupData.get(index) || this.generateMockup(index);
+                const mockup = mockupData.get(index) ?? this.generateMockup(parseInt(index));
                 socket.status.mockupData.receivedUpgradePackIndexes.add(index);
 
                 for (const upgrade of mockup.upgrades) {

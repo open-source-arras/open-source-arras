@@ -246,6 +246,32 @@ class Canvas {
         }
     }
 
+    handleSkillManagementKeyDown(skill) {
+        if (event.repeat) {
+            return;
+        }
+
+        const saves = getSkillSaves();
+        if (global.skillSavePressed) {
+            saves[skill] = gui.skills.map((s) => s.amount).reverse().join("/");
+            localStorage.setItem(skillSavesKey, JSON.stringify(saves));
+            return;
+        }
+
+        const saved = parseSkillSave(saves[skill]);
+        if (saved && pointsNeeded(saved) <= gui.points) {
+            let applied = false;
+            for (let i = 0; i < 10; i++) {
+                const target = Math.min(saved[i], gui.skills[9 - i].softcap);
+                if (target > gui.skills[9 - i].amount) {
+                    this.socket.talk(PACKETS.SKILL, i, target);
+                    applied = true;
+                }
+            }
+            global.createMessage(applied ? "The saved skill and class upgrades have been applied." : "The saved upgrades are already applied!", 10_000_000);
+        }
+    }
+
     keyDown(event) {
         if (global.dailyTankAd.renderUI) {
             return;
@@ -511,26 +537,7 @@ class Canvas {
             global.KEY_UPGRADE_10
         ].indexOf(event.code);
         if (skill >= 0 && (global.skillSavePressed || global.skillLoadPressed)) {
-            if (!event.repeat) {
-                const saves = getSkillSaves();
-                if (global.skillSavePressed) {
-                    saves[skill] = gui.skills.map((s) => s.amount).reverse().join("/");
-                    localStorage.setItem(skillSavesKey, JSON.stringify(saves));
-                } else {
-                    const saved = parseSkillSave(saves[skill]);
-                    if (saved && pointsNeeded(saved) <= gui.points) {
-                        let applied = false;
-                        for (let i = 0; i < 10; i++) {
-                            const target = Math.min(saved[i], gui.skills[9 - i].softcap);
-                            if (target > gui.skills[9 - i].amount) {
-                                this.socket.talk(PACKETS.SKILL, i, target);
-                                applied = true;
-                            }
-                        }
-                        global.createMessage(applied ? "The saved skill and class upgrades have been applied." : "The saved upgrades are already applied!", 10_000_000);
-                    }
-                }
-            }
+            this.handleSkillManagementKeyDown(skill);
         } else if (global.canSkill && skill >= 0 && !global.upgradingClass) {
             this.socket.talk(PACKETS.SKILL, skill, global.statMaxing ? 255 : -1); // TODO: Make the applied skill random if brain damage mode is activated
         }
@@ -1183,74 +1190,7 @@ class Canvas {
                 continue;
             }
             const buttonIndex = global.clickables.mobileButtons.check(mpos);
-            if (buttonIndex !== -1) {
-                switch (buttonIndex) {
-                    case 0:
-                        global.clickables.mobileButtons.active = !global.clickables.mobileButtons.active;
-                        break;
-                    case 1:
-                        if (global.clickables.mobileButtons.active) {
-                            global.clickables.mobileButtons.altFire = !global.clickables.mobileButtons.altFire;
-                            if (!global.clickables.mobileButtons.altFire) {
-                                this.socket.cmd.set(6, false);
-                            }
-                        } else if (global.isInverted) {
-                            global.isInverted = false;
-                            this.socket.cmd.set(6, false);
-                        } else {
-                            global.isInverted = true;
-                            this.socket.cmd.set(6, true);
-                        }
-                        break;
-                    case 2:
-                        if (!document.fullscreenElement) {
-                            var d = document.body;
-                            d.requestFullscreen
-                                ? d.requestFullscreen()
-                                : d.msRequestFullscreen
-                                    ? d.msRequestFullscreen()
-                                    : d.mozRequestFullScreen
-                                        ? d.mozRequestFullScreen()
-                                        : d.webkitRequestFullscreen && d.webkitRequestFullscreen();
-                        } else {
-                            document.exitFullscreen();
-                        }
-                        break;
-                    case 3:
-                        this.socket.talk(PACKETS.TOGGLE, 1, true);
-                        break;
-                    case 4:
-                        this.toggleReverse();
-                        break;
-                    case 5:
-                        this.socket.talk(PACKETS.SELF_DESTRUCT);
-                        break;
-                    case 6:
-                        global.autoSpin = !global.autoSpin;
-                        this.socket.talk(PACKETS.TOGGLE, 0, true);
-                        break;
-                    case 7:
-                        this.socket.talk(PACKETS.TOGGLE, 2, true);
-                        break;
-                    case 8:
-                        this.socket.talk(PACKETS.LEVEL_UP);
-                        break;
-                    case 9:
-                        this.socket.talk(PACKETS.ABILITY);
-                        break;
-                    case 10:
-                        this.socket.talk(PACKETS.SPECIAL_KEY, "KEY_SPECIAL_PRESET_2");
-                        break;
-                    case 11:
-                        if (global.gameStart && !global.died && !global.disconnected) {
-                            this.spawnChatInput();
-                            break;
-                        }
-                        break;
-                    default:
-                        throw new Error("Unknown button index.");
-                }
-            } else {
+            if (buttonIndex === -1) {
                 const statIndex = global.clickables.stat.check(mpos);
                 const exitGame = global.clickables.exitGame.check(mpos);
                 const reconnectCheck = global.clickables.reconnect.check(mpos);
@@ -1278,7 +1218,77 @@ class Canvas {
                         this.socket.cmd.set(4, true);
                     }
                 }
+                this.touchMove(e);
+                return;
             }
+
+            switch (buttonIndex) {
+                case 0:
+                    global.clickables.mobileButtons.active = !global.clickables.mobileButtons.active;
+                    break;
+                case 1:
+                    if (global.clickables.mobileButtons.active) {
+                        global.clickables.mobileButtons.altFire = !global.clickables.mobileButtons.altFire;
+                        if (!global.clickables.mobileButtons.altFire) {
+                            this.socket.cmd.set(6, false);
+                        }
+                    } else if (global.isInverted) {
+                        global.isInverted = false;
+                        this.socket.cmd.set(6, false);
+                    } else {
+                        global.isInverted = true;
+                        this.socket.cmd.set(6, true);
+                    }
+                    break;
+                case 2:
+                    if (!document.fullscreenElement) {
+                        var d = document.body;
+                        d.requestFullscreen
+                            ? d.requestFullscreen()
+                            : d.msRequestFullscreen
+                                ? d.msRequestFullscreen()
+                                : d.mozRequestFullScreen
+                                    ? d.mozRequestFullScreen()
+                                    : d.webkitRequestFullscreen && d.webkitRequestFullscreen();
+                    } else {
+                        document.exitFullscreen();
+                    }
+                    break;
+                case 3:
+                    this.socket.talk(PACKETS.TOGGLE, 1, true);
+                    break;
+                case 4:
+                    this.toggleReverse();
+                    break;
+                case 5:
+                    this.socket.talk(PACKETS.SELF_DESTRUCT);
+                    break;
+                case 6:
+                    global.autoSpin = !global.autoSpin;
+                    this.socket.talk(PACKETS.TOGGLE, 0, true);
+                    break;
+                case 7:
+                    this.socket.talk(PACKETS.TOGGLE, 2, true);
+                    break;
+                case 8:
+                    this.socket.talk(PACKETS.LEVEL_UP);
+                    break;
+                case 9:
+                    this.socket.talk(PACKETS.ABILITY);
+                    break;
+                case 10:
+                    this.socket.talk(PACKETS.SPECIAL_KEY, "KEY_SPECIAL_PRESET_2");
+                    break;
+                case 11:
+                    if (global.gameStart && !global.died && !global.disconnected) {
+                        this.spawnChatInput();
+                        break;
+                    }
+                    break;
+                default:
+                    throw new Error("Unknown button index.");
+            }
+
         }
         this.touchMove(e);
     }
