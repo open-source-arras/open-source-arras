@@ -36,7 +36,7 @@ class Canvas {
         this.target = global.target;
         this.socket = global.socket;
         this.directions = [];
-        this.chatListener = function (id, event) { // i changed 14 to 31
+        this.chatListener = function(id, event) { // i changed 14 to 31
             if (!["Enter", "Escape", "Send"].includes(event.code)) {
                 return;
             }
