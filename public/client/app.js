@@ -792,7 +792,7 @@ function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
         if (c[2]) {
             const e = new Date(`${c[2]}T00:00:00Z`) + 252e5;
             if (null != a && e + a < Date.now()) {
-                return !1;
+                return false;
             }
             f.push(new Date(e).toLocaleDateString("default", {
                 year: "numeric",
