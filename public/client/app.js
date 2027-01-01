@@ -736,34 +736,27 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         };
     }
     function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
-        const triggerChangelog = (() => {
-            const a = document.getElementById("changelogTabs");
-            if (!a) {
-                return {};
-            }
-            let b = a.firstElementChild;
-            const d = document.getElementById("patchNotes");
-            const e = {};
-            for (let g = 0; g < a.children.length; g++) {
-                const k = a.children[g];
+        const triggerChangelog = {};
+        const patchNotes = document.getElementById("patchNotes");
+        const changelogTabs = document.getElementById("changelogTabs");
+        if (changelogTabs) {
+            let firstChangelogTab = changelogTabs.firstElementChild;
+            for (let g = 0; g < changelogTabs.children.length; g++) {
+                const k = changelogTabs.children[g];
                 const l = k.dataset.type;
-                e[l] = () => {
-                    if (k !== b) {
-                        var u = b.dataset.type;
-                        b.classList.remove("active");
+                triggerChangelog[l] = () => {
+                    if (k !== firstChangelogTab) {
+                        var u = firstChangelogTab.dataset.type;
+                        firstChangelogTab.classList.remove("active");
                         k.classList.add("active");
-                        d.classList.remove(u);
-                        d.classList.add(l);
-                        b = k;
+                        patchNotes.classList.remove(u);
+                        patchNotes.classList.add(l);
+                        firstChangelogTab = k;
                     }
-                }
-                    ;
-                k.addEventListener("click", e[l]);
+                };
+                k.addEventListener("click", triggerChangelog[l]);
             }
-            return e;
         }
-        )();
-        var sa = document.getElementById("patchNotes");
         var c = b[0];
         if (c) {
             let s = 0;
@@ -837,8 +830,10 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 }
             }
             d.appendChild(g);
-            a && d.appendChild(document.createElement("hr"));
-            sa.appendChild(d);
+            if (a) {
+                d.appendChild(document.createElement("hr"));
+            }
+            patchNotes.appendChild(d);
 
             return d;
         } else {
