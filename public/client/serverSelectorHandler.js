@@ -36,7 +36,7 @@ function formatUptime(milliseconds) {
 
     return chunks.join(" ");
 }
-const liveUptime = (server) => {
+function liveUptime(server) {
     if (typeof server.uptime !== "number") {
         return null;
     }
@@ -46,7 +46,7 @@ const liveUptime = (server) => {
         serverFetchedAt.set(server, fetchedAt);
     }
     return formatUptime(server.uptime + Date.now() - fetchedAt);
-};
+}
 
 const serverTooltip = document.createElement("canvas");
 serverTooltip.className = "serverTooltip";
@@ -183,7 +183,7 @@ global.loadServerSelector = (serverData, text) => {
     });
 };
 
-const loadEmptyServerSelector = (text) => {
+function loadEmptyServerSelector(text) {
     const serverSelector = document.getElementById("serverSelector");
     const tbody = document.createElement("tbody");
     serverSelector.innerHTML = "";
@@ -201,7 +201,7 @@ const loadEmptyServerSelector = (text) => {
     tr.appendChild(td3);
     tbody.appendChild(tr);
     document.getElementById("startButton").disabled = true;
-};
+}
 
 const initializeFilter = () => {
     svFilterRegionDoc.innerHTML = "";
@@ -270,7 +270,7 @@ const initializeFilter = () => {
     }
     const l = [];
     const restoreFilters = [];
-    const createFilter = (type, data, storageKey) => {
+    function createFilter(type, data, storageKey) {
         const r = l.length;
         l.push(data[0].filter);
         const e = document.getElementsByClassName("serverSelector");
@@ -313,13 +313,13 @@ const initializeFilter = () => {
         }
         const saved = storageKey ? data.findIndex((option) => option.name === localStorage.getItem(storageKey)) : -1;
         restoreFilters.push(() => spans[saved >= 0 ? saved : 0].click());
-    };
-    const checkRegionFilter = (server, array) => {
+    }
+    function checkRegionFilter(server, array) {
         return array.some((data) => data.region === server.region);
-    };
-    const checkGamemodeFilter = (server, array) => {
+    }
+    function checkGamemodeFilter(server, array) {
         return array.some((data) => data.gameMode === server.gameMode);
-    };
+    }
     createFilter(svFilterRegionDoc, [
         { name: "All", filter: (h) => checkRegionFilter(h, global.filters.regions.all) },
         { name: "USA", filter: (h) => checkRegionFilter(h, global.filters.regions.usa) },

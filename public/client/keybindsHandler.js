@@ -111,7 +111,7 @@ export const keybinderHandler = {
                 resetButton.classList.remove("spin");
             }, 400);
         });
-        const triggerKey = (e) => {
+        function triggerKey(e) {
             if (!(global.gameStart || e.shiftKey || e.ctrlKey || e.altKey) && selectedElement) {
                 if (1 !== e.key.length || 3 === e.location) {
                     if (!("Backspace" !== e.key && "Delete" !== e.key)) {
@@ -121,7 +121,7 @@ export const keybinderHandler = {
                     setKeybind(e.key.toUpperCase(), e.code);
                 }
             }
-        };
+        }
         keybindsInits.push({ triggerKey });
     },
     triggerKey: (e) => {

@@ -19,7 +19,21 @@ const THEME_V1_MAGIC = "\x6a\xba\xda\xb3\xf0";
 const WALL_SCALE = 1.2;
 const BODY_SCALE = 1.015;
 const SIDE_BORDER = 0.5;
-const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.className) : m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
+function isWallMockup(m) {
+    if (!m) {
+        return null;
+    }
+
+    if (m.className) {
+        return /wall/i.test(m.className);
+    }
+
+    if (m.shape !== 4) {
+        return m.shape instanceof Array && m.shape.length === 4;
+    }
+
+    return false;
+}
 
 (async function (util, global, config, Canvas, color, gameDraw, socketStuff) {
     const { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
@@ -474,13 +488,13 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         const h = d;
         let time = Date.now();
         let S = a;
-        const set = (a) => {
+        function set(a) {
             if (value !== a) {
                 S = get();
                 value = a;
                 time = Date.now();
             }
-        };
+        }
         const get = () => {
             const a = (Date.now() - time) / 1e3;
             return a >= speed ? value : S + (value - S) * Math.pow(a / speed, 1 / h);
@@ -513,7 +527,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     }
 
     const CalcScreenSize = () => Math.max(global.vscreenSize, (16 / 9) * global.vscreenSizey) / global.player.renderv;
-    const handleScreenDistance = (alpha, instance, fade = true) => {
+    function handleScreenDistance(alpha, instance, fade = true) {
         const indexes = instance.index.split("-");
         const m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
         if (fade) {
@@ -527,8 +541,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             alpha *= GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, parseInt(realSize));
         }
         return alpha;
-    };
-    const GetScreenDistance = (a, b, d) => {
+    }
+    function GetScreenDistance(a, b, d) {
         d += 6;
         const e = 2 * CalcScreenSize();
         return (
@@ -537,23 +551,23 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             (b + d) * e > -global.vscreenSizey &&
             (b - d) * e < global.vscreenSizey
         );
-    };
-    const GetScreenDistanceF = (a, b) => {
+    }
+    function GetScreenDistanceF(a, b) {
         b += 6;
         const d = 2 * CalcScreenSize();
         return Math.max(
             0,
             Math.min(1, 2 + (-a + global.vscreenSize / d) / b, 2 + (a + global.vscreenSize / d) / b)
         );
-    };
-    const GetScreenDistanceV = (a, b) => {
+    }
+    function GetScreenDistanceV(a, b) {
         b += 6;
         const d = 2 * CalcScreenSize();
         return Math.max(
             0,
             Math.min(1, 2 + (a + global.vscreenSizey / d) / b, 2 + (-a + global.vscreenSizey / d) / b)
         );
-    };
+    }
 
     function parseThemeV1(string) {
         const data = atob(string.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"));
@@ -698,24 +712,26 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 content.white,
                 content.guiblack
             ]) {
-                if (!/^#[0-9a-fA-F]{6}$/.test(colorHex)) {
-                    // Fallbacks for themes without these colours
-                    if (!content.aqua) {
-                        content.aqua = content.teal;
-                    }
-                    if (!content.lavender) {
-                        content.lavender = "#b58efd";
-                    }
+                if (/^#[0-9a-fA-F]{6}$/.test(colorHex)) {
+                    continue;
+                }
 
-                    if (logError) {
-                        throw new Error("Unable to read the theme");
-                    } else {
-                        return {
-                            name: "Unknown Theme",
-                            author: "?",
-                            content: null
-                        };
-                    }
+                // Fallbacks for themes without these colours
+                if (!content.aqua) {
+                    content.aqua = content.teal;
+                }
+                if (!content.lavender) {
+                    content.lavender = "#b58efd";
+                }
+
+                if (logError) {
+                    throw new Error("Unable to read the theme");
+                } else {
+                    return {
+                        name: "Unknown Theme",
+                        author: "?",
+                        content: null
+                    };
                 }
             }
             return {
@@ -814,19 +830,20 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     continue;
                 }
                 let p = u.href.lastIndexOf("#");
-                if (-1 !== p) {
-                    p = u.href.slice(p + 1);
-                    if ("options-menu" === p) {
-                        h[a].addEventListener("click", (r) => {
-                            r.preventDefault();
-                            tc();
-                        });
-                    } else if (triggerChangelog[p]) {
-                        h[a].addEventListener("click", (r) => {
-                            r.preventDefault();
-                            triggerChangelog[p]();
-                        });
-                    }
+                if (-1 === p) {
+                    continue;
+                }
+                p = u.href.slice(p + 1);
+                if ("options-menu" === p) {
+                    h[a].addEventListener("click", (r) => {
+                        r.preventDefault();
+                        tc();
+                    });
+                } else if (triggerChangelog[p]) {
+                    h[a].addEventListener("click", (r) => {
+                        r.preventDefault();
+                        triggerChangelog[p]();
+                    });
                 }
             }
             d.appendChild(g);
@@ -1114,18 +1131,18 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     for (let i = 0; i < levels; i++) {
         skas_old.push(Math.log(4 * (i / 9) + 1) / Math.log(5));
     }
-    const ska = (x) => {
+    function ska(x) {
         if (config.graphical.oldUIStyle) {
             return skas_old[x];
         }
         return skas[x];
-    };
-    const skaLevel = (fraction) => {
+    }
+    function skaLevel(fraction) {
         if (config.graphical.oldUIStyle) {
             return Math.max(0, skas_old.findIndex((value) => value > fraction));
         }
         return Math.max(0, skas.findIndex((value) => value > fraction));
-    };
+    }
 
     function truncateKeybind(key) {
         if (key.startsWith("Alt")) {
@@ -1221,7 +1238,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     let branches;
     let tiers = [];
     let tankTree;
-    const measureSize = (x, y, colorIndex, { index, tier = 0 }) => {
+    function measureSize(x, y, colorIndex, { index, tier = 0 }) {
         tiles.push({ x, y, colorIndex, index });
         if (tier) {
             tiers[tier] = tiers[tier] === undefined ? y : Math.min(tiers[tier], y);
@@ -1274,7 +1291,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             width: cumulativeWidth,
             height: 2 + maxHeight
         };
-    };
+    }
 
     function generateTankTree(indexes) {
         tiles = [];
@@ -1659,7 +1676,6 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         return exposed;
     }
 
-    // Entity drawing (this is a function that makes a function)
     const drawEntity = (() => {
         const drawPolyImgs = [];
         const drawPoly3D = new Map();
@@ -1672,7 +1688,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         const outlineExp = new Uint8Array(384);
         const cameraFor3dProjection = { x: 0, y: 0, z: -1 };
         const cameraFor4dProjection = { x: 0, y: 0, z: 0, w: -1 };
-        const projectPoint3d = (p) => {
+        function projectPoint3d(p) {
             if (p.z == 0) {
                 return p;
             }
@@ -1680,8 +1696,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             p.y /= p.z - cameraFor3dProjection.z;
             p.z = 0;
             return p;
-        };
-        const projectPoint4d = (p) => {
+        }
+        function projectPoint4d(p) {
             if (p.w == 0) {
                 return projectPoint3d(p);
             }
@@ -1690,8 +1706,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             p.z /= p.w - cameraFor4dProjection.w;
             p.w = 0;
             return projectPoint3d(p);
-        };
-        const rotatePointXY = (p, angle) => {
+        }
+        function rotatePointXY(p, angle) {
             const q = {
                 x: 0,
                 y: 0,
@@ -1704,8 +1720,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             q.y = p.y * cos - q.z * sin;
             q.z = p.y * sin + q.z * cos;
             return q;
-        };
-        const rotatePointXYZ = (p, angle) => {
+        }
+        function rotatePointXYZ(p, angle) {
             const q = {
                 x: 0,
                 y: 0,
@@ -1725,21 +1741,21 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             q.z = z * cos - p.w * sin;
             q.w = z * sin + p.w * cos;
             return q;
-        };
-        const distanceBetweenPointsSquared3d = (a, b) => {
+        }
+        function distanceBetweenPointsSquared3d(a, b) {
             const dx = b.x - a.x;
             const dy = b.y - a.y;
             const dz = b.z - a.z;
             return dx * dx + dy * dy + dz * dz;
-        };
-        const distanceBetweenPointsSquared4d = (a, b) => {
+        }
+        function distanceBetweenPointsSquared4d(a, b) {
             const dx = b.x - a.x;
             const dy = b.y - a.y;
             const dz = b.z - a.z;
             const dw = b.w - a.w;
             return dx * dx + dy * dy + dz * dz + dw * dw;
-        };
-        const sortSides3d = (arr, a, b) => {
+        }
+        function sortSides3d(arr, a, b) {
             let aAvgZ = 0;
             let bAvgZ = 0;
             let aDist = 0;
@@ -1763,8 +1779,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             aDist /= a.length * a.length;
             bDist /= b.length * b.length;
             return (bAvgZ - aAvgZ) * 1e3 + (bDist - aDist);
-        };
-        const sortSides4d = (arr, a, b) => {
+        }
+        function sortSides4d(arr, a, b) {
             let aAvgW = 0;
             let bAvgW = 0;
             let aDist = 0;
@@ -1791,8 +1807,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 ((bAvgW - aAvgW) * 1e3 + (bDist - aDist)) * 1e3 +
                 sortSides3d(arr, a, b)
             );
-        };
-        const DEAIC = (assignedContext, Alpha, shape, glow, gunLength, turretsLength) => { // AKA: Draw entity as image check
+        }
+        function DEAIC(assignedContext, Alpha, shape, glow, gunLength, turretsLength) { // AKA: Draw entity as image check
             if (global.gameUpdate && config.graphical.fancyAnimations && Alpha < 1 && assignedContext != ctx2) {
                 if (config.graphical.optimizeMode) {
                     if (gunLength > 0 || turretsLength > 0 || glow.radius) {
@@ -1804,7 +1820,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 }
             }
             return false;
-        };
+        }
         function carvePath(context, centerX, centerY, radius, sides, angle, borderless, fill, imageInterpolation, hasGlow, wireframes) {
             context.beginPath();
             if (sides instanceof Array) {
@@ -2101,7 +2117,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             context.closePath();
         }
         // Draw body function, (AKA: drawPoly)
-        const drawBody = (context, centerX, centerY, radius, sides, angle = 0, borderless, fill, imageInterpolation, hasGlow = false) => {
+        function drawBody(context, centerX, centerY, radius, sides, angle = 0, borderless, fill, imageInterpolation, hasGlow = false) {
             const wireframes = config.graphical.wireframes;
             fill = fill && !wireframes;
             try {
@@ -2118,14 +2134,14 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 resizeEvent();
                 console.error(`CanvasRenderingContext2D error: ${e}`);
             }
-        };
-        const outline = (x, y, radius, sides, angle) => {
+        }
+        function outline(x, y, radius, sides, angle) {
             let n = 0;
-            const push = (u, v) => {
+            function push(u, v) {
                 outlineX[n] = x + u * radius;
                 outlineY[n] = y + v * radius;
                 n++;
-            };
+            }
             if (sides instanceof Array) {
                 const cosA = Math.cos(angle);
                 const sinA = Math.sin(angle);
@@ -2163,8 +2179,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 push(Math.cos(theta), Math.sin(theta));
             }
             return n;
-        };
-        const sweepSide = (context, x, y, radius, sides, angle, px, py, scale, fill, stroke, width, alpha, borderless = false, wallId = null) => {
+        }
+        function sweepSide(context, x, y, radius, sides, angle, px, py, scale, fill, stroke, width, alpha, borderless = false, wallId = null) {
             if (!(scale > 1) || typeof fill !== "string") {
                 return;
             }
@@ -2287,9 +2303,9 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 });
             }
             context.restore();
-        };
+        }
         // Draw gun function, (AKA: drawTrapezoid)
-        const drawGun = (context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, sideContext = null, projection = null) => {
+        function drawGun(context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, sideContext = null, projection = null) {
             const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
             fill = fill && !config.graphical.wireframes;
 
@@ -2328,8 +2344,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 context.fill();
             }
             context.globalAlpha = 1;
-        };
-        const drawGunBox = (context, x, y, length, height, aspect, angle, position, pad) => {
+        }
+        function drawGunBox(context, x, y, length, height, aspect, angle, position, pad) {
             const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
             const cos = Math.cos(angle);
             const sin = Math.sin(angle);
@@ -2340,7 +2356,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             const left = Math.min(...xs) - pad;
             const top = Math.min(...ys) - pad;
             context.fillRect(left, top, Math.max(...xs) - left + pad, Math.max(...ys) - top + pad);
-        };
+        }
         // The actual drawEntity function
         return (baseColor, x, y, instance, ratio, alpha = 1, scale = 1, lineWidthMult = 1, rot = 0, turretsObeyRot = false, assignedContext = false, turretInfo = false, render = instance.render, smoothsize = false, flat = false, projection = null) => {
             // --- Fast early exit for invisible objects ---
@@ -2362,7 +2378,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             const m = global.mockups[mockupIndex] || global.missingno[0];
             const dmcaDesign = config.game.dmcaMode && (m.censor & 2);
             const source = turretInfo === false ? instance : turretInfo;
-            const hasHighLayer = (m.turrets || []).some((t) => t.layer > 0) || (m.props || []).some((p) => p.layer > 0);
+            const hasHighLayer = (m.turrets || []).some((t) => t.layer > 0) ||
+                (m.props || []).some((p) => p.layer > 0);
             const skin = instance.nameplate && !hasHighLayer && skinShape(instance.name);
 
             // --- Size calculations with cached values ---
@@ -3191,7 +3208,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             filteredTiles = [];
 
             // Helper function to check if a tank leads to any search result
-            const leadsToSearchResult = (tankIndex, visited = new Set()) => {
+            function leadsToSearchResult(tankIndex, visited = new Set()) {
                 if (visited.has(tankIndex)) {
                     return false;
                 }
@@ -3212,7 +3229,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                     }
                 }
                 return false;
-            };
+            }
 
             // Include all tiles that either match or lead to matching tanks
             for (const tile of tiles) {
@@ -4267,7 +4284,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         const watermarkTextPos1 = Math.round(x + len / 2) + 0.5;
         const watermarkColor = gameDraw.getColor({ gradient: true, asset: [{ color: `${color.blue}` }, { color: `${color.green}` }] }, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
         if (global.showDebug) {
-            const getRenderingInfo = (data, isTurret) => {
+            function getRenderingInfo(data, isTurret) {
                 isTurret ? global.renderingInfo.turretEntities += data.length : global.renderingInfo.entities += data.length;
                 for (const instance of data) {
                     if (instance.name && instance.id !== gui.playerid) {
@@ -4277,7 +4294,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                         getRenderingInfo(instance.turrets, true);
                     }
                 }
-            };
+            }
             getRenderingInfo(global.entities, false);
             if (!global.tankSpeedHistory) {
                 global.tankSpeedHistory = [];
@@ -4290,7 +4307,21 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 global.tankSpeedHistory.shift();
             }
             const tankSpeed = global.tankSpeedHistory.reduce((sum, val) => sum + val, 0) / global.tankSpeedHistory.length;
-            const fmtData = (n) => n >= 1073741824 ? `${(n / 1073741824).toFixed(2)} GB` : n >= 1048576 ? `${(n / 1048576).toFixed(2)} MB` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`;
+            function fmtData(n) {
+                if (n >= 1073741824) {
+                    return `${(n / 1073741824).toFixed(2)} GB`;
+                }
+
+                if (n >= 1048576) {
+                    return `${(n / 1048576).toFixed(2)} MB`;
+                }
+
+                if (n >= 1024) {
+                    return `${(n / 1024).toFixed(1)} KB`;
+                }
+
+                return `${n} B`;
+            }
             const lastPacketMs = global.metrics.lastPacketTime ? Math.max(0, Date.now() - global.metrics.lastPacketTime) : 0;
             drawText(watermarkText, x + len, y - 11 - 13 * 14.25 - 2, 16.5, watermarkColor, "right");
             drawText(`§${global.serverStats.lag_color}§ ${(100 * gui.fps).toFixed(2)}% §reset§/ ${global.serverStats.players} player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 11 - 12 * 14, 10, color.guiwhite, "right");
@@ -4714,7 +4745,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         ctx[2].globalAlpha = 1;
     }
     function drawMobileButtons(spacing, alcoveSize) {
-        const makeButton = (index, x, y, width, height, text, clickableRatio) => {
+        function makeButton(index, x, y, width, height, text, clickableRatio) {
             // Set the clickable's position
             global.clickables.mobileButtons.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, height * clickableRatio);
 
@@ -4734,9 +4765,9 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             ctx[2].strokeStyle = color.black;
             ctx[2].lineWidth = 3;
             drawGuiRect(x, y, width, height, true);
-        };
+        }
 
-        const makeButtons = (buttons, startX, startY, baseSize, clickableRatio, spacing) => {
+        function makeButtons(buttons, startX, startY, baseSize, clickableRatio, spacing) {
             let x = startX;
             let y = startY;
             let index = 0;
@@ -4751,7 +4782,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 x = startX;
                 y += Math.max(...buttons[row].map((b) => baseSize * (b[2] ?? 1))) + spacing;
             }
-        };
+        }
         if (global.clickables.mobileButtons.active == null) {
             global.clickables.mobileButtons.active = false;
         }
@@ -5146,7 +5177,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         }
     };
 
-    const applyScreenShake = (type = "camera") => {
+    function applyScreenShake(type = "camera") {
         const properties = type == "gui" ? config.graphical.shakeProperties.UIShake : config.graphical.shakeProperties.CameraShake;
         if (properties.shakeStartTime == -1) {
             return { dx: 0, dy: 0 };
@@ -5169,8 +5200,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             dx: cdx,
             dy: cdy
         };
-    };
-    const drawGameplay = (tick, ratio) => {
+    }
+    function drawGameplay(tick, ratio) {
         // Prep stuff
         global.GRAPHDATA = 0;
         const tickMotion = lasttick ? tick - lasttick : null;
@@ -5221,9 +5252,9 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         //draw the in game stuff
         drawFloor(px, py, ratio, tick);
         drawEntities(px, py, ratio, tick, spacing);
-    };
+    }
 
-    const drawGUI = (tick, scaleRatio) => {
+    function drawGUI(tick, scaleRatio) {
         scaleScreenRatio(scaleRatio, true);
         const ratio = util.getScreenRatio();
         //draw hud
@@ -5286,7 +5317,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             ctx[2].translate(-shake.dx, -shake.dy);
         }
         global.metrics.lastrender = getNow();
-    };
+    }
 
     function optionsMenu_drawRoundedRect(x, y, w, h, r, context = ctx[2]) {
         context.beginPath();
@@ -6152,12 +6183,12 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
 
     function themeCode(palette, name, author) {
         const bytes = [0x6a, 0xba, 0xda, 0xb3, 0xf0, 1];
-        const push = (str) => {
+        function push(str) {
             bytes.push(str.length);
             for (const c of str) {
                 bytes.push(c.charCodeAt(0));
             }
-        };
+        }
         push(name || "");
         push(author || "");
         bytes.push(THEME_PALETTE_KEYS.length);
@@ -6235,7 +6266,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             "#ingameThemeOverlay input[type=color]::-webkit-color-swatch{border:none}" +
             "#ingameThemeOverlay input[type=text]::placeholder{color:#8f8f8f}";
         document.head.appendChild(style);
-        const mk = (tag, css, id) => {
+        function mk(tag, css, id) {
             const element = document.createElement(tag);
             element.style.cssText = css;
             if (id) {
@@ -6243,7 +6274,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             }
             wrap.appendChild(element);
             return element;
-        };
+        }
         const name = mk("input", OV_INPUT, "ovName");
         name.type = "text";
         name.placeholder = "Theme Name";
@@ -6399,12 +6430,12 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         const select = wrap._ov.colorsSel;
         const previous = select.value;
         select.textContent = "";
-        const add = (value, label) => {
+        function add(value, label) {
             const option = document.createElement("option");
             option.value = value;
             option.textContent = label;
             select.appendChild(option);
-        };
+        }
         const widget = menuWidget("theme");
         const list = widget ? entries(widget) : [];
         let hasCustom = false;
@@ -7255,7 +7286,7 @@ ${error.stack}`;
     }
 
     let errorDialogShown = false;
-    const showErrorDialog = (error) => {
+    function showErrorDialog(error) {
         if (errorDialogShown) {
             return;
         }
@@ -7266,7 +7297,7 @@ ${error.stack}`;
 ${renderedError}
 
 Copy paste-able text for bug reports:`, JSON.stringify(renderedError));
-    };
+    }
 
     const animationFrame =
         (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&

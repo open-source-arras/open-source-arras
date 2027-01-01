@@ -10,7 +10,7 @@ const skins = readdirSync(join(root, "public/img/skins"))
 writeFileSync(join(root, "control/skins.json"), `${JSON.stringify(skins, null, 4)}\n`);
 
 const addons = [];
-const walk = (dir) => {
+function walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const file = join(dir, entry.name);
         if (entry.isDirectory()) {
@@ -21,7 +21,7 @@ const walk = (dir) => {
             } catch { /* skip malformed metadata */ }
         }
     }
-};
+}
 walk(join(root, "server/lib/definitions/entityAddons"));
 writeFileSync(join(root, "control/addons.json"), `${JSON.stringify(addons, null, 4)}\n`);
 

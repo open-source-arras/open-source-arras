@@ -75,7 +75,7 @@ function Clickable() {
         }
     };
 }
-const Region = (size) => {
+function Region(size) {
     // Define the region
     const data = [];
     for (let i = 0; i < size; i++) {
@@ -98,7 +98,7 @@ const Region = (size) => {
         },
         check: (x) => data.findIndex((r) => r.check(x))
     };
-};
+}
 
 let gameDraw;
 

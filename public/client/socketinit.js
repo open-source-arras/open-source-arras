@@ -5,7 +5,7 @@ import { censorText } from "./dmca.js";
 import { protocol, PACKETS } from "./protocol.js";
 
 // Room grids arrive as [cols, forms, runs].
-const expandRoom = ([cols, forms, runs], blackout) => {
+function expandRoom([cols, forms, runs], blackout) {
     const grid = [];
     let row = [];
     for (let r = 0; r < runs.length; r += 2) {
@@ -22,7 +22,7 @@ const expandRoom = ([cols, forms, runs], blackout) => {
         grid.push(row);
     }
     return grid;
-};
+}
 window.fakeLagMS = 0;
 var sync = [];
 var clockDiff = 0;
@@ -414,7 +414,7 @@ function physics(g) {
     }
 }
 // Some status manager constructors
-const GunContainer = (n) => {
+function GunContainer(n) {
     const a = [];
     for (let i = 0; i < n; i++) {
         a.push({
@@ -477,7 +477,7 @@ const GunContainer = (n) => {
         },
         length: a.length
     };
-};
+}
 function Status() {
     let statState = "normal";
     let statTime = getNow();
@@ -507,7 +507,7 @@ function Status() {
     };
 }
 // Make a converter
-const process = (z, isTurret = false) => {
+function process(z, isTurret = false) {
     const isNew = z == null;
     if (isNew) {
         z = {
@@ -842,7 +842,7 @@ const process = (z, isTurret = false) => {
 
     // Return our monsterous creation
     return z;
-};
+}
 // This is what we use to figure out what the hell the server is telling us to look at
 const convert = {
     begin: (data) => get.set(data),

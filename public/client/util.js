@@ -174,13 +174,13 @@ export const util = {
         const h = d;
         let time = Date.now();
         let S = a;
-        const set = (a) => {
+        function set(a) {
             if (value !== a) {
                 S = get();
                 value = a;
                 time = Date.now();
             }
-        };
+        }
         const get = () => {
             const a = (Date.now() - time) / 1e3;
             if (a >= speed) {
