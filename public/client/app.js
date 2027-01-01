@@ -4279,7 +4279,7 @@ function isWallMockup(m) {
         const xloc = global.player.renderx / 30;
         const yloc = global.player.rendery / 30;
         const watermarkText = "Open Source Arras";
-        const versionLength = (measureText(global.version ?? "v?", 32)) / 2;
+        const versionLength = (measureText(global.version ?? "Unknown", 32)) / 2;
         const length = Math.max(measureText(watermarkText, 32)) / 16;
         const watermarkTextPos1 = Math.round(x + len / 2) + 0.5;
         const watermarkColor = gameDraw.getColor({ gradient: true, asset: [{ color: `${color.blue}` }, { color: `${color.green}` }] }, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
@@ -4334,7 +4334,7 @@ function isWallMockup(m) {
             drawText(`Update Rate: ${global.metrics.updatetime}Hz`, x + len, y - 11 - 5 * 14, 10, color.guiwhite, "right");
             drawText(`Prediction: ${Math.round(GRAPHDATA)}ms`, x + len, y - 11 - 4 * 14, 10, color.guiwhite, "right");
             drawText(`Last packet: ${lastPacketMs}ms ago`, x + len, y - 11 - 3 * 14, 10, color.guiwhite, "right");
-            drawText(`Build ID: ${global.version ?? "v?"}`, x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
+            drawText(`Build ID: ${global.version ?? "Unknown"}`, x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
             drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt : ${global.metrics.mspt.toFixed(1)} gmspt`, x + len, y - 11 - 1 * 14, 10, color.guiwhite, "right");
             drawText(`${ping.toFixed(1)} ms  ${global.serverStats.serverGamemodeName} ${global.locationHash}`, x + len, y - 11, 10, color.guiwhite, "right");
         } else if (!global.GUIStatus.minimapReducedInfo) {
