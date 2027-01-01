@@ -1,4 +1,4 @@
-module.exports = class HashGrid {
+export default class HashGrid {
     static stride = 1 << 16;
 
     cells = new Map();
@@ -38,12 +38,16 @@ module.exports = class HashGrid {
             for (let y = minY >> cellSize; y <= endY; y++) {
                 const key = x + y * stride;
                 const cell = cells.get(key);
-                if (cell !== undefined) {
-                    for (const entity of cell) {
-                        if (skipBonded && entity.bond) continue;
-                        if (entity.minX < maxX && entity.maxX > minX && entity.minY < maxY && entity.maxY > minY) {
-                            this.output.add(entity);
-                        }
+                if (!cell) {
+                    continue;
+                }
+
+                for (const entity of cell) {
+                    if (skipBonded && entity.bond) {
+                        continue;
+                    }
+                    if (entity.minX < maxX && entity.maxX > minX && entity.minY < maxY && entity.maxY > minY) {
+                        this.output.add(entity);
                     }
                 }
             }
@@ -54,9 +58,13 @@ module.exports = class HashGrid {
     clear() {
         if ((++this.clearCount & 1023) === 0) {
             for (const [key, cell] of this.cells) {
-                if (cell.length === 0) this.cells.delete(key);
+                if (cell.length === 0) {
+                    this.cells.delete(key);
+                }
             }
         }
-        for (const cell of this.cells.values()) cell.length = 0;
+        for (const cell of this.cells.values()) {
+            cell.length = 0;
+        }
     }
-};
+}

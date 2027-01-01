@@ -13,71 +13,81 @@ import * as socketStuff from "./socketinit.js";
 const THEME_PALETTE_KEYS = [
     "teal", "lgreen", "orange", "yellow", "aqua", "pink", "vlgrey", "lgrey",
     "guiwhite", "black", "blue", "green", "red", "gold", "purple", "magenta",
-    "grey", "dgrey", "white", "guiblack",
+    "grey", "dgrey", "white", "guiblack"
 ];
 const THEME_V1_MAGIC = "\x6a\xba\xda\xb3\xf0";
 const WALL_SCALE = 1.2;
 const BODY_SCALE = 1.015;
 const SIDE_BORDER = 0.5;
-const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
+const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.className) : m.shape === 4 || (m.shape instanceof Array && m.shape.length === 4));
 
-(async function (util, global, config, Canvas, color, gameDraw, socketStuff) {
-    let { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
+(async function(util, global, config, Canvas, color, gameDraw, socketStuff) {
+    const { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow } = socketStuff;
     // Get the changelog
-    fetch("CHANGELOG.md", { cache: "no-cache" }).then(response => response.text()).then(response => {
+    fetch("CHANGELOG.md", { cache: "no-cache" }).then((response) => response.text()).then((response) => {
         let b = [];
         var c = [];
-        for (let d of response.split("\n"))
-            0 !== d.length &&
-            ((response = d.charAt(0)),
-            "#" === response
-            ? (b.push(c), (c = [d.slice(1).trim()]))
-            : "-" === response
-            ? c.push(d.slice(1).trim())
-            : (c[c.length - 1] += " " + d.trim()))
+        for (const d of response.split("\n")) {
+            if (0 !== d.length) {
+                response = d.charAt(0);
+                if ("#" === response) {
+                    b.push(c);
+                    c = [d.slice(1).trim()];
+                } else if ("-" === response) {
+                    c.push(d.slice(1).trim());
+                } else {
+                    c[c.length - 1] += ` ${d.trim()}`;
+                }
+            }
+        }
         b.push(c);
-        for (c = 0; c < b.length; ) {
+        for (c = 0; c < b.length;) {
             if (addChangelog(b[c], 157248e5)) {
                 c++;
                 continue;
             }
             b = b.slice(c);
-            let d = addChangelog([
+            const d = addChangelog([
                 "Older Changelogs",
-                '<a class="view-older-changelogs" href="javascript:;">Click here to load changelogs more than 6 months old.</a>',
+                "<a class=\"view-older-changelogs\" href=\"javascript:;\">Click here to load changelogs more than 6 months old.</a>"
             ]);
             [c] = d.getElementsByClassName("view-older-changelogs");
             c.addEventListener("click", () => {
                 d.remove();
-                for (let g of b) addChangelog(g);
+                for (const g of b) {
+                    addChangelog(g);
+                }
             });
             break;
         }
     });
 
     global.clearUpgrades = (clearNow = false) => {
-        if (clearNow) gui.upgrades = [];
-        else {
+        if (clearNow) {
+            gui.upgrades = [];
+        } else {
             global.pullUpgradeMenu = true;
-            let loop = setInterval(() => {
+            const loop = setInterval(() => {
                 if (upgradeMenu.get() < (-global.columnCount * 3) * 0.9999) {
                     global.pullUpgradeMenu = false;
                     gui.upgrades = [];
                     clearInterval(loop);
                 }
-            }, 10)
+            }, 10);
         }
-    }
+    };
 
-    global.setDmcaMode = enabled => {
+    global.setDmcaMode = (enabled) => {
         config.game.dmcaMode = enabled;
         global.cached = {};
         global.generateTankTree = true;
-        for (const upgrade of gui.upgrades) upgrade[2] = util.requestEntityImage(upgrade[2], gui.color);
+        for (const upgrade of gui.upgrades) {
+            upgrade[2] = util.requestEntityImage(upgrade[2], gui.color);
+        }
     };
 
     // Build the leaderboard object
-    let leaderboardEntries = {};
+    const leaderboardEntries = {};
     let leaderboardUpdate = 0;
     global.canUpgrade = false;
     global.canSkill = false;
@@ -86,13 +96,13 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     global.time = 0;
     global.guntime = 0;
 
-    var upgradeSpin = 0,
-        lastPing = 0,
-        lasttick = 0,
-        fovlasttick = 0;
+    var upgradeSpin = 0;
+    var lastPing = 0;
+    var lasttick = 0;
+    var fovlasttick = 0;
 
     // Tips setup :D
-    let tips = global.tips[Math.floor(Math.random() * global.tips.length)];
+    const tips = global.tips[Math.floor(Math.random() * global.tips.length)];
     global.tips = tips[Math.floor(Math.random() * tips.length)];
 
     // Window setup <3
@@ -106,41 +116,63 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         // Set up the socket
         global.loadServerSelector(false, "Loading..."); // The code is at ./serverSelectorHandler.js
 
-        fetch(controlUrl("/getServers.json")).then(response => response.json()).then(json => {
-            if (localStorage.getItem("optShowLocalhostChecked") === "true") json.unshift({
-                id: json.some(server => server.id === "x") ? "localhost" : "x",
-                ip: "localhost:5000",
-                players: 0,
-                maxPlayers: 80,
-                featured: false,
-                hidden: false,
-                private: false,
-                region: "Local",
-                location: "Localhost",
-                gameMode: "Private"
-            });
+        fetch("/getServers.json").then((response) => response.json()).then((json) => {
+            if (localStorage.getItem("optShowLocalhostChecked") === "true") {
+                json.unshift({
+                    id: json.some((server) => server.id === "x") ? "localhost" : "x",
+                    ip: "localhost:5000",
+                    players: 0,
+                    maxPlayers: 80,
+                    featured: false,
+                    hidden: false,
+                    private: false,
+                    region: "Local",
+                    location: "Localhost",
+                    gameMode: "Private"
+                });
+            }
             global.servers = json;
             global.loadServerSelector(json); // The code is at ./serverSelectorHandler.js
-        }).catch(error => {
+        }).catch((error) => {
+            document.getElementById("serverSelector").innerHTML = "";
+            document.getElementById("serverSelectorError").style.display = "block";
             console.error(error);
-        })
+        });
 
         // Retrieve forms
         document.getElementById("optName").value = localStorage.getItem("optNameValue") || "";
         // Default to true
-        if (localStorage.getItem("optRenderKillbarChecked") === null) localStorage.setItem("optRenderKillbarChecked", "true");
+        if (localStorage.getItem("optRenderKillbarChecked") === null) {
+            localStorage.setItem("optRenderKillbarChecked", "true");
+        }
         config.game.rainbowTeamColors = localStorage.getItem("optRainbowTeamColorsChecked") === "true";
         const savedBorderChunk = parseFloat(localStorage.getItem("strokeThicknessValue"));
-        if (!isNaN(savedBorderChunk)) config.graphical.borderChunk = savedBorderChunk;
-        if (localStorage.getItem("optAutoReconnectChecked") === null) localStorage.setItem("optAutoReconnectChecked", "false");
-        if (localStorage.getItem("optChatMessagesChecked") === null) localStorage.setItem("optChatMessagesChecked", "true");
-        if (localStorage.getItem("optAnonymousModeChecked") === null) localStorage.setItem("optAnonymousModeChecked", "true");
-        if (localStorage.getItem("optTankSkinsChecked") === null) localStorage.setItem("optTankSkinsChecked", "true");
+        if (!isNaN(savedBorderChunk)) {
+            config.graphical.borderChunk = savedBorderChunk;
+        }
+        if (localStorage.getItem("optAutoReconnectChecked") === null) {
+            localStorage.setItem("optAutoReconnectChecked", "false");
+        }
+        if (localStorage.getItem("optChatMessagesChecked") === null) {
+            localStorage.setItem("optChatMessagesChecked", "true");
+        }
+        if (localStorage.getItem("optAnonymousModeChecked") === null) {
+            localStorage.setItem("optAnonymousModeChecked", "true");
+        }
+        if (localStorage.getItem("optTankSkinsChecked") === null) {
+            localStorage.setItem("optTankSkinsChecked", "true");
+        }
         // Set default theme
-        if (!localStorage.getItem("optColorsValue")) localStorage.setItem("optColorsValue", "normal");
-        if (!localStorage.getItem("optBordersValue")) localStorage.setItem("optBordersValue", "normal");
+        if (!localStorage.getItem("optColorsValue")) {
+            localStorage.setItem("optColorsValue", "normal");
+        }
+        if (!localStorage.getItem("optBordersValue")) {
+            localStorage.setItem("optBordersValue", "normal");
+        }
         // Mobile Selection stuff
-        if (!localStorage.getItem("optMobileValue")) localStorage.setItem("optMobileValue", "mobile");
+        if (!localStorage.getItem("optMobileValue")) {
+            localStorage.setItem("optMobileValue", "mobile");
+        }
         // If we are loaded for the first time then load the default options settings.
         if (!localStorage.getItem("loadedForFirstTime")) {
             [
@@ -159,12 +191,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 "optAutoReconnect",
                 "optBackgroundGrid",
                 "optExtraInfo"
-            ].forEach(i => {
-                localStorage.setItem(i + "Checked", "true");
+            ].forEach((i) => {
+                localStorage.setItem(`${i}Checked`, "true");
             });
             if (global.mobile) {
-                ["showCrosshair", "showJoystick"].forEach(i => {
-                    localStorage.setItem(i + "Checked", "true");
+                ["showCrosshair", "showJoystick"].forEach((i) => {
+                    localStorage.setItem(`${i}Checked`, "true");
                 });
             }
             // Dont forget to save it.
@@ -175,8 +207,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             localStorage.setItem("optUiScaleValue", global.mobile ? "mobile" : "normal");
             localStorage.setItem("uiScaleSettings", "true");
         }
-        if (!localStorage.getItem("optNamesValue")) localStorage.setItem("optNamesValue", "inappropriate");
-        if (!localStorage.getItem("optCanvasValue")) localStorage.setItem("optCanvasValue", "auto");
+        if (!localStorage.getItem("optNamesValue")) {
+            localStorage.setItem("optNamesValue", "inappropriate");
+        }
+        if (!localStorage.getItem("optCanvasValue")) {
+            localStorage.setItem("optCanvasValue", "auto");
+        }
         try {
             setupOptionsMenu(await loadMenuXml(new URL("./menus/options.xml", import.meta.url)));
         } catch (error) {
@@ -186,16 +222,16 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
         // Version info
         try {
-            fetch(controlUrl("/version")).then(json => json.json()).then(ve => {
+            fetch(controlUrl("/version")).then((json) => json.json()).then((ve) => {
                 global.version = ve.ver;
             });
-        } catch { };
+        } catch { /* empty */ }
 
         // Game start stuff
         document.getElementById("startButton").onclick = () => startGame();
         document.onkeydown = (e) => {
             if (!(global.gameStart || e.shiftKey || e.ctrlKey || e.altKey)) {
-                let key = e.code;
+                const key = e.code;
                 if (key === "Enter") {
                     startGame();
                 }
@@ -206,53 +242,61 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         resizeEvent();
         // Start client if it didnt start yet
         document.getElementById("gameAreaWrapper").style.display = "block";
-        if (!global.canvas.initalized) global.canvas.init();
+        if (!global.canvas.initalized) {
+            global.canvas.init();
+        }
         !global.clientStarted && startClient();
     };
 
     function snowAndFireworkEffects() {
-        let currentDate = new Date(),
-        snowAmount = global.mobile
-        ? 0
-        : Math.max(
-            0,
-            1 -
+        const currentDate = new Date();
+        const snowAmount = global.mobile
+            ? 0
+            : Math.max(
+                0,
+                1 -
                 Math.abs(
-                currentDate.getTime() -
+                    currentDate.getTime() -
                     new Date(currentDate.getFullYear() - (6 > currentDate.getMonth() ? 1 : 0), 11, 25)
                 ) / 20736e5
             );
         if (snowAmount) {
-            let snowCanvas = document.createElement("canvas");
+            const snowCanvas = document.createElement("canvas");
             snowCanvas.style.position = "absolute";
             snowCanvas.style.top = "0";
             document.body.insertBefore(snowCanvas, document.body.firstChild);
-            let b = snowCanvas.getContext("2d"),
-            snows = [],
-            updateSnow = () => {
+            const b = snowCanvas.getContext("2d");
+            let snows = [];
+            const updateSnow = () => {
                 snowCanvas.width !== window.innerWidth && (snowCanvas.width = window.innerWidth);
                 snowCanvas.height !== window.innerHeight && (snowCanvas.height = window.innerHeight);
                 b.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
                 b.fillStyle = "#FFFFFF";
-                for (let snow of snows) {
-                snow.x += 5 / snow.speed + Math.random();
-                snow.y += 12.5 / snow.speed + Math.random();
-                let fade = 2 * Math.min(0.4, 1 - snow.y / snowCanvas.height);
-                0 < fade
-                    ? ((b.globalAlpha = fade),
-                    b.beginPath(),
-                    b.arc(snow.x, snow.y, snow.speed, 0, 2 * Math.PI),
-                    b.fill())
-                    : (snow.vanished = true);
+                for (const snow of snows) {
+                    snow.x += 5 / snow.speed + Math.random();
+                    snow.y += 12.5 / snow.speed + Math.random();
+                    const fade = 2 * Math.min(0.4, 1 - snow.y / snowCanvas.height);
+                    if (0 < fade) {
+                        b.globalAlpha = fade;
+                        b.beginPath();
+                        b.arc(snow.x, snow.y, snow.speed, 0, 2 * Math.PI);
+                        b.fill();
+                    } else {
+                        snow.vanished = true;
+                    }
                 }
-                0.001 * snowCanvas.width * snowAmount > Math.random() &&
-                snows.push({
-                    x: snowCanvas.width * (1.5 * Math.random() - 0.5),
-                    y: -50 - 100 * Math.random(),
-                    speed: 2 + Math.random() * Math.random() * 7,
-                });
-                if (global.gameStart) snowCanvas.remove();
-                else requestAnimationFrame(updateSnow);
+                if (0.001 * snowCanvas.width * snowAmount > Math.random()) {
+                    snows.push({
+                        x: snowCanvas.width * (1.5 * Math.random() - 0.5),
+                        y: -50 - 100 * Math.random(),
+                        speed: 2 + Math.random() * Math.random() * 7
+                    });
+                }
+                if (global.gameStart) {
+                    snowCanvas.remove();
+                } else {
+                    requestAnimationFrame(updateSnow);
+                }
             };
             setInterval(() => {
                 snows = snows.filter((g) => !g.vanished);
@@ -260,42 +304,43 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             updateSnow();
         }
         // Firework event for new year
-            let Gd = "en-US" === navigator.language && -7 <= global.timezoneLocation && -4 >= global.timezoneLocation,
-            Hd = 6 === currentDate.getMonth() && 4 === currentDate.getDate(),
-            Id =
+        const Gd = "en-US" === navigator.language && -7 <= global.timezoneLocation && -4 >= global.timezoneLocation;
+        const Hd = 6 === currentDate.getMonth() && 4 === currentDate.getDate();
+        const Id =
             (11 === currentDate.getMonth() && 31 === currentDate.getDate()) ||
             (0 === currentDate.getMonth() && 3 >= currentDate.getDate());
         if (!global.mobile && ((Hd && Gd) || Id)) {
-            let fireworkCanvas = document.createElement("canvas");
+            const fireworkCanvas = document.createElement("canvas");
             fireworkCanvas.style.position = "absolute";
             fireworkCanvas.style.top = "0";
             document.body.insertBefore(fireworkCanvas, document.body.firstChild);
-            let b = fireworkCanvas.getContext("2d"),
-            d = () => {
-                let k =
-                "164,14,14 230,80,0 230,119,0 47,127,51 23,78,166 123,31,163".split(
-                    " "
-                );
+            const b = fireworkCanvas.getContext("2d");
+            const d = () => {
+                const k =
+                    "164,14,14 230,80,0 230,119,0 47,127,51 23,78,166 123,31,163".split(
+                        " "
+                    );
                 return k[Math.floor(Math.random() * k.length)];
-            },
-            fireworks = [],
-            updateFireworks = () => {
-                if (fireworkCanvas.width !== window.innerWidth || fireworkCanvas.height !== window.innerHeight)
-                (fireworkCanvas.width = window.innerWidth),
-                    (fireworkCanvas.height = window.innerHeight),
-                    (fireworks = []),
-                    b.clearRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
-                    (b.fillStyle = "rgba(255,255,255,0.01)"),
-                    b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height),
-                    (b.lineWidth = 2.5),
-                    (b.lineCap = "round");
+            };
+            let fireworks = [];
+            const updateFireworks = () => {
+                if (fireworkCanvas.width !== window.innerWidth || fireworkCanvas.height !== window.innerHeight) {
+                    fireworkCanvas.width = window.innerWidth;
+                    fireworkCanvas.height = window.innerHeight;
+                    fireworks = [];
+                    b.clearRect(0, 0, fireworkCanvas.width, fireworkCanvas.height);
+                    b.fillStyle = "rgba(255,255,255,0.01)";
+                    b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height);
+                    b.lineWidth = 2.5;
+                    b.lineCap = "round";
+                }
                 b.globalCompositeOperation = "destination-out";
                 b.fillStyle = "rgba(0,0,0,0.15)";
                 b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height);
                 b.globalCompositeOperation = "lighter";
                 for (var firework of fireworks) {
-                    var l = firework.x,
-                        t = firework.y;
+                    var l = firework.x;
+                    var t = firework.y;
                     firework.H += 0.2;
                     firework.x += firework.M;
                     firework.y += firework.H;
@@ -315,44 +360,48 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                             t = 0.5 * Math.random() + 3;
                             f = 25 + 5 * Math.random();
                             for (var h = 0; 2 > h; h++) {
-                                let p = d();
+                                const p = d();
                                 for (let r = 0; r < l; r++) {
-                                let v = ((r + Math.random()) / l) * Math.PI * 2,
-                                    P = t + 0.5 * Math.random();
-                                fireworks.push({
-                                    color: p,
-                                    x: firework.x,
-                                    y: firework.y,
-                                    M: Math.cos(v) * P,
-                                    H: -0.8 + Math.sin(v) * P,
-                                    time: f + 2 * Math.random(),
-                                    Oa: false,
-                                    vanished: false,
-                                });
+                                    const v = ((r + Math.random()) / l) * Math.PI * 2;
+                                    const P = t + 0.5 * Math.random();
+                                    fireworks.push({
+                                        color: p,
+                                        x: firework.x,
+                                        y: firework.y,
+                                        M: Math.cos(v) * P,
+                                        H: -0.8 + Math.sin(v) * P,
+                                        time: f + 2 * Math.random(),
+                                        Oa: false,
+                                        vanished: false
+                                    });
                                 }
                             }
                         }
                         firework.vanished = true;
                     }
                 }
-                3e-5 * fireworkCanvas.width > Math.random() &&
-                ((firework = fireworkCanvas.width * Math.random()),
-                (l = fireworkCanvas.height - 10),
-                (t = 4 * Math.random() - 2),
-                (f = 5 * Math.random() - 15),
-                (h = 30 + 10 * Math.random()),
-                fireworks.push({
-                    color: d(),
-                    x: firework,
-                    y: l,
-                    M: t,
-                    H: f,
-                    time: h,
-                    Oa: true,
-                    vanished: false,
-                }));
-                if (global.gameStart) a.remove();
-                else requestAnimationFrame(updateFireworks);
+                if (3e-5 * fireworkCanvas.width > Math.random()) {
+                    firework = fireworkCanvas.width * Math.random();
+                    l = fireworkCanvas.height - 10;
+                    t = 4 * Math.random() - 2;
+                    f = 5 * Math.random() - 15;
+                    h = 30 + 10 * Math.random();
+                    fireworks.push({
+                        color: d(),
+                        x: firework,
+                        y: l,
+                        M: t,
+                        H: f,
+                        time: h,
+                        Oa: true,
+                        vanished: false
+                    });
+                }
+                if (global.gameStart) {
+                    a.remove();
+                } else {
+                    requestAnimationFrame(updateFireworks);
+                }
             };
             setInterval(() => {
                 fireworks = fireworks.filter((k) => !k.vanished);
@@ -384,11 +433,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     window.resizeEvent = resizeEvent;
     global.canvas = new Canvas();
     var c = global.canvas.cv;
-    var fullScreenWidth = global.screenWidth, fullScreenHeight = global.screenHeight;
+    var fullScreenWidth = global.screenWidth;
+    var fullScreenHeight = global.screenHeight;
     var ctx = [
         document.getElementById("gameCanvas-background").getContext("2d"),
         document.getElementById("gameCanvas-gameplay").getContext("2d"),
-        document.getElementById("gameCanvas-gui").getContext("2d"),
+        document.getElementById("gameCanvas-gui").getContext("2d")
     ];
     var c2 = document.createElement("canvas");
     var ctx2 = c2.getContext("2d");
@@ -396,118 +446,127 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     // Animation things
     function Smoothbar(value, speed, sharpness = 3, lerpValue = 0.025, syncWithfps = false) {
-        let time = Date.now();
         let display = value;
-        let oldvalue = value;
         return {
             set: (val) => {
                 if (value !== val) {
                     oldvalue = display;
                     value = val;
-                    time = Date.now();
                 }
             },
             get: (round = false) => {
                 display = util.lerp(display, value, lerpValue, syncWithfps);
-                if (Math.abs(value - display) < 0.1 && round) display = value;
+                if (Math.abs(value - display) < 0.1 && round) {
+                    display = value;
+                }
                 return display;
             },
             force: (val) => {
                 display = value = val;
-            },
+            }
         };
-    };
+    }
     global.Smoothbar = Smoothbar;
 
     function AdvancedSmoothBar(a, b, d = 3) {
         let value = a;
-        let speed = b;
-        let h = d;
+        const speed = b;
+        const h = d;
         let time = Date.now();
-        let display;
-        let S = display = a;
-        let set = (a) => {
-            value !== a &&
-                ((S = get()), (value = a), (time = Date.now()));
+        let S = a;
+        const set = (a) => {
+            if (value !== a) {
+                S = get();
+                value = a;
+                time = Date.now();
+            }
         };
-        let get = () => {
-            let a = (Date.now() - time) / 1e3;
-            return (display =
-                a >= speed ? value : S + (value - S) * Math.pow(a / speed, 1 / h));
+        const get = () => {
+            const a = (Date.now() - time) / 1e3;
+            return a >= speed ? value : S + (value - S) * Math.pow(a / speed, 1 / h);
         };
         return {
             set: (a) => set(a),
             get: () => get(),
             force: (val) => {
                 display = value = val;
-            },
-        }
-    };
+            }
+        };
+    }
 
     // Prepare the player
     global.player = global.initPlayer();
     function calculateTarget() {
-        if (!global.canvas.mouseMoved) return;
+        if (!global.canvas.mouseMoved) {
+            return;
+        }
         global.target.x = global.mouse.x - (global.player.screenx / global.screenWidth * global.canvas.width + global.canvas.width / 2);
         global.target.y = global.mouse.y - (global.player.screeny / global.screenHeight * global.canvas.height + global.canvas.height / 2);
-        if (global.canvas.reverseDirection) global.reverseTank = -1;
-        else global.reverseTank = 1;
+        if (global.canvas.reverseDirection) {
+            global.reverseTank = -1;
+        } else {
+            global.reverseTank = 1;
+        }
         global.target.x *= global.screenWidth / global.canvas.width;
         global.target.y *= global.screenHeight / global.canvas.height;
-        return global.target;
-    };
+        return;
+    }
 
-    let CalcScreenSize = () => Math.max(global.vscreenSize, (16 / 9) * global.vscreenSizey) / global.player.renderv,
-        handleScreenDistance = (alpha, instance, fade = true) => {
-            let indexes = instance.index.split("-"),
-            m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
-            switch (fade) {
-                case true:
-                    GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
-                    (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
-                    (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
-                    break;
-                case false:
-                    let size = instance.size;
-                    size *= m.position.axis;
-                    let realSize = size.toFixed(0);
-                    alpha *= GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, parseInt(realSize));
-                    break;
-            }
-            return alpha;
-        },
-        GetScreenDistance = (a, b, d) => {
-            d += 6;
-            let e = 2 * CalcScreenSize();
-            return (
-                (a + d) * e > -global.vscreenSize &&
-                (a - d) * e < global.vscreenSize &&
-                (b + d) * e > -global.vscreenSizey &&
-                (b - d) * e < global.vscreenSizey
-            );
-        },
-        GetScreenDistanceF = (a, b) => {
-            b += 6;
-            let d = 2 * CalcScreenSize();
-            return Math.max(
-                0,
-                Math.min(1, 2 + (-a + global.vscreenSize / d) / b, 2 + (a + global.vscreenSize / d) / b)
-            );
-        },
-        GetScreenDistanceV = (a, b) => {
-            b += 6;
-            let d = 2 * CalcScreenSize();
-            return Math.max(
-                0,
-                Math.min(1, 2 + (a + global.vscreenSizey / d) / b, 2 + (-a + global.vscreenSizey / d) / b)
-            );
-        };
+    const CalcScreenSize = () => Math.max(global.vscreenSize, (16 / 9) * global.vscreenSizey) / global.player.renderv;
+    const handleScreenDistance = (alpha, instance, fade = true) => {
+        const indexes = instance.index.split("-");
+        const m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
+        switch (fade) {
+            case true:
+                GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, instance.size) ||
+                (alpha *= GetScreenDistanceF(instance.render.x - global.player.loc.x, instance.size));
+                (alpha *= GetScreenDistanceV(instance.render.y - global.player.loc.y, instance.size));
+                break;
+            case false:
+                let size = instance.size;
+                size *= m.position.axis;
+                const realSize = size.toFixed(0);
+                alpha *= GetScreenDistance(instance.render.x - global.player.loc.x, instance.render.y - global.player.loc.y, parseInt(realSize));
+                break;
+        }
+        return alpha;
+    };
+    const GetScreenDistance = (a, b, d) => {
+        d += 6;
+        const e = 2 * CalcScreenSize();
+        return (
+            (a + d) * e > -global.vscreenSize &&
+            (a - d) * e < global.vscreenSize &&
+            (b + d) * e > -global.vscreenSizey &&
+            (b - d) * e < global.vscreenSizey
+        );
+    };
+    const GetScreenDistanceF = (a, b) => {
+        b += 6;
+        const d = 2 * CalcScreenSize();
+        return Math.max(
+            0,
+            Math.min(1, 2 + (-a + global.vscreenSize / d) / b, 2 + (a + global.vscreenSize / d) / b)
+        );
+    };
+    const GetScreenDistanceV = (a, b) => {
+        b += 6;
+        const d = 2 * CalcScreenSize();
+        return Math.max(
+            0,
+            Math.min(1, 2 + (a + global.vscreenSizey / d) / b, 2 + (-a + global.vscreenSizey / d) / b)
+        );
+    };
 
     function parseThemeV1(string) {
         const data = atob(string.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"));
-        if (!data.startsWith(THEME_V1_MAGIC)) return null;
+        if (!data.startsWith(THEME_V1_MAGIC)) {
+            return null;
+        }
         let off = 5;
-        if (data.charCodeAt(off++) !== 1) return null;
+        if (data.charCodeAt(off++) !== 1) {
+            return null;
+        }
         const nameLen = data.charCodeAt(off++);
         const name = data.slice(off, off + nameLen) || "Unknown Theme";
         off += nameLen;
@@ -528,11 +587,17 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         const border = data.charCodeAt(off++) / 0xff;
         const neon = data.charCodeAt(off) === 1;
-        if (!table.length) return null;
+        if (!table.length) {
+            return null;
+        }
         const content = { paletteSize: table.length, border, neon };
-        if (special.length) content.borderColor = "#" + (special[0] & 0xffffff).toString(16).padStart(6, "0");
+        if (special.length) {
+            content.borderColor = `#${(special[0] & 0xffffff).toString(16).padStart(6, "0")}`;
+        }
         THEME_PALETTE_KEYS.forEach((key, i) => {
-            if (i < table.length) content[key] = "#" + (table[i] & 0xffffff).toString(16).padStart(6, "0");
+            if (i < table.length) {
+                content[key] = `#${(table[i] & 0xffffff).toString(16).padStart(6, "0")}`;
+            }
         });
         return { name, author, content };
     }
@@ -540,36 +605,44 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     function parseTheme(string, logError = true) {
         try {
             const v1 = parseThemeV1(string);
-            if (v1) return v1;
-        } catch { }
+            if (v1) {
+                return v1;
+            }
+        } catch { /* empty */ }
         // Decode from base64
         try {
             var stripped = string.replace(/\s+/g, "");
             2 == stripped.length % 4 ? (stripped += "==") : 3 == stripped.length % 4 && (stripped += "=");
             let data = atob(stripped);
-            let name = "Unknown Theme",
-                author = "";
+            let name = "Unknown Theme";
+            let author = "";
             let index = data.indexOf("\x00");
-            if (index === -1) return null;
+            if (index === -1) {
+                return null;
+            }
             name = data.slice(0, index) || name;
             data = data.slice(index + 1);
             index = data.indexOf("\x00");
-            if (index === -1) return null;
+            if (index === -1) {
+                return null;
+            }
             author = data.slice(0, index) || author;
             data = data.slice(index + 1);
-            let border = data.charCodeAt(0) / 0xff;
+            const border = data.charCodeAt(0) / 0xff;
             data = data.slice(1);
-            let paletteSize = Math.floor(data.length / 3);
-            if (paletteSize < 2) return null;
-            let colorArray = [];
-            for (let i = 0; i < paletteSize; i++) {
-                let red = data.charCodeAt(i * 3)
-                let green = data.charCodeAt(i * 3 + 1)
-                let blue = data.charCodeAt(i * 3 + 2)
-                let color = (red << 16) | (green << 8) | blue
-                colorArray.push("#" + color.toString(16).padStart(6, "0"))
+            const paletteSize = Math.floor(data.length / 3);
+            if (paletteSize < 2) {
+                return null;
             }
-            let content = {
+            const colorArray = [];
+            for (let i = 0; i < paletteSize; i++) {
+                const red = data.charCodeAt(i * 3);
+                const green = data.charCodeAt(i * 3 + 1);
+                const blue = data.charCodeAt(i * 3 + 2);
+                const color = (red << 16) | (green << 8) | blue;
+                colorArray.push(`#${color.toString(16).padStart(6, "0")}`);
+            }
+            const content = {
                 teal: colorArray[0],
                 lgreen: colorArray[1],
                 orange: colorArray[2],
@@ -593,17 +666,18 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 guiblack: colorArray[19],
 
                 paletteSize,
-                border,
-            }
+                border
+            };
             return { name, author, content };
-        } catch { }
+        } catch { /* empty */ }
         // Decode from JSON
         try {
-            let output = JSON.parse(string);
-            if (typeof output !== "object")
+            const output = JSON.parse(string);
+            if (typeof output !== "object") {
                 return null;
-            let { name = "Unknown Theme", author = "", content } = output;
-            for (let colorHex of [
+            }
+            const { name = "Unknown Theme", author = "", content } = output;
+            for (const colorHex of [
                 content.teal,
                 content.lgreen,
                 content.orange,
@@ -625,45 +699,57 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 content.grey,
                 content.dgrey,
                 content.white,
-                content.guiblack,
+                content.guiblack
             ]) {
                 if (!/^#[0-9a-fA-F]{6}$/.test(colorHex)) {
                     // Fallbacks for themes without these colours
-                    if (!content.aqua) content.aqua = content.teal;
-                    if (!content.lavender) content.lavender = "#b58efd";
+                    if (!content.aqua) {
+                        content.aqua = content.teal;
+                    }
+                    if (!content.lavender) {
+                        content.lavender = "#b58efd";
+                    }
 
                     if (logError) {
                         throw new Error("Unable to read the theme");
-                    } else return {
-                        name: "Unknown Theme",
-                        author: "?",
-                        content: null,
+                    } else {
+                        return {
+                            name: "Unknown Theme",
+                            author: "?",
+                            content: null
+                        };
                     }
-                };
+                }
             }
             return {
                 name: (typeof name === "string" && name) || "Unnamed Theme",
                 author: (typeof author === "string" && author) || "",
-                content,
+                content
+            };
+        } catch (_) {
+            if (logError) {
+                alert("An error has accoured while reading your theme, it may be corrupted or outdated.");
             }
-        } catch (e) { logError && alert("An error has accoured while reading your theme, it may be corrupted or outdated."); }
+        }
 
         return {
             name: "Unknown Theme",
             author: "?",
-            content: null,
+            content: null
         };
     }
     function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
-        let triggerChangelog = ( () => {
-            let a = document.getElementById("changelogTabs");
-            if (!a) return {};
-            let b = a.firstElementChild
-            , d = document.getElementById("patchNotes")
-            , e = {};
+        const triggerChangelog = (() => {
+            const a = document.getElementById("changelogTabs");
+            if (!a) {
+                return {};
+            }
+            let b = a.firstElementChild;
+            const d = document.getElementById("patchNotes");
+            const e = {};
             for (let g = 0; g < a.children.length; g++) {
-                let k = a.children[g]
-                , l = k.dataset.type;
+                const k = a.children[g];
+                const l = k.dataset.type;
                 e[l] = () => {
                     if (k !== b) {
                         var u = b.dataset.type;
@@ -671,80 +757,96 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                         k.classList.add("active");
                         d.classList.remove(u);
                         d.classList.add(l);
-                        b = k
+                        b = k;
                     }
                 }
                 ;
-                k.addEventListener("click", e[l])
+                k.addEventListener("click", e[l]);
             }
-            return e
+            return e;
         }
-        )()
+        )();
         var sa = document.getElementById("patchNotes");
         var c = b[0];
         if (c) {
             let s = 0;
-            c = c.match(/^([A-Za-z ]+[A-Za-z])\s*\[([0-9\-]+)\]\s*(.+)?$/) || [
+            c = c.match(/^([A-Za-z ]+[A-Za-z])\s*\[([0-9-]+)\]\s*(.+)?$/) || [
                 c,
                 c,
-                null,
+                null
             ];
             var h = c[1] ? {
-                    "Announcement": "announcement",
-                    "Balance": "balance",
-                    "Balance Update": "balance-update",
-                    "Balance Update Details": "balance",
-                    "Event": "event",
-                    "Event Poll": "poll",
-                    "Gamemode": "event",
-                    "Gamemode Poll": "poll",
-                    "Patch": "patch",
-                    "Poll": "poll",
-                    "Update": "update",
-                } [c[1]] : null,
-                d = document.createElement("div");
+                "Announcement": "announcement",
+                "Balance": "balance",
+                "Balance Update": "balance-update",
+                "Balance Update Details": "balance",
+                "Event": "event",
+                "Event Poll": "poll",
+                "Gamemode": "event",
+                "Gamemode Poll": "poll",
+                "Patch": "patch",
+                "Poll": "poll",
+                "Update": "update"
+            }[c[1]] : null;
+            var d = document.createElement("div");
             h && d.classList.add(h);
-            var y = document.createElement("b"),
-                f = [c[1]];
+            var y = document.createElement("b");
+            var f = [c[1]];
             if (c[2]) {
-                var e = +new Date(c[2] + "T00:00:00Z") + 252e5;
-                if (null != a && e + a < Date.now()) return !1;
+                var e = new Date(`${c[2]}T00:00:00Z`) + 252e5;
+                if (null != a && e + a < Date.now()) {
+                    return !1;
+                }
                 f.push(new Date(e).toLocaleDateString("default", {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
                     timeZone: "UTC"
-                }))
+                }));
             }
-            if (c[1]) s = 1;
+            if (c[1]) {
+                s = 1;
+            }
             c[3] && f.push(c[3]);
             y.innerHTML = f.join(" - ");
             d.appendChild(y);
-            let g = document.createElement("ul");
+            const g = document.createElement("ul");
             let l;
-            for (let n of b.slice(s)) l = document.createElement("li"), l.innerHTML = n, g.appendChild(l);
+            for (const n of b.slice(s)) {
+                l = document.createElement("li");
+                l.innerHTML = n;
+                g.appendChild(l);
+            }
             l = g.getElementsByTagName("a");
             for (a = 0; a < l.length; a++) {
-                let u = l[a];
-                if (!u.href) continue;
+                const u = l[a];
+                if (!u.href) {
+                    continue;
+                }
                 let p = u.href.lastIndexOf("#");
-                -1 !== p && (p = u.href.slice(p + 1),
-                "options-menu" === p ? h[a].addEventListener("click", r => {
-                    r.preventDefault();
-                    tc()
+                if (-1 !== p) {
+                    p = u.href.slice(p + 1);
+                    if ("options-menu" === p) {
+                        h[a].addEventListener("click", (r) => {
+                            r.preventDefault();
+                            tc();
+                        });
+                    } else if (triggerChangelog[p]) {
+                        h[a].addEventListener("click", (r) => {
+                            r.preventDefault();
+                            triggerChangelog[p]();
+                        });
+                    }
                 }
-                ) : triggerChangelog[p] && h[a].addEventListener("click", r => {
-                    r.preventDefault();
-                    triggerChangelog[p]()
-                }
-                ))
             }
-            d.appendChild(g)
+            d.appendChild(g);
             a && d.appendChild(document.createElement("hr"));
-            sa.appendChild(d)
+            sa.appendChild(d);
 
             return d;
-        } else return true
+        } else {
+            return true;
+        }
     }
 
     function loadSettings() {
@@ -838,25 +940,30 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 global.UIscale = 1280;
                 break;
         }
-        let a = optValue("optColors", "normal");
+        const a = optValue("optColors", "normal");
         color = colors[a === "" ? "normal" : a];
         if (a == "custom") {
-            let customTheme = optValue("optCustom", "");
+            const customTheme = optValue("optCustom", "");
             color = parseTheme(customTheme).content;
         }
         gameDraw.color = color;
         gameDraw.colorCache = {};
         global.refreshMonitorColoring(gameDraw);
         if (global.themeOverlay) {
-            if (a === "custom") global.themeOverlay._ov.colorsSel.value = "custom";
-            else selectTheme(a);
+            if (a === "custom") {
+                global.themeOverlay._ov.colorsSel.value = "custom";
+            } else {
+                selectTheme(a);
+            }
             syncThemeOverlay();
         }
     }
 
     function startGame() {
         // Set flag
-        if (global.gameLoading) return;
+        if (global.gameLoading) {
+            return;
+        }
         global.gameLoading = true;
         if (global.mobile) {
             var d = document.body;
@@ -870,7 +977,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         loadSettings();
         global.optionsCheckboxes = undefined;
         // Other more important stuff
-        let optName = document.getElementById("optName");
+        const optName = document.getElementById("optName");
         global.autolvlUp = config.game.autoLevelUp;
         // Name and keys
         localStorage.setItem("optNameValue", optName.value);
@@ -890,7 +997,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         // initialize canvas.
         global.canvas.socket = global.socket;
         global.socketMotionCycle = setInterval(() => moveCompensation.iterate(global.socket.cmd.getMotion()), 1e3 / 40);
-        if (!global.playerTotalInterval) global.playerTotalInterval = setInterval(() => util.pullTotalPlayers(), 20000);
+        if (!global.playerTotalInterval) {
+            global.playerTotalInterval = setInterval(() => util.pullTotalPlayers(), 20000);
+        }
         document.getElementById("gameCanvas").focus();
         window.onbeforeunload = () => (global.gameStart && !global.died && !global.disconnected ? true : null);
     }
@@ -901,7 +1010,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     // Start animation
-    window.requestAnimFrame = window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.msRequestAnimationFrame || (callback => setTimeout(callback, 1000 / 60));
+    window.requestAnimFrame = window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.msRequestAnimationFrame || ((callback) => setTimeout(callback, 1000 / 60));
     window.cancelAnimFrame = window.cancelAnimationFrame || window.mozCancelAnimationFrame;
     // Drawing states
     const statMenu = Smoothbar(0, 2, 0.1, 0.08, 0.025, true);
@@ -920,9 +1029,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 data.splice(0, 1);
             }
             // Get scale
-            let min = Math.min(...data),
-                max = Math.max(...data),
-                range = max - min;
+            const min = Math.min(...data);
+            const max = Math.max(...data);
+            const range = max - min;
             // Draw zero
             if (max > 0 && min < 0) {
                 drawBar(x, x + w, y + (h * max) / range, 2, color.guiwhite);
@@ -930,7 +1039,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             // Draw points
             ctx[2].beginPath();
             let i = -1;
-            for (let p of data) {
+            for (const p of data) {
                 if (!++i) {
                     ctx[2].moveTo(x, y + (h * (max - p)) / range);
                 } else {
@@ -945,7 +1054,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     // Protected functions
     function interpolate(p1, p2, v1, v2, ts, tt) {
-        let k = Math.cos((1 + tt) * Math.PI);
+        const k = Math.cos((1 + tt) * Math.PI);
         return 0.5 * (((1 + tt) * v1 + p1) * (k + 1) + (-tt * v2 + p2) * (1 - k));
     }
 
@@ -954,20 +1063,20 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     // Useful thing
-    let modulo = function (a, n) {
+    const modulo = function(a, n) {
         return ((a % n) + n) % n;
     };
     function angleDifference(sourceA, targetA) {
-        let a = targetA - sourceA;
+        const a = targetA - sourceA;
         return modulo(a + Math.PI, 2 * Math.PI) - Math.PI;
     }
 
     // Lag compensation functions
     const compensation = () => {
         // Protected vars
-        let t = 0,
-            tt = 0,
-            ts = 0;
+        let t = 0;
+        let tt = 0;
+        let ts = 0;
         // Methods
         return {
             set: (
@@ -994,41 +1103,57 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             },
             getPrediction: () => {
                 return t;
-            },
+            }
         };
     };
 
     // Make graphs
-    const timingGraph = graph(),
-        lagGraph = graph(),
-        gapGraph = graph();
+    const timingGraph = graph();
+    const lagGraph = graph();
+    const gapGraph = graph();
 
     // The skill bar dividers
-    let levels = 256;  // if you want to have more skill levels than 255, then update this
-    let skas = [];
+    const levels = 256;  // if you want to have more skill levels than 255, then update this
+    const skas = [];
     for (let i = 1; i <= levels; i++) {
         skas.push((i - 2) * 0.01 + Math.log(4 * (i / 9) + 1) / 1.513);
     }
-    let skas_old = [];
+    const skas_old = [];
     for (let i = 0; i < levels; i++) {
         skas_old.push(Math.log(4 * (i / 9) + 1) / Math.log(5));
     }
     const ska = (x) => {
-        if (config.graphical.oldUIStyle) return skas_old[x];
+        if (config.graphical.oldUIStyle) {
+            return skas_old[x];
+        }
         return skas[x];
     };
     const skaLevel = (fraction) => {
-        if (config.graphical.oldUIStyle) return Math.max(0, skas_old.findIndex((value) => value > fraction));
+        if (config.graphical.oldUIStyle) {
+            return Math.max(0, skas_old.findIndex((value) => value > fraction));
+        }
         return Math.max(0, skas.findIndex((value) => value > fraction));
     };
 
     function truncateKeybind(key) {
-        if (key.startsWith("Alt")) return "⎇";
-        if (key.startsWith("Control")) return "⎈";
-        if (key.startsWith("Meta")) return "⌘";
-        if (key.startsWith("Shift")) return "⇧";
-        if (key.endsWith("Backslash")) return "\\";
-        if (key.endsWith("Equal")) return "=";
+        if (key.startsWith("Alt")) {
+            return "⎇";
+        }
+        if (key.startsWith("Control")) {
+            return "⎈";
+        }
+        if (key.startsWith("Meta")) {
+            return "⌘";
+        }
+        if (key.startsWith("Shift")) {
+            return "⇧";
+        }
+        if (key.endsWith("Backslash")) {
+            return "\\";
+        }
+        if (key.endsWith("Equal")) {
+            return "=";
+        }
 
         const map = {
             ArrowDown: "↓",
@@ -1070,76 +1195,94 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             RMB: "RMB",
             MMB: "MMB",
             BMB: "BMB",
-            FMB: "FMB",
+            FMB: "FMB"
         };
         return map[key];
-    };
+    }
     function getKeybind(keybind) {
         const key = global[keybind];
 
         // Remove undefined keys
-        if (key == -1 || key == undefined || key.toLowerCase() === "undefined" || key.toLowerCase() === "unidentified") return null;
+        if (key == -1 || key == undefined || key.toLowerCase() === "undefined" || key.toLowerCase() === "unidentified") {
+            return null;
+        }
 
         // Truncate common keycodes
-        if (key.startsWith("F") && key.length <= 3) return key;
-        if (key.startsWith("Key") && key.length === 4) return config.graphical.oldUIStyle ? key[3].toLowerCase() : key[3]
-        if (key.startsWith("Digit") && key.length === 6) return key[5];
-        if (key.startsWith("Numpad") && key.length === 7) return key[6];
+        if (key.startsWith("F") && key.length <= 3) {
+            return key;
+        }
+        if (key.startsWith("Key") && key.length === 4) {
+            return config.graphical.oldUIStyle ? key[3].toLowerCase() : key[3];
+        }
+        if (key.startsWith("Digit") && key.length === 6) {
+            return key[5];
+        }
+        if (key.startsWith("Numpad") && key.length === 7) {
+            return key[6];
+        }
 
         // Return the raw keycode if it doesn't need to be truncated
         return truncateKeybind(key);
-    };
+    }
 
-    let tiles,
-        branches,
-        tiers = [],
-        tankTree,
-        measureSize = (x, y, colorIndex, { index, tier = 0 }) => {
-            tiles.push({ x, y, colorIndex, index });
-            if (tier) tiers[tier] = tiers[tier] === undefined ? y : Math.min(tiers[tier], y);
-            let { upgrades } = global.mockups[parseInt(index)],
-                xStart = x,
-                cumulativeWidth = 1,
-                maxHeight = 1,
-                hasUpgrades = [],
-                noUpgrades = [];
-            for (let i = 0; i < upgrades.length; i++) {
-                let upgrade = upgrades[i];
-                if (global.mockups[upgrade.index].upgrades.length) {
-                    hasUpgrades.push(upgrade);
-                } else {
-                    noUpgrades.push(upgrade);
-                }
+    let tiles;
+    let branches;
+    let tiers = [];
+    let tankTree;
+    const measureSize = (x, y, colorIndex, { index, tier = 0 }) => {
+        tiles.push({ x, y, colorIndex, index });
+        if (tier) {
+            tiers[tier] = tiers[tier] === undefined ? y : Math.min(tiers[tier], y);
+        }
+        const { upgrades } = global.mockups[parseInt(index)];
+        const xStart = x;
+        let cumulativeWidth = 1;
+        let maxHeight = 1;
+        const hasUpgrades = [];
+        const noUpgrades = [];
+        for (let i = 0; i < upgrades.length; i++) {
+            const upgrade = upgrades[i];
+            if (global.mockups[upgrade.index].upgrades.length) {
+                hasUpgrades.push(upgrade);
+            } else {
+                noUpgrades.push(upgrade);
             }
-            for (let i = 0; i < hasUpgrades.length; i++) {
-                let upgrade = hasUpgrades[i],
-                    spacing = 2 * Math.max(1, upgrade.tier - tier),
-                    measure = measureSize(x, y + spacing, upgrade.upgradeColor ?? i, upgrade);
-                branches.push([{ x, y: y + Math.sign(i) }, { x, y: y + spacing + 1 }]);
-                if (i === hasUpgrades.length - 1 && !noUpgrades.length) {
-                    branches.push([{ x: xStart, y: y + 1 }, { x, y: y + 1 }]);
-                }
-                x += measure.width;
-                cumulativeWidth += measure.width;
-                if (maxHeight < measure.height) maxHeight = measure.height;
+        }
+        for (let i = 0; i < hasUpgrades.length; i++) {
+            const upgrade = hasUpgrades[i];
+            const spacing = 2 * Math.max(1, upgrade.tier - tier);
+            const measure = measureSize(x, y + spacing, upgrade.upgradeColor ?? i, upgrade);
+            branches.push([{ x, y: y + Math.sign(i) }, { x, y: y + spacing + 1 }]);
+            if (i === hasUpgrades.length - 1 && !noUpgrades.length) {
+                branches.push([{ x: xStart, y: y + 1 }, { x, y: y + 1 }]);
             }
-            y++;
-            for (let i = 0; i < noUpgrades.length; i++) {
-                let upgrade = noUpgrades[i],
-                    height = 2 + upgrades.length;
-                measureSize(x, y + 1 + i + Math.sign(hasUpgrades.length) * 2, upgrade.upgradeColor ?? i, upgrade);
-                if (i === noUpgrades.length - 1) {
-                    if (hasUpgrades.length > 1) cumulativeWidth++;
-                    branches.push([{ x: xStart, y }, { x, y }]);
-                    branches.push([{ x, y }, { x, y: y + noUpgrades.length + Math.sign(hasUpgrades.length) * 2 }]);
-                }
-                if (maxHeight < height) maxHeight = height;
+            x += measure.width;
+            cumulativeWidth += measure.width;
+            if (maxHeight < measure.height) {
+                maxHeight = measure.height;
             }
-            return {
-                width: cumulativeWidth,
-                height: 2 + maxHeight,
-            };
+        }
+        y++;
+        for (let i = 0; i < noUpgrades.length; i++) {
+            const upgrade = noUpgrades[i];
+            const height = 2 + upgrades.length;
+            measureSize(x, y + 1 + i + Math.sign(hasUpgrades.length) * 2, upgrade.upgradeColor ?? i, upgrade);
+            if (i === noUpgrades.length - 1) {
+                if (hasUpgrades.length > 1) {
+                    cumulativeWidth++;
+                }
+                branches.push([{ x: xStart, y }, { x, y }]);
+                branches.push([{ x, y }, { x, y: y + noUpgrades.length + Math.sign(hasUpgrades.length) * 2 }]);
+            }
+            if (maxHeight < height) {
+                maxHeight = height;
+            }
+        }
+        return {
+            width: cumulativeWidth,
+            height: 2 + maxHeight
         };
+    };
 
     function generateTankTree(indexes) {
         tiles = [];
@@ -1147,15 +1290,17 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         tiers = [];
         tankTree = { width: 0, height: 0 };
         let rightmostSoFar = 0;
-        if (!Array.isArray(indexes)) indexes = [indexes];
-        for (let index of indexes) {
+        if (!Array.isArray(indexes)) {
+            indexes = [indexes];
+        }
+        for (const index of indexes) {
             rightmostSoFar += 3 + measureSize(rightmostSoFar, 0, 0, { index }).width;
         }
-        for (let { x, y } of tiles) {
+        for (const { x, y } of tiles) {
             tankTree.width = Math.max(tankTree.width, x);
             tankTree.height = Math.max(tankTree.height, y);
         }
-    };
+    }
 
     // Background clearing
     function clearScreen(clearColor, alpha, context) {
@@ -1169,8 +1314,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     const fontWidth = "bold";
     function measureText(text, fontSize, withHeight = false) {
         fontSize += config.graphical.fontSizeBoost;
-        ctx[2].font = fontWidth + " " + fontSize + "px Ubuntu";
-        let measurement = ctx[2].measureText(arrayifyText(text).reduce((a, b, i) => (i & 1) ? a : a + b, ""));
+        ctx[2].font = `${fontWidth} ${fontSize}px Ubuntu`;
+        const measurement = ctx[2].measureText(arrayifyText(text).reduce((a, b, i) => (i & 1) ? a : a + b, ""));
         return withHeight ? { width: measurement.width, height: fontSize } : measurement.width;
     }
 
@@ -1180,30 +1325,30 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         // string with double §           txt   col   txt                      txt
         // "...§text§§text§..." => [..., "text", "", "text", ...] => [..., "text§text", ...]
         // this code is balanced on tight threads, holy shit
-        let textArrayRaw = rawText.split("§"),
-            textArray = [];
+        const textArrayRaw = rawText.split("§");
+        const textArray = [];
         if (!(textArrayRaw.length & 1)) {
             textArrayRaw.unshift("");
         }
         while (textArrayRaw.length) {
-            let first = textArrayRaw.shift();
+            const first = textArrayRaw.shift();
             if (!textArrayRaw.length) {
                 textArray.push(first);
             } else if (textArrayRaw[1]) {
                 textArray.push(first, textArrayRaw.shift());
             } else {
                 textArrayRaw.shift();
-                textArray.push(first + "§" + textArrayRaw.shift(), textArrayRaw.shift());
+                textArray.push(`${first}§${textArrayRaw.shift()}`, textArrayRaw.shift());
             }
         }
         return textArray;
     }
 
     function drawText(rawText, x, y, size, defaultFillStyle, align = "left", center = false, fade = 1, stroke = true, context = ctx[2]) {
-        let lines = ("" + rawText).split(/\r?\n/);
+        const lines = (`${rawText}`).split(/\r?\n/);
         if (lines.length > 1) {
-            let s = size + config.graphical.fontSizeBoost,
-                lineHeight = s + 2 * (s / 5);
+            const s = size + config.graphical.fontSizeBoost;
+            const lineHeight = s + 2 * (s / 5);
             for (let l = 0; l < lines.length; l++) {
                 drawText(lines[l], x, y + l * lineHeight, size, defaultFillStyle, align, center, fade, stroke, context);
             }
@@ -1211,19 +1356,19 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         size += config.graphical.fontSizeBoost;
         // Get text dimensions and resize/reset the canvas
-        let offset = size / 5,
-            ratio = 1,
-            textArray = arrayifyText(rawText),
-            renderedFullText = textArray.reduce((a, b, i) => (i & 1) ? a : a + b, "");
+        const offset = size / 5;
+        const ratio = 1;
+        const textArray = arrayifyText(rawText);
+        const renderedFullText = textArray.reduce((a, b, i) => (i & 1) ? a : a + b, "");
 
         if (ratio !== 1) {
             size *= ratio;
         }
-        context.font = "bold " + size + "px Ubuntu";
+        context.font = `bold ${size}px Ubuntu`;
 
-        let Xoffset = offset,
-            Yoffset = (size + 2 * offset) / 2,
-            alignMultiplier = 0;
+        let Xoffset = offset;
+        let Yoffset = (size + 2 * offset) / 2;
+        let alignMultiplier = 0;
 
         switch (align) {
             //case "left":
@@ -1240,7 +1385,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
 
         // Draw it
-        let strokeRatio = typeof stroke === "number" ? stroke : config.graphical.fontStrokeRatio;
+        const strokeRatio = typeof stroke === "number" ? stroke : config.graphical.fontStrokeRatio;
         context.lineWidth = (size + 1) / strokeRatio;
         context.textAlign = "left";
         context.textBaseline = "middle";
@@ -1292,8 +1437,10 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         ctx[0].scale(by, by);
         ctx[1].scale(by, by);
         ctx[2].scale(by, by);
-        if (!unset) ratio *= by;
-    };
+        if (!unset) {
+            ratio *= by;
+        }
+    }
 
     function drawGuiRect(x, y, length, height, stroke = false) {
         switch (stroke) {
@@ -1349,7 +1496,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         context.beginPath();
         context.lineCap = "round";
         context.lineWidth = width;
-        if (color) context.strokeStyle = color;
+        if (color) {
+            context.strokeStyle = color;
+        }
         context.moveTo(x1, y);
         context.lineTo(x2, y);
         context.stroke();
@@ -1376,10 +1525,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function drawButton(x, y, width, height, alpha, type = "rect", text, textSize, color1, color2, color3, clickable = false, clickType, clickableRatio, options = {}) {
-        let index = options.index;        
+        const index = options.index;
 
         // If width is set to true, that means we want to calculate it on the text's length.
-        if (width == true) width = measureText(text, height);
+        if (width == true) {
+            width = measureText(text, height);
+        }
         // Set the clickable's position
         if (clickable) {
             switch (index) {
@@ -1398,7 +1549,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             return;
         }
         let hover = false;
-        if (clickable) hover = global.clickables[clickType].check({ x: global.mouse.x, y: global.mouse.y });
+        if (clickable) {
+            hover = global.clickables[clickType].check({ x: global.mouse.x, y: global.mouse.y });
+        }
         if (options.close) {
             drawGuiCloseButton(x - width / 2, y, width, height, alpha, hover === true || (index !== false && hover == index));
             return;
@@ -1406,8 +1559,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         // Draw boxes
         ctx[2].globalAlpha = /*0.5 * */alpha;
         ctx[2].fillStyle = color1 ? color1 : color.grey;
-        if (type == "rect") drawGuiRect(x - width / 2, y, width, height);
-        else if (type == "bar") drawBar(x - width / 2, x + width / 2, y + height / 2, height, color1 ? color1 : color.grey);
+        if (type == "rect") {
+            drawGuiRect(x - width / 2, y, width, height);
+        } else if (type == "bar") {
+            drawBar(x - width / 2, x + width / 2, y + height / 2, height, color1 ? color1 : color.grey);
+        }
         ctx[2].globalAlpha = 0.2 * alpha;
         // Shaders
         if (clickable && (index !== false && hover == index) || hover === true) {
@@ -1418,93 +1574,136 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 ctx[2].globalAlpha = 0.15 * alpha;
                 ctx[2].fillStyle = color.guiwhite;
             }
-            if (type == "rect") drawGuiRect(x - width / 2, y, width, height);
-            else if (type == "bar") drawBar(x - width / 2, x + width / 2, y + height / 2, height, false)
+            if (type == "rect") {
+                drawGuiRect(x - width / 2, y, width, height);
+            } else if (type == "bar") {
+                drawBar(x - width / 2, x + width / 2, y + height / 2, height, false);
+            }
 
         }
         ctx[2].fillStyle = color2 ? color2 : color.black;
-        if (type == "rect") drawGuiRect(x - width / 2, y + height * 0.6, width, height * 0.4);
-        else if (type == "bar") drawBar(x - width / 1.9, x + width / 1.9, y + height * 0.7, height * 0.6, color2 ? color2 : color.black);
-        ctx[2].globalAlpha = 1 * alpha;
+        if (type == "rect") {
+            drawGuiRect(x - width / 2, y + height * 0.6, width, height * 0.4);
+        } else if (type == "bar") {
+            drawBar(x - width / 1.9, x + width / 1.9, y + height * 0.7, height * 0.6, color2 ? color2 : color.black);
+        }
+        ctx[2].globalAlpha = parseFloat(alpha);
         ctx[2].fillStyle = color.guiwhite;
         ctx[2].strokeStyle = color.black;
 
         // Draw text
-        if (text) drawText(text, x, y + height * 0.5, textSize ? textSize : height * 0.6, color.guiwhite, "center", true, 1, options.textOutline ??= true);
+        if (text) {
+            drawText(text, x, y + height * 0.5, textSize ? textSize : height * 0.6, color.guiwhite, "center", true, 1, options.textOutline ??= true);
+        }
 
         // Draw the borders
         ctx[2].strokeStyle = color3 ? color3 : color.black;
         ctx[2].lineWidth = 3;
-        if (type == "rect") drawGuiRect(x - width / 2, y, width, height, true);
-        else if (type == "bar") drawBarStroke(x - width / 2, y, width, color3 ? color3 : color.black, height);
+        if (type == "rect") {
+            drawGuiRect(x - width / 2, y, width, height, true);
+        } else if (type == "bar") {
+            drawBarStroke(x - width / 2, y, width, color3 ? color3 : color.black, height);
+        }
     }
-    let wallRects = [], wallStrokes = [];
+    let wallRects = [];
+    let wallStrokes = [];
 
     function wallExposed(id, x1, y1, x2, y2, flip) {
-        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
-        if (!len) return null;
-        const nx = flip * dy / len, ny = -flip * dx / len;
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (!len) {
+            return null;
+        }
+        const nx = flip * dy / len;
+        const ny = -flip * dx / len;
         const vertical = Math.abs(nx) > 0.999;
-        if (!vertical && Math.abs(ny) < 0.999) return null;
+        if (!vertical && Math.abs(ny) < 0.999) {
+            return null;
+        }
         const probe = vertical ? x1 + nx * 10 : y1 + ny * 10;
         const start = vertical ? y1 : x1;
         const end = vertical ? y2 : x2;
         const span = end - start;
-        const lo = Math.min(start, end), hi = Math.max(start, end);
+        const lo = Math.min(start, end);
+        const hi = Math.max(start, end);
         const covered = [];
         for (const r of wallRects) {
-            if (r.id === id) continue;
-            if (vertical ? probe < r.x0 || probe > r.x1 : probe < r.y0 || probe > r.y1) continue;
+            if (r.id === id) {
+                continue;
+            }
+            if (vertical ? probe < r.x0 || probe > r.x1 : probe < r.y0 || probe > r.y1) {
+                continue;
+            }
             const a = Math.max(lo, vertical ? r.y0 : r.x0);
             const b = Math.min(hi, vertical ? r.y1 : r.x1);
-            if (b <= a) continue;
-            let t0 = (a - start) / span, t1 = (b - start) / span;
-            if (t0 > t1) [t0, t1] = [t1, t0];
+            if (b <= a) {
+                continue;
+            }
+            let t0 = (a - start) / span;
+            let t1 = (b - start) / span;
+            if (t0 > t1) {
+                [t0, t1] = [t1, t0];
+            }
             covered.push([Math.max(0, t0), Math.min(1, t1)]);
         }
-        if (!covered.length) return null;
+        if (!covered.length) {
+            return null;
+        }
         covered.sort((a, b) => a[0] - b[0]);
         const exposed = [];
         let t = 0;
         for (const [a, b] of covered) {
-            if (a > t + 0.5 / len) exposed.push([t, a]);
-            if (b > t) t = b;
-            if (t >= 1) break;
+            if (a > t + 0.5 / len) {
+                exposed.push([t, a]);
+            }
+            if (b > t) {
+                t = b;
+            }
+            if (t >= 1) {
+                break;
+            }
         }
-        if (t < 1 - 0.5 / len) exposed.push([t, 1]);
+        if (t < 1 - 0.5 / len) {
+            exposed.push([t, 1]);
+        }
         return exposed;
     }
 
     // Entity drawing (this is a function that makes a function)
     const drawEntity = (() => {
-        let drawPolyImgs = [],
-        drawPoly3D = new Map(),
-        drawPoly4D = new Map(),
-        outlineX = new Float32Array(384),
-        outlineY = new Float32Array(384),
-        outlineSX = new Float32Array(384),
-        outlineSY = new Float32Array(384),
-        outlineVis = new Uint8Array(384),
-        outlineExp = new Uint8Array(384),
-        cameraFor3dProjection = { x: 0, y: 0, z: -1 },
-        cameraFor4dProjection = { x: 0, y: 0, z: 0, w: -1 },
-        projectPoint3d = p => {
-            if (p.z == 0) return p;
+        const drawPolyImgs = [];
+        const drawPoly3D = new Map();
+        const drawPoly4D = new Map();
+        const outlineX = new Float32Array(384);
+        const outlineY = new Float32Array(384);
+        const outlineSX = new Float32Array(384);
+        const outlineSY = new Float32Array(384);
+        const outlineVis = new Uint8Array(384);
+        const outlineExp = new Uint8Array(384);
+        const cameraFor3dProjection = { x: 0, y: 0, z: -1 };
+        const cameraFor4dProjection = { x: 0, y: 0, z: 0, w: -1 };
+        const projectPoint3d = (p) => {
+            if (p.z == 0) {
+                return p;
+            }
             p.x /= p.z - cameraFor3dProjection.z;
             p.y /= p.z - cameraFor3dProjection.z;
             p.z = 0;
             return p;
-        },
-        projectPoint4d = p => {
-            if (p.w == 0) return projectPoint3d(p);
+        };
+        const projectPoint4d = (p) => {
+            if (p.w == 0) {
+                return projectPoint3d(p);
+            }
             p.x /= p.w - cameraFor4dProjection.w;
             p.y /= p.w - cameraFor4dProjection.w;
             p.z /= p.w - cameraFor4dProjection.w;
             p.w = 0;
             return projectPoint3d(p);
-        },
-        rotatePointXY = (p, angle) => {
-            let q = {
+        };
+        const rotatePointXY = (p, angle) => {
+            const q = {
                 x: 0,
                 y: 0,
                 z: 0
@@ -1516,9 +1715,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             q.y = p.y * cos - q.z * sin;
             q.z = p.y * sin + q.z * cos;
             return q;
-        },
-        rotatePointXYZ = (p, angle) => {
-            let q = {
+        };
+        const rotatePointXYZ = (p, angle) => {
+            const q = {
                 x: 0,
                 y: 0,
                 z: 0,
@@ -1530,32 +1729,32 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             q.z = -p.x * sin + p.z * cos;
             q.y = p.y * cos - q.z * sin;
             q.z = p.y * sin + q.z * cos;
-            let y = q.y;
+            const y = q.y;
             q.y = y * cos - p.w * sin;
             q.w = y * sin + p.w * cos;
-            let z = q.z;
+            const z = q.z;
             q.z = z * cos - p.w * sin;
             q.w = z * sin + p.w * cos;
             return q;
-        },
-        distanceBetweenPointsSquared3d = (a, b) => {
-            let dx = b.x - a.x,
-                dy = b.y - a.y,
-                dz = b.z - a.z;
+        };
+        const distanceBetweenPointsSquared3d = (a, b) => {
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dz = b.z - a.z;
             return dx * dx + dy * dy + dz * dz;
-        },
-        distanceBetweenPointsSquared4d = (a, b) => {
-            let dx = b.x - a.x,
-                dy = b.y - a.y,
-                dz = b.z - a.z,
-                dw = b.w - a.w;
+        };
+        const distanceBetweenPointsSquared4d = (a, b) => {
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dz = b.z - a.z;
+            const dw = b.w - a.w;
             return dx * dx + dy * dy + dz * dz + dw * dw;
-        },
-        sortSides3d = (arr, a, b) => {
-            let aAvgZ = 0,
-                bAvgZ = 0,
-                aDist = 0,
-                bDist = 0;
+        };
+        const sortSides3d = (arr, a, b) => {
+            let aAvgZ = 0;
+            let bAvgZ = 0;
+            let aDist = 0;
+            let bDist = 0;
             for (let i = 0; i < a.length; ++i) {
                 aAvgZ += arr[a[i]].z;
                 aDist += distanceBetweenPointsSquared3d(
@@ -1575,12 +1774,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             aDist /= a.length * a.length;
             bDist /= b.length * b.length;
             return (bAvgZ - aAvgZ) * 1e3 + (bDist - aDist);
-        },
-        sortSides4d = (arr, a, b) => {
-            let aAvgW = 0,
-                bAvgW = 0,
-                aDist = 0,
-                bDist = 0;
+        };
+        const sortSides4d = (arr, a, b) => {
+            let aAvgW = 0;
+            let bAvgW = 0;
+            let aDist = 0;
+            let bDist = 0;
             for (let i = 0; i < a.length; ++i) {
                 aAvgW += arr[a[i]].w;
                 aDist += distanceBetweenPointsSquared4d(
@@ -1603,33 +1802,36 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 ((bAvgW - aAvgW) * 1e3 + (bDist - aDist)) * 1e3 +
                 sortSides3d(arr, a, b)
             );
-        },
-        DEAIC = (assignedContext, Alpha, shape, glow, gunLength, turretsLength) => { // AKA: Draw entity as image check
+        };
+        const DEAIC = (assignedContext, Alpha, shape, glow, gunLength, turretsLength) => { // AKA: Draw entity as image check
             if (global.gameUpdate && config.graphical.fancyAnimations && Alpha < 1 && assignedContext != ctx2) {
                 if (config.graphical.optimizeMode) {
-                    if (gunLength > 0 || turretsLength > 0 || glow.radius) return true;
+                    if (gunLength > 0 || turretsLength > 0 || glow.radius) {
+                        return true;
+                    }
                     return false;
                 } else if (shape !== 0 || gunLength > 0 || turretsLength > 0 || glow.radius) {
                     return true;
                 }
             }
             return false;
-        },
+        };
         // Draw body function, (AKA: drawPoly)
-        drawBody = (context, centerX, centerY, radius, sides, angle = 0, borderless, fill, imageInterpolation, hasGlow = false) => {
+        const drawBody = (context, centerX, centerY, radius, sides, angle = 0, borderless, fill, imageInterpolation, hasGlow = false) => {
             const wireframes = config.graphical.wireframes;
             fill = fill && !wireframes;
             try {
                 // Start drawing
                 context.beginPath();
                 if (sides instanceof Array) {
-                    let dx = Math.cos(angle);
-                    let dy = Math.sin(angle);
-                    for (let [x, y] of sides)
+                    const dx = Math.cos(angle);
+                    const dy = Math.sin(angle);
+                    for (const [x, y] of sides) {
                         context.lineTo(
                             centerX + radius * (x * dx - y * dy),
                             centerY + radius * (y * dx + x * dy)
                         );
+                    }
                 } else {
                     if ("string" === typeof sides) {
                         if (sides.startsWith("image=")) {
@@ -1640,14 +1842,14 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                                 const onlineDirectory = sides.startsWith("image=https");
                                 img = drawPolyImgs[sides] = new Image();
                                 img.src =
-                                defaultDirectory ?
-                                `${sides.slice(6)}` :
-                                clientRootDirectory || onlineDirectory ?
-                                `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
-                                missingTextureSrc;
+                                    defaultDirectory ?
+                                        `${sides.slice(6)}` :
+                                        clientRootDirectory || onlineDirectory ?
+                                            `${onlineDirectory ? sides.slice(6) : sides.slice(7)}` :
+                                            missingTextureSrc;
                                 img.onerror = function() {
                                     this.src = missingTextureSrc;
-                                }
+                                };
                             }
 
                             context.translate(centerX, centerY);
@@ -1663,10 +1865,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                         if (sides.startsWith("3d=")) {
                             let polygon3d = drawPoly3D.get(sides);
                             if (!polygon3d) {
-                                let dividedParts = sides.slice(3).split("/");
-                                let vertexesRaw = dividedParts[0].split(",").map(Number);
-                                if (vertexesRaw.length % 3 != 0) throw new Error(`3D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 3}`);
-                                let vertexes = Array(vertexesRaw.length / 3);
+                                const dividedParts = sides.slice(3).split("/");
+                                const vertexesRaw = dividedParts[0].split(",").map(Number);
+                                if (vertexesRaw.length % 3 != 0) {
+                                    throw new Error(`3D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 3}`);
+                                }
+                                const vertexes = Array(vertexesRaw.length / 3);
                                 for (let i = 0; i < vertexesRaw.length; i += 3) {
                                     vertexes[i / 3] = {
                                         x: vertexesRaw[i],
@@ -1674,20 +1878,24 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                                         z: vertexesRaw[i + 2]
                                     };
                                 }
-                                let indicesRaw = dividedParts[1].split(";");
-                                let indices = [];
+                                const indicesRaw = dividedParts[1].split(";");
+                                const indices = [];
                                 for (let i = 0; i < indicesRaw.length; ++i) {
                                     indices.push(indicesRaw[i].split(",").map(Number));
                                 }
                                 // Optional 4th "/" segment: one colour per face (e.g. "pureWhite,pureBlack,...").
                                 let faceColors = null;
                                 if (dividedParts[3]) {
-                                    faceColors = dividedParts[3].split(",").map(tok => {
+                                    faceColors = dividedParts[3].split(",").map((tok) => {
                                         tok = (tok || "").trim();
-                                        if (!tok) return null;
+                                        if (!tok) {
+                                            return null;
+                                        }
                                         try {
-                                            return gameDraw.modifyColor(tok.includes(" ") ? tok : tok + " 0 1 0 false");
-                                        } catch (e) { return null; }
+                                            return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
+                                        } catch (_) {
+                                            return null;
+                                        }
                                     });
                                 }
                                 polygon3d = {
@@ -1700,7 +1908,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                             }
                             const rotated = polygon3d.vertexes
                                 .slice()
-                                .map(p => rotatePointXY(p, angle));
+                                .map((p) => rotatePointXY(p, angle));
                             const sortedSides = polygon3d.indices
                                 .slice()
                                 .sort((a, b) => sortSides3d(rotated, a, b));
@@ -1730,16 +1938,20 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                                 context.fill();
                                 context.stroke();
                             }
-                            if (polygon3d.faceColors) context.fillStyle = defaultFill;
+                            if (polygon3d.faceColors) {
+                                context.fillStyle = defaultFill;
+                            }
                             return;
                         }
                         if (sides.startsWith("4d=")) {
                             let polygon4d = drawPoly4D.get(sides);
                             if (!polygon4d) {
-                                let dividedParts = sides.slice(3).split("/");
-                                let vertexesRaw = dividedParts[0].split(",").map(Number);
-                                if (vertexesRaw.length % 4 != 0) throw new Error(`4D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 4}`);
-                                let vertexes = Array(vertexesRaw.length / 4);
+                                const dividedParts = sides.slice(3).split("/");
+                                const vertexesRaw = dividedParts[0].split(",").map(Number);
+                                if (vertexesRaw.length % 4 != 0) {
+                                    throw new Error(`4D Shape cannot be rendered. Vertexes count: ${vertexesRaw.length / 4}`);
+                                }
+                                const vertexes = Array(vertexesRaw.length / 4);
                                 for (let i = 0; i < vertexesRaw.length; i += 4) {
                                     vertexes[i / 4] = {
                                         x: vertexesRaw[i],
@@ -1748,19 +1960,23 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                                         w: vertexesRaw[i + 3]
                                     };
                                 }
-                                let indicesRaw = dividedParts[1].split(";");
-                                let indices = [];
+                                const indicesRaw = dividedParts[1].split(";");
+                                const indices = [];
                                 for (let i = 0; i < indicesRaw.length; ++i) {
                                     indices.push(indicesRaw[i].split(",").map(Number));
                                 }
                                 let faceColors = null;
                                 if (dividedParts[3]) {
-                                    faceColors = dividedParts[3].split(",").map(tok => {
+                                    faceColors = dividedParts[3].split(",").map((tok) => {
                                         tok = (tok || "").trim();
-                                        if (!tok) return null;
+                                        if (!tok) {
+                                            return null;
+                                        }
                                         try {
-                                            return gameDraw.modifyColor(tok.includes(" ") ? tok : tok + " 0 1 0 false");
-                                        } catch (e) { return null; }
+                                            return gameDraw.modifyColor(tok.includes(" ") ? tok : `${tok} 0 1 0 false`);
+                                        } catch (_) {
+                                            return null;
+                                        }
                                     });
                                 }
                                 polygon4d = {
@@ -1773,7 +1989,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                             }
                             const rotated = polygon4d.vertexes
                                 .slice()
-                                .map(p => rotatePointXYZ(p, angle));
+                                .map((p) => rotatePointXYZ(p, angle));
                             const sortedSides = polygon4d.indices
                                 .slice()
                                 .sort((a, b) => sortSides4d(rotated, a, b));
@@ -1803,18 +2019,24 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                                 context.fill();
                                 context.stroke();
                             }
-                            if (polygon4d.faceColors) context.fillStyle = defaultFill;
+                            if (polygon4d.faceColors) {
+                                context.fillStyle = defaultFill;
+                            }
                             return;
                         }
-                        let path = new Path2D(sides);
+                        const path = new Path2D(sides);
                         context.save();
                         context.translate(centerX, centerY);
                         context.scale(radius, radius);
                         context.lineWidth /= radius;
                         context.rotate(angle);
                         context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-                        if (!borderless) context.stroke(path);
-                        if (fill) context.fill(path);
+                        if (!borderless) {
+                            context.stroke(path);
+                        }
+                        if (fill) {
+                            context.fill(path);
+                        }
                         context.restore();
                         return;
                     }
@@ -1822,29 +2044,34 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 }
                 if (!sides) {
                     // Circle
-                    let fillcolor = context.fillStyle;
-                    let strokecolor = context.strokeStyle;
-                    let borderRadius = context.globalAlpha < 1 ? 4 : 2;
+                    const fillcolor = context.fillStyle;
+                    const strokecolor = context.strokeStyle;
+                    const borderRadius = context.globalAlpha < 1 ? 4 : 2;
                     switch (hasGlow) {
                         case true:
                             context.arc(centerX, centerY, radius, 0, 2 * Math.PI);
                             context.fillStyle = strokecolor;
                             context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
-                            if (!borderless) context.stroke();
+                            if (!borderless) {
+                                context.stroke();
+                            }
                             break;
                         default:
                             context.arc(centerX, centerY, radius + (wireframes ? 0 : context.lineWidth / borderRadius), 0, 2 * Math.PI);
                             context.fillStyle = strokecolor;
                             context.lineWidth /= 2; // Maintain constant border width
                             if (!borderless) {
-                                if (wireframes) context.stroke();
-                                else switch (context.globalAlpha) {
-                                    case 1:
-                                        context.fill();
-                                        break;
-                                    default:
-                                        context.stroke();
-                                        break;
+                                if (wireframes) {
+                                    context.stroke();
+                                } else {
+                                    switch (context.globalAlpha) {
+                                        case 1:
+                                            context.fill();
+                                            break;
+                                        default:
+                                            context.stroke();
+                                            break;
+                                    }
                                 }
                             }
                             break;
@@ -1853,25 +2080,29 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     context.beginPath();
                     context.fillStyle = fillcolor;
                     context.arc(centerX, centerY, radius * fill, 0, 2 * Math.PI);
-                    if (fill) context.fill();
+                    if (fill) {
+                        context.fill();
+                    }
                     context.closePath();
                     return;
                 } else if (0 > sides) {
                     // Star
-                    if (config.graphical.pointy) context.lineJoin = "miter";
+                    if (config.graphical.pointy) {
+                        context.lineJoin = "miter";
+                    }
                     sides = -sides;
                     angle += (sides % 1) * Math.PI * 2;
                     sides = Math.floor(sides);
-                    let dip = 1 - 6 / (sides ** 2);
+                    const dip = 1 - 6 / (sides ** 2);
                     context.moveTo(centerX + radius * Math.cos(angle), centerY + radius * Math.sin(angle));
                     context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
                     for (let i = 0; i < sides; i++) {
-                        let htheta = ((i + 0.5) / sides) * 2 * Math.PI + angle,
-                            theta = ((i + 1) / sides) * 2 * Math.PI + angle,
-                            cx = centerX + radius * dip * Math.cos(htheta),
-                            cy = centerY + radius * dip * Math.sin(htheta),
-                            px = centerX + radius * Math.cos(theta),
-                            py = centerY + radius * Math.sin(theta);
+                        const htheta = ((i + 0.5) / sides) * 2 * Math.PI + angle;
+                        const theta = ((i + 1) / sides) * 2 * Math.PI + angle;
+                        const cx = centerX + radius * dip * Math.cos(htheta);
+                        const cy = centerY + radius * dip * Math.sin(htheta);
+                        const px = centerX + radius * Math.cos(theta);
+                        const py = centerY + radius * Math.sin(theta);
                         if (config.graphical.curvyTraps) {
                             context.quadraticCurveTo(cx, cy, px, py);
                         } else {
@@ -1885,20 +2116,24 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     sides = Math.floor(sides);
                     context.lineWidth *= fill ? 1 : 0.5; // Maintain constant border width
                     for (let i = 0; i < sides; i++) {
-                        let theta = (i / sides) * 2 * Math.PI + angle;
+                        const theta = (i / sides) * 2 * Math.PI + angle;
                         context.lineTo(centerX + radius * Math.cos(theta), centerY + radius * Math.sin(theta));
                     }
                 }
                 context.closePath();
-                if (!borderless) context.stroke();
-                if (fill) context.fill();
+                if (!borderless) {
+                    context.stroke();
+                }
+                if (fill) {
+                    context.fill();
+                }
                 context.lineJoin = "round";
             } catch (e) { // this actually prevents to panic the client. so we will just call "resizeEvent()".
                 resizeEvent();
                 console.error(`CanvasRenderingContext2D error: ${e}`);
             }
-        },
-        outline = (x, y, radius, sides, angle) => {
+        };
+        const outline = (x, y, radius, sides, angle) => {
             let n = 0;
             const push = (u, v) => {
                 outlineX[n] = x + u * radius;
@@ -1906,8 +2141,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 n++;
             };
             if (sides instanceof Array) {
-                const cosA = Math.cos(angle), sinA = Math.sin(angle);
-                for (const [px, py] of sides) push(px * cosA - py * sinA, py * cosA + px * sinA);
+                const cosA = Math.cos(angle);
+                const sinA = Math.sin(angle);
+                for (const [px, py] of sides) {
+                    push(px * cosA - py * sinA, py * cosA + px * sinA);
+                }
                 return n;
             }
             if (!sides) { // circle: match the smooth body arc
@@ -1939,26 +2177,38 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 push(Math.cos(theta), Math.sin(theta));
             }
             return n;
-        },
-        sweepSide = (context, x, y, radius, sides, angle, px, py, scale, fill, stroke, width, alpha, borderless = false, wallId = null) => {
-            if (!(scale > 1) || typeof fill !== "string") return;
+        };
+        const sweepSide = (context, x, y, radius, sides, angle, px, py, scale, fill, stroke, width, alpha, borderless = false, wallId = null) => {
+            if (!(scale > 1) || typeof fill !== "string") {
+                return;
+            }
             const n = outline(x, y, radius, sides, angle);
-            if (n < 3) return;
-            let area = 0, visible = false;
+            if (n < 3) {
+                return;
+            }
+            let area = 0;
+            let visible = false;
             for (let i = 0; i < n; i++) {
                 outlineSX[i] = px + scale * (outlineX[i] - px);
                 outlineSY[i] = py + scale * (outlineY[i] - py);
             }
-            for (let i = 0, j = n - 1; i < n; j = i++) area += outlineX[j] * outlineY[i] - outlineX[i] * outlineY[j];
+            for (let i = 0, j = n - 1; i < n; j = i++) {
+                area += outlineX[j] * outlineY[i] - outlineX[i] * outlineY[j];
+            }
             const flip = area > 0 ? 1 : -1;
             for (let i = 0; i < n; i++) {
                 const j = i + 1 === n ? 0 : i + 1;
-                const ex = outlineX[j] - outlineX[i], ey = outlineY[j] - outlineY[i];
+                const ex = outlineX[j] - outlineX[i];
+                const ey = outlineY[j] - outlineY[i];
                 const facing = flip * ey * (px - outlineX[i]) - flip * ex * (py - outlineY[i]) > 0;
                 outlineVis[i] = facing ? 1 : 0;
-                if (facing) visible = true;
+                if (facing) {
+                    visible = true;
+                }
             }
-            if (!visible) return;
+            if (!visible) {
+                return;
+            }
 
             context.save();
             context.globalAlpha = alpha;
@@ -1970,7 +2220,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             context.beginPath();
             for (let i = 0; i < n; i++) {
-                if (!outlineVis[i]) continue;
+                if (!outlineVis[i]) {
+                    continue;
+                }
                 const j = i + 1 === n ? 0 : i + 1;
                 context.moveTo(outlineX[i], outlineY[i]);
                 context.lineTo(outlineX[j], outlineY[j]);
@@ -1982,56 +2234,80 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             if (!borderless) {
                 const path = wallId === null ? context : new Path2D();
-                if (wallId === null) context.beginPath();
-                else outlineExp.fill(0, 0, n);
+                if (wallId === null) {
+                    context.beginPath();
+                } else {
+                    outlineExp.fill(0, 0, n);
+                }
                 for (let i = 0; i < n; i++) {
-                    if (!outlineVis[i]) continue;
+                    if (!outlineVis[i]) {
+                        continue;
+                    }
                     const j = i + 1 === n ? 0 : i + 1;
-                    const x1 = outlineX[i], y1 = outlineY[i], x2 = outlineX[j], y2 = outlineY[j];
+                    const x1 = outlineX[i];
+                    const y1 = outlineY[i];
+                    const x2 = outlineX[j];
+                    const y2 = outlineY[j];
                     const ranges = wallId === null ? null : wallExposed(wallId, x1, y1, x2, y2, flip);
                     if (!ranges) {
                         path.moveTo(x1, y1);
                         path.lineTo(x2, y2);
-                        if (wallId !== null) outlineExp[i] = outlineExp[j] = 1;
+                        if (wallId !== null) {
+                            outlineExp[i] = outlineExp[j] = 1;
+                        }
                         continue;
                     }
-                    const dx = x2 - x1, dy = y2 - y1;
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
                     for (const [a, b] of ranges) {
                         path.moveTo(x1 + dx * a, y1 + dy * a);
                         path.lineTo(x1 + dx * b, y1 + dy * b);
                         if (wallId !== null) {
-                            if (a <= 0) outlineExp[i] = 1;
-                            if (b >= 1) outlineExp[j] = 1;
+                            if (a <= 0) {
+                                outlineExp[i] = 1;
+                            }
+                            if (b >= 1) {
+                                outlineExp[j] = 1;
+                            }
                         }
                     }
                 }
                 const smooth = !sides;
                 for (let i = 0; i < n; i++) {
-                    const curr = outlineVis[i], prev = outlineVis[i === 0 ? n - 1 : i - 1];
-                    if (!curr && !prev) continue;
-                    if (smooth && curr && prev) continue;
-                    if (wallId !== null && !outlineExp[i]) continue;
+                    const curr = outlineVis[i];
+                    const prev = outlineVis[i === 0 ? n - 1 : i - 1];
+                    if (!curr && !prev) {
+                        continue;
+                    }
+                    if (smooth && curr && prev) {
+                        continue;
+                    }
+                    if (wallId !== null && !outlineExp[i]) {
+                        continue;
+                    }
                     path.moveTo(outlineX[i], outlineY[i]);
                     path.lineTo(outlineSX[i], outlineSY[i]);
                 }
-                if (wallId === null) context.stroke();
-                else wallStrokes.push({
-                    context, path, color: stroke, alpha, lineWidth,
-                    lineJoin: context.lineJoin, lineCap: context.lineCap
-                });
+                if (wallId === null) {
+                    context.stroke();
+                } else {
+                    wallStrokes.push({
+                        context, path, color: stroke, alpha, lineWidth,
+                        lineJoin: context.lineJoin, lineCap: context.lineCap
+                    });
+                }
             }
             context.restore();
-        },
+        };
         // Draw gun function, (AKA: drawTrapezoid)
-        drawGun = (context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, sideContext = null, projection = null) => {
-            let h = [];
-            h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
+        const drawGun = (context, x, y, length, height, aspect, angle, borderless, fill, alpha, strokeWidth, position, sideContext = null, projection = null) => {
+            const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
             fill = fill && !config.graphical.wireframes;
 
             // Construct a trapezoid at angle 0
-            let points = [],
-                sinT = Math.sin(angle),
-                cosT = Math.cos(angle);
+            const points = [];
+            const sinT = Math.sin(angle);
+            const cosT = Math.cos(angle);
             points.push([-position, h[1]]);
             points.push([length * 2 - position, h[0]]);
             points.push([length * 2 - position, -h[0]]);
@@ -2043,7 +2319,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             const world = points.map(([px, py]) => [px * cosT - py * sinT + x, px * sinT + py * cosT + y]);
             if (projection && fill) {
                 sweepSide(sideContext || context, 0, 0, 1, world, 0, projection.x, projection.y, projection.scale,
-                    context.fillStyle, context.strokeStyle, context.lineWidth, alpha, !!borderless);
+                    context.fillStyle, context.strokeStyle, context.lineWidth, alpha, Boolean(borderless));
             }
 
             context.beginPath();
@@ -2051,43 +2327,53 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 projection.x + projection.scale * (px - projection.x),
                 projection.y + projection.scale * (py - projection.y)
             ]) : world;
-            for (const [px, py] of face) context.lineTo(px, py);
+            for (const [px, py] of face) {
+                context.lineTo(px, py);
+            }
             context.closePath();
-            if (!borderless) context.stroke();
+            if (!borderless) {
+                context.stroke();
+            }
             context.lineWidth /= fill ? 1 : 0.5; // Maintain constant border width
-            if (fill) context.fill();
+            if (fill) {
+                context.fill();
+            }
             context.globalAlpha = 1;
-        },
-        drawGunBox = (context, x, y, length, height, aspect, angle, position, pad) => {
-            const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect],
-                cos = Math.cos(angle),
-                sin = Math.sin(angle),
-                points = [[-position, h[1]], [length * 2 - position, h[0]], [length * 2 - position, -h[0]], [-position, -h[1]]]
-                    .map(([a, b]) => [x + a * cos - b * sin, y + a * sin + b * cos]),
-                xs = points.map(p => p[0]),
-                ys = points.map(p => p[1]),
-                left = Math.min(...xs) - pad,
-                top = Math.min(...ys) - pad;
+        };
+        const drawGunBox = (context, x, y, length, height, aspect, angle, position, pad) => {
+            const h = aspect > 0 ? [height * aspect, height] : [height, -height * aspect];
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const points = [[-position, h[1]], [length * 2 - position, h[0]], [length * 2 - position, -h[0]], [-position, -h[1]]]
+                .map(([a, b]) => [x + a * cos - b * sin, y + a * sin + b * cos]);
+            const xs = points.map((p) => p[0]);
+            const ys = points.map((p) => p[1]);
+            const left = Math.min(...xs) - pad;
+            const top = Math.min(...ys) - pad;
             context.fillRect(left, top, Math.max(...xs) - left + pad, Math.max(...ys) - top + pad);
         };
         // The actual drawEntity function
         return (baseColor, x, y, instance, ratio, alpha = 1, scale = 1, lineWidthMult = 1, rot = 0, turretsObeyRot = false, assignedContext = false, turretInfo = false, render = instance.render, smoothsize = false, flat = false, projection = null) => {
             // --- Fast early exit for invisible objects ---
             const fade = turretInfo ? 1 : render.status.getFade();
-            if (fade === 0 || alpha === 0) return;
+            if (fade === 0 || alpha === 0) {
+                return;
+            }
 
             const alphaFade = fade * alpha * (config.graphical.alphaLarge && !assignedContext ? Math.min(1, Math.max(0.2, 120 / instance.size)) : 1);
-            if (!global.gameUpdate && alphaFade < 0.5) return;
+            if (!global.gameUpdate && alphaFade < 0.5) {
+                return;
+            }
 
             // --- Context setup with minimal state changes ---
             let context = assignedContext || ctx[1];
             const indexStr = instance.index;
             const indexes = indexStr.split("-");
-            const mockupIndex = +indexes[0];
+            const mockupIndex = parseInt(indexes[0]);
             const m = global.mockups[mockupIndex] || global.missingno[0];
             const dmcaDesign = config.game.dmcaMode && (m.censor & 2);
             const source = turretInfo === false ? instance : turretInfo;
-            const hasHighLayer = (m.turrets || []).some(t => t.layer > 0) || (m.props || []).some(p => p.layer > 0);
+            const hasHighLayer = (m.turrets || []).some((t) => t.layer > 0) || (m.props || []).some((p) => p.layer > 0);
             const skin = instance.nameplate && !hasHighLayer && skinShape(instance.name);
 
             // --- Size calculations with cached values ---
@@ -2099,21 +2385,28 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     (1 + 0.5 * (1 - fade)) :
                     (1 - 2 * (1 - fade));
 
-                if (drawSize < 0) drawSize = scale * ratio * instSize;
+                if (drawSize < 0) {
+                    drawSize = scale * ratio * instSize;
+                }
             }
 
             // --- Early optimization for small or distant objects ---
-            if (drawSize < 0.1) return;
+            if (drawSize < 0.1) {
+                return;
+            }
 
             // --- Find upper turrets and props with optimized loop ---
             const turrets = instance.isImage ? source.turrets : [...source.turrets, ...m.props];
-            if (m.props) turrets.sort((a, b) => a.layer - b.layer);
+            if (m.props) {
+                turrets.sort((a, b) => a.layer - b.layer);
+            }
 
             // --- Gun positions with single update ---
             source.guns.update();
 
             // --- Fancy canvas with reduced state setup ---
-            let xx = x, yy = y;
+            let xx = x;
+            let yy = y;
             // --- 3D mode ---
             const sizeRatio = (drawSize / m.size) * m.realSize;
             const isPlayer = instance.id === gui.playerid;
@@ -2133,7 +2426,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 context.canvas.width = context.canvas.height = drawSize * m.position.axis + (ratio * 20 + (proj ? sizeRatio * proj.scale : 0)) * m.position.axis;
                 xx = context.canvas.width / 2 - (drawSize * m.position.axis * m.position.middle.x * Math.cos(rot)) / 4;
                 yy = context.canvas.height / 2 - (drawSize * m.position.axis * m.position.middle.x * Math.sin(rot)) / 4;
-                if (proj) proj = { x: proj.x - x + xx, y: proj.y - y + yy, scale: proj.scale };
+                if (proj) {
+                    proj = { x: proj.x - x + xx, y: proj.y - y + yy, scale: proj.scale };
+                }
                 context.translate(0.5, 0.5);
             } else if (alphaFade < 0.5 && !config.graphical.fancyAnimations) {
                 return;
@@ -2165,7 +2460,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             // --- Draw turrets beneath with cached values ---
             for (let i = 0; i < turrets.length; i++) {
                 let t = turrets[i];
-                if (t.isProp) t = util.requestEntityImage(t);
+                if (t.isProp) {
+                    t = util.requestEntityImage(t);
+                }
                 // Cache facing calculation
                 if (t.lerpedFacing === undefined) {
                     t.lerpedFacing = t.facing;
@@ -2240,7 +2537,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     }
 
                     // Minimize color calculations
-                    let gunColor = g.color == null ? color.grey : gameDraw.modifyColor(g.color, baseColor);
+                    const gunColor = g.color == null ? color.grey : gameDraw.modifyColor(g.color, baseColor);
                     const gunAlpha = g.alpha === undefined ? 1 : g.alpha;
                     let mixedColor = gameDraw.mixColors(gunColor, statusColor, blend);
                     global.gameUpdate && instance.invuln !== 0 && 100 > (Date.now() - instance.invuln) % 200 && ((mixedColor = gameDraw.mixColors(gunColor, gameDraw.getColor("veryLightGrey"), 0.3)));
@@ -2326,20 +2623,24 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     if (proj && bodyFill) {
                         // drawBody halves the width for circles and unfilled bodies
                         const width = context.lineWidth * (!m.shape ? 0.5 : m.shape instanceof Array || bodyFill ? 1 : 0.5);
-                        if (global.probe) global.probe[sideContext === ctx[0] ? 0 : 1]++;
+                        if (global.probe) {
+                            global.probe[sideContext === ctx[0] ? 0 : 1]++;
+                        }
                         const wallId = isWall && sideContext === ctx[0] && wallRects.length > 1 ? instance.id : null;
                         sweepSide(sideContext, xx, yy, sizeRatio, m.shape, rot, proj.x, proj.y, proj.scale,
                             bodyColor, gameDraw.getColorDark(bodyColor), width, sideAlpha, bodyBorderless, wallId);
                     }
                     drawBody(context, faceX, faceY, faceRadius, m.shape, rot, bodyBorderless, bodyFill, m.imageInterpolation);
-                    if (skin) drawBody(context, faceX, faceY, 0.9 * ((proj ? drawSize * proj.scale : drawSize) - 3 * ratio), skin, 0, instance.isProp ? instance.borderless : m.borderless, instance.isProp ? instance.drawFill : m.drawFill, true);
+                    if (skin) {
+                        drawBody(context, faceX, faceY, 0.9 * ((proj ? drawSize * proj.scale : drawSize) - 3 * ratio), skin, 0, instance.isProp ? instance.borderless : m.borderless, instance.isProp ? instance.drawFill : m.drawFill, true);
+                    }
                 }
             }
 
             if (dmcaDesign) {
                 const textSize = 0.65 * sizeRatio;
                 context.save();
-                context.font = "bold " + textSize + "px Ubuntu";
+                context.font = `bold ${textSize}px Ubuntu`;
                 context.textAlign = "center";
                 context.textBaseline = "middle";
                 context.fillStyle = "#FFFFFF";
@@ -2352,7 +2653,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             // --- Draw turrets above with cached trig values ---
             for (let i = 0; i < turrets.length; i++) {
                 let t = turrets[i];
-                if (t.isProp) t = util.requestEntityImage(t);
+                if (t.isProp) {
+                    t = util.requestEntityImage(t);
+                }
                 // Cache facing calculation
                 if (t.lerpedFacing === undefined) {
                     t.lerpedFacing = t.facing;
@@ -2421,7 +2724,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 context.lineCap = "round";
                 context.lineJoin = "round";
             }
-        }
+        };
     })();
 
     function getIconColor(index) {
@@ -2429,21 +2732,24 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         return colors[index % colors.length].toString();
     }
     function colorBlend(color1, color2, d = 0.5) {
-      if (0 >= d) return color1;
-      if (1 <= d) return color2;
-      let e = 1 - d;
-      color1 = parseInt(color1.slice(1, 7), 16);
-      color2 = parseInt(color2.slice(1, 7), 16);
-      return (
-        "#" +
-        (
-          (((color1 & 16711680) * e + (color2 & 16711680) * d) & 16711680) |
-          (((color1 & 65280) * e + (color2 & 65280) * d) & 65280) |
-          (((color1 & 255) * e + (color2 & 255) * d) & 255)
-        )
-          .toString(16)
-          .padStart(6, "0")
-      );
+        if (0 >= d) {
+            return color1;
+        }
+        if (1 <= d) {
+            return color2;
+        }
+        const e = 1 - d;
+        color1 = parseInt(color1.slice(1, 7), 16);
+        color2 = parseInt(color2.slice(1, 7), 16);
+        return (
+            `#${(
+                (((color1 & 16711680) * e + (color2 & 16711680) * d) & 16711680) |
+                (((color1 & 65280) * e + (color2 & 65280) * d) & 65280) |
+                (((color1 & 255) * e + (color2 & 255) * d) & 255)
+            )
+                .toString(16)
+                .padStart(6, "0")}`
+        );
     }
     function getOldIconColor(index) {
         let color = gameDraw.getColor((index % 9) + 10);
@@ -2452,16 +2758,16 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function drawEntityIcon(model, x, y, len, height, lineWidthMult, angle, alpha, colorIndex, upgradeKey, hover = false, extraScale = 1) {
-        let picture = (typeof model == "object") ? model : util.getEntityImageFromMockup(model, gui.color),
-            position = picture.position,
-            scale = (0.6 * len * extraScale) / position.axis,
-            entityX = x + 0.5 * len,
-            entityY = y + 0.5 * height,
-            baseColor = picture.color;
+        const picture = (typeof model == "object") ? model : util.getEntityImageFromMockup(model, gui.color);
+        const position = picture.position;
+        const scale = (0.6 * len * extraScale) / position.axis;
+        let entityX = x + 0.5 * len;
+        let entityY = y + 0.5 * height;
+        const baseColor = picture.color;
 
         // Find x and y shift for the entity image
-        let xShift = position.middle.x * Math.cos(angle) - position.middle.y * Math.sin(angle),
-            yShift = position.middle.x * Math.sin(angle) + position.middle.y * Math.cos(angle);
+        const xShift = position.middle.x * Math.cos(angle) - position.middle.y * Math.sin(angle);
+        const yShift = position.middle.x * Math.sin(angle) + position.middle.y * Math.cos(angle);
         entityX -= scale * xShift;
         entityY -= scale * yShift;
 
@@ -2502,16 +2808,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         drawGuiRect(x, y, len, height, true); // Border
     }
 
-    const HEXAGON = (function() {
-        const SQRT3 = Math.sqrt(3);
-        let output = []
-        for (let i = 0; i < Math.PI * 2; i += Math.PI / 3) {
-            // rotated by 90deg
-            output.push([Math.sin(i) / SQRT3, Math.cos(i) / SQRT3]);
-        }
-        return output;
-    })();
-    // Draw Game functions
+    const SQRT3 = Math.sqrt(3);
+    const HEXAGON = [];
+    for (let i = 0; i < Math.PI * 2; i += Math.PI / 3) {
+        HEXAGON.push([Math.sin(i) / SQRT3, Math.cos(i) / SQRT3]);
+    }
+
     function drawHexagon(x, y, size) {
         ctx[0].moveTo(x + size * HEXAGON[0][0], y + size * HEXAGON[0][1]);
         ctx[0].lineTo(x + size * HEXAGON[0][0], y + size * HEXAGON[0][1]);
@@ -2523,9 +2825,13 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
     const bgImage = { url: "", image: null };
     function drawBackgroundImage(x, y, w, h) {
-        if (!config.graphical.backgroundImage) return;
+        if (!config.graphical.backgroundImage) {
+            return;
+        }
         const url = config.graphical.backgroundImageUrl.trim();
-        if (!url) return;
+        if (!url) {
+            return;
+        }
         if (url !== bgImage.url) {
             bgImage.url = url;
             bgImage.image = new Image();
@@ -2534,7 +2840,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         const img = bgImage.image;
         if (img.complete && img.naturalWidth && img.naturalHeight) {
-            try { ctx[0].drawImage(img, x, y, w, h); } catch { /* tainted */ }
+            try {
+                ctx[0].drawImage(img, x, y, w, h);
+            } catch { /* tainted */ }
         }
     }
 
@@ -2543,17 +2851,17 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         clearScreen(color.white, 1, ctx[0]);
         clearScreen(color.guiblack, 0.1, ctx[0]);
 
-        let gameWidth = global.gameWidth = global.player.roomAnim.x.get(tick);
-        let gameHeight = global.gameHeight = global.player.roomAnim.y.get(tick);
+        const gameWidth = global.gameWidth = global.player.roomAnim.x.get(tick);
+        const gameHeight = global.gameHeight = global.player.roomAnim.y.get(tick);
 
         //loop through the entire room setup
         ctx[0].globalAlpha = 1;
         ctx[0].fillStyle = color.white;
         // Draw the room
-        let roomX = -px + global.screenWidth / 2 - ratio * gameWidth / 2,
-            roomY = -py + global.screenHeight / 2 - ratio * gameHeight / 2,
-            roomWidth = ratio * gameWidth,
-            roomHeight = ratio * gameHeight;
+        const roomX = -px + global.screenWidth / 2 - ratio * gameWidth / 2;
+        const roomY = -py + global.screenHeight / 2 - ratio * gameHeight / 2;
+        const roomWidth = ratio * gameWidth;
+        const roomHeight = ratio * gameHeight;
         if (global.advanced.roundArena) {
             ctx[0].save();
             ctx[0].beginPath();
@@ -2574,33 +2882,35 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[0].fillRect(roomX + roomWidth / 3, roomY + roomHeight / 3, roomWidth / 3, roomHeight / 3);
         }
         if (global.roomSetup.length) {
-            let W = global.roomSetup[0].length,
-                H = global.roomSetup.length;
+            const W = global.roomSetup[0].length;
+            const H = global.roomSetup.length;
 
             for (let f = 0; f < H; f++) {
-                let e = global.roomSetup[f];
+                const e = global.roomSetup[f];
                 for (let h = 0; h < W; h++) {
-                    let tile = e[h];
-                    let top = ratio * h * gameWidth / W - px + global.screenWidth / 2 - ratio * gameWidth / 2,
-                        bottom = ratio * f * gameHeight / H - py + global.screenHeight / 2 - ratio * gameHeight / 2,
-                        left = ratio * (h + 1) * gameWidth / W - px + global.screenWidth / 2 - ratio * gameWidth / 2,
-                        right = ratio * (f + 1) * gameHeight / H - py + global.screenHeight / 2 - ratio * gameHeight / 2;
+                    const tile = e[h];
+                    const top = ratio * h * gameWidth / W - px + global.screenWidth / 2 - ratio * gameWidth / 2;
+                    const bottom = ratio * f * gameHeight / H - py + global.screenHeight / 2 - ratio * gameHeight / 2;
+                    const left = ratio * (h + 1) * gameWidth / W - px + global.screenWidth / 2 - ratio * gameWidth / 2;
+                    const right = ratio * (f + 1) * gameHeight / H - py + global.screenHeight / 2 - ratio * gameHeight / 2;
                     if (tile.image) { // if a tile is a image, then get the image and render it.
                         ctx[0].globalAlpha = 1;
                         if (!tile.renderImage) {
                             tile.renderImage = new Image();
                             tile.renderImage.src = `img/${tile.image}`;
                             tile.renderImage.onerror = () => {
-                                console.warn(`Failed to get ${tile.image}, using fallback texture.`)
+                                console.warn(`Failed to get ${tile.image}, using fallback texture.`);
                                 tile.renderImage.src = missingTextureSrc;
-                            }
-                        };
+                            };
+                        }
                         ctx[0].drawImage(tile.renderImage, top, bottom, left - top, right - bottom);
                     }
 
                     ctx[0].globalAlpha = 0.3;
-                    if (tile.color == "none") tile.color = "border";
-                    let tileColor = gameDraw.getColor(tile.color, true);
+                    if (tile.color == "none") {
+                        tile.color = "border";
+                    }
+                    const tileColor = gameDraw.getColor(tile.color, true);
                     // If not default tile color, draw that tile!
                     if (tileColor !== color.white) {
                         ctx[0].fillStyle = tileColor;
@@ -2621,7 +2931,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[0].beginPath();
             gridsize *= config.graphical.gridDrawSize;
             if (config.graphical.hexaGrid) {
-                let ygridsize = 2 * gridsize / 1.1525;
+                const ygridsize = 2 * gridsize / 1.1525;
                 for (let x = (global.screenWidth / 2 - px) % gridsize - gridsize / 2; x < global.screenWidth; x += gridsize) {
                     for (let y = (global.screenHeight / 2 - py) % ygridsize - ygridsize; y < global.screenHeight + ygridsize; y += ygridsize) {
                         drawHexagon(x, y, gridsize);
@@ -2631,7 +2941,6 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     }
                 }
                 ctx[0].stroke();
-                gridsize /= 2;
                 ctx[0].globalAlpha = 1;
                 ctx[0].restore();
             } else {
@@ -2653,17 +2962,23 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     function drawEntities(px, py, ratio, tick) {
         if (global.advanced.blackout.active) {
             document.getElementById("gameCanvas-background").style.display = "none";
-            const offsetX = (global.screenWidth - fullScreenWidth) / 2,
-                offsetY = (global.screenHeight - fullScreenHeight) / 2;
+            const offsetX = (global.screenWidth - fullScreenWidth) / 2;
+            const offsetY = (global.screenHeight - fullScreenHeight) / 2;
             ctx[1].drawImage(ctx[0].canvas, offsetX, offsetY, fullScreenWidth, fullScreenHeight);
-            if (global.glCanvas) ctx[1].drawImage(global.glCanvas, offsetX, offsetY, fullScreenWidth, fullScreenHeight);
-        } else if (document.getElementById("gameCanvas-background").style.display === "none") document.getElementById("gameCanvas-background").style.display = "block";
+            if (global.glCanvas) {
+                ctx[1].drawImage(global.glCanvas, offsetX, offsetY, fullScreenWidth, fullScreenHeight);
+            }
+        } else if (document.getElementById("gameCanvas-background").style.display === "none") {
+            document.getElementById("gameCanvas-background").style.display = "block";
+        }
         wallRects = [];
         wallStrokes = [];
         if (config.graphical.threeDimensional) {
             for (const instance of global.entities) {
-                const em = global.mockups[+String(instance.index).split("-")[0]];
-                if (!instance.render || !instance.render.draws || !isWallMockup(em)) continue;
+                const em = global.mockups[parseInt(String(instance.index).split("-")[0])];
+                if (!instance.render || !instance.render.draws || !isWallMockup(em)) {
+                    continue;
+                }
                 const radius = ratio * instance.size / em.size * em.realSize;
                 const angle = instance.render.f + Math.PI / 4;
                 const extent = radius * Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle)));
@@ -2673,12 +2988,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
         }
         // Draw things
-        for (let instance of global.entities) {
+        for (const instance of global.entities) {
             if (!instance.render.draws) {
                 continue;
             }
-            let motion = compensation();
-            let rst = instance.render.status.getFade();
+            const motion = compensation();
+            const rst = instance.render.status.getFade();
             if (rst === 1) {
                 motion.set();
             } else {
@@ -2689,33 +3004,33 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 }
                 motion.set(instance.render.lastRender, instance.render.interval);
             }
-            let isize = instance.render.size.get(tick, 1 !== rst);
+            const isize = instance.render.size.get(tick, 1 !== rst);
             instance.render.x = !config.graphical.interpolation ?
                 motion.predict(instance.render.lastx, instance.x, instance.render.lastvx, instance.vx) :
                 config.graphical.lerpAnimations ?
-                util.lerp(instance.render.x, Math.round(instance.x + instance.vx), 0.1, true) :
-                instance.render.xAnim.get(tick, 1 !== rst);
+                    util.lerp(instance.render.x, Math.round(instance.x + instance.vx), 0.1, true) :
+                    instance.render.xAnim.get(tick, 1 !== rst);
 
             instance.render.y = !config.graphical.interpolation ?
                 motion.predict(instance.render.lasty, instance.y, instance.render.lastvy, instance.vy) :
                 config.graphical.lerpAnimations ?
-                util.lerp(instance.render.y, Math.round(instance.y + instance.vy), 0.1, true) :
-                instance.render.yAnim.get(tick, 1 !== rst);
+                    util.lerp(instance.render.y, Math.round(instance.y + instance.vy), 0.1, true) :
+                    instance.render.yAnim.get(tick, 1 !== rst);
 
             instance.render.f = !config.graphical.interpolation ?
                 motion.predictFacing(instance.render.lastf, instance.facing) :
                 instance.render.faceAnim.get(tick, 1 !== rst);
 
             instance.id === gui.playerid &&
-                !global.autoSpin &&
-                !global.syncingWithTank &&
-                !instance.twiggle &&
-                !global.died ?
-                instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank) : 0
+            !global.autoSpin &&
+            !global.syncingWithTank &&
+            !instance.twiggle &&
+            !global.died ?
+                instance.render.f = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank) : 0;
 
-            let x = ratio * instance.render.x - px,
-                y = ratio * instance.render.y - py,
-                baseColor = instance.color;
+            let x = ratio * instance.render.x - px;
+            let y = ratio * instance.render.y - py;
+            const baseColor = instance.color;
             if (instance.id === gui.playerid) {
                 const scoped = global.player.isScoping || getNow() < global.player.scopeSettle;
                 x = !config.graphical.smoothcamera && !scoped && config.graphical.shakeProperties.CameraShake.shakeStartTime == -1 && !global.died ? 0 : x;
@@ -2741,42 +3056,44 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             c.stroke(item.path);
             c.restore();
         }
-        for (let instance of global.entities) {
+        for (const instance of global.entities) {
             let alpha = instance.id === gui.playerid ? 1 : instance.alpha;
             alpha = handleScreenDistance(alpha, instance);
-            let x = instance.id === gui.playerid ? global.player.screenx : ratio * instance.render.x - px,
-                y = instance.id === gui.playerid ? global.player.screeny : ratio * instance.render.y - py;
+            const x = instance.id === gui.playerid ? global.player.screenx : ratio * instance.render.x - px;
+            const y = instance.id === gui.playerid ? global.player.screeny : ratio * instance.render.y - py;
             drawHealth(x, y, instance, ratio, gui.visibleEntities ? 1 : alpha, instance.size);
             drawName(x, y, instance, ratio, gui.visibleEntities ? alpha * 0.75 + 0.25 : alpha, instance.size);
             drawChatMessages(x, false, py, instance, ratio, gui.visibleEntities ? 1 : alpha, instance.size, px, py);
             drawChatInput(x, y, instance, ratio, instance.size);
         }
         if (global.advanced.blackout.active) {
-            let entity = global.entities.find((u) => u.id === gui.playerid);
+            const entity = global.entities.find((u) => u.id === gui.playerid);
             if (entity) {
                 ctx[1].beginPath();
-                let x = global.screenWidth / 2 - px + ratio * 0,
-                    y = global.screenHeight / 2 - py + ratio * 0,
-                    kt = ratio * global.gameWidth,
-                    ky = ratio * global.gameHeight,
-                    G = global.roomSetup[0].length,
-                    L = global.roomSetup.length
+                const x = global.screenWidth / 2 - px + ratio * 0;
+                const y = global.screenHeight / 2 - py + ratio * 0;
+                const kt = ratio * global.gameWidth;
+                const ky = ratio * global.gameHeight;
+                const G = global.roomSetup[0].length;
+                const L = global.roomSetup.length;
 
-                for (let S = 0; S < L; S++) for (let ea = 0; ea < G; ea++) {
-                    let Pc = x + ((ea + 0.5) / G) * kt - kt / 2,
-                        Qc = y + ((S + 0.5) / L) * ky - ky / 2,
-                        tile = global.roomSetup[S][ea];
+                for (let S = 0; S < L; S++) {
+                    for (let ea = 0; ea < G; ea++) {
+                        const Pc = x + ((ea + 0.5) / G) * kt - kt / 2;
+                        const Qc = y + ((S + 0.5) / L) * ky - ky / 2;
+                        const tile = global.roomSetup[S][ea];
 
-                    if (tile.visibleOnBlackout) {
-                        ctx[1].moveTo(Pc + ((0.5) / G) * kt, Qc);
-                        ctx[1].arc(Pc, Qc, ((0.5) / G) * kt, 0, 2 * Math.PI);
+                        if (tile.visibleOnBlackout) {
+                            ctx[1].moveTo(Pc + ((0.5) / G) * kt, Qc);
+                            ctx[1].arc(Pc, Qc, ((0.5) / G) * kt, 0, 2 * Math.PI);
+                        }
                     }
                 }
-                for (let entity of global.entities) {
-                    let x = ratio * entity.render.x - px,
-                        y = ratio * entity.render.y - py,
-                        indexes = entity.index.split("-"),
-                        m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
+                for (const entity of global.entities) {
+                    let x = ratio * entity.render.x - px;
+                    let y = ratio * entity.render.y - py;
+                    const indexes = entity.index.split("-");
+                    const m = global.mockups[parseInt(indexes[0])] ?? global.missingno[0];
 
                     x += global.screenWidth / 2;
                     y += global.screenHeight / 2;
@@ -2787,15 +3104,15 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     if (entity.id === gui.playerid) {
                         if (!global.died) {
                             ctx[1].moveTo(x, y);
-                            let na = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank);
+                            const na = Math.atan2(global.target.y * global.reverseTank, global.target.x * global.reverseTank);
                             ctx[1].arc(x, y, entity.size * ratio * 24, na - 0.3, na + 0.3);
                         }
-                        for (let gun of m.guns) {
-                            let facing = entity.render.f,
-                                tx = x + gun.offset * Math.cos(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.cos(gun.angle + facing),
-                                ty = y + gun.offset * Math.sin(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.sin(gun.angle + facing);
+                        for (const gun of m.guns) {
+                            const facing = entity.render.f;
+                            const tx = x + gun.offset * Math.cos(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.cos(gun.angle + facing);
+                            const ty = y + gun.offset * Math.sin(gun.direction + gun.angle + facing) + (gun.length / 2) * Math.sin(gun.angle + facing);
                             ctx[1].moveTo(tx, ty);
-                            let Ia = facing + gun.angle;
+                            const Ia = facing + gun.angle;
                             ctx[1].arc(tx, ty, entity.size * ratio * gun.length * 6, Ia - 0.3, Ia + 0.3);
                         }
                     }
@@ -2819,7 +3136,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     global.scrollVelocityY = global.scrollVelocityX = 0;
     let lastGuiType = null;
     let lastCenteredTree = null;
-    let classTreeDrag = {
+    const classTreeDrag = {
         isDragging: false,
         startX: 0,
         startY: 0,
@@ -2831,13 +3148,13 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     // Search functionality - OPTIMIZED
     let searchResults = [];
     let filteredTiles = null;
-    let searchCache = new Map(); // Cache search results
+    const searchCache = new Map(); // Cache search results
 
     // Optimize rendering with culling
     const SHOW_NAMES_ZOOM_THRESHOLD = 1.5;
     const CULL_MARGIN = 200;
 
-    let tankNameCache = new Map();
+    const tankNameCache = new Map();
     global.searchQuery = "";
     function searchTankByName(query) {
         if (!query || query.trim() === "") {
@@ -2873,7 +3190,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         searchResults = [];
         const matchingIndexes = new Set();
 
-        for (let [index, name] of tankNameCache) {
+        for (const [index, name] of tankNameCache) {
             if (name.includes(lowerQuery)) {
                 searchResults.push(global.mockups[index]);
                 matchingIndexes.add(index);
@@ -2886,16 +3203,20 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             // Helper function to check if a tank leads to any search result
             const leadsToSearchResult = (tankIndex, visited = new Set()) => {
-                if (visited.has(tankIndex)) return false;
+                if (visited.has(tankIndex)) {
+                    return false;
+                }
                 visited.add(tankIndex);
 
                 // Check if this tank is in search results
-                if (matchingIndexes.has(parseInt(tankIndex))) return true;
+                if (matchingIndexes.has(parseInt(tankIndex))) {
+                    return true;
+                }
 
                 // Check if any of its upgrades lead to search results
                 const mockup = global.mockups[parseInt(tankIndex)];
                 if (mockup && mockup.upgrades) {
-                    for (let upgrade of mockup.upgrades) {
+                    for (const upgrade of mockup.upgrades) {
                         if (leadsToSearchResult(upgrade.index, visited)) {
                             return true;
                         }
@@ -2905,7 +3226,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             };
 
             // Include all tiles that either match or lead to matching tanks
-            for (let tile of tiles) {
+            for (const tile of tiles) {
                 const tileIndex = parseInt(tile.index);
                 if (matchingIndexes.has(tileIndex) || leadsToSearchResult(tile.index)) {
                     filteredTiles.push(tile);
@@ -2913,7 +3234,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
         } else {
             // Show only basic if no results found
-            filteredTiles = tiles.filter(tile => {
+            filteredTiles = tiles.filter((tile) => {
                 const mockup = global.mockups[parseInt(tile.index)];
                 return mockup && mockup.className === "basic";
             });
@@ -2933,12 +3254,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 if (config.game.centeredTree) {
                     generateTankTree([gui.type]);
                 } else {
-                    let m = util.requestEntityImage(gui.type),
-                        rootName = m.rerootUpgradeTree,
-                        rootIndex = [];
-                    for (let name of rootName) {
-                        let mockup = global.mockups.find(i => i && i.className === name);
-                        let ind = name == undefined || !mockup ? -1 : mockup.index;
+                    const m = util.requestEntityImage(gui.type);
+                    const rootName = m.rerootUpgradeTree;
+                    const rootIndex = [];
+                    for (const name of rootName) {
+                        const mockup = global.mockups.find((i) => i && i.className === name);
+                        const ind = name == undefined || !mockup ? -1 : mockup.index;
                         rootIndex.push(ind);
                     }
                     if (!rootIndex.includes(-1)) {
@@ -2953,7 +3274,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 searchResults = [];
                 filteredTiles = null;
                 searchCache.clear();
-            } catch { }
+            } catch { /* empty */ }
         }
 
         if (!tankTree) {
@@ -2968,14 +3289,14 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
         // Render the class tree if ready.
         if (global.renderTankTree) {
-            let tileSize = alcoveSize / 2,
-                size = tileSize - 4,
-                spaceBetween = 10,
-                screenDivisor = (spaceBetween + tileSize) * 2 * global.treeScale,
-                padding = tileSize / screenDivisor,
-                dividedWidth = global.screenWidth / screenDivisor,
-                dividedHeight = global.screenHeight / screenDivisor,
-                treeFactor = 1 + spaceBetween / tileSize;
+            const tileSize = alcoveSize / 2;
+            const size = tileSize - 4;
+            const spaceBetween = 10;
+            const screenDivisor = (spaceBetween + tileSize) * 2 * global.treeScale;
+            const padding = tileSize / screenDivisor;
+            const dividedWidth = global.screenWidth / screenDivisor;
+            const dividedHeight = global.screenHeight / screenDivisor;
+            const treeFactor = 1 + spaceBetween / tileSize;
 
             // Apply momentum decay with optimization
             if (!classTreeDrag.isDragging) {
@@ -2984,8 +3305,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 classTreeDrag.momentum.y *= friction;
 
                 // Stop momentum if very small
-                if (Math.abs(classTreeDrag.momentum.x) < 0.1) classTreeDrag.momentum.x = 0;
-                if (Math.abs(classTreeDrag.momentum.y) < 0.1) classTreeDrag.momentum.y = 0;
+                if (Math.abs(classTreeDrag.momentum.x) < 0.1) {
+                    classTreeDrag.momentum.x = 0;
+                }
+                if (Math.abs(classTreeDrag.momentum.y) < 0.1) {
+                    classTreeDrag.momentum.y = 0;
+                }
             }
 
             // Update scroll position with momentum
@@ -3031,15 +3356,17 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].lineWidth = 2 * global.treeScale;
             ctx[2].beginPath();
 
-            for (let [start, end] of branches) {
-                let sx = ((start.x - global.scrollX) * tileSpacing + 1 + halfSize) * global.treeScale + halfWidth,
-                    sy = ((start.y - global.scrollY) * tileSpacing + 1 + halfSize) * global.treeScale + halfHeight,
-                    ex = ((end.x - global.scrollX) * tileSpacing + 1 + halfSize) * global.treeScale + halfWidth,
-                    ey = ((end.y - global.scrollY) * tileSpacing + 1 + halfSize) * global.treeScale + halfHeight;
+            for (const [start, end] of branches) {
+                const sx = ((start.x - global.scrollX) * tileSpacing + 1 + halfSize) * global.treeScale + halfWidth;
+                const sy = ((start.y - global.scrollY) * tileSpacing + 1 + halfSize) * global.treeScale + halfHeight;
+                const ex = ((end.x - global.scrollX) * tileSpacing + 1 + halfSize) * global.treeScale + halfWidth;
+                const ey = ((end.y - global.scrollY) * tileSpacing + 1 + halfSize) * global.treeScale + halfHeight;
 
                 // Culling check with margin
                 if (ex < -CULL_MARGIN || sx > global.screenWidth + CULL_MARGIN ||
-                    ey < -CULL_MARGIN || sy > global.screenHeight + CULL_MARGIN) continue;
+                    ey < -CULL_MARGIN || sy > global.screenHeight + CULL_MARGIN) {
+                    continue;
+                }
 
                 ctx[2].moveTo(sx, sy);
                 ctx[2].lineTo(ex, ey);
@@ -3047,25 +3374,27 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].stroke();
 
             // Draw tank icons (optimized with culling)
-            let angle = -Math.PI / 4;
+            const angle = -Math.PI / 4;
             const scaledTileSize = tileSize * global.treeScale;
 
-            for (let { x, y, colorIndex, index } of tilesToRender) {
-                let ax = (x - global.scrollX) * scaledSpacing + halfWidth,
-                    ay = (y - global.scrollY) * scaledSpacing + halfHeight;
+            for (const { x, y, colorIndex, index } of tilesToRender) {
+                const ax = (x - global.scrollX) * scaledSpacing + halfWidth;
+                const ay = (y - global.scrollY) * scaledSpacing + halfHeight;
 
                 // Culling check with margin
                 if (ax < -scaledTileSize - CULL_MARGIN || ax > global.screenWidth + CULL_MARGIN ||
-                    ay < -scaledTileSize - CULL_MARGIN || ay > global.screenHeight + CULL_MARGIN) continue;
+                    ay < -scaledTileSize - CULL_MARGIN || ay > global.screenHeight + CULL_MARGIN) {
+                    continue;
+                }
 
                 drawEntityIcon(index.toString(), ax, ay, scaledTileSize, scaledTileSize, global.treeScale, angle, 1, colorIndex, false, false, 1);
             }
 
-            let tierX = (-1 - global.scrollX) * scaledSpacing + halfWidth + scaledTileSize / 2,
-                tierSize = 13.5 * global.treeScale;
-            for (let tier in tiers) {
-                let tierY = (tiers[tier] - global.scrollY) * scaledSpacing + halfHeight + scaledTileSize / 2;
-                drawText("Tier " + tier, tierX, tierY, tierSize, color.guiwhite, "center", true);
+            const tierX = (-1 - global.scrollX) * scaledSpacing + halfWidth + scaledTileSize / 2;
+            const tierSize = 13.5 * global.treeScale;
+            for (const tier in tiers) {
+                const tierY = (tiers[tier] - global.scrollY) * scaledSpacing + halfHeight + scaledTileSize / 2;
+                drawText(`Tier ${tier}`, tierX, tierY, tierSize, color.guiwhite, "center", true);
                 drawText("Upgrades", tierX, tierY + 18 * global.treeScale, tierSize, color.guiwhite, "center", true);
             }
         }
@@ -3208,8 +3537,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     function drawMessages(spacing, alcoveSize) {
         // Draw messages
-        let height = 18;
-        let x = global.screenWidth / 2;
+        const height = 18;
+        const x = global.screenWidth / 2;
         let y = spacing + 5;
         if (global.mobile) {
             if (global.canUpgrade) {
@@ -3223,24 +3552,26 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         var Bd = Date.now();
         var yy = config.animationSettings.ScaleBar;
         for (let i = global.messages.length - 1; i >= 0; i--) {
-            let msg = global.messages[i],
-                txt = msg.text,
-                time = Bd - msg.time,
-                duration = msg.duration - time,
-                text = txt;
+            const msg = global.messages[i];
+            const txt = msg.text;
+            const time = Bd - msg.time;
+            const duration = msg.duration - time;
+            const text = txt;
 
             if (0 >= duration) {
-                 global.messages.splice(i, 1);
-                 continue;
+                global.messages.splice(i, 1);
+                continue;
             }
 
-            let K = Math.max(0, Math.min(1, time / 300, duration / 300));
+            const K = Math.max(0, Math.min(1, time / 300, duration / 300));
             if (msg.textJSON) { // If a message is like a big ass box then draw this instead.
                 let len = 0;
                 // Give it a textobj if it doesn't have one
                 msg.textJSON.forEach((txt) => {
-                    if (len < measureText(txt, height - 4.25, false)) len = measureText(txt, height - 4.25, false)
-                })
+                    if (len < measureText(txt, height - 4.25, false)) {
+                        len = measureText(txt, height - 4.25, false);
+                    }
+                });
                 ctx[2].globalAlpha = 0.5 * K;
                 // Draw the background
                 drawBarAdvanced(x - len / 2, x + len / 2, y + yy / 2, height, color.black, 17.5 * (msg.textJSON.length) - 17.5 + 1);
@@ -3248,13 +3579,15 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 // Draw the text
                 msg.textobjs = [];
                 msg.textJSON.forEach((txt) => {
-                    msg.textobjs[msg.textobjs.length] = function () { }; // For some reason this fixes the text's location i guess.
+                    msg.textobjs[msg.textobjs.length] = function() { }; // For some reason this fixes the text's location i guess.
                     drawText(txt, x - len / 2 + 2, y + 16 + 17.5 * (msg.textobjs.length - 1), height - 4.3, color.guiwhite, "left", false, 1, 5.5);
-                })
+                });
                 y += 23 * K + 17.5 * (3 - 2 * K) * (msg.textJSON.length - 1) * K * K;
             } else {
                 // Give it a textobj if it doesn't have one
-                if (msg.len == null) msg.len = measureText(text, height - 4.3);
+                if (msg.len == null) {
+                    msg.len = measureText(text, height - 4.3);
+                }
                 // Draw the background
                 ctx[2].globalAlpha = 0.5 * K;
                 drawBar(x - msg.len / 2, x + msg.len / 2, y + yy / 2, height + 2, color.black);
@@ -3268,14 +3601,20 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function drawChatMessages(x, y, py, instance, ratio, alpha, isize) {
-        if (!global.GUIStatus.renderChatMessages) return;
-        if (!(instance.id === gui.playerid) && instance.alpha < 0.25) return;
-        let size = isize * ratio,
-            g = Math.max(20, size);
+        if (!global.GUIStatus.renderChatMessages) {
+            return;
+        }
+        if (!(instance.id === gui.playerid) && instance.alpha < 0.25) {
+            return;
+        }
+        const size = isize * ratio;
+        const g = Math.max(20, size);
 
-        if (!y) y = instance.id === gui.playerid
-            ? global.player.screeny - 1 * global.showChatGlide * g
-            : ratio * instance.render.y - py;
+        if (!y) {
+            y = instance.id === gui.playerid
+                ? global.player.screeny - global.showChatGlide * g
+                : ratio * instance.render.y - py;
+        }
         //put chat msg above name
         let fade = instance.render.status.getFade();
         fade *= fade;
@@ -3283,21 +3622,25 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
         x += global.screenWidth / 2;
         y += global.screenHeight / 2;
-        if (instance.id !== gui.playerid && instance.nameplate) y -= 8 * ratio;
-        let messages = global.chats[instance.id];
-        if (!messages) return;
+        if (instance.id !== gui.playerid && instance.nameplate) {
+            y -= 8 * ratio;
+        }
+        const messages = global.chats[instance.id];
+        if (!messages) {
+            return;
+        }
 
         const messageSpacing = 25 * 0.04 * g;
 
         // Draw all the messages
         for (let i = 0; i < messages.length; i++) {
-            let chatIndex = messages.length - 1 - i;
-            let chat = messages[chatIndex],
-                text = censorChat(chat.text, optValue("optNames", "inappropriate")),
-                msgLengthHalf = measureText(text, 0.5 * g) / 2,
-                barScale = global.GUIStatus.renderPlayerScores ? 2.66 : 2.26,
-                textScale = global.GUIStatus.renderPlayerScores ? 2.45 : 2.05,
-                valpha = chat.alpha.get();
+            const chatIndex = messages.length - 1 - i;
+            const chat = messages[chatIndex];
+            const text = censorChat(chat.text, optValue("optNames", "inappropriate"));
+            const msgLengthHalf = measureText(text, 0.5 * g) / 2;
+            const barScale = global.GUIStatus.renderPlayerScores ? 2.66 : 2.26;
+            const textScale = global.GUIStatus.renderPlayerScores ? 2.45 : 2.05;
+            const valpha = chat.alpha.get();
 
             if (chat.erased && valpha === 0) {
                 util.remove(global.chats[instance.id], chatIndex); // Remove the chat object
@@ -3305,15 +3648,17 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
             if (chat.targetY === undefined) {
                 chat.targetY = i * messageSpacing;
-                chat.currentY = i === 0 ? 0 : (i-1) * messageSpacing;
+                chat.currentY = i === 0 ? 0 : (i - 1) * messageSpacing;
             }
             chat.targetY = i * messageSpacing;
             const animationSpeed = 10;
             chat.currentY += (chat.targetY - chat.currentY) * animationSpeed / global.metrics.rendertime;
-            let slideOffset = chat.currentY;
+            const slideOffset = chat.currentY;
 
             // Skip rendering if completely faded out
-            if (valpha <= 0) continue;
+            if (valpha <= 0) {
+                continue;
+            }
 
             ctx[1].globalAlpha = 0.5 * valpha * alpha * alpha * fade;
             drawBar(x - msgLengthHalf, x + msgLengthHalf, y - g * (instance.id === gui.playerid ? 2.26 : barScale) - slideOffset, 0.75 * g, gameDraw.getColorDark(gameDraw.getColor(instance.color.split(" ")[0])), ctx[1]);
@@ -3331,45 +3676,51 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             fade *= fade;
             ctx[1].globalAlpha = fade;
 
-            let size = isize * ratio,
-                indexes = instance.index.split("-"),
-                m = global.mockups[parseInt(indexes[0])];
-            if (!m) m = global.missingno[0];
-            let realSize = (size / m.size) * m.realSize;
+            const size = isize * ratio;
+            const indexes = instance.index.split("-");
+            let m = global.mockups[parseInt(indexes[0])];
+            if (!m) {
+                m = global.missingno[0];
+            }
+            const realSize = (size / m.size) * m.realSize;
 
             if (instance.drawsHealth) {
-                let health = instance.render.health.get(),
-                    shield = instance.render.shield.get();
+                const health = instance.render.health.get();
+                const shield = instance.render.shield.get();
 
                 x += global.screenWidth / 2;
                 y += global.screenHeight / 2;
 
                 if ((health < 0.99 || shield < 0.99) && global.GUIStatus.renderhealth) {
-                    let col = config.graphical.coloredHealthbars ? gameDraw.mixColors(gameDraw.modifyColor(instance.color), color.guiwhite, 0.5) : color.lgreen;
-                    let yy = y + realSize + 14.3 * ratio;
-                    let barWidth = 1 * ratio;
-                    let barChunk = (config.graphical.barChunk || 0) * ratio;
-                    let seperated = config.graphical.separatedHealthbars;
+                    const col = config.graphical.coloredHealthbars ? gameDraw.mixColors(gameDraw.modifyColor(instance.color), color.guiwhite, 0.5) : color.lgreen;
+                    const yy = y + realSize + 14.3 * ratio;
+                    const barWidth = ratio;
+                    const barChunk = (config.graphical.barChunk || 0) * ratio;
+                    const seperated = config.graphical.separatedHealthbars;
 
                     ctx[1].globalAlpha = alpha * alpha * fade;
 
                     // Background bar
-                    drawBar(x - size, x + size, yy, seperated ? barWidth + barChunk * 1.6 : barWidth + barChunk, color.black, ctx[1])
+                    drawBar(x - size, x + size, yy, seperated ? barWidth + barChunk * 1.6 : barWidth + barChunk, color.black, ctx[1]);
 
                     // HP bar
-                    drawBar(x - size, x - size + 2 * size * health, seperated ? yy + barWidth * 1.45 : yy, barWidth + barChunk * 0.35, col, ctx[1])
+                    drawBar(x - size, x - size + 2 * size * health, seperated ? yy + barWidth * 1.45 : yy, barWidth + barChunk * 0.35, col, ctx[1]);
 
                     if (shield || seperated) {
-                        if (!seperated) ctx[1].globalAlpha *= 0.7;
+                        if (!seperated) {
+                            ctx[1].globalAlpha *= 0.7;
+                        }
                         ctx[1].globalAlpha *= 0.3 + 0.3 * shield;
-                        drawBar(x - size, x - size + 2 * size * shield, seperated ? yy - barWidth * 1.45 : yy, barWidth + barChunk * 0.35, config.graphical.coloredHealthbars ? gameDraw.mixColors(col, color.guiblack, 0.25) : color.teal, ctx[1])
+                        drawBar(x - size, x - size + 2 * size * shield, seperated ? yy - barWidth * 1.45 : yy, barWidth + barChunk * 0.35, config.graphical.coloredHealthbars ? gameDraw.mixColors(col, color.guiblack, 0.25) : color.teal, ctx[1]);
                     }
-                    if (gui.showhealthtext) drawText(Math.round(instance.healthN) + "/" + Math.round(instance.maxHealthN), x, yy + barWidth * 2 + barWidth * config.graphical.separatedHealthbars * 2 + 10, 12 * ratio, color.guiwhite, "center");
+                    if (gui.showhealthtext) {
+                        drawText(`${Math.round(instance.healthN)}/${Math.round(instance.maxHealthN)}`, x, yy + barWidth * 2 + barWidth * config.graphical.separatedHealthbars * 2 + 10, 12 * ratio, color.guiwhite, "center");
+                    }
                     if (config.game.healthPercentages && global.GUIStatus.renderhealth) {
                         const percent = Math.max(0, Math.min(100, Math.round(health * 100)));
-                        const label = percent + "%";
+                        const label = `${percent}%`;
                         ctx[1].globalAlpha = alpha * alpha * fade;
-                        ctx[1].font = "bold " + 7 * ratio + "px Ubuntu";
+                        ctx[1].font = `bold ${7 * ratio}px Ubuntu`;
                         ctx[1].textAlign = "center";
                         ctx[1].textBaseline = "middle";
                         ctx[1].lineWidth = 2 * ratio;
@@ -3390,7 +3741,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             fade *= fade;
             ctx[2].globalAlpha = fade;
 
-            let size = isize * ratio;
+            const size = isize * ratio;
             x += global.screenWidth / 2;
             y += global.screenHeight / 2;
 
@@ -3398,9 +3749,13 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 var name = instance.name.substring(7, instance.name.length + 1);
                 var namecolor = instance.name.substring(0, 7);
                 ctx[1].globalAlpha = alpha * alpha * fade;
-                let g = Math.max(20, size);
-                if (global.GUIStatus.renderPlayerNames) drawText(name, x, y - g * (global.GUIStatus.renderPlayerScores ? 1.9 : 1.45), 0.55 * g, namecolor == "#FFFFFF" ? color.guiwhite : namecolor, "center", false, 1, true, ctx[1]);
-                if (global.GUIStatus.renderPlayerScores || typeof instance.score === "string") drawText(typeof instance.score === "string" ? instance.score : util.handleLargeNumber(instance.score, 1), x, y - 1.45 * g, 0.3 * g, namecolor == "#FFFFFF" ? color.guiwhite : namecolor, "center", false, 1, true, ctx[1]);
+                const g = Math.max(20, size);
+                if (global.GUIStatus.renderPlayerNames) {
+                    drawText(name, x, y - g * (global.GUIStatus.renderPlayerScores ? 1.9 : 1.45), 0.55 * g, namecolor == "#FFFFFF" ? color.guiwhite : namecolor, "center", false, 1, true, ctx[1]);
+                }
+                if (global.GUIStatus.renderPlayerScores || typeof instance.score === "string") {
+                    drawText(typeof instance.score === "string" ? instance.score : util.handleLargeNumber(instance.score, 1), x, y - 1.45 * g, 0.3 * g, namecolor == "#FFFFFF" ? color.guiwhite : namecolor, "center", false, 1, true, ctx[1]);
+                }
                 ctx[1].globalAlpha = 1;
             }
         }
@@ -3408,45 +3763,53 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     function drawSkillBars(spacing, alcoveSize) {
         // Draw skill bars
-        if (global.mobile) return drawMobileSkillUpgrades(spacing, alcoveSize);
-        if (config.graphical.oldUIStyle) return drawOldSkillBars(spacing, alcoveSize);
-        statMenu.set(0 + (global.died || global.statHover || (global.canSkill && !gui.skills.every(skill => skill.cap === skill.amount))));
+        if (global.mobile) {
+            drawMobileSkillUpgrades(spacing, alcoveSize);
+            return;
+        }
+        if (config.graphical.oldUIStyle) {
+            drawOldSkillBars(spacing, alcoveSize);
+            return;
+        }
+        statMenu.set(0 + (global.died || global.statHover || (global.canSkill && !gui.skills.every((skill) => skill.cap === skill.amount))));
         const hovered = global.clickables.stat.check(global.mouse);
         global.skillClickLevel = 0;
         global.clickables.stat.hide();
 
-        let vspacing = 5;
-        let height = 14;
-        let gap = 44.5;
+        const vspacing = 5;
+        const height = 14;
+        const gap = 44.5;
         let len = alcoveSize - 10; // * global.screenWidth; // The 30 is for the value modifiers
-        let save = len;
-        let x = spacing + 3 + (statMenu.get() - 1) * (height + 50 + len * ska(gui.skills.reduce((largest, skill) => Math.max(largest, skill.cap), 0)));
+        const save = len;
+        const x = spacing + 3 + (statMenu.get() - 1) * (height + 50 + len * ska(gui.skills.reduce((largest, skill) => Math.max(largest, skill.cap), 0)));
         let y = global.screenHeight - spacing - 5.5 - height;
         let ticker = 11;
         let namedata;
         try {
             namedata = gui.getStatNames(global.mockups[parseInt(gui.type.split("-")[0])].statnames);
-        } catch (e) {
+        } catch (_) {
             namedata = gui.getStatNames(global.missingno[0].statnames);
         }
-        let clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
 
         for (let i = 0; i < gui.skills.length; i++) {
             ticker--;
             // Information about the bar
-            let skill = gui.skills[i],
-                name = namedata[ticker - 1],
-                level = skill.amount,
-                col = color[skill.color],
-                cap = skill.softcap,
-                maxLevel = skill.cap;
+            const skill = gui.skills[i];
+            const name = namedata[ticker - 1];
+            const level = skill.amount;
+            const col = color[skill.color];
+            const cap = skill.softcap;
+            const maxLevel = skill.cap;
 
-            if (!cap) continue;
+            if (!cap) {
+                continue;
+            }
 
             len = save;
-            let max = 0,
-                extension = cap > max,
-                blocking = cap < maxLevel;
+            let max = 0;
+            const extension = cap > max;
+            const blocking = cap < maxLevel;
             if (extension) {
                 max = cap;
             }
@@ -3455,7 +3818,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             const preview = hovered === ticker - 1 && global.canSkill && !global.upgradingClass && gui.points && level < cap
                 ? Math.max(level + 1, Math.min(skaLevel(hoverX), cap, level + gui.points))
                 : 0;
-            if (preview > level) global.skillClickLevel = preview - level;
+            if (preview > level) {
+                global.skillClickLevel = preview - level;
+            }
 
             // Bar fills
             drawBar(x + height / 2, x - height / 2 + len * ska(cap) - 14, y + height / 2, height - 2.8 + config.graphical.barChunk, color.black);
@@ -3486,7 +3851,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             // Skill name
             len = save * ska(max);
-            let textcolor = level == maxLevel ? col : !gui.points || (cap !== maxLevel && level == cap) ? color.grey : color.guiwhite;
+            const textcolor = level == maxLevel ? col : !gui.points || (cap !== maxLevel && level == cap) ? color.grey : color.guiwhite;
             drawText(name, Math.round(x + len / 2) - 5.5, y + height / 2, height - 4.1, textcolor, "center", true);
 
             // Skill key
@@ -3498,7 +3863,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             // Skill value
             if (preview || level) {
-                drawText("+" + (preview || level), Math.round(x + len) - 9, y + height / 2, height - 4, preview ? color.guiwhite : col, "left", true);
+                drawText(`+${preview || level}`, Math.round(x + len) - 9, y + height / 2, height - 4, preview ? color.guiwhite : col, "left", true);
             }
 
             // Move on
@@ -3508,45 +3873,47 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         global.clickables.hover.place(0, 0, y * clickableRatio, 0.8 * len * clickableRatio, (global.screenHeight - y) * clickableRatio);
         if (gui.points !== 0) {
             // Draw skillpoints to spend
-            drawText("x" + gui.points, Math.round(x + len - 2) - 13, Math.round(y + height - 4) + 2, 18.5, color.guiwhite, "right");
+            drawText(`x${gui.points}`, Math.round(x + len - 2) - 13, Math.round(y + height - 4) + 2, 18.5, color.guiwhite, "right");
         }
     }
 
     function drawOldSkillBars(spacing, alcoveSize) { // This is an older version of aps++ (will be only activated if old ui style is enabled)
         // Draw old skill bars
-        statMenu.set(0 + (global.died || global.statHover || (global.canSkill && !gui.skills.every(skill => skill.cap === skill.amount))));
+        statMenu.set(0 + (global.died || global.statHover || (global.canSkill && !gui.skills.every((skill) => skill.cap === skill.amount))));
         const hovered = global.clickables.stat.check(global.mouse);
         global.skillClickLevel = 0;
         global.clickables.stat.hide();
-        let vspacing = 4;
-        let height = 15;
-        let gap = 35;
+        const vspacing = 4;
+        const height = 15;
+        const gap = 35;
         let len = alcoveSize; // * global.screenWidth; // The 30 is for the value modifiers
-        let save = len;
-        let x = spacing + (statMenu.get() - 1) * (height + 50 + len * ska(gui.skills.reduce((largest, skill) => Math.max(largest, skill.cap), 0)));
+        const save = len;
+        const x = spacing + (statMenu.get() - 1) * (height + 50 + len * ska(gui.skills.reduce((largest, skill) => Math.max(largest, skill.cap), 0)));
         let y = global.screenHeight - spacing - height;
         let ticker = 11;
         let namedata;
         try {
             namedata = gui.getStatNames(global.mockups[parseInt(gui.type.split("-")[0])].statnames);
-        } catch (e) {
+        } catch (_) {
             namedata = gui.getStatNames(global.missingno[0].statnames);
         }
-        let clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
         for (let i = 0; i < gui.skills.length; i++) {
             ticker--;
             // Information about the bar
-            let skill = gui.skills[i],
-                name = namedata[ticker - 1],
-                level = skill.amount,
-                col = color[skill.color],
-                cap = skill.softcap,
-                maxLevel = skill.cap;
-            if (!cap) continue;
+            const skill = gui.skills[i];
+            const name = namedata[ticker - 1];
+            const level = skill.amount;
+            const col = color[skill.color];
+            const cap = skill.softcap;
+            const maxLevel = skill.cap;
+            if (!cap) {
+                continue;
+            }
             len = save;
-            let max = 0,
-                extension = cap > max,
-                blocking = cap < maxLevel;
+            let max = 0;
+            const extension = cap > max;
+            const blocking = cap < maxLevel;
             if (extension) {
                 max = cap;
             }
@@ -3554,7 +3921,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             const preview = hovered === ticker - 1 && global.canSkill && !global.upgradingClass && gui.points && level < cap
                 ? Math.max(level + 1, Math.min(skaLevel(hoverX), cap, level + gui.points))
                 : 0;
-            if (preview > level) global.skillClickLevel = preview - level;
+            if (preview > level) {
+                global.skillClickLevel = preview - level;
+            }
 
             // Bar fills
             drawBar(x + height / 2, x - height / 2 + len * ska(cap), y + height / 2, height - 3 + config.graphical.barChunk, color.black);
@@ -3584,7 +3953,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             // Skill name
             len = save * ska(max);
-            let textcolor = level == maxLevel ? col : !gui.points || (cap !== maxLevel && level == cap) ? color.grey : color.guiwhite;
+            const textcolor = level == maxLevel ? col : !gui.points || (cap !== maxLevel && level == cap) ? color.grey : color.guiwhite;
             drawText(name, Math.round(x + len / 2) + 0.5, y + height / 2, height - 5, textcolor, "center", true);
 
             // Skill key
@@ -3595,7 +3964,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
             // Skill value
             if (preview || level) {
-                drawText(textcolor === col ? "MAX" : "+" + (preview || level), Math.round(x + len + 4) + 0.5, y + height / 2, height - 5, preview ? color.guiwhite : col, "left", true);
+                drawText(textcolor === col ? "MAX" : `+${preview || level}`, Math.round(x + len + 4) + 0.5, y + height / 2, height - 5, preview ? color.guiwhite : col, "left", true);
             }
             // Move on
             y -= height + vspacing;
@@ -3603,19 +3972,21 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         global.clickables.hover.place(0, 0, y * clickableRatio, 0.8 * len * clickableRatio, (global.screenHeight - y) * clickableRatio);
         if (gui.points !== 0) {
             // Draw skillpoints to spend
-            drawText("x" + gui.points, Math.round(x + len - 2) + 0.5, Math.round(y + height - 4) + 0.5, 20, color.guiwhite, "right");
+            drawText(`x${gui.points}`, Math.round(x + len - 2) + 0.5, Math.round(y + height - 4) + 0.5, 20, color.guiwhite, "right");
         }
     }
 
     function drawSelfInfo(max) {
-        if (global.died) return;
+        if (global.died) {
+            return;
+        }
         //rendering information
-        let width = 440,
-            scorewidth = 70,
-            scorelength = 0,
-            height = 25.5,
-            x = (global.screenWidth - width) / 2,
-            y = global.screenHeight - 22 - height;
+        let width = 440;
+        let scorewidth = 70;
+        let scorelength = 0;
+        let height = 25.5;
+        let x = (global.screenWidth - width) / 2;
+        let y = global.screenHeight - 22 - height;
         if (config.graphical.oldUIStyle) {
             y += 2.5;
             width -= 90;
@@ -3629,7 +4000,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         drawBar(x, x + width, y + height / 2, height - 3, color.grey);
         drawBar(x, x + width * gui.__s.getProgress(), y + height / 2, height - 3.5, color.gold);
         const censorClass = config.game.dmcaMode && typeof gui.type === "string" && (global.mockups[parseInt(gui.type)]?.censor & 1);
-        drawText("Level " + gui.__s.getLevel() + " " + (censorClass ? censorText(gui.class) : gui.class), x + width / 2, config.graphical.oldUIStyle ? y + height / 2 + 8 : y + height / 2 + 9, config.graphical.oldUIStyle ? 20.5 : 21, color.guiwhite, "center", false, 6);
+        drawText(`Level ${gui.__s.getLevel()} ${censorClass ? censorText(gui.class) : gui.class}`, x + width / 2, config.graphical.oldUIStyle ? y + height / 2 + 8 : y + height / 2 + 9, config.graphical.oldUIStyle ? 20.5 : 21, color.guiwhite, "center", false, 6);
         height = 17;
         y -= height + 5;
         if (config.graphical.oldUIStyle) {
@@ -3645,9 +4016,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
             drawBar(x + scorewidth - scorelength, x + width - scorewidth - scorelength, y + height / 2, height - extraHeight + config.graphical.barChunk, color.black);
             drawBar(x + scorewidth - scorelength, x + width - scorewidth - scorelength, y + height / 2, height - extraHeight, color.grey);
-            drawBar(x + scorewidth - scorelength, x - scorelength + width * ((scorewidth / width) + ((width - scorewidth * 2) / width) * (1 ? Math.min(1, gui.__s.getKills()[0] / 1) : 1)), y + height / 2, height - extraHeight - 0.5, (gui.__s.getScore() / gui.__s.getKills()[0] <= 40000) ? color.teal : color.purple);
+            drawBar(x + scorewidth - scorelength, x - scorelength + width * ((scorewidth / width) + ((width - scorewidth * 2) / width) * Math.min(1, gui.__s.getKills()[0] / 1)), y + height / 2, height - extraHeight - 0.5, (gui.__s.getScore() / gui.__s.getKills()[0] <= 40000) ? color.teal : color.purple);
             extraHeight = config.graphical.oldUIStyle ? 5 : 6;
-            drawText("Kills: " + util.formatKills(...gui.__s.getKills()), x + width / 2 - scorelength, y + height / 2 + extraHeight, config.graphical.oldUIStyle ? 12 : 13, color.guiwhite, "center");
+            drawText(`Kills: ${util.formatKills(...gui.__s.getKills())}`, x + width / 2 - scorelength, y + height / 2 + extraHeight, config.graphical.oldUIStyle ? 12 : 13, color.guiwhite, "center");
             extraHeight = config.graphical.oldUIStyle ? 5 : 3;
             scorelength = 72.5;
             scorewidth = 120;
@@ -3660,36 +4031,51 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         drawBar(x + scorewidth - scorelength, x + width - scorewidth - scorelength, y + height / 2, height - extraHeight, color.grey);
         drawBar(x + scorewidth - scorelength, x - scorelength + width * ((scorewidth / width) + ((width - scorewidth * 2) / width) * (max ? Math.min(1, gui.__s.getScore() / max) : 1)), y + height / 2, height - extraHeight - 0.5, color.green);
         extraHeight = config.graphical.oldUIStyle ? 6 : 6;
-        drawText("Score: " + util.formatLargeNumber(Math.round(gui.__s.getScore())), x + width / 2 - scorelength, y + height / 2 + extraHeight, config.graphical.oldUIStyle ? 12.5 : 13, color.guiwhite, "center");
+        drawText(`Score: ${util.formatLargeNumber(Math.round(gui.__s.getScore()))}`, x + width / 2 - scorelength, y + height / 2 + extraHeight, config.graphical.oldUIStyle ? 12.5 : 13, color.guiwhite, "center");
         ctx[2].lineWidth = 4;
         var name = global.player.name.substring(7, global.player.name.length + 1);
         drawText(name, Math.round(x + width / 2) + 1.5, Math.round(y - 10 - 4) - 1, 31, global.nameColor == "#FFFFFF" ? color.guiwhite : global.nameColor, "center");
     }
 
     function handleSpeedMonitor() {
-        if ((100 * gui.fps) < 100) global.serverStats.lag_color = color.orange; else global.serverStats.lag_color = color.guiwhite;
-        if (global.metrics.rendertime < 10) global.metrics.rendertime_color = color.orange; else global.metrics.rendertime_color = color.guiwhite;
+        if ((100 * gui.fps) < 100) {
+            global.serverStats.lag_color = color.orange;
+        } else {
+            global.serverStats.lag_color = color.guiwhite;
+        }
+        if (global.metrics.rendertime < 10) {
+            global.metrics.rendertime_color = color.orange;
+        } else {
+            global.metrics.rendertime_color = color.guiwhite;
+        }
         if (global.serverStats.mspt > 28.0) {
             global.serverStats.mspt_color = color.red;
         } else if (global.serverStats.mspt > 20.0) {
             global.serverStats.mspt_color = color.orange;
-        } else global.serverStats.mspt_color = color.guiwhite;
+        } else {
+            global.serverStats.mspt_color = color.guiwhite;
+        }
     }
-    const xc = { cc: 0, dc: 0 };
     function drawKeyboardDisplay(spacing, alcoveSize) {
-        if (!config.game.keyboardDisplay || global.mobile) return;
-        let cmd = global.socket && global.socket.cmd;
-        if (!cmd || !cmd.getInputs) return;
-        let inputs = cmd.getInputs();
+        if (!config.game.keyboardDisplay || global.mobile) {
+            return;
+        }
+        const cmd = global.socket && global.socket.cmd;
+        if (!cmd || !cmd.getInputs) {
+            return;
+        }
+        const inputs = cmd.getInputs();
 
-        let keySize = 37;
-        let gap = 7;
-        let width = keySize * 3 + gap * 2;
+        const keySize = 37;
+        const gap = 7;
+        const width = keySize * 3 + gap * 2;
         let x = global.screenWidth - spacing - alcoveSize - width - 28;
-        let y = global.screenHeight - spacing - width - 5;
-        if (x < 5) x = 5;
+        const y = global.screenHeight - spacing - width - 5;
+        if (x < 5) {
+            x = 5;
+        }
 
-        let keys = [
+        const keys = [
             [1, 0, "↑", inputs.up],
             [0, 1, "←", inputs.left],
             [1, 1, "↓", inputs.down],
@@ -3700,12 +4086,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         ];
 
         for (let i = 0; i < keys.length; i++) {
-            let col = keys[i][0],
-                row = keys[i][1],
-                label = keys[i][2],
-                active = keys[i][3],
-                kx = x + col * (keySize + gap),
-                ky = y + row * (keySize + gap);
+            const col = keys[i][0];
+            const row = keys[i][1];
+            const label = keys[i][2];
+            const active = keys[i][3];
+            const kx = x + col * (keySize + gap);
+            const ky = y + row * (keySize + gap);
 
             ctx[2].globalAlpha = active ? 0.85 : 0.55;
             ctx[2].fillStyle = active ? color.green : color.grey;
@@ -3732,7 +4118,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             height = (800 * global.gameHeight) / weight;
             dotSize *= 2;
         }
-        let upgradeColumns = Math.ceil(gui.upgrades.length / 9);
+        const upgradeColumns = Math.ceil(gui.upgrades.length / 9);
         let x = global.mobile ? spacing : global.screenWidth - spacing - len - 5;
         let y = global.mobile ? spacing : global.screenHeight - height - spacing - 5;
         if (config.graphical.oldUIStyle) {
@@ -3750,8 +4136,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
 
             // Calculate minimap center if needed
-            let centerX = x + len / 2;
-            let centerY = y + height / 2;
+            const centerX = x + len / 2;
+            const centerY = y + height / 2;
 
             ctx[2].globalAlpha = 0.4;
             ctx[2].save();
@@ -3762,37 +4148,39 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].clip();
 
             if (global.roomSetup.length) {
-                let W = global.roomSetup[0].length,
-                    H = global.roomSetup.length,
-                    i = 0;
+                const W = global.roomSetup[0].length;
+                const H = global.roomSetup.length;
+                let i = 0;
 
                 // Use the rendered camera, not the unsmoothed position.
-                let playerWorldX = global.player.camX;
-                let playerWorldY = global.player.camY;
+                const playerWorldX = global.player.camX;
+                const playerWorldY = global.player.camY;
 
                 for (let ycell = 0; ycell < H; ycell++) {
                     let j = 0;
                     for (let xcell = 0; xcell < W; xcell++) {
-                        let cell = global.roomSetup[ycell][xcell];
+                        const cell = global.roomSetup[ycell][xcell];
                         // Calculate cell world position
-                        let cellWorldX = (xcell / W - 0.5) * global.gameWidth;
-                        let cellWorldY = (ycell / H - 0.5) * global.gameHeight;
+                        const cellWorldX = (xcell / W - 0.5) * global.gameWidth;
+                        const cellWorldY = (ycell / H - 0.5) * global.gameHeight;
 
                         // Calculate relative position to player
-                        let relX = cellWorldX - playerWorldX;
-                        let relY = cellWorldY - playerWorldY;
+                        const relX = cellWorldX - playerWorldX;
+                        const relY = cellWorldY - playerWorldY;
 
                         // Convert to minimap coordinates
-                        let minimapX = config.game.centeredMinimap ? centerX + (relX / global.gameWidth) * len : x + (j * len) / W;
-                        let minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (i * height) / H;
-                        let cellWidth = len / W;
-                        let cellHeight = height / H;
+                        const minimapX = config.game.centeredMinimap ? centerX + (relX / global.gameWidth) * len : x + (j * len) / W;
+                        const minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (i * height) / H;
+                        const cellWidth = len / W;
+                        const cellHeight = height / H;
                         if (!cell) {
                             ctx[2].fillStyle = gameDraw.getColor("border", true);
                             drawGuiRect(minimapX, minimapY, cellWidth, cellHeight);
                         } else {
-                            let color = cell.color;
-                            if (color == "none") cell.color = "pureBlack";
+                            const color = cell.color;
+                            if (color == "none") {
+                                cell.color = "pureBlack";
+                            }
                             if (cell.renderImage) {
                                 ctx[2].globalAlpha = 1;
                                 ctx[2].drawImage(cell.renderImage, minimapX, minimapY, cellWidth, cellHeight);
@@ -3802,35 +4190,34 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                             if (gameDraw.getColor(color) !== gameDraw.color.white) {
                                 drawGuiRect(minimapX, minimapY, cellWidth, cellHeight);
                             }
-                        };
+                        }
                         j++;
                     }
                     i++;
                 }
             }
             ctx[2].globalAlpha = 1;
-            for (let entity of minimap.get()) {
+            for (const entity of minimap.get()) {
                 ctx[2].fillStyle = gameDraw.mixColors(gameDraw.modifyColor(entity.color), color.black, 0.3);
                 ctx[2].globalAlpha = entity.alpha;
 
                 // Calculate entity position relative to player
-                let relX = entity.x - global.player.camX;
-                let relY = entity.y - global.player.camY;
+                const relX = entity.x - global.player.camX;
+                const relY = entity.y - global.player.camY;
 
                 // Convert to minimap coordinates
-                let minimapX = config.game.centeredMinimap ? centerX + (relX / global.gameWidth) * len : x + (entity.x / global.gameWidth + 0.5) * len;
-                let minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (entity.y / global.gameHeight + 0.5) * height;
+                const minimapX = config.game.centeredMinimap ? centerX + (relX / global.gameWidth) * len : x + (entity.x / global.gameWidth + 0.5) * len;
+                const minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (entity.y / global.gameHeight + 0.5) * height;
 
                 switch (entity.type) {
                     case 2:
                         // Draw wall entities
-                        let trueSize = (entity.size + 2) / 1.1283791671;
-                        let sizeOnMap = (trueSize / global.gameWidth) * len;
+                        const sizeOnMap = len * (entity.size + 2) / 1.1283791671 / global.gameWidth;
                         drawGuiRect(minimapX - sizeOnMap, minimapY - sizeOnMap, sizeOnMap * 2, sizeOnMap * 2);
                         break;
                     case 1:
                         // Draw rock/other entities
-                        let entitySize = (entity.size / global.gameWidth) * len;
+                        const entitySize = len * entity.size / global.gameWidth;
                         drawGuiCircle(minimapX, minimapY, entitySize);
                         break;
                     case 0:
@@ -3856,7 +4243,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].lineWidth = overview ? 6 : 3;
             global.advanced.roundArena == true ? drawGuiCircle(x + len / 2, y + height / 2, len / 2, true) : drawGuiRect(x, y, len, height, true); // Border
         }
-        if (overview) return;
+        if (overview) {
+            return;
+        }
         if (global.mobile || !global.GUIStatus.renderMinimap) {
             x = global.screenWidth - spacing - len;
             y = global.screenHeight - spacing;
@@ -3872,61 +4261,73 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         // Draw dymanic text colorings for FPS/player entries
         handleSpeedMonitor();
 
-        if (!global.metrics.latency.length) global.metrics.latency.push(0);
-        let ping = global.metrics.latency.reduce((b, a) => b + a, 1) / global.metrics.latency.length - 1;
-        let xloc = global.player.renderx / 30;
-        let yloc = global.player.rendery / 30;
-        let watermarkText = "Open Source Arras";
-        let versionLength = (measureText(global.version ?? "v?", 32)) / 2;
-        let length = Math.max(measureText(watermarkText, 32)) / 16;
-        let watermarkTextPos1 = Math.round(x + len / 2) + 0.5;
-        let watermarkColor = gameDraw.getColor({gradient: true, asset: [{color: `${color.blue}`}, {color: `${color.green}`}]}, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
+        if (!global.metrics.latency.length) {
+            global.metrics.latency.push(0);
+        }
+        const ping = global.metrics.latency.reduce((b, a) => b + a, 1) / global.metrics.latency.length - 1;
+        const xloc = global.player.renderx / 30;
+        const yloc = global.player.rendery / 30;
+        const watermarkText = "Open Source Arras";
+        const versionLength = (measureText(global.version ?? "v?", 32)) / 2;
+        const length = Math.max(measureText(watermarkText, 32)) / 16;
+        const watermarkTextPos1 = Math.round(x + len / 2) + 0.5;
+        const watermarkColor = gameDraw.getColor({ gradient: true, asset: [{ color: `${color.blue}` }, { color: `${color.green}` }] }, ctx[2], watermarkTextPos1 - length, length * 0.085, watermarkTextPos1 + length, 0);
         if (global.showDebug) {
-            let getRenderingInfo = (data, isTurret) => {
+            const getRenderingInfo = (data, isTurret) => {
                 isTurret ? global.renderingInfo.turretEntities += data.length : global.renderingInfo.entities += data.length;
-                for (let instance of data) {
-                    if (instance.name && instance.id !== gui.playerid) global.renderingInfo.entitiesWithName++;
-                    if (instance.turrets.length) getRenderingInfo(instance.turrets, true);
-                };
+                for (const instance of data) {
+                    if (instance.name && instance.id !== gui.playerid) {
+                        global.renderingInfo.entitiesWithName++;
+                    }
+                    if (instance.turrets.length) {
+                        getRenderingInfo(instance.turrets, true);
+                    }
+                }
             };
             getRenderingInfo(global.entities, false);
-            if (!global.tankSpeedHistory) global.tankSpeedHistory = [];
+            if (!global.tankSpeedHistory) {
+                global.tankSpeedHistory = [];
+            }
             const HISTORY_LENGTH = 5;
             let rawSpeed = Math.sqrt(global.player.vx * global.player.vx + global.player.vy * global.player.vy) * config.roomSpeed;
             rawSpeed = rawSpeed * 0.765;
             global.tankSpeedHistory.push(rawSpeed);
-            if (global.tankSpeedHistory.length > HISTORY_LENGTH) global.tankSpeedHistory.shift();
-            let tankSpeed = global.tankSpeedHistory.reduce((sum, val) => sum + val, 0) / global.tankSpeedHistory.length;
-            let fmtData = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + " GB" : n >= 1048576 ? (n / 1048576).toFixed(2) + " MB" : n >= 1024 ? (n / 1024).toFixed(1) + " KB" : n + " B";
-            let lastPacketMs = global.metrics.lastPacketTime ? Math.max(0, Date.now() - global.metrics.lastPacketTime) : 0;
+            if (global.tankSpeedHistory.length > HISTORY_LENGTH) {
+                global.tankSpeedHistory.shift();
+            }
+            const tankSpeed = global.tankSpeedHistory.reduce((sum, val) => sum + val, 0) / global.tankSpeedHistory.length;
+            const fmtData = (n) => n >= 1073741824 ? `${(n / 1073741824).toFixed(2)} GB` : n >= 1048576 ? `${(n / 1048576).toFixed(2)} MB` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`;
+            const lastPacketMs = global.metrics.lastPacketTime ? Math.max(0, Date.now() - global.metrics.lastPacketTime) : 0;
             drawText(watermarkText, x + len, y - 11 - 13 * 14.25 - 2, 16.5, watermarkColor, "right");
-            drawText(`§${global.serverStats.lag_color}§ ${(100 * gui.fps).toFixed(2)}% §reset§/ ` + global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 11 - 12 * 14, 10, color.guiwhite, "right");
+            drawText(`§${global.serverStats.lag_color}§ ${(100 * gui.fps).toFixed(2)}% §reset§/ ${global.serverStats.players} player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 11 - 12 * 14, 10, color.guiwhite, "right");
             drawText(`Coordinates: (${xloc.toFixed(2)}, ${yloc.toFixed(2)})`, x + len, y - 11 - 11 * 14, 10, color.guiwhite, "right");
-            drawText("Speed: " + tankSpeed.toFixed(2) + " gu/s", x + len, y - 11 - 10 * 14, 10, color.guiwhite, "right");
-            drawText("Memory: " + global.metrics.rendergap.toFixed(1) + " MiB", x + len, y - 11 - 9 * 14, 10, color.guiwhite, "right");
+            drawText(`Speed: ${tankSpeed.toFixed(2)} gu/s`, x + len, y - 11 - 10 * 14, 10, color.guiwhite, "right");
+            drawText(`Memory: ${global.metrics.rendergap.toFixed(1)} MiB`, x + len, y - 11 - 9 * 14, 10, color.guiwhite, "right");
             drawText(`Rendering: e ${global.renderingInfo.entities} t: ${global.renderingInfo.turretEntities} n: ${global.renderingInfo.entitiesWithName}`, x + len, y - 11 - 8 * 14, 10, color.guiwhite, "right");
             drawText(`WS sent: ${fmtData(global.bandwidth.totalHa)}`, x + len, y - 11 - 7 * 14, 10, color.guiwhite, "right");
             drawText(`WS received: ${fmtData(global.bandwidth.totalFa)}`, x + len, y - 11 - 6 * 14, 10, color.guiwhite, "right");
-            drawText("Update Rate: " + global.metrics.updatetime + "Hz", x + len, y - 11 - 5 * 14, 10, color.guiwhite, "right");
-            drawText("Prediction: " + Math.round(GRAPHDATA) + "ms", x + len, y - 11 - 4 * 14, 10, color.guiwhite, "right");
-            drawText("Last packet: " + lastPacketMs + "ms ago", x + len, y - 11 - 3 * 14, 10, color.guiwhite, "right");
-            drawText("Build ID: " + global.version ?? "v?", x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
+            drawText(`Update Rate: ${global.metrics.updatetime}Hz`, x + len, y - 11 - 5 * 14, 10, color.guiwhite, "right");
+            drawText(`Prediction: ${Math.round(GRAPHDATA)}ms`, x + len, y - 11 - 4 * 14, 10, color.guiwhite, "right");
+            drawText(`Last packet: ${lastPacketMs}ms ago`, x + len, y - 11 - 3 * 14, 10, color.guiwhite, "right");
+            drawText(`Build ID: ${global.version ?? "v?"}`, x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
             drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt : ${global.metrics.mspt.toFixed(1)} gmspt`, x + len, y - 11 - 1 * 14, 10, color.guiwhite, "right");
-            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 11, 10, color.guiwhite, "right");
+            drawText(`${ping.toFixed(1)} ms  ${global.serverStats.serverGamemodeName} ${global.locationHash}`, x + len, y - 11, 10, color.guiwhite, "right");
         } else if (!global.GUIStatus.minimapReducedInfo) {
             drawText(watermarkText, x + len, y - 11 - 3 * 14.5 - 2, 16.5, watermarkColor, "right");
-            drawText(global.serverStats.players + ` player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
+            drawText(`${global.serverStats.players} player${global.serverStats.players == 1 ? "" : "s"}`, x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
             drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt`, x + len, y - 11 - 1 * 14, 10, color.guiwhite, "right");
-            drawText(ping.toFixed(1) + " ms  " + global.serverStats.serverGamemodeName + " " + global.locationHash, x + len, y - 11, 10, color.guiwhite, "right");
-        } else drawText(watermarkText, x + len, y + 17 - 2 * 14.5 - 2, 16.5, watermarkColor, "right");
+            drawText(`${ping.toFixed(1)} ms  ${global.serverStats.serverGamemodeName} ${global.locationHash}`, x + len, y - 11, 10, color.guiwhite, "right");
+        } else {
+            drawText(watermarkText, x + len, y + 17 - 2 * 14.5 - 2, 16.5, watermarkColor, "right");
+        }
     }
 
     function drawLeaderboard(spacing, alcoveSize, max) {
         // Draw leaderboard
-        let lb = leaderboard.get();
-        let vspacing = 4;
-        let len = alcoveSize; // * global.screenWidth;
-        let height = 14;
+        const lb = leaderboard.get();
+        const vspacing = 4;
+        const len = alcoveSize; // * global.screenWidth;
+        const height = 14;
         let x = global.screenWidth - spacing - 10;
         let y = spacing + height + 13;
         if (config.graphical.oldUIStyle) {
@@ -3934,11 +4335,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             y -= 5;
         }
         lbGlide.set(0 + lb.data.length > 0);
-        let glide = lbGlide.get();
+        const glide = lbGlide.get();
         x -= lb.data.length ? len * glide : len * glide;
 
         // Animation things
-        let mobileGlide = mobileUpgradeGlide.get();
+        const mobileGlide = mobileUpgradeGlide.get();
         if (global.mobile) {
             if (global.canUpgrade && 2 * 20 + gui.upgrades.length * (6.5 * 23 + 17) > 1.4 * x) {
                 y += (alcoveSize / 1.4) * mobileGlide;
@@ -3949,7 +4350,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         y += 7;
 
         for (let i = 0; i < lb.data.length; i++) {
-            let entry = lb.data[i];
+            const entry = lb.data[i];
             let lbEntry = leaderboardEntries[entry.id];
             if (!lbEntry) {
                 lbEntry = leaderboardEntries[entry.id] = {
@@ -3963,7 +4364,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     targetY: i
                 };
             }
-            if (lbEntry.y !== i && lbEntry.targetY !== i) lbEntry.targetY = i;
+            if (lbEntry.y !== i && lbEntry.targetY !== i) {
+                lbEntry.targetY = i;
+            }
 
             lbEntry.image = entry.image;
             lbEntry.position = entry.position;
@@ -3974,51 +4377,63 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             lbEntry.visible = true;
             lbEntry.update = leaderboardUpdate;
         }
-        for (let id in leaderboardEntries) {
-            let entry = leaderboardEntries[id];
-            if (entry.update !== leaderboardUpdate && entry.targetX !== 0) entry.targetX = 0;
-            if (entry.update === leaderboardUpdate && entry.targetX === 0) entry.targetX = 1;
+        for (const id in leaderboardEntries) {
+            const entry = leaderboardEntries[id];
+            if (entry.update !== leaderboardUpdate && entry.targetX !== 0) {
+                entry.targetX = 0;
+            }
+            if (entry.update === leaderboardUpdate && entry.targetX === 0) {
+                entry.targetX = 1;
+            }
             if (entry.animX.get() > 0.999) {
                 entry.animX.force(0);
                 entry.x = entry.targetX;
                 if (entry.x === 0) {
                     entry.visible = false;
                     delete leaderboardEntries[id];
-                };
+                }
             }
             if (entry.animY.get() > 0.999) {
                 entry.animY.force(0);
                 entry.y = entry.targetY;
             }
-            if (entry.x !== entry.targetX) entry.animX.set(1);
-            if (entry.y !== entry.targetY) entry.animY.set(1);
+            if (entry.x !== entry.targetX) {
+                entry.animX.set(1);
+            }
+            if (entry.y !== entry.targetY) {
+                entry.animY.set(1);
+            }
 
             if (entry.visible) {
-                let scale = height / entry.position.axis;
-                let fullX = global.screenWidth + 1.5 * height + scale * entry.position.middle.x * Math.SQRT1_2 + 10;
+                const scale = height / entry.position.axis;
+                const fullX = global.screenWidth + 1.5 * height + scale * entry.position.middle.x * Math.SQRT1_2 + 10;
                 let entryX = entry.x ? x : fullX;
-                if (entry.x !== entry.targetX) entryX = entryX + entry.animX.get() * ((entry.targetX ? x : fullX) - entryX);
+                if (entry.x !== entry.targetX) {
+                    entryX = entryX + entry.animX.get() * ((entry.targetX ? x : fullX) - entryX);
+                }
                 let entryPos = entry.y;
-                if (entry.y !== entry.targetY) entryPos = entry.y + entry.animY.get() * (entry.targetY - entry.y);
-                let entryY = y + (vspacing + height) * entryPos;
+                if (entry.y !== entry.targetY) {
+                    entryPos = entry.y + entry.animY.get() * (entry.targetY - entry.y);
+                }
+                const entryY = y + (vspacing + height) * entryPos;
 
                 drawBar(entryX, entryX + len, entryY + height / 2 - .7, height - 3 + config.graphical.barChunk, color.black);
                 drawBar(entryX, entryX + len, entryY + height / 2 - .7, height - 3, color.grey);
-                let shift = Math.min(1, entry.score / max);
+                const shift = Math.min(1, entry.score / max);
                 drawBar(entryX, entryX + len * shift, entryY + height / 2 - .7, height - 3.5, gameDraw.modifyColor(entry.barColor, "mirror 0 1 0 false"));
 
                 // Leadboard name + score
-                let nameColor = entry.nameColor || "#FFFFFF";
-                let overwritelabel = entry.label.includes("#")
+                const nameColor = entry.nameColor || "#FFFFFF";
+                const overwritelabel = entry.label.includes("#")
                     ? entry.label.replace("##", Math.round(entry.score).toString()).replace("#s", 1 === Math.round(entry.score) ? "" : "s")
                     : false;
-                drawText(overwritelabel ? overwritelabel : entry.label + (": " + util.handleLargeNumber(Math.round(entry.score))), entryX + len / 2, entryY + height / 2, height - 4.5, nameColor == "#FFFFFF" ? color.guiwhite : nameColor, "center", true);
+                drawText(overwritelabel ? overwritelabel : `${entry.label}: ${util.handleLargeNumber(Math.round(entry.score))}`, entryX + len / 2, entryY + height / 2, height - 4.5, nameColor == "#FFFFFF" ? color.guiwhite : nameColor, "center", true);
 
                 // Mini-image
                 if (entry.renderEntity) {
-                    let xx = entryX - 1.5 * height - scale * entry.position.middle.x * Math.SQRT1_2,
-                        yy = entryY + 0.5 * height - scale * entry.position.middle.y * Math.SQRT1_2,
-                        baseColor = entry.color;
+                    const xx = entryX - 1.5 * height - scale * entry.position.middle.x * Math.SQRT1_2;
+                    const yy = entryY + 0.5 * height - scale * entry.position.middle.y * Math.SQRT1_2;
+                    const baseColor = entry.color;
                     drawEntity(baseColor, xx, yy, entry.image, 1 / scale, 1, (scale * scale) / entry.image.size, (scale * scale) / entry.image.size / 8.5, -Math.PI / 4, true, ctx[2], false, entry.image.render, false, true);
                 }
             }
@@ -4028,24 +4443,28 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     function drawAvailableUpgrades(spacing, alcoveSize) {
         // Draw upgrade menu
-        if (global.optionsMenu_Anim.isOpened) global.clickables.upgrade.hide();
+        if (global.optionsMenu_Anim.isOpened) {
+            global.clickables.upgrade.hide();
+        }
         global.clickables.dailyTankUpgrade.hide();
         global.clickables.dailyTankAd.hide();
         if (gui.upgrades.length > 0) {
             let internalSpacing = 15;
-            let len = alcoveSize / 2;
-            let height = len;
+            const len = alcoveSize / 2;
+            const height = len;
 
             // Animation processing
             global.columnCount = Math.max(global.mobile ? 9 : 3, Math.floor(gui.upgrades.length ** 0.55));
             if (!global.canUpgrade) {
-                upgradeMenu.force(-global.columnCount * 3)
+                upgradeMenu.force(-global.columnCount * 3);
                 global.canUpgrade = true;
             } else
                 if (global.pullUpgradeMenu) {
                     upgradeMenu.set(-global.columnCount * 3);
-                } else upgradeMenu.set(0);
-            let glide = upgradeMenu.get();
+                } else {
+                    upgradeMenu.set(0);
+                }
+            const glide = upgradeMenu.get();
 
             upgradeSpin = Date.now() * 0.0005;
             upgradeSpin = upgradeSpin - (Math.floor(upgradeSpin / Math.PI / 2) * Math.PI * 2);
@@ -4057,22 +4476,22 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 y -= 3.2;
                 internalSpacing -= 1;
             }
-            let xStart = x;
-            let initialX = x;
+            const xStart = x;
+            const initialX = x;
             let rowWidth = 0;
             let initialY = y;
             let ticker = 0;
             let upgradeNum = 0;
             let colorIndex = 0;
-            let clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+            const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
             let lastBranch = -1;
-            let upgradeHoverIndex = global.clickables.upgrade.check({ x: global.mouse.x, y: global.mouse.y });
+            const upgradeHoverIndex = global.clickables.upgrade.check({ x: global.mouse.x, y: global.mouse.y });
 
             for (let i = 0; i < gui.upgrades.length; i++) {
-                let upgrade = gui.upgrades[i];
-                let upgradeBranch = upgrade[0];
-                let upgradeBranchLabel = upgrade[1] == "undefined" ? "" : upgrade[1];
-                let model = upgrade[2];
+                const upgrade = gui.upgrades[i];
+                const upgradeBranch = upgrade[0];
+                const upgradeBranchLabel = upgrade[1] == "undefined" ? "" : upgrade[1];
+                const model = upgrade[2];
 
                 // Draw either in the next row or next column
                 if (ticker === global.columnCount || upgradeBranch != lastBranch) {
@@ -4080,7 +4499,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     y += height + internalSpacing;
                     if (upgradeBranch != lastBranch) {
                         if (upgradeBranchLabel.length > 0) {
-                            drawText(" " + upgradeBranchLabel, xStart, y + internalSpacing * 2, internalSpacing * 2.3, color.guiwhite, "left", false);
+                            drawText(` ${upgradeBranchLabel}`, xStart, y + internalSpacing * 2, internalSpacing * 2.3, color.guiwhite, "left", false);
                             y += 3 * internalSpacing;
                         }
                         y += 1.8 * internalSpacing;
@@ -4092,7 +4511,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     x += len + internalSpacing;
                 }
 
-                if (y > initialY) initialY = y;
+                if (y > initialY) {
+                    initialY = y;
+                }
                 rowWidth = x;
                 !global.optionsMenu_Anim.isOpened && global.clickables.upgrade.place(i, x * clickableRatio, y * clickableRatio, len * clickableRatio, height * clickableRatio);
 
@@ -4103,20 +4524,20 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
 
             // Draw dont upgrade button
-            let h = 19.4,
-                textScale = h - 6.3,
-                msg = "Don't Upgrade",
-                m = measureText(msg, textScale),
-                buttonX = initialX + (rowWidth + len - initialX) / 2,
-                buttonY = initialY + height + internalSpacing - 5;
+            const h = 19.4;
+            const textScale = h - 6.3;
+            const msg = "Don't Upgrade";
+            const m = measureText(msg, textScale);
+            const buttonX = initialX + (rowWidth + len - initialX) / 2;
+            const buttonY = initialY + height + internalSpacing - 5;
 
             drawButton(buttonX, buttonY, config.graphical.oldUIStyle ? m - 16 : m, config.graphical.oldUIStyle ? h - 3.2 : h, 1, config.graphical.oldUIStyle ? "old" : "rect", msg, textScale - 3.3, config.graphical.oldUIStyle ? false : color.vlgrey, false, false, true, "skipUpgrades", clickableRatio, {
                 index: 0
             });
 
             if (gui.dailyTank && gui.dailyTank.tank) {
-                let image = util.requestEntityImage(gui.dailyTank.tank, gui.color);
-                let hover = global.clickables.dailyTankUpgrade.check({ x: global.mouse.x, y: global.mouse.y });
+                const image = util.requestEntityImage(gui.dailyTank.tank, gui.color);
+                const hover = global.clickables.dailyTankUpgrade.check({ x: global.mouse.x, y: global.mouse.y });
                 image.upgradeColor = "rainbow 0 1 0 false";
                 drawEntityIcon(image, xStart, initialY + height + internalSpacing + 50, len, height, 1, upgradeSpin, 0.4, 10, false, hover);
                 drawText("Daily Tank!", xStart + 50, initialY + height + internalSpacing + 67, 12, gameDraw.animatedColor.rainbow, "center");
@@ -4128,17 +4549,19 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             // Upgrade tooltip
             if (upgradeHoverIndex > -1 && upgradeHoverIndex < gui.upgrades.length && !global.mobile) {
-                let picture = gui.upgrades[upgradeHoverIndex][2];
+                const picture = gui.upgrades[upgradeHoverIndex][2];
                 if (picture.upgradeTooltip.length > 0) {
-                    let boxWidth = measureText(picture.name, alcoveSize / 10),
-                        boxX = global.mouse.x * global.screenWidth / global.canvas.width + 2,
-                        boxY = global.mouse.y * global.screenHeight / global.canvas.height + 2,
-                        boxPadding = 6,
-                        splitTooltip = picture.upgradeTooltip.split("\n"),
-                        textY = boxY + boxPadding + alcoveSize / 10;
+                    let boxWidth = measureText(picture.name, alcoveSize / 10);
+                    const boxX = global.mouse.x * global.screenWidth / global.canvas.width + 2;
+                    const boxY = global.mouse.y * global.screenHeight / global.canvas.height + 2;
+                    const boxPadding = 6;
+                    const splitTooltip = picture.upgradeTooltip.split("\n");
+                    let textY = boxY + boxPadding + alcoveSize / 10;
 
                     // Tooltip box width
-                    for (let line of splitTooltip) boxWidth = Math.max(boxWidth, measureText(line, alcoveSize / 15));
+                    for (const line of splitTooltip) {
+                        boxWidth = Math.max(boxWidth, measureText(line, alcoveSize / 15));
+                    }
 
                     // Draw tooltip box
                     gameDraw.setColor(ctx[2], color.dgrey);
@@ -4148,8 +4571,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     ctx[2].lineWidth *= 1.5;
                     drawText(picture.name, boxX + boxPadding * 1.5, textY, alcoveSize / 10, color.guiwhite);
 
-                    for (let t of splitTooltip) {
-                        textY += boxPadding + alcoveSize / 15
+                    for (const t of splitTooltip) {
+                        textY += boxPadding + alcoveSize / 15;
                         drawText(t, boxX + boxPadding * 1.5, textY, alcoveSize / 15, color.guiwhite);
                     }
                 }
@@ -4165,7 +4588,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     // MOBILE UI FUNCTIONS
     function drawMobileJoysticks() {
         // Draw the joysticks.
-        let radius = Math.min(
+        const radius = Math.min(
             global.mobileStatus.useBigJoysticks ? global.screenWidth * 0.8 : global.screenWidth * 0.6,
             global.mobileStatus.useBigJoysticks ? global.screenHeight * 0.16 : global.screenHeight * 0.12
         );
@@ -4174,7 +4597,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         ctx[2].fillStyle = "#FFFFFF";
         ctx[2].beginPath();
         ctx[2].arc(
-            (global.screenWidth * 1) / 6,
+            global.screenWidth / 6,
             (global.screenHeight * 2) / 3,
             radius,
             0,
@@ -4193,7 +4616,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         ctx[2].beginPath();
         if (global.mobileStatus.showJoysticks && global.canvas.movementTouchPos) {
             ctx[2].arc(
-                global.canvas.movementTouchPos.x + (global.screenWidth * 1) / 6,
+                global.canvas.movementTouchPos.x + global.screenWidth / 6,
                 global.canvas.movementTouchPos.y + (global.screenHeight * 2) / 3,
                 radius / 2.5,
                 0,
@@ -4211,7 +4634,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
         // crosshair
         drawCrosshair();
-    };
+    }
 
     function drawCrosshair() {
         if (global.mobileStatus.showCrosshair && (global.mobileStatus.enableCrosshair || global.gamepadMode)) {
@@ -4233,67 +4656,71 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
     //this operator mobile keyboard took me hours like glitches, goofy buttons and settings cant click bug ;-; (Mehmet303j)
     function drawOperatorKeyboard(spacing, alcoveSize) {
-    global.clickables.operatorKeys.hide();
-    if (!global.hasOperator) return;
-
-    let index = 1;
-    let clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
-    let upgradeColumns = Math.ceil(gui.upgrades.length / 9);
-
-    let yOffset = 0;
-    yOffset += global.canUpgrade ? (alcoveSize / 1.5) * mobileUpgradeGlide.get() * upgradeColumns / 1.5 + spacing * (upgradeColumns + 1.55) + -17.5 : 0;
-    yOffset += global.canSkill || global.showSkill ? statMenu.get() * alcoveSize / 2.6 + spacing / 0.75 : 0;
-
-    let baseSize = (alcoveSize - spacing * 2) / 3;
-    const toggleSize = baseSize;
-    const toggleX = alcoveSize + spacing * 2 + baseSize + spacing;
-    const toggleY = yOffset + spacing;
-
-    // Toggle butonu, operatorKeys grubunda ama index 0 sabit (tuşlar 1'den başlıyor, çakışmıyor)
-    global.clickables.operatorKeys.place(0, toggleX * clickableRatio, toggleY * clickableRatio, toggleSize * clickableRatio, toggleSize * clickableRatio);
-
-    ctx[2].fillStyle = global.operatorKeyboard.open ? color.guiwhite : color.grey;
-    drawGuiRect(toggleX, toggleY, toggleSize, toggleSize);
-    ctx[2].globalAlpha = 1;
-    drawText("`", toggleX + toggleSize / 2, toggleY + toggleSize / 2, toggleSize * 0.6, color.guiwhite, "center", true);
-    ctx[2].strokeStyle = color.black;
-    ctx[2].lineWidth = 3;
-    drawGuiRect(toggleX, toggleY, toggleSize, toggleSize, true);
-
-    if (!global.operatorKeyboard.open) return;
-
-    const columns = 12;
-    const startX = toggleX + toggleSize + spacing;
-    const startY = toggleY;
-    const keySize = Math.min(38, (global.screenWidth - startX - spacing) / columns - spacing);
-    const rowHeight = keySize + spacing;
-
-    for (let row = 0; row < global.operatorKeyboardRows.length; row++) {
-        const keys = global.operatorKeyboardRows[row];
-        for (let col = 0; col < keys.length; col++) {
-            const key = keys[col];
-            const x = startX + col * (keySize + spacing);
-            const y = startY + row * rowHeight;
-
-            global.clickables.operatorKeys.place(index, x * clickableRatio, y * clickableRatio, keySize * clickableRatio, keySize * clickableRatio);
-
-            const armed = key.prefix && global.operatorKeyboard.prefix === key.prefix;
-            const usable = key.code || key.prefix || (global.operatorKeyboard.prefix && key[global.operatorKeyboard.prefix]);
-            ctx[2].globalAlpha = usable ? 0.5 : 0.2;
-            ctx[2].fillStyle = armed ? color.guiwhite : color.grey;
-            drawGuiRect(x, y, keySize, keySize);
-            ctx[2].globalAlpha = usable ? 1 : 0.4;
-            drawText(key.label, x + keySize / 2, y + keySize / 2, keySize * 0.55, armed ? color.black : color.guiwhite, "center", true);
-            ctx[2].strokeStyle = color.black;
-            ctx[2].lineWidth = 2;
-            drawGuiRect(x, y, keySize, keySize, true);
-            index++;
+        global.clickables.operatorKeys.hide();
+        if (!global.hasOperator) {
+            return;
         }
+
+        let index = 1;
+        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        const upgradeColumns = Math.ceil(gui.upgrades.length / 9);
+
+        let yOffset = 0;
+        yOffset += global.canUpgrade ? (alcoveSize / 1.5) * mobileUpgradeGlide.get() * upgradeColumns / 1.5 + spacing * (upgradeColumns + 1.55) + -17.5 : 0;
+        yOffset += global.canSkill || global.showSkill ? statMenu.get() * alcoveSize / 2.6 + spacing / 0.75 : 0;
+
+        const baseSize = (alcoveSize - spacing * 2) / 3;
+        const toggleSize = baseSize;
+        const toggleX = alcoveSize + spacing * 2 + baseSize + spacing;
+        const toggleY = yOffset + spacing;
+
+        // Toggle butonu, operatorKeys grubunda ama index 0 sabit (tuşlar 1'den başlıyor, çakışmıyor)
+        global.clickables.operatorKeys.place(0, toggleX * clickableRatio, toggleY * clickableRatio, toggleSize * clickableRatio, toggleSize * clickableRatio);
+
+        ctx[2].fillStyle = global.operatorKeyboard.open ? color.guiwhite : color.grey;
+        drawGuiRect(toggleX, toggleY, toggleSize, toggleSize);
+        ctx[2].globalAlpha = 1;
+        drawText("`", toggleX + toggleSize / 2, toggleY + toggleSize / 2, toggleSize * 0.6, color.guiwhite, "center", true);
+        ctx[2].strokeStyle = color.black;
+        ctx[2].lineWidth = 3;
+        drawGuiRect(toggleX, toggleY, toggleSize, toggleSize, true);
+
+        if (!global.operatorKeyboard.open) {
+            return;
+        }
+
+        const columns = 12;
+        const startX = toggleX + toggleSize + spacing;
+        const startY = toggleY;
+        const keySize = Math.min(38, (global.screenWidth - startX - spacing) / columns - spacing);
+        const rowHeight = keySize + spacing;
+
+        for (let row = 0; row < global.operatorKeyboardRows.length; row++) {
+            const keys = global.operatorKeyboardRows[row];
+            for (let col = 0; col < keys.length; col++) {
+                const key = keys[col];
+                const x = startX + col * (keySize + spacing);
+                const y = startY + row * rowHeight;
+
+                global.clickables.operatorKeys.place(index, x * clickableRatio, y * clickableRatio, keySize * clickableRatio, keySize * clickableRatio);
+
+                const armed = key.prefix && global.operatorKeyboard.prefix === key.prefix;
+                const usable = key.code || key.prefix || (global.operatorKeyboard.prefix && key[global.operatorKeyboard.prefix]);
+                ctx[2].globalAlpha = usable ? 0.5 : 0.2;
+                ctx[2].fillStyle = armed ? color.guiwhite : color.grey;
+                drawGuiRect(x, y, keySize, keySize);
+                ctx[2].globalAlpha = usable ? 1 : 0.4;
+                drawText(key.label, x + keySize / 2, y + keySize / 2, keySize * 0.55, armed ? color.black : color.guiwhite, "center", true);
+                ctx[2].strokeStyle = color.black;
+                ctx[2].lineWidth = 2;
+                drawGuiRect(x, y, keySize, keySize, true);
+                index++;
+            }
+        }
+        ctx[2].globalAlpha = 1;
     }
-    ctx[2].globalAlpha = 1;
-}
     function drawMobileButtons(spacing, alcoveSize) {
-        let makeButton = (index, x, y, width, height, text, clickableRatio) => {
+        const makeButton = (index, x, y, width, height, text, clickableRatio) => {
             // Set the clickable's position
             global.clickables.mobileButtons.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, height * clickableRatio);
 
@@ -4313,10 +4740,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].strokeStyle = color.black;
             ctx[2].lineWidth = 3;
             drawGuiRect(x, y, width, height, true);
-        }
+        };
 
-        let makeButtons = (buttons, startX, startY, baseSize, clickableRatio, spacing) => {
-            let x = startX, y = startY, index = 0;
+        const makeButtons = (buttons, startX, startY, baseSize, clickableRatio, spacing) => {
+            let x = startX;
+            let y = startY;
+            let index = 0;
 
             for (let row = 0; row < buttons.length; row++) {
                 for (let col = 0; col < buttons[row].length; col++) {
@@ -4326,11 +4755,15 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 }
 
                 x = startX;
-                y += Math.max(...buttons[row].map(b => baseSize * (b[2] ?? 1))) + spacing;
+                y += Math.max(...buttons[row].map((b) => baseSize * (b[2] ?? 1))) + spacing;
             }
+        };
+        if (global.clickables.mobileButtons.active == null) {
+            global.clickables.mobileButtons.active = false;
         }
-        if (global.clickables.mobileButtons.active == null) global.clickables.mobileButtons.active = false;
-        if (global.clickables.mobileButtons.altFire == null) global.clickables.mobileButtons.altFire = false;
+        if (global.clickables.mobileButtons.altFire == null) {
+            global.clickables.mobileButtons.altFire = false;
+        }
 
         // Hide the buttons
         global.clickables.mobileButtons.hide();
@@ -4339,63 +4772,67 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         mobileUpgradeGlide.set(0 + (global.canUpgrade || global.upgradeHover));
 
         // Some sizing variables
-        let clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
-        let upgradeColumns = Math.ceil(gui.upgrades.length / 9);
+        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        const upgradeColumns = Math.ceil(gui.upgrades.length / 9);
         let yOffset = 0;
         if (global.mobile) {
             yOffset += global.canUpgrade ? (alcoveSize / 1.5 /*+ spacing * 2*/) * mobileUpgradeGlide.get() * upgradeColumns / 1.5 + spacing * (upgradeColumns + 1.55) + -17.5 : 0;
             yOffset += global.canSkill || global.showSkill ? statMenu.get() * alcoveSize / 2.6 + spacing / 0.75 : 0;
         }
         let buttons;
-        let baseSize = (alcoveSize - spacing * 2) / 3;
+        const baseSize = (alcoveSize - spacing * 2) / 3;
 
         if (global.mobile) {
             buttons = global.clickables.mobileButtons.active ? [
                 [[global.clickables.mobileButtons.active ? "-" : "+"], [`Alt ${global.clickables.mobileButtons.altFire ? "Manual" : "Disabled"}`, 6], [`${!document.fullscreenElement ? "Full" : "Exit Full"} Screen`, 5]],
                 [["Autofire", 3.5], ["Reverse", 3.5], ["Self-Destruct", 5]],
                 [["Autospin", 3.5], ["Override", 3.5], ["Level Up", 5]],
-                [["Action", 3.5], ["Special", 3.5], ["Chat", 5]],
+                [["Action", 3.5], ["Special", 3.5], ["Chat", 5]]
             ] : [
-                [[global.clickables.mobileButtons.active ? "-" : "+"]],
+                [[global.clickables.mobileButtons.active ? "-" : "+"]]
             ];
         }
-        if (global.clickables.mobileButtons.altFire) buttons.push([["\u2756", 2, 2]]);
+        if (global.clickables.mobileButtons.altFire) {
+            buttons.push([["\u2756", 2, 2]]);
+        }
 
-        let len = alcoveSize;
+        const len = alcoveSize;
         makeButtons(buttons, len + spacing * 2, yOffset + spacing, baseSize, clickableRatio, spacing);
     }
 
     function drawMobileSkillUpgrades(spacing, alcoveSize) {
-        global.canSkill = gui.points > 0 && gui.skills.some(s => s.amount < s.cap) && !global.canUpgrade;
+        global.canSkill = gui.points > 0 && gui.skills.some((s) => s.amount < s.cap) && !global.canUpgrade;
         global.showSkill = !global.canUpgrade && !global.canSkill && global.died;
         statMenu.set(global.canSkill || global.showSkill || global.disconnected ? 1 : 0);
-        let n = statMenu.get();
+        const n = statMenu.get();
         global.clickables.stat.hide();
-        let t = alcoveSize / 2,
-            q = alcoveSize / 3,
-            x = 2 * n * spacing - spacing,
-            statNames,
-            clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+        const t = alcoveSize / 2;
+        const q = alcoveSize / 3;
+        let x = 2 * n * spacing - spacing;
+        let statNames;
+        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
 
-            try {
-                statNames = gui.getStatNames(global.mockups[parseInt(gui.type.split("-")[0])].statnames);
-            } catch (e) {
-                statNames = gui.getStatNames(global.missingno[0].statnames);
-            }
+        try {
+            statNames = gui.getStatNames(global.mockups[parseInt(gui.type.split("-")[0])].statnames);
+        } catch (_) {
+            statNames = gui.getStatNames(global.missingno[0].statnames);
+        }
 
         if (global.canSkill || global.showSkill) {
             for (let i = 0; i < gui.skills.length; i++) {
-                let skill = gui.skills[i],
-                    softcap = skill.softcap;
+                const skill = gui.skills[i];
+                const softcap = skill.softcap;
 
-                if (softcap <= 0) continue;
+                if (softcap <= 0) {
+                    continue;
+                }
 
-                let amount = skill.amount,
-                    skillColor = color[skill.color],
-                    cap = skill.cap,
-                    name = statNames[9 - i].split(/\s+/),
-                    halfNameLength = Math.floor(name.length / 2),
-                    [name1, name2] = name.length === 1 ? [name[0], null] : [name.slice(0, halfNameLength).join(" "), name.slice(halfNameLength).join(" ")];
+                const amount = skill.amount;
+                const skillColor = color[skill.color];
+                const cap = skill.cap;
+                const name = statNames[9 - i].split(/\s+/);
+                const halfNameLength = Math.floor(name.length / 2);
+                const [name1, name2] = name.length === 1 ? [name[0], null] : [name.slice(0, halfNameLength).join(" "), name.slice(halfNameLength).join(" ")];
 
                 ctx[2].globalAlpha = 0.5;
                 ctx[2].fillStyle = skillColor;
@@ -4415,7 +4852,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 ctx[2].strokeStyle = color.black;
                 ctx[2].lineWidth = 1;
                 for (let j = 1; j < cap; j++) {
-                    let width = x + j / softcap * t;
+                    const width = x + j / softcap * t;
                     drawGuiLine(width, spacing + q * 2 / 3, width, spacing + q);
                 }
 
@@ -4445,18 +4882,24 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 drawText(`x${gui.points}`, x, spacing + 20, 20, color.guiwhite, "left");
             }
         }
-    }; // END OF MOBILE FUNCTIONS
+    } // END OF MOBILE FUNCTIONS
 
     let ichatInput = 0;
     function drawChatInput(x, y, instance, ratio, isize) {
-        if (global.showChat === 0 || !global.canvas.chatBox) return;
+        if (global.showChat === 0 || !global.canvas.chatBox) {
+            return;
+        }
         if (instance.id === gui.playerid) {
-            let size = isize * ratio,
-                g = Math.max(20, size);
+            const size = isize * ratio;
+            const g = Math.max(20, size);
 
             if (!global.showChat) {
-                if (ichatInput === 0) chatInput.force(0);
-                if (ichatInput >= 200) return;
+                if (ichatInput === 0) {
+                    chatInput.force(0);
+                }
+                if (ichatInput >= 200) {
+                    return;
+                }
                 ichatInput++;
             } else if (ichatInput) {
                 ichatInput = 0;
@@ -4466,44 +4909,51 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 global.canvas.chatBox.blur();
                 global.canvas.cv.focus();
                 global.showChat = false;
-                if (global.canvas.chatBox.value) global.canvas.chatBox.value = "";
+                if (global.canvas.chatBox.value) {
+                    global.canvas.chatBox.value = "";
+                }
             }
 
             chatInput.set(1);
             global.showChatGlide = global.showChat ? chatInput.get() : 1 - chatInput.get();
             x += global.screenWidth / 2;
             y += global.screenHeight / 2;
-            let boxLengthHalf = (10.49 * g) / 2;
+            const boxLengthHalf = (10.49 * g) / 2;
             global.canvas.chatBox.loadedProperly = true;
             // Box drawing
             global.canvas.chatBox.style.color = color.black;
             global.canvas.chatBox.style.backgroundColor = color.guiwhite;
             global.canvas.chatBox.style.borderColor = color.black;
-            global.canvas.chatBox.style.borderWidth = 0.1 * g + "px";
+            global.canvas.chatBox.style.borderWidth = `${0.1 * g}px`;
             global.canvas.chatBox.style.opacity = global.showChatGlide;
-            global.canvas.chatBox.style.width = (boxLengthHalf * 2 + 0.75 * g) / global.screenWidth * 100 + `%`;
-            global.canvas.chatBox.style.height = 0.95 * g + "px";
-            global.canvas.chatBox.style.left = (x - boxLengthHalf - 0.75 * g / 2) / global.screenWidth * 100 + `%`;
-            global.canvas.chatBox.style.top =  (y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth + "px";
+            global.canvas.chatBox.style.width = `${(boxLengthHalf * 2 + 0.75 * g) / global.screenWidth * 100}%`;
+            global.canvas.chatBox.style.height = `${0.95 * g}px`;
+            global.canvas.chatBox.style.left = `${(x - boxLengthHalf - 0.75 * g / 2) / global.screenWidth * 100}%`;
+            global.canvas.chatBox.style.top = `${(y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth}px`;
             // Input
             global.canvas.chatInput.style.opacity = global.showChatGlide;
-            global.canvas.chatInput.style["font-size"] = 0.5 * g + "px";
+            global.canvas.chatInput.style["font-size"] = `${0.5 * g}px`;
             global.canvas.chatInput.style.color = color.black;
-            global.canvas.chatInput.style.width = (boxLengthHalf * 2 + 0.35 * g) / global.screenWidth * 100 + `%`;
-            global.canvas.chatInput.style.height = 0.95 * g + "px";
-            global.canvas.chatInput.style.left = (x - boxLengthHalf - 0.35 * g / 2) / global.screenWidth * 100 + `%`;
-            global.canvas.chatInput.style.top =  (y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth + "px";
-            if (global.canvas.chatBox && global.showChatGlide < 0.005 && !global.showChat) chatInput.force(0), global.canvas.chatInput.remove(), global.canvas.chatBox.remove(), global.canvas.chatBox = false;
+            global.canvas.chatInput.style.width = `${(boxLengthHalf * 2 + 0.35 * g) / global.screenWidth * 100}%`;
+            global.canvas.chatInput.style.height = `${0.95 * g}px`;
+            global.canvas.chatInput.style.left = `${(x - boxLengthHalf - 0.35 * g / 2) / global.screenWidth * 100}%`;
+            global.canvas.chatInput.style.top = `${(y - g * (2.26) - 0.55 * g) / global.screenWidth * window.innerWidth}px`;
+            if (global.canvas.chatBox && global.showChatGlide < 0.005 && !global.showChat) {
+                chatInput.force(0);
+                global.canvas.chatInput.remove();
+                global.canvas.chatBox.remove();
+                global.canvas.chatBox = false;
+            }
         }
     }
-    let drawAdScreen = () => {
+    const drawAdScreen = () => {
         gameDraw.setColor(ctx[2], "#000");
         ctx[2].globalAlpha = 0.8;
         drawGuiRect(0, 0, global.screenWidth, global.screenHeight);
-        let width = global.dailyTankAd.width;
-        let height = global.dailyTankAd.height;
-        let x = (global.screenWidth - width) / 2;
-        let y = (global.screenHeight - height) / 2;
+        const width = global.dailyTankAd.width;
+        const height = global.dailyTankAd.height;
+        const x = (global.screenWidth - width) / 2;
+        const y = (global.screenHeight - height) / 2;
         ctx[2].globalAlpha = 1;
         gameDraw.setColor(ctx[2], "#000");
         drawGuiRect(x, y, width, height);
@@ -4529,7 +4979,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     global.dailyTankAd.closebtnAnim = AdvancedSmoothBar(0, 0.3, 1);
                     setTimeout(() => {
                         global.dailyTankAd.closebtnAnim.set(1);
-                    }, 1000)
+                    }, 1000);
                 }
                 drawButton(x + width - 25, y + 7, 35, 35, global.dailyTankAd.closebtnAnim.get(), "rect", "✕", 24, color.red, color.red, false, true, "dailyTankCloseAd", global.canvas.height / global.screenHeight / global.ratio, {
                     index: false,
@@ -4539,31 +4989,32 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         } else {
             drawText("Loading...", global.screenWidth / 2, global.screenHeight / 2, 40, "#fff", "center", false, 1, false);
         }
-        let wwidth = global.dailyTankAd.width + 2;
-        let hheight = 35;
+        const wwidth = global.dailyTankAd.width + 2;
+        const hheight = 35;
         gameDraw.setColor(ctx[2], "#828282");
         ctx[2].globalAlpha = 0.5;
         drawGuiRect(x - 1.5, y + height + 10, wwidth, hheight);
         ctx[2].globalAlpha = 1;
         drawText("Watch this ad to get your reward!", x + wwidth / 2, y + height + 34, 20, "#fff", "center", false, 1, false);
-    }
+    };
 
-    let getKills = () => {
-        let finalKills = {
+    const getKills = () => {
+        const finalKills = {
             " kills": [Math.round(global.finalKills[0].get()), 1],
             " assists": [Math.round(global.finalKills[1].get()), 0.5],
             " visitors defeated": [Math.round(global.finalKills[2].get()), 3],
-            " polygons destroyed": [Math.round(global.finalKills[3].get()), 0.05],
-        }, killCountTexts = [];
+            " polygons destroyed": [Math.round(global.finalKills[3].get()), 0.05]
+        };
+        const killCountTexts = [];
         let destruction = 0;
-        for (let key in finalKills) {
+        for (const key in finalKills) {
             if (finalKills[key][0]) {
                 destruction += finalKills[key][0] * finalKills[key][1];
                 killCountTexts.push(finalKills[key][0] + key);
             }
         }
         return (
-            (destruction === 0 ? "🌼"
+            `${destruction === 0 ? "🌼"
                 : destruction < 4 ? "🎯"
                     : destruction < 8 ? "💥"
                         : destruction < 15 ? "💢"
@@ -4571,18 +5022,18 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                                 : destruction < 50 ? "💣"
                                     : destruction < 75 ? "👺"
                                         : destruction < 100 ? "🌶️" : "💯"
-            ) + " " + (!killCountTexts.length ? "A true pacifist" :
+            } ${!killCountTexts.length ? "A true pacifist" :
                 killCountTexts.length == 1 ? killCountTexts.join(" and ") :
-                    killCountTexts.slice(0, -1).join(", ") + " and " + killCountTexts[killCountTexts.length - 1])
+                    `${killCountTexts.slice(0, -1).join(", ")} and ${killCountTexts[killCountTexts.length - 1]}`}`
         );
     };
 
-    let getDeath = () => {
+    const getDeath = () => {
         let txt = "";
         if (global.finalKillers.length) {
             txt = "🔪 Succumbed to";
-            for (let e of global.finalKillers) {
-                txt += " " + util.addArticle(util.getEntityImageFromMockup(e).name) + " and";
+            for (const e of global.finalKillers) {
+                txt += ` ${util.addArticle(util.getEntityImageFromMockup(e).name)} and`;
             }
             txt = txt.slice(0, -4);
         } else if (global.finalSaveCode) {
@@ -4593,7 +5044,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         return txt;
     };
 
-    let getTips = () => {
+    const getTips = () => {
         let txt = "❓ ";
         if (global.finalKillers.length) {
             txt += "lol you died";
@@ -4606,30 +5057,30 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     };
 
     const gameDrawDead = () => {
-        let glide = global.deathAnimation.get();
-        let x = global.screenWidth / 2,
-            y = Math.min(global.screenHeight / 2 - 60, global.screenHeight - 500) - 800 * (1 - global.lerp(0, 1, glide)),
-            len = 140,
-            position = global.mockups[parseInt(gui.type.split("-")[0])].position,
-            scale = len / position.axis,
-            xx = global.screenWidth / 2 - scale * position.middle.x * 0.707,
-            yy = y + scale * position.middle.y * Math.SQRT1_2,
-            picture = util.getEntityImageFromMockup(gui.type, gui.color),
-            baseColor = picture.color,
-            name = global.player.name.substring(7, global.player.name.length + 1),
-            timestamp = Math.floor(global.deathTimestamp || Date.now());
+        const glide = global.deathAnimation.get();
+        const x = global.screenWidth / 2;
+        const y = Math.min(global.screenHeight / 2 - 60, global.screenHeight - 500) - 800 * (1 - global.lerp(0, 1, glide));
+        const len = 140;
+        const position = global.mockups[parseInt(gui.type.split("-")[0])].position;
+        const scale = len / position.axis;
+        const xx = global.screenWidth / 2 - scale * position.middle.x * 0.707;
+        const yy = y + scale * position.middle.y * Math.SQRT1_2;
+        const picture = util.getEntityImageFromMockup(gui.type, gui.color);
+        const baseColor = picture.color;
+        const name = global.player.name.substring(7, global.player.name.length + 1);
+        const timestamp = Math.floor(global.deathTimestamp || Date.now());
 
         clearScreen(color.black, 0.1 + 0.15 * global.lerp(0, 0.5, glide), ctx[2]);
-        let ratio = util.getScreenRatio();
+        const ratio = util.getScreenRatio();
         scaleScreenRatio(ratio, true);
         drawEntity(baseColor, (xx - 191 - len / 2 + 0.5) | 0, (yy - -26 + 0.5) | 0, picture, 1.5, 1, (0.5 * scale) / picture.realSize, 1, -Math.PI / 4, true, ctx[2], false, picture.render, false, true);
-        drawText("Level " + gui.__s.getLevel(), x - 270, y + 100, 12, color.guiwhite, "center");
+        drawText(`Level ${gui.__s.getLevel()}`, x - 270, y + 100, 12, color.guiwhite, "center");
         drawText(picture.name, x - 270, y + 125, 18, color.guiwhite, "center");
-        drawText(new Date(timestamp).toISOString() + "", x, y - 164, 8.125, color.guiwhite, "center");
-        drawText(name == "" ? "Your Score: " : name + "'s Score: ", x - 170, y - 50, 23.75, color.guiwhite);
+        drawText(`${new Date(timestamp).toISOString()}`, x, y - 164, 8.125, color.guiwhite, "center");
+        drawText(name == "" ? "Your Score: " : `${name}'s Score: `, x - 170, y - 50, 23.75, color.guiwhite);
         drawText(util.formatLargeNumber(Math.round(global.finalScore.get())), x - 170, y + 11, 48, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(1, 1.25, glide);
-        drawText("⌚ Survived for " + util.timeForHumans(Math.round(global.finalLifetime.get())), x - 170, y + 50, 14, color.guiwhite);
+        drawText(`⌚ Survived for ${util.timeForHumans(Math.round(global.finalLifetime.get()))}`, x - 170, y + 50, 14, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(1.25, 1.5, glide);
         drawText(getKills(), x - 170, y + 75, 14, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(1.5, 1.75, glide);
@@ -4637,21 +5088,21 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         ctx[2].globalAlpha = global.lerp(1.75, 2, glide);
         drawText(getDeath(), x - 170, y + 125, 14, color.guiwhite);
         ctx[2].globalAlpha = global.lerp(2, 2.25, glide);
-        drawText("📋 The server was " + (100 * gui.fps).toFixed(0) + "%" + " active", x - 170, y + 150, 14, color.guiwhite);
+        drawText(`📋 The server was ${(100 * gui.fps).toFixed(0)}%` + " active", x - 170, y + 150, 14, color.guiwhite);
         if (global.finalSaveCode && !global.saveCodeDismissed) {
-            let label = "$ claim `" + global.finalSaveCode + "`";
-            let boxWidth = Math.min(global.screenWidth - 20, 528);
-            let boxX = x - boxWidth / 2;
-            let boxTop = 20;
-            let boxHeight = 60;
-            let buttonY = boxTop + 13;
-            let buttonHeight = 34;
-            let xWidth = 35;
-            let copyWidth = 98;
-            let copyX = boxX + boxWidth - 12 - copyWidth;
-            let fieldX = boxX + 63;
-            let fieldWidth = copyX - 16 - fieldX;
-            let maxWidth = fieldWidth - 16;
+            let label = `$ claim \`${global.finalSaveCode}\``;
+            const boxWidth = Math.min(global.screenWidth - 20, 528);
+            const boxX = x - boxWidth / 2;
+            const boxTop = 20;
+            const boxHeight = 60;
+            const buttonY = boxTop + 13;
+            const buttonHeight = 34;
+            const xWidth = 35;
+            const copyWidth = 98;
+            const copyX = boxX + boxWidth - 12 - copyWidth;
+            const fieldX = boxX + 63;
+            const fieldWidth = copyX - 16 - fieldX;
+            const maxWidth = fieldWidth - 16;
             while (label.length > 20 && measureText(label, 15) > maxWidth) {
                 label = label.slice(0, -1);
             }
@@ -4666,21 +5117,25 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].strokeStyle = color.guiblack;
             ctx[2].lineWidth = 3;
             ctx[2].strokeRect(fieldX, buttonY, fieldWidth, buttonHeight);
-            if (!global.canvas.screenshotPending) drawText(label, fieldX + 8, buttonY + buttonHeight / 2 + 5, 15, color.black, "left", false, 1, false);
+            if (!global.canvas.screenshotPending) {
+                drawText(label, fieldX + 8, buttonY + buttonHeight / 2 + 5, 15, color.black, "left", false, 1, false);
+            }
             drawButton(copyX + copyWidth / 2, buttonY, copyWidth, buttonHeight, 1, "rect", global.saveCodeCopied ? "Copied!" : "Copy", 16, "#7c7c81", color.guiblack, color.guiblack, true, "copySaveCode", global.canvas.height / global.screenHeight / global.ratio, { index: 0 });
             drawButton(boxX + 12 + xWidth / 2, buttonY, xWidth, buttonHeight, 1, "rect", "", 0, color.red, color.red, color.guiblack, true, "closeSaveCode", global.canvas.height / global.screenHeight / global.ratio, { index: 0, close: true });
         }
         ctx[2].globalAlpha = global.lerp(3, 3.25, glide);
-        if (global.cannotRespawn || global.mobile || global.gamepadMode) drawText(global.cannotRespawn ?
-            global.respawnTimeout ?
-            "(you may respawn in " + global.respawnTimeout + " second" + `${global.respawnTimeout <= 1 ? "" : "s"}` + ")"
-            : "(you cannot respawn)"
-            : global.mobile ?
-            "(tap to respawn)"
-            : global.gamepadMode ?
-            "(Press RT or R2 button to respawn)"
-            : "",
+        if (global.cannotRespawn || global.mobile || global.gamepadMode) {
+            drawText(global.cannotRespawn ?
+                global.respawnTimeout ?
+                    `(you may respawn in ${global.respawnTimeout} second` + `${global.respawnTimeout <= 1 ? "" : "s"}` + ")"
+                    : "(you cannot respawn)"
+                : global.mobile ?
+                    "(tap to respawn)"
+                    : global.gamepadMode ?
+                        "(Press RT or R2 button to respawn)"
+                        : "",
             x, y + 189, 16, color.guiwhite, "center");
+        }
         if (!global.disconnected && !global.cannotRespawn) {
             if (!global.mobile && !global.gamepadMode) {
                 drawButton(x - 75, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Back", 14, false, false, false, true, "exitGame", global.canvas.height / global.screenHeight / global.ratio, {
@@ -4689,17 +5144,19 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 drawButton(x + 75, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Respawn", 14, false, false, false, true, "deathRespawn", global.canvas.height / global.screenHeight / global.ratio, {
                     index: 0
                 });
-            } else drawButton(x, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Back", 18, false, false, false, true, "exitGame", global.canvas.height / global.screenHeight / global.ratio, {
-                index: 0
-            });
+            } else {
+                drawButton(x, y + 198, 120, 30, global.lerp(3, 3.25, glide), "rect", "Back", 18, false, false, false, true, "exitGame", global.canvas.height / global.screenHeight / global.ratio, {
+                    index: 0
+                });
+            }
         }
     };
 
     const applyScreenShake = (type = "camera", returnOption = false) => {
-        let properties = type == "gui" ? config.graphical.shakeProperties.UIShake : config.graphical.shakeProperties.CameraShake;
-        var cdx = 0;
-        var cdy = 0;
-        if (properties.shakeStartTime == -1) return;
+        const properties = type == "gui" ? config.graphical.shakeProperties.UIShake : config.graphical.shakeProperties.CameraShake;
+        if (properties.shakeStartTime == -1) {
+            return;
+        }
         var dt = Date.now() - properties.shakeStartTime;
         if (dt > properties.shakeDuration) {
             properties.shakeStartTime = -1;
@@ -4709,29 +5166,35 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         var easingCoef = dt / properties.shakeDuration;
         var easing = Math.pow(easingCoef - 1, 3);
-        cdx = easing * (Math.cos(dt * 0.1) + Math.cos(dt * 0.3115)) * Math.random() * properties.shakeAmount;
-        cdy = easing * (Math.sin(dt * 0.05) + Math.sin(dt * 0.3115)) * Math.random() * properties.shakeAmount;
-        if (properties.keepShake && dt > 100) properties.shakeStartTime = Date.now();
-        if (cdx == 0 && cdy == 0) return;
-        if (returnOption) return {
-            dx: cdx,
-            dy: cdy,
+        var cdx = easing * (Math.cos(dt * 0.1) + Math.cos(dt * 0.3115)) * Math.random() * properties.shakeAmount;
+        var cdy = easing * (Math.sin(dt * 0.05) + Math.sin(dt * 0.3115)) * Math.random() * properties.shakeAmount;
+        if (properties.keepShake && dt > 100) {
+            properties.shakeStartTime = Date.now();
+        }
+        if (cdx == 0 && cdy == 0) {
+            return;
+        }
+        if (returnOption) {
+            return {
+                dx: cdx,
+                dy: cdy
+            };
         }
         global.player.renderx += cdx;
         global.player.rendery += cdy;
-    }
+    };
     const drawGameplay = (tick, ratio) => {
         // Prep stuff
         global.GRAPHDATA = 0;
-        let tickMotion = lasttick ? tick - lasttick : null;
+        const tickMotion = lasttick ? tick - lasttick : null;
         lasttick = tick;
-        let motion = compensation();
+        const motion = compensation();
         motion.set();
         global.GRAPHDATA = motion.getPrediction();
         // Move the camera
         // Don't move the camera if you're dead. This helps with jitter issues
-        let playerx = global.player.animX.get(tick);
-        let playery = global.player.animY.get(tick);
+        const playerx = global.player.animX.get(tick);
+        const playery = global.player.animY.get(tick);
         // Scope changes teleport the camera; restart the prediction so the
         // predictor doesn't extrapolate the world from the old position.
         if (global.player.isScoping !== global.player.isAiming) {
@@ -4746,24 +5209,26 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             global.player.renderx = util.lerp(global.player.renderx, global.player.cx.x, 0.1, true);
             global.player.rendery = util.lerp(global.player.rendery, global.player.cy.y, 0.1, true);
         } else if ((config.graphical.smoothcamera || global.player.isScoping || getNow() < global.player.scopeSettle) && config.graphical.shakeProperties.CameraShake.shakeStartTime == -1) {
-            let n = null == tickMotion ? 0 : config.graphical.smoothcamera ? 0.99 ** tickMotion : Math.exp(-tickMotion / 55);
+            const n = null == tickMotion ? 0 : config.graphical.smoothcamera ? 0.99 ** tickMotion : Math.exp(-tickMotion / 55);
             global.player.renderx = global.player.renderx * n + playerx * (1 - n);
             global.player.rendery = global.player.rendery * n + playery * (1 - n);
         } else if (!config.graphical.interpolation) {
-            global.player.renderx = motion.predict(global.player.lastx, global.player.cx.x, global.player.lastvx, global.player.vx),
+            global.player.renderx = motion.predict(global.player.lastx, global.player.cx.x, global.player.lastvx, global.player.vx);
             global.player.rendery = motion.predict(global.player.lasty, global.player.cy.y, global.player.lastvy, global.player.vy);
         } else {
             global.player.renderx = playerx;
             global.player.rendery = playery;
         }
-        if (config.graphical.shakeProperties.CameraShake.shakeStartTime !== -1) applyScreenShake();
+        if (config.graphical.shakeProperties.CameraShake.shakeStartTime !== -1) {
+            applyScreenShake();
+        }
         // Use the camera the world is drawn with for the minimap so the two can't desync.
         global.player.cx.animX = global.player.camX = global.player.renderx;
         global.player.cy.animY = global.player.camY = global.player.rendery;
-        let px = ratio * global.player.renderx,
-            py = ratio * global.player.rendery;
+        const px = ratio * global.player.renderx;
+        const py = ratio * global.player.rendery;
 
-        let spacing = 20;
+        const spacing = 20;
         //draw the in game stuff
         drawFloor(px, py, ratio, tick);
         drawEntities(px, py, ratio, tick, spacing);
@@ -4771,31 +5236,47 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     const drawGUI = (tick, scaleRatio) => {
         scaleScreenRatio(scaleRatio, true);
-        let ratio = util.getScreenRatio();
+        const ratio = util.getScreenRatio();
         //draw hud
-        let spacing = 20;
-        let alcoveSize = 200 / ratio; // drawRatio * global.screenWidth;
-        if (isOverviewActive()) drawMinimapAndDebug(spacing, alcoveSize, 0, true);
+        const spacing = 20;
+        const alcoveSize = 200 / ratio; // drawRatio * global.screenWidth;
+        if (isOverviewActive()) {
+            drawMinimapAndDebug(spacing, alcoveSize, 0, true);
+        }
         gui.__s.update();
-        let lb = leaderboard.get();
-        let max = lb.max;
-        global.canSkill = !!gui.points && !global.showTree && !global.pullSkillBar;
+        const lb = leaderboard.get();
+        const max = lb.max;
+        global.canSkill = Boolean(gui.points) && !global.showTree && !global.pullSkillBar;
         let shake = false;
-        if (config.graphical.shakeProperties.UIShake.shakeStartTime !== -1) shake = applyScreenShake("gui", true);
-        if (shake) ctx[2].translate(shake.dx, shake.dy);
-       if (global.mobile) { // MOBILE UI
+        if (config.graphical.shakeProperties.UIShake.shakeStartTime !== -1) {
+            shake = applyScreenShake("gui", true);
+        }
+        if (shake) {
+            ctx[2].translate(shake.dx, shake.dy);
+        }
+        if (global.mobile) { // MOBILE UI
             drawMobileJoysticks();
             drawMobileButtons(spacing, alcoveSize);
             drawOperatorKeyboard(spacing, alcoveSize); // ` button + sandbox keyboard for sandbox etc.
         }
-        if (global.gamepadMode) drawCrosshair();
+        if (global.gamepadMode) {
+            drawCrosshair();
+        }
         drawMessages(spacing, alcoveSize);
-        if (global.GUIStatus.renderUpgrades) drawSkillBars(spacing, alcoveSize);
-        if (global.GUIStatus.renderPlayerBars) drawSelfInfo(max);
+        if (global.GUIStatus.renderUpgrades) {
+            drawSkillBars(spacing, alcoveSize);
+        }
+        if (global.GUIStatus.renderPlayerBars) {
+            drawSelfInfo(max);
+        }
         drawMinimapAndDebug(spacing, alcoveSize, global.GRAPHDATA);
         drawKeyboardDisplay(spacing, alcoveSize);
-        if (global.GUIStatus.renderLeaderboard) drawLeaderboard(spacing, alcoveSize, max);
-        if (global.GUIStatus.renderUpgrades) drawAvailableUpgrades(spacing, alcoveSize);
+        if (global.GUIStatus.renderLeaderboard) {
+            drawLeaderboard(spacing, alcoveSize, max);
+        }
+        if (global.GUIStatus.renderUpgrades) {
+            drawAvailableUpgrades(spacing, alcoveSize);
+        }
         if (global.showTree) {
             drawUpgradeTree(spacing, alcoveSize);
         }
@@ -4812,21 +5293,23 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].fill();
             ctx[2].restore();
         }
-        if (shake) ctx[2].translate(-shake.dx, -shake.dy);
+        if (shake) {
+            ctx[2].translate(-shake.dx, -shake.dy);
+        }
         global.metrics.lastrender = getNow();
-    }
+    };
 
     function optionsMenu_drawRoundedRect(x, y, w, h, r, context = ctx[2]) {
         context.beginPath();
-        context.moveTo(x+r, y);
-        context.lineTo(x+w-r, y);
-        context.quadraticCurveTo(x+w, y, x+w, y+r);
-        context.lineTo(x+w, y+h-r);
-        context.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
-        context.lineTo(x+r, y+h);
-        context.quadraticCurveTo(x, y+h, x, y+h-r);
-        context.lineTo(x, y+r);
-        context.quadraticCurveTo(x, y, x+r, y);
+        context.moveTo(x + r, y);
+        context.lineTo(x + w - r, y);
+        context.quadraticCurveTo(x + w, y, x + w, y + r);
+        context.lineTo(x + w, y + h - r);
+        context.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        context.lineTo(x + r, y + h);
+        context.quadraticCurveTo(x, y + h, x, y + h - r);
+        context.lineTo(x, y + r);
+        context.quadraticCurveTo(x, y, x + r, y);
         context.closePath();
     }
 
@@ -4852,12 +5335,20 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             const splitTooltip = cb.tooltipService.text.split("\n");
 
             let textW = cb.tooltipService.text.length;
-            for (let line of splitTooltip) textW = Math.max(textW, measureText(line, 13.5));
+            for (const line of splitTooltip) {
+                textW = Math.max(textW, measureText(line, 13.5));
+            }
             const textH = 16; // font size
             const boxW = textW + paddingX * 2;
             let boxH = 0;
-            if (splitTooltip.length === 1) boxH = textH + paddingY * 2.5;
-            if (splitTooltip.length !== 1) for (let line of splitTooltip) boxH += textH;
+            if (splitTooltip.length === 1) {
+                boxH = textH + paddingY * 2.5;
+            }
+            if (splitTooltip.length !== 1) {
+                for (const line of splitTooltip) {
+                    boxH += textH;
+                }
+            }
             // convert from screen → canvas
             const tipX = cb.tooltipService.x / clickableRatio;
             const tipY = cb.tooltipService.y / clickableRatio;
@@ -4874,8 +5365,8 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             // Text
             for (let i = 0; i < splitTooltip.length; i++) {
-                let text = splitTooltip[i];
-                let increaseLength = splitTooltip.length === 1 ? 22 : 17.6;
+                const text = splitTooltip[i];
+                const increaseLength = splitTooltip.length === 1 ? 22 : 17.6;
                 textY += increaseLength;
                 drawText(text, bx + paddingX, splitTooltip.length === 1 ? textY : textY + 3, 13.5, color.guiwhite, "left", false, 1, true, context);
             }
@@ -4890,7 +5381,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const canvasHeight = global.canvas.height || global.screenHeight;
         return {
             x: pointer.x * (global.screenWidth || canvasWidth) / canvasWidth,
-            y: pointer.y * (global.screenHeight || canvasHeight) / canvasHeight,
+            y: pointer.y * (global.screenHeight || canvasHeight) / canvasHeight
         };
     }
 
@@ -4909,7 +5400,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             placeholder: readMenuFlag(element, "placeholder")
         };
         const def = element.getAttribute("default");
-        if (def !== null) item.default = def;
+        if (def !== null) {
+            item.default = def;
+        }
         if (type === "keybindGroup") {
             item.label = element.getAttribute("name") || "";
             item.keybinds = Array.from(element.children).filter((child) => child.tagName === "keybind").map((child) => {
@@ -4920,7 +5413,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     hidden: readMenuFlag(child, "hidden")
                 };
                 const value = child.getAttribute("default");
-                if (value !== null) key.default = value;
+                if (value !== null) {
+                    key.default = value;
+                }
                 return key;
             });
         } else if (type === "dropdown") {
@@ -4978,7 +5473,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     function loadMenuXml(url) {
         return fetch(url).then((response) => {
-            if (!response.ok) throw new Error(`Unable to load menu XML: ${response.status}`);
+            if (!response.ok) {
+                throw new Error(`Unable to load menu XML: ${response.status}`);
+            }
             return response.text();
         }).then(parseMenuXml);
     }
@@ -5090,7 +5587,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     const optionsMenuInputs = [];
 
     function normalizeThemeValue(value) {
-        if (value === "light") return "normal";
+        if (value === "light") {
+            return "normal";
+        }
         return value === "custom" || colors[value] ? value : "normal";
     }
 
@@ -5110,21 +5609,21 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function optChecked(name, fallback = false) {
-        const value = localStorage.getItem(name + "Checked");
+        const value = localStorage.getItem(`${name}Checked`);
         return value === null ? fallback : value === "true";
     }
 
     function setOptChecked(name, value) {
-        localStorage.setItem(name + "Checked", value ? "true" : "false");
+        localStorage.setItem(`${name}Checked`, value ? "true" : "false");
     }
 
     function optValue(name, fallback = "") {
-        const value = localStorage.getItem(name + "Value");
+        const value = localStorage.getItem(`${name}Value`);
         return value === null || value === "" ? fallback : value;
     }
 
     function setOptValue(name, value) {
-        localStorage.setItem(name + "Value", value);
+        localStorage.setItem(`${name}Value`, value);
     }
 
     function menuWidget(id) {
@@ -5133,7 +5632,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     function checked(id) {
         const item = menuWidget(id);
-        return !!(item && item.type === "option" && getValue(item));
+        return Boolean(item && item.type === "option" && getValue(item));
     }
 
     function entryValue(item, entry) {
@@ -5148,21 +5647,31 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     function getValue(item) {
         if (item.type === "option") {
-            if (item.id === "neon") return !!config.graphical.neon;
+            if (item.id === "neon") {
+                return Boolean(config.graphical.neon);
+            }
             return optChecked(item.key, item.default === "true");
         }
         if (item.type === "slider") {
-            if (item.id === "blend") return themeBlend();
+            if (item.id === "blend") {
+                return themeBlend();
+            }
             const value = parseFloat(optValue("strokeThickness", item.defaultValue));
             return Math.max(item.min, Math.min(item.max, isNaN(value) ? item.defaultValue : value));
         }
-        if (item.type === "dropdown") return optValue(item.key, item.defaultValue);
+        if (item.type === "dropdown") {
+            return optValue(item.key, item.defaultValue);
+        }
         if (item.type === "textinput") {
-            if (item.key === "backgroundImageUrl") return localStorage.getItem("backgroundImageUrl") || "";
+            if (item.key === "backgroundImageUrl") {
+                return localStorage.getItem("backgroundImageUrl") || "";
+            }
             return optValue(item.key, "");
         }
         if (item.type === "color") {
-            if (item.id === "blendColor") return gameDraw.color ? gameDraw.color.borderColor || gameDraw.color.black : colors.normal.black;
+            if (item.id === "blendColor") {
+                return gameDraw.color ? gameDraw.color.borderColor || gameDraw.color.black : colors.normal.black;
+            }
             return gameDraw.color && gameDraw.color[item.id] !== undefined ? gameDraw.color[item.id] : colors.normal[item.id];
         }
     }
@@ -5170,7 +5679,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     function setValue(item, value) {
         if (item.type === "option") {
             if (item.id === "neon") {
-                config.graphical.neon = !!value;
+                config.graphical.neon = Boolean(value);
                 if (gameDraw.color) {
                     gameDraw.color.neon = config.graphical.neon;
                     gameDraw.colorCache = {};
@@ -5179,14 +5688,18 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 setOptValue("optBorders", border);
                 if (global.themeOverlay) {
                     const select = global.themeOverlay._ov.bordersSel;
-                    if (select.querySelector(`option[value="${border}"]`)) select.value = border;
+                    if (select.querySelector(`option[value="${border}"]`)) {
+                        select.value = border;
+                    }
                 }
                 refreshThemeCode();
                 return;
             }
-            setOptChecked(item.key, !!value);
+            setOptChecked(item.key, Boolean(value));
         } else if (item.type === "slider") {
-            if (item.id === "blend") return global.ingameThemeSetBlend(value);
+            if (item.id === "blend") {
+                return global.ingameThemeSetBlend(value);
+            }
             value = Math.max(item.min, Math.min(item.max, Number(value) || 0));
             setOptValue("strokeThickness", value);
             config.graphical.borderChunk = value;
@@ -5196,11 +5709,18 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             if (item.key === "backgroundImageUrl") {
                 localStorage.setItem("backgroundImageUrl", value);
                 config.graphical.backgroundImageUrl = value;
-            } else setOptValue(item.key, value);
+            } else {
+                setOptValue(item.key, value);
+            }
         } else if (item.type === "color") {
-            if (!gameDraw.color) return;
-            if (item.id === "blendColor") gameDraw.color.borderColor = value;
-            else gameDraw.color[item.id] = value;
+            if (!gameDraw.color) {
+                return;
+            }
+            if (item.id === "blendColor") {
+                gameDraw.color.borderColor = value;
+            } else {
+                gameDraw.color[item.id] = value;
+            }
             gameDraw.colorCache = {};
             markThemeCustom();
             refreshThemeCode();
@@ -5234,15 +5754,21 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     } else if (item.type === "textinput") {
                         item.key = item.id === "background_image" ? "backgroundImageUrl" : item.id;
                     }
-                    if (item.id) optionsMenuWidgets.set(item.id, item);
+                    if (item.id) {
+                        optionsMenuWidgets.set(item.id, item);
+                    }
                     if (item.type === "keybindGroup") {
                         for (const child of item.keybinds) {
                             const keyId = KEYBIND_KEYS[child.id];
-                            if (keyId) keybindTargets.push({ item: child, group: item, keyId });
+                            if (keyId) {
+                                keybindTargets.push({ item: child, group: item, keyId });
+                            }
                         }
                     } else if (item.type === "keybind") {
                         const keyId = KEYBIND_KEYS[item.id];
-                        if (keyId) keybindTargets.push({ item, keyId });
+                        if (keyId) {
+                            keybindTargets.push({ item, keyId });
+                        }
                     }
                 }
             }
@@ -5250,11 +5776,17 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         migrateOptionValues();
         for (const item of optionsMenuItems) {
             if (item.type === "option" && item.id !== "neon") {
-                if (localStorage.getItem(item.key + "Checked") === null) setOptChecked(item.key, item.default === "true");
+                if (localStorage.getItem(`${item.key}Checked`) === null) {
+                    setOptChecked(item.key, item.default === "true");
+                }
             } else if (item.type === "slider" && item.id !== "blend") {
-                if (localStorage.getItem("strokeThicknessValue") === null) setOptValue("strokeThickness", item.defaultValue);
+                if (localStorage.getItem("strokeThicknessValue") === null) {
+                    setOptValue("strokeThickness", item.defaultValue);
+                }
             } else if (item.type === "dropdown") {
-                if (localStorage.getItem(item.key + "Value") === null) setOptValue(item.key, item.defaultValue);
+                if (localStorage.getItem(`${item.key}Value`) === null) {
+                    setOptValue(item.key, item.defaultValue);
+                }
             }
         }
         for (const item of optionsMenuItems) {
@@ -5275,11 +5807,15 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     optionData: [],
                     placeholder: item.placeholder,
                     trigger: (box, chosen) => {
-                        if (!chosen || item.placeholder) return;
+                        if (!chosen || item.placeholder) {
+                            return;
+                        }
                         setValue(item, chosen.value);
                         item.optionService.selected = chosen.label;
                         item.optionService.opened = false;
-                        if (global.optionsMenu_Anim.currentOptionMenu === box) global.optionsMenu_Anim.currentOptionMenu = false;
+                        if (global.optionsMenu_Anim.currentOptionMenu === box) {
+                            global.optionsMenu_Anim.currentOptionMenu = false;
+                        }
                         optionChanged(item);
                     }
                 };
@@ -5290,7 +5826,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     value: getValue(item),
                     placeholder: item.placeholder,
                     trigger: (box) => {
-                        if (item.id === "neon") setValue(item, box.value);
+                        if (item.id === "neon") {
+                            setValue(item, box.value);
+                        }
                         optionChanged(item);
                     }
                 };
@@ -5301,7 +5839,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             } else {
                 item.canvasBox = null;
             }
-            if (item.type === "keybindGroup" || item.type === "keybind") item.keybindEntries = [];
+            if (item.type === "keybindGroup" || item.type === "keybind") {
+                item.keybindEntries = [];
+            }
             if (item.desc && item.type !== "keybind" && item.type !== "keybindGroup") {
                 item.tooltipService = {
                     text: item.desc,
@@ -5315,14 +5855,16 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         let storedBinds = {};
         try {
             storedBinds = JSON.parse(localStorage.getItem("keybinds") || "{}");
-        } catch {
-            storedBinds = {};
-        }
+        } catch { /* empty */ }
         for (const target of keybindTargets) {
             let defaultCode = target.item.default === undefined ? global[target.keyId] : target.item.default;
-            if (defaultCode === undefined) defaultCode = -1;
+            if (defaultCode === undefined) {
+                defaultCode = -1;
+            }
             let code = defaultCode;
-            if (storedBinds[target.keyId]) code = storedBinds[target.keyId][1];
+            if (storedBinds[target.keyId]) {
+                code = storedBinds[target.keyId][1];
+            }
             global[target.keyId] = code;
             const element = document.createElement("b");
             element.dataset.key = target.keyId;
@@ -5334,13 +5876,18 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 defaultCode
             };
             target.item.keybindEntry = entry;
-            if (target.group) target.group.keybindEntries.push(entry);
-            else target.item.keybindEntries = [entry];
+            if (target.group) {
+                target.group.keybindEntries.push(entry);
+            } else {
+                target.item.keybindEntries = [entry];
+            }
         }
         const thickness = menuWidget("border_thickness");
-        if (thickness) config.graphical.borderChunk = getValue(thickness);
+        if (thickness) {
+            config.graphical.borderChunk = getValue(thickness);
+        }
         sanitizeOptionSelections();
-        global.optionsMenu_Anim.storageName = menu.tabs.map((tab, index) => "optionsMenuTab" + index);
+        global.optionsMenu_Anim.storageName = menu.tabs.map((tab, index) => `optionsMenuTab${index}`);
         global.secretPanelHeight = () => optionsMenuTabHeights[3] || 0;
         global.keybindsPanelHeight = () => optionsMenuTabHeights[2] || 0;
         global.applyCrosshairCursor();
@@ -5359,9 +5906,13 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     function sanitizeOptionSelections() {
         for (const item of optionsMenuItems) {
-            if (item.type !== "dropdown") continue;
+            if (item.type !== "dropdown") {
+                continue;
+            }
             const list = entries(item);
-            if (!list.length) continue;
+            if (!list.length) {
+                continue;
+            }
             const value = getValue(item);
             if (!list.some((entry) => entryValue(item, entry) === value)) {
                 const fallback = list.find((entry) => entry.id === item.default) || list[0];
@@ -5375,40 +5926,64 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function ensureVisibleActiveTab() {
-        if (!optionsMenu) return;
+        if (!optionsMenu) {
+            return;
+        }
         const tabs = visibleMenuTabs();
         const index = global.optionsMenu_Anim.activeTab || 0;
-        if (tabs.some((tab) => tab.index === index)) return;
+        if (tabs.some((tab) => tab.index === index)) {
+            return;
+        }
         const target = tabs.length ? tabs[0].index : 0;
         global.optionsMenu_Anim.activeTab = target;
-        if (global.optionsMenu_Anim.tabOffset) global.optionsMenu_Anim.tabOffset.set(target);
+        if (global.optionsMenu_Anim.tabOffset) {
+            global.optionsMenu_Anim.tabOffset.set(target);
+        }
         global.optionsMenu_Anim.scrollTarget = 0;
         global.optionsMenu_Anim.mainMenuHeight.set(optionsMenuTabHeights[target] || 0);
     }
 
     function optionChanged(item) {
-        if (!item || item.placeholder || item.id === "neon" || item.id === "blend") return;
+        if (!item || item.placeholder || item.id === "neon" || item.id === "blend") {
+            return;
+        }
         if (item.id === "secret_options") {
             rebuildOptionsMenuLayout();
             return;
         }
         if (item.id === "brainrot_filter" || item.id === "legacy_themes") {
             sanitizeOptionSelections();
-            if (item.id === "legacy_themes" && global.themeOverlay) rebuildThemeSelect();
+            if (item.id === "legacy_themes" && global.themeOverlay) {
+                rebuildThemeSelect();
+            }
         }
         loadSettings();
-        if (item.id === "crosshair") global.applyCrosshairCursor();
-        if (item.id === "rainbow_player_teams") config.game.rainbowTeamColors = !!getValue(item);
-        if (item.id === "resolution") resizeEvent();
-        if (item.id === "show_background_image" || item.id === "recording_parameters") rebuildOptionsMenuLayout();
-        if (item.id === "all_servers" && global.loadServerSelector) global.loadServerSelector(global.servers);
+        if (item.id === "crosshair") {
+            global.applyCrosshairCursor();
+        }
+        if (item.id === "rainbow_player_teams") {
+            config.game.rainbowTeamColors = Boolean(getValue(item));
+        }
+        if (item.id === "resolution") {
+            resizeEvent();
+        }
+        if (item.id === "show_background_image" || item.id === "recording_parameters") {
+            rebuildOptionsMenuLayout();
+        }
+        if (item.id === "all_servers" && global.loadServerSelector) {
+            global.loadServerSelector(global.servers);
+        }
     }
 
     function resetTab(tab) {
-        if (!tab || !tab.resetable) return;
+        if (!tab || !tab.resetable) {
+            return;
+        }
         const keybindsTab = tab.name === "Keybinds";
         for (const item of optionsMenuItems) {
-            if (item.tab !== tab) continue;
+            if (item.tab !== tab) {
+                continue;
+            }
             if (item.type === "keybindGroup" || item.type === "keybind") {
                 for (const entry of item.keybindEntries || []) {
                     global[entry.keyId] = entry.defaultCode;
@@ -5416,11 +5991,18 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 }
                 continue;
             }
-            if (keybindsTab || item.id === "anonymous_mode") continue;
-            if (item.type === "option") setValue(item, item.default === "true");
-            else if (item.type === "slider") setValue(item, item.defaultValue);
-            else if (item.type === "dropdown") setValue(item, item.defaultValue);
-            else if (item.type === "textinput") setValue(item, item.default || "");
+            if (keybindsTab || item.id === "anonymous_mode") {
+                continue;
+            }
+            if (item.type === "option") {
+                setValue(item, item.default === "true");
+            } else if (item.type === "slider") {
+                setValue(item, item.defaultValue);
+            } else if (item.type === "dropdown") {
+                setValue(item, item.defaultValue);
+            } else if (item.type === "textinput") {
+                setValue(item, item.default || "");
+            }
         }
         if (keybindsTab) {
             localStorage.removeItem("keybinds");
@@ -5428,18 +6010,24 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             return;
         }
         sanitizeOptionSelections();
-        if (global.themeOverlay) rebuildThemeSelect();
+        if (global.themeOverlay) {
+            rebuildThemeSelect();
+        }
         loadSettings();
         global.applyCrosshairCursor();
         config.game.rainbowTeamColors = checked("rainbow_player_teams");
-        if (global.loadServerSelector) global.loadServerSelector(global.servers);
+        if (global.loadServerSelector) {
+            global.loadServerSelector(global.servers);
+        }
         resizeEvent();
         rebuildOptionsMenuLayout();
     }
 
     function sliderChanged(item) {
         const bounds = item._sliderBounds;
-        if (!bounds) return;
+        if (!bounds) {
+            return;
+        }
         const pointer = optionsMenu_getPointer();
         const knobWidth = 12.5;
         const ratio = Math.max(0, Math.min(1, (pointer.x - bounds.x - knobWidth / 2) / (bounds.width - knobWidth)));
@@ -5447,13 +6035,27 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function preferredWidth(item, colWidth) {
-        if (item.type === "option") return MENU_LAYOUT.checkbox + 10.5 + measureText(item.label, 13.5);
-        if (item.type === "slider") return MENU_LAYOUT.sliderWidth + 8 + measureText(item.label, 13.5);
-        if (item.type === "dropdown") return MENU_LAYOUT.dropdownWidth;
-        if (item.type === "textinput") return item.id === "themeCode" ? MENU_LAYOUT.width : MENU_LAYOUT.dropdownWidth;
-        if (item.type === "reset") return colWidth;
-        if (item.type === "color") return MENU_LAYOUT.swatch + 9 + measureText(item.label, 13.5);
-        if (item.type === "keybind") return MENU_LAYOUT.badge + 13 + measureText(item.label, 13.5);
+        if (item.type === "option") {
+            return MENU_LAYOUT.checkbox + 10.5 + measureText(item.label, 13.5);
+        }
+        if (item.type === "slider") {
+            return MENU_LAYOUT.sliderWidth + 8 + measureText(item.label, 13.5);
+        }
+        if (item.type === "dropdown") {
+            return MENU_LAYOUT.dropdownWidth;
+        }
+        if (item.type === "textinput") {
+            return item.id === "themeCode" ? MENU_LAYOUT.width : MENU_LAYOUT.dropdownWidth;
+        }
+        if (item.type === "reset") {
+            return colWidth;
+        }
+        if (item.type === "color") {
+            return MENU_LAYOUT.swatch + 9 + measureText(item.label, 13.5);
+        }
+        if (item.type === "keybind") {
+            return MENU_LAYOUT.badge + 13 + measureText(item.label, 13.5);
+        }
         if (item.type === "keybindGroup") {
             const count = (item.keybindEntries || []).length;
             return count * MENU_LAYOUT.badge + Math.max(0, count - 1) * 4 + 9 + measureText(item.label, 13.5);
@@ -5462,7 +6064,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function rebuildOptionsMenuLayout() {
-        if (!optionsMenu) return;
+        if (!optionsMenu) {
+            return;
+        }
         const contentWidth = MENU_LAYOUT.width - MENU_LAYOUT.padding * 2;
         for (const tab of optionsMenu.tabs) {
             let cursor = MENU_LAYOUT.titleTop;
@@ -5472,9 +6076,13 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 const visible = !section.hidden
                     || (section.name === "Background Image" && checked("show_background_image"))
                     || (section.name === "Recording Parameters" && checked("recording_parameters"));
-                if (!visible) continue;
+                if (!visible) {
+                    continue;
+                }
                 const items = section.items.filter((item) => !item.hidden);
-                if (!items.length) continue;
+                if (!items.length) {
+                    continue;
+                }
                 const columns = Math.max(1, section.width || 2);
                 const colWidth = (contentWidth - (columns - 1) * MENU_LAYOUT.columnGap) / columns;
                 const titleY = cursor;
@@ -5529,7 +6137,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         if (!_themeList) {
             _themeList = Promise.resolve(Object.entries(colors).map(([key, theme]) => ({
                 key, name: theme.name, author: theme.author, content: theme, paletteSize: theme.paletteSize,
-                border: theme.border, neon: theme.neon, legacy: !!theme.legacy
+                border: theme.border, neon: theme.neon, legacy: Boolean(theme.legacy)
             })));
         }
         return _themeList;
@@ -5538,15 +6146,21 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     const PERSONAL_THEMES_KEY = "personalThemes";
     function loadPersonalThemes() {
         let list = [];
-        try { list = JSON.parse(localStorage.getItem(PERSONAL_THEMES_KEY) || "[]"); } catch { }
+        try {
+            list = JSON.parse(localStorage.getItem(PERSONAL_THEMES_KEY) || "[]");
+        } catch { /* empty */ }
         return Array.isArray(list) ? list.filter((t) => t && t.content) : [];
     }
     function savePersonalThemes(list) {
-        try { localStorage.setItem(PERSONAL_THEMES_KEY, JSON.stringify(list)); } catch { }
+        try {
+            localStorage.setItem(PERSONAL_THEMES_KEY, JSON.stringify(list));
+        } catch { /* empty */ }
     }
 
     function getThemeColorItems() {
-        if (!optionsMenu) return [];
+        if (!optionsMenu) {
+            return [];
+        }
         const tab = optionsMenu.tabs.find((tab) => tab.name === "Theme");
         const section = tab && tab.sections.find((section) => section.name === "Colors");
         return section ? section.items.filter((item) => item.type === "color") : [];
@@ -5554,7 +6168,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     function themeCode(palette, name, author) {
         const bytes = [0x6a, 0xba, 0xda, 0xb3, 0xf0, 1];
-        const push = (str) => { bytes.push(str.length); for (const c of str) bytes.push(c.charCodeAt(0)); };
+        const push = (str) => {
+            bytes.push(str.length);
+            for (const c of str) {
+                bytes.push(c.charCodeAt(0));
+            }
+        };
         push(name || "");
         push(author || "");
         bytes.push(THEME_PALETTE_KEYS.length);
@@ -5572,28 +6191,34 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         bytes.push(blend >= 1 ? 255 : blend <= 0 ? 0 : Math.floor(blend * 0x100));
         bytes.push(palette.neon ? 1 : 0);
         let bin = "";
-        for (const b of bytes) bin += String.fromCharCode(b);
+        for (const b of bytes) {
+            bin += String.fromCharCode(b);
+        }
         return btoa(bin).replace(/=+$/, "");
     }
 
     const OV_BASE = "position:absolute;box-sizing:border-box;margin:0;border:3px solid #484848;border-radius:0;outline:none;pointer-events:auto";
     const OV_STROKE = "color:#fff;-webkit-text-stroke:3px #484848;paint-order:stroke fill";
-    const OV_INPUT = OV_BASE + ";background:#fff;color:#000;text-align:left;font:14px Ubuntu,sans-serif;padding:0 7px";
+    const OV_INPUT = `${OV_BASE};background:#fff;color:#000;text-align:left;font:14px Ubuntu,sans-serif;padding:0 7px`;
     const OV_ARROW = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M0 0l6 7 6-7z' fill='%23484848'/%3E%3C/svg%3E\")";
-    const OV_SELECT = OV_BASE + ";appearance:none;-webkit-appearance:none;background-color:#fff;background-image:" +
-        OV_ARROW + ";background-repeat:no-repeat;background-position:calc(100% - 9px) center;background-size:12px 7px;" +
-        OV_STROKE + ";text-align:left;font:bold 14px Ubuntu,sans-serif;padding:0 24px 0 7px;cursor:pointer";
-    const OV_BTN = OV_BASE + ";background:#8f8f8f;" + OV_STROKE + ";font:bold 14px Ubuntu,sans-serif;cursor:pointer";
-    const OV_COLOR = OV_BASE + ";width:27px;height:27px;padding:0;background:none;cursor:pointer";
+    const OV_SELECT = `${OV_BASE};appearance:none;-webkit-appearance:none;background-color:#fff;background-image:${OV_ARROW};background-repeat:no-repeat;background-position:calc(100% - 9px) center;background-size:12px 7px;${OV_STROKE};text-align:left;font:bold 14px Ubuntu,sans-serif;padding:0 24px 0 7px;cursor:pointer`;
+    const OV_BTN = `${OV_BASE};background:#8f8f8f;${OV_STROKE};font:bold 14px Ubuntu,sans-serif;cursor:pointer`;
+    const OV_COLOR = `${OV_BASE};width:27px;height:27px;padding:0;background:none;cursor:pointer`;
 
     function themeBlend() {
         const c = gameDraw.color;
-        if (!c) return 0.65;
-        if (typeof c.border !== "number") c.border = 0.65;
+        if (!c) {
+            return 0.65;
+        }
+        if (typeof c.border !== "number") {
+            c.border = 0.65;
+        }
         return Math.max(0, Math.min(1, c.border));
     }
     global.ingameThemeSetBlend = (t) => {
-        if (!gameDraw.color) return;
+        if (!gameDraw.color) {
+            return;
+        }
         gameDraw.color.border = Math.max(0, Math.min(1, t));
         gameDraw.colorCache = {};
         markThemeCustom();
@@ -5601,7 +6226,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     };
     global.ingameThemeToggleNeon = () => {
         const wrap = global.themeOverlay;
-        if (!wrap) return;
+        if (!wrap) {
+            return;
+        }
         const sel = wrap._ov.bordersSel;
         sel.value = sel.value === "neon" ? "normal" : "neon";
         sel.dispatchEvent(new Event("change"));
@@ -5612,7 +6239,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     };
 
     function ensureThemeOverlay() {
-        if (global.themeOverlay) return global.themeOverlay;
+        if (global.themeOverlay) {
+            return global.themeOverlay;
+        }
         const wrap = document.createElement("div");
         wrap.id = "ingameThemeOverlay";
         wrap.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;display:none;z-index:20;pointer-events:none;font-family:Ubuntu,sans-serif";
@@ -5625,17 +6254,30 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const mk = (tag, css, id) => {
             const element = document.createElement(tag);
             element.style.cssText = css;
-            if (id) element.id = id;
+            if (id) {
+                element.id = id;
+            }
             wrap.appendChild(element);
             return element;
         };
-        const name = mk("input", OV_INPUT, "ovName"); name.type = "text"; name.placeholder = "Theme Name";
-        const author = mk("input", OV_INPUT, "ovAuthor"); author.type = "text"; author.placeholder = "Author";
-        const code = mk("input", OV_INPUT, "ovCode"); code.type = "text"; code.spellcheck = false; code.autocomplete = "off";
-        const remove = mk("button", OV_BTN, "ovRemove"); remove.type = "button"; remove.textContent = "Remove";
+        const name = mk("input", OV_INPUT, "ovName");
+        name.type = "text";
+        name.placeholder = "Theme Name";
+        const author = mk("input", OV_INPUT, "ovAuthor");
+        author.type = "text";
+        author.placeholder = "Author";
+        const code = mk("input", OV_INPUT, "ovCode");
+        code.type = "text";
+        code.spellcheck = false;
+        code.autocomplete = "off";
+        const remove = mk("button", OV_BTN, "ovRemove");
+        remove.type = "button";
+        remove.textContent = "Remove";
         const colorsSel = mk("select", OV_SELECT, "ovColors");
         const bordersSel = mk("select", OV_SELECT, "ovBorders");
-        const borderColor = mk("input", OV_COLOR, "ovBorderColor"); borderColor.type = "color"; borderColor.style.opacity = "0";
+        const borderColor = mk("input", OV_COLOR, "ovBorderColor");
+        borderColor.type = "color";
+        borderColor.style.opacity = "0";
         const colorInputs = new Map();
         for (const item of getThemeColorItems()) {
             const input = mk("input", OV_COLOR);
@@ -5648,7 +6290,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         colorInputs.set("blendColor", borderColor);
         const blendColorItem = menuWidget("blendColor");
-        if (blendColorItem) blendColorItem.domInput = borderColor;
+        if (blendColorItem) {
+            blendColorItem.domInput = borderColor;
+        }
         wrap._ov = { name, author, code, remove, colorsSel, bordersSel, borderColor, colorInputs };
         document.body.appendChild(wrap);
         global.themeOverlay = wrap;
@@ -5663,11 +6307,15 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
         }
         const initialBorder = normalizeBorderValue(optValue("optBorders", "normal"));
-        if (bordersSel.querySelector(`option[value="${initialBorder}"]`)) bordersSel.value = initialBorder;
+        if (bordersSel.querySelector(`option[value="${initialBorder}"]`)) {
+            bordersSel.value = initialBorder;
+        }
         loadThemes().then((list) => {
             wrap._themes = Array.isArray(list) ? list : [];
             wrap._themesByKey = {};
-            for (const theme of wrap._themes) wrap._themesByKey[theme.key] = theme;
+            for (const theme of wrap._themes) {
+                wrap._themesByKey[theme.key] = theme;
+            }
             wrap._personal = loadPersonalThemes();
             rebuildThemeSelect();
             const stored = normalizeThemeValue(optValue("optColors", "normal"));
@@ -5687,7 +6335,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 return;
             }
             const theme = selectedTheme();
-            if (theme) applyTheme(theme);
+            if (theme) {
+                applyTheme(theme);
+            }
         });
         bordersSel.addEventListener("change", () => {
             const value = normalizeBorderValue(bordersSel.value);
@@ -5707,12 +6357,16 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 wrap._personal.splice(parseInt(mine[1], 10), 1);
                 savePersonalThemes(wrap._personal);
                 rebuildThemeSelect();
-                if (colorsSel.options.length) colorsSel.selectedIndex = 0;
+                if (colorsSel.options.length) {
+                    colorsSel.selectedIndex = 0;
+                }
             }
             const theme = selectedTheme();
-            if (theme) applyTheme(theme);
-            else if (colorsSel.value === "custom") applyCustomTheme();
-            else {
+            if (theme) {
+                applyTheme(theme);
+            } else if (colorsSel.value === "custom") {
+                applyCustomTheme();
+            } else {
                 gameDraw.color = colors.normal;
                 gameDraw.colorCache = {};
                 global.currentColors = gameDraw.color;
@@ -5720,23 +6374,33 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 syncThemeOverlay();
             }
         });
-        name.addEventListener("input", () => { markThemeCustom(); refreshThemeCode(); });
-        author.addEventListener("input", () => { markThemeCustom(); refreshThemeCode(); });
+        name.addEventListener("input", () => {
+            markThemeCustom();
+            refreshThemeCode();
+        });
+        author.addEventListener("input", () => {
+            markThemeCustom();
+            refreshThemeCode();
+        });
         code.addEventListener("change", () => {
             const parsed = parseTheme(code.value);
-            if (!parsed || !parsed.content) return;
+            if (!parsed || !parsed.content) {
+                return;
+            }
             setOptValue("optCustom", code.value);
             setOptValue("optColors", "custom");
             const c = Object.assign({}, colors.normal, parsed.content);
             c.border = parsed.content.border;
-            c.neon = !!parsed.content.neon;
+            c.neon = Boolean(parsed.content.neon);
             gameDraw.color = c;
             gameDraw.colorCache = {};
             global.currentColors = c;
             const border = c.neon ? "neon" : "normal";
             setOptValue("optBorders", border);
             applyBorderSelection(border);
-            if (bordersSel.querySelector(`option[value="${border}"]`)) bordersSel.value = border;
+            if (bordersSel.querySelector(`option[value="${border}"]`)) {
+                bordersSel.value = border;
+            }
             colorsSel.value = "custom";
             syncThemeOverlay(parsed.name, parsed.author);
         });
@@ -5745,7 +6409,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     function rebuildThemeSelect() {
         const wrap = global.themeOverlay;
-        if (!wrap || !wrap._themes) return;
+        if (!wrap || !wrap._themes) {
+            return;
+        }
         const select = wrap._ov.colorsSel;
         const previous = select.value;
         select.textContent = "";
@@ -5764,63 +6430,87 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 continue;
             }
             const value = entryValue(widget, entry);
-            if (colors[value]) add(value, entry.label);
+            if (colors[value]) {
+                add(value, entry.label);
+            }
         }
-        for (let i = 0; i < (wrap._personal || []).length; i++) add("p" + i, wrap._personal[i].name);
-        if (hasCustom) add("custom", "Custom");
-        if (previous && select.querySelector(`option[value="${previous}"]`)) select.value = previous;
-        else {
+        for (let i = 0; i < (wrap._personal || []).length; i++) {
+            add(`p${i}`, wrap._personal[i].name);
+        }
+        if (hasCustom) {
+            add("custom", "Custom");
+        }
+        if (previous && select.querySelector(`option[value="${previous}"]`)) {
+            select.value = previous;
+        } else {
             const stored = normalizeThemeValue(optValue("optColors", "normal"));
-            if (select.querySelector(`option[value="${stored}"]`)) select.value = stored;
+            if (select.querySelector(`option[value="${stored}"]`)) {
+                select.value = stored;
+            }
         }
         updateThemeButton();
     }
 
     function selectedTheme() {
         const wrap = global.themeOverlay;
-        if (!wrap) return null;
+        if (!wrap) {
+            return null;
+        }
         const value = wrap._ov.colorsSel.value;
         const mine = /^p(\d+)$/.exec(value);
-        if (mine) return wrap._personal ? wrap._personal[parseInt(mine[1], 10)] : null;
+        if (mine) {
+            return wrap._personal ? wrap._personal[parseInt(mine[1], 10)] : null;
+        }
         return wrap._themesByKey ? wrap._themesByKey[value] : null;
     }
 
     function selectTheme(key) {
         const wrap = global.themeOverlay;
-        if (!wrap) return;
+        if (!wrap) {
+            return;
+        }
         const select = wrap._ov.colorsSel;
         const option = select.querySelector(`option[value="${key}"]`);
-        if (option) select.value = key;
-        else if (select.options.length) select.selectedIndex = 0;
+        if (option) {
+            select.value = key;
+        } else if (select.options.length) {
+            select.selectedIndex = 0;
+        }
     }
 
     function updateThemeButton() {
         const wrap = global.themeOverlay;
-        if (!wrap) return;
+        if (!wrap) {
+            return;
+        }
         wrap._ov.remove.textContent = wrap._ov.colorsSel.value === "custom" ? "Add" : "Remove";
     }
 
     function addCustomTheme() {
         const wrap = global.themeOverlay;
-        if (!wrap || !gameDraw.color) return;
+        if (!wrap || !gameDraw.color) {
+            return;
+        }
         const o = wrap._ov;
         const c = gameDraw.color;
         const content = {};
         for (const key of THEME_PALETTE_KEYS) {
             content[key] = typeof c[key] === "string" && /^#[0-9a-fA-F]{6}$/.test(c[key]) ? c[key] : "#000000";
         }
-        if (!wrap._personal) wrap._personal = [];
+        if (!wrap._personal) {
+            wrap._personal = [];
+        }
         wrap._personal.push({
             name: o.name.value.trim() || "Custom",
             author: o.author.value.trim(),
             content,
             paletteSize: THEME_PALETTE_KEYS.length,
             border: typeof c.border === "number" ? c.border : 0.6,
-            neon: !!c.neon
+            neon: Boolean(c.neon)
         });
         savePersonalThemes(wrap._personal);
         rebuildThemeSelect();
-        o.colorsSel.value = "p" + (wrap._personal.length - 1);
+        o.colorsSel.value = `p${wrap._personal.length - 1}`;
         updateThemeButton();
     }
 
@@ -5842,7 +6532,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         const c = Object.assign({}, colors.normal, parsed.content);
         c.border = parsed.content.border;
-        c.neon = !!parsed.content.neon;
+        c.neon = Boolean(parsed.content.neon);
         gameDraw.color = c;
         gameDraw.colorCache = {};
         global.currentColors = c;
@@ -5853,69 +6543,95 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const wrap = global.themeOverlay;
         if (wrap) {
             wrap._ov.colorsSel.value = "custom";
-            if (wrap._ov.bordersSel.querySelector(`option[value="${border}"]`)) wrap._ov.bordersSel.value = border;
+            if (wrap._ov.bordersSel.querySelector(`option[value="${border}"]`)) {
+                wrap._ov.bordersSel.value = border;
+            }
         }
         syncThemeOverlay(parsed.name, parsed.author);
     }
 
     function applyTheme(theme) {
-        if (!theme || !theme.content) return;
+        if (!theme || !theme.content) {
+            return;
+        }
         const c = Object.assign({}, colors.normal, theme.content);
         c.paletteSize = theme.paletteSize || THEME_PALETTE_KEYS.length;
         c.border = typeof theme.border === "number" ? theme.border : 0.6;
-        c.neon = !!theme.neon;
+        c.neon = Boolean(theme.neon);
         gameDraw.color = c;
         gameDraw.colorCache = {};
         global.currentColors = c;
-        if (theme.key) setOptValue("optColors", theme.key);
+        if (theme.key) {
+            setOptValue("optColors", theme.key);
+        }
         const border = theme.neon ? "neon" : "normal";
         setOptValue("optBorders", border);
         applyBorderSelection(border);
         const wrap = global.themeOverlay;
         if (wrap) {
-            if (theme.key && wrap._ov.colorsSel.querySelector(`option[value="${theme.key}"]`)) wrap._ov.colorsSel.value = theme.key;
-            if (wrap._ov.bordersSel.querySelector(`option[value="${border}"]`)) wrap._ov.bordersSel.value = border;
+            if (theme.key && wrap._ov.colorsSel.querySelector(`option[value="${theme.key}"]`)) {
+                wrap._ov.colorsSel.value = theme.key;
+            }
+            if (wrap._ov.bordersSel.querySelector(`option[value="${border}"]`)) {
+                wrap._ov.bordersSel.value = border;
+            }
         }
         syncThemeOverlay(theme.name, theme.author);
     }
 
     function refreshThemeCode() {
         const wrap = global.themeOverlay;
-        if (!wrap || !gameDraw.color) return;
+        if (!wrap || !gameDraw.color) {
+            return;
+        }
         const o = wrap._ov;
         const generated = themeCode(gameDraw.color, o.name.value || "Custom", o.author.value || "");
-        if (document.activeElement !== o.code) o.code.value = generated;
+        if (document.activeElement !== o.code) {
+            o.code.value = generated;
+        }
         setOptValue("optCustom", generated);
     }
 
     function syncThemeOverlay(name, author) {
         const wrap = global.themeOverlay;
-        if (!wrap || !gameDraw.color) return;
+        if (!wrap || !gameDraw.color) {
+            return;
+        }
         const o = wrap._ov;
         const c = gameDraw.color;
         for (const [key, input] of o.colorInputs) {
             const value = key === "blendColor" ? c.borderColor || c.black : c[key];
-            if (typeof value === "string" && /^#/.test(value) && input.value.toLowerCase() !== value.toLowerCase()) input.value = value;
+            if (typeof value === "string" && /^#/.test(value) && input.value.toLowerCase() !== value.toLowerCase()) {
+                input.value = value;
+            }
         }
         if (name === undefined) {
             const theme = selectedTheme();
             name = theme ? theme.name : o.name.value;
             author = theme ? theme.author : o.author.value;
         }
-        if (document.activeElement !== o.name) o.name.value = name || "";
-        if (document.activeElement !== o.author) o.author.value = author || "";
+        if (document.activeElement !== o.name) {
+            o.name.value = name || "";
+        }
+        if (document.activeElement !== o.author) {
+            o.author.value = author || "";
+        }
         const border = normalizeBorderValue(optValue("optBorders", "normal"));
-        if (o.bordersSel.querySelector(`option[value="${border}"]`)) o.bordersSel.value = border;
+        if (o.bordersSel.querySelector(`option[value="${border}"]`)) {
+            o.bordersSel.value = border;
+        }
         updateThemeButton();
         refreshThemeCode();
     }
 
     function menuInput(item) {
-        if (item.domInput) return item.domInput;
+        if (item.domInput) {
+            return item.domInput;
+        }
         const input = document.createElement("input");
         input.type = "text";
         input.placeholder = item.label || "";
-        input.style.cssText = OV_INPUT + ";position:fixed;display:none;z-index:20;border-radius:0";
+        input.style.cssText = `${OV_INPUT};position:fixed;display:none;z-index:20;border-radius:0`;
         input.value = getValue(item);
         input.addEventListener("input", () => setValue(item, input.value));
         document.body.appendChild(input);
@@ -5925,11 +6641,11 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function placeDom(element, x, y, width, height, ratio) {
-        element.style.left = x * ratio + "px";
-        element.style.top = y * ratio + "px";
-        element.style.width = width * ratio + "px";
-        element.style.height = height * ratio + "px";
-        element.style.borderWidth = 3 * ratio + "px";
+        element.style.left = `${x * ratio}px`;
+        element.style.top = `${y * ratio}px`;
+        element.style.width = `${width * ratio}px`;
+        element.style.height = `${height * ratio}px`;
+        element.style.borderWidth = `${3 * ratio}px`;
         element.style.display = "block";
     }
 
@@ -5944,7 +6660,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
     function drawMenuItem(item, panelX, panelY, scrollY, clickableRatio, mpos, interactive) {
         const layout = item.layout;
-        if (!layout) return;
+        if (!layout) {
+            return;
+        }
         const x = panelX + layout.x;
         const y = panelY - scrollY + layout.y;
         const width = layout.width;
@@ -5955,10 +6673,14 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
         if (item.type === "option") {
             const size = MENU_LAYOUT.checkbox;
-            const value = !!getValue(item);
+            const value = Boolean(getValue(item));
             const on = !item.placeholder && value;
-            if (item.canvasBox) item.canvasBox.value = value;
-            if (interactive && !item.placeholder) global.clickables.optionsMenu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, size * clickableRatio, size * clickableRatio);
+            if (item.canvasBox) {
+                item.canvasBox.value = value;
+            }
+            if (interactive && !item.placeholder) {
+                global.clickables.optionsMenu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, size * clickableRatio, size * clickableRatio);
+            }
             const hovered = interactive && !item.placeholder && global.clickables.optionsMenu.toggleBoxes.check(mpos) === index;
             ctx[2].lineWidth = 3;
             gameDraw.setColor(ctx[2], on ? color.green : color.guiwhite);
@@ -6011,13 +6733,17 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             }
         } else if (item.type === "dropdown") {
             if (item.id === "theme" || item.id === "themeBorder") {
-                if (!interactive) return;
+                if (!interactive) {
+                    return;
+                }
                 const o = ensureThemeOverlay()._ov;
                 placeDom(item.id === "theme" ? o.colorsSel : o.bordersSel, x, y, width, MENU_LAYOUT.controlHeight, clickableRatio);
                 return;
             }
             item.optionData = entries(item).map((entry) => ({ value: entryValue(item, entry), label: entry.label }));
-            if (item.canvasBox) item.canvasBox.optionData = item.optionData;
+            if (item.canvasBox) {
+                item.canvasBox.optionData = item.optionData;
+            }
             const selected = item.optionData.find((entry) => entry.value === getValue(item)) || item.optionData[0];
             const service = item.optionService;
             service.selected = selected ? selected.label : "";
@@ -6039,9 +6765,13 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             ctx[2].lineTo(arrowCenterX - 13, arrowCenterY - 2.9);
             ctx[2].closePath();
             ctx[2].fill();
-            if (interactive && !item.placeholder) global.clickables.optionsMenu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, 25 * clickableRatio);
+            if (interactive && !item.placeholder) {
+                global.clickables.optionsMenu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, 25 * clickableRatio);
+            }
         } else if (item.type === "textinput") {
-            if (!interactive || item.placeholder) return;
+            if (!interactive || item.placeholder) {
+                return;
+            }
             if (item.id === "name" || item.id === "author" || item.id === "themeCode") {
                 const o = ensureThemeOverlay()._ov;
                 if (item.id === "themeCode") {
@@ -6049,20 +6779,28 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                     placeDom(o.code, x, y, codeWidth, MENU_LAYOUT.controlHeight, clickableRatio);
                     placeDom(o.remove, x + width - MENU_LAYOUT.removeWidth, y, MENU_LAYOUT.removeWidth, MENU_LAYOUT.controlHeight, clickableRatio);
                     updateThemeButton();
-                } else placeDom(item.id === "name" ? o.name : o.author, x, y, width, MENU_LAYOUT.controlHeight, clickableRatio);
+                } else {
+                    placeDom(item.id === "name" ? o.name : o.author, x, y, width, MENU_LAYOUT.controlHeight, clickableRatio);
+                }
             } else {
                 const input = menuInput(item);
                 placeDom(input, x, y, width, MENU_LAYOUT.controlHeight, clickableRatio);
                 const value = getValue(item);
-                if (document.activeElement !== input && input.value !== value) input.value = value;
+                if (document.activeElement !== input && input.value !== value) {
+                    input.value = value;
+                }
             }
         } else if (item.type === "color") {
             const value = getValue(item);
             if (interactive) {
                 const input = ensureThemeOverlay()._ov.colorInputs.get(item.id);
-                if (!input) return;
+                if (!input) {
+                    return;
+                }
                 placeDom(input, x, y, MENU_LAYOUT.swatch, MENU_LAYOUT.swatch, clickableRatio);
-                if (input.value.toLowerCase() !== String(value).toLowerCase()) input.value = value;
+                if (input.value.toLowerCase() !== String(value).toLowerCase()) {
+                    input.value = value;
+                }
             }
             ctx[2].fillStyle = value;
             drawGuiRect(x, y, MENU_LAYOUT.swatch, MENU_LAYOUT.swatch);
@@ -6072,7 +6810,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             drawText(item.label, x + MENU_LAYOUT.swatch + 9, y + MENU_LAYOUT.swatch / 2 + 1, 13.5, color.guiwhite, "left", true);
         } else if (item.type === "reset") {
             const height = 25;
-            if (interactive) global.clickables.optionsMenu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, height * clickableRatio);
+            if (interactive) {
+                global.clickables.optionsMenu.toggleBoxes.place(index, x * clickableRatio, y * clickableRatio, width * clickableRatio, height * clickableRatio);
+            }
             const hovered = interactive && global.clickables.optionsMenu.toggleBoxes.check(mpos) === index;
             const alpha = ctx[2].globalAlpha;
             ctx[2].fillStyle = color.grey;
@@ -6132,14 +6872,20 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     function drawMenuTab(tab, panelX, panelY, scrollY, clickableRatio, mpos, interactive) {
         for (const section of tab.layout.sections) {
             drawText(section.section.name, panelX + MENU_LAYOUT.width / 2, panelY - scrollY + section.titleY, 15.5, color.guiwhite, "center");
-            for (const item of section.items) drawMenuItem(item, panelX, panelY, scrollY, clickableRatio, mpos, interactive);
+            for (const item of section.items) {
+                drawMenuItem(item, panelX, panelY, scrollY, clickableRatio, mpos, interactive);
+            }
         }
     }
 
     function drawMenuDropdowns(tabLayout, panelX, panelY, scrollY, clickableRatio, mpos) {
-        if (!tabLayout) return;
+        if (!tabLayout) {
+            return;
+        }
         for (const item of tabLayout.widgets) {
-            if (item.type !== "dropdown" || item.id === "theme" || item.id === "themeBorder") continue;
+            if (item.type !== "dropdown" || item.id === "theme" || item.id === "themeBorder") {
+                continue;
+            }
             const service = item.optionService;
             const data = item.optionData || [];
             const height = data.length * 25;
@@ -6150,7 +6896,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             } else if (service.visible) {
                 service.smoothbar.set(0);
             }
-            if (!service.visible) continue;
+            if (!service.visible) {
+                continue;
+            }
             const heightCalc = service.smoothbar.get();
             if (!service.opened && heightCalc < 0.5) {
                 service.smoothbar.force(0);
@@ -6192,8 +6940,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function hideMenuDomControls() {
-        if (global.themeOverlay) global.themeOverlay.style.display = "none";
-        for (const input of optionsMenuInputs) input.style.display = "none";
+        if (global.themeOverlay) {
+            global.themeOverlay.style.display = "none";
+        }
+        for (const input of optionsMenuInputs) {
+            input.style.display = "none";
+        }
     }
 
     function drawOptionsMenu() {
@@ -6218,7 +6970,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         const clickableRatio = global.canvas ? global.canvas.height / global.screenHeight / global.ratio : 1;
         const animValue = global.optionsMenu_Anim.optionsButtonProgress.get();
         // Check hover state
-        let mpos = {
+        const mpos = {
             x: global.mouse.x,
             y: global.mouse.y
         };
@@ -6228,10 +6980,12 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         if (global.clickables && global.clickables.optionsMenu.switchButton) {
             if (global.optionsMenu_Anim.isOpened) {
                 global.clickables.optionsMenu.switchButton.hide();
-            } else global.clickables.optionsMenu.switchButton.place(0, BTN_X * clickableRatio - 4, BTN_Y * clickableRatio, currentWidth * clickableRatio + 4, BTN_SIZE * clickableRatio);
+            } else {
+                global.clickables.optionsMenu.switchButton.place(0, BTN_X * clickableRatio - 4, BTN_Y * clickableRatio, currentWidth * clickableRatio + 4, BTN_SIZE * clickableRatio);
+            }
         }
 
-        let hover = global.clickables && global.clickables.optionsMenu.switchButton ? global.clickables.optionsMenu.switchButton.check(mpos) === 0 : false;
+        const hover = global.clickables && global.clickables.optionsMenu.switchButton ? global.clickables.optionsMenu.switchButton.check(mpos) === 0 : false;
 
         // Change value to activate animation
         if (hover || (!global.optionsMenu_Anim.isOpened && (!global.gameConnecting && !global.gameLoading && !global.gameStart))) {
@@ -6336,7 +7090,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         global.optionsMenu_Anim._panelH = PANEL_HEIGHT;
         if (global.optionsMenu_Anim.isOpened && !global.optionsMenu_Anim._wheelHandler) {
             global.optionsMenu_Anim._wheelHandler = (event) => {
-                if (!global.clickables.optionsMenu.mainMenuIdle.check({ x: global.mouse.x, y: global.mouse.y })) return;
+                if (!global.clickables.optionsMenu.mainMenuIdle.check({ x: global.mouse.x, y: global.mouse.y })) {
+                    return;
+                }
                 global.optionsMenu_Anim.scrollTarget += event.deltaY * 0.8;
             };
             window.addEventListener("wheel", global.optionsMenu_Anim._wheelHandler, { passive: true });
@@ -6405,14 +7161,22 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
         if (global.optionsMenu_Anim.isOpened && activeTabModel && activeTabModel.name === "Theme") {
             const wrap = ensureThemeOverlay();
-            if (wrap.style.display !== "block") syncThemeOverlay();
+            if (wrap.style.display !== "block") {
+                syncThemeOverlay();
+            }
             wrap.style.display = "block";
-        } else if (global.themeOverlay) global.themeOverlay.style.display = "none";
-        for (const input of optionsMenuInputs) input.style.display = "none";
+        } else if (global.themeOverlay) {
+            global.themeOverlay.style.display = "none";
+        }
+        for (const input of optionsMenuInputs) {
+            input.style.display = "none";
+        }
         global.ingameKeybindRects = [];
         for (const tab of visibleTabs) {
             const fade = Math.max(0, 1 - Math.abs(tab.index - currentTab));
-            if (fade <= 0.01) continue;
+            if (fade <= 0.01) {
+                continue;
+            }
             const interactive = activeTab === tab.index && global.optionsMenu_Anim.isOpened;
             ctx[2].save();
             ctx[2].globalAlpha *= fade;
@@ -6428,7 +7192,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             drawMenuDropdowns(activeLayout, PANEL_X, PANEL_Y, scrollY, clickableRatio, mpos);
             const hovered = global.clickables.optionsMenu.HoverBoxes.check(mpos);
             for (const item of activeLayout.widgets) {
-                if (!item.tooltipService) continue;
+                if (!item.tooltipService) {
+                    continue;
+                }
                 item.tooltipService.targetAlpha = item.widgetIndex === hovered && item.desc ? 1 : 0;
                 item.tooltipService.x = (PANEL_X + item.layout.x) * clickableRatio;
                 item.tooltipService.y = (PANEL_Y - scrollY + item.layout.y + MENU_LAYOUT.rowHeight + 6) * clickableRatio;
@@ -6444,17 +7210,17 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     }
 
     function runSecondary() {
-        let pingAttempt = setInterval(() => {
+        const pingAttempt = setInterval(() => {
             if (global.gameUpdate && !global.disconnected) {
                 clearInterval(pingAttempt);
                 resizeEvent();
                 global.socket.ping(Date.now(), socketStuff.clockDiff - socketStuff.serverStart);
-            };
+            }
         }, 500);
     }
 
-    let drawConnectingScreen = () => {
-        let ratio = util.getScreenRatio();
+    const drawConnectingScreen = () => {
+        const ratio = util.getScreenRatio();
         scaleScreenRatio(ratio, true);
         clearScreen(color.white, 1, ctx[2]);
         drawText("Connecting...", global.screenWidth / 2, global.screenHeight / 2, 30, color.guiwhite, "center");
@@ -6463,12 +7229,14 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     };
 
     const drawDisconnectedScreen = () => {
-        let ratio = util.getScreenRatio();
+        const ratio = util.getScreenRatio();
         scaleScreenRatio(ratio, true);
         clearScreen(gameDraw.mixColors(color.red, color.guiblack, 0.3), global.gameStart ? 0.25 : 1, ctx[2]);
         drawText("Disconnected", global.screenWidth / 2, global.screenHeight / 2, 30, color.guiwhite, "center");
-        if (global.message === "") global.message = "The connection closed due to an error.\nTry reloading and clearing your cache, or joining another server.";
-        drawText(new Date(global.disconnectTimestamp || Date.now()).toISOString() + "", global.screenWidth / 2, global.screenHeight / 2 - 224, 8.125, color.guiwhite, "center");
+        if (global.message === "") {
+            global.message = "The connection closed due to an error.\nTry reloading and clearing your cache, or joining another server.";
+        }
+        drawText(`${new Date(global.disconnectTimestamp || Date.now()).toISOString()}`, global.screenWidth / 2, global.screenHeight / 2 - 224, 8.125, color.guiwhite, "center");
         drawText(global.message, global.screenWidth / 2, global.screenHeight / 2 + 30, 15, color.orange, "center");
         lastPing = 0;
         drawButton(global.screenWidth / 2 - 75, global.screenHeight / 2 + 138, 120, 30, 1, "rect", "Back", 14, false, false, false, true, "exitGame", global.canvas.height / global.screenHeight / global.ratio, {
@@ -6485,7 +7253,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
     };
 
     const drawResyncScreen = () => {
-        let ratio = util.getScreenRatio();
+        const ratio = util.getScreenRatio();
         scaleScreenRatio(ratio, true);
         clearScreen(gameDraw.mixColors(color.black, color.guiblack, 0.3), 0.25, ctx[2]);
         drawText("Out of sync!", global.screenWidth / 2, global.screenHeight / 2 - 10, 30, color.red, "center");
@@ -6493,26 +7261,38 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         drawText("The rendering has paused to prevent interuptions.", global.screenWidth / 2, global.screenHeight / 2 + 90, 15, color.guiwhite, "center");
     };
 
+    function renderError(error) {
+        return `${error.name}: ${error.message}
+
+${error.fileName}
+Line: ${error.lineNumber} Col: ${error.columnNumber}
+
+${error.stack}`;
+    }
+
     let errorDialogShown = false;
     const showErrorDialog = (error) => {
-        if (errorDialogShown) return;
+        if (errorDialogShown) {
+            return;
+        }
         errorDialogShown = true;
-        prompt("The game may have crashed, refresh the page to recover from error.\n\nError information:", JSON.stringify({
-            message: error.message,
-            filename: error.fileName,
-            lineno: error.lineNumber,
-            colno: error.columnNumber,
-            error: String(error)
-        }));
+        const renderedError = renderError(error);
+        prompt(`The game may have crashed, refresh the page to recover from the error.
+
+${renderedError}
+
+Copy paste-able text for bug reports:`, JSON.stringify(renderedError));
     };
 
-    let animationFrame =
-    (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&
-      window.requestAnimationFrame) ||
-    ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
+    const animationFrame =
+        (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&
+            window.requestAnimationFrame) ||
+            ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
     function isUncappedFrameRateEnabled() {
-        const cb = global.optionsCheckboxes?.find(cb => cb.id === "optUncappedFrameRate");
-        if (cb) return !!cb.value;
+        const cb = global.optionsCheckboxes?.find((cb) => cb.id === "optUncappedFrameRate");
+        if (cb) {
+            return Boolean(cb.value);
+        }
         return localStorage.getItem("optUncappedFrameRateChecked") === "true";
     }
     function animloop(tick) {
@@ -6520,15 +7300,18 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             setTimeout(() => animloop(performance.now()), 200); // Slow down when tab is hidden
             return;
         }
-        if (isUncappedFrameRateEnabled()) setTimeout(() => animloop(performance.now()), 0);
-        else animationFrame(animloop);
+        if (isUncappedFrameRateEnabled()) {
+            setTimeout(() => animloop(performance.now()), 0);
+        } else {
+            animationFrame(animloop);
+        }
         global.metrics.rendertimes++;
         if (global.gameStart) {
             // Update fov
-            let fovtickMotion = fovlasttick ? tick - fovlasttick : null;
+            const fovtickMotion = fovlasttick ? tick - fovlasttick : null;
             fovlasttick = tick;
-            let renderv = null == fovtickMotion ? 0 : config.graphical.slowerFOV ? 0.98 : 0.99 ** fovtickMotion;
-            let renderfov = global.player.animv.get(tick);
+            const renderv = null == fovtickMotion ? 0 : config.graphical.slowerFOV ? 0.98 : 0.99 ** fovtickMotion;
+            const renderfov = global.player.animv.get(tick);
             global.player.renderv = global.player.renderv * renderv + renderfov * (1 - renderv);
             // Reset collected rendering info (DEBUG)
             global.renderingInfo.entities = 0;
@@ -6538,7 +7321,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
         // Set the drawing style
         gameDraw.reanimateColors();
-        for (let context of ctx) {
+        for (const context of ctx) {
             context.lineCap = "round";
             context.lineJoin = "round";
             context.clearRect(0, 0, global.screenWidth, global.screenHeight);
@@ -6576,20 +7359,27 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 global.bandwidth.finalFa = global.bandwidth.currentFa;
                 global.bandwidth.currentHa = 0;
                 global.bandwidth.currentFa = 0;
-                if (!global.secondaryLoop) global.secondaryLoop = true, runSecondary();
+                if (!global.secondaryLoop) {
+                    global.secondaryLoop = true;
+                    runSecondary();
+                }
             }
             global.metrics.lag = global.time - global.player.time;
         }
-        if (global.GUIStatus.fullHDMode) ctx[2].translate(0.5, 0.5);
+        if (global.GUIStatus.fullHDMode) {
+            ctx[2].translate(0.5, 0.5);
+        }
 
-        if (!global.mobile && !global.gamepadMode) calculateTarget();
+        if (!global.mobile && !global.gamepadMode) {
+            calculateTarget();
+        }
         fullScreenWidth = global.screenWidth;
         fullScreenHeight = global.screenHeight;
         const force169 = config.graphical.force169AspectRatio;
-        const viewHeight = force169 ? Math.min(fullScreenHeight, fullScreenWidth * 9 / 16) : fullScreenHeight,
-            viewWidth = force169 ? viewHeight * 16 / 9 : fullScreenWidth,
-            viewX = (fullScreenWidth - viewWidth) / 2,
-            viewY = (fullScreenHeight - viewHeight) / 2;
+        const viewHeight = force169 ? Math.min(fullScreenHeight, fullScreenWidth * 9 / 16) : fullScreenHeight;
+        const viewWidth = force169 ? viewHeight * 16 / 9 : fullScreenWidth;
+        const viewX = (fullScreenWidth - viewWidth) / 2;
+        const viewY = (fullScreenHeight - viewHeight) / 2;
         if (force169) {
             ctx[0].globalAlpha = 1;
             ctx[0].fillStyle = color.grey;
@@ -6606,7 +7396,7 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
         }
 
         var ratio = config.graphical.screenshotMode ? 2 : util.getRatio();
-        let p = performance.now();
+        const p = performance.now();
         try {
             if (!global.gameConnecting && !global.gameLoading && !global.gameStart) { // Only draw the options menu and NOTHING ELSE if we are on the main menu.
                 scaleScreenRatio(util.getScreenRatio(), true);
@@ -6617,7 +7407,9 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
                 drawGameplay(tick, ratio);
             } finally {
                 if (force169) {
-                    for (const context of [ctx[0], ctx[1]]) context.restore();
+                    for (const context of [ctx[0], ctx[1]]) {
+                        context.restore();
+                    }
                     global.screenWidth = global.vscreenSize = fullScreenWidth;
                     global.screenHeight = global.vscreenSizey = fullScreenHeight;
                 }
@@ -6625,17 +7417,23 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
             drawGUI(tick, util.getScreenRatio());
             if (global.gameConnecting && !global.disconnected) {
                 drawConnectingScreen();
-            };
+            }
             if (global.died) {
                 gameDrawDead();
             }
-            if (isNaN(global.time)) drawResyncScreen();
+            if (isNaN(global.time)) {
+                drawResyncScreen();
+            }
             if (global.disconnected) {
                 drawDisconnectedScreen();
             }
-            if (global.dailyTankAd.renderUI) drawAdScreen();
+            if (global.dailyTankAd.renderUI) {
+                drawAdScreen();
+            }
             drawOptionsMenu();
-            if (global.GUIStatus.fullHDMode) ctx[2].translate(-0.5, -0.5);
+            if (global.GUIStatus.fullHDMode) {
+                ctx[2].translate(-0.5, -0.5);
+            }
             if (global.canvas.screenshotPending) {
                 global.canvas.screenshotPending = false;
                 global.canvas.screenshot();
@@ -6646,12 +7444,14 @@ const isWallMockup = m => !!m && (m.className ? /wall/i.test(m.className) : m.sh
 
             //hold on....
             showErrorDialog(e); // Show the crash dialog.
-            if (global.GUIStatus.fullHDMode) ctx[2].translate(-0.5, -0.5);
+            if (global.GUIStatus.fullHDMode) {
+                ctx[2].translate(-0.5, -0.5);
+            }
 
             //okay, NOW throw the error!
             throw e;
         }
-        let t = performance.now();
+        const t = performance.now();
         global.metrics.mspt = t - p;
     }
-})(util, global, config, Canvas, colors, gameDraw, socketStuff)
+})(util, global, config, Canvas, colors, gameDraw, socketStuff);

@@ -1,0 +1,9 @@
+{
+	"name": "Example Addon",
+	"authors": [
+		"Frostbyte",
+		"A bunch of other people",
+		"Me I ported this to es6"
+	],
+	"version": "0.2.0"
+}

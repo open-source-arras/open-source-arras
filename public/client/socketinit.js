@@ -3,44 +3,7 @@ import { util } from "./util.js";
 import { config } from "./config.js";
 import { censorText } from "./dmca.js";
 import { protocol, PACKETS } from "./protocol.js";
-// Common UPLINK colors sent as palette ids instead of full strings. Must match the server table.
-const U_COLOR_TABLE = [
-    "grey 0 1 0 false", "16 0 1 0 false", "black 0 1 0 false", "blue 0 1 0 false",
-    "red 0 1 0 false", "green 0 1 0 false", "gold 0 1 0 false", "orange 0 1 0 false",
-    "purple 0 1 0 false", "aqua 0 1 0 false", "pink 0 1 0 false", "white 0 1 0 false",
-    "veryLightGrey 0 1 0 false", "lightGrey 0 1 0 false", "darkGrey 0 1 0 false",
-    "lavender 0 1 0 false", "yellow 0 1 0 false", "teal 0 1 0 false", "pureBlack 0 1 0 false",
-    "magenta 0 1 0 false", "mirror 0 1 0 false", "-1 0 1 0 false", "10 0 1 0 false",
-    "11 0 1 0 false", "12 0 1 0 false", "0 0 1 0 false", "13 0 1 0 false",
-    "rainbow 0 1 0 false", "mustard 0 1 0 false", "tangerine 0 1 0 false", "brown 0 1 0 false",
-    "cyan 0 1 0 false", "dgrey 0 1 0 false", "vlgrey 0 1 0 false", "lgrey 0 1 0 false", "lgreen 0 1 0 false",
-    "lime 0 1 0 false", "pureWhite 0 1 0 false",
-    "trans 0 1 0 false", "1 0 1 0 false", "2 0 1 0 false", "3 0 1 0 false",
-    "4 0 1 0 false", "5 0 1 0 false", "6 0 1 0 false", "7 0 1 0 false",
-    "8 0 1 0 false", "9 0 1 0 false", "14 0 1 0 false", "15 0 1 0 false",
-    "18 0 1 0 false", "19 0 1 0 false", "#000000 0 1 0 false",
-    "#96794E 0 1 0 false", "#226ef6 0 1 0 false", "#1c3766 0 1 0 false", "#ff1000 0 1 0 false",
-    "#FFFFFF 0 1 0 false", "#5C533F 0 1 0 false", "#ff9000 0 1 0 false", "#f6c6a2 0 1 0 false",
-    "#F49EFF 0 1 0 false", "#fff 0 1 0 false", "#FF0000 0 1 0 false"
-];
-const FALLBACK_COLOR = U_COLOR_TABLE[1];
-const decodeColor = value => typeof value === "number" ? (U_COLOR_TABLE[value] ?? FALLBACK_COLOR) : value;
-// Key table; must match the server.
-const MOCKUP_KEYS = ["index","name","x","y","color","strokeWidth","glow","radius","alpha","recursion","borderless","drawFill","shape","imageInterpolation","size","realSize","mirrorMasterAngle","sendAllMockups","position","axis","middle","rerootUpgradeTree","className","upgrades","tier","guns","offset","direction","length","width","aspect","angle","drawAbove","layer","turrets","props","statnames","body_damage","max_health","bullet_speed","bullet_health","bullet_pen","bullet_damage","reload","move_speed","shield_regen","shield_cap","sizeFactor","isProp","forceAngle","visibleOnBlackout","censor"];
-const decodeMockupVal = v => {
-    if (!Array.isArray(v)) return v;
-    if (v[0] === "o") {
-        const o = {};
-        for (let i = 1; i < v.length;) {
-            let k = v[i++];
-            k = k === -1 ? v[i++] : MOCKUP_KEYS[k];
-            const val = decodeMockupVal(v[i++]);
-            o[k] = k === "color" && typeof val === "number" ? (U_COLOR_TABLE[val] ?? val) : val;
-        }
-        return o;
-    }
-    return v.slice(1).map(decodeMockupVal);
-};
+
 // Room grids arrive as [cols, forms, runs].
 const expandRoom = ([cols, forms, runs], blackout) => {
     const grid = [];
@@ -49,10 +12,15 @@ const expandRoom = ([cols, forms, runs], blackout) => {
         const f = forms[runs[r]];
         for (let k = 0; k < runs[r + 1]; k++) {
             row.push(blackout ? { color: f[0], visibleOnBlackout: f[1], image: f[2] } : { color: f[0], image: f[1] });
-            if (row.length === cols) { grid.push(row); row = []; }
+            if (row.length === cols) {
+                grid.push(row);
+                row = [];
+            }
         }
     }
-    if (row.length) grid.push(row);
+    if (row.length) {
+        grid.push(row);
+    }
     return grid;
 };
 window.fakeLagMS = 0;
@@ -64,15 +32,15 @@ let deduction = 0;
 let level = 1;
 let kills = [0, 0, 0];
 let sscore = util.AdvancedSmoothBar(0, 2);
-let getNow = () => {
+const getNow = () => {
     return Date.now() - clockDiff - serverStart;
-},
-startSettings = {
+};
+const startSettings = {
     allowtostartgame: true,
-    neededtoresync: false,
-},
-gui = {
-    getStatNames: data => {
+    neededtoresync: false
+};
+const gui = {
+    getStatNames: (data) => {
         return [
             data?.body_damage ?? "Body Damage",
             data?.max_health ?? "Max Health",
@@ -83,27 +51,36 @@ gui = {
             data?.reload ?? "Reload",
             data?.move_speed ?? "Movement Speed",
             data?.shield_regen ?? "Shield Regeneration",
-            data?.shield_cap ?? "Shield Capacity",
-        ]
+            data?.shield_cap ?? "Shield Capacity"
+        ];
     },
     skills: [
         { amount: 0, color: "purple", cap: 1, softcap: 1 },
-        { amount: 0, color: "pink"  , cap: 1, softcap: 1 },
-        { amount: 0, color: "blue"  , cap: 1, softcap: 1 },
+        { amount: 0, color: "pink", cap: 1, softcap: 1 },
+        { amount: 0, color: "blue", cap: 1, softcap: 1 },
         { amount: 0, color: "lgreen", cap: 1, softcap: 1 },
-        { amount: 0, color: "red"   , cap: 1, softcap: 1 },
+        { amount: 0, color: "red", cap: 1, softcap: 1 },
         { amount: 0, color: "yellow", cap: 1, softcap: 1 },
-        { amount: 0, color: "green" , cap: 1, softcap: 1 },
-        { amount: 0, color: "teal"  , cap: 1, softcap: 1 },
-        { amount: 0, color: "gold"  , cap: 1, softcap: 1 },
+        { amount: 0, color: "green", cap: 1, softcap: 1 },
+        { amount: 0, color: "teal", cap: 1, softcap: 1 },
+        { amount: 0, color: "gold", cap: 1, softcap: 1 },
         { amount: 0, color: "orange", cap: 1, softcap: 1 }
     ],
     points: 0,
     upgrades: [],
     playerid: -1,
     __s: {
-        setScore: d => {
-            d ? (sscore.set(d), deduction > sscore.get() && (deduction = level = 0)) : (levelscore = 3, deduction = level = 0, sscore = util.AdvancedSmoothBar(0, 2))
+        setScore: (d) => {
+            if (d) {
+                sscore.set(d);
+                if (deduction > sscore.get()) {
+                    deduction = level = 0;
+                }
+            } else {
+                levelscore = 3;
+                deduction = level = 0;
+                sscore = util.AdvancedSmoothBar(0, 2);
+            }
         },
         setKills: (solo, assists, bosses) => {
             kills = [solo, assists, bosses];
@@ -111,12 +88,14 @@ gui = {
         update: () => {
             levelscore = Math.ceil(Math.pow(level, 3) * 0.3083);
             levelscore = levelscore - deduction;
-            if (sscore.get() >= deduction + levelscore) deduction += levelscore, level++;
-            else if (sscore.get() < deduction) {
+            if (sscore.get() >= deduction + levelscore) {
+                deduction += levelscore;
+                level++;
+            } else if (sscore.get() < deduction) {
                 var d = level - 1;
                 deduction = Math.ceil(Math.pow(level, 3) * 0.3083);
                 deduction -= levelscore - deduction * d;
-                level--
+                level--;
             }
         },
         getProgress: () => levelscore ? Math.min(1, Math.max(0, (sscore.get() - deduction) / levelscore)) : 0,
@@ -128,16 +107,16 @@ gui = {
     root: "",
     class: "",
     visibleEntities: false,
-    dailyTank: {tank: null, ads: false},
+    dailyTank: { tank: null, ads: false },
     fps: 0,
     color: "grey 0 1 0 false",
     accel: 0,
-    topspeed: 1,
+    topspeed: 1
 };
-let xx = 0,
-    yy = 0,
-    _vx = 0,
-    _vy = 0;
+let xx = 0;
+let yy = 0;
+let _vx = 0;
+let _vy = 0;
 var moveCompensation = {
     reset: () => {
         xx = 0;
@@ -147,109 +126,124 @@ var moveCompensation = {
         if (config.lag.unresponsive) {
             return {
                 x: 0,
-                y: 0,
+                y: 0
             };
         }
         return {
             x: xx,
-            y: yy,
+            y: yy
         };
     },
     iterate: (g) => {
-        if (global.died || global.gameStart) return 0;
+        if (global.died || global.gameStart) {
+            return;
+        }
         // Add motion
-        let damp = gui.accel / gui.topSpeed,
-            len = Math.sqrt(g.x * g.x + g.y * g.y);
+        const damp = gui.accel / gui.topSpeed;
+        const len = Math.sqrt(g.x * g.x + g.y * g.y);
         _vx += gui.accel * g.x / len;
         _vy += gui.accel * g.y / len;
         // Dampen motion
-        let motion = Math.sqrt(_vx * _vx + _vy * _vy);
+        const motion = Math.sqrt(_vx * _vx + _vy * _vy);
         if (motion > 0 && damp) {
-            let finalvelocity = motion / (damp / config.roomSpeed + 1);
+            const finalvelocity = motion / (damp / config.roomSpeed + 1);
             _vx = finalvelocity * _vx / motion;
             _vy = finalvelocity * _vy / motion;
         }
         xx += _vx;
         yy += _vy;
-    },
+    }
 };
 const Integrate = class {
     constructor(dataLength) {
         this.dataLength = dataLength;
         this.elements = {};
     }
+
     reset() {
         this.elements = {};
     }
+
     update(delta, index = 0) {
-        let deletedLength = delta[index++]
-        for (let i = 0; i < deletedLength; i++) delete this.elements[delta[index++]]
-        let updatedLength = delta[index++]
-        for (let i = 0; i < updatedLength; i++) {
-            let id = delta[index++]
-            let data = delta.slice(index, index + this.dataLength)
-            index += this.dataLength
-            this.elements[id] = data
+        const deletedLength = delta[index++];
+        for (let i = 0; i < deletedLength; i++) {
+            delete this.elements[delta[index++]];
         }
-        return index
+        const updatedLength = delta[index++];
+        for (let i = 0; i < updatedLength; i++) {
+            const id = delta[index++];
+            const data = delta.slice(index, index + this.dataLength);
+            index += this.dataLength;
+            this.elements[id] = data;
+        }
+        return index;
     }
+
     entries() {
         return Object.entries(this.elements).map(([id, data]) => ({
-            id: +id,
+            id: parseInt(id),
             data
-        }))
+        }));
     }
-}
+};
 const Minimap = class {
     constructor(speed = 250) {
-        this.speed = speed
+        this.speed = speed;
         this.map = {};
         this.lastUpdate = Date.now();
     }
+
     update(elements) {
-        this.lastUpdate = Date.now()
-        for (let [key, value] of Object.entries(this.map))
+        this.lastUpdate = Date.now();
+        for (const [key, value] of Object.entries(this.map)) {
             if (value.now) {
-                value.old = value.now
-                value.now = null
+                value.old = value.now;
+                value.now = null;
             } else {
-                delete this.map[key]
+                delete this.map[key];
             }
-        for (let element of elements)
+        }
+        for (const element of elements) {
             if (this.map[element.id]) {
-                this.map[element.id].now = element
+                this.map[element.id].now = element;
             } else {
                 this.map[element.id] = {
                     old: null,
                     now: element
-                }
+                };
             }
+        }
     }
+
     get() {
-        let state = Math.min(1, (Date.now() - this.lastUpdate) / this.speed)
-        let stateOld = 1 - state
+        const state = Math.min(1, (Date.now() - this.lastUpdate) / this.speed);
+        const stateOld = 1 - state;
         return Object.values(this.map).map(({ old, now }) => {
-            if (!now) return {
-                type: old.type,
-                id: old.id,
-                x: old.x,
-                y: old.y,
-                color: old.color,
-                size: old.size,
-                alpha: stateOld,
-                width: old.width,
-                height: old.height
+            if (!now) {
+                return {
+                    type: old.type,
+                    id: old.id,
+                    x: old.x,
+                    y: old.y,
+                    color: old.color,
+                    size: old.size,
+                    alpha: stateOld,
+                    width: old.width,
+                    height: old.height
+                };
             }
-            if (!old) return {
-                type: now.type,
-                id: now.id,
-                x: now.x,
-                y: now.y,
-                color: now.color,
-                size: now.size,
-                alpha: state,
-                width: now.width,
-                height: now.height
+            if (!old) {
+                return {
+                    type: now.type,
+                    id: now.id,
+                    x: now.x,
+                    y: now.y,
+                    color: now.color,
+                    size: now.size,
+                    alpha: state,
+                    width: now.width,
+                    height: now.height
+                };
             }
             return {
                 type: now.type,
@@ -261,10 +255,10 @@ const Minimap = class {
                 alpha: 1,
                 width: state * now.width + stateOld * old.width,
                 height: state * now.height + stateOld * old.height
-            }
-        })
+            };
+        });
     }
-}
+};
 // Build the leaderboard object
 const Entry = class {
     constructor(to) {
@@ -272,16 +266,21 @@ const Entry = class {
         this.isNew = true;
         this.update(to);
     }
+
     update(to) {
         this.name = to.name;
         this.bar = to.bar;
-        if (typeof to.bar === "string" && to.bar.includes(", ")) this.bar = +to.bar.split(", ")[0];
+        if (typeof to.bar === "string" && to.bar.includes(", ")) {
+            this.bar = parseFloat(to.bar.split(", ")[0]);
+        }
         this.color = to.color;
         this.index = to.index;
         if (this.isNew) {
             this.isNew = false;
             this.score.force(to.score);
-        } else this.score.set(to.score);
+        } else {
+            this.score.set(to.score);
+        }
         this.old = false;
         this.nameColor = to.nameColor;
         this.id = to.id;
@@ -289,22 +288,24 @@ const Entry = class {
         this.renderEntity = to.renderEntity;
         this.published = null;
     }
+
     publish() {
         if (!this.published) {
-            let indexes = this.index.split("-"),
-                ref = global.mockups[parseInt(indexes[0])];
-            if (!ref) ref = global.missingno[0];
-
+            const indexes = this.index.split("-");
+            let ref = global.mockups[parseInt(indexes[0])];
+            if (!ref) {
+                ref = global.missingno[0];
+            }
             const label = config.game.dmcaMode && (ref.censor & 1) ? censorText(this.label) : this.label;
             this.published = {
                 id: this.id,
                 color: this.color,
-                image: util.requestEntityImage(this.index, this.color),
+                image: util.getEntityImageFromMockup(this.index, this.color),
                 position: ref.position,
                 barColor: this.bar,
-                label: this.name ? this.name + " - " + label : label,
+                label: this.name ? `${this.name} - ${label}` : label,
                 nameColor: this.nameColor,
-                renderEntity: this.renderEntity,
+                renderEntity: this.renderEntity
             };
         }
         this.published.score = this.score.get();
@@ -315,13 +316,16 @@ const Leaderboard = class {
     constructor() {
         this.entries = {};
     }
+
     get() {
-        let out = [];
+        const out = [];
         let max = 1;
-        for (let value of Object.values(this.entries)) {
-            let data = value.publish();
+        for (const value of Object.values(this.entries)) {
+            const data = value.publish();
             out.push(data);
-            if (data.score > max) max = data.score;
+            if (data.score > max) {
+                max = data.score;
+            }
         }
         out.sort((a, b) => b.score - a.score);
         return {
@@ -329,25 +333,35 @@ const Leaderboard = class {
             max
         };
     }
+
     update(elements) {
         elements.sort((a, b) => b.score - a.score);
-        for (let value of Object.values(this.entries)) value.old = true;
-        for (let element of elements)
-            if (this.entries[element.id]) this.entries[element.id].update(element);
-            else this.entries[element.id] = new Entry(element);
-        for (let [id, value] of Object.entries(this.entries))
-            if (value.old) delete this.entries[id];
+        for (const value of Object.values(this.entries)) {
+            value.old = true;
+        }
+        for (const element of elements) {
+            if (this.entries[element.id]) {
+                this.entries[element.id].update(element);
+            } else {
+                this.entries[element.id] = new Entry(element);
+            }
+        }
+        for (const [id, value] of Object.entries(this.entries)) {
+            if (value.old) {
+                delete this.entries[id];
+            }
+        }
     }
 };
-let minimapAllInt = new Integrate(5),
-    minimapTeamInt = new Integrate(3),
-    leaderboardInt = new Integrate(8),
-    leaderboard = new Leaderboard(),
-    minimap = new Minimap(200);
-let lags = [];
+const minimapAllInt = new Integrate(5);
+const minimapTeamInt = new Integrate(3);
+const leaderboardInt = new Integrate(8);
+const leaderboard = new Leaderboard();
+const minimap = new Minimap(200);
+const lags = [];
 var lag = {
     get: () => lags.length ? lags.reduce((a, b) => a + b) / lags.length : 0,
-    add: l => {
+    add: (l) => {
         lags.push(l);
         if (lags.length > config.lag.memory) {
             lags.splice(0, 1);
@@ -357,8 +371,8 @@ var lag = {
 // Inital setup stuff
 window.WebSocket = window.WebSocket || window.MozWebSocket;
 // Make a data crawler
-let crawlIndex = 0,
-    crawlData = [];
+let crawlIndex = 0;
+let crawlData = [];
 const get = {
     next: () => {
         if (crawlIndex >= crawlData.length) {
@@ -373,7 +387,7 @@ const get = {
         crawlIndex = 0;
     },
     all: () => crawlData.slice(crawlIndex),
-    take: amount => {
+    take: (amount) => {
         crawlIndex += amount;
         if (crawlIndex > crawlData.length) {
             console.error(crawlData);
@@ -400,8 +414,8 @@ function physics(g) {
     }
 }
 // Some status manager constructors
-const GunContainer = n => {
-    let a = [];
+const GunContainer = (n) => {
+    const a = [];
     for (let i = 0; i < n; i++) {
         a.push({
             motion: 0,
@@ -418,14 +432,14 @@ const GunContainer = n => {
             angle: 0,
             direction: 0,
             offset: 0,
-            layer: 0,
+            layer: 0
         });
     }
     return {
-        getPositions: () => a.map(g => {
+        getPositions: () => a.map((g) => {
             return g.position;
         }),
-        getConfig: () => a.map(g => {
+        getConfig: () => a.map((g) => {
             return {
                 color: g.color,
                 borderless: g.borderless,
@@ -439,49 +453,40 @@ const GunContainer = n => {
                 angle: g.angle,
                 direction: g.direction,
                 offset: g.offset,
+                layer: g.layer
             };
         }),
         setConfig: (ind, c) => {
-            let g = a[ind];
-            if (!g.configLoaded) {
-                g.configLoaded = true;
-                g.color = c.color;
-                g.borderless = c.borderless;
-                g.alpha = c.alpha;
-                g.strokeWidth = c.strokeWidth;
-                g.drawFill = c.drawFill;
-                g.drawAbove = c.drawAbove;
-                g.length = c.length;
-                g.width = c.width;
-                g.aspect = c.aspect;
-                g.angle = c.angle;
-                g.direction = c.direction;
-                g.offset = c.offset;
-                g.layer = c.layer;
+            Object.assign(a[ind], c);
 
-                // Sort the gun layers by changing the array itself
+            // Sort the gun layers by changing the array itself
+            if (c.layer != null) {
                 a.sort((a, b) => a.layer - b.layer);
             }
         },
         update: () => {
-            for (let instance of a) {
+            for (const instance of a) {
                 physics(instance);
             }
         },
         fire: (i, power) => {
-            if (a[i].isUpdated) a[i].motion += Math.sqrt(power) / 20;
+            if (a[i].isUpdated) {
+                a[i].motion += Math.sqrt(power) / 20;
+            }
             a[i].isUpdated = false;
         },
-        length: a.length,
+        length: a.length
     };
 };
 function Status() {
-    let statState = "normal",
-        statTime = getNow();
+    let statState = "normal";
+    let statTime = getNow();
     return {
-        set: val => {
+        set: (val) => {
             if (val !== statState || statState === "injured") {
-                if (statState !== "dying") statTime = getNow();
+                if (statState !== "dying") {
+                    statTime = getNow();
+                }
                 statState = val;
             }
         },
@@ -493,7 +498,7 @@ function Status() {
             return "#FFFFFF";
         },
         getBlend: () => {
-            let o = (statState === "normal" || statState === "dying") ? 0 : 1 - Math.min(1, (getNow() - statTime) / 80);
+            const o = (statState === "normal" || statState === "dying") ? 0 : 1 - Math.min(1, (getNow() - statTime) / 80);
             if (getNow() - statTime > 500 && statState === "injured") {
                 statState = "normal";
             }
@@ -502,119 +507,142 @@ function Status() {
     };
 }
 // Make a converter
-const process = (z = {}) => {
-    let isNew = z.facing == null; // For whatever reason arguments.length is uglified poorly...
-    // Figure out what kind of data we're looking at
-    let type = get.next();
-    // Handle it appropiately
-    if (type & 0x01) { // issa turret
-        z.facing = get.next();
-        z.layer = get.next();
-        z.index = String(get.next());
-        z.color = decodeColor(get.next());
-        z.size = get.next();
-        z.realSize = get.next();
-        z.sizeFactor = get.next();
-        z.angle = get.next();
-        z.direction = get.next();
-        z.offset = get.next();
-        z.mirrorMasterAngle = get.next();
-    } else { // issa something real
-        z.interval = global.metrics.rendergap;
-        z.id = get.next();
-        // Determine if this is an new entity or if we already know about it
-        let i = global.entities.findIndex(x => x.id === z.id);
-        if (i !== -1) {
-            // remove it if needed (this way we'll only be left with the dead/unused entities)
-            z = global.entities.splice(i, 1)[0];
-        }
-        // Change the use of the variable
-        isNew = i === -1;
-        // If it's not new, save the memory data
-        if (!isNew) {
-            z.render.lastx = z.x;
-            z.render.lasty = z.y;
-            z.render.lastvx = z.vx;
-            z.render.lastvy = z.vy;
-            z.render.lastf = z.facing;
-            z.render.lastRender = global.player.time;
-        }
-        // Either way, keep pulling information
-        // For limited entities only by only pulling their limited information.
-        if (type & 0x10) {
-            z.index = String(get.next());
-            z.x = get.next();
-            z.y = get.next();
-            z.vx = get.next();
-            z.vy = get.next();
-            z.size = get.next();
-            let oldFacing = z.facing;
+const process = (z, isTurret = false) => {
+    const isNew = z == null;
+    if (isNew) {
+        z = {
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            facing: 0,
+            vfacing: 0
+        };
+    }
+
+    // Let the function know if the class has changed, then we refresh the guns and turrets so nothing goes wrong.
+    let isNewClass = false;
+
+    // Get the flags because we dont need unnessecary data.
+    const flags = get.next();
+    const type = get.next();
+
+    // Either way, keep pulling information.
+    if (isTurret) {
+        if (flags & 2 ** 0) {
             z.facing = get.next();
-            z.vfacing = isNew ? z.facing : z.facing - oldFacing;
-            z.vfacing = get.next();
-            z.layer = get.next();
-            z.color = decodeColor(get.next());
-        } else { // Else pull all information.
-            z.index = String(get.next());
-            z.x = get.next();
-            z.y = get.next();
-            z.vx = get.next();
-            z.vy = get.next();
-            z.size = get.next();
-            let oldFacing = z.facing;
-            z.facing = get.next();
-            z.vfacing = isNew ? z.facing : z.facing - oldFacing;
-            z.vfacing = get.next();
-            z.twiggle = get.next();
-            z.layer = get.next();
-            z.color = decodeColor(get.next());
-            z.borderless = get.next();
-            z.drawFill = get.next();
         }
-        let invuln = type & 0x10 ? 0 : get.next();
-        z.invuln = invuln ? z.invuln || Date.now() : 0;
-        // Update health, flagging as injured if needed
-        if (isNew) {
-            z.health = get.next() / 65535;
-            z.shield = get.next() / 65535;
-        } else {
-            let hh = z.health,
-                ss = z.shield;
-            z.health = get.next() / 65535;
-            z.shield = get.next() / 65535;
-            // Update stuff
-            if (z.health < hh || z.shield < ss) {
-                z.render.status.set("injured");
-            } else if (z.render.status.getFade() !== 1) {
-                // If it turns out that we thought it was dead and it wasn't
-                z.render.status.set("normal");
+        if (flags & 2 ** 1) {
+            z.layer = get.next();
+        }
+        if (flags & 2 ** 2) {
+            z.index = get.next();
+        }
+        if (flags & 2 ** 3) {
+            z.color = get.next();
+        }
+        if (flags & 2 ** 4) {
+            z.size = get.next();
+        }
+        if (flags & 2 ** 5) {
+            z.realSize = get.next();
+        }
+        if (flags & 2 ** 6) {
+            z.sizeFactor = get.next();
+        }
+        if (flags & 2 ** 7) {
+            z.angle = get.next();
+        }
+        if (flags & 2 ** 8) {
+            z.direction = get.next();
+        }
+        if (flags & 2 ** 9) {
+            z.offset = get.next();
+        }
+        if (flags & 2 ** 10) {
+            z.mirrorMasterAngle = get.next();
+        }
+        if (flags & 2 ** 11) {
+            const gunsLength = get.next();
+            if (isNew) {
+                z.guns = GunContainer(gunsLength);
+            }
+
+            for (let i = 0; i < gunsLength; i++) {
+                const gunIndex = get.next();
+                const gunFlags = get.next();
+                const gun = {};
+                let currentGun = {};
+                if (!isNewClass && !isNew) {
+                    currentGun = z.guns.getConfig()[gunIndex];
+                }
+                if (gunFlags & 2 ** 0) {
+                    gun.time = get.next();
+                }
+                if (gunFlags & 2 ** 1) {
+                    gun.power = get.next();
+                }
+                if (gunFlags & 2 ** 2) {
+                    gun.color = get.next();
+                }
+                if (gunFlags & 2 ** 3) {
+                    gun.alpha = get.next();
+                }
+                if (gunFlags & 2 ** 4) {
+                    gun.strokeWidth = get.next();
+                }
+                if (gunFlags & 2 ** 5) {
+                    gun.drawFill = get.next();
+                }
+                if (gunFlags & 2 ** 6) {
+                    gun.drawAbove = get.next();
+                }
+                if (gunFlags & 2 ** 7) {
+                    gun.length = get.next();
+                }
+                if (gunFlags & 2 ** 8) {
+                    gun.width = get.next();
+                }
+                if (gunFlags & 2 ** 9) {
+                    gun.aspect = get.next();
+                }
+                if (gunFlags & 2 ** 10) {
+                    gun.angle = get.next();
+                }
+                if (gunFlags & 2 ** 11) {
+                    gun.direction = get.next();
+                }
+                if (gunFlags & 2 ** 12) {
+                    gun.offset = get.next();
+                }
+                if (gunFlags & 2 ** 13) {
+                    gun.layer = get.next();
+                }
+                z.guns.setConfig(gunIndex, gun);
+                if (gun.time > global.player.lastUpdate - global.metrics.rendergap) {
+                    z.guns.fire(gunIndex, gun.power ?? currentGun.power ?? 4);
+                } // Shoot it
             }
         }
-        z.alpha = get.next() / 255;
-        let hit = get.next();
-        z.drawsHealth = !!(type & 0x02); // force to boolean
-        // Nameplates
-        if (type & 0x04) { // has a nameplate
-            z.name = get.next();
-            z.score = get.next();
+        if (flags & 2 ** 12) {
+            const turretsLength = get.next();
+            if (isNew) {
+                z.turrets = [];
+            }
+
+            for (let i = 0; i < turretsLength; i++) {
+                const turretIndex = get.next();
+
+                z.turrets[turretIndex] = process(z.turrets[turretIndex], true, isNew);
+            }
         }
-        z.nameplate = type & 0x04;
+    } else { // issa something real
+        z.interval = global.metrics.rendergap;
         // If it's new, give it rendering information
         if (isNew) {
             z.render = {
                 draws: true,
-                expandsWithDeath: z.drawsHealth,
                 lastRender: global.player.time,
-                x: z.x,
-                y: z.y,
-                lastx: z.x - global.metrics.rendergap * config.roomSpeed * (1000 / 40) * z.vx,
-                lasty: z.y - global.metrics.rendergap * config.roomSpeed * (1000 / 40) * z.vy,
-                lastvx: z.vx,
-                lastvy: z.vy,
-                lastf: z.facing,
-                f: z.facing,
-                h: z.health,
-                s: z.shield,
                 interval: global.metrics.rendergap,
                 slip: 0,
                 status: Status(),
@@ -623,295 +651,279 @@ const process = (z = {}) => {
                 shield: util.AdvancedSmoothBar(z.shield, 0.06, 1),
                 xAnim: new util.animBar(),
                 yAnim: new util.animBar(),
-                faceAnim: new util.animBar(true),
+                faceAnim: new util.animBar(true)
             };
         }
-        if (invuln) {
-            z.render.status.set("invuln");
-        } else if (z.render.status.getState() === "invuln") {
-            z.render.status.set("normal");
-        }
-        // Update the rendering healthbars and size
-        z.render.health.set(z.health);
-        z.render.shield.set(z.shield);
-        z.render.size.add(z.size);
-        z.render.xAnim.add(z.x);
-        z.render.yAnim.add(z.y);
-        z.render.faceAnim.add(z.facing);
-        if (hit) z.render.status.set("injured");
-        // Figure out if the class changed (and if so, refresh the guns and turrets)
-        if (!isNew && z.oldIndex !== z.index) isNew = true;
-        z.oldIndex = z.index;
-    }
-    // If it needs to have a gun container made, make one
-    let gunnumb = get.next();
-    if (isNew || gunnumb !== z.guns.length) {
-        z.guns = GunContainer(gunnumb);
-    }
-    // Decide if guns need to be fired one by one
-    for (let i = 0; i < gunnumb; i++) {
-        let time = get.next(),
-            power = get.next(),
-            color = decodeColor(get.next()),
-            alpha = get.next(),
-            strokeWidth = get.next(),
-            borderless = get.next(),
-            drawFill = get.next(),
-            drawAbove = get.next(),
-            length = get.next(),
-            width = get.next(),
-            aspect = get.next(),
-            angle = get.next(),
-            direction = get.next(),
-            offset = get.next(),
-            layer = get.next();
-        z.guns.setConfig(i, {color, alpha, strokeWidth, borderless, drawFill, drawAbove, length, width, aspect, angle, direction, offset, layer}); // Load gun config into container
-        if (time > global.player.lastUpdate - global.metrics.rendergap) z.guns.fire(i, power); // Shoot it
-    }
-    // Update turrets
-    let turnumb = get.next();
-    if (isNew || z.turrets.length !== turnumb) {
-        z.turrets = [];
-        for (let i = 0; i < turnumb; i++) {
-            z.turrets.push(process());
-        }
-    } else {
-        if (z.turrets.length !== turnumb) {
-            throw new Error("Mismatch between data turret number and remembered turret number!");
-        }
-        for (let tur of z.turrets) {
-            tur = process(tur);
-        }
-    }
-    // Return our monsterous creation
-    return z;
-};
-const killEntity = (e, output) => {
-    e.render.status.set(e.health === 1 ? "dying" : "killed");
-    if (e.render.status.getFade() !== 0 && util.isInView(e.render.x - global.player.renderx, e.render.y - global.player.rendery, e.size, true)) {
-        output.push(e);
-    } else {
-        if (global.chats[e.id]) {
-            for (let o of global.chats[e.id]) {
-                util.remove(global.chats[e.id], global.chats[e.id].indexOf(o));
-            };
-            delete global.chats[e.id];
-        };
-        if (e.render.textobjs != null) {
-            for (let o of e.render.textobjs) {
-                o.remove();
-            }
-        }
-    }
-};
-const patch = (z, mask) => {
-    if (z) {
-        z.interval = global.metrics.rendergap;
-        z.render.lastRender = global.player.time;
-    }
-    if (mask & 0x0001) {
-        if (z) {
+        z.drawsHealth = Boolean(type & 0x02); // force to boolean
+
+        // If it's not new, save the memory data
+        if (!isNew) {
+            z.render.draws = true;
             z.render.lastx = z.x;
             z.render.lasty = z.y;
-        }
-        let x = get.next(),
-            y = get.next();
-        if (z) {
-            z.x = x;
-            z.y = y;
-        }
-    }
-    if (mask & 0x0002) {
-        if (z) {
             z.render.lastvx = z.vx;
             z.render.lastvy = z.vy;
+            z.render.lastf = z.facing;
+            z.render.lastRender = global.player.time;
         }
-        let vx = get.next(),
-            vy = get.next();
-        if (z) {
-            z.vx = vx;
-            z.vy = vy;
+
+        if (flags & 2 ** 0) {
+            z.x = get.next();
+            z.render.xAnim.add(z.x);
         }
-    }
-    if (mask & 0x0004) {
-        let size = get.next();
-        if (z) {
-            z.size = size;
-            z.render.size.add(z.size);
+        if (flags & 2 ** 1) {
+            z.y = get.next();
+            z.render.yAnim.add(z.y);
         }
-    }
-    if (mask & 0x0008) {
-        if (z) z.render.lastf = z.facing;
-        let facing = get.next(),
-            vfacing = get.next();
-        if (z) {
-            z.facing = facing;
-            z.vfacing = vfacing;
+        if (flags & 2 ** 2) {
+            z.vx = get.next();
         }
-    }
-    if (mask & 0x0010) {
-        let health = get.next() / 65535,
-            shield = get.next() / 65535;
-        if (z) {
-            let hh = z.health,
-                ss = z.shield;
-            z.health = health;
-            z.shield = shield;
-            z.render.health.set(z.health);
-            z.render.shield.set(z.shield);
+        if (flags & 2 ** 3) {
+            z.vy = get.next();
+        }
+        if (flags & 2 ** 4) {
+            z.facing = get.next();
+            z.render.faceAnim.add(z.facing);
+        }
+        if (flags & 2 ** 5) {
+            z.vfacing = get.next();
+        }
+        if (flags & 2 ** 6) {
+            z.score = get.next();
+        }
+        if (isNew) {
+            if (flags & 2 ** 7) {
+                z.health = get.next() / 65535;
+                z.render.health = util.AdvancedSmoothBar(z.health, 0.06, 1);
+                z.render.health.set(z.health);
+            }
+            if (flags & 2 ** 8) {
+                z.shield = get.next() / 65535;
+                z.render.shield = util.AdvancedSmoothBar(z.shield, 0.06, 1);
+                z.render.shield.set(z.shield);
+            }
+        } else {
+            const hh = z.health;
+            const ss = z.shield;
+            if (flags & 2 ** 7) {
+                z.health = get.next() / 65535;
+                z.render.health.set(z.health);
+            }
+            if (flags & 2 ** 8) {
+                z.shield = get.next() / 65535;
+                z.render.shield.set(z.shield);
+            }
+            // Update stuff
             if (z.health < hh || z.shield < ss) {
                 z.render.status.set("injured");
             } else if (z.render.status.getFade() !== 1) {
+                // If it turns out that we thought it was dead and it wasn't
                 z.render.status.set("normal");
             }
         }
-    }
-    if (mask & 0x0020) {
-        let alpha = get.next() / 255;
-        if (z) z.alpha = alpha;
-    }
-    if (mask & 0x0040) {
-        // bit0 twiggle, bit1 invuln, bit2 borderless, bit3 drawFill
-        let flags = get.next();
-        if (z) {
-            z.twiggle = !!(flags & 1);
-            z.invuln = (flags & 2) ? (z.invuln || Date.now()) : 0;
-            z.borderless = !!(flags & 4);
-            z.drawFill = !!(flags & 8);
-            if (flags & 2) z.render.status.set("invuln");
-            else if (z.render.status.getState() === "invuln") z.render.status.set("normal");
+        if (flags & 2 ** 9) {
+            z.alpha = get.next() / 255;
         }
-    }
-    if (mask & 0x0080) {
-        let color = decodeColor(get.next());
-        if (z) z.color = color;
-    }
-    if (mask & 0x0100) {
-        let name = get.next();
-        if (z) z.name = name;
-    }
-    if (mask & 0x0200) {
-        let score = get.next();
-        if (z) z.score = score;
-    }
-    if (mask & 0x0400) {
-        let layer = get.next();
-        if (z) z.layer = layer;
-    }
-    if (mask & 0x0800) {
-        let gunnumb = get.next();
-        if (z && gunnumb !== z.guns.length) z.guns = GunContainer(gunnumb);
-        for (let i = 0; i < gunnumb; i++) {
-            let gunMask = get.next();
-            let time = gunMask & 0x0001 ? get.next() : 0,
-                power = gunMask & 0x0002 ? get.next() : 0,
-                color = gunMask & 0x0004 ? decodeColor(get.next()) : "",
-                alpha = gunMask & 0x0008 ? get.next() : 1,
-                strokeWidth = gunMask & 0x0010 ? get.next() : 1,
-                borderless = gunMask & 0x0020 ? get.next() : false,
-                drawFill = gunMask & 0x0040 ? get.next() : true,
-                drawAbove = gunMask & 0x0080 ? get.next() : false,
-                length = gunMask & 0x0100 ? get.next() : 0,
-                width = gunMask & 0x0200 ? get.next() : 0,
-                aspect = gunMask & 0x0400 ? get.next() : 0,
-                angle = gunMask & 0x0800 ? get.next() : 0,
-                direction = gunMask & 0x1000 ? get.next() : 0,
-                offset = gunMask & 0x2000 ? get.next() : 0,
-                layer = gunMask & 0x4000 ? get.next() : 0;
-            if (z) {
-                z.guns.setConfig(i, {color, alpha, strokeWidth, borderless, drawFill, drawAbove, length, width, aspect, angle, direction, offset, layer});
-                if (time > global.player.lastUpdate - global.metrics.rendergap) z.guns.fire(i, power);
+        if (flags & 2 ** 10) {
+            z.size = get.next();
+            z.render.size.add(z.size);
+        }
+        if (flags & 2 ** 11) {
+            z.index = get.next();
+            isNewClass = true;
+        }
+        if (flags & 2 ** 12) {
+            const gunsLength = get.next();
+            if (isNewClass || isNew) {
+                z.guns = GunContainer(gunsLength);
+            } // TODO: fix check
+            for (let i = 0; i < gunsLength; i++) {
+                const gunIndex = get.next();
+                const gunFlags = get.next();
+                const gun = {};
+                let currentGun = {};
+                if (!isNewClass && !isNew) {
+                    currentGun = z.guns.getConfig()[gunIndex];
+                }
+                if (gunFlags & 2 ** 0) {
+                    gun.time = get.next();
+                }
+                if (gunFlags & 2 ** 1) {
+                    gun.power = get.next();
+                }
+                if (gunFlags & 2 ** 2) {
+                    gun.color = get.next();
+                }
+                if (gunFlags & 2 ** 3) {
+                    gun.alpha = get.next();
+                }
+                if (gunFlags & 2 ** 4) {
+                    gun.strokeWidth = get.next();
+                }
+                if (gunFlags & 2 ** 5) {
+                    gun.drawFill = get.next();
+                }
+                if (gunFlags & 2 ** 6) {
+                    gun.drawAbove = get.next();
+                }
+                if (gunFlags & 2 ** 7) {
+                    gun.length = get.next();
+                }
+                if (gunFlags & 2 ** 8) {
+                    gun.width = get.next();
+                }
+                if (gunFlags & 2 ** 9) {
+                    gun.aspect = get.next();
+                }
+                if (gunFlags & 2 ** 10) {
+                    gun.angle = get.next();
+                }
+                if (gunFlags & 2 ** 11) {
+                    gun.direction = get.next();
+                }
+                if (gunFlags & 2 ** 12) {
+                    gun.offset = get.next();
+                }
+                if (gunFlags & 2 ** 13) {
+                    gun.layer = get.next();
+                }
+                z.guns.setConfig(gunIndex, gun);
+                if (gun.time > global.player.lastUpdate - global.metrics.rendergap) {
+                    z.guns.fire(gunIndex, gun.power ?? currentGun.power ?? 4);
+                } // Shoot it
             }
         }
-    }
-    if (mask & 0x1000) {
-        const turnumb = get.next();
-        const rebuild = !z || z.turrets.length !== turnumb;
-        if (z && rebuild) z.turrets = [];
-        for (let i = 0; i < turnumb; i++) {
-            const tflag = get.next();
-            if (tflag === 1) {
-                const facing = get.next();
-                if (z && !rebuild) z.turrets[i].facing = facing;
-            } else if (tflag === 2) {
-                if (!z) process();
-                else if (rebuild) z.turrets.push(process());
-                else z.turrets[i] = process(z.turrets[i]);
+        if (flags & 2 ** 13) {
+            const turretsLength = get.next();
+            if (isNewClass || isNew) {
+                z.turrets = [];
+            }
+            for (let i = 0; i < turretsLength; i++) {
+                const turretIndex = get.next();
+                z.turrets[turretIndex] = process(z.turrets[turretIndex], true);
             }
         }
+        if (flags & 2 ** 14) {
+            z.twiggle = get.next();
+        }
+        if (flags & 2 ** 15) {
+            z.color = get.next();
+        }
+        if (flags & 2 ** 16) {
+            const invuln = get.next();
+            z.invuln = invuln ? z.invuln || Date.now() : 0;
+
+            if (invuln) {
+                z.render.status.set("invuln");
+            } else if (z.render.status.getState() === "invuln") {
+                z.render.status.set("normal");
+            }
+        }
+        if (flags & 2 ** 17) {
+            z.layer = get.next();
+        }
+        if (flags & 2 ** 18) {
+            z.name = get.next();
+            z.nameplate = true;
+        }
+
+        if (isNew) {
+            z.render.expandsWithDeath = z.drawsHealth;
+            z.render.x = z.x;
+            z.render.y = z.y;
+            z.render.lastx = z.x - global.metrics.rendergap * config.roomSpeed * (1000 / 40) * z.vx;
+            z.render.lasty = z.y - global.metrics.rendergap * config.roomSpeed * (1000 / 40) * z.vy;
+            z.render.lastvx = z.vx;
+            z.render.lastvy = z.vy;
+            z.render.lastf = z.facing;
+            z.render.f = z.facing;
+        }
     }
-    if (mask & 0x2000) {
-        let hit = get.next();
-        if (z && hit) z.render.status.set("injured");
-    }
-    if (z) {
-        z.render.xAnim.add(z.x);
-        z.render.yAnim.add(z.y);
-        z.render.faceAnim.add(z.facing);
-    }
+
+    // Return our monsterous creation
+    return z;
 };
 // This is what we use to figure out what the hell the server is telling us to look at
 const convert = {
-    begin: data => get.set(data),
+    begin: (data) => get.set(data),
     // Make a data convertor
     data: () => {
-        let output = [];
-        for (let i = 0, len = get.next(); i < len; i++) {
-            output.push(process());
+        const output = [];
+        while (crawlIndex < crawlData.length) {
+            const id = get.next();
+            const index = global.entities.findIndex((e) => e.id === id);
+
+            if (index === -1) {
+                const entity = process();
+                entity.id = id;
+                output.push(entity);
+            } else {
+                output.push(process(global.entities[index]));
+                global.entities.splice(index, 1)[0]; // Remove it from the array so the code under does not know it died
+            }
         }
-        for (let i = 0, len = get.next(); i < len; i++) {
-            let id = get.next(),
-                mask = get.next(),
-                index = global.entities.findIndex(x => x.id === id),
-                z = index !== -1 ? global.entities.splice(index, 1)[0] : null;
-            patch(z, mask);
-            if (z) output.push(z);
+        for (const e of global.entities) {
+            // Kill them
+            e.render.status.set(e.health === 1 ? "dying" : "killed");
+            // And only push them if they're not entirely dead and still visible
+            if (e.render.status.getFade() !== 0 && util.isInView(e.render.x - global.player.renderx, e.render.y - global.player.rendery, e.size, true)) {
+                output.push(e);
+            } else {
+                if (global.chats[e.id]) {
+                    for (const o of global.chats[e.id]) {
+                        util.remove(global.chats[e.id], global.chats[e.id].indexOf(o)); // Remove it properly
+                    }
+                    delete global.chats[e.id]; // Now we can delete it entirely
+                }
+                if (e.render.textobjs != null) {
+                    for (const o of e.render.textobjs) {
+                        o.remove();
+                    }
+                }
+            }
         }
-        for (let i = 0, len = get.next(); i < len; i++) {
-            let id = get.next();
-            let index = global.entities.findIndex(x => x.id === id);
-            if (index !== -1) killEntity(global.entities.splice(index, 1)[0], output);
-        }
-        for (let e of global.entities) if (e.render.status.getFade() !== 0) output.push(e);
-        // Save the new entities list
         global.entities = output;
         global.entities.sort((a, b) => {
             let sort = a.layer - b.layer;
-            if (!sort) sort = b.id - a.id;
-            if (!sort) throw new Error("tha fuq is up now");
+            if (!sort) {
+                sort = b.id - a.id;
+            }
+            if (!sort) {
+                throw new Error("tha fuq is up now");
+            }
             return sort;
         });
     },
     // Define our gui convertor
     gui: () => {
-        let index = get.next(),
-            // Translate the encoded index
-            indices = {
-                dailyTank: index & 0x1000,
-                visibleName: index & 0x0800,
-                class: index & 0x0400,
-                root: index & 0x0200,
-                topspeed: index & 0x0100,
-                accel: index & 0x0080,
-                skills: index & 0x0040,
-                statsdata: index & 0x0020,
-                upgrades: index & 0x0010,
-                points: index & 0x0008,
-                score: index & 0x0004,
-                label: index & 0x0002,
-                fps: index & 0x0001,
-            };
+        const index = get.next();
+        // Translate the encoded index
+        const indices = {
+            dailyTank: index & 0x1000,
+            visibleName: index & 0x0800,
+            class: index & 0x0400,
+            root: index & 0x0200,
+            topspeed: index & 0x0100,
+            accel: index & 0x0080,
+            skills: index & 0x0040,
+            statsdata: index & 0x0020,
+            upgrades: index & 0x0010,
+            points: index & 0x0008,
+            score: index & 0x0004,
+            label: index & 0x0002,
+            fps: index & 0x0001
+        };
         // Operate only on the values provided
         if (indices.fps) {
             gui.fps = get.next();
         }
         if (indices.label) {
             gui.type = get.next();
-            gui.color = decodeColor(get.next());
+            gui.color = get.next();
             gui.playerid = get.next();
         }
         if (indices.score) {
-            let score = JSON.parse(get.next());
+            const score = JSON.parse(get.next());
             gui.__s.setScore(score[0]);
             gui.__s.setKills(score[1], score[2], score[3]);
         }
@@ -933,12 +945,12 @@ const convert = {
             }
         }
         if (indices.skills) {
-            let skk = get.next();
-            gui.skills[0].amount = parseInt(skk.slice( 0,  2), 16);
-            gui.skills[1].amount = parseInt(skk.slice( 2,  4), 16);
-            gui.skills[2].amount = parseInt(skk.slice( 4,  6), 16);
-            gui.skills[3].amount = parseInt(skk.slice( 6,  8), 16);
-            gui.skills[4].amount = parseInt(skk.slice( 8, 10), 16);
+            const skk = get.next();
+            gui.skills[0].amount = parseInt(skk.slice(0, 2), 16);
+            gui.skills[1].amount = parseInt(skk.slice(2, 4), 16);
+            gui.skills[2].amount = parseInt(skk.slice(4, 6), 16);
+            gui.skills[3].amount = parseInt(skk.slice(6, 8), 16);
+            gui.skills[4].amount = parseInt(skk.slice(8, 10), 16);
             gui.skills[5].amount = parseInt(skk.slice(10, 12), 16);
             gui.skills[6].amount = parseInt(skk.slice(12, 14), 16);
             gui.skills[7].amount = parseInt(skk.slice(14, 16), 16);
@@ -961,22 +973,23 @@ const convert = {
             gui.visibleEntities = get.next();
         }
         if (indices.dailyTank) {
-            let dailyTank = JSON.parse(get.next());
-            if (!dailyTank[0]) gui.dailyTank = {tank: null, ads: false};
-            else {
+            const dailyTank = JSON.parse(get.next());
+            if (!dailyTank[0]) {
+                gui.dailyTank = { tank: null, ads: false };
+            } else {
                 gui.dailyTank.tank = dailyTank[0];
                 gui.dailyTank.ads = dailyTank[1];
             }
         }
     },
     broadcast: () => {
-        let all = get.all();
+        const all = get.all();
         let by = minimapAllInt.update(all);
         by = minimapTeamInt.update(all, by);
         by = leaderboardInt.update(all, by);
         get.take(by);
-        let map = [];
-        for (let {
+        const map = [];
+        for (const {
             id,
             data
         } of minimapAllInt.entries()) {
@@ -985,11 +998,11 @@ const convert = {
                 type: data[0],
                 x: (data[1] * global.gameWidth) / 255,
                 y: (data[2] * global.gameHeight) / 255,
-                color: decodeColor(data[3]),
+                color: data[3],
                 size: data[4]
             });
         }
-        for (let {
+        for (const {
             id,
             data
         } of minimapTeamInt.entries()) {
@@ -998,13 +1011,13 @@ const convert = {
                 type: 0,
                 x: (data[0] * global.gameWidth) / 255,
                 y: (data[1] * global.gameHeight) / 255,
-                color: decodeColor(data[2]),
+                color: data[2],
                 size: 0
             });
         }
         minimap.update(map);
-        let entries = [];
-        for (let {
+        const entries = [];
+        for (const {
             id,
             data
         } of leaderboardInt.entries()) {
@@ -1013,12 +1026,12 @@ const convert = {
                 score: data[0],
                 index: String(data[1]),
                 name: data[2],
-                color: decodeColor(data[3]),
-                bar: decodeColor(data[4]),
-                nameColor: decodeColor(data[5]),
+                color: data[3],
+                bar: data[4],
+                nameColor: data[5],
                 label: data[6],
-                renderEntity: data[7],
-            })
+                renderEntity: data[7]
+            });
         }
         leaderboard.update(entries);
     }
@@ -1028,13 +1041,13 @@ const protocols = {
     "http:": "ws://",
     "https:": "wss://"
 };
-let incoming = async function(message, socket) {
+async function incoming(message, socket) {
     global.metrics.lastPacketTime = Date.now();
-    await new Promise(Resolve => setTimeout(Resolve, window.fakeLagMS));
+    await new Promise((Resolve) => setTimeout(Resolve, window.fakeLagMS));
     // Make sure it looks legit.
     global.bandwidth.currentFa += message.data.byteLength;
     global.bandwidth.totalFa += message.data.byteLength;
-    let m = protocol.decode(message.data);
+    const m = protocol.decode(message.data);
     if (m === -1) {
         throw new Error("Malformed packet.");
     }
@@ -1050,117 +1063,129 @@ let incoming = async function(message, socket) {
                     socket.talk(PACKETS.PING, payload);
                 };
                 socket.commandCycle = setInterval(() => {
-                    if (socket.cmd.check()) socket.cmd.talk();
+                    if (socket.cmd.check()) {
+                        socket.cmd.talk();
+                    }
                 });
             }
-        }; break;
+        } break;
 
 
-            case PACKETS.WELCOME: { // welcome to the game
-                if (m[0]) { // Ask to get the room data first
-                    socket.talk(PACKETS.SPAWN_REQUEST, "", 1, 0, 0);
+        case PACKETS.WELCOME: { // welcome to the game
+            if (m[0]) { // Ask to get the room data first
+                socket.talk(PACKETS.SPAWN_REQUEST, "", 1, 0, 0);
+            }
+        } break;
+        case PACKETS.ACCOUNT_KEY: { // keep the linked account secret for next login
+            const secret = (m[0] || "").toString().substring(0, 64);
+            localStorage.setItem("playerKeyInputValue", secret);
+        } break;
+        case PACKETS.ROOM_SETUP: { // room setup
+            global.gameWidth = m[0];
+            global.gameHeight = m[1];
+            global.player.roomAnim.x.add(m[0]);
+            global.player.roomAnim.y.add(m[1]);
+            global.roomSetup = expandRoom(JSON.parse(m[2]), true);
+            serverStart = JSON.parse(m[3]);
+            global.serverStart = serverStart;
+            config.roomSpeed = m[4];
+            const blackoutData = JSON.parse(m[5]);
+            global.advanced.blackout.active = blackoutData.active;
+            global.advanced.blackout.color = blackoutData.color;
+            global.advanced.roundArena = m[6];
+            config.game.instantRespawn = m[7];
+            // Start syncing
+            socket.talk(PACKETS.CLOCK_SYNC, getNow());
+        } break;
+        case PACKETS.ROOM_UPDATE: {
+            global.gameWidth = m[0];
+            global.gameHeight = m[1];
+            global.player.roomAnim.x.add(m[0]);
+            global.player.roomAnim.y.add(m[1]);
+            global.roomSetup = expandRoom(JSON.parse(m[2]), false);
+        } break;
+        case PACKETS.ROOM_TILE_UPDATE: {
+            const x = m[0];
+            const y = m[1];
+            if (global.roomSetup[y] && global.roomSetup[y][x]) {
+                global.roomSetup[y][x].color = m[2];
+                global.roomSetup[y][x].image = m[3];
+            }
+        } break;
+        case PACKETS.SERVER_INFO: {
+            // For debugging.
+            global.serverStats.serverGamemodeName = m[0];
+            global.serverStats.mspt = m[1];
+            if (global.showDebug) {
+                console.log(`mspt: ${global.serverStats.mspt} total entities on screen: ${global.entities.length} Player X: ${(global.player.renderx).toFixed(1)} Player Y: ${(global.player.rendery).toFixed(1)}`);
+            }
+        } break;
+        case PACKETS.GLOBAL_SERVER_INFO: {
+            global.serverStats.players = m[1];
+        } break;
+        case PACKETS.FORCE_CAMERA: { // force camera move
+            global.player.renderx = global.player.cx.x = m[0];
+            global.player.rendery = global.player.cy.y = m[1];
+            global.player.renderv = global.player.view = m[2];
+            global.player.isAiming = global.player.isScoping = false;
+            global.player.scopeSettle = 0;
+            global.player.animX.add(m[0]);
+            global.player.animY.add(m[1]);
+        } break;
+        case PACKETS.CLOCK_SYNC: { // clock syncing
+            const clientTime = m[0];
+            const serverTime = m[1];
+            const laten = (getNow() - clientTime) / 2;
+            const delta = getNow() - laten - serverTime;
+            // Add the datapoint to the syncing data
+            sync.push({
+                delta: delta,
+                latency: laten
+            });
+            // Do it again a couple times
+            if (sync.length < 10) {
+                // Erase entities if resync is needed.
+                if (startSettings.neededtoresync) {
+                    global.entities = [];
                 }
-            }; break;
-            case PACKETS.ACCOUNT_KEY: { // keep the linked account secret for next login
-                let secret = (m[0] || "").toString().substring(0, 64);
-                localStorage.setItem("playerKeyInputValue", secret);
-            }; break;
-            case PACKETS.ROOM_SETUP: { // room setup
-                global.gameWidth = m[0];
-                global.gameHeight = m[1];
-                global.player.roomAnim.x.add(m[0]);
-                global.player.roomAnim.y.add(m[1]);
-                global.roomSetup = expandRoom(JSON.parse(m[2]), true);
-                serverStart = JSON.parse(m[3]);
-                global.serverStart = serverStart;
-                config.roomSpeed = m[4];
-                let blackoutData = JSON.parse(m[5]);
-                global.advanced.blackout.active = blackoutData.active;
-                global.advanced.blackout.color = blackoutData.color;
-                global.advanced.roundArena = m[6];
-                config.game.instantRespawn = m[7];
-                // Start syncing
-                socket.talk(PACKETS.CLOCK_SYNC, getNow());
-            } break;
-            case PACKETS.ROOM_UPDATE: {
-                global.gameWidth = m[0];
-                global.gameHeight = m[1];
-                global.player.roomAnim.x.add(m[0]);
-                global.player.roomAnim.y.add(m[1]);
-                global.roomSetup = expandRoom(JSON.parse(m[2]), false);
-            } break;
-            case PACKETS.ROOM_TILE_UPDATE: {
-                let x = m[0], y = m[1];
-                if (global.roomSetup[y] && global.roomSetup[y][x]) {
-                    global.roomSetup[y][x].color = m[2];
-                    global.roomSetup[y][x].image = m[3];
+                // Wait a bit just to space things out
+                setTimeout(() => socket.talk(PACKETS.CLOCK_SYNC, getNow()), 10);
+            } else {
+                // Calculate the clock error
+                sync.sort((e, f) => e.latency - f.latency);
+                const median = sync[Math.floor(sync.length / 2)].latency;
+                let sd = 0;
+                let sum = 0;
+                let valid = 0;
+                for (const e of sync) {
+                    sd += Math.pow(e.latency - median, 2);
                 }
-            } break;
-            case PACKETS.SERVER_INFO: {
-                // For debugging.
-                global.serverStats.serverGamemodeName = m[0];
-                global.serverStats.mspt = m[1];
-                if (global.showDebug) console.log(`mspt: ${global.serverStats.mspt} total entities on screen: ${global.entities.length} Player X: ${(global.player.renderx).toFixed(1)} Player Y: ${(global.player.rendery).toFixed(1)}`);
-            } break;
-            case PACKETS.GLOBAL_SERVER_INFO: {
-                global.serverStats.players = m[1];
-            } break;
-            case PACKETS.FORCE_CAMERA: { // force camera move
-                global.player.renderx = global.player.cx.x = m[0];
-                global.player.rendery = global.player.cy.y = m[1];
-                global.player.renderv = global.player.view = m[2];
-                global.player.isAiming = global.player.isScoping = false;
-                global.player.scopeSettle = 0;
-                global.player.animX.add(m[0]);
-                global.player.animY.add(m[1]);
-            } break;
-            case PACKETS.CLOCK_SYNC: { // clock syncing
-                let clientTime = m[0],
-                    serverTime = m[1],
-                    laten = (getNow() - clientTime) / 2,
-                    delta = getNow() - laten - serverTime;
-                // Add the datapoint to the syncing data
-                sync.push({
-                    delta: delta,
-                    latency: laten,
-                });
-                // Do it again a couple times
-                if (sync.length < 10) {
-                    // Erase entities if resync is needed.
-                    if (startSettings.neededtoresync) global.entities = [];
-                    // Wait a bit just to space things out
-                    setTimeout(() => socket.talk(PACKETS.CLOCK_SYNC, getNow()), 10);
-                } else {
-                    // Calculate the clock error
-                    sync.sort((e, f) => e.latency - f.latency);
-                    let median = sync[Math.floor(sync.length / 2)].latency;
-                    let sd = 0,
-                        sum = 0,
-                        valid = 0;
-                    for (let e of sync) {
-                        sd += Math.pow(e.latency - median, 2);
+                sd = Math.sqrt(sd / sync.length);
+                for (const e of sync) {
+                    if (Math.abs(e.latency - median) < sd) {
+                        sum += e.delta;
+                        valid++;
                     }
-                    sd = Math.sqrt(sd / sync.length);
-                    for (let e of sync) {
-                        if (Math.abs(e.latency - median) < sd) {
-                            sum += e.delta;
-                            valid++;
-                        }
-                    }
-                    clockDiff = Math.round(sum / valid);
-                    if (startSettings.neededtoresync) {
-                        startSettings.neededtoresync = false;
-                        startSettings.allowtostartgame = true;
-                        global.pullSkillBar = false;
-                        global.pullUpgradeMenu = false;
-                        socket.talk(PACKETS.NEW_BROADCAST_REQUEST); // Ask for new broadcast.
-                    }
-                    util.pullTotalPlayers();
-                    global.gameUpdate = true;
-                    // Now we can ask for spawn.
-                    socket.talk(PACKETS.SPAWN_REQUEST, global.playerName, 0, 1 * config.game.autoLevelUp, 1 * config.game.incognitoMode);
                 }
-            } break;
+                clockDiff = Math.round(sum / valid);
+                if (startSettings.neededtoresync) {
+                    startSettings.neededtoresync = false;
+                    startSettings.allowtostartgame = true;
+                    global.pullSkillBar = false;
+                    global.pullUpgradeMenu = false;
+                    socket.talk(PACKETS.NEW_BROADCAST_REQUEST);
+                }
+                util.pullTotalPlayers();
+                global.gameUpdate = true;
+                socket.talk(
+                    PACKETS.SPAWN_REQUEST,
+                    global.playerName,
+                    0,
+                    config.game.autoLevelUp ? 1 : 0,
+                    config.game.incognitoMode ? 1 : 0
+                );
+            }
+        } break;
         case PACKETS.SERVER_MESSAGE: { // server message
             global.createMessage(m[1], m[0]);
         } break;
@@ -1172,15 +1197,16 @@ let incoming = async function(message, socket) {
             global.cached = {};
         } break;
         case PACKETS.MOCKUP: {
-            if (!m[1]) return;
-            const raw = JSON.parse(m[1]);
-            global.mockups[m[0]] = Array.isArray(raw) ? decodeMockupVal(raw) : raw;
+            const mockups = JSON.parse(m[0]);
+            for (const mockup of mockups) {
+                global.mockups[mockup.index] = mockup;
+            }
         } break;
         case PACKETS.UPLINK: { // uplink
             // Pull the camera info
             if (m[0] == true) { // Update camera only if we want to.
-                let camx = m[1],
-                    camy = m[2];
+                const camx = m[1];
+                const camy = m[2];
                 global.player.cx.x = camx;
                 global.player.cy.y = camy;
                 global.player.loc = { x: camx, y: camy };
@@ -1188,25 +1214,27 @@ let incoming = async function(message, socket) {
                 global.player.animY.add(m[2]);
                 return;
             }
-            let camtime = m[0],
-                camx = m[1],
-                camy = m[2],
-                camfov = m[3],
-                camvx = m[4],
-                camvy = m[5],
-                camscoping = m[6],
-                // We'll have to do protocol decoding on the remaining data
-                theshit = m.slice(7);
-                // More stuff
-                let defaultFov = 2000;
+            const camtime = m[0];
+            const camx = m[1];
+            const camy = m[2];
+            const camfov = m[3];
+            const camvx = m[4];
+            const camvy = m[5];
+            const camscoping = m[6];
+            // We'll have to do protocol decoding on the remaining data
+            const theshit = m.slice(7);
+            // More stuff
+            const defaultFov = 2000;
             if (!global.gameStart && startSettings.allowtostartgame) {
                 // Start the game
                 global.gameStart = true;
                 global.gameConnecting = false;
-            };
+            }
             // Process the data
             if (camtime > global.player.lastUpdate) { // Don't accept out-of-date information.
-                if (startSettings.neededtoresync) return; // Do not update anything when the client is out of sync.
+                if (startSettings.neededtoresync) {
+                    return;
+                } // Do not update anything when the client is out of sync.
                 // Time shenanigans
                 lag.add(getNow() - camtime);
                 global.player.time = camtime + lag.get();
@@ -1245,7 +1273,7 @@ let incoming = async function(message, socket) {
                 global.metrics.lastlag = global.metrics.lag;
                 global.metrics.lastuplink = getNow();
             } else {
-                console.log("Old data! Last given time: " + global.player.time + "; offered packet timestamp: " + camtime + ".");
+                console.log(`Old data! Last given time: ${global.player.time}; offered packet timestamp: ${camtime}.`);
             }
             // Send the downlink and the target
             socket.talk(PACKETS.DOWNLINK, Math.max(global.player.lastUpdate, camtime));
@@ -1253,7 +1281,9 @@ let incoming = async function(message, socket) {
             global.updateTimes++; // metrics
         } break;
         case PACKETS.BROADCAST: {
-            if (startSettings.neededtoresync) return;
+            if (startSettings.neededtoresync) {
+                return;
+            }
             convert.begin(m);
             convert.broadcast();
         } break;
@@ -1261,10 +1291,10 @@ let incoming = async function(message, socket) {
             setTimeout(() => {
                 try {
                     global.socket.ping(Date.now() - clockDiff - serverStart);
-                } catch (e) { };
+                } catch (_) { /* empty */ }
             }, 50);
             16 <= global.metrics.latency.length && global.metrics.latency.shift();
-            let c = Date.now() - clockDiff - serverStart - m[0];
+            const c = Date.now() - clockDiff - serverStart - m[0];
             0 < c && global.metrics.latency.push(c);
         } break;
         case PACKETS.DEATH_INFO: { // to pay respects
@@ -1278,7 +1308,9 @@ let incoming = async function(message, socket) {
             global.finalKills = [util.AdvancedSmoothBar(0, 4), util.AdvancedSmoothBar(0, 5.5), util.AdvancedSmoothBar(0, 2.5), util.AdvancedSmoothBar(0, 6)];
             global.respawnTimeout = m[2];
             global.readyToRespawn = false;
-            if (global.respawnReadyTimeout) clearTimeout(global.respawnReadyTimeout);
+            if (global.respawnReadyTimeout) {
+                clearTimeout(global.respawnReadyTimeout);
+            }
             if (config.game.instantRespawn) {
                 global.readyToRespawn = true;
             } else {
@@ -1289,7 +1321,7 @@ let incoming = async function(message, socket) {
             if (global.respawnTimeout > 0) {
                 global.cannotRespawn = true;
                 setTimeout(() => {
-                    let respawnTimeoutloop = setInterval(() => {
+                    const respawnTimeoutloop = setInterval(() => {
                         if (global.respawnTimeout <= 1) {
                             global.cannotRespawn = false;
                             global.respawnTimeout = false;
@@ -1298,7 +1330,7 @@ let incoming = async function(message, socket) {
                             global.respawnTimeout--;
                         }
                     }, 1000); // One second.
-                }, 3000)
+                }, 3000);
             }
             global.finalKills[0].set(m[3]);
             global.finalKills[1].set(m[4]);
@@ -1325,10 +1357,10 @@ let incoming = async function(message, socket) {
             }
         } break;
         case PACKETS.DAILY_TANK_AD: {
-            let data = JSON.parse(m[0]);
+            const data = JSON.parse(m[0]);
             if (data.waitTime == "isVideo") {
-                let renderDoc = document.createElement("video");
-                renderDoc.onloadeddata = function() {
+                const renderDoc = document.createElement("video");
+                renderDoc.addEventListener("loadeddata", () => {
                     renderDoc.muted = false;
                     renderDoc.volume = 1;
                     global.dailyTankAd.isVideo = true;
@@ -1340,14 +1372,14 @@ let incoming = async function(message, socket) {
                         global.dailyTankAd.height = this.videoHeight;
                     }
                     socket.talk(PACKETS.DAILY_TANK_AD_START, renderDoc.duration);
-                };
-                renderDoc.onerror = () => {
+                });
+                renderDoc.addEventListener("error", () => {
                     global.dailyTankAd.renderUI = false;
                     global.createMessage("Failed to load the ad!");
-                }
+                });
                 renderDoc.src = `./img/ads/${data.src}`;
             } else {
-                let renderDoc = new Image();
+                const renderDoc = new Image();
                 renderDoc.onload = () => {
                     global.dailyTankAd.render = renderDoc;
                     global.dailyTankAd.orginWidth = global.dailyTankAd.width;
@@ -1360,33 +1392,35 @@ let incoming = async function(message, socket) {
                     setTimeout(() => {
                         global.dailyTankAd.closeable = true;
                     }, `${data.waitTime}000`);
-                }
+                };
                 renderDoc.onerror = () => {
                     global.dailyTankAd.renderUI = false;
                     global.createMessage("Failed to load the ad!");
-                }
+                };
                 renderDoc.src = `./img/ads/${data.src}`;
             }
             global.dailyTankAd.renderUI = true;
         } break;
         case PACKETS.DAILY_TANK_AD_DONE: {
-            if (global.dailyTankAd.requestInterval) clearInterval(global.dailyTankAd.requestInterval)
+            if (global.dailyTankAd.requestInterval) {
+                clearInterval(global.dailyTankAd.requestInterval);
+            }
             global.dailyTankAd.exit();
         } break;
         case PACKETS.DAILY_TANK_AD_START: {
             global.dailyTankAd.render.onended = () => {
                 global.dailyTankAd.requestInterval = setInterval(() => {
                     socket.talk(PACKETS.DAILY_TANK_AD_DONE);
-                }, 2000)
+                }, 2000);
                 socket.talk(PACKETS.DAILY_TANK_AD_DONE);
-            }
+            };
             global.dailyTankAd.render.play();
             global.dailyTankAd.readyToRender = true;
         } break;
         case PACKETS.SCREEN_SHAKE: {
-            let data = JSON.parse(m[0]);
+            const data = JSON.parse(m[0]);
             if (data.type == "camera") { // If the server wants to shake our camera...
-                let set = config.graphical.shakeProperties.CameraShake; // Quick define
+                const set = config.graphical.shakeProperties.CameraShake; // Quick define
                 if (data.push) {
                     set.shakeDuration += data.duration; // add duration
                     set.shakeAmount += data.amount; // Add amount the shake
@@ -1403,7 +1437,7 @@ let incoming = async function(message, socket) {
                 set.shakeStartTime = Date.now();
             }
             if (data.type == "gui") { // If the server wants to shake our GUI...
-                let set = config.graphical.shakeProperties.UIShake; // Quick define
+                const set = config.graphical.shakeProperties.UIShake; // Quick define
                 if (data.push) {
                     set.shakeDuration += data.duration; // add duration
                     set.shakeAmount += data.amount; // Add amount the shake
@@ -1436,11 +1470,15 @@ let incoming = async function(message, socket) {
             global.gameLoading = true;
             global.serverAdd = m[0];
             global.travelToken = m[1];
-            if (global.serverMap[global.serverAdd]) global.serverMap[global.serverAdd].onclick();
+            if (global.serverMap[global.serverAdd]) {
+                global.serverMap[global.serverAdd].onclick();
+            }
 
             // Update the location hash
-            let server = global.servers.find(s => s.ip === m[0]);
-            if (server) location.hash = "#" + server.id;
+            const server = global.servers.find((s) => s.ip === m[0]);
+            if (server) {
+                location.hash = `#${server.id}`;
+            }
             global.locationHash = location.hash;
 
             // Reconnect server
@@ -1453,10 +1491,12 @@ let incoming = async function(message, socket) {
 
         case PACKETS.KICK: { // kicked
             socket.kicked = true;
-            if (m[0]) global.message = m[0];
+            if (m[0]) {
+                global.message = m[0];
+            }
         } break;
         case PACKETS.NAME_COLOR: { // name color
-            global.nameColor = decodeColor(m[0]);
+            global.nameColor = m[0];
         } break;
         case PACKETS.OPERATOR_STATUS: { // operator status change telling
             global.hasOperator = m[0];
@@ -1481,46 +1521,52 @@ let incoming = async function(message, socket) {
             config.graphical.smoothcamera = true;
         } break;
         case PACKETS.SMOOTH_CAMERA_DISABLE: { // Deactivate smooth camera if needed.
-            if (!config.graphical.smoothcamera2) config.graphical.smoothcamera = false;
+            if (!config.graphical.smoothcamera2) {
+                config.graphical.smoothcamera = false;
+            }
             delete config.graphical.smoothcamera2;
         } break;
         case PACKETS.ENTITY_CHAT: {
-            if (!global.chats) global.chats = {};
-            for (let data of JSON.parse(m[0])) {
-                if (!global.chats[data.id]) global.chats[data.id] = [];
-                for (let e of data.messages) {
-                    const alreadyExists = global.chats[data.id].find(msg => msg.id === e.id);
+            if (!global.chats) {
+                global.chats = {};
+            }
+            for (const data of JSON.parse(m[0])) {
+                if (!global.chats[data.id]) {
+                    global.chats[data.id] = [];
+                }
+                for (const e of data.messages) {
+                    const alreadyExists = global.chats[data.id].find((msg) => msg.id === e.id);
                     if (!alreadyExists) {
-                        let alpha = util.AdvancedSmoothBar(0, 0.3, 1.5);
+                        const alpha = util.AdvancedSmoothBar(0, 0.3, 1.5);
                         global.chats[data.id].push({
                             text: e.text,
                             id: e.id,
                             alpha: alpha
-                        })
+                        });
                         alpha.set(1);
                     }
                 }
                 for (let i = 0; i < global.chats[data.id].length; i++) {
-                    let e = global.chats[data.id][i];
-                    const existing = data.messages.find(o => o.id === e.id);
+                    const e = global.chats[data.id][i];
+                    const existing = data.messages.find((o) => o.id === e.id);
                     if (!existing && !e.erased) {
                         e.erased = true;
                         e.alpha.set(0);
-                    };
+                    }
                 }
             }
         } break;
-    };
+    }
 }
 const socketInit = () => {
     window.resizeEvent();
-    let socket = new WebSocket(protocols[location.protocol] + global.serverAdd);
+    const socket = new WebSocket(protocols[location.protocol] + global.serverAdd);
     // Set up our socket
     socket.binaryType = "arraybuffer";
     socket.open = false;
     // Handle commands
     let flag = false;
-    let commands = [
+    const commands = [
         false, // up
         false, // down
         false, // left
@@ -1528,7 +1574,7 @@ const socketInit = () => {
         false, // lmb
         false, // mmb
         false, // rmb
-        false,
+        false
     ];
     socket.cmd = {
         set: (index, value) => {
@@ -1541,15 +1587,17 @@ const socketInit = () => {
             flag = false;
             let o = 0;
             for (let i = 0; i < 8; i++) {
-                if (commands[i]) o += Math.pow(2, i);
+                if (commands[i]) {
+                    o += Math.pow(2, i);
+                }
             }
-            let ratio = util.getRatio();
+            const ratio = util.getRatio();
             socket.talk(PACKETS.COMMAND, Math.round(global.target.x / ratio), Math.round(global.target.y / ratio), global.reverseTank, o);
         },
         check: () => flag,
         getMotion: () => ({
             x: commands[3] - commands[2],
-            y: commands[1] - commands[0],
+            y: commands[1] - commands[0]
         }),
         getInputs: () => ({
             up: commands[0],
@@ -1558,7 +1606,7 @@ const socketInit = () => {
             right: commands[3],
             lmb: commands[4],
             mmb: commands[5],
-            rmb: commands[6],
+            rmb: commands[6]
         }),
         reactNow: () => {
             flag = true;
@@ -1567,10 +1615,13 @@ const socketInit = () => {
     };
 
     socket.talk = async (...message) => {
-        await new Promise(Resolve => setTimeout(Resolve, window.fakeLagMS));
+        await new Promise((Resolve) => setTimeout(Resolve, window.fakeLagMS));
         // Make sure the socket is open before we do anything
-        if (!socket.open) return 1;
-        message = protocol.encode(message)
+        if (!socket.open) {
+            return;
+        }
+
+        message = protocol.encode(message);
         socket.send(message);
         global.bandwidth.currentHa += message.byteLength;
         global.bandwidth.totalHa += message.byteLength;
@@ -1579,27 +1630,33 @@ const socketInit = () => {
     socket.onopen = function socketOpen() {
         socket.open = true;
         // define a pinging function
-        socket.ping = payload => socket.talk(PACKETS.PING, payload);
+        socket.ping = (payload) => socket.talk(PACKETS.PING, payload);
     };
 
     socket.onmessage = (msg) => incoming(msg, socket);
 
     socket.onclose = () => {
-        if (!global.gameLoading) return;
+        if (!global.gameLoading) {
+            return;
+        }
         clearInterval(socket.commandCycle);
         clearInterval(global.socketMotionCycle);
-        if (global.dailyTankAd.render) global.dailyTankAd.exit();
+        if (global.dailyTankAd.render) {
+            global.dailyTankAd.exit();
+        }
         socket.open = false;
         global.disconnected = true;
         global.disconnectTimestamp = Date.now();
         if (global.gameStart && !global.died && !socket.kicked && localStorage.getItem("optAutoReconnectChecked") === "true") {
             setTimeout(() => {
-                if (global.disconnected && !global.died && !socket.kicked) global.reconnect();
+                if (global.disconnected && !global.died && !socket.kicked) {
+                    global.reconnect();
+                }
             }, config.game.autoReconnectDelay);
         }
     };
 
-    socket.onerror = error => {
+    socket.onerror = () => {
         clearInterval(socket.commandCycle);
         clearInterval(global.socketMotionCycle);
         //global.message = "Socket timed out.";
@@ -1609,7 +1666,7 @@ const socketInit = () => {
 };
 
 const resync = () => {
-    let socket = global.socket;
+    const socket = global.socket;
     startSettings.neededtoresync = true;
     startSettings.allowtostartgame = false;
     sync = [];
@@ -1628,8 +1685,8 @@ global.resetSocket = () => {
     clockDiff = 0;
     serverStart = 0;
     sscore.set(0);
-    gui.points = 0,
-    gui.playerid = -1,
+    gui.points = 0;
+    gui.playerid = -1;
     gui.class = "";
     gui.root = "";
     minimap.map = {};
@@ -1645,8 +1702,8 @@ global.reconnectSocket = () => {
     clockDiff = 0;
     serverStart = 0;
     sscore.set(0);
-    gui.points = 0,
-    gui.playerid = -1,
+    gui.points = 0;
+    gui.playerid = -1;
     gui.class = "";
     gui.root = "";
     gui.upgrades = [];
@@ -1657,6 +1714,6 @@ global.reconnectSocket = () => {
     leaderboardInt.reset();
     global.socket = [];
     global.socket = socketInit();
-}
+};
 
-export { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow, clockDiff, serverStart }
+export { socketInit, resync, gui, leaderboard, minimap, moveCompensation, lag, getNow, clockDiff, serverStart };

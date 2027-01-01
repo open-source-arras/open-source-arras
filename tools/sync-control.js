@@ -1,27 +1,28 @@
-let fs = require("fs");
-let path = require("path");
+import { readdirSync, writeFileSync, readFileSync } from "fs";
+import { join } from "path";
 
-let root = path.join(__dirname, "..");
+const root = join(import.meta.dirname, "..");
 
-let skins = fs.readdirSync(path.join(root, "public/img/skins"))
+const skins = readdirSync(join(root, "public/img/skins"))
     .filter((file) => file.endsWith(".png"))
     .map((file) => file.slice(0, -4))
     .sort();
-fs.writeFileSync(path.join(root, "control/skins.json"), JSON.stringify(skins, null, 4) + "\n");
+writeFileSync(join(root, "control/skins.json"), `${JSON.stringify(skins, null, 4)}\n`);
 
-let addons = [];
-let walk = (dir) => {
-    for (let entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        let file = path.join(dir, entry.name);
-        if (entry.isDirectory()) walk(file);
-        else if (entry.name === "addon.json") {
+const addons = [];
+const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const file = join(dir, entry.name);
+        if (entry.isDirectory()) {
+            walk(file);
+        } else if (entry.name === "addon.json") {
             try {
-                addons.push(JSON.parse(fs.readFileSync(file, "utf8")));
+                addons.push(JSON.parse(readFileSync(file, "utf8")));
             } catch { /* skip malformed metadata */ }
         }
     }
 };
-walk(path.join(root, "server/lib/definitions/entityAddons"));
-fs.writeFileSync(path.join(root, "control/addons.json"), JSON.stringify(addons, null, 4) + "\n");
+walk(join(root, "server/lib/definitions/entityAddons"));
+writeFileSync(join(root, "control/addons.json"), `${JSON.stringify(addons, null, 4)}\n`);
 
 console.log(`Synced ${skins.length} skins and ${addons.length} addons.`);

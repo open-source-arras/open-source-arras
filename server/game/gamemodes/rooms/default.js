@@ -1,11 +1,9 @@
-const {
-    normal: ____,
-    nest,
-    rock,
-    roid
-} = tileClass;
+import { nest, normal } from "#tiles/default.js";
+import { roid, rock } from "#tiles/rocks.js";
 
-module.exports = [
+const ____ = normal;
+
+export default [
     [____, ____, ____, ____, ____, ____, roid, roid, roid, ____, ____, ____, ____, ____, ____],
     [____, ____, ____, ____, ____, ____, roid, roid, roid, ____, ____, ____, ____, ____, ____],
     [____, ____, rock, rock, ____, ____, ____, ____, ____, ____, ____, rock, rock, ____, ____],

@@ -1,8 +1,8 @@
-const { combineStats, weaponArray } = require("../../facilitators.js");
-const { base } = require("../../constants.js");
-const g = require("../../gunvals.js");
+import { combineStats, weaponArray } from "#definitions/facilitators.js";
+import { base } from "#definitions/constants.js";
+import * as g from "#definitions/gunvals.js";
 
-Class.nester = {
+export const nester = {
     PARENT: "miniboss",
     COLOR: "purple",
     UPGRADE_COLOR: "purple",
@@ -19,7 +19,7 @@ Class.nester = {
     VALUE: 3e5
 };
 
-Class.nestKeeper = {
+export const nestKeeper = {
     PARENT: "nester",
     LABEL: "Nest Keeper",
     MAX_CHILDREN: 15,
@@ -44,7 +44,7 @@ Class.nestKeeper = {
         }
     ]
 };
-Class.nestWarden = {
+export const nestWarden = {
     PARENT: "nester",
     LABEL: "Nest Warden",
     GUNS: weaponArray([
@@ -53,7 +53,7 @@ Class.nestWarden = {
         }, {
             POSITION: [1.5, 7, 1.2, 10.7, 0, 36, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, { speed: 1.2 }, g.setTrap, g.constructor, {size: 0.7}]),
+                SHOOT_SETTINGS: combineStats([g.trap, { speed: 1.2 }, g.setTrap, g.construct, { size: 0.7 }]),
                 TYPE: "unsetTrap",
                 STAT_CALCULATOR: "block"
             }
@@ -70,7 +70,7 @@ Class.nestWarden = {
         }, 5)
     ]
 };
-Class.nestGuardian = {
+export const nestGuardian = {
     PARENT: "nester",
     LABEL: "Nest Guardian",
     GUNS: weaponArray({
@@ -94,7 +94,7 @@ Class.nestGuardian = {
 };
 
 // Nesters (Arms Race)
-Class.nester_AR = {
+export const nester_AR = {
     PARENT: "nester",
     SIZE: 60,
     BODY: {
@@ -102,7 +102,7 @@ Class.nester_AR = {
     },
     VALUE: 8e5
 };
-Class.nestCurator = {
+export const nestCurator = {
     PARENT: "nester_AR",
     LABEL: "Nest Curator",
     MAX_CHILDREN: 15,
@@ -137,7 +137,7 @@ Class.nestCurator = {
     TURRETS: [
         ...weaponArray({
             POSITION: [8, 9, 0, 0, 120, 0],
-            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: "mirror", GUN_STAT_SCALE: {reload: 0.4, damage: 0.4} }]
+            TYPE: ["bigauto4gun", { INDEPENDENT: true, COLOR: "mirror", GUN_STAT_SCALE: { reload: 0.4, damage: 0.4 } }]
         }, 5),
         {
             POSITION: [10, 0, 0, 0, 360, 1],
@@ -145,7 +145,7 @@ Class.nestCurator = {
         }
     ]
 };
-Class.nestDeacon = {
+export const nestDeacon = {
     PARENT: "nester_AR",
     LABEL: "Nest Deacon",
     GUNS: weaponArray([
@@ -154,7 +154,7 @@ Class.nestDeacon = {
         }, {
             POSITION: [1.5, 8, 1.2, 10.7, 0, 36, 0],
             PROPERTIES: {
-                SHOOT_SETTINGS: combineStats([g.trap, { speed: 1.2 }, g.setTrap, g.constructor, g.pounder]),
+                SHOOT_SETTINGS: combineStats([g.trap, { speed: 1.2 }, g.setTrap, g.construct, g.pounder]),
                 TYPE: "unsetTrap",
                 STAT_CALCULATOR: "block"
             }
@@ -171,7 +171,7 @@ Class.nestDeacon = {
         }, 5)
     ]
 };
-Class.nestChampion = {
+export const nestChampion = {
     PARENT: "nester_AR",
     LABEL: "Nest Champion",
     GUNS: weaponArray({

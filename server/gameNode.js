@@ -1,17 +1,19 @@
-const path = require("path");
-const fs = require("fs");
+import { join } from "path";
+import { readFileSync } from "fs";
+import { GameServer } from "#server/game.js";
+import { Config } from "#config";
+import dotenv from "#lib/dotenv.js";
 
-const dotenv = require("./lib/dotenv.js");
 try {
-    const environment = dotenv(fs.readFileSync(path.join(__dirname, "./.env")).toString());
+    const environment = dotenv(readFileSync(join(import.meta.dirname, "./.env")).toString());
     for (const key in environment) {
-        if (process.env[key] === undefined) process.env[key] = environment[key];
+        if (process.env[key] === undefined) {
+            process.env[key] = environment[key];
+        }
     }
 } catch {
     console.warn("Missing server/.env; using defaults.");
 }
-
-const GLOBAL = require("./loaders/loader.js");
 
 const index = process.argv.indexOf("--server");
 const id = index === -1 ? null : process.argv[index + 1];
@@ -25,7 +27,7 @@ if (!server) {
     process.exit(1);
 }
 
-new (require("./game.js").gameServer)(
+new GameServer(
     server.host,
     server.gamemode,
     server.region,
@@ -36,6 +38,6 @@ new (require("./game.js").gameServer)(
     server.hidden,
     server.private,
     null,
-    GLOBAL,
+    false,
     { standalone: true }
 );

@@ -1,7 +1,9 @@
-class Sandbox {
+import { gameManager } from "#server/game.js";
+export class Sandbox {
     constructor() {
         this.clients = gameManager.clients;
     }
+
     update() {
         let changed = false;
         if (this.length < this.clients.length) {
@@ -15,8 +17,11 @@ class Sandbox {
             this.ygrid -= 20;
             changed = true;
         }
-        if (changed && !global.gameManager.room.settings.sandbox.do_not_change_arena_size) global.gameManager.updateBounds(this.xgrid * 30, this.ygrid * 30);
+        if (changed) {
+            gameManager.updateBounds(this.xgrid * 30, this.ygrid * 30);
+        }
     }
+
     redefine(theshit) {
         this.clients = theshit.clients;
         this.xgrid = theshit.room.xgrid;
@@ -24,5 +29,3 @@ class Sandbox {
         this.length = 0;
     }
 }
-
-module.exports = { Sandbox };

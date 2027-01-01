@@ -1,0 +1,16 @@
+{
+    "diffEditor.ignoreTrimWhitespace": false,
+    "eslint.format.enable": true,
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.tabSize": 4,
+    "editor.indentSize": 4,
+    "editor.trimAutoWhitespace": false,
+    "editor.formatOnPaste": true,
+    "editor.formatOnSave": true,
+    "files.trimTrailingWhitespace": false,
+    "files.eol": "\n",
+    "js/ts.validate.enabled": true,
+    "js/ts.tsserver.experimental.enableProjectDiagnostics": true,
+    "js/ts.preferences.importModuleSpecifier": "non-relative",
+    "js/ts.preferences.importModuleSpecifierEnding": "auto"
+}

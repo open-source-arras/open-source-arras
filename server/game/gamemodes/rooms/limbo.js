@@ -1,1 +1,16 @@
-module.exports = Array.from({length: 33}, (a, y) => Array.from({length: 33}, (a, x) => !(x % 32 && y % 32) ? tileClass.normal : (x | y) & 1 ? tileClass.wall : tileClass.base1));
+import { normal, wall } from "#tiles/default.js";
+import { base1 } from "#tiles/teams.js";
+
+export default Array.from({length: 33}, (_, y) => {
+    return Array.from({length: 33}, (_, x) => {
+        if (!(x % 32 && y % 32)) {
+            return normal;
+        }
+
+        if ((x | y) & 1) {
+            return wall;
+        }
+
+        return base1;
+    });
+});
