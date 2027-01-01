@@ -262,7 +262,7 @@ const Minimap = class {
 // Build the leaderboard object
 const Entry = class {
     constructor(to) {
-        this.score = util.Smoothbar(0, 10, 3, .03);
+        this.score = util.Smoothbar(0, 10, .03);
         this.isNew = true;
         this.update(to);
     }

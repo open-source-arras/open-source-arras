@@ -125,7 +125,7 @@ global.loadServerSelector = (serverData, text) => {
                         return `${server.location} - #${server.id}${uptime ? ` - open for ${uptime}` : ""}`;
                     },
                     x: 0, y: 0, targetAlpha: 0,
-                    alpha: global.Smoothbar(0, 2, 3, 0.06, 0.025, true)
+                    alpha: global.Smoothbar(0, 2, 0.06, 0.025, true)
                 }
             };
             tooltips.push(tooltip);
