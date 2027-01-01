@@ -7299,10 +7299,6 @@ ${renderedError}
 Copy paste-able text for bug reports:`, JSON.stringify(renderedError));
     }
 
-    const animationFrame =
-        (!/Chrome\/8[4-6]\.0\.41([4-7][0-9]|8[0-3])\./.test(navigator.userAgent) &&
-            window.requestAnimationFrame) ||
-        ((a) => setTimeout(() => a(Date.now()), 1e3 / 60));
     function isUncappedFrameRateEnabled() {
         const cb = global.optionsCheckboxes?.find((cb) => cb.id === "optUncappedFrameRate");
         if (cb) {
@@ -7318,7 +7314,7 @@ Copy paste-able text for bug reports:`, JSON.stringify(renderedError));
         if (isUncappedFrameRateEnabled()) {
             setTimeout(() => animloop(performance.now()), 0);
         } else {
-            animationFrame(animloop);
+            requestAnimationFrame(animloop);
         }
         global.metrics.rendertimes++;
         if (global.gameStart) {
