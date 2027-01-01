@@ -56,7 +56,7 @@ const config = {
     lag: {
         unresponsive: false,
         memory: 500,
-        offset: +location.hash.match(/^(?:#debug_lag_offset=(\d+))?/)[1] || -50
+        offset: parseInt(location.hash.match(/^(?:#debug_lag_offset=(\d+))?/)[1]) || -50
     },
     game: {
         autoLevelUp: false,

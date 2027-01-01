@@ -122,8 +122,7 @@ global.loadServerSelector = (serverData, text) => {
                 tooltipService: {
                     get text() {
                         const uptime = liveUptime(server);
-                        return `${server.location} - #${server.id}${
-                            uptime ? ` - open for ${uptime}` : ""}`;
+                        return `${server.location} - #${server.id}${uptime ? ` - open for ${uptime}` : ""}`;
                     },
                     x: 0, y: 0, targetAlpha: 0,
                     alpha: global.Smoothbar(0, 2, 3, 0.06, 0.025, true)
@@ -137,7 +136,9 @@ global.loadServerSelector = (serverData, text) => {
                 service.y = rect.bottom + 10;
                 service.targetAlpha = 1;
             });
-            tr.addEventListener("mouseleave", () => service.targetAlpha = 0);
+            tr.addEventListener("mouseleave", () => {
+                service.targetAlpha = 0;
+            });
             server.featured && tr.classList.add("featured");
             if (server.hidden && localStorage.getItem("optListAllServersChecked") !== "true") {
                 tr.style.display = "none";
@@ -150,7 +151,8 @@ global.loadServerSelector = (serverData, text) => {
                 location.hash = `#${server.id}`;
                 global.locationHash = location.hash;
                 localStorage.setItem("lastServer", server.id);
-                tr.classList.add("selected"), (global.serverAdd = server.ip);
+                tr.classList.add("selected");
+                global.serverAdd = server.ip;
                 if (server.ip == "localhost") {
                     global.serverAdd = `${global.serverAdd}:${server.port}`;
                 }
@@ -235,40 +237,34 @@ const initializeFilter = () => {
 
         // Gamemodes
         const normalModes = [
-            ["FFA",       "loose"],
-            ["Duos",      "loose"],
-            ["Trios",     "loose"],
-            ["Squads",    "loose"],
-            ["Wars",      "loose"],
-            ["TDM",       "loose"],
-            ["Maze",      "exact"],
-            ["Forge",     "exact"],
-            ["Nexus",     "exact"],
+            ["FFA", "loose"],
+            ["Duos", "loose"],
+            ["Trios", "loose"],
+            ["Squads", "loose"],
+            ["Wars", "loose"],
+            ["TDM", "loose"],
+            ["Maze", "exact"],
+            ["Forge", "exact"],
+            ["Nexus", "exact"],
             ["Labyrinth", "exact"]
         ];
 
         if (s.gameMode.includes("Sandbox")) {
             global.filters.gamemodes.sandbox.push(s);
-        } else {
-            global.filters.gamemodes.all.push(s);
-            if (s.gameMode.toLowerCase().includes("growth")) {
-                global.filters.gamemodes.growth.push(s);
-            } else if (s.gameMode.includes("Arms Race")) {
-                global.filters.gamemodes.armsRace.push(s);
-            } else {
-                for (const mode of normalModes) {
-                    if (mode[1] == "exact" && s.gameMode === mode[0] || mode[1] == "loose" && s.gameMode.includes(mode[0])) {
-                        global.filters.gamemodes.normal.push(s);
-                    }
-                }
-            }
+            continue;
         }
-        if (
-            !global.filters.gamemodes.normal.includes(s) &&
-            !global.filters.gamemodes.growth.includes(s) &&
-            !global.filters.gamemodes.armsRace.includes(s) &&
-            !global.filters.gamemodes.sandbox.includes(s)
-        ) {
+
+        global.filters.gamemodes.all.push(s);
+        if (s.gameMode.toLowerCase().includes("growth")) {
+            global.filters.gamemodes.growth.push(s);
+        } else if (s.gameMode.includes("Arms Race")) {
+            global.filters.gamemodes.armsRace.push(s);
+        } else if (normalModes.some((mode) =>
+            (mode[1] == "exact" && s.gameMode === mode[0]) ||
+            (mode[1] == "loose" && s.gameMode.includes(mode[0]))
+        )) {
+            global.filters.gamemodes.normal.push(s);
+        } else {
             global.filters.gamemodes.other.push(s);
         }
     }
@@ -287,15 +283,19 @@ const initializeFilter = () => {
         for (const { name: textContent, filter: y } of data) {
             const Q = document.createElement("span");
             spans.push(Q);
-            null == v && ((v = Q), v.classList.add("active"));
+            if (null == v) {
+                v = Q;
+                v.classList.add("active");
+            }
             Q.textContent = textContent;
             type.appendChild(Q);
             type.style.display = "";
             Q.addEventListener("click", () => {
-                Q !== v &&
-                (v.classList.remove("active"),
-                (v = Q),
-                v.classList.add("active"));
+                if (Q !== v) {
+                    v.classList.remove("active");
+                    v = Q;
+                    v.classList.add("active");
+                }
                 l[r] = y;
                 let X = true;
                 for (const C of availableServers) {

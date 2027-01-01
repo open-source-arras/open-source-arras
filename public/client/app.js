@@ -762,7 +762,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         var c = b[0];
         if (c) {
             let s = 0;
-            c = c.match(/^([A-Za-z ]+[A-Za-z])\s*\[([0-9\-]+)\]\s*(.+)?$/) || [
+            c = c.match(/^([A-Za-z ]+[A-Za-z])\s*\[([0-9-]+)\]\s*(.+)?$/) || [
                 c,
                 c,
                 null
@@ -2792,16 +2792,12 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         drawGuiRect(x, y, len, height, true); // Border
     }
 
-    const HEXAGON = (function() {
-        const SQRT3 = Math.sqrt(3);
-        const output = [];
-        for (let i = 0; i < Math.PI * 2; i += Math.PI / 3) {
-            // rotated by 90deg
-            output.push([Math.sin(i) / SQRT3, Math.cos(i) / SQRT3]);
-        }
-        return output;
-    })();
-    // Draw Game functions
+    const SQRT3 = Math.sqrt(3);
+    const HEXAGON = [];
+    for (let i = 0; i < Math.PI * 2; i += Math.PI / 3) {
+        HEXAGON.push([Math.sin(i) / SQRT3, Math.cos(i) / SQRT3]);
+    }
+
     function drawHexagon(x, y, size) {
         ctx[0].moveTo(x + size * HEXAGON[0][0], y + size * HEXAGON[0][1]);
         ctx[0].lineTo(x + size * HEXAGON[0][0], y + size * HEXAGON[0][1]);

@@ -1,5 +1,4 @@
 import { global } from "./global.js";
-import { util } from "./util.js";
 import { config } from "./config.js";
 import * as socketStuff from "./socketinit.js";
 import { PACKETS } from "./protocol.js";
@@ -111,7 +110,7 @@ class Canvas {
             })
         ) : ( // PC
             this.cv.addEventListener("mousemove", (event) => this.mouseMove(event)),
-            this.cv.addEventListener("mousedown", (event) =>  this.mouseDown(event)),
+            this.cv.addEventListener("mousedown", (event) => this.mouseDown(event)),
             this.cv.addEventListener("mouseup", (event) => this.mouseUp(event)),
             this.cv.addEventListener("keypress", (event) => this.keyPress(event)),
             this.cv.addEventListener("wheel", (event) => this.wheel(event))
@@ -214,9 +213,11 @@ class Canvas {
             if (global.mobile) {
                 this.chatInput.addEventListener("beforeinput", (event) => {
                     if (event.inputType === "insertLineBreak") {
-                        this.chatListener("chatInput", { code: "Enter", key: "Enter", keyCode: 13, preventDefault() {
-                            event.preventDefault();
-                        } });
+                        this.chatListener("chatInput", {
+                            code: "Enter", key: "Enter", keyCode: 13, preventDefault() {
+                                event.preventDefault();
+                            }
+                        });
                     }
                 }); // i changed
             }
@@ -228,7 +229,13 @@ class Canvas {
 
     respawn() {
         if (global.died && global.readyToRespawn && !global.cannotRespawn) {
-            this.socket.talk(PACKETS.SPAWN_REQUEST, global.playerName, 0, 1 * config.game.autoLevelUp, 1 * config.game.incognitoMode);
+            this.socket.talk(
+                PACKETS.SPAWN_REQUEST,
+                global.playerName,
+                0,
+                config.game.autoLevelUp ? 1 : 0,
+                config.game.incognitoMode ? 1 : 0
+            );
             global.died = false;
             if (config.game.instantRespawn) {
                 global.cannotRespawn = false;
@@ -337,43 +344,55 @@ class Canvas {
             case global.KEY_UP_ARROW:
             case global.KEY_UP_ARROW_ALT:
                 if (!global.died && global.showTree) {
-                    return (global.classTreeDrag.isDragging = true, global.classTreeDrag.momentum.y = -this.treeScrollSpeed * this.treeScrollSpeedMultiplier);
+                    global.classTreeDrag.isDragging = true;
+                    global.classTreeDrag.momentum.y = -this.treeScrollSpeed * this.treeScrollSpeedMultiplier;
+                    return;
                 }
+                this.socket.cmd.set(0, true);
+                break;
             case global.KEY_UP:
             case global.KEY_UP_ALT:
                 this.socket.cmd.set(0, true);
                 break;
-
             case global.KEY_DOWN_ARROW:
             case global.KEY_DOWN_ARROW_ALT:
                 if (!global.died && global.showTree) {
-                    return (global.classTreeDrag.isDragging = true, global.classTreeDrag.momentum.y = +this.treeScrollSpeed * this.treeScrollSpeedMultiplier);
+                    global.classTreeDrag.isDragging = true;
+                    global.classTreeDrag.momentum.y = this.treeScrollSpeed * this.treeScrollSpeedMultiplier;
+                    return;
                 }
+                this.socket.cmd.set(1, true);
+                break;
             case global.KEY_DOWN:
             case global.KEY_DOWN_ALT:
                 this.socket.cmd.set(1, true);
                 break;
-
             case global.KEY_LEFT_ARROW:
             case global.KEY_LEFT_ARROW_ALT:
                 if (!global.died && global.showTree) {
-                    return (global.classTreeDrag.isDragging = true, global.classTreeDrag.momentum.x = -this.treeScrollSpeed * this.treeScrollSpeedMultiplier);
+                    global.classTreeDrag.isDragging = true;
+                    global.classTreeDrag.momentum.x = -this.treeScrollSpeed * this.treeScrollSpeedMultiplier;
+                    return;
                 }
+                this.socket.cmd.set(2, true);
+                break;
             case global.KEY_LEFT:
             case global.KEY_LEFT_ALT:
                 this.socket.cmd.set(2, true);
                 break;
-
             case global.KEY_RIGHT_ARROW:
             case global.KEY_RIGHT_ARROW_ALT:
                 if (!global.died && global.showTree) {
-                    return (global.classTreeDrag.isDragging = true, global.classTreeDrag.momentum.x = +this.treeScrollSpeed * this.treeScrollSpeedMultiplier);
+                    global.classTreeDrag.isDragging = true;
+                    global.classTreeDrag.momentum.x = this.treeScrollSpeed * this.treeScrollSpeedMultiplier;
+                    return;
                 }
+                this.socket.cmd.set(3, true);
+                break;
             case global.KEY_RIGHT:
             case global.KEY_RIGHT_ALT:
                 this.socket.cmd.set(3, true);
                 break;
-
             case global.KEY_PRIMARY:
             case global.KEY_PRIMARY_ALT:
             case global.KEY_PRIMARY_MOUSE:
@@ -552,24 +571,32 @@ class Canvas {
             case "ArrowUp":
                 global.classTreeDrag.momentum.y = 0;
                 global.classTreeDrag.isDragging = false;
+                this.socket.cmd.set(0, false);
+                break;
             case global.KEY_UP:
                 this.socket.cmd.set(0, false);
                 break;
             case "ArrowDown":
                 global.classTreeDrag.momentum.y = 0;
                 global.classTreeDrag.isDragging = false;
+                this.socket.cmd.set(1, false);
+                break;
             case global.KEY_DOWN:
                 this.socket.cmd.set(1, false);
                 break;
             case "ArrowLeft":
                 global.classTreeDrag.momentum.x = 0;
                 global.classTreeDrag.isDragging = false;
+                this.socket.cmd.set(2, false);
+                break;
             case global.KEY_LEFT:
                 this.socket.cmd.set(2, false);
                 break;
             case "ArrowRight":
                 global.classTreeDrag.momentum.x = 0;
                 global.classTreeDrag.isDragging = false;
+                this.socket.cmd.set(3, false);
+                break;
             case global.KEY_RIGHT:
                 this.socket.cmd.set(3, false);
                 break;
@@ -690,7 +717,8 @@ class Canvas {
                         }
                         box.optionService.opened = !box.optionService.opened;
                         if (box.optionService.opened) {
-                            global.optionsMenu_Anim.currentOptionMenu = box, box.optionService.canClick = false;
+                            global.optionsMenu_Anim.currentOptionMenu = box;
+                            box.optionService.canClick = false;
                         }
                     }
                     break;
@@ -887,8 +915,10 @@ class Canvas {
                     if (copySaveCode !== -1 && global.died && global.finalSaveCode) {
                         if (navigator.clipboard) {
                             navigator.clipboard.writeText(`$ claim \`${global.finalSaveCode}\``).then(
-                                () => global.saveCodeCopied = true,
-                                () => {}
+                                () => {
+                                    global.saveCodeCopied = true;
+                                },
+                                () => { }
                             );
                         }
                     } else
@@ -1085,7 +1115,7 @@ class Canvas {
             for (let a = 0; a < k.length; a++) {
                 p[a] = k.charCodeAt(a);
             }
-            const q = URL.createObjectURL(new Blob([p], {type: x}));
+            const q = URL.createObjectURL(new Blob([p], { type: x }));
             const w = document.createElement("a");
             w.style.display = "none";
             w.setAttribute("download", "image.png");
@@ -1101,7 +1131,8 @@ class Canvas {
         if (localStorage.getItem("optCopyScreenshotsChecked") === "true" && navigator.clipboard && window.ClipboardItem) {
             cv.toBlob((blob) => {
                 if (!blob) {
-                    return save();
+                    save();
+                    return;
                 }
                 navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
                     .then(() => global.createMessage("Screenshot copied to clipboard!", 3_000))
@@ -1145,15 +1176,16 @@ class Canvas {
                             break;
                         case 1:
                             if (global.clickables.mobileButtons.active) {
-                                global.clickables.mobileButtons.altFire =
-                                    !global.clickables.mobileButtons.altFire;
+                                global.clickables.mobileButtons.altFire = !global.clickables.mobileButtons.altFire;
                                 if (!global.clickables.mobileButtons.altFire) {
                                     this.socket.cmd.set(6, false);
                                 }
                             } else if (global.isInverted) {
-                                (global.isInverted = false), this.socket.cmd.set(6, false);
+                                global.isInverted = false;
+                                this.socket.cmd.set(6, false);
                             } else {
-                                (global.isInverted = true), this.socket.cmd.set(6, true);
+                                global.isInverted = true;
+                                this.socket.cmd.set(6, true);
                             }
                             break;
                         case 2:
@@ -1255,7 +1287,7 @@ class Canvas {
                     global.screenWidth * 0.6,
                     global.screenHeight * 0.12
                 );
-                const cx = (mpos.x - (this.cv.width * 1) / 6) / ratio / 2;
+                const cx = (mpos.x - this.cv.width / 6) / ratio / 2;
                 const cy = (mpos.y - (this.cv.height * 2) / 3) / ratio / 2;
                 let touchX = cx;
                 let touchY = cy;
@@ -1266,7 +1298,7 @@ class Canvas {
                     touchY = Math.sin(angle) * radius;
                 }
                 this.movementTouchPos = { x: touchX, y: touchY };
-                let x = mpos.x - (this.cv.width * 1) / 6;
+                let x = mpos.x - this.cv.width / 6;
                 let y = mpos.y - (this.cv.height * 2) / 3;
                 const norm = Math.sqrt(x * x + y * y);
                 x /= norm;
@@ -1480,22 +1512,21 @@ class Canvas {
                     sendHelp();
                 }
                 // Shoot
-                if (this.gamepad.buttons[7].pressed) {
-                    if (global.died && global.readyToRespawn && !global.cannotRespawn) {
-                        this.socket.talk(PACKETS.SPAWN_REQUEST, global.playerName, 0, 1 * config.game.autoLevelUp);
-                        global.died = false;
-                    } else {
-                        this.socket.cmd.set(4, true);
-                    }
-                } else {
+                if (!this.gamepad.buttons[7].pressed) {
                     this.socket.cmd.set(4, false);
+                } else if (global.died && global.readyToRespawn && !global.cannotRespawn) {
+                    this.socket.talk(
+                        PACKETS.SPAWN_REQUEST,
+                        global.playerName,
+                        0,
+                        config.game.autoLevelUp ? 1 : 0
+                    );
+                    global.died = false;
+                } else {
+                    this.socket.cmd.set(4, true);
                 }
                 // Alt shoot
-                if (this.gamepad.buttons[6].pressed) {
-                    this.socket.cmd.set(6, true);
-                } else {
-                    this.socket.cmd.set(6, false);
-                }
+                this.socket.cmd.set(6, this.gamepad.buttons[6].pressed);
                 // Move body
                 const cx = 0;
                 const cy = 0;

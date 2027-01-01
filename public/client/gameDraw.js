@@ -2,6 +2,9 @@ import { config } from "./config.js";
 import { util } from "./util.js";
 import { gui } from "./socketinit.js";
 
+const mixCache = new Map();
+const intCache = new Map();
+
 var gameDraw = {
     color: null,
     // Color functions
@@ -12,36 +15,34 @@ var gameDraw = {
     hex2decimal: (h) => {
         return parseInt(h, 16);
     }, // convert a hex value to decimal
-    mixColors: (function() {
-        const mixCache = new Map();
-        const intCache = new Map();
-        return function mixColor(hex1, hex2, mix = 0.5) {
-            let c1 = intCache.get(hex1);
-            if (c1 === undefined) {
-                c1 = parseInt(hex1.slice(1), 16);
-                intCache.set(hex1, c1);
-            }
-            let c2 = intCache.get(hex2);
-            if (c2 === undefined) {
-                c2 = parseInt(hex2.slice(1), 16);
-                intCache.set(hex2, c2);
-            }
-            const key = c1 * (1 << 29) + c2 * (1 << 5) + Math.round(mix * 31);
-            if (mixCache.has(key)) {
-                return mixCache.get(key);
-            }
-            const r1 = (c1 >> 16) & 0xFF;
-            const g1 = (c1 >> 8) & 0xFF;
-            const b1 = c1 & 0xFF;
-            const result = ((1 << 24) | (((r1 + (((c2 >> 16) & 0xFF) - r1) * mix) | 0) << 16) | (((g1 + (((c2 >> 8) & 0xFF) - g1) * mix) | 0) << 8) | ((b1 + ((c2 & 0xFF) - b1) * mix) | 0));
-            const hex = `#${(result & 0xFFFFFF).toString(16).padStart(6, "0")}`;
-            mixCache.set(key, hex);
-            return hex;
-        };
-    })(),
+    mixColors: (hex1, hex2, mix = 0.5) => {
+        let c1 = intCache.get(hex1);
+        if (c1 === undefined) {
+            c1 = parseInt(hex1.slice(1), 16);
+            intCache.set(hex1, c1);
+        }
+        let c2 = intCache.get(hex2);
+        if (c2 === undefined) {
+            c2 = parseInt(hex2.slice(1), 16);
+            intCache.set(hex2, c2);
+        }
+        const key = c1 * (1 << 29) + c2 * (1 << 5) + Math.round(mix * 31);
+        if (mixCache.has(key)) {
+            return mixCache.get(key);
+        }
+        const r1 = (c1 >> 16) & 0xFF;
+        const g1 = (c1 >> 8) & 0xFF;
+        const b1 = c1 & 0xFF;
+        const result = ((1 << 24) | (((r1 + (((c2 >> 16) & 0xFF) - r1) * mix) | 0) << 16) | (((g1 + (((c2 >> 8) & 0xFF) - g1) * mix) | 0) << 8) | ((b1 + ((c2 & 0xFF) - b1) * mix) | 0));
+        const hex = `#${(result & 0xFFFFFF).toString(16).padStart(6, "0")}`;
+        mixCache.set(key, hex);
+        return hex;
+    },
 
     hslToRgb: (h, s, l) => {
-        let r; let g; let b;
+        let r;
+        let g;
+        let b;
         if (s === 0) {
             r = g = b = l; // achromatic
         } else {
@@ -51,21 +52,22 @@ var gameDraw = {
             g = gameDraw.hueToRgb(p, q, h);
             b = gameDraw.hueToRgb(p, q, h - 1 / 3);
         }
-        return `#${
-            Math.round(r * 255).toString(16).padStart(2, "0")
-        }${Math.round(g * 255).toString(16).padStart(2, "0")
-        }${Math.round(b * 255).toString(16).padStart(2, "0")}`;
+        const R = Math.round(r * 255).toString(16).padStart(2, "0");
+        const G = Math.round(g * 255).toString(16).padStart(2, "0");
+        const B = Math.round(b * 255).toString(16).padStart(2, "0");
+        return `#${R}${G}${B}`;
     },
     rgbToHsl: (rgb) => {
-        let r; let g; let b; let h; let s; let l;
-
-        r = parseInt(rgb.substring(1, 3), 16) / 255;
-        g = parseInt(rgb.substring(3, 5), 16) / 255;
-        b = parseInt(rgb.substring(5, 7), 16) / 255;
+        const r = parseInt(rgb.substring(1, 3), 16) / 255;
+        const g = parseInt(rgb.substring(3, 5), 16) / 255;
+        const b = parseInt(rgb.substring(5, 7), 16) / 255;
 
         const cmax = Math.max(r, g, b);
         const cmin = Math.min(r, g, b);
         const deltaC = cmax - cmin;
+
+        let h;
+        let s;
 
         // Hue
         switch (true) {
@@ -83,7 +85,7 @@ var gameDraw = {
                 break;
         }
         // Brightness
-        l = (cmax + cmin) / 2;
+        const l = (cmax + cmin) / 2;
         // Saturation
         if (deltaC == 0) {
             s = 0;
@@ -185,14 +187,13 @@ var gameDraw = {
         a = parseInt(a.slice(1, 7), 16);
         b = parseInt(b.slice(1, 7), 16);
         return (
-            `#${
-                (
-                    (((a & 16711680) * f + (b & 16711680) * c) & 16711680) |
-                    (((a & 65280) * f + (b & 65280) * c) & 65280) |
-                    (((a & 255) * f + (b & 255) * c) & 255)
-                )
-                    .toString(16)
-                    .padStart(6, "0")}`
+            `#${(
+                (((a & 16711680) * f + (b & 16711680) * c) & 16711680) |
+                (((a & 65280) * f + (b & 65280) * c) & 65280) |
+                (((a & 255) * f + (b & 255) * c) & 255)
+            )
+                .toString(16)
+                .padStart(6, "0")}`
         );
     },
     animatedColor: {
@@ -209,8 +210,8 @@ var gameDraw = {
     reanimateColors: () => {
         const now = Date.now();
 
-        const five_bars = Math.floor((now % 2000) / 400);
-        const three_bars = Math.floor((now % 2000) * 3 / 2000);
+        // const five_bars = Math.floor((now % 2000) / 400);
+        // const three_bars = Math.floor((now % 2000) * 3 / 2000);
         const blinker = 150 > now % 300;
 
         const rainbow_transition = (now / 6000) % 1;
@@ -279,7 +280,7 @@ var gameDraw = {
                     gradient.addColorStop(i, gameDraw.getColor(colorNumber.asset[i].color));
                 }
                 return gradient;
-            } catch (e) {
+            } catch (_) {
                 return gameDraw.color.black;
             }
         }
@@ -411,6 +412,8 @@ var gameDraw = {
             case "border":
                 return gameDraw.mixColors(gameDraw.color.white, gameDraw.color.guiblack, 1 / 3);
         }
+
+        return "#000000";
     },
     getColorDark: (givenColor) => {
         const dark = config.graphical.neon ? gameDraw.color.white : (gameDraw.color.borderColor ?? gameDraw.color.black);
