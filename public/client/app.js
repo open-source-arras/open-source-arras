@@ -4101,6 +4101,59 @@ function isOverviewActive() {
         global.showOverview;
 }
 
+function drawMinimapTiles(x, y, centerX, centerY, len, height) {
+    if (!global.roomSetup.length) {
+        return;
+    }
+
+    const W = global.roomSetup[0].length;
+    const H = global.roomSetup.length;
+    let i = 0;
+
+    const playerWorldX = global.player.camX;
+    const playerWorldY = global.player.camY;
+
+    for (let ycell = 0; ycell < H; ycell++) {
+        let j = 0;
+        for (let xcell = 0; xcell < W; xcell++) {
+            const cell = global.roomSetup[ycell][xcell];
+            // Calculate cell world position
+            const cellWorldX = (xcell / W - 0.5) * global.gameWidth;
+            const cellWorldY = (ycell / H - 0.5) * global.gameHeight;
+
+            // Calculate relative position to player
+            const relX = cellWorldX - playerWorldX;
+            const relY = cellWorldY - playerWorldY;
+
+            // Convert to minimap coordinates
+            const minimapX = config.game.centeredMinimap ? centerX + (relX / global.gameWidth) * len : x + (j * len) / W;
+            const minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (i * height) / H;
+            const cellWidth = len / W;
+            const cellHeight = height / H;
+            if (!cell) {
+                ctx[2].fillStyle = gameDraw.getColor("border", true);
+                drawGuiRect(minimapX, minimapY, cellWidth, cellHeight);
+            } else {
+                const color = cell.color;
+                if (color == "none") {
+                    cell.color = "pureBlack";
+                }
+                if (cell.renderImage) {
+                    ctx[2].globalAlpha = 1;
+                    ctx[2].drawImage(cell.renderImage, minimapX, minimapY, cellWidth, cellHeight);
+                }
+                ctx[2].globalAlpha = 0.4;
+                ctx[2].fillStyle = gameDraw.getColor(color);
+                if (gameDraw.getColor(color) !== gameDraw.color.white) {
+                    drawGuiRect(minimapX, minimapY, cellWidth, cellHeight);
+                }
+            }
+            j++;
+        }
+        i++;
+    }
+}
+
 function drawMinimapAndDebug(spacing, alcoveSize, GRAPHDATA, overview = false) {
     // Draw minimap and FPS monitors
     // Minimap stuff starts here
@@ -4142,55 +4195,7 @@ function drawMinimapAndDebug(spacing, alcoveSize, GRAPHDATA, overview = false) {
         global.advanced.roundArena == true ? ctx[2].arc(x + len / 2, y + height / 2, len / 2, 0, 2 * Math.PI) : ctx[2].rect(x, y, len, height); // Draw everything inside the minimap
         ctx[2].clip();
 
-        if (global.roomSetup.length) {
-            const W = global.roomSetup[0].length;
-            const H = global.roomSetup.length;
-            let i = 0;
-
-            // Use the rendered camera, not the unsmoothed position.
-            const playerWorldX = global.player.camX;
-            const playerWorldY = global.player.camY;
-
-            for (let ycell = 0; ycell < H; ycell++) {
-                let j = 0;
-                for (let xcell = 0; xcell < W; xcell++) {
-                    const cell = global.roomSetup[ycell][xcell];
-                    // Calculate cell world position
-                    const cellWorldX = (xcell / W - 0.5) * global.gameWidth;
-                    const cellWorldY = (ycell / H - 0.5) * global.gameHeight;
-
-                    // Calculate relative position to player
-                    const relX = cellWorldX - playerWorldX;
-                    const relY = cellWorldY - playerWorldY;
-
-                    // Convert to minimap coordinates
-                    const minimapX = config.game.centeredMinimap ? centerX + (relX / global.gameWidth) * len : x + (j * len) / W;
-                    const minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (i * height) / H;
-                    const cellWidth = len / W;
-                    const cellHeight = height / H;
-                    if (!cell) {
-                        ctx[2].fillStyle = gameDraw.getColor("border", true);
-                        drawGuiRect(minimapX, minimapY, cellWidth, cellHeight);
-                    } else {
-                        const color = cell.color;
-                        if (color == "none") {
-                            cell.color = "pureBlack";
-                        }
-                        if (cell.renderImage) {
-                            ctx[2].globalAlpha = 1;
-                            ctx[2].drawImage(cell.renderImage, minimapX, minimapY, cellWidth, cellHeight);
-                        }
-                        ctx[2].globalAlpha = 0.4;
-                        ctx[2].fillStyle = gameDraw.getColor(color);
-                        if (gameDraw.getColor(color) !== gameDraw.color.white) {
-                            drawGuiRect(minimapX, minimapY, cellWidth, cellHeight);
-                        }
-                    }
-                    j++;
-                }
-                i++;
-            }
-        }
+        drawMinimapTiles(x, y, centerX, centerY, len, height);
         ctx[2].globalAlpha = 1;
         for (const entity of minimap.get()) {
             ctx[2].fillStyle = gameDraw.mixColors(gameDraw.modifyColor(entity.color), color.black, 0.3);
@@ -4205,11 +4210,11 @@ function drawMinimapAndDebug(spacing, alcoveSize, GRAPHDATA, overview = false) {
             const minimapY = config.game.centeredMinimap ? centerY + (relY / global.gameHeight) * height : y + (entity.y / global.gameHeight + 0.5) * height;
 
             switch (entity.type) {
-                case 2:
+                case 2: {
                     // Draw wall entities
                     const sizeOnMap = len * (entity.size + 2) / 1.1283791671 / global.gameWidth;
                     drawGuiRect(minimapX - sizeOnMap, minimapY - sizeOnMap, sizeOnMap * 2, sizeOnMap * 2);
-                    break;
+                } break;
                 case 1:
                     // Draw rock/other entities
                     drawGuiCircle(minimapX, minimapY, len * entity.size / global.gameWidth);
@@ -4453,143 +4458,146 @@ function drawAvailableUpgrades(spacing, alcoveSize) {
     if (global.optionsMenu_Anim.isOpened) {
         global.clickables.upgrade.hide();
     }
+
     global.clickables.dailyTankUpgrade.hide();
     global.clickables.dailyTankAd.hide();
-    if (gui.upgrades.length > 0) {
-        let internalSpacing = 15;
-        const len = alcoveSize / 2;
-        const height = len;
-
-        // Animation processing
-        global.columnCount = Math.max(global.mobile ? 9 : 3, Math.floor(gui.upgrades.length ** 0.55));
-        if (!global.canUpgrade) {
-            upgradeMenu.force(-global.columnCount * 3);
-            global.canUpgrade = true;
-        } else
-            if (global.pullUpgradeMenu) {
-                upgradeMenu.set(-global.columnCount * 3);
-            } else {
-                upgradeMenu.set(0);
-            }
-        const glide = upgradeMenu.get();
-
-        upgradeSpin = Date.now() * 0.0005;
-        upgradeSpin = upgradeSpin - (Math.floor(upgradeSpin / Math.PI / 2) * Math.PI * 2);
-
-        let x = glide * 2 * spacing + spacing + 5;
-        let y = spacing - height - 2.8 * internalSpacing + 5;
-        if (config.graphical.oldUIStyle) {
-            x -= 5;
-            y -= 3.2;
-            internalSpacing -= 1;
-        }
-        const xStart = x;
-        const initialX = x;
-        let rowWidth = 0;
-        let initialY = y;
-        let ticker = 0;
-        let upgradeNum = 0;
-        let colorIndex = 0;
-        const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
-        let lastBranch = -1;
-        const upgradeHoverIndex = global.clickables.upgrade.check({ x: global.mouse.x, y: global.mouse.y });
-
-        for (let i = 0; i < gui.upgrades.length; i++) {
-            const upgrade = gui.upgrades[i];
-            const upgradeBranch = upgrade[0];
-            const upgradeBranchLabel = upgrade[1] == "undefined" ? "" : upgrade[1];
-            const model = upgrade[2];
-
-            // Draw either in the next row or next column
-            if (ticker === global.columnCount || upgradeBranch != lastBranch) {
-                x = xStart;
-                y += height + internalSpacing;
-                if (upgradeBranch != lastBranch) {
-                    if (upgradeBranchLabel.length > 0) {
-                        drawText(` ${upgradeBranchLabel}`, xStart, y + internalSpacing * 2, internalSpacing * 2.3, color.guiwhite, "left", false);
-                        y += 3 * internalSpacing;
-                    }
-                    y += 1.8 * internalSpacing;
-                    colorIndex = 0;
-                }
-                lastBranch = upgradeBranch;
-                ticker = 0;
-            } else {
-                x += len + internalSpacing;
-            }
-
-            if (y > initialY) {
-                initialY = y;
-            }
-            rowWidth = x;
-            !global.optionsMenu_Anim.isOpened && global.clickables.upgrade.place(i, x * clickableRatio, y * clickableRatio, len * clickableRatio, height * clickableRatio);
-
-            drawEntityIcon(model, x, y, len, height, 1, upgradeSpin, 0.6, colorIndex++, global.upgradingClass ? (!global.mobile ? getKeybind(`KEY_UPGRADE_${upgradeNum + 1}`) : false) : false, !global.mobile ? upgradeNum == upgradeHoverIndex : false);
-
-            ticker++;
-            upgradeNum++;
-        }
-
-        // Draw dont upgrade button
-        const h = 19.4;
-        const textScale = h - 6.3;
-        const msg = "Don't Upgrade";
-        const m = measureText(msg, textScale);
-        const buttonX = initialX + (rowWidth + len - initialX) / 2;
-        const buttonY = initialY + height + internalSpacing - 5;
-
-        drawButton(buttonX, buttonY, config.graphical.oldUIStyle ? m - 16 : m, config.graphical.oldUIStyle ? h - 3.2 : h, 1, config.graphical.oldUIStyle ? "old" : "rect", msg, textScale - 3.3, config.graphical.oldUIStyle ? false : color.vlgrey, false, false, true, "skipUpgrades", clickableRatio, {
-            index: 0
-        });
-
-        if (gui.dailyTank && gui.dailyTank.tank) {
-            const image = util.requestEntityImage(gui.dailyTank.tank, gui.color);
-            const hover = global.clickables.dailyTankUpgrade.check({ x: global.mouse.x, y: global.mouse.y });
-            image.upgradeColor = "rainbow 0 1 0 false";
-            drawEntityIcon(image, xStart, initialY + height + internalSpacing + 50, len, height, 1, upgradeSpin, 0.4, 10, false, hover);
-            drawText("Daily Tank!", xStart + 50, initialY + height + internalSpacing + 67, 12, gameDraw.animatedColor.rainbow, "center");
-            global.clickables.dailyTankUpgrade.set(xStart * clickableRatio, (initialY + height + internalSpacing + 50) * clickableRatio, len * clickableRatio, height * clickableRatio);
-            gui.dailyTank.ads && drawButton(xStart + 50, initialY + height + internalSpacing + 160, m, h, 1, "rect", "Watch An Ad", textScale - 3.3, color.vlgrey, false, false, true, "dailyTankAd", clickableRatio, {
-                index: false
-            });
-        }
-
-        // Upgrade tooltip
-        if (upgradeHoverIndex > -1 && upgradeHoverIndex < gui.upgrades.length && !global.mobile) {
-            const picture = gui.upgrades[upgradeHoverIndex][2];
-            if (picture.upgradeTooltip.length > 0) {
-                let boxWidth = measureText(picture.name, alcoveSize / 10);
-                const boxX = global.mouse.x * global.screenWidth / global.canvas.width + 2;
-                const boxY = global.mouse.y * global.screenHeight / global.canvas.height + 2;
-                const boxPadding = 6;
-                const splitTooltip = picture.upgradeTooltip.split("\n");
-                let textY = boxY + boxPadding + alcoveSize / 10;
-
-                // Tooltip box width
-                for (const line of splitTooltip) {
-                    boxWidth = Math.max(boxWidth, measureText(line, alcoveSize / 15));
-                }
-
-                // Draw tooltip box
-                gameDraw.setColor(ctx[2], color.dgrey);
-                ctx[2].lineWidth /= 1.5;
-                drawGuiRect(boxX, boxY, boxWidth + boxPadding * 3, alcoveSize * (splitTooltip.length + 1) / 10 + boxPadding * 3, false);
-                drawGuiRect(boxX, boxY, boxWidth + boxPadding * 3, alcoveSize * (splitTooltip.length + 1) / 10 + boxPadding * 3, true);
-                ctx[2].lineWidth *= 1.5;
-                drawText(picture.name, boxX + boxPadding * 1.5, textY, alcoveSize / 10, color.guiwhite);
-
-                for (const t of splitTooltip) {
-                    textY += boxPadding + alcoveSize / 15;
-                    drawText(t, boxX + boxPadding * 1.5, textY, alcoveSize / 15, color.guiwhite);
-                }
-            }
-        }
-    } else {
+    if (!gui.upgrades.length) {
         global.canUpgrade = false;
         upgradeMenu.force(0);
         global.clickables.upgrade.hide();
         global.clickables.skipUpgrades.hide();
+        return;
     }
+
+    let internalSpacing = 15;
+    const len = alcoveSize / 2;
+    const height = len;
+
+    // Animation processing
+    global.columnCount = Math.max(global.mobile ? 9 : 3, Math.floor(gui.upgrades.length ** 0.55));
+    if (!global.canUpgrade) {
+        upgradeMenu.force(-global.columnCount * 3);
+        global.canUpgrade = true;
+    } else
+        if (global.pullUpgradeMenu) {
+            upgradeMenu.set(-global.columnCount * 3);
+        } else {
+            upgradeMenu.set(0);
+        }
+    const glide = upgradeMenu.get();
+
+    upgradeSpin = Date.now() * 0.0005;
+    upgradeSpin = upgradeSpin - (Math.floor(upgradeSpin / Math.PI / 2) * Math.PI * 2);
+
+    let x = glide * 2 * spacing + spacing + 5;
+    let y = spacing - height - 2.8 * internalSpacing + 5;
+    if (config.graphical.oldUIStyle) {
+        x -= 5;
+        y -= 3.2;
+        internalSpacing -= 1;
+    }
+    const xStart = x;
+    const initialX = x;
+    let rowWidth = 0;
+    let initialY = y;
+    let ticker = 0;
+    let upgradeNum = 0;
+    let colorIndex = 0;
+    const clickableRatio = global.canvas.height / global.screenHeight / global.ratio;
+    let lastBranch = -1;
+    const upgradeHoverIndex = global.clickables.upgrade.check({ x: global.mouse.x, y: global.mouse.y });
+
+    for (let i = 0; i < gui.upgrades.length; i++) {
+        const upgrade = gui.upgrades[i];
+        const upgradeBranch = upgrade[0];
+        const upgradeBranchLabel = upgrade[1] == "undefined" ? "" : upgrade[1];
+        const model = upgrade[2];
+
+        // Draw either in the next row or next column
+        if (ticker === global.columnCount || upgradeBranch != lastBranch) {
+            x = xStart;
+            y += height + internalSpacing;
+            if (upgradeBranch != lastBranch) {
+                if (upgradeBranchLabel.length > 0) {
+                    drawText(` ${upgradeBranchLabel}`, xStart, y + internalSpacing * 2, internalSpacing * 2.3, color.guiwhite, "left", false);
+                    y += 3 * internalSpacing;
+                }
+                y += 1.8 * internalSpacing;
+                colorIndex = 0;
+            }
+            lastBranch = upgradeBranch;
+            ticker = 0;
+        } else {
+            x += len + internalSpacing;
+        }
+
+        if (y > initialY) {
+            initialY = y;
+        }
+        rowWidth = x;
+        !global.optionsMenu_Anim.isOpened && global.clickables.upgrade.place(i, x * clickableRatio, y * clickableRatio, len * clickableRatio, height * clickableRatio);
+
+        drawEntityIcon(model, x, y, len, height, 1, upgradeSpin, 0.6, colorIndex++, global.upgradingClass ? (!global.mobile ? getKeybind(`KEY_UPGRADE_${upgradeNum + 1}`) : false) : false, !global.mobile ? upgradeNum == upgradeHoverIndex : false);
+
+        ticker++;
+        upgradeNum++;
+    }
+
+    // Draw dont upgrade button
+    const h = 19.4;
+    const textScale = h - 6.3;
+    const msg = "Don't Upgrade";
+    const m = measureText(msg, textScale);
+    const buttonX = initialX + (rowWidth + len - initialX) / 2;
+    const buttonY = initialY + height + internalSpacing - 5;
+
+    drawButton(buttonX, buttonY, config.graphical.oldUIStyle ? m - 16 : m, config.graphical.oldUIStyle ? h - 3.2 : h, 1, config.graphical.oldUIStyle ? "old" : "rect", msg, textScale - 3.3, config.graphical.oldUIStyle ? false : color.vlgrey, false, false, true, "skipUpgrades", clickableRatio, {
+        index: 0
+    });
+
+    if (gui.dailyTank && gui.dailyTank.tank) {
+        const image = util.requestEntityImage(gui.dailyTank.tank, gui.color);
+        const hover = global.clickables.dailyTankUpgrade.check({ x: global.mouse.x, y: global.mouse.y });
+        image.upgradeColor = "rainbow 0 1 0 false";
+        drawEntityIcon(image, xStart, initialY + height + internalSpacing + 50, len, height, 1, upgradeSpin, 0.4, 10, false, hover);
+        drawText("Daily Tank!", xStart + 50, initialY + height + internalSpacing + 67, 12, gameDraw.animatedColor.rainbow, "center");
+        global.clickables.dailyTankUpgrade.set(xStart * clickableRatio, (initialY + height + internalSpacing + 50) * clickableRatio, len * clickableRatio, height * clickableRatio);
+        gui.dailyTank.ads && drawButton(xStart + 50, initialY + height + internalSpacing + 160, m, h, 1, "rect", "Watch An Ad", textScale - 3.3, color.vlgrey, false, false, true, "dailyTankAd", clickableRatio, {
+            index: false
+        });
+    }
+
+    // Upgrade tooltip
+    if (upgradeHoverIndex > -1 && upgradeHoverIndex < gui.upgrades.length && !global.mobile) {
+        const picture = gui.upgrades[upgradeHoverIndex][2];
+        if (picture.upgradeTooltip.length > 0) {
+            let boxWidth = measureText(picture.name, alcoveSize / 10);
+            const boxX = global.mouse.x * global.screenWidth / global.canvas.width + 2;
+            const boxY = global.mouse.y * global.screenHeight / global.canvas.height + 2;
+            const boxPadding = 6;
+            const splitTooltip = picture.upgradeTooltip.split("\n");
+            let textY = boxY + boxPadding + alcoveSize / 10;
+
+            // Tooltip box width
+            for (const line of splitTooltip) {
+                boxWidth = Math.max(boxWidth, measureText(line, alcoveSize / 15));
+            }
+
+            // Draw tooltip box
+            gameDraw.setColor(ctx[2], color.dgrey);
+            ctx[2].lineWidth /= 1.5;
+            drawGuiRect(boxX, boxY, boxWidth + boxPadding * 3, alcoveSize * (splitTooltip.length + 1) / 10 + boxPadding * 3, false);
+            drawGuiRect(boxX, boxY, boxWidth + boxPadding * 3, alcoveSize * (splitTooltip.length + 1) / 10 + boxPadding * 3, true);
+            ctx[2].lineWidth *= 1.5;
+            drawText(picture.name, boxX + boxPadding * 1.5, textY, alcoveSize / 10, color.guiwhite);
+
+            for (const t of splitTooltip) {
+                textY += boxPadding + alcoveSize / 15;
+                drawText(t, boxX + boxPadding * 1.5, textY, alcoveSize / 15, color.guiwhite);
+            }
+        }
+    }
+
 }
 
 // MOBILE UI FUNCTIONS
@@ -5768,6 +5776,42 @@ function setValue(item, value) {
     }
 }
 
+function setupTabItem(tab, item, keybindTargets) {
+    item.tab = tab;
+    optionsMenuItems.push(item);
+    if (item.type === "option") {
+        item.key = OPTION_KEYS[item.id] || item.id;
+    } else if (item.type === "dropdown") {
+        const configEntry = DROPDOWN_KEYS[item.id];
+        item.key = configEntry ? configEntry[0] : item.id;
+        item.map = configEntry && configEntry[1] ? configEntry[1] : {};
+        const fallback = item.entries.find((entry) => entry.id === item.default) || item.entries.find((entry) => !entry.hidden) || item.entries[0];
+        item.defaultValue = fallback ? entryValue(item, fallback) : "";
+    } else if (item.type === "slider") {
+        item.min = item.id === "blend" ? 0 : 0.7;
+        item.max = item.id === "blend" ? 1 : 6;
+        item.defaultValue = parseFloat(item.default) || (item.id === "blend" ? 0.6 : 1);
+    } else if (item.type === "textinput") {
+        item.key = item.id === "background_image" ? "backgroundImageUrl" : item.id;
+    }
+    if (item.id) {
+        optionsMenuWidgets.set(item.id, item);
+    }
+    if (item.type === "keybindGroup") {
+        for (const child of item.keybinds) {
+            const keyId = KEYBIND_KEYS[child.id];
+            if (keyId) {
+                keybindTargets.push({ item: child, group: item, keyId });
+            }
+        }
+    } else if (item.type === "keybind") {
+        const keyId = KEYBIND_KEYS[item.id];
+        if (keyId) {
+            keybindTargets.push({ item, keyId });
+        }
+    }
+}
+
 function setupOptionsMenu(menu) {
     optionsMenu = menu;
     optionsMenuItems = [];
@@ -5778,39 +5822,7 @@ function setupOptionsMenu(menu) {
         tab.index = tabIndex;
         for (const section of tab.sections) {
             for (const item of section.items) {
-                item.tab = tab;
-                optionsMenuItems.push(item);
-                if (item.type === "option") {
-                    item.key = OPTION_KEYS[item.id] || item.id;
-                } else if (item.type === "dropdown") {
-                    const configEntry = DROPDOWN_KEYS[item.id];
-                    item.key = configEntry ? configEntry[0] : item.id;
-                    item.map = configEntry && configEntry[1] ? configEntry[1] : {};
-                    const fallback = item.entries.find((entry) => entry.id === item.default) || item.entries.find((entry) => !entry.hidden) || item.entries[0];
-                    item.defaultValue = fallback ? entryValue(item, fallback) : "";
-                } else if (item.type === "slider") {
-                    item.min = item.id === "blend" ? 0 : 0.7;
-                    item.max = item.id === "blend" ? 1 : 6;
-                    item.defaultValue = parseFloat(item.default) || (item.id === "blend" ? 0.6 : 1);
-                } else if (item.type === "textinput") {
-                    item.key = item.id === "background_image" ? "backgroundImageUrl" : item.id;
-                }
-                if (item.id) {
-                    optionsMenuWidgets.set(item.id, item);
-                }
-                if (item.type === "keybindGroup") {
-                    for (const child of item.keybinds) {
-                        const keyId = KEYBIND_KEYS[child.id];
-                        if (keyId) {
-                            keybindTargets.push({ item: child, group: item, keyId });
-                        }
-                    }
-                } else if (item.type === "keybind") {
-                    const keyId = KEYBIND_KEYS[item.id];
-                    if (keyId) {
-                        keybindTargets.push({ item, keyId });
-                    }
-                }
+                setupTabItem(tab, item, keybindTargets);
             }
         }
     }
