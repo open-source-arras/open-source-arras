@@ -102,6 +102,40 @@ const Region = (size) => {
 
 let gameDraw;
 
+// runs whatever a tapped sandbox key buttons key is supposed to do
+// this is the touch version of what canvas.js doing for a keyboard
+// also the need to hold anything down; a prefix key (A or S) itself
+// then whichever key gets tapped next is sent together with it in one packet
+// and also dont remove socket.talk op thing it breaks
+function handleOperatorKeyDown(key) {
+    const prefix = global.operatorKeyboard.prefix;
+    if (key.prefix) {
+        // tapping the same prefix twice just cancels it otherwise arm it
+        global.operatorKeyboard.prefix = prefix === key.prefix ? null : key.prefix;
+        return false;
+    }
+    if (prefix) {
+        const prefixCode = prefix === "attribute" ? "KEY_SPECIAL_ATTRIBUTE" : "KEY_SPECIAL_SKILL";
+        const comboCode = key[prefix];
+        if (comboCode) {
+            global.canvas.socket.talk(PACKETS.SPECIAL_KEY, prefixCode, comboCode);
+        }
+        global.operatorKeyboard.prefix = null; // one shoting it is like tapping shift once
+        return false;
+    }
+    if (key.code) {
+        global.canvas.socket.talk(PACKETS.SPECIAL_KEY, key.code);
+        return true;
+    }
+    return false;
+}
+
+function handleOperatorKeyUp(key) {
+    if (key.code) {
+        global.canvas.socket.talk(PACKETS.SPECIAL_KEY, `-${key.code}`);
+    }
+}
+
 // Keys and other mathematical constants.
 const global = {
     // Main Controls
@@ -313,33 +347,8 @@ const global = {
     // also the need to hold anything down; a prefix key (A or S) itself
     // then whichever key gets tapped next is sent together with it in one packet
     // and also dont remove socket.talk op thing it breaks
-    handleOperatorKeyDown: function(key) {
-        const prefix = global.operatorKeyboard.prefix;
-        if (key.prefix) {
-            // tapping the same prefix twice just cancels it otherwise arm it
-            global.operatorKeyboard.prefix = prefix === key.prefix ? null : key.prefix;
-            return false;
-        }
-        if (prefix) {
-            const prefixCode = prefix === "attribute" ? "KEY_SPECIAL_ATTRIBUTE" : "KEY_SPECIAL_SKILL";
-            const comboCode = key[prefix];
-            if (comboCode) {
-                global.canvas.socket.talk(PACKETS.SPECIAL_KEY, prefixCode, comboCode);
-            }
-            global.operatorKeyboard.prefix = null; // one shoting it is like tapping shift once
-            return false;
-        }
-        if (key.code) {
-            global.canvas.socket.talk(PACKETS.SPECIAL_KEY, key.code);
-            return true;
-        }
-        return false;
-    },
-    handleOperatorKeyUp: function(key) {
-        if (key.code) {
-            global.canvas.socket.talk(PACKETS.SPECIAL_KEY, `-${key.code}`);
-        }
-    },
+    handleOperatorKeyDown,
+    handleOperatorKeyUp,
     showTree: false,
     scrollX: 0,
     realScrollX: 0,
