@@ -25,9 +25,9 @@ function expandRoom([cols, forms, runs], blackout) {
     return grid;
 }
 window.fakeLagMS = 0;
-var sync = [];
-export var clockDiff = 0;
-export var serverStart = 0;
+let sync = [];
+export let clockDiff = 0;
+export let serverStart = 0;
 let levelscore = 0;
 let deduction = 0;
 let level = 1;
@@ -93,7 +93,7 @@ export const gui = {
                 deduction += levelscore;
                 level++;
             } else if (sscore.get() < deduction) {
-                var d = level - 1;
+                const d = level - 1;
                 deduction = Math.ceil(Math.pow(level, 3) * 0.3083);
                 deduction -= levelscore - deduction * d;
                 level--;

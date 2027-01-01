@@ -71,6 +71,7 @@ export default defineConfig([{
             caughtErrorsIgnorePattern: IDENTIFIER_IGNORE_PATTERN,
             varsIgnorePattern: IDENTIFIER_IGNORE_PATTERN
         }],
+        "no-var": "error",
         "one-var": ["error", "never"],
         "prefer-const": "error",
         "prefer-template": "error",

@@ -58,15 +58,15 @@ export const util = {
         return a + x * (b - a);
     },
     lerpAngle: (is, to, amount, syncWithFps) => {
-        var normal = {
+        const normal = {
             x: Math.cos(is),
             y: Math.sin(is)
         };
-        var normal2 = {
+        const normal2 = {
             x: Math.cos(to),
             y: Math.sin(to)
         };
-        var res = {
+        const res = {
             x: util.lerp(normal.x, normal2.x, amount, syncWithFps),
             y: util.lerp(normal.y, normal2.y, amount, syncWithFps)
         };
@@ -222,7 +222,7 @@ export const util = {
                 return this.D;
             }
             a -= this.time;
-            var d = 1e3 / config.roomSpeed / 30;
+            let d = 1e3 / config.roomSpeed / 30;
             if (2 === config.animationSettings.value) {
                 b = a / d;
                 b = 8 < b ? 8 : 1 < b ? b : b * b * (3 - 2 * b);
@@ -232,7 +232,7 @@ export const util = {
             a = this.D;
             d = this.value;
             if (this.O) {
-                var e = 2 * Math.PI;
+                const e = 2 * Math.PI;
                 d = ((((d - a + Math.PI) % e) + e) % e) - Math.PI;
             } else {
                 d -= a;
@@ -252,7 +252,7 @@ export const util = {
         if (!arr.length) {
             return 0;
         }
-        var sum = arr.reduce((a, b) => {
+        const sum = arr.reduce((a, b) => {
             return a + b;
         });
         return sum / arr.length;

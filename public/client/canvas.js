@@ -1136,8 +1136,8 @@ export class Canvas {
         }
         const cv = this.screenshotCanvas.getCanvas();
         function save() {
-            var x = cv.toDataURL();
-            var k = atob(x.split(",")[1]);
+            let x = cv.toDataURL();
+            const k = atob(x.split(",")[1]);
             x = x.split(",")[0].split(":")[1].split(";")[0];
             const p = new Uint8Array(k.length);
             for (let a = 0; a < k.length; a++) {
@@ -1250,7 +1250,7 @@ export class Canvas {
                     break;
                 case 2:
                     if (!document.fullscreenElement) {
-                        var d = document.body;
+                        const d = document.body;
                         d.requestFullscreen
                             ? d.requestFullscreen()
                             : d.msRequestFullscreen
@@ -1474,7 +1474,7 @@ export class Canvas {
             if (this.gamepad) {
                 let angle = (p) => (p < this.gamepad.axes.length ? this.gamepad.axes[p] : 0);
                 const target = this.gamepad.axes.slice(0, 2).map((x) => Math.round(x));
-                var h = angle(2);
+                const h = angle(2);
                 angle = angle(3);
                 if (0.01 < h * h + angle * angle) {
                     const p = 0.6 * Math.max(global.screenWidth, global.screenHeight);

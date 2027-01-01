@@ -5,7 +5,7 @@ import { gui } from "./socketinit.js";
 const mixCache = new Map();
 const intCache = new Map();
 
-export var gameDraw = {
+export const gameDraw = {
     color: null,
     // Color functions
     /** https://gist.github.com/jedfoster/7939513 **/

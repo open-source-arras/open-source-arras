@@ -38,7 +38,7 @@ let color = colors.normal;
 // Get the changelog
 fetch("CHANGELOG.md", { cache: "no-cache" }).then((response) => response.text()).then((response) => {
     let b = [];
-    var c = [];
+    let c = [];
     for (const d of response.split("\n")) {
         if (0 !== d.length) {
             response = d.charAt(0);
@@ -108,10 +108,10 @@ global.message = "";
 global.time = 0;
 global.guntime = 0;
 
-var upgradeSpin = 0;
-var lastPing = 0;
-var lasttick = 0;
-var fovlasttick = 0;
+let upgradeSpin = 0;
+let lastPing = 0;
+let lasttick = 0;
+let fovlasttick = 0;
 
 // Tips setup :D
 const tips = global.tips[Math.floor(Math.random() * global.tips.length)];
@@ -350,16 +350,16 @@ function snowAndFireworkEffects() {
             b.fillStyle = "rgba(0,0,0,0.15)";
             b.fillRect(0, 0, fireworkCanvas.width, fireworkCanvas.height);
             b.globalCompositeOperation = "lighter";
-            for (var firework of fireworks) {
-                var l = firework.x;
-                var t = firework.y;
+            for (const firework of fireworks) {
+                let l = firework.x;
+                let t = firework.y;
                 firework.H += 0.2;
                 firework.x += firework.M;
                 firework.y += firework.H;
                 firework.H *= 0.99;
                 firework.M *= 0.99;
                 firework.time--;
-                var f = 0 < firework.time ? (firework.Oa ? 1 : 10 <= firework.time ? 1 : firework.time / 10) : 0;
+                let f = 0 < firework.time ? (firework.Oa ? 1 : 10 <= firework.time ? 1 : firework.time / 10) : 0;
                 if (0 < f) {
                     b.strokeStyle = `rgba(${firework.color},${f})`;
                     b.beginPath();
@@ -370,7 +370,7 @@ function snowAndFireworkEffects() {
                     l = Math.floor(5 * Math.random()) + 30;
                     t = 0.5 * Math.random() + 3;
                     f = 25 + 5 * Math.random();
-                    for (var h = 0; 2 > h; h++) {
+                    for (let h = 0; 2 > h; h++) {
                         const p = d();
                         for (let r = 0; r < l; r++) {
                             const v = ((r + Math.random()) / l) * Math.PI * 2;
@@ -394,18 +394,13 @@ function snowAndFireworkEffects() {
                 }
             }
             if (3e-5 * fireworkCanvas.width > Math.random()) {
-                firework = fireworkCanvas.width * Math.random();
-                l = fireworkCanvas.height - 10;
-                t = 4 * Math.random() - 2;
-                f = 5 * Math.random() - 15;
-                h = 30 + 10 * Math.random();
                 fireworks.push({
                     color: d(),
-                    x: firework,
-                    y: l,
-                    M: t,
-                    H: f,
-                    time: h,
+                    x: fireworkCanvas.width * Math.random(),
+                    y: fireworkCanvas.height - 10,
+                    M: 4 * Math.random() - 2,
+                    H: 5 * Math.random() - 15,
+                    time: 30 + 10 * Math.random(),
                     Oa: true,
                     vanished: false
                 });
@@ -445,16 +440,16 @@ function resizeEvent() {
 
 window.resizeEvent = resizeEvent;
 global.canvas = new Canvas();
-var c = global.canvas.cv;
-var fullScreenWidth = global.screenWidth;
-var fullScreenHeight = global.screenHeight;
-var ctx = [
+const c = global.canvas.cv;
+let fullScreenWidth = global.screenWidth;
+let fullScreenHeight = global.screenHeight;
+const ctx = [
     document.getElementById("gameCanvas-background").getContext("2d"),
     document.getElementById("gameCanvas-gameplay").getContext("2d"),
     document.getElementById("gameCanvas-gui").getContext("2d")
 ];
-var c2 = document.createElement("canvas");
-var ctx2 = c2.getContext("2d");
+const c2 = document.createElement("canvas");
+const ctx2 = c2.getContext("2d");
 ctx2.imageSmoothingEnabled = false;
 
 // Animation things
@@ -618,7 +613,7 @@ function parseTheme(string, logError = true) {
     } catch { /* empty */ }
     // Decode from base64
     try {
-        var stripped = string.replace(/\s+/g, "");
+        let stripped = string.replace(/\s+/g, "");
         2 == stripped.length % 4 ? (stripped += "==") : 3 == stripped.length % 4 && (stripped += "=");
         let data = atob(stripped);
         let name = "Unknown Theme";
@@ -758,7 +753,7 @@ function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
             const l = k.dataset.type;
             triggerChangelog[l] = () => {
                 if (k !== firstChangelogTab) {
-                    var u = firstChangelogTab.dataset.type;
+                    const u = firstChangelogTab.dataset.type;
                     firstChangelogTab.classList.remove("active");
                     k.classList.add("active");
                     patchNotes.classList.remove(u);
@@ -769,7 +764,7 @@ function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
             k.addEventListener("click", triggerChangelog[l]);
         }
     }
-    var c = b[0];
+    let c = b[0];
     if (c) {
         let s = 0;
         c = c.match(/^([A-Za-z ]+[A-Za-z])\s*\[([0-9-]+)\]\s*(.+)?$/) || [
@@ -777,7 +772,7 @@ function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
             c,
             null
         ];
-        var h = c[1] ? {
+        const h = c[1] ? {
             "Announcement": "announcement",
             "Balance": "balance",
             "Balance Update": "balance-update",
@@ -790,12 +785,12 @@ function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
             "Poll": "poll",
             "Update": "update"
         }[c[1]] : null;
-        var d = document.createElement("div");
+        const d = document.createElement("div");
         h && d.classList.add(h);
-        var y = document.createElement("b");
-        var f = [c[1]];
+        const y = document.createElement("b");
+        const f = [c[1]];
         if (c[2]) {
-            var e = new Date(`${c[2]}T00:00:00Z`) + 252e5;
+            const e = new Date(`${c[2]}T00:00:00Z`) + 252e5;
             if (null != a && e + a < Date.now()) {
                 return !1;
             }
@@ -971,7 +966,7 @@ function startGame() {
     }
     global.gameLoading = true;
     if (global.mobile) {
-        var d = document.body;
+        const d = document.body;
         d.requestFullscreen ? d.requestFullscreen()
             : d.msRequestFullscreen ? d.msRequestFullscreen()
                 : d.mozRequestFullScreen ? d.mozRequestFullScreen()
@@ -1026,7 +1021,7 @@ const chatInput = Smoothbar(0, 2, 0.07, 0.025, true);
 
 // Define the graph constructor
 function graph() {
-    var data = [];
+    const data = [];
     return (point, x, y, w, h, col) => {
         // Add point and push off old ones
         data.push(point);
@@ -3538,8 +3533,8 @@ function drawMessages(spacing, alcoveSize) {
     }
 
     // Draw each message
-    var Bd = Date.now();
-    var yy = config.animationSettings.ScaleBar;
+    const Bd = Date.now();
+    const yy = config.animationSettings.ScaleBar;
     for (let i = global.messages.length - 1; i >= 0; i--) {
         const msg = global.messages[i];
         const txt = msg.text;
@@ -3741,8 +3736,8 @@ function drawName(x, y, instance, ratio, alpha, isize) {
         y += global.screenHeight / 2;
 
         if (instance.id !== gui.playerid && instance.nameplate) {
-            var name = instance.name.substring(7, instance.name.length + 1);
-            var namecolor = instance.name.substring(0, 7);
+            const name = instance.name.substring(7, instance.name.length + 1);
+            const namecolor = instance.name.substring(0, 7);
             ctx[1].globalAlpha = alpha * alpha * fade;
             const g = Math.max(20, size);
             if (global.GUIStatus.renderPlayerNames) {
@@ -4028,7 +4023,7 @@ function drawSelfInfo(max) {
     extraHeight = config.graphical.oldUIStyle ? 6 : 6;
     drawText(`Score: ${util.formatLargeNumber(Math.round(gui.__s.getScore()))}`, x + width / 2 - scorelength, y + height / 2 + extraHeight, config.graphical.oldUIStyle ? 12.5 : 13, color.guiwhite, "center");
     ctx[2].lineWidth = 4;
-    var name = global.player.name.substring(7, global.player.name.length + 1);
+    const name = global.player.name.substring(7, global.player.name.length + 1);
     drawText(name, Math.round(x + width / 2) + 1.5, Math.round(y - 10 - 4) - 1, 31, global.nameColor == "#FFFFFF" ? color.guiwhite : global.nameColor, "center");
 }
 
@@ -5210,17 +5205,17 @@ function applyScreenShake(type = "camera") {
     if (properties.shakeStartTime == -1) {
         return { dx: 0, dy: 0 };
     }
-    var dt = Date.now() - properties.shakeStartTime;
+    const dt = Date.now() - properties.shakeStartTime;
     if (dt > properties.shakeDuration) {
         properties.shakeStartTime = -1;
         properties.shakeDuration = -1;
         properties.shakeAmount = -1;
         return { dx: 0, dy: 0 };
     }
-    var easingCoef = dt / properties.shakeDuration;
-    var easing = Math.pow(easingCoef - 1, 3);
-    var cdx = easing * (Math.cos(dt * 0.1) + Math.cos(dt * 0.3115)) * Math.random() * properties.shakeAmount;
-    var cdy = easing * (Math.sin(dt * 0.05) + Math.sin(dt * 0.3115)) * Math.random() * properties.shakeAmount;
+    const easingCoef = dt / properties.shakeDuration;
+    const easing = Math.pow(easingCoef - 1, 3);
+    const cdx = easing * (Math.cos(dt * 0.1) + Math.cos(dt * 0.3115)) * Math.random() * properties.shakeAmount;
+    const cdy = easing * (Math.sin(dt * 0.05) + Math.sin(dt * 0.3115)) * Math.random() * properties.shakeAmount;
     if (properties.keepShake && dt > 100) {
         properties.shakeStartTime = Date.now();
     }
@@ -7437,7 +7432,7 @@ function animloop(tick) {
         }
     }
 
-    var ratio = config.graphical.screenshotMode ? 2 : util.getRatio();
+    const ratio = config.graphical.screenshotMode ? 2 : util.getRatio();
     const p = performance.now();
     try {
         if (!global.gameConnecting && !global.gameLoading && !global.gameStart) { // Only draw the options menu and NOTHING ELSE if we are on the main menu.
