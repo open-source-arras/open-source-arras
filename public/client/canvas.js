@@ -36,7 +36,7 @@ class Canvas {
         this.target = global.target;
         this.socket = global.socket;
         this.directions = [];
-        this.chatListener = function(id, event) { // i changed 14 to 31
+        this.chatListener = function (id, event) { // i changed 14 to 31
             if (!["Enter", "Escape", "Send"].includes(event.code)) {
                 return;
             }
@@ -260,31 +260,35 @@ class Canvas {
                     attributed = obj;
                 }
             }
-            if (!event.repeat) {
-                for (const obj in global) {
-                    let wrongKey = false;
-                    const thing = global[obj];
-                    if (typeof thing === "string") {
-                        if (attributed) {
-                            if (!pressed && (obj === "KEY_SPECIAL_HELP" || obj === "KEY_SPECIAL_HELP_ALT" || obj.startsWith(attributed)) && thing === event.code) {
-                                global.specialKeysPressed.push(obj);
-                                pressed = true;
-                            }
-                        } else if (!pressed && obj.startsWith("KEY_SPECIAL_") && thing === event.code) {
-                            for (let i = 0; i < global.KEY_ABILITIES.length; i++) {
-                                const obj2 = global.KEY_ABILITIES[i];
-                                if (obj.startsWith(obj2)) {
-                                    if (obj !== obj2) {
-                                        wrongKey = true;
-                                    }
-                                }
-                            }
-                            if (!wrongKey) {
-                                global.specialKeysPressed.push(obj);
-                                pressed = true; // Dont allow any other keys
-                            }
-                        }
+            if (event.repeat) {
+                this.socket.talk(PACKETS.SPECIAL_KEY, ...global.specialKeysPressed);
+                return;
+            }
+            for (const obj in global) {
+                let wrongKey = false;
+                const thing = global[obj];
+                if (typeof thing !== "string") {
+                    continue;
+                }
+                if (attributed) {
+                    if (!pressed && (obj === "KEY_SPECIAL_HELP" || obj === "KEY_SPECIAL_HELP_ALT" || obj.startsWith(attributed)) && thing === event.code) {
+                        global.specialKeysPressed.push(obj);
+                        pressed = true;
                     }
+                    continue;
+                }
+                if (pressed || !obj.startsWith("KEY_SPECIAL_") || thing !== event.code) {
+                    continue;
+                }
+                for (let i = 0; i < global.KEY_ABILITIES.length; i++) {
+                    const obj2 = global.KEY_ABILITIES[i];
+                    if (obj.startsWith(obj2) && obj !== obj2) {
+                        wrongKey = true;
+                    }
+                }
+                if (!wrongKey) {
+                    global.specialKeysPressed.push(obj);
+                    pressed = true; // Dont allow any other keys
                 }
             }
             this.socket.talk(PACKETS.SPECIAL_KEY, ...global.specialKeysPressed);
@@ -441,113 +445,112 @@ class Canvas {
                 this.socket.talk(PACKETS.SELF_DESTRUCT);
                 break;
         }
-        if (!event.repeat) {
-            switch (event.code) {
-                case global.KEY_SPECIAL:
-                    this.socket.talk(PACKETS.SPECIAL_KEY);
-                    global.specialPressed = true;
-                    global.specialKeysPressed = [];
-                    break;
-                case global.KEY_AUTO_SPIN:
-                    global.autoSpin = !global.autoSpin;
-                    this.socket.talk(PACKETS.TOGGLE, 0, true);
-                    break;
-                case global.KEY_AUTO_FIRE:
-                    this.socket.talk(PACKETS.TOGGLE, 1, true);
-                    break;
-                case global.KEY_OVERRIDE:
-                    this.socket.talk(PACKETS.TOGGLE, 2, true);
-                    break;
-                case global.KEY_AUTO_ALT:
-                    this.socket.talk(PACKETS.TOGGLE, 3, true);
-                    break;
-                case global.KEY_SPIN_LOCK:
-                    this.spinLock = !this.spinLock;
-                    global.createMessage(`Spinlock ${this.spinLock ? "enabled." : "disabled."}`);
-                    break;
-                case global.KEY_ALT_CONTROLS:
-                    this.alternateControls = !this.alternateControls;
-                    global.createMessage(`Alternate controls ${this.alternateControls ? "enabled." : "disabled."}`);
-                    break;
-                case global.KEY_REVERSE_TANK:
-                    this.toggleReverse();
-                    break;
-                case global.KEY_PING:
-                    global.showDebug = !global.showDebug;
-                    break;
-                case global.KEY_CLASS_TREE:
-                    this.tankTreeProps.enabled = !this.tankTreeProps.enabled;
-                    global.tankTree(this.tankTreeProps.enabled ? "open" : "exit");
-                    break;
-                case global.KEY_RECORD:
-                    this.record();
-                    break;
-                case global.KEY_SCREENSHOT:
-                    this.screenshotPending = true;
-                    break;
-                case global.KEY_PAUSE:
-                    this.socket.talk(PACKETS.SAVE_SCORE);
-                    break;
-                case global.KEY_UPGRADE_CLASS:
-                    global.upgradingClass = true;
-                    break;
-            }
-            const skill = [
-                global.KEY_UPGRADE_1,
-                global.KEY_UPGRADE_2,
-                global.KEY_UPGRADE_3,
-                global.KEY_UPGRADE_4,
-                global.KEY_UPGRADE_5,
-                global.KEY_UPGRADE_6,
-                global.KEY_UPGRADE_7,
-                global.KEY_UPGRADE_8,
-                global.KEY_UPGRADE_9,
-                global.KEY_UPGRADE_10
-            ].indexOf(event.code);
-            if (skill >= 0 && (global.skillSavePressed || global.skillLoadPressed)) {
-                if (!event.repeat) {
-                    const saves = getSkillSaves();
-                    if (global.skillSavePressed) {
-                        saves[skill] = gui.skills.map((s) => s.amount).reverse().join("/");
-                        localStorage.setItem(skillSavesKey, JSON.stringify(saves));
-                    } else {
-                        const saved = parseSkillSave(saves[skill]);
-                        if (saved && pointsNeeded(saved) <= gui.points) {
-                            let applied = false;
-                            for (let i = 0; i < 10; i++) {
-                                const target = Math.min(saved[i], gui.skills[9 - i].softcap);
-                                if (target > gui.skills[9 - i].amount) {
-                                    this.socket.talk(PACKETS.SKILL, i, target);
-                                    applied = true;
-                                }
+        if (event.repeat) {
+            return;
+        }
+        switch (event.code) {
+            case global.KEY_SPECIAL:
+                this.socket.talk(PACKETS.SPECIAL_KEY);
+                global.specialPressed = true;
+                global.specialKeysPressed = [];
+                break;
+            case global.KEY_AUTO_SPIN:
+                global.autoSpin = !global.autoSpin;
+                this.socket.talk(PACKETS.TOGGLE, 0, true);
+                break;
+            case global.KEY_AUTO_FIRE:
+                this.socket.talk(PACKETS.TOGGLE, 1, true);
+                break;
+            case global.KEY_OVERRIDE:
+                this.socket.talk(PACKETS.TOGGLE, 2, true);
+                break;
+            case global.KEY_AUTO_ALT:
+                this.socket.talk(PACKETS.TOGGLE, 3, true);
+                break;
+            case global.KEY_SPIN_LOCK:
+                this.spinLock = !this.spinLock;
+                global.createMessage(`Spinlock ${this.spinLock ? "enabled." : "disabled."}`);
+                break;
+            case global.KEY_ALT_CONTROLS:
+                this.alternateControls = !this.alternateControls;
+                global.createMessage(`Alternate controls ${this.alternateControls ? "enabled." : "disabled."}`);
+                break;
+            case global.KEY_REVERSE_TANK:
+                this.toggleReverse();
+                break;
+            case global.KEY_PING:
+                global.showDebug = !global.showDebug;
+                break;
+            case global.KEY_CLASS_TREE:
+                this.tankTreeProps.enabled = !this.tankTreeProps.enabled;
+                global.tankTree(this.tankTreeProps.enabled ? "open" : "exit");
+                break;
+            case global.KEY_RECORD:
+                this.record();
+                break;
+            case global.KEY_SCREENSHOT:
+                this.screenshotPending = true;
+                break;
+            case global.KEY_PAUSE:
+                this.socket.talk(PACKETS.SAVE_SCORE);
+                break;
+            case global.KEY_UPGRADE_CLASS:
+                global.upgradingClass = true;
+                break;
+        }
+        const skill = [
+            global.KEY_UPGRADE_1,
+            global.KEY_UPGRADE_2,
+            global.KEY_UPGRADE_3,
+            global.KEY_UPGRADE_4,
+            global.KEY_UPGRADE_5,
+            global.KEY_UPGRADE_6,
+            global.KEY_UPGRADE_7,
+            global.KEY_UPGRADE_8,
+            global.KEY_UPGRADE_9,
+            global.KEY_UPGRADE_10
+        ].indexOf(event.code);
+        if (skill >= 0 && (global.skillSavePressed || global.skillLoadPressed)) {
+            if (!event.repeat) {
+                const saves = getSkillSaves();
+                if (global.skillSavePressed) {
+                    saves[skill] = gui.skills.map((s) => s.amount).reverse().join("/");
+                    localStorage.setItem(skillSavesKey, JSON.stringify(saves));
+                } else {
+                    const saved = parseSkillSave(saves[skill]);
+                    if (saved && pointsNeeded(saved) <= gui.points) {
+                        let applied = false;
+                        for (let i = 0; i < 10; i++) {
+                            const target = Math.min(saved[i], gui.skills[9 - i].softcap);
+                            if (target > gui.skills[9 - i].amount) {
+                                this.socket.talk(PACKETS.SKILL, i, target);
+                                applied = true;
                             }
-                            global.createMessage(applied ? "The saved skill and class upgrades have been applied." : "The saved upgrades are already applied!", 10_000_000);
-                        } else if (saved) {
-                            global.createMessage("No saved upgrades can be applied right now!", 10_000_000);
                         }
+                        global.createMessage(applied ? "The saved skill and class upgrades have been applied." : "The saved upgrades are already applied!", 10_000_000);
                     }
                 }
-            } else if (global.canSkill && skill >= 0 && !global.upgradingClass) {
-                this.socket.talk(PACKETS.SKILL, skill, global.statMaxing ? 255 : -1); // TODO: Make the applied skill random if brain damage mode is activated
             }
-            // todo: map below to require a KEY_UPGRADE_CLASS press
-            const upgradeMap = {
-                [global.KEY_UPGRADE_1]: 0,
-                [global.KEY_UPGRADE_2]: 1,
-                [global.KEY_UPGRADE_3]: 2,
-                [global.KEY_UPGRADE_4]: 3,
-                [global.KEY_UPGRADE_5]: 4,
-                [global.KEY_UPGRADE_6]: 5,
-                [global.KEY_UPGRADE_7]: 6,
-                [global.KEY_UPGRADE_8]: 7,
-                [global.KEY_UPGRADE_9]: 8,
-                [global.KEY_UPGRADE_10]: 9
-            };
-            if (global.canUpgrade && !global.died && global.upgradingClass) {
-                const i = upgradeMap[event.code];
-                if (i !== undefined) {
-                    this.socket.talk(PACKETS.UPGRADE, i, parseInt(gui.upgrades[i][0]));
-                }
+        } else if (global.canSkill && skill >= 0 && !global.upgradingClass) {
+            this.socket.talk(PACKETS.SKILL, skill, global.statMaxing ? 255 : -1); // TODO: Make the applied skill random if brain damage mode is activated
+        }
+        // todo: map below to require a KEY_UPGRADE_CLASS press
+        const upgradeMap = {
+            [global.KEY_UPGRADE_1]: 0,
+            [global.KEY_UPGRADE_2]: 1,
+            [global.KEY_UPGRADE_3]: 2,
+            [global.KEY_UPGRADE_4]: 3,
+            [global.KEY_UPGRADE_5]: 4,
+            [global.KEY_UPGRADE_6]: 5,
+            [global.KEY_UPGRADE_7]: 6,
+            [global.KEY_UPGRADE_8]: 7,
+            [global.KEY_UPGRADE_9]: 8,
+            [global.KEY_UPGRADE_10]: 9
+        };
+        if (global.canUpgrade && !global.died && global.upgradingClass) {
+            const i = upgradeMap[event.code];
+            if (i !== undefined) {
+                this.socket.talk(PACKETS.UPGRADE, i, parseInt(gui.upgrades[i][0]));
             }
         }
     }
@@ -621,49 +624,55 @@ class Canvas {
                 global.upgradingClass = false;
                 break;
         }
-        if (global.specialPressed) {
-            const arrayCopy = global.specialKeysPressed.slice();
-            let code = null;
-            let pressed = false;
-            let attributed = false;
-            for (let i = 0; i < global.KEY_ABILITIES.length; i++) {
-                const obj = global.KEY_ABILITIES[i];
-                if (global.specialKeysPressed.length && global.specialKeysPressed[0] === obj) {
-                    attributed = obj;
-                }
+        if (!global.specialPressed) {
+            return;
+        }
+        const arrayCopy = global.specialKeysPressed.slice();
+        let code = null;
+        let pressed = false;
+        let attributed = false;
+        for (let i = 0; i < global.KEY_ABILITIES.length; i++) {
+            const obj = global.KEY_ABILITIES[i];
+            if (global.specialKeysPressed.length && global.specialKeysPressed[0] === obj) {
+                attributed = obj;
             }
-            for (const obj in global) {
-                let wrongKey = false;
-                const thing = global[obj];
-                if (typeof thing === "string") {
-                    if (attributed) {
-                        if (!pressed && (obj === "KEY_SPECIAL_HELP" || obj === "KEY_SPECIAL_HELP_ALT" || obj.startsWith(attributed)) && thing === event.code) {
-                            code = obj;
-                            pressed = true;
-                        }
-                    } else if (!pressed && obj.startsWith("KEY_SPECIAL_") && thing === event.code) {
-                        for (let i = 0; i < global.KEY_ABILITIES.length; i++) {
-                            const obj2 = global.KEY_ABILITIES[i];
-                            if (obj.startsWith(obj2)) {
-                                wrongKey = true;
-                            }
-                        }
-                        if (!wrongKey) {
-                            code = obj;
-                            pressed = true;
-                        }
+        }
+        for (const obj in global) {
+            let wrongKey = false;
+            const thing = global[obj];
+            if (typeof thing !== "string") {
+                continue;
+            }
+
+            if (attributed) {
+                if (!pressed && (obj === "KEY_SPECIAL_HELP" || obj === "KEY_SPECIAL_HELP_ALT" || obj.startsWith(attributed)) && thing === event.code) {
+                    code = obj;
+                    pressed = true;
+                }
+                continue;
+            }
+
+            if (!pressed && obj.startsWith("KEY_SPECIAL_") && thing === event.code) {
+                for (let i = 0; i < global.KEY_ABILITIES.length; i++) {
+                    const obj2 = global.KEY_ABILITIES[i];
+                    if (obj.startsWith(obj2)) {
+                        wrongKey = true;
                     }
                 }
+                if (!wrongKey) {
+                    code = obj;
+                    pressed = true;
+                }
             }
-            const i = global.specialKeysPressed.indexOf(code);
-            if (i >= 0) {
-                global.specialKeysPressed.splice(i, 1);
-                arrayCopy[i] = `-${code}`;
-            } else {
-                arrayCopy.push(`-${code}`);
-            }
-            this.socket.talk(PACKETS.SPECIAL_KEY, ...arrayCopy);
         }
+        const i = global.specialKeysPressed.indexOf(code);
+        if (i >= 0) {
+            global.specialKeysPressed.splice(i, 1);
+            arrayCopy[i] = `-${code}`;
+        } else {
+            arrayCopy.push(`-${code}`);
+        }
+        this.socket.talk(PACKETS.SPECIAL_KEY, ...arrayCopy);
     }
 
     leftMouseDown(mouse, primaryFire) {
@@ -1153,127 +1162,125 @@ class Canvas {
         if (global.died && global.readyToRespawn && !global.cannotRespawn) {
             this.respawn();
             global.resetTarget();
-        } else {
-            for (const touch of e.changedTouches) {
-                const mpos = {
-                    x: touch.clientX * global.ratio,
-                    y: touch.clientY * global.ratio
-                };
-                const id = touch.identifier;
-                // Sandbox mobile keys has priority over ui while its open
-                const operatorKeyIndex = global.clickables.operatorKeys.check(mpos);
-                if (operatorKeyIndex !== -1) {
-                    const heldKey = this.handleOperatorKeyboardTouch(operatorKeyIndex);
-                    if (heldKey) {
-                        if (!this.operatorKeyTouches) {
-                            this.operatorKeyTouches = {};
-                        }
-                        this.operatorKeyTouches[id] = heldKey;
+            return;
+        }
+        for (const touch of e.changedTouches) {
+            const mpos = {
+                x: touch.clientX * global.ratio,
+                y: touch.clientY * global.ratio
+            };
+            const id = touch.identifier;
+            // Sandbox mobile keys has priority over ui while its open
+            const operatorKeyIndex = global.clickables.operatorKeys.check(mpos);
+            if (operatorKeyIndex !== -1) {
+                const heldKey = this.handleOperatorKeyboardTouch(operatorKeyIndex);
+                if (heldKey) {
+                    if (!this.operatorKeyTouches) {
+                        this.operatorKeyTouches = {};
                     }
-                    continue;
+                    this.operatorKeyTouches[id] = heldKey;
                 }
-                const buttonIndex = global.clickables.mobileButtons.check(mpos);
-                if (buttonIndex !== -1) {
-                    switch (buttonIndex) {
-                        case 0:
-                            global.clickables.mobileButtons.active = !global.clickables.mobileButtons.active;
-                            break;
-                        case 1:
-                            if (global.clickables.mobileButtons.active) {
-                                global.clickables.mobileButtons.altFire = !global.clickables.mobileButtons.altFire;
-                                if (!global.clickables.mobileButtons.altFire) {
-                                    this.socket.cmd.set(6, false);
-                                }
-                            } else if (global.isInverted) {
-                                global.isInverted = false;
+                continue;
+            }
+            const buttonIndex = global.clickables.mobileButtons.check(mpos);
+            if (buttonIndex !== -1) {
+                switch (buttonIndex) {
+                    case 0:
+                        global.clickables.mobileButtons.active = !global.clickables.mobileButtons.active;
+                        break;
+                    case 1:
+                        if (global.clickables.mobileButtons.active) {
+                            global.clickables.mobileButtons.altFire = !global.clickables.mobileButtons.altFire;
+                            if (!global.clickables.mobileButtons.altFire) {
                                 this.socket.cmd.set(6, false);
-                            } else {
-                                global.isInverted = true;
-                                this.socket.cmd.set(6, true);
                             }
-                            break;
-                        case 2:
-                            if (!document.fullscreenElement) {
-                                var d = document.body;
-                                d.requestFullscreen
-                                    ? d.requestFullscreen()
-                                    : d.msRequestFullscreen
-                                        ? d.msRequestFullscreen()
-                                        : d.mozRequestFullScreen
-                                            ? d.mozRequestFullScreen()
-                                            : d.webkitRequestFullscreen && d.webkitRequestFullscreen();
-                            } else {
-                                document.exitFullscreen();
-                            }
-                            break;
-                        case 3:
-                            this.socket.talk(PACKETS.TOGGLE, 1, true);
-                            break;
-                        case 4:
-                            this.toggleReverse();
-                            break;
-                        case 5:
-                            this.socket.talk(PACKETS.SELF_DESTRUCT);
-                            break;
-                        case 6:
-                            global.autoSpin = !global.autoSpin;
-                            this.socket.talk(PACKETS.TOGGLE, 0, true);
-                            break;
-                        case 7:
-                            this.socket.talk(PACKETS.TOGGLE, 2, true);
-                            break;
-                        case 8:
-                            this.socket.talk(PACKETS.LEVEL_UP);
-                            break;
-                        case 9:
-                            this.socket.talk(PACKETS.ABILITY);
-                            break;
-                        case 10:
-                            this.socket.talk(PACKETS.SPECIAL_KEY, "KEY_SPECIAL_PRESET_2");
-                            break;
-                        case 11:
-                            if (global.gameStart && !global.died && !global.disconnected) {
-                                this.spawnChatInput();
-                                break;
-                            }
-                            break;
-                        default:
-                            throw new Error("Unknown button index.");
-                    }
-                } else {
-                    const statIndex = global.clickables.stat.check(mpos);
-                    const exitGame = global.clickables.exitGame.check(mpos);
-                    const reconnectCheck = global.clickables.reconnect.check(mpos);
-                    if (reconnectCheck !== -1) {
-                        if (global.disconnected) {
-                            global.reconnect();
-                        }
-                    } else if (exitGame !== -1) {
-                        if (global.disconnected || global.died) {
-                            global.exit();
-                        }
-                    } else if (statIndex !== -1) {
-                        this.socket.talk(PACKETS.SKILL, statIndex, -1);
-                    } else if (global.clickables.skipUpgrades.check(mpos) !== -1) {
-                        global.clearUpgrades();
-                    } else {
-                        const upgradeIndex = global.clickables.upgrade.check(mpos);
-                        if (upgradeIndex !== -1 && !global.died) {
-                            this.socket.talk(PACKETS.UPGRADE, upgradeIndex, parseInt(gui.upgrades[upgradeIndex][0]));
+                        } else if (global.isInverted) {
+                            global.isInverted = false;
+                            this.socket.cmd.set(6, false);
                         } else {
-                            const onLeft = mpos.x < this.cv.width / 2;
-                            if (this.movementTouch === null && onLeft) {
-                                this.movementTouch = id;
-                            } else if (this.controlTouch === null && !onLeft) {
-                                this.controlTouch = id;
-                                this.socket.cmd.set(4, true);
-                            }
+                            global.isInverted = true;
+                            this.socket.cmd.set(6, true);
                         }
+                        break;
+                    case 2:
+                        if (!document.fullscreenElement) {
+                            var d = document.body;
+                            d.requestFullscreen
+                                ? d.requestFullscreen()
+                                : d.msRequestFullscreen
+                                    ? d.msRequestFullscreen()
+                                    : d.mozRequestFullScreen
+                                        ? d.mozRequestFullScreen()
+                                        : d.webkitRequestFullscreen && d.webkitRequestFullscreen();
+                        } else {
+                            document.exitFullscreen();
+                        }
+                        break;
+                    case 3:
+                        this.socket.talk(PACKETS.TOGGLE, 1, true);
+                        break;
+                    case 4:
+                        this.toggleReverse();
+                        break;
+                    case 5:
+                        this.socket.talk(PACKETS.SELF_DESTRUCT);
+                        break;
+                    case 6:
+                        global.autoSpin = !global.autoSpin;
+                        this.socket.talk(PACKETS.TOGGLE, 0, true);
+                        break;
+                    case 7:
+                        this.socket.talk(PACKETS.TOGGLE, 2, true);
+                        break;
+                    case 8:
+                        this.socket.talk(PACKETS.LEVEL_UP);
+                        break;
+                    case 9:
+                        this.socket.talk(PACKETS.ABILITY);
+                        break;
+                    case 10:
+                        this.socket.talk(PACKETS.SPECIAL_KEY, "KEY_SPECIAL_PRESET_2");
+                        break;
+                    case 11:
+                        if (global.gameStart && !global.died && !global.disconnected) {
+                            this.spawnChatInput();
+                            break;
+                        }
+                        break;
+                    default:
+                        throw new Error("Unknown button index.");
+                }
+            } else {
+                const statIndex = global.clickables.stat.check(mpos);
+                const exitGame = global.clickables.exitGame.check(mpos);
+                const reconnectCheck = global.clickables.reconnect.check(mpos);
+                if (reconnectCheck !== -1) {
+                    if (global.disconnected) {
+                        global.reconnect();
+                    }
+                } else if (exitGame !== -1) {
+                    if (global.disconnected || global.died) {
+                        global.exit();
+                    }
+                } else if (statIndex !== -1) {
+                    this.socket.talk(PACKETS.SKILL, statIndex, -1);
+                } else if (global.clickables.skipUpgrades.check(mpos) !== -1) {
+                    global.clearUpgrades();
+                } else {
+                    const upgradeIndex = global.clickables.upgrade.check(mpos);
+                    const onLeft = mpos.x < this.cv.width / 2;
+                    if (upgradeIndex !== -1 && !global.died) {
+                        this.socket.talk(PACKETS.UPGRADE, upgradeIndex, parseInt(gui.upgrades[upgradeIndex][0]));
+                    } else if (this.movementTouch === null && onLeft) {
+                        this.movementTouch = id;
+                    } else if (this.controlTouch === null && !onLeft) {
+                        this.controlTouch = id;
+                        this.socket.cmd.set(4, true);
                     }
                 }
             }
-            this.touchMove(e);
         }
+        this.touchMove(e);
     }
 
     touchMove(e) {

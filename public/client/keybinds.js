@@ -74,7 +74,7 @@ const CODE_LABELS = {
     numpaddivide: "Num /"
 };
 
-function codeLabel(name) {
+export function codeLabel(name) {
     const key = name.toLowerCase();
     if (/^f([1-9]|1\d|2[0-4])$/.test(key)) {
         return key.toUpperCase();
@@ -93,8 +93,6 @@ function codeLabel(name) {
     }
     return CODE_LABELS[key] ?? null;
 }
-
-export { codeLabel };
 
 const KEY_REF = /\x01([^\x01]+)\x01/g;
 const STRAY_MARKER = /\x01/g;

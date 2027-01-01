@@ -57,6 +57,7 @@ export default defineConfig([{
         //     properties: "never"
         // }],
         "max-depth": ["error", 4],
+        "no-control-regex": "off",
         "no-fallthrough": ["error", {
             allowEmptyCase: true
         }],

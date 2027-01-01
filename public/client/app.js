@@ -446,15 +446,12 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
 
     // Animation things
     function Smoothbar(value, speed, sharpness = 3, lerpValue = 0.025, syncWithfps = false) {
-        let time = Date.now();
         let display = value;
-        let oldvalue = value;
         return {
             set: (val) => {
                 if (value !== val) {
                     oldvalue = display;
                     value = val;
-                    time = Date.now();
                 }
             },
             get: (round = false) => {
@@ -476,8 +473,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         const speed = b;
         const h = d;
         let time = Date.now();
-        let display;
-        let S = display = a;
+        let S = a;
         const set = (a) => {
             if (value !== a) {
                 S = get();
@@ -487,8 +483,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         };
         const get = () => {
             const a = (Date.now() - time) / 1e3;
-            return (display =
-                a >= speed ? value : S + (value - S) * Math.pow(a / speed, 1 / h));
+            return a >= speed ? value : S + (value - S) * Math.pow(a / speed, 1 / h);
         };
         return {
             set: (a) => set(a),
@@ -613,7 +608,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             if (v1) {
                 return v1;
             }
-        } catch { }
+        } catch { /* empty */ }
         // Decode from base64
         try {
             var stripped = string.replace(/\s+/g, "");
@@ -674,7 +669,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
                 border
             };
             return { name, author, content };
-        } catch { }
+        } catch { /* empty */ }
         // Decode from JSON
         try {
             const output = JSON.parse(string);
@@ -4314,7 +4309,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             drawText(`Update Rate: ${global.metrics.updatetime}Hz`, x + len, y - 11 - 5 * 14, 10, color.guiwhite, "right");
             drawText(`Prediction: ${Math.round(GRAPHDATA)}ms`, x + len, y - 11 - 4 * 14, 10, color.guiwhite, "right");
             drawText(`Last packet: ${lastPacketMs}ms ago`, x + len, y - 11 - 3 * 14, 10, color.guiwhite, "right");
-            drawText(`Build ID: ${global.version}` ?? "v?", x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
+            drawText(`Build ID: ${global.version ?? "v?"}`, x + len, y - 11 - 2 * 14, 10, color.guiwhite, "right");
             drawText(`§${global.metrics.rendertime_color}§ ${global.metrics.rendertime} FPS §reset§/` + `§${global.serverStats.mspt_color}§ ${global.serverStats.mspt} mspt : ${global.metrics.mspt.toFixed(1)} gmspt`, x + len, y - 11 - 1 * 14, 10, color.guiwhite, "right");
             drawText(`${ping.toFixed(1)} ms  ${global.serverStats.serverGamemodeName} ${global.locationHash}`, x + len, y - 11, 10, color.guiwhite, "right");
         } else if (!global.GUIStatus.minimapReducedInfo) {

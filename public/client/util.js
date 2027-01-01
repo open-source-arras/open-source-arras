@@ -146,18 +146,14 @@ export const util = {
         }
     },
     Smoothbar: (value, speed, sharpness = 3, lerpValue = .05, syncWithfps = false) => {
-        let time = Date.now();
         let display = value;
-        let oldvalue = value;
         return {
             expectedValue: () => {
                 return value;
             },
             set: (val) => {
                 if (value !== val) {
-                    oldvalue = display;
                     value = val;
-                    time = Date.now();
                 }
             },
             get: (round = false) => {
