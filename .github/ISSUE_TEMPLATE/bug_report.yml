@@ -20,8 +20,6 @@ body:
           required: true
         - label: I have made sure that this issue is NOT a duplicate of existing or pinned issues
           required: true
-        - label: I understand that issues with limited impact, such as those occurring on specific devices or under specific network conditions, will not be fixed
-          required: true
         - label: I have attached an error report or console log in the issue
           required: false
 
