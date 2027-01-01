@@ -36,7 +36,7 @@ class Canvas {
         this.target = global.target;
         this.socket = global.socket;
         this.directions = [];
-        this.chatListener = function (id, event) { // i changed 14 to 31
+        this.chatListener = function(id, event) { // i changed 14 to 31
             if (!["Enter", "Escape", "Send"].includes(event.code)) {
                 return;
             }
@@ -666,6 +666,85 @@ class Canvas {
         }
     }
 
+    leftMouseDown(mouse, primaryFire) {
+        const mpos = {
+            x: mouse.clientX * global.ratio,
+            y: mouse.clientY * global.ratio
+        };
+        if (global.showTree) {
+            // Start dragging if not clicking UI elements
+            global.classTreeDrag.isDragging = true;
+            global.classTreeDrag.startX = global.classTreeDrag.lastX = mouse.clientX;
+            global.classTreeDrag.startY = global.classTreeDrag.lastY = mouse.clientY;
+            global.classTreeDrag.momentum = { x: 0, y: 0 };
+            return;
+        }
+        if (global.ingameThemeSlider && global.ingameThemeSetBlend) {
+            const s = global.ingameThemeSlider;
+            if (mpos.x >= s.x && mpos.x <= s.x + s.w && mpos.y >= s.y - 8 && mpos.y <= s.y + s.h + 8) {
+                global.ingameThemeSliderDrag = true;
+                global.ingameThemeSetBlend(mpos.x <= s.x ? 0 : (mpos.x - s.x) / s.w);
+                return;
+            }
+        }
+        if (global.ingameThemeNeon && global.ingameThemeToggleNeon) {
+            const c = global.ingameThemeNeon;
+            if (mpos.x >= c.x && mpos.x <= c.x + c.w && mpos.y >= c.y && mpos.y <= c.y + c.h) {
+                global.ingameThemeToggleNeon();
+                return;
+            }
+        }
+        const statIndex = global.clickables.stat.check(mpos);
+        const upgradeCheck = global.clickables.upgrade.check(mpos);
+        const optionsMenu_toggleBox = global.clickables.optionsMenu.toggleBoxes.check(mpos);
+        if (optionsMenu_toggleBox !== -1) {
+            const box = global[global.optionsMenu_Anim.storageName[global.optionsMenu_Anim.activeTab]][optionsMenu_toggleBox];
+            if (box.type === "slidingBar") {
+                box.trigger?.(mpos, box);
+                global.optionsMenu_Anim.sliderMoving = box;
+            } else if (box.type === "option") {
+                if (global.optionsMenu_Anim.currentOptionMenu && global.optionsMenu_Anim.currentOptionMenu !== box) {
+                    global.optionsMenu_Anim.currentOptionMenu.optionService.opened = false;
+                    global.optionsMenu_Anim.currentOptionMenu.optionService.canClick = false;
+                    global.optionsMenu_Anim.currentOptionMenu = false;
+                }
+                box.optionService.opened = !box.optionService.opened;
+                if (box.optionService.opened) {
+                    global.optionsMenu_Anim.currentOptionMenu = box;
+                    box.optionService.canClick = false;
+                }
+            }
+            return;
+        }
+        if (global.optionsCheckboxes) {
+            for (const box of global.optionsCheckboxes) {
+                if (box.type === "option" && box.optionService.opened && global.optionsCheckboxes[optionsMenu_toggleBox] !== box && global.clickables.optionsMenu.optionBoxes.check(mpos) === -1) {
+                    box.optionService.opened = false;
+                    global.optionsMenu_Anim.currentOptionMenu.optionService.canClick = false;
+                    global.optionsMenu_Anim.currentOptionMenu = false;
+                }
+            }
+        }
+        if (statIndex !== -1) {
+            for (let i = 0; i < global.skillClickLevel; i++) {
+                this.socket.talk(PACKETS.SKILL, statIndex, -1);
+            }
+        } else if (
+            !global.dailyTankAd.renderUI &&
+            global.clickables.optionsMenu.toggleBoxes.check(mpos) == -1 &&
+            global.clickables.optionsMenu.switchButton.check(mpos) == -1 &&
+            global.optionsMenu_Anim.tabClickables.check(mpos) == -1 &&
+            global.clickables.skipUpgrades.check(mpos) == -1 &&
+            global.clickables.dailyTankUpgrade.check(mpos) == false &&
+            global.clickables.dailyTankAd.check(mpos) === false &&
+            global.clickables.optionsMenu.mainMenuIdle.check(mpos) === false &&
+            upgradeCheck == -1 &&
+            !global.died
+        ) {
+            this.socket.cmd.set(primaryFire, true);
+        }
+    }
+
     mouseDown(mouse) {
         let primaryFire = 4;
         let secondaryFire = 6;
@@ -675,82 +754,7 @@ class Canvas {
         global.clickables.clicked = true;
         switch (mouse.button) {
             case 0:
-                const mpos = {
-                    x: mouse.clientX * global.ratio,
-                    y: mouse.clientY * global.ratio
-                };
-                if (global.showTree) {
-                    // Start dragging if not clicking UI elements
-                    global.classTreeDrag.isDragging = true;
-                    global.classTreeDrag.startX = global.classTreeDrag.lastX = mouse.clientX;
-                    global.classTreeDrag.startY = global.classTreeDrag.lastY = mouse.clientY;
-                    global.classTreeDrag.momentum = { x: 0, y: 0 };
-                    break;
-                }
-                if (global.ingameThemeSlider && global.ingameThemeSetBlend) {
-                    const s = global.ingameThemeSlider;
-                    if (mpos.x >= s.x && mpos.x <= s.x + s.w && mpos.y >= s.y - 8 && mpos.y <= s.y + s.h + 8) {
-                        global.ingameThemeSliderDrag = true;
-                        global.ingameThemeSetBlend(mpos.x <= s.x ? 0 : (mpos.x - s.x) / s.w);
-                        return;
-                    }
-                }
-                if (global.ingameThemeNeon && global.ingameThemeToggleNeon) {
-                    const c = global.ingameThemeNeon;
-                    if (mpos.x >= c.x && mpos.x <= c.x + c.w && mpos.y >= c.y && mpos.y <= c.y + c.h) {
-                        global.ingameThemeToggleNeon();
-                        return;
-                    }
-                }
-                const statIndex = global.clickables.stat.check(mpos);
-                const upgradeCheck = global.clickables.upgrade.check(mpos);
-                const optionsMenu_toggleBox = global.clickables.optionsMenu.toggleBoxes.check(mpos);
-                if (optionsMenu_toggleBox !== -1) {
-                    const box = global[global.optionsMenu_Anim.storageName[global.optionsMenu_Anim.activeTab]][optionsMenu_toggleBox];
-                    if (box.type === "slidingBar") {
-                        box.trigger?.(mpos, box);
-                        global.optionsMenu_Anim.sliderMoving = box;
-                    } else if (box.type === "option") {
-                        if (global.optionsMenu_Anim.currentOptionMenu && global.optionsMenu_Anim.currentOptionMenu !== box) {
-                            global.optionsMenu_Anim.currentOptionMenu.optionService.opened = false;
-                            global.optionsMenu_Anim.currentOptionMenu.optionService.canClick = false;
-                            global.optionsMenu_Anim.currentOptionMenu = false;
-                        }
-                        box.optionService.opened = !box.optionService.opened;
-                        if (box.optionService.opened) {
-                            global.optionsMenu_Anim.currentOptionMenu = box;
-                            box.optionService.canClick = false;
-                        }
-                    }
-                    break;
-                }
-                if (global.optionsCheckboxes) {
-                    for (const box of global.optionsCheckboxes) {
-                        if (box.type === "option" && box.optionService.opened && global.optionsCheckboxes[optionsMenu_toggleBox] !== box && global.clickables.optionsMenu.optionBoxes.check(mpos) === -1) {
-                            box.optionService.opened = false;
-                            global.optionsMenu_Anim.currentOptionMenu.optionService.canClick = false;
-                            global.optionsMenu_Anim.currentOptionMenu = false;
-                        }
-                    }
-                }
-                if (statIndex !== -1) {
-                    for (let i = 0; i < global.skillClickLevel; i++) {
-                        this.socket.talk(PACKETS.SKILL, statIndex, -1);
-                    }
-                } else if (
-                    !global.dailyTankAd.renderUI &&
-                    global.clickables.optionsMenu.toggleBoxes.check(mpos) == -1 &&
-                    global.clickables.optionsMenu.switchButton.check(mpos) == -1 &&
-                    global.optionsMenu_Anim.tabClickables.check(mpos) == -1 &&
-                    global.clickables.skipUpgrades.check(mpos) == -1 &&
-                    global.clickables.dailyTankUpgrade.check(mpos) == false &&
-                    global.clickables.dailyTankAd.check(mpos) === false &&
-                    global.clickables.optionsMenu.mainMenuIdle.check(mpos) === false &&
-                    upgradeCheck == -1 &&
-                    !global.died
-                ) {
-                    this.socket.cmd.set(primaryFire, true);
-                }
+                this.leftMouseDown(mouse, primaryFire);
                 break;
             case 1:
                 this.socket.cmd.set(5, true);
@@ -758,6 +762,183 @@ class Canvas {
             case 2:
                 this.socket.cmd.set(secondaryFire, true);
                 break;
+        }
+    }
+
+    leftMouseUp(mouse, primaryFire) {
+        global.optionsMenu_Anim.sliderMoving = false;
+        if (global.ingameThemeSliderDrag) {
+            global.ingameThemeSliderDrag = false;
+            return;
+        }
+        if (global.optionsMenu_Anim.currentOptionMenu) {
+            global.optionsMenu_Anim.currentOptionMenu.optionService.canClickSwitch = true;
+        }
+        const mpos = {
+            x: mouse.clientX * global.ratio,
+            y: mouse.clientY * global.ratio
+        };
+        const upgradeIndex = global.clickables.upgrade.check(mpos);
+        const dailyTankUpgrade = global.clickables.dailyTankUpgrade.check(mpos);
+        const dailyTankAd = global.clickables.dailyTankAd.check(mpos);
+        const dailyTankCloseAd = global.clickables.dailyTankCloseAd.check(mpos);
+        const respawnCheck = global.clickables.deathRespawn.check(mpos);
+        const exitGame = global.clickables.exitGame.check(mpos);
+        const copySaveCode = global.clickables.copySaveCode.check(mpos);
+        const closeSaveCode = global.clickables.closeSaveCode.check(mpos);
+        const reconnectCheck = global.clickables.reconnect.check(mpos);
+        const optionsMenu_Switch = global.clickables.optionsMenu.switchButton.check(mpos);
+        const optionsMenu_toggleBox = global.clickables.optionsMenu.toggleBoxes.check(mpos);
+        const optionsMenu_clickOption = global.clickables.optionsMenu.optionBoxes.check(mpos);
+        const optionsMenu_tabClick = global.optionsMenu_Anim.tabClickables ? global.optionsMenu_Anim.tabClickables.check(mpos) : -1;
+        // Options menu clickables
+        if (optionsMenu_Switch === 0) {
+            global.optionsMenu_Anim.switchMenu_button.set(-40);
+            global.optionsMenu_Anim.mainMenu.set(25);
+            global.optionsMenu_Anim.isOpened = true;
+            if (config.graphical.oldUIStyle) {
+                document.getElementById("startMenuWrapper").style.left = "350px";
+            } else {
+                document.getElementById("startMenuWrapper").style.left = "354px";
+            }
+            return;
+        }
+        if (optionsMenu_Switch === 1) {
+            global.ingameRebind = null;
+            global.optionsMenu_Anim.switchMenu_button.set(0);
+            global.optionsMenu_Anim.mainMenu.set(-500);
+            global.optionsMenu_Anim.isOpened = false;
+            document.getElementById("startMenuWrapper").style.left = "0px";
+            if (global.optionsMenu_Anim.scrollTarget) {
+                global.optionsMenu_Anim.scrollTarget = 0;
+            }
+            if (global.optionsMenu_Anim._wheelHandler) {
+                window.removeEventListener("wheel", global.optionsMenu_Anim._wheelHandler);
+                global.optionsMenu_Anim._wheelHandler = undefined;
+            }
+            return;
+        }
+        if (global.ingameKeybindRects) {
+            for (const r of global.ingameKeybindRects) {
+                if (mpos.x >= r.x && mpos.x <= r.x + r.w && mpos.y >= r.y && mpos.y <= r.y + r.h) {
+                    global.ingameRebind = r.el;
+                    return;
+                }
+            }
+        }
+        if (optionsMenu_tabClick !== -1) {
+            global.optionsMenu_Anim.activeTab = optionsMenu_tabClick;
+            global.optionsMenu_Anim.tabOffset.set(optionsMenu_tabClick);
+            global.optionsMenu_Anim.mainMenuHeight.set(optionsMenu_tabClick === 3 ? global.secretPanelHeight() : optionsMenu_tabClick === 2 ? global.keybindsPanelHeight() : global.optionsMenu_Anim.tabs[optionsMenu_tabClick][1]);
+            if (optionsMenu_tabClick !== 2) {
+                global.ingameKeybindRects = null;
+            }
+            if (global.optionsMenu_Anim.currentOptionMenu) {
+                global.optionsMenu_Anim.currentOptionMenu.optionService.opened = false;
+                global.optionsMenu_Anim.currentOptionMenu = false;
+            }
+            global.clickables.optionsMenu.toggleBoxes.hide();
+            global.clickables.optionsMenu.HoverBoxes.hide();
+            global.clickables.optionsMenu.optionBoxes.hide();
+            if (global.optionsMenu_Anim.scrollTarget) {
+                global.optionsMenu_Anim.scrollTarget = 0;
+            }
+            return;
+        }
+        if (optionsMenu_toggleBox !== -1) {
+            const box = global[global.optionsMenu_Anim.storageName[global.optionsMenu_Anim.activeTab]][optionsMenu_toggleBox];
+            if (box.placeholder) {
+                return;
+            }
+            if (box.type === "reset") {
+                box.trigger();
+                return;
+            }
+            if (box.type === "checkbox") {
+                box.value = !box.value;
+                localStorage.setItem(`${box.id}Checked`, box.value ? "true" : "false");
+                if (box.trigger) {
+                    box.trigger(box);
+                }
+            }
+            if (config.graphical.oldUIStyle) {
+                document.getElementById("startMenuWrapper").style.left = "350px";
+            } else {
+                document.getElementById("startMenuWrapper").style.left = "354px";
+            }
+            return;
+        }
+        if (optionsMenu_clickOption !== -1 && global.optionsMenu_Anim.currentOptionMenu) {
+            global.optionsMenu_Anim.currentOptionMenu.trigger?.(global.optionsMenu_Anim.currentOptionMenu, global.optionsMenu_Anim.currentOptionMenu.optionData[optionsMenu_clickOption]);
+            return;
+        }
+        // Stop dragging class tree
+        if (global.classTreeDrag.isDragging) {
+            global.classTreeDrag.isDragging = false;
+        }
+        if (global.clickables.classTreeClose.check(mpos) === 0) {
+            global.tankTree("exit");
+            return;
+        }
+
+        // Check zoom buttons
+        if (global.clickables.classTreeZoomIn.check(mpos) === 0) {
+            global.targetTreeScale = Math.min(global.targetTreeScale * 1.2, 8);
+            return;
+        }
+        if (global.clickables.classTreeZoomOut.check(mpos) === 1) {
+            global.targetTreeScale = Math.max(global.targetTreeScale / 1.2, 0.5);
+            return;
+        }
+
+        // Check search bar click
+        const searchBarWidth = 300;
+        const searchBarHeight = 35;
+        const searchBarX = global.screenWidth / 2 / global.ratio - searchBarWidth / 2;
+        const searchBarY = 30;
+
+        if (mpos.x / global.ratio >= searchBarX &&
+            mpos.x / global.ratio <= searchBarX + searchBarWidth &&
+            mpos.y / global.ratio >= searchBarY &&
+            mpos.y / global.ratio <= searchBarY + searchBarHeight) {
+            global.searchBarActive = true;
+            return;
+        } else {
+            global.searchBarActive = false;
+        }
+        if (closeSaveCode !== -1 && global.died && global.finalSaveCode) {
+            global.saveCodeDismissed = true;
+        } else if (copySaveCode !== -1 && global.died && global.finalSaveCode) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(`$ claim \`${global.finalSaveCode}\``).then(
+                    () => {
+                        global.saveCodeCopied = true;
+                    },
+                    () => { }
+                );
+            }
+        } else if (respawnCheck !== -1 && !global.disconnected) {
+            this.respawn();
+        } else if (reconnectCheck !== -1) {
+            if (global.disconnected) {
+                global.reconnect();
+            }
+        } else if (exitGame !== -1) {
+            if (global.disconnected || (global.died && !global.cannotRespawn)) {
+                global.exit();
+            }
+        } else if (upgradeIndex !== -1 && upgradeIndex < gui.upgrades.length && !global.dailyTankAd.renderUI && !global.died) {
+            this.socket.talk(PACKETS.UPGRADE, upgradeIndex, parseInt(gui.upgrades[upgradeIndex][0]));
+        } else if (dailyTankUpgrade == true && !global.dailyTankAd.renderUI && !global.died) {
+            this.socket.talk(PACKETS.UPGRADE, 0, -1);
+        } else if (dailyTankAd == true) {
+            this.socket.talk(PACKETS.DAILY_TANK_AD); // Request to get an ad
+        } else if (dailyTankCloseAd == true && global.dailyTankAd.renderUI) {
+            this.socket.talk(PACKETS.DAILY_TANK_AD_DONE);
+        } else if (global.clickables.skipUpgrades.check(mpos) !== -1) {
+            global.clearUpgrades();
+        } else {
+            this.socket.cmd.set(primaryFire, false);
         }
     }
 
@@ -770,185 +951,7 @@ class Canvas {
         global.clickables.clicked = false;
         switch (mouse.button) {
             case 0:
-                global.optionsMenu_Anim.sliderMoving = false;
-                if (global.ingameThemeSliderDrag) {
-                    global.ingameThemeSliderDrag = false;
-                    return;
-                }
-                if (global.optionsMenu_Anim.currentOptionMenu) {
-                    global.optionsMenu_Anim.currentOptionMenu.optionService.canClickSwitch = true;
-                }
-                const mpos = {
-                    x: mouse.clientX * global.ratio,
-                    y: mouse.clientY * global.ratio
-                };
-                const upgradeIndex = global.clickables.upgrade.check(mpos);
-                const dailyTankUpgrade = global.clickables.dailyTankUpgrade.check(mpos);
-                const dailyTankAd = global.clickables.dailyTankAd.check(mpos);
-                const dailyTankCloseAd = global.clickables.dailyTankCloseAd.check(mpos);
-                const respawnCheck = global.clickables.deathRespawn.check(mpos);
-                const exitGame = global.clickables.exitGame.check(mpos);
-                const copySaveCode = global.clickables.copySaveCode.check(mpos);
-                const closeSaveCode = global.clickables.closeSaveCode.check(mpos);
-                const reconnectCheck = global.clickables.reconnect.check(mpos);
-                const optionsMenu_Switch = global.clickables.optionsMenu.switchButton.check(mpos);
-                const optionsMenu_toggleBox = global.clickables.optionsMenu.toggleBoxes.check(mpos);
-                const optionsMenu_clickOption = global.clickables.optionsMenu.optionBoxes.check(mpos);
-                const optionsMenu_tabClick = global.optionsMenu_Anim.tabClickables ? global.optionsMenu_Anim.tabClickables.check(mpos) : -1;
-                // Options menu clickables
-                if (optionsMenu_Switch === 0) {
-                    global.optionsMenu_Anim.switchMenu_button.set(-40);
-                    global.optionsMenu_Anim.mainMenu.set(25);
-                    global.optionsMenu_Anim.isOpened = true;
-                    if (config.graphical.oldUIStyle) {
-                        document.getElementById("startMenuWrapper").style.left = "350px";
-                    } else {
-                        document.getElementById("startMenuWrapper").style.left = "354px";
-                    }
-                    break;
-                }
-                if (optionsMenu_Switch === 1) {
-                    global.ingameRebind = null;
-                    global.optionsMenu_Anim.switchMenu_button.set(0);
-                    global.optionsMenu_Anim.mainMenu.set(-500);
-                    global.optionsMenu_Anim.isOpened = false;
-                    document.getElementById("startMenuWrapper").style.left = "0px";
-                    if (global.optionsMenu_Anim.scrollTarget) {
-                        global.optionsMenu_Anim.scrollTarget = 0;
-                    }
-                    if (global.optionsMenu_Anim._wheelHandler) {
-                        window.removeEventListener("wheel", global.optionsMenu_Anim._wheelHandler);
-                        global.optionsMenu_Anim._wheelHandler = undefined;
-                    }
-                    break;
-                }
-                if (global.ingameKeybindRects) {
-                    for (const r of global.ingameKeybindRects) {
-                        if (mpos.x >= r.x && mpos.x <= r.x + r.w && mpos.y >= r.y && mpos.y <= r.y + r.h) {
-                            global.ingameRebind = r.el;
-                            return;
-                        }
-                    }
-                }
-                if (optionsMenu_tabClick !== -1) {
-                    global.optionsMenu_Anim.activeTab = optionsMenu_tabClick;
-                    global.optionsMenu_Anim.tabOffset.set(optionsMenu_tabClick);
-                    global.optionsMenu_Anim.mainMenuHeight.set(optionsMenu_tabClick === 3 ? global.secretPanelHeight() : optionsMenu_tabClick === 2 ? global.keybindsPanelHeight() : global.optionsMenu_Anim.tabs[optionsMenu_tabClick][1]);
-                    if (optionsMenu_tabClick !== 2) {
-                        global.ingameKeybindRects = null;
-                    }
-                    if (global.optionsMenu_Anim.currentOptionMenu) {
-                        global.optionsMenu_Anim.currentOptionMenu.optionService.opened = false;
-                        global.optionsMenu_Anim.currentOptionMenu = false;
-                    }
-                    global.clickables.optionsMenu.toggleBoxes.hide();
-                    global.clickables.optionsMenu.HoverBoxes.hide();
-                    global.clickables.optionsMenu.optionBoxes.hide();
-                    if (global.optionsMenu_Anim.scrollTarget) {
-                        global.optionsMenu_Anim.scrollTarget = 0;
-                    }
-                    break;
-                }
-                if (optionsMenu_toggleBox !== -1) {
-                    const box = global[global.optionsMenu_Anim.storageName[global.optionsMenu_Anim.activeTab]][optionsMenu_toggleBox];
-                    if (box.placeholder) {
-                        break;
-                    }
-                    if (box.type === "reset") {
-                        box.trigger();
-                        break;
-                    }
-                    if (box.type === "checkbox") {
-                        box.value = !box.value;
-                        localStorage.setItem(`${box.id}Checked`, box.value ? "true" : "false");
-                        if (box.trigger) {
-                            box.trigger(box);
-                        }
-                    }
-                    if (config.graphical.oldUIStyle) {
-                        document.getElementById("startMenuWrapper").style.left = "350px";
-                    } else {
-                        document.getElementById("startMenuWrapper").style.left = "354px";
-                    }
-                    break;
-                }
-                if (optionsMenu_clickOption !== -1 && global.optionsMenu_Anim.currentOptionMenu) {
-                    global.optionsMenu_Anim.currentOptionMenu.trigger?.(global.optionsMenu_Anim.currentOptionMenu, global.optionsMenu_Anim.currentOptionMenu.optionData[optionsMenu_clickOption]);
-                    break;
-                }
-                // Stop dragging class tree
-                if (global.classTreeDrag.isDragging) {
-                    global.classTreeDrag.isDragging = false;
-                }
-                if (global.clickables.classTreeClose.check(mpos) === 0) {
-                    global.tankTree("exit");
-                    break;
-                }
-
-                // Check zoom buttons
-                if (global.clickables.classTreeZoomIn.check(mpos) === 0) {
-                    global.targetTreeScale = Math.min(global.targetTreeScale * 1.2, 8);
-                    break;
-                }
-                if (global.clickables.classTreeZoomOut.check(mpos) === 1) {
-                    global.targetTreeScale = Math.max(global.targetTreeScale / 1.2, 0.5);
-                    break;
-                }
-
-                // Check search bar click
-                const searchBarWidth = 300;
-                const searchBarHeight = 35;
-                const searchBarX = global.screenWidth / 2 / global.ratio - searchBarWidth / 2;
-                const searchBarY = 30;
-
-                if (mpos.x / global.ratio >= searchBarX &&
-                    mpos.x / global.ratio <= searchBarX + searchBarWidth &&
-                    mpos.y / global.ratio >= searchBarY &&
-                    mpos.y / global.ratio <= searchBarY + searchBarHeight) {
-                    global.searchBarActive = true;
-                    break;
-                } else {
-                    global.searchBarActive = false;
-                }
-                if (closeSaveCode !== -1 && global.died && global.finalSaveCode) {
-                    global.saveCodeDismissed = true;
-                } else
-                    if (copySaveCode !== -1 && global.died && global.finalSaveCode) {
-                        if (navigator.clipboard) {
-                            navigator.clipboard.writeText(`$ claim \`${global.finalSaveCode}\``).then(
-                                () => {
-                                    global.saveCodeCopied = true;
-                                },
-                                () => { }
-                            );
-                        }
-                    } else
-                        if (respawnCheck !== -1 && !global.disconnected) {
-                            this.respawn();
-                        } else
-                            if (reconnectCheck !== -1) {
-                                if (global.disconnected) {
-                                    global.reconnect();
-                                }
-                            } else
-                                if (exitGame !== -1) {
-                                    if (global.disconnected || (global.died && !global.cannotRespawn)) {
-                                        global.exit();
-                                    }
-                                } else
-                                    if (upgradeIndex !== -1 && upgradeIndex < gui.upgrades.length && !global.dailyTankAd.renderUI && !global.died) {
-                                        this.socket.talk(PACKETS.UPGRADE, upgradeIndex, parseInt(gui.upgrades[upgradeIndex][0]));
-                                    } else if (dailyTankUpgrade == true && !global.dailyTankAd.renderUI && !global.died) {
-                                        this.socket.talk(PACKETS.UPGRADE, 0, -1);
-                                    } else if (dailyTankAd == true) {
-                                        this.socket.talk(PACKETS.DAILY_TANK_AD); // Request to get an ad
-                                    } else if (dailyTankCloseAd == true && global.dailyTankAd.renderUI) {
-                                        this.socket.talk(PACKETS.DAILY_TANK_AD_DONE);
-                                    } else if (global.clickables.skipUpgrades.check(mpos) !== -1) {
-                                        global.clearUpgrades();
-                                    } else {
-                                        this.socket.cmd.set(primaryFire, false);
-                                    }
+                this.leftMouseUp(mouse, primaryFire);
                 break;
             case 1:
                 this.socket.cmd.set(5, false);
