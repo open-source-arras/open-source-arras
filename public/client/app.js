@@ -786,7 +786,9 @@ function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
             "Update": "update"
         }[c[1]] : null;
         const d = document.createElement("div");
-        h && d.classList.add(h);
+        if (h) {
+            d.classList.add(h);
+        }
         const y = document.createElement("b");
         const f = [c[1]];
         if (c[2]) {
@@ -804,7 +806,9 @@ function addChangelog(b, a = null) { // From CX Client (Modified) + decoded;
         if (c[1]) {
             s = 1;
         }
-        c[3] && f.push(c[3]);
+        if (c[3]) {
+            f.push(c[3]);
+        }
         y.innerHTML = f.join(" - ");
         d.appendChild(y);
         const g = document.createElement("ul");
