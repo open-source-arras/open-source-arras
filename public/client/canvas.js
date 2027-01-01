@@ -82,39 +82,39 @@ class Canvas {
 
     init() {
         const mobileOption = localStorage.getItem("optMobileValue") || "mobile";
-        global.mobile && mobileOption == "mobile" || mobileOption == "mobileWithBigJoysticks" ? ( // Mobile
-            this.mobilecv = this.cv,
-            this.controlTouch = null,
-            this.movementTouch = null,
-            this.movementTouchPos = { x: 0, y: 0 },
-            this.controlTouchPos = { x: 0, y: 0 },
+        if (global.mobile && mobileOption == "mobile" || mobileOption == "mobileWithBigJoysticks") { // Mobile
+            this.mobilecv = this.cv;
+            this.controlTouch = null;
+            this.movementTouch = null;
+            this.movementTouchPos = { x: 0, y: 0 };
+            this.controlTouchPos = { x: 0, y: 0 };
             this.mobilecv.addEventListener("touchstart", (event) => {
                 if (global.gameStart || global.disconnected) {
                     this.touchStart(event);
                 }
-            }),
+            });
             this.mobilecv.addEventListener("touchmove", (event) => {
                 if (global.gameStart) {
                     this.touchMove(event);
                 }
-            }),
+            });
             this.mobilecv.addEventListener("touchend", (event) => {
                 if (global.gameStart) {
                     this.touchEnd(event);
                 }
-            }),
+            });
             this.mobilecv.addEventListener("touchcancel", (event) => {
                 if (global.gameStart) {
                     this.touchEnd(event);
                 }
-            })
-        ) : ( // PC
-            this.cv.addEventListener("mousemove", (event) => this.mouseMove(event)),
-            this.cv.addEventListener("mousedown", (event) => this.mouseDown(event)),
-            this.cv.addEventListener("mouseup", (event) => this.mouseUp(event)),
-            this.cv.addEventListener("keypress", (event) => this.keyPress(event)),
-            this.cv.addEventListener("wheel", (event) => this.wheel(event))
-        );
+            });
+        } else { // PC
+            this.cv.addEventListener("mousemove", (event) => this.mouseMove(event));
+            this.cv.addEventListener("mousedown", (event) => this.mouseDown(event));
+            this.cv.addEventListener("mouseup", (event) => this.mouseUp(event));
+            this.cv.addEventListener("keypress", (event) => this.keyPress(event));
+            this.cv.addEventListener("wheel", (event) => this.wheel(event));
+        }
         this.cv.addEventListener("keydown", (event) => this.keyDown(event));
         this.cv.addEventListener("keyup", (event) => this.keyUp(event));
         window.addEventListener("keydown", (event) => {
@@ -140,7 +140,7 @@ class Canvas {
                 let kb = {};
                 try {
                     kb = JSON.parse(localStorage.getItem("keybinds") || "{}");
-                } catch (e) {
+                } catch (_) {
                     kb = {};
                 }
                 kb[el.dataset.key] = [name, event.code];

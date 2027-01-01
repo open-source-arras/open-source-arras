@@ -5,8 +5,10 @@ const cache = new Map();
 
 fetch(controlUrl("/getSkins.json"), { cache: "no-store" })
     .then((response) => response.json())
-    .then((names) => keywords = names.map((name) => [name, name.toLowerCase()]))
-    .catch(() => {});
+    .then((names) => {
+        keywords = names.map((name) => [name, name.toLowerCase()]);
+    })
+    .catch(() => { });
 
 function findSkinKeyword(rawName) {
     if (!keywords.length) {

@@ -340,18 +340,20 @@ export const protocol = {
                     break;
                 case 0b1010: {
                     let string = "";
-                    let byte = 0;
-                    while (byte = data[index++]) {
+                    let byte = data[index++];
+                    while (byte) {
                         string += String.fromCharCode(byte);
+                        byte = data[index++];
                     }
                     output.push(string);
                 }
                     break;
                 case 0b1011: {
                     let string = "";
-                    let byte = 0;
-                    while (byte = data[index++] | (data[index++] << 8)) {
+                    let byte = data[index++] | (data[index++] << 8);
+                    while (byte) {
                         string += String.fromCharCode(byte);
+                        byte = data[index++] | (data[index++] << 8);
                     }
                     output.push(string);
                 }

@@ -5838,9 +5838,7 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         let storedBinds = {};
         try {
             storedBinds = JSON.parse(localStorage.getItem("keybinds") || "{}");
-        } catch {
-            storedBinds = {};
-        }
+        } catch { /* empty */ }
         for (const target of keybindTargets) {
             let defaultCode = target.item.default === undefined ? global[target.keyId] : target.item.default;
             if (defaultCode === undefined) {
@@ -6133,13 +6131,13 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
         let list = [];
         try {
             list = JSON.parse(localStorage.getItem(PERSONAL_THEMES_KEY) || "[]");
-        } catch { }
+        } catch { /* empty */ }
         return Array.isArray(list) ? list.filter((t) => t && t.content) : [];
     }
     function savePersonalThemes(list) {
         try {
             localStorage.setItem(PERSONAL_THEMES_KEY, JSON.stringify(list));
-        } catch { }
+        } catch { /* empty */ }
     }
 
     function getThemeColorItems() {
@@ -6154,7 +6152,8 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
     function themeCode(palette, name, author) {
         const bytes = [0x6a, 0xba, 0xda, 0xb3, 0xf0, 1];
         const push = (str) => {
-            bytes.push(str.length); for (const c of str) {
+            bytes.push(str.length);
+            for (const c of str) {
                 bytes.push(c.charCodeAt(0));
             }
         };
@@ -6244,13 +6243,23 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             wrap.appendChild(element);
             return element;
         };
-        const name = mk("input", OV_INPUT, "ovName"); name.type = "text"; name.placeholder = "Theme Name";
-        const author = mk("input", OV_INPUT, "ovAuthor"); author.type = "text"; author.placeholder = "Author";
-        const code = mk("input", OV_INPUT, "ovCode"); code.type = "text"; code.spellcheck = false; code.autocomplete = "off";
-        const remove = mk("button", OV_BTN, "ovRemove"); remove.type = "button"; remove.textContent = "Remove";
+        const name = mk("input", OV_INPUT, "ovName");
+        name.type = "text";
+        name.placeholder = "Theme Name";
+        const author = mk("input", OV_INPUT, "ovAuthor");
+        author.type = "text";
+        author.placeholder = "Author";
+        const code = mk("input", OV_INPUT, "ovCode");
+        code.type = "text";
+        code.spellcheck = false; code.autocomplete = "off";
+        const remove = mk("button", OV_BTN, "ovRemove");
+        remove.type = "button";
+        remove.textContent = "Remove";
         const colorsSel = mk("select", OV_SELECT, "ovColors");
         const bordersSel = mk("select", OV_SELECT, "ovBorders");
-        const borderColor = mk("input", OV_COLOR, "ovBorderColor"); borderColor.type = "color"; borderColor.style.opacity = "0";
+        const borderColor = mk("input", OV_COLOR, "ovBorderColor");
+        borderColor.type = "color";
+        borderColor.style.opacity = "0";
         const colorInputs = new Map();
         for (const item of getThemeColorItems()) {
             const input = mk("input", OV_COLOR);
@@ -6348,10 +6357,12 @@ const isWallMockup = (m) => Boolean(m) && (m.className ? /wall/i.test(m.classNam
             }
         });
         name.addEventListener("input", () => {
-            markThemeCustom(); refreshThemeCode();
+            markThemeCustom();
+            refreshThemeCode();
         });
         author.addEventListener("input", () => {
-            markThemeCustom(); refreshThemeCode();
+            markThemeCustom();
+            refreshThemeCode();
         });
         code.addEventListener("change", () => {
             const parsed = parseTheme(code.value);
@@ -7331,7 +7342,8 @@ Copy paste-able text for bug reports:`, JSON.stringify(renderedError));
                 global.bandwidth.currentHa = 0;
                 global.bandwidth.currentFa = 0;
                 if (!global.secondaryLoop) {
-                    global.secondaryLoop = true, runSecondary();
+                    global.secondaryLoop = true;
+                    runSecondary();
                 }
             }
             global.metrics.lag = global.time - global.player.time;
